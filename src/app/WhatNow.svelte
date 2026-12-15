@@ -3,6 +3,7 @@
   import { getDb } from '../data/db';
   import { activeId } from './session.svelte';
   import { listEntries, updateEntry } from '../data/entries';
+  import { cleanAreas } from '../domain/area';
   import { blendOf, type Entry } from '../domain/entry';
   import { model, type Goal } from '../domain/model';
   import { helpedKey, ledHere, needsSafetyCard, usuallyHelps, withHelped } from '../domain/whatnow';
@@ -52,6 +53,7 @@
     ),
     bodyStates: current?.bodyStates ?? [],
     body: current?.body ?? [],
+    areas: cleanAreas(current?.areas) ?? [],
     districtId: kind === 'district' ? active : null,
     history: merged,
     audience: tab === 'me' ? 'self' : child ? 'child' : 'close',

@@ -3,7 +3,9 @@ import type { Entry, Feeling } from './entry';
 import { model as defaultModel, type Goal, type Model, type Scenario, type SupportFor } from './model';
 import { needsSafetyCard, usuallyHelps } from './whatnow';
 
-export type ReasonCode = 'helped' | 'strong' | 'feeling' | 'body' | 'family' | 'district' | 'general';
+import { cleanAreas } from './area';
+
+export type ReasonCode = 'helped' | 'strong' | 'feeling' | 'body' | 'area' | 'family' | 'district' | 'general';
 export type Urgency = 'none' | 'gentle' | 'safety';
 
 export interface SupportInput {
@@ -11,6 +13,10 @@ export interface SupportInput {
   bodyStates: readonly string[];
   /** Body map marks of the moment. */
   body: readonly BodyMark[];
+  /** Life areas of the moment; the free `other` text never gets here. */
+  areas: readonly string[];
+  /** Clock of the "this week" frequency; defaults to now. */
+  now?: number;
   /** The district the person has been living in lately, when known. */
   districtId: string | null;
   /** Past entries carrying "did it help?" taps. */
@@ -60,6 +66,16 @@ export function urgencyOf(input: SupportInput): Urgency {
   return strongestOf(input) >= STRONG ? 'gentle' : 'none';
 }
 
+const WEEK_MS = 7 * 86_400_000;
+
+/** Entries of the last 7 days (the current one included) that name any of the areas. */
+function areaCountThisWeek(input: SupportInput, areas: readonly string[]): number {
+  const now = input.now ?? Date.now();
+  return input.history.filter(
+    (e) => e.deletedAt === undefined && e.time > now - WEEK_MS && e.time <= now && cleanAreas(e.areas)?.some((a) => areas.includes(a)),
+  ).length;
+}
+
 /** The reasons the person's own data backs for a scenario, each with its score weight; empty when no trigger fits. */
 export function reasonHits(s: Scenario, input: SupportInput, m: Model = defaultModel): [number, ReasonCode][] {
   const concepts = input.feelings.map((f) => f.conceptId);
@@ -72,6 +88,8 @@ export function reasonHits(s: Scenario, input: SupportInput, m: Model = defaultM
   if (t.families?.some((id) => families.includes(id))) hits.push([2, 'family']);
   if (t.bodyStates?.some((id) => input.bodyStates.includes(id))) hits.push([1.5, 'body']);
   if (t.body?.some((b) => marksMatch(input.body, b))) hits.push([3.5, 'body']);
+  if (t.areas?.some((id) => input.areas.includes(id))) hits.push([3, 'area']);
+  if (t.areasOften && areaCountThisWeek(input, t.areasOften.areas) >= t.areasOften.min) hits.push([2.5, 'area']);
   if (input.districtId && t.districts?.includes(input.districtId)) hits.push([1.5, 'district']);
 
   const hasTriggers = Object.keys(t).some((k) => k !== 'intensity');
@@ -88,7 +106,7 @@ function score(s: Scenario, input: SupportInput, m: Model): Scored | null {
   const hits = reasonHits(s, input, m);
   if (!hits.length) return null;
   const total = hits.reduce((sum, [w]) => sum + w, 0);
-  const order: ReasonCode[] = ['helped', 'strong', 'feeling', 'body', 'family', 'district', 'general'];
+  const order: ReasonCode[] = ['helped', 'strong', 'feeling', 'body', 'area', 'family', 'district', 'general'];
   const reason = order.find((r) => hits.some(([, code]) => code === r)) ?? 'general';
   return { scenario: s, score: total, reason };
 }

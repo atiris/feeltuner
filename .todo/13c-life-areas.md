@@ -21,7 +21,7 @@ another life area, so stats, advice and the partner's view can tell them apart.
 - [x] Journal filter by area; stats "where it comes from": share of entries and
       mean valence per area over the chosen period, and which feelings dominate
       each area (counts, no percentages of a person); city districts unchanged.
-- [ ] What-now and the support rule engine take the area into account: add
+- [x] What-now and the support rule engine take the area into account: add
       area-specific steps to `model.json` content (work: decompress after work, set a
       boundary, talk to a colleague; partner: talk request, needs; kids: co-regulate
       first; self: self-care; health: rest, see a doctor when it persists) with EN +
@@ -42,7 +42,12 @@ another life area, so stats, advice and the partner's view can tell them apart.
   chip; `school`, `play`, `body` exist for kids only.
 - Session 2: journal filter (`JournalFilter.area`) and stats `areaStats` ("where it
   comes from": count, share of entries that name any area, mean valence bar, top 3
-  feelings; same lookback as the body heat). Open: what-now/support/AI, sharing, e2e.
+  feelings; same lookback as the body heat). Open: sharing, e2e.
+- Session 3: support engines. Triggers `areas` (current entry) and `areasOften`
+  (areas named on `min` entries in the last 7 days, min 2-7); one `area` reason code
+  for both. `SupportInput.areas` + optional `now`. 8 area scenarios (self audience).
+  The AI prompt sends area ids and the 3 most frequent areas of 14 days; `other` is
+  only the id ("something else"), never its text.
 
 ## Finish
 `npm run check`, `npm test`, `npm run e2e`, `git diff --check`. Playwright MCP at

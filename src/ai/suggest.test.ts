@@ -21,6 +21,8 @@ const entry = (conceptId: string, daysAgo: number): Entry => ({
 const input = (over: Partial<SupportInput> = {}): SupportInput => ({
   feelings: [{ conceptId: 'worry', intensity: 2 }],
   bodyStates: [],
+  areas: [],
+  now: NOW,
   body: [],
   districtId: null,
   history: [entry('worry', 1), entry('sadness', 3)],
@@ -94,6 +96,19 @@ describe('suggestSupport', () => {
     expect(r).toMatchObject({ scenarioIds: ['chest_slow_breath'], reasonCodes: ['body'], engine: 'model' });
     const unbacked = vi.fn<Ask>(async () => answer(['worry_time'], ['body']));
     expect((await suggestSupport(input({ body }), unbacked, NOW)).engine).toBe('rules');
+  });
+
+  it('sends area ids and frequent areas, never the free text, and accepts an area reason only when backed', async () => {
+    const history = [1, 2, 3].map((d) => ({ ...entry('stress', d), areas: ['work' as const], areaOther: 'SECRET-OTHER' }));
+    const ask = vi.fn<Ask>(async () => answer(['talk_to_colleague'], ['area']));
+    const r = await suggestSupport(input({ feelings: [{ conceptId: 'stress', intensity: 2 }], areas: ['work', 'other'], history }), ask, NOW);
+    const prompt = ask.mock.calls[0]![0];
+    expect(prompt.system + prompt.user).not.toMatch(/SECRET/);
+    expect(prompt.user).toContain('Comes from: work or school, something else.');
+    expect(prompt.user).toContain('Frequent life areas in the last 14 days: work or school.');
+    expect(r).toMatchObject({ scenarioIds: ['talk_to_colleague'], reasonCodes: ['area'], engine: 'model' });
+    const unbacked = vi.fn<Ask>(async () => answer(['worry_time'], ['area']));
+    expect((await suggestSupport(input({ areas: ['work'] }), unbacked, NOW)).engine).toBe('rules');
   });
 
   it('never asks the model in a safety state', async () => {

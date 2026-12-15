@@ -1,4 +1,5 @@
 import en from '../content/locales/en.json';
+import { cleanAreas, type AreaId } from '../domain/area';
 import { currentDistrict, districtHistory } from '../domain/districts';
 import { model as defaultModel, type Model, type Scenario } from '../domain/model';
 import type { ReasonCode, SupportInput } from '../domain/support';
@@ -10,7 +11,7 @@ export interface ModelPrompt {
   user: string;
 }
 
-export const REASON_CODES: readonly ReasonCode[] = ['helped', 'strong', 'feeling', 'body', 'family', 'district', 'general'];
+export const REASON_CODES: readonly ReasonCode[] = ['helped', 'strong', 'feeling', 'body', 'area', 'family', 'district', 'general'];
 
 const DAY_MS = 86_400_000;
 const WINDOW_DAYS = 14;
@@ -37,6 +38,7 @@ const SYSTEM = [
   'Give one reason code per chosen id, in the same order:',
   'helped = something like it helped before; strong = the feeling is strong, so calm the body first;',
   'feeling = it fits the current feeling; body = it fits the body state or where the feeling sits in the body;',
+  'area = it fits the life area the feeling comes from;',
   'family = it fits this kind of feeling;',
   'district = it fits the mood of the last two weeks; general = a gentle option for any moment.',
   'Urgency: none, gentle when a feeling is strong, safety only for danger.',
@@ -73,6 +75,13 @@ function recent(input: SupportInput, now: number, m: Model): string[] {
     .slice(0, FREQUENT)
     .map(([id]) => lower(`concept.${id}.label`));
   lines.push(`Frequent feelings in the last 14 days: ${frequent.join(', ')}.`);
+  const areaCounts = new Map<AreaId, number>();
+  for (const e of window) for (const a of cleanAreas(e.areas) ?? []) areaCounts.set(a, (areaCounts.get(a) ?? 0) + 1);
+  const areas = [...areaCounts]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .slice(0, FREQUENT)
+    .map(([id]) => lower(`area.${id}`));
+  if (areas.length) lines.push(`Frequent life areas in the last 14 days: ${areas.join(', ')}.`);
   return lines;
 }
 
@@ -86,6 +95,7 @@ export function buildPrompt(input: SupportInput, eligible: readonly Scenario[], 
     ...(input.body.length
       ? [`Felt in the body: ${input.body.map((b) => `${lower(`bodymap.sensation.${b.sensation}`)} in the ${lower(`bodymap.region.${b.region}`)}`).join(', ')}.`]
       : []),
+    ...(input.areas.length ? [`Comes from: ${input.areas.map((id) => lower(`area.${id}`)).join(', ')}.`] : []),
     ...(input.districtId ? [`Asking about the mood area: ${label(`district.${input.districtId}.name`)}.`] : []),
     ...recent(input, now, m),
     ...(helped.length ? [`Helped before: ${helped.map((g) => lower(`whatnow.goal.${g}`)).join(', ')}.`] : []),

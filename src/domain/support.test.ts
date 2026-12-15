@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
+import type { Entry } from './entry';
 import { model } from './model';
 import { suggestScenarios, type SupportInput } from './support';
 
 const input = (concept: string, intensity = 3, over: Partial<SupportInput> = {}): SupportInput => ({
   feelings: [{ conceptId: concept, intensity }],
   bodyStates: [],
+  areas: [],
   body: [],
   districtId: null,
   history: [],
@@ -49,6 +51,39 @@ describe('suggestScenarios', () => {
     expect(other.scenarioIds).not.toContain('chest_slow_breath');
     const child = suggestScenarios(input('fear', 3, { audience: 'child', body: [{ region: 'stomach', sensation: 'butterflies' }] }));
     expect(child.scenarioIds[0]).toBe('child_tummy_hand');
+  });
+
+  it('picks area steps with the area reason, and only for the named area', () => {
+    const work = suggestScenarios(input('stress', 2, { areas: ['work'] }));
+    expect(work.scenarioIds).toContain('decompress_after_work');
+    expect(work.reasonCodes[work.scenarioIds.indexOf('decompress_after_work')]).toBe('area');
+    const kids = suggestScenarios(input('anger', 3, { areas: ['kids'] }));
+    expect(kids.scenarioIds).toContain('kids_calm_first');
+    const none = suggestScenarios(input('stress', 2));
+    expect(none.scenarioIds).not.toContain('decompress_after_work');
+    expect(none.scenarioIds).not.toContain('kids_calm_first');
+  });
+
+  it('counts a frequent area over the last 7 days only', () => {
+    const now = Date.UTC(2026, 11, 15, 12);
+    const at = (daysAgo: number, areas: Entry['areas']): Entry => ({
+      id: `e${daysAgo}${areas?.[0]}`,
+      profileId: 'p',
+      time: now - daysAgo * 86_400_000,
+      feelings: [{ conceptId: 'stress', intensity: 3 }],
+      bodyStates: [],
+      body: [],
+      shareLevel: 'private',
+      areas,
+      tag: '',
+      note: '',
+    });
+    const m = { ...model, scenarios: model.scenarios.filter((s) => s.id === 'work_boundary') };
+    const state = (history: Entry[]) => input('stress', 3, { areas: [], history, now });
+    const often = [0, 1, 2, 3].map((d) => at(d, ['work']));
+    expect(suggestScenarios(state(often), m).scenarioIds).toContain('work_boundary');
+    const old = [0, 1, 8, 9].map((d) => at(d, ['work']));
+    expect(suggestScenarios(state(old), m).scenarioIds).not.toContain('work_boundary');
   });
 
   it('separates the audiences', () => {

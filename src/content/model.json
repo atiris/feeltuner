@@ -272,6 +272,14 @@
     {"id":"child_calm_breath","goal":"body","for":"child","triggers":{"concepts":["fear","anxiety","anger","worry"]},"steps":3,"pacer":true},
     {"id":"child_name_feeling","goal":"understand","for":"child","triggers":{},"steps":3},
     {"id":"child_tummy_hand","goal":"body","for":"child","triggers":{"body":[{"regions":["stomach","belly","chest","heart"],"sensations":["butterflies","tight","ache"]}]},"steps":3},
-    {"id":"child_cozy_corner","goal":"redirect","for":"child","triggers":{"concepts":["sadness","boredom","loneliness"]},"steps":3}
+    {"id":"child_cozy_corner","goal":"redirect","for":"child","triggers":{"concepts":["sadness","boredom","loneliness"]},"steps":3},
+    {"id":"decompress_after_work","goal":"redirect","for":"self","triggers":{"areas":["work"],"intensity":[1,4]},"steps":3,"avoid_when":{"concepts":["panic"]}},
+    {"id":"work_boundary","goal":"express","for":"self","triggers":{"areas":["work"],"areasOften":{"areas":["work"],"min":4}},"steps":3,"avoid_when":{"concepts":["panic","fear"]}},
+    {"id":"talk_to_colleague","goal":"express","for":"self","triggers":{"areas":["work"]},"steps":3,"avoid_when":{"concepts":["panic","fear"]}},
+    {"id":"partner_talk_request","goal":"reconnect","for":"self","triggers":{"areas":["partner"]},"steps":3,"avoid_when":{"concepts":["panic","fear"]}},
+    {"id":"partner_needs","goal":"understand","for":"self","triggers":{"areas":["partner"]},"steps":3,"avoid_when":{"concepts":["panic"]}},
+    {"id":"kids_calm_first","goal":"body","for":"self","triggers":{"areas":["kids"]},"steps":3},
+    {"id":"self_care_pause","goal":"redirect","for":"self","triggers":{"areas":["self"],"intensity":[1,4]},"steps":3,"avoid_when":{"concepts":["panic"]}},
+    {"id":"rest_or_doctor","goal":"body","for":"self","triggers":{"areas":["health"],"areasOften":{"areas":["health"],"min":3}},"steps":3}
   ]
 }

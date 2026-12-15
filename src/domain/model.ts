@@ -1,4 +1,5 @@
 import raw from '../content/model.json';
+import { isArea } from './area';
 import { isRegion, isSensation, type BodyTrigger } from './body';
 
 /**
@@ -149,6 +150,10 @@ export interface Scenario {
     /** Body map marks; holds when any mark fits any of these. */
     body?: BodyTrigger[];
     districts?: string[];
+    /** Life areas of the current entry; holds when any is named. */
+    areas?: string[];
+    /** Holds when these areas together were named on at least `min` entries in the last 7 days. */
+    areasOften?: { areas: string[]; min: number };
     /** Inclusive [min, max] of the strongest current feeling, 1..5. */
     intensity?: [number, number];
   };
@@ -398,6 +403,9 @@ export function modelErrors(m: Model): string[] {
       if (b.sensations && (!b.sensations.length || !b.sensations.every(isSensation))) err(`${at}: bad body sensations`);
     }
     for (const id of s.triggers.districts ?? []) if (!districts.has(id)) err(`${at}: unknown district "${id}"`);
+    for (const id of [...(s.triggers.areas ?? []), ...(s.triggers.areasOften?.areas ?? [])])
+      if (!isArea(id) || id === 'other') err(`${at}: unknown area "${id}"`);
+    if (s.triggers.areasOften && !inRange(s.triggers.areasOften.min, 2, 7)) err(`${at}: bad areasOften count`);
     const [lo, hi] = s.triggers.intensity ?? [1, 5];
     if (!inRange(lo, 1, 5) || !inRange(hi, lo, 5)) err(`${at}: bad intensity range`);
   }
