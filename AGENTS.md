@@ -12,7 +12,17 @@ form is `.specify/` - read `.specify/index.md` and the files your plan names.
 - Mobile first: every UI change is checked at 390x844 first, then desktop 1440x900.
 - The visual bar is `.specify/liquid-interaction.md`; a change that makes the liquid
   feel worse is a regression.
-- Fictional data only. No telemetry, no external calls at runtime.
+- Fictional data only. No telemetry, no external calls at runtime; the only exception
+  is the opt-in one-time download of the on-device AI model (`.specify/ai-support.md`).
+- Testing until `17-hardening-tests.md`: only essential tests - pure engines (domain,
+  crypto, data round trips) and one e2e per plan for its critical path. Skip the
+  rest of a plan's test list, name what was skipped in its `## Done` for plan 17.
+- Second view on critical changes (crypto, PIN and profile/guest isolation, intimate
+  diary privacy, data migration and import, AI privacy and output validation): run a
+  review subagent on a different model or setup than the session, weigh its findings,
+  fix the confirmed ones.
+- Licenses: code MIT, texts in `src/content/` CC BY 4.0. The server repository is
+  private, all rights reserved.
 - No participant research; after release GitHub issues are the only feedback channel.
 - Competitor facts go to `.specify/competitors.md` with dated primary sources.
 - Before finishing: `npm run check`, `npm test`, `git diff --check`.

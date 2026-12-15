@@ -56,7 +56,10 @@ joy to touch: the whole experience is built from living liquid, not from buttons
 11. **Help** - one markdown help center explaining the system of emotions, why things
     are tracked, and the metaphor; every text, advice and help lives in one JSON file
     per language.
-12. **Settings** - language, handedness, mode (adult / kid), motion level, sound
+12. **Smart suggestions** - support scenarios picked from the state and history by a
+    rule engine, optionally by a small AI model running only on the device
+    (`ai-support.md`).
+13. **Settings** - language, handedness, mode (adult / kid), motion level, sound
     (optional tones per feeling via Web Audio, off by default), data export/import,
     a liquid-feeling toggle style throughout.
 

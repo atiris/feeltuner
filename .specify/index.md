@@ -10,5 +10,6 @@ WHAT and WHY of FeelTuner. Plans in `.todo/` point here; read the files a plan n
   visual references, mobile first
 - [privacy-sharing.md](privacy-sharing.md) - profiles, guest, share levels, partner
   exchange, backup, backend seam
+- [ai-support.md](ai-support.md) - support scenarios, rule engine, on-device model
 - [architecture.md](architecture.md) - stack, layout, checks, assets
 - [competitors.md](competitors.md) - direct competitors, prices, licenses, user asks

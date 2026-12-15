@@ -17,9 +17,11 @@ header (`Depends on:`, `Parallel: yes`, `Touches:`).
 - [P1] 08-quick-log-journal.md - fast logging and the journal, after tune saves entries
 - [P2] 09-city-stats.md - districts and long-term view, after there are entries
 - [P2] 10-what-now-help-onboarding.md - guidance, help center, first run
+- [P2] 10b-support-ai.md - support scenarios and on-device AI, extends what-now
 - [P2] 11-sandbox-sound.md - free mixing and optional tones
 - [P2] 12-profiles-kids-guest.md - several profiles, kids, guest lock
 - [P2] 13-partner-intimate.md - share levels, QR exchange, intimate diary
 - [P2] 14-data-sync-settings.md - backup, backend seam, liquid settings
 - [P2] 15-visual-polish.md - mobile-first polish pass over everything
 - [P3] 16-release.md - GitHub Pages, license, README, scenario
+- [P3] 17-hardening-tests.md - postponed test depth once features stand

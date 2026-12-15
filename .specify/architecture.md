@@ -23,6 +23,7 @@ src/
   content/    model.json, locales/en.json, locales/sk.json
   data/       IndexedDB repository, export/import, crypto
   sync/       SyncAdapter, LocalAdapter, QR codec
+  ai/         on-device model worker and adapter (opt-in)
   features/   tune, quick-log, journal, city, sandbox, what-now, help, profiles,
               partner, intimate, settings, onboarding
   ui/         shared Svelte components (liquid toggle, sheet, chips)

@@ -1,6 +1,6 @@
 # 11 Sandbox and optional tones
 
-Depends on: 10-what-now-help-onboarding.md
+Depends on: 10b-support-ai.md
 Read: `.specify/emotion-model.md` (Blends), `.specify/product.md` (Core experiences 7, 12).
 
 ## Goal

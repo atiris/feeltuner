@@ -11,8 +11,8 @@ with an end-to-end scenario guarding it.
 - [ ] GitHub Actions workflow: on push to `main` run check, test, build and deploy
       `dist/` to GitHub Pages (`base` `/feeltuner/`); no `CNAME` file yet (the owner
       points feeltuner.com later; note it in the README).
-- [ ] License: MIT for code (`LICENSE`), CC BY-SA 4.0 for texts in `src/content/`
-      (`src/content/LICENSE`); review outgoing content: no private notes, no temp/,
+- [ ] License: MIT for code (`LICENSE`), CC BY 4.0 for texts in `src/content/`
+      (`src/content/LICENSE`); record the on-device model's license in the README; review outgoing content: no private notes, no temp/,
       no real personal data, no competitor material.
 - [ ] README: what it is with 3 screenshots from `.e2e/polish/final/`, features,
       privacy (all local), languages and how to add one (copy `en.json`), run and
