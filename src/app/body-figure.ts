@@ -1,4 +1,4 @@
-import type { BodyRegion } from '../domain/body';
+import type { BodyMark, BodyRegion } from '../domain/body';
 
 /** The figure's drawing space; the map scales it to its width. */
 export const VIEW_W = 200;
@@ -75,6 +75,16 @@ export function regionsOf(kid: boolean): BodyRegion[] {
 /** The side a region is drawn on; regions on both sides prefer the front. */
 export const sideOf = (kid: boolean, region: BodyRegion): Side =>
   region === 'whole' || shapesOf(kid, 'front').some((s) => s.region === region) ? 'front' : 'back';
+
+/** How full each marked region looks; a stronger mark fills more. */
+export const markFills = (marks: readonly BodyMark[]): Partial<Record<BodyRegion, number>> =>
+  Object.fromEntries(marks.map((m) => [m.region, m.intensity ? 0.4 + 0.12 * m.intensity : 0.85]));
+
+/** The side that shows most of these regions; the front on a tie. */
+export function sideFor(kid: boolean, regions: readonly BodyRegion[]): Side {
+  const back = regions.filter((r) => sideOf(kid, r) === 'back').length;
+  return back > regions.length - back ? 'back' : 'front';
+}
 
 /** Liquid fill for a region in the feeling's hue; `amount` 0..1 sets how full it looks. */
 export const regionFill = (hue: number, amount = 1): string =>

@@ -1,6 +1,10 @@
 <script lang="ts">
   import type { Entry } from '../domain/entry';
-  import { FAMILY_IDS, type FamilyId } from '../domain/model';
+  import { bodyHeat } from '../domain/body';
+  import { FAMILY_IDS, model, type FamilyId } from '../domain/model';
+  import BodyFigure from './BodyFigure.svelte';
+  import { sideOf, type Side } from './body-figure';
+  import { dock } from './dock-state.svelte';
   import { conceptTagTable, familyShares, intensityTrend, topConcepts, type Bucket } from '../domain/stats';
   import { conceptCss } from './drop-style';
   import { currentLang, t, type MessageKey } from './i18n.svelte';
@@ -67,7 +71,22 @@
   const ticks = (n: number): number[] => (n <= 4 ? [...Array(n).keys()] : [0, Math.round((n - 1) / 3), Math.round(((n - 1) * 2) / 3), n - 1]);
   /** The first and last tick lean inward so their labels stay inside the chart. */
   const anchor = (i: number, n: number): 'start' | 'middle' | 'end' => (n > 1 && i === 0 ? 'start' : n > 1 && i === n - 1 ? 'end' : 'middle');
-  const maxTop = $derived(Math.max(1, ...top.map((c) => c.count)));
+  /** "Where feelings live" looks back about as far as the chosen grouping shows. */
+  const HEAT_DAYS: Record<Bucket, number> = { week: 28, month: 180 };
+  const heat = $derived.by(() => {
+    const now = Date.now();
+    const byFamily = bodyHeat(entries, now - HEAT_DAYS[bucket] * 86_400_000, now, model);
+    return FAMILY_IDS.flatMap((family) => {
+      const regions = byFamily.get(family);
+      if (!regions) return [];
+      const max = Math.max(...regions.values());
+      const fills = Object.fromEntries([...regions].map(([r, n]) => [r, n / max]));
+      const back = [...regions.keys()].some((r) => sideOf(dock.kids, r) === 'back');
+      const sides: Side[] = back ? ['front', 'back'] : ['front'];
+      return [{ family, fills, sides, hue: model.families.find((f) => f.id === family)!.color.h }];
+    });
+  });
+  const maxTop =$derived(Math.max(1, ...top.map((c) => c.count)));
 </script>
 
 {#if sparse}
@@ -129,6 +148,27 @@
           </li>
         {/each}
       </ul>
+    </section>
+
+    <section data-testid="stats-body">
+      <h3>{t('stats.body')}</h3>
+      {#if heat.length}
+        <ul class="heat">
+          {#each heat as h (h.family)}
+            <li>
+              <span class="figures">
+                {#each h.sides as side (side)}
+                  <BodyFigure {side} fills={h.fills} hue={h.hue} height={110} kid={dock.kids} />
+                {/each}
+              </span>
+              <span>{msg(`family.${h.family}.name`)}</span>
+            </li>
+          {/each}
+        </ul>
+        <p class="note">{t('stats.body.note').replace('{n}', String(HEAT_DAYS[bucket]))}</p>
+      {:else}
+        <p class="note">{t('stats.body.empty')}</p>
+      {/if}
     </section>
 
     <section>
@@ -196,6 +236,26 @@
   .range {
     display: flex;
     gap: 0.4rem;
+  }
+  .heat {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+  .heat li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: var(--fs-0);
+    color: var(--text-dim);
+  }
+  .figures {
+    display: flex;
+    gap: 0.3rem;
   }
   .range button[aria-pressed='true'] {
     border-color: var(--text);

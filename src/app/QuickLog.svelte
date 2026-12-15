@@ -7,6 +7,7 @@
   import { searchConcepts, suggestConcepts } from '../domain/journal';
   import { model } from '../domain/model';
   import { dock } from './dock-state.svelte';
+  import BodyAfter from './BodyAfter.svelte';
   import FaceDrop from './FaceDrop.svelte';
   import Jar from './Jar.svelte';
   import { dotSize } from './drop-style';
@@ -28,6 +29,8 @@
   let query = $state('');
   let usual = $state<string[]>([]);
   let error = $state(false);
+  /** The entry just logged, waiting for its optional body marks. */
+  let after = $state<{ entry: Entry; hue: number } | null>(null);
   /** The tile under a finger and the strength it would be logged at. */
   let drag = $state<{ id: string; intensity: number } | null>(null);
   let press: { id: string; y: number; moved: boolean } | null = null;
@@ -65,11 +68,14 @@
       await saveEntry(db, entry, mood);
       dock.mood = mood;
       saved += 1;
+      after = { entry, hue: mood.hue };
       showToast({
         message: `${t('log.logged')}: ${msg(`concept.${conceptId}.label`)}`,
         undo: {
           label: t('toast.undo'),
           run: async () => {
+            // A body mark written after the undo would bring the entry back.
+            if (after?.entry.id === entry.id) after = null;
             dock.mood = await setEntryDeleted(db, entry.id, true);
             saved += 1;
           },
@@ -110,7 +116,11 @@
 </script>
 
 <div class="quick">
-  {#if dock.kids}
+  {#if after}
+    {#key after.entry.id}
+      <BodyAfter entry={after.entry} hue={after.hue} kid={dock.kids} ondone={() => (after = null)} />
+    {/key}
+  {:else if dock.kids}
     <h3>{t('kid.ask')}</h3>
     {#if error}<p class="error" role="alert">{t('log.error')}</p>{/if}
     <ul class="faces" data-testid="kid-faces">

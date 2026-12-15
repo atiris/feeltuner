@@ -4,6 +4,7 @@
   import { INTENSITY_DEFAULT, moodOf, type Entry } from '../domain/entry';
   import { model } from '../domain/model';
   import type { Profile } from '../domain/profile';
+  import BodyAfter from './BodyAfter.svelte';
   import FaceDrop from './FaceDrop.svelte';
   import { t, type MessageKey } from './i18n.svelte';
   import { session } from './session.svelte';
@@ -20,6 +21,8 @@
   const faces = model.concepts.filter((c) => c.level === 'core').slice(0, 8);
   const title = $derived(t('kidlog.title').replace('{name}', child.name));
   let error = $state(false);
+  /** The child's entry just logged, waiting for its optional body marks. */
+  let after = $state<Entry | null>(null);
 
   /** One tap writes a feeling into the child's profile, marked as logged by the active profile. */
   async function log(conceptId: string): Promise<void> {
@@ -41,9 +44,16 @@
       await saveEntry(db, entry, moodOf(entry.feelings)!);
       showToast({
         message: `${t('kidlog.saved').replace('{name}', child.name)}: ${msg(`concept.${conceptId}.label`)}`,
-        undo: { label: t('toast.undo'), run: async () => void (await setEntryDeleted(db, entry.id, true)) },
+        undo: {
+          label: t('toast.undo'),
+          run: async () => {
+            // A body mark written after the undo would bring the entry back.
+            if (after?.id === entry.id) onclose();
+            await setEntryDeleted(db, entry.id, true);
+          },
+        },
       });
-      onclose();
+      after = entry;
     } catch {
       error = true;
     }
@@ -54,6 +64,9 @@
   <div data-testid="kid-log">
     <h3>{title}</h3>
     {#if error}<p class="error" role="alert">{t('log.error')}</p>{/if}
+    {#if after}
+      <BodyAfter entry={after} hue={moodOf(after.feelings)?.hue ?? 0} kid ondone={onclose} />
+    {:else}
     <ul class="faces">
       {#each faces as c (c.id)}
         <li>
@@ -64,6 +77,7 @@
         </li>
       {/each}
     </ul>
+    {/if}
   </div>
 </Sheet>
 

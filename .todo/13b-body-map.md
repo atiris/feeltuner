@@ -21,10 +21,10 @@ Record a body sensation and its place in two taps on a figure instead of typing.
       Kid mode: the friendly drop character as the figure, simpler sensations
       (tight, warm, cold, butterflies, ache). Keyboard and screen reader usable
       (regions are buttons with names).
-- [ ] Wired into the save sheet (optional "where in the body?" row, collapsed, one tap
+- [x] Wired into the save sheet (optional "where in the body?" row, collapsed, one tap
       to open), quick log (after the feeling, skippable), kid log, and a standalone
       "body now" entry from the menu; the intimate diary may use it too.
-- [ ] Journal shows marks as a tiny figure thumbnail; stats get "where feelings live":
+- [x] Journal shows marks as a tiny figure thumbnail; stats get "where feelings live":
       a heat figure per family over the chosen period; what-now may use a frequent
       region (e.g. chest + anxiety -> breathing step first).
 - [x] Support (`.specify/ai-support.md`): scenario triggers accept body marks
@@ -33,9 +33,9 @@ Record a body sensation and its place in two taps on a figure instead of typing.
       grounding, shoulders heavy -> release and rest) with reason codes and EN + SK
       texts; the AI summary in `src/ai/prompt.ts` lists the marks; the reason check
       accepts a body reason only when a trigger backs it; tests for both engines.
-- [ ] EN + SK texts written natively (region and sensation names, hints: done); help
+- [x] EN + SK texts written natively (region and sensation names, hints: done); help
       center gets a short section on why body signals matter.
-- [ ] e2e: quick log a feeling, mark chest + tight in two taps, see it in the journal.
+- [x] e2e: quick log a feeling, mark chest + tight in two taps, see it in the journal.
 
 ## Finish
 `npm run check`, `npm test`, `npm run e2e`, `git diff --check`. Playwright MCP at
@@ -61,7 +61,24 @@ figure, journal thumbnail, stats heat figure; screenshots judged by a Sonnet sub
     change: allowed reasons come from `reasonHits`. What-now "frequent region" is
     covered by passing the entry's marks into the support input (chest + tight ->
     chest_slow_breath first).
-- Next session: MENU_REACH 170 -> ~200 for a 7th dock bud `body` (route + `BodyNow`:
+- 2026-12-16, session 2 (stopped at 3.0x context): wiring, journal thumbnail, stats heat
+  figure, help topic `body` and e2e `e2e/body.spec.ts` done; all step bullets checked.
+  Open: the Finish pass (full `npm run e2e`, Playwright MCP check at 390x844 and
+  1440x900, screenshots judged by a Sonnet subagent), then move the plan to `.done/`.
+  A Vite dev server of this project was already running at 127.0.0.1:5180 (a second
+  one refuses to start); use that one or stop it first.
+  - `BodyAfter.svelte` is the shared skippable step after a quick log and a kid log: each
+    change rewrites the saved entry via `updateEntry` (with `$state.snapshot`: a Svelte
+    proxy cannot be stored in IndexedDB). Undo of the save closes the step first, so a
+    later mark cannot bring the deleted entry back.
+  - Dock: 7th bud `body` (route `#/body`, `BodyNow.svelte`), MENU_REACH 200. Body now
+    needs a mark before a feeling tile is enabled; the map uses the dock mood hue, or a
+    neutral 265 before any entry.
+  - Stats heat looks back 28 days when grouped by week, 180 by month; fills are counts
+    relative to the family's most marked region; the back figure shows only when a back
+    region was marked.
+  - The intimate diary does not use the map yet (optional in the plan); left out.
+- Session 1 handoff (done in session 2): MENU_REACH 170 -> ~200 for a 7th dock bud `body` (route + `BodyNow`:
   map first, then one feeling tile from `suggestConcepts`, saves a full entry);
   Tune save sheet row (collapsed; replace the `body: []` placeholder in `save()`);
   QuickLog + kid faces + KidLog: after the save, the map for that entry (skippable,

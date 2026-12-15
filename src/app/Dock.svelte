@@ -28,6 +28,12 @@
     },
     { route: 'log', key: 'nav.log', color: 'var(--c-approach)', icon: 'M12 5v14M5 12h14' },
     {
+      route: 'body',
+      key: 'nav.body',
+      color: 'var(--c-obstacle)',
+      icon: 'M12 5.5m-2.5 0a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0M7 11h10M12 10v6M12 16l-3 5M12 16l3 5',
+    },
+    {
       route: 'journal',
       key: 'nav.journal',
       color: 'var(--c-connection)',

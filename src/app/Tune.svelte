@@ -23,6 +23,8 @@
   import HelpLink from './HelpLink.svelte';
   import { routeHref } from './routes';
   import WhatNow from './WhatNow.svelte';
+  import BodyMap from './BodyMap.svelte';
+  import type { BodyMark } from '../domain/body';
   import { currentStage, field, gfx } from './stage.svelte';
   import {
     edgeTarget,
@@ -61,6 +63,8 @@
   let strength = $state<Record<string, number>>({});
   let blend = $state<{ a: string; b: string } | null>(null);
   let bodyPicked = $state<string[]>([]);
+  let bodyMarks = $state<BodyMark[]>([]);
+  let bodyOpen = $state(false);
   let sheet = $state(false);
   let tag = $state('');
   let note = $state('');
@@ -247,6 +251,8 @@
     strength = Object.fromEntries(list.map((c) => [c.id, INTENSITY_DEFAULT]));
     blend = null;
     bodyPicked = [];
+    bodyMarks = [];
+    bodyOpen = false;
     if (reuse) {
       for (const c of list) {
         const id = con.get(c.id);
@@ -531,11 +537,13 @@
     raf = requestAnimationFrame(frame);
   }
 
+  const feelingsNow = () => selected.map((cid) => ({ conceptId: cid, intensity: strength[cid] ?? INTENSITY_DEFAULT }));
+
   async function save(): Promise<void> {
     if (saving || !selected.length) return;
     saving = true;
     saveError = false;
-    const feelings = selected.map((cid) => ({ conceptId: cid, intensity: strength[cid] ?? INTENSITY_DEFAULT }));
+    const feelings = feelingsNow();
     const entry: Entry = {
       id: crypto.randomUUID(),
       profileId: activeId(),
@@ -543,7 +551,7 @@
       feelings,
       ...(blend && blendInfo?.id ? { blendId: blendInfo.id } : {}),
       bodyStates: $state.snapshot(bodyPicked),
-      body: [],
+      body: $state.snapshot(bodyMarks),
       tag: tag.trim(),
       note: note.trim(),
       ...(canShare ? shareFields(shareLevel, talk, $state.snapshot(needs)) : { shareLevel: 'private' as const }),
@@ -740,6 +748,18 @@
         {t('tune.note.label')}
         <textarea bind:value={note} rows="3" maxlength="1000"></textarea>
       </label>
+      <button
+        type="button"
+        class="chip soft body-row"
+        aria-expanded={bodyOpen}
+        onclick={() => (bodyOpen = !bodyOpen)}
+        data-testid="sheet-body"
+      >
+        {t('bodymap.title')}{bodyMarks.length ? ` · ${t('bodymap.count').replace('{n}', String(bodyMarks.length))}` : ''}
+      </button>
+      {#if bodyOpen}
+        <BodyMap marks={bodyMarks} hue={moodOf(feelingsNow())?.hue ?? 0} onchange={(m) => (bodyMarks = m)} />
+      {/if}
       {#if canShare}
         <fieldset>
           <legend>{t('share.title')}</legend>
@@ -988,6 +1008,9 @@
     border-radius: 0.9rem;
     border: 1px solid rgb(255 255 255 / 0.2);
     background: rgb(255 255 255 / 0.06);
+  }
+  .body-row {
+    align-self: flex-start;
   }
   fieldset {
     margin: 0;

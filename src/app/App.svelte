@@ -5,6 +5,7 @@
   import AiSettings from './AiSettings.svelte';
   import CanvasLayer from './CanvasLayer.svelte';
   import City from './City.svelte';
+  import BodyNow from './BodyNow.svelte';
   import Dock from './Dock.svelte';
   import FirstRun from './FirstRun.svelte';
   import { firstRun, openFirstRun } from './first-run.svelte';
@@ -34,6 +35,7 @@
     '': 'nav.home',
     tune: 'nav.tune',
     log: 'nav.log',
+    body: 'nav.body',
     journal: 'nav.journal',
     city: 'nav.city',
     sandbox: 'nav.sandbox',
@@ -67,6 +69,8 @@
         <Lab />
       {:else if currentRoute() === 'log'}
         <QuickLog />
+      {:else if currentRoute() === 'body'}
+        <BodyNow />
       {:else if currentRoute() === 'intimate'}
         <Intimate />
       {:else if currentRoute() === 'people'}

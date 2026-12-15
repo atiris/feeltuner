@@ -11,6 +11,7 @@ export const HELP_TOPICS = [
   'mixed',
   'city',
   'what_now',
+  'body',
   'questions',
   'kids',
   'sharing',

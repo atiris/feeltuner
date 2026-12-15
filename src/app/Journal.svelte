@@ -3,7 +3,9 @@
   import { getDb } from '../data/db';
   import { activeId } from './session.svelte';
   import { listEntries, listEvents, saveEvent, setEntryDeleted, setEventDeleted, updateEntry } from '../data/entries';
-  import type { Entry, KeyEvent } from '../domain/entry';
+  import { moodOf, type Entry, type KeyEvent } from '../domain/entry';
+  import BodyFigure from './BodyFigure.svelte';
+  import { markFills, sideFor } from './body-figure';
   import { filterEntries, groupByDay, type JournalFilter } from '../domain/journal';
   import { FAMILY_IDS, model, type FamilyId } from '../domain/model';
   import { dock } from './dock-state.svelte';
@@ -77,6 +79,11 @@
     new Date(time).toLocaleTimeString(currentLang(), { hour: '2-digit', minute: '2-digit' });
 
   const names = (e: Entry): string => e.feelings.map((f) => msg(`concept.${f.conceptId}.label`)).join(' · ');
+  const bodyLabel = (e: Entry): string =>
+    t('journal.body').replace(
+      '{list}',
+      e.body.map((m) => `${msg(`bodymap.region.${m.region}`)} ${msg(`bodymap.sensation.${m.sensation}`)}`).join(', '),
+    );
   const preview = (note: string): string => (note.length > 90 ? `${note.slice(0, 90)}…` : note);
 
   function clearFilters(): void {
@@ -236,6 +243,17 @@
                     <span class="meta">{timeLabel(e.time)}{e.tag ? ` · ${e.tag}` : ''}</span>
                     {#if e.note}<span class="preview">{preview(e.note)}</span>{/if}
                   </span>
+                  {#if e.body.length}
+                    <span class="body" role="img" aria-label={bodyLabel(e)} data-testid="journal-body">
+                      <BodyFigure
+                        side={sideFor(dock.kids, e.body.map((m) => m.region))}
+                        fills={markFills(e.body)}
+                        hue={moodOf(e.feelings)?.hue ?? 0}
+                        height={44}
+                        kid={dock.kids}
+                      />
+                    </span>
+                  {/if}
                 </button>
               {:else}
                 {@const ev = item.event}
@@ -396,6 +414,10 @@
     display: flex;
     flex-direction: column;
     min-width: 0;
+    flex: 1;
+  }
+  .body {
+    flex: none;
   }
   .title {
     font-weight: 600;

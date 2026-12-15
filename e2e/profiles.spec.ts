@@ -23,6 +23,7 @@ test('parent logs for a child; guest mode keeps the owner journal out and wipes 
   await page.getByRole('button', { name: 'Log for Mia' }).click();
   await page.locator('[data-testid="kid-log"] .face').first().click();
   await expect(page.getByRole('status')).toContainText('Saved for Mia');
+  await page.getByTestId('body-after').getByRole('button', { name: 'Skip' }).click();
 
   // The child sees the entry, marked as logged by a parent, in their own journal only.
   await page.getByRole('button', { name: 'Switch profile' }).click();
