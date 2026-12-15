@@ -263,11 +263,15 @@
     {"id":"self_kindness","goal":"understand","for":"self","triggers":{"concepts":["shame","inadequacy","felt_rejected","guilt"],"districts":["mirror"]},"steps":3,"avoid_when":{"concepts":["panic"]}},
     {"id":"reach_out","goal":"reconnect","for":"self","triggers":{"concepts":["hopelessness","loneliness","felt_overlooked","grief","felt_rejected"]},"steps":3},
     {"id":"repair_talk","goal":"reconnect","for":"self","triggers":{"concepts":["betrayed","felt_misunderstood","resentment"]},"steps":3,"avoid_when":{"concepts":["panic","fear"]}},
+    {"id":"chest_slow_breath","goal":"body","for":"self","triggers":{"body":[{"regions":["chest","heart","throat"],"sensations":["tight","heavy","trembling"]}]},"steps":3,"pacer":true},
+    {"id":"knot_grounding","goal":"body","for":"self","triggers":{"body":[{"regions":["stomach","belly"],"sensations":["tight","butterflies","ache","heavy"]}]},"steps":3},
+    {"id":"shoulders_release","goal":"body","for":"self","triggers":{"body":[{"regions":["shoulders","back","head"],"sensations":["heavy","tight","ache"]}]},"steps":3},
     {"id":"listen_first","goal":"reconnect","for":"close","triggers":{},"steps":3},
     {"id":"ask_what_helps","goal":"reconnect","for":"close","triggers":{},"steps":3},
     {"id":"stay_near","goal":"body","for":"close","triggers":{"intensity":[4,5]},"steps":3},
     {"id":"child_calm_breath","goal":"body","for":"child","triggers":{"concepts":["fear","anxiety","anger","worry"]},"steps":3,"pacer":true},
     {"id":"child_name_feeling","goal":"understand","for":"child","triggers":{},"steps":3},
+    {"id":"child_tummy_hand","goal":"body","for":"child","triggers":{"body":[{"regions":["stomach","belly","chest","heart"],"sensations":["butterflies","tight","ache"]}]},"steps":3},
     {"id":"child_cozy_corner","goal":"redirect","for":"child","triggers":{"concepts":["sadness","boredom","loneliness"]},"steps":3}
   ]
 }

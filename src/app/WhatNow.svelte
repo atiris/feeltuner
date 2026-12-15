@@ -51,6 +51,7 @@
       (f) => kind === 'concept' && concepts.includes(f.conceptId),
     ),
     bodyStates: current?.bodyStates ?? [],
+    body: current?.body ?? [],
     districtId: kind === 'district' ? active : null,
     history: merged,
     audience: tab === 'me' ? 'self' : child ? 'child' : 'close',

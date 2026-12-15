@@ -1,11 +1,12 @@
 import { openDB, type DBSchema, type IDBPDatabase, type IDBPTransaction, type StoreNames } from 'idb';
+import { cleanMarks } from '../domain/body';
 import type { Entry, KeyEvent } from '../domain/entry';
 import { OWNER_ID, type Profile } from '../domain/profile';
 import type { Sealed } from './crypto';
 import type { Peer, ReceivedSnapshot } from './peers';
 
 export const DB_NAME = 'feeltuner';
-export const DB_VERSION = 4;
+export const DB_VERSION = 5;
 
 export interface SettingRecord {
   key: string;
@@ -68,6 +69,13 @@ const migrations: ((db: Db, tx: Upgrade) => void | Promise<void>)[] = [
   },
   (db) => {
     db.createObjectStore('intimate', { keyPath: 'id' });
+  },
+  // Body map: every entry carries its marks, none before.
+  async (_db, tx) => {
+    const entries = tx.objectStore('entries');
+    for (let cursor = await entries.openCursor(); cursor; cursor = await cursor.continue()) {
+      await cursor.update({ ...cursor.value, body: cleanMarks(cursor.value.body) });
+    }
   },
 ];
 

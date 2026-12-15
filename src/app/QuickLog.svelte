@@ -53,6 +53,7 @@
       time: Date.now(),
       feelings: [{ conceptId, intensity }],
       bodyStates: [],
+      body: [],
       tag: '',
       note: '',
       shareLevel: defaultShare(),

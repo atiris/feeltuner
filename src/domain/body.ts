@@ -1,0 +1,103 @@
+import type { Entry } from './entry';
+import type { FamilyId, Model } from './model';
+
+/** Places on the body map; `whole` is the whole body, outside the figure's parts. */
+export const BODY_REGIONS = [
+  'head',
+  'face',
+  'throat',
+  'chest',
+  'heart',
+  'stomach',
+  'belly',
+  'back',
+  'shoulders',
+  'arms',
+  'hands',
+  'legs',
+  'whole',
+] as const;
+export type BodyRegion = (typeof BODY_REGIONS)[number];
+
+export const BODY_SENSATIONS = [
+  'tight',
+  'heavy',
+  'warm',
+  'cold',
+  'trembling',
+  'butterflies',
+  'ache',
+  'energy',
+  'numb',
+] as const;
+export type BodySensation = (typeof BODY_SENSATIONS)[number];
+
+/** The simpler set a child picks from. */
+export const KID_SENSATIONS: readonly BodySensation[] = ['tight', 'warm', 'cold', 'butterflies', 'ache'];
+
+/** Where a feeling sits and how it feels there. */
+export interface BodyMark {
+  region: BodyRegion;
+  sensation: BodySensation;
+  /** 1..5, when given. */
+  intensity?: number;
+}
+
+/** More marks than this on one entry stop being a signal. */
+export const BODY_MARKS_MAX = 8;
+
+export const isRegion = (v: unknown): v is BodyRegion => (BODY_REGIONS as readonly unknown[]).includes(v);
+export const isSensation = (v: unknown): v is BodySensation => (BODY_SENSATIONS as readonly unknown[]).includes(v);
+
+/** Keeps only valid marks, one per region (the first wins), at most `BODY_MARKS_MAX`. */
+export function cleanMarks(raw: unknown): BodyMark[] {
+  if (!Array.isArray(raw)) return [];
+  const seen = new Set<BodyRegion>();
+  const out: BodyMark[] = [];
+  for (const x of raw) {
+    if (typeof x !== 'object' || x === null) continue;
+    const { region, sensation, intensity } = x as Record<string, unknown>;
+    if (!isRegion(region) || !isSensation(sensation) || seen.has(region)) continue;
+    seen.add(region);
+    const strength =
+      typeof intensity === 'number' && Number.isFinite(intensity) ? Math.min(5, Math.max(1, Math.round(intensity))) : undefined;
+    out.push(strength === undefined ? { region, sensation } : { region, sensation, intensity: strength });
+    if (out.length === BODY_MARKS_MAX) break;
+  }
+  return out;
+}
+
+/** The marks with this region set to `sensation`, replacing what was there. */
+export function withMark(marks: readonly BodyMark[], region: BodyRegion, sensation: BodySensation): BodyMark[] {
+  return cleanMarks([...marks.filter((m) => m.region !== region), { region, sensation }]);
+}
+
+export const withoutMark = (marks: readonly BodyMark[], region: BodyRegion): BodyMark[] =>
+  marks.filter((m) => m.region !== region);
+
+/** A body trigger of a support scenario: the region, and the sensations it fits (any when absent). */
+export interface BodyTrigger {
+  regions: BodyRegion[];
+  sensations?: BodySensation[];
+}
+
+export const marksMatch = (marks: readonly BodyMark[], t: BodyTrigger): boolean =>
+  marks.some((m) => t.regions.includes(m.region) && (!t.sensations || t.sensations.includes(m.sensation)));
+
+/** Per family, how often each region was marked: "where feelings live". */
+export type BodyHeat = Map<FamilyId, Map<BodyRegion, number>>;
+
+/** Counts the marks of live entries in [from, to], each under the family of the entry's strongest feeling. */
+export function bodyHeat(entries: readonly Entry[], from: number, to: number, m: Model): BodyHeat {
+  const heat: BodyHeat = new Map();
+  for (const e of entries) {
+    if (e.deletedAt !== undefined || e.time < from || e.time > to || !e.body.length || !e.feelings.length) continue;
+    const lead = e.feelings.reduce((a, b) => (b.intensity > a.intensity ? b : a));
+    const family = m.concepts.find((c) => c.id === lead.conceptId)?.family;
+    if (!family) continue;
+    const regions = heat.get(family) ?? new Map<BodyRegion, number>();
+    for (const mark of e.body) regions.set(mark.region, (regions.get(mark.region) ?? 0) + 1);
+    heat.set(family, regions);
+  }
+  return heat;
+}

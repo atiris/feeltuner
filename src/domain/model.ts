@@ -1,4 +1,5 @@
 import raw from '../content/model.json';
+import { isRegion, isSensation, type BodyTrigger } from './body';
 
 /**
  * The language-neutral emotion model (.specify/emotion-model.md). Every text lives in
@@ -145,6 +146,8 @@ export interface Scenario {
     concepts?: string[];
     families?: FamilyId[];
     bodyStates?: string[];
+    /** Body map marks; holds when any mark fits any of these. */
+    body?: BodyTrigger[];
     districts?: string[];
     /** Inclusive [min, max] of the strongest current feeling, 1..5. */
     intensity?: [number, number];
@@ -390,6 +393,10 @@ export function modelErrors(m: Model): string[] {
       if (!FAMILY_IDS.includes(id)) err(`${at}: unknown family "${id}"`);
     for (const id of s.triggers.bodyStates ?? [])
       if (!m.bodyStates.some((b) => b.id === id)) err(`${at}: unknown body state "${id}"`);
+    for (const b of s.triggers.body ?? []) {
+      if (!b.regions.length || !b.regions.every(isRegion)) err(`${at}: bad body regions`);
+      if (b.sensations && (!b.sensations.length || !b.sensations.every(isSensation))) err(`${at}: bad body sensations`);
+    }
     for (const id of s.triggers.districts ?? []) if (!districts.has(id)) err(`${at}: unknown district "${id}"`);
     const [lo, hi] = s.triggers.intensity ?? [1, 5];
     if (!inRange(lo, 1, 5) || !inRange(hi, lo, 5)) err(`${at}: bad intensity range`);

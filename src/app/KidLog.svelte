@@ -30,6 +30,7 @@
       time: Date.now(),
       feelings: [{ conceptId, intensity: INTENSITY_DEFAULT }],
       bodyStates: [],
+      body: [],
       tag: '',
       note: '',
       shareLevel: 'private',

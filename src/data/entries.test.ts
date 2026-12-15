@@ -10,6 +10,7 @@ const entry = (id: string, time: number, conceptId = 'worry', profileId = 'defau
   time,
   feelings: [{ conceptId, intensity: 3 }],
   bodyStates: [],
+  body: [],
   tag: '',
   note: '',
   shareLevel: 'private',

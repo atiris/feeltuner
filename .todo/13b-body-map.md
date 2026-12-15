@@ -8,13 +8,13 @@ Read: `.specify/product.md` (Core experience 14), `.specify/liquid-interaction.m
 Record a body sensation and its place in two taps on a figure instead of typing.
 
 ### Step 1 - Figure, data, journal and stats [opus]
-- [ ] Domain (`src/domain/body.ts`, pure): regions (head, face, throat, chest, heart,
+- [x] Domain (`src/domain/body.ts`, pure): regions (head, face, throat, chest, heart,
       stomach, belly, back, shoulders, arms, hands, legs, whole body) and sensations
       (tight, heavy, warm, cold, trembling, butterflies, ache, energy, numb); an
       entry carries `body: { region, sensation, intensity? }[]` (several marks
       allowed). IndexedDB schema version bump with an explicit upgrade function;
       export/import carry the field. Unit test for the upgrade and round trip.
-- [ ] `src/ui/BodyMap.svelte`: an original SVG figure (front / back flip by swipe or
+- [x] `src/ui/BodyMap.svelte`: an original SVG figure (front / back flip by swipe or
       button), soft liquid look; tap a region -> it fills with the current feeling's
       hue as a small spreading drop, a ring of sensation chips opens around the tap
       point within thumb reach; second tap saves the mark; tap a mark again to remove.
@@ -27,13 +27,13 @@ Record a body sensation and its place in two taps on a figure instead of typing.
 - [ ] Journal shows marks as a tiny figure thumbnail; stats get "where feelings live":
       a heat figure per family over the chosen period; what-now may use a frequent
       region (e.g. chest + anxiety -> breathing step first).
-- [ ] Support (`.specify/ai-support.md`): scenario triggers accept body marks
+- [x] Support (`.specify/ai-support.md`): scenario triggers accept body marks
       (region + sensation) in `src/domain/support.ts` and `model.json`; add 3-4
       scenarios that use them (chest tight -> slow breathing, stomach knot ->
       grounding, shoulders heavy -> release and rest) with reason codes and EN + SK
       texts; the AI summary in `src/ai/prompt.ts` lists the marks; the reason check
       accepts a body reason only when a trigger backs it; tests for both engines.
-- [ ] EN + SK texts written natively (region and sensation names, hints); help
+- [ ] EN + SK texts written natively (region and sensation names, hints: done); help
       center gets a short section on why body signals matter.
 - [ ] e2e: quick log a feeling, mark chest + tight in two taps, see it in the journal.
 
@@ -41,3 +41,29 @@ Record a body sensation and its place in two taps on a figure instead of typing.
 `npm run check`, `npm test`, `npm run e2e`, `git diff --check`. Playwright MCP at
 390x844 then 1440x900: two-tap marking works one-handed (left and right hand), kid
 figure, journal thumbnail, stats heat figure; screenshots judged by a Sonnet subagent.
+
+## Progress
+- 2026-12-16, session 1 (split at 3.4x context): domain, DB v5, figure components,
+  support + AI and their texts done; wiring, journal/stats, help topic and e2e open.
+- Decisions:
+  - Components live in `src/app/` (the project has no `src/ui/`): `BodyMap.svelte`
+    (interactive), `BodyFigure.svelte` (still figure for the journal thumbnail and the
+    stats heat figure), `body-figure.ts` (shapes; adult and kid drop figure, `sideOf`,
+    `regionFill`). Kid figure has no face/throat/belly/shoulders regions.
+  - One mark per region (`withMark` replaces); tapping a marked region removes it, the
+    list of marks below the figure removes too. `whole` is a chip under the figure.
+  - `Entry.body` is required; migration 5 writes `cleanMarks(body)` (so `[]`) into
+    every stored entry. No file export exists yet (plan 14 does backup), so the round
+    trip is the store's; snapshots to partners leave body marks out (private signal).
+  - Support: `triggers.body: {regions, sensations?}[]`, weight 3.5 (a body mark is
+    specific, it outranks a plain feeling match); scenarios chest_slow_breath,
+    knot_grounding, shoulders_release, child_tummy_hand. The parse check needs no
+    change: allowed reasons come from `reasonHits`. What-now "frequent region" is
+    covered by passing the entry's marks into the support input (chest + tight ->
+    chest_slow_breath first).
+- Next session: MENU_REACH 170 -> ~200 for a 7th dock bud `body` (route + `BodyNow`:
+  map first, then one feeling tile from `suggestConcepts`, saves a full entry);
+  Tune save sheet row (collapsed; replace the `body: []` placeholder in `save()`);
+  QuickLog + kid faces + KidLog: after the save, the map for that entry (skippable,
+  each change via `updateEntry`); Journal thumbnail; Stats heat figure per family
+  (`bodyHeat`); help topic `body` (EN + SK, add to `HELP_TOPICS`); e2e.

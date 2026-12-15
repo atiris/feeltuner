@@ -11,6 +11,7 @@ const entry = (id: string, concept: string, tag = '', helped?: Record<string, bo
   time: 1,
   feelings: [{ conceptId: concept, intensity: 3 }],
   bodyStates: [],
+  body: [],
   tag,
   note: '',
   shareLevel: 'private',

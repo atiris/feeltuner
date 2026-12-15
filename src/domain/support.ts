@@ -1,3 +1,4 @@
+import { marksMatch, type BodyMark } from './body';
 import type { Entry, Feeling } from './entry';
 import { model as defaultModel, type Goal, type Model, type Scenario, type SupportFor } from './model';
 import { needsSafetyCard, usuallyHelps } from './whatnow';
@@ -8,6 +9,8 @@ export type Urgency = 'none' | 'gentle' | 'safety';
 export interface SupportInput {
   feelings: readonly Feeling[];
   bodyStates: readonly string[];
+  /** Body map marks of the moment. */
+  body: readonly BodyMark[];
   /** The district the person has been living in lately, when known. */
   districtId: string | null;
   /** Past entries carrying "did it help?" taps. */
@@ -68,6 +71,7 @@ export function reasonHits(s: Scenario, input: SupportInput, m: Model = defaultM
   if (t.concepts?.some((id) => concepts.includes(id))) hits.push([3, 'feeling']);
   if (t.families?.some((id) => families.includes(id))) hits.push([2, 'family']);
   if (t.bodyStates?.some((id) => input.bodyStates.includes(id))) hits.push([1.5, 'body']);
+  if (t.body?.some((b) => marksMatch(input.body, b))) hits.push([3.5, 'body']);
   if (input.districtId && t.districts?.includes(input.districtId)) hits.push([1.5, 'district']);
 
   const hasTriggers = Object.keys(t).some((k) => k !== 'intensity');

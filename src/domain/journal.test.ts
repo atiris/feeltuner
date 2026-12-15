@@ -11,6 +11,7 @@ const entry = (id: string, time: number, conceptIds: string[], tag = ''): Entry 
   time,
   feelings: conceptIds.map((conceptId) => ({ conceptId, intensity: 3 })),
   bodyStates: [],
+  body: [],
   tag,
   note: '',
   shareLevel: 'private',

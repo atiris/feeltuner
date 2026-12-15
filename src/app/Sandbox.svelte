@@ -306,6 +306,7 @@
       feelings,
       ...(blendId ? { blendId } : {}),
       bodyStates: [],
+      body: [],
       tag: tag.trim(),
       note: note.trim(),
       shareLevel: 'private',

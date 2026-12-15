@@ -25,6 +25,7 @@ const entry = (id: string, profileId: string, time = 100): Entry => ({
   time,
   feelings: [{ conceptId: 'worry', intensity: 3 }],
   bodyStates: [],
+  body: [],
   tag: '',
   note: '',
   shareLevel: 'private',

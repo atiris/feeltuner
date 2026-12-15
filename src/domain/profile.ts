@@ -66,6 +66,7 @@ export function demoData(profileId: string, now: number): { entries: Entry[]; ev
     time: now - day * DAY_MS - 3_600_000,
     feelings: [{ conceptId, intensity }],
     bodyStates: [],
+    body: [],
     tag,
     note: '',
     shareLevel: 'private',

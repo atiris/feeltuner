@@ -5,6 +5,7 @@ import { suggestScenarios, type SupportInput } from './support';
 const input = (concept: string, intensity = 3, over: Partial<SupportInput> = {}): SupportInput => ({
   feelings: [{ conceptId: concept, intensity }],
   bodyStates: [],
+  body: [],
   districtId: null,
   history: [],
   audience: 'self',
@@ -38,6 +39,16 @@ describe('suggestScenarios', () => {
     for (const id of r.scenarioIds) {
       expect(['body', 'reconnect']).toContain(model.scenarios.find((s) => s.id === id)!.goal);
     }
+  });
+
+  it('puts the scenario of a body mark first, with the body reason', () => {
+    const r = suggestScenarios(input('anxiety', 3, { body: [{ region: 'chest', sensation: 'tight' }] }));
+    expect(r.scenarioIds[0]).toBe('chest_slow_breath');
+    expect(r.reasonCodes[0]).toBe('body');
+    const other = suggestScenarios(input('anxiety', 3, { body: [{ region: 'chest', sensation: 'warm' }] }));
+    expect(other.scenarioIds).not.toContain('chest_slow_breath');
+    const child = suggestScenarios(input('fear', 3, { audience: 'child', body: [{ region: 'stomach', sensation: 'butterflies' }] }));
+    expect(child.scenarioIds[0]).toBe('child_tummy_hand');
   });
 
   it('separates the audiences', () => {

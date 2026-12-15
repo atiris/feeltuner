@@ -12,6 +12,7 @@ const entry = (id: string, level: ShareLevel, ago: number, more: Partial<Entry> 
   time: NOW - ago,
   feelings: [{ conceptId: 'worry', intensity: 3 }],
   bodyStates: ['tense'],
+  body: [],
   tag: 'work',
   note: `note ${id}`,
   shareLevel: level,

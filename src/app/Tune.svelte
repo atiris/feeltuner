@@ -543,6 +543,7 @@
       feelings,
       ...(blend && blendInfo?.id ? { blendId: blendInfo.id } : {}),
       bodyStates: $state.snapshot(bodyPicked),
+      body: [],
       tag: tag.trim(),
       note: note.trim(),
       ...(canShare ? shareFields(shareLevel, talk, $state.snapshot(needs)) : { shareLevel: 'private' as const }),

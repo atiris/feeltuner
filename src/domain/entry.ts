@@ -1,4 +1,5 @@
 import { conceptColor, model as defaultModel, type Blend, type Model } from './model';
+import type { BodyMark } from './body';
 import type { ShareLevel } from './share';
 
 export const INTENSITY_MIN = 1;
@@ -21,6 +22,8 @@ export interface Entry {
   /** Curated blend of the two feelings, when they were blended and the pair is known. */
   blendId?: string;
   bodyStates: string[];
+  /** Where in the body the feelings sit; several regions allowed, one mark each. */
+  body: BodyMark[];
   tag: string;
   note: string;
   shareLevel: ShareLevel;

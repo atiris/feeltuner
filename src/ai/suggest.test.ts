@@ -12,6 +12,7 @@ const entry = (conceptId: string, daysAgo: number): Entry => ({
   time: NOW - daysAgo * 86_400_000,
   feelings: [{ conceptId, intensity: 3 }],
   bodyStates: [],
+  body: [],
   tag: 'SECRET-TAG',
   note: 'SECRET-NOTE about my boss',
   shareLevel: 'private',
@@ -20,6 +21,7 @@ const entry = (conceptId: string, daysAgo: number): Entry => ({
 const input = (over: Partial<SupportInput> = {}): SupportInput => ({
   feelings: [{ conceptId: 'worry', intensity: 2 }],
   bodyStates: [],
+  body: [],
   districtId: null,
   history: [entry('worry', 1), entry('sadness', 3)],
   audience: 'self',
@@ -82,6 +84,16 @@ describe('suggestSupport', () => {
   it('rejects a reason the scenario triggers do not back', async () => {
     const ask = vi.fn<Ask>(async () => answer(['worry_time'], ['district']));
     expect((await suggestSupport(input(), ask, NOW)).engine).toBe('rules');
+  });
+
+  it('lists body marks and accepts a body reason only when a body trigger backs it', async () => {
+    const body = [{ region: 'chest', sensation: 'tight' }] as const;
+    const ask = vi.fn<Ask>(async () => answer(['chest_slow_breath'], ['body']));
+    const r = await suggestSupport(input({ body }), ask, NOW);
+    expect(ask.mock.calls[0]![0].user).toContain('Felt in the body: tight in the chest.');
+    expect(r).toMatchObject({ scenarioIds: ['chest_slow_breath'], reasonCodes: ['body'], engine: 'model' });
+    const unbacked = vi.fn<Ask>(async () => answer(['worry_time'], ['body']));
+    expect((await suggestSupport(input({ body }), unbacked, NOW)).engine).toBe('rules');
   });
 
   it('never asks the model in a safety state', async () => {

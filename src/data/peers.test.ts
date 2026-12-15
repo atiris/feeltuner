@@ -39,6 +39,7 @@ describe('peers', () => {
         time: Date.now() - 1000,
         feelings: [{ conceptId: 'calm', intensity: 4 }],
         bodyStates: [],
+        body: [],
         tag: '',
         note: 'a walk helped',
         shareLevel: 'full',
