@@ -79,6 +79,11 @@ describe('suggestSupport', () => {
     }
   });
 
+  it('rejects a reason the scenario triggers do not back', async () => {
+    const ask = vi.fn<Ask>(async () => answer(['worry_time'], ['district']));
+    expect((await suggestSupport(input(), ask, NOW)).engine).toBe('rules');
+  });
+
   it('never asks the model in a safety state', async () => {
     const ask = vi.fn<Ask>(async () => answer(['worry_time'], ['feeling']));
     const r = await suggestSupport(input({ feelings: [{ conceptId: 'panic', intensity: 5 }] }), ask, NOW);

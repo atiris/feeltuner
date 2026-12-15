@@ -23,13 +23,13 @@ test('a mocked browser model picks a scenario and the app renders its own locali
   page.on('pageerror', (e) => errors.push(e.message));
   const external: string[] = [];
   page.on('request', (r) => !r.url().startsWith('http://127.0.0.1') && !r.url().startsWith('data:') && external.push(r.url()));
-  // A stand-in for the browser's built-in model: it picks the first offered exercise.
+  // A stand-in for the browser's built-in model: it picks the worry exercise.
   await page.addInitScript(() => {
     const session = {
       prompt: async (text: string) => {
-        const id = /^- ([a-z0-9_]+):/m.exec(text)?.[1] ?? '';
+        const id = 'worry_time';
         (window as unknown as { lastPrompt: string }).lastPrompt = text;
-        return JSON.stringify({ scenarioIds: [id], reasonCodes: ['general'], urgency: 'none' });
+        return JSON.stringify({ scenarioIds: [id], reasonCodes: ['feeling'], urgency: 'none' });
       },
       destroy: () => {},
     };
@@ -49,7 +49,7 @@ test('a mocked browser model picks a scenario and the app renders its own locali
   const support = dialog.getByTestId('support');
   await expect(support).toHaveAttribute('data-engine', 'model');
   await expect(support.getByTestId('ai-picked')).toHaveText('Chosen by the model on this device');
-  await expect(support.getByText('A gentle option for any moment.')).toBeVisible();
+  await expect(support.getByText('It fits how you feel now.')).toBeVisible();
   const prompt = await page.evaluate(() => (window as unknown as { lastPrompt: string }).lastPrompt);
   expect(prompt).toContain('Feelings now: worry');
   expect(external).toEqual([]);

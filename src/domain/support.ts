@@ -57,9 +57,11 @@ export function urgencyOf(input: SupportInput): Urgency {
   return strongestOf(input) >= STRONG ? 'gentle' : 'none';
 }
 
-function score(s: Scenario, input: SupportInput, m: Model, strongest: number, helpedGoals: ReadonlySet<Goal>): Scored | null {
+/** The reasons the person's own data backs for a scenario, each with its score weight; empty when no trigger fits. */
+export function reasonHits(s: Scenario, input: SupportInput, m: Model = defaultModel): [number, ReasonCode][] {
   const concepts = input.feelings.map((f) => f.conceptId);
   const families = concepts.flatMap((id) => m.concepts.find((c) => c.id === id)?.family ?? []);
+  const helpedGoals = new Set(concepts.flatMap((id) => usuallyHelps(input.history, id, m)));
   const t = s.triggers;
 
   const hits: [number, ReasonCode][] = [];
@@ -69,13 +71,18 @@ function score(s: Scenario, input: SupportInput, m: Model, strongest: number, he
   if (input.districtId && t.districts?.includes(input.districtId)) hits.push([1.5, 'district']);
 
   const hasTriggers = Object.keys(t).some((k) => k !== 'intensity');
-  if (hasTriggers && !hits.length) return null;
+  if (hasTriggers && !hits.length) return [];
   if (!hasTriggers && !t.intensity) hits.push([0.1, 'general']);
   if (!hasTriggers && t.intensity) hits.push([1, 'feeling']);
 
-  if (strongest >= STRONG && s.goal === 'body') hits.push([1.5, 'strong']);
+  if (strongestOf(input) >= STRONG && s.goal === 'body') hits.push([1.5, 'strong']);
   if ((SUPPORT_HELP_GOALS as readonly string[]).includes(s.goal) && helpedGoals.has(s.goal as Goal)) hits.push([2, 'helped']);
+  return hits;
+}
 
+function score(s: Scenario, input: SupportInput, m: Model): Scored | null {
+  const hits = reasonHits(s, input, m);
+  if (!hits.length) return null;
   const total = hits.reduce((sum, [w]) => sum + w, 0);
   const order: ReasonCode[] = ['helped', 'strong', 'feeling', 'body', 'family', 'district', 'general'];
   const reason = order.find((r) => hits.some(([, code]) => code === r)) ?? 'general';
@@ -86,12 +93,8 @@ const SUPPORT_HELP_GOALS = ['body', 'understand', 'express', 'redirect', 'anchor
 
 /** The rule engine: scores the scenarios against the current state and history. */
 export function suggestScenarios(input: SupportInput, m: Model = defaultModel): SupportResult {
-  const concepts = input.feelings.map((f) => f.conceptId);
-  const strongest = strongestOf(input);
-  const helpedGoals = new Set(concepts.flatMap((id) => usuallyHelps(input.history, id, m)));
-
   const picked = eligibleScenarios(input, m)
-    .flatMap((s) => score(s, input, m, strongest, helpedGoals) ?? [])
+    .flatMap((s) => score(s, input, m) ?? [])
     .sort((a, b) => b.score - a.score || a.scenario.id.localeCompare(b.scenario.id))
     .slice(0, MAX_SCENARIOS);
 

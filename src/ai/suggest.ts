@@ -1,6 +1,5 @@
-import { model as defaultModel, type Model, type Scenario } from '../domain/model';
-import { eligibleScenarios, suggestScenarios, urgencyOf, type ReasonCode, type SupportInput, type SupportResult } from '../domain/support';
-import { usuallyHelps } from '../domain/whatnow';
+import { model as defaultModel, type Model } from '../domain/model';
+import { eligibleScenarios, reasonHits, suggestScenarios, urgencyOf, type SupportInput, type SupportResult } from '../domain/support';
 import { parseModelResult } from './parse';
 import { buildPrompt, type ModelPrompt } from './prompt';
 
@@ -12,20 +11,6 @@ export interface Suggestion extends SupportResult {
 }
 
 export const MODEL_TIMEOUT_MS = 8000;
-
-/** The reason codes the person's own data backs for a scenario. */
-function reasonsFor(s: Scenario, input: SupportInput, helped: ReadonlySet<string>): ReasonCode[] {
-  const strongest = Math.max(0, ...input.feelings.map((f) => f.intensity));
-  return [
-    'feeling',
-    'family',
-    'general',
-    ...(input.bodyStates.length ? (['body'] as const) : []),
-    ...(input.districtId || input.history.length ? (['district'] as const) : []),
-    ...(strongest >= 4 && s.goal === 'body' ? (['strong'] as const) : []),
-    ...(helped.has(s.goal) ? (['helped'] as const) : []),
-  ];
-}
 
 /**
  * Both engines, one output. The rule engine always answers; the model is asked only
@@ -43,8 +28,7 @@ export async function suggestSupport(
   const eligible = eligibleScenarios(input, m);
   if (!ask || rules.urgency === 'safety' || !eligible.length) return rules;
 
-  const helped = new Set<string>(input.feelings.flatMap((f) => usuallyHelps(input.history, f.conceptId, m)));
-  const allowed = new Map(eligible.map((s) => [s.id, reasonsFor(s, input, helped)]));
+  const allowed = new Map(eligible.map((s) => [s.id, reasonHits(s, input, m).map(([, code]) => code)]));
   const abort = new AbortController();
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<never>((_, reject) => {
