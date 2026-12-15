@@ -1,6 +1,6 @@
 # 15 Visual and motion polish
 
-Depends on: 14-data-sync-settings.md, 13b-body-map.md, 14b-relay-server.md
+Depends on: 14-data-sync-settings.md, 13c-life-areas.md, 14b-relay-server.md
 Read: `.specify/liquid-interaction.md`, `.specify/product.md` (Product principles).
 
 ## Goal

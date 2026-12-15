@@ -33,6 +33,21 @@ copy its grouping, wording or artwork (Daylio EULA forbids reuse).
 Body and need states (tired, hungry, overloaded, need to be heard) are a separate
 small set that can accompany a feeling, so tiredness is not mistaken for sadness.
 
+## Life areas (where it comes from)
+
+Every entry can carry one or more life areas, picked by one tap, so the person
+and the people close to them can tell what a feeling is connected to: `self`
+(inner, no outside cause), `partner`, `kids`, `family` (parents, siblings,
+relatives), `work` (or school), `friends`, `health` (body, sleep, illness),
+`money`, `home` (household, chores, living), `leisure` (hobbies, rest, sport),
+`world` (news, society, events far away), `loss` (grief, endings). Kid mode uses
+`self`, `family`, `school`, `friends`, `play`, `body`. Free text tags stay for
+detail ("boss", "deadline"). Why: work and family cause many strong feelings, and
+knowing the source changes what helps; a partner who sees "it is about work"
+knows it is not about them. Stats show feelings per area over time, what-now
+picks steps by area (work: recovery after work, boundary; partner: talk; self:
+self-care), and a shared snapshot carries the area at level `feeling` and above.
+
 ## Question graph
 
 A directed graph of questions in `model.json`; answers are `yes`, `no`, `maybe`,

@@ -1,0 +1,36 @@
+# 13c Life areas - what a feeling is connected to
+
+Depends on: 13b-body-map.md
+Read: `.specify/emotion-model.md` (Life areas), `.specify/privacy-sharing.md`
+(Share levels).
+
+## Goal
+One tap says whether a feeling comes from work, the partner, kids, my inner self or
+another life area, so stats, advice and the partner's view can tell them apart.
+
+### Step 1 - Areas in data, logging, stats, advice and sharing
+- [ ] Domain: `src/domain/area.ts` (pure) with the adult and kid area ids from the
+      spec; `Entry.areas?: string[]` (free `tag` stays). IndexedDB schema version
+      bump with an explicit upgrade function (existing entries get no area, never a
+      guess); export/import carry the field; unit test for upgrade and round trip.
+- [ ] Logging: an area row of small liquid chips in the save sheet, quick log (after
+      the feeling, skippable, last used areas first) and kid log (kid set); entries
+      written for a child or partner keep their own areas. Icons are original simple
+      glyphs; texts EN + SK written natively.
+- [ ] Journal filter by area; stats "where it comes from": share of entries and
+      mean valence per area over the chosen period, and which feelings dominate
+      each area (counts, no percentages of a person); city districts unchanged.
+- [ ] What-now and the support rule engine take the area into account: add
+      area-specific steps to `model.json` content (work: decompress after work, set a
+      boundary, talk to a colleague; partner: talk request, needs; kids: co-regulate
+      first; self: self-care; health: rest, see a doctor when it persists) with EN +
+      SK texts; the AI prompt gets the area ids, output validation unchanged.
+- [ ] Sharing: the snapshot carries areas at level `feeling` and `full`; the peer
+      view says it plainly ("Lucia: stress, about work"), and partner advice for a
+      non-partner area says it is not about you and how to support.
+- [ ] e2e: quick log anger with area work, stats show it under work, the peer view
+      of a paired context shows "about work".
+
+## Finish
+`npm run check`, `npm test`, `npm run e2e`, `git diff --check`. Playwright MCP at
+390x844: picking an area costs one tap and can be skipped; SK wording fits.

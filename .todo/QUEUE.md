@@ -9,6 +9,7 @@ is prose; the runner reads dependencies and slot eligibility from each plan's
 header (`Depends on:`, `Parallel: yes`, `Touches:`).
 - [P2] 13-partner-intimate.md - share levels, QR exchange, intimate diary
 - [P2] 13b-body-map.md - two-tap body figure, uses 13's save sheet
+- [P2] 13c-life-areas.md - work, partner, kids... as the source of a feeling
 - [P2] 14-data-sync-settings.md - backup, backend seam, liquid settings
 - [P2] 14b-relay-server.md - opt-in relay and push on 14's SyncAdapter
 - [P2] 15-visual-polish.md - mobile-first polish pass over everything

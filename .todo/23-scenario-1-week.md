@@ -14,7 +14,8 @@ runner (this plan runs inside it). Fictional people and data only.
 Story:
 - An owner (left-handed, Slovak) logs own feelings for 7 simulated days at random
   times (fake clock, 3-6 entries a day, seeded random): tune with blends, quick log,
-  body map marks, notes, a pinned key event.
+  body map marks, life areas (a hard week at work next to home life), notes, a
+  pinned key event; stats separate work from partner and inner causes.
 - Logs for two children (one kid-mode profile used by the child itself, one logged
   by the parent), and the owner's feelings toward the partner.
 - Intimate diary: several entries (closeness, desire, sexual activity, mood and
