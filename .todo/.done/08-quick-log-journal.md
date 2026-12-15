@@ -32,4 +32,6 @@ Sonnet subagent.
 
 ## Progress
 - Step 1 done. Decisions: pinned key event = `events` record with `entryId` (no flag on the entry); quick log is the `log` route (long-press opens it), tap saves at 3 or the dragged strength on release; sheets are portalled to `body` because the app root is a stacking context below the dock; DB v2 only adds `byTime` indexes (no second-view review: two `createIndex` calls, no data rewrite). Skipped tests for plan 17: component tests of the sheets and filters UI.
-- Open: Playwright MCP pass at 390x844 with 40 seeded entries (Finish section).
+
+## Done - 2026-12-15
+Shipped: entries/events repository with soft delete and undo (DB v2 `byTime` indexes), quick log route (search, 8 usual drops, tap or vertical drag, 5 s undo toast), journal timeline with two-tone drops, event markers, filters (family, feeling, tag, range), entry and event sheets, dock tint following the latest live entry. Verified: check, test, e2e (16 pass); Playwright MCP at 390x844 with 40 seeded entries (scroll, filter, drag-to-strength, screenshots read directly, not by a subagent). Left out for plan 17: component tests of sheets and filter UI. Backlog: none.

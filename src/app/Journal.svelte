@@ -344,7 +344,6 @@
     font-size: var(--fs-0);
     font-weight: 600;
     color: var(--text-dim);
-    text-transform: capitalize;
   }
   .timeline ul {
     display: flex;

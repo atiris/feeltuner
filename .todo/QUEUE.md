@@ -7,7 +7,6 @@ listed here is never run. Lines whose plan has moved to `.todo/.done/` are
 skipped, and the session that finishes a plan removes its line. The order here
 is prose; the runner reads dependencies and slot eligibility from each plan's
 header (`Depends on:`, `Parallel: yes`, `Touches:`).
-- [P1] 08-quick-log-journal.md - fast logging and the journal, after tune saves entries
 - [P2] 09-city-stats.md - districts and long-term view, after there are entries
 - [P2] 10-what-now-help-onboarding.md - guidance, help center, first run
 - [P2] 10b-support-ai.md - support scenarios and on-device AI, extends what-now
