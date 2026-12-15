@@ -1,0 +1,12 @@
+/temp/
+node_modules/
+dist/
+dev-dist/
+.e2e/
+test-results/
+playwright-report/
+.playwright-mcp/
+coverage/
+*.protect.*
+.env*
+*.log

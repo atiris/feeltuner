@@ -1,0 +1,70 @@
+# Emotion model
+
+Language-neutral model in `src/content/model.json`; every text in the per-language
+files. Entries store concept ids only, so history and charts never break when the
+language changes.
+
+## Concepts
+
+About 45 concepts, each with: `id`, `family`, `valence` (-2..2), `arousal` (0..4),
+appraisal tags (`control`: high/low, `certainty`: certain/uncertain, `focus`:
+self/act/other/situation, `time`: past/now/future, `social`: alone/public/close),
+`level` (`core` = kids and quick, `extended` = adult default, `deep`), and a color
+derived from its family shifted by valence and arousal.
+
+Families (from the owner's taxonomy, each with one hue band):
+
+| id | name | valence / arousal | examples |
+|---|---|---|---|
+| threat | Threat and escape | neg / high | anxiety, fear, panic, worry |
+| obstacle | Obstacle and confrontation | neg / high | irritation, frustration, anger, contempt |
+| rejection | Rejection | neg / mid | disgust, aversion |
+| loss | Loss and low energy | neg / low | disappointment, sadness, boredom, hopelessness, loneliness |
+| social | Social self | neg-mixed / mid | embarrassment, shame, guilt, envy, jealousy |
+| approach | Approach and activation | pos / mid-high | curiosity, anticipation, joy, amusement, enthusiasm, pride |
+| calm | Calm and closeness | pos / low-mid | calm, relief, gratitude, affection, awe, hope, acceptance |
+| connection | Being with others | both poles | felt loved, accepted, heard, safe / rejected, overlooked, misunderstood |
+| mixed | Borderline and mixed | context | surprise, confusion, nostalgia, ambivalence |
+
+Coverage cross-check (owner's pointer): the emotion overview image on
+https://daylio.net/how-to-track-moods/ - use it only to spot missing concepts; never
+copy its grouping, wording or artwork (Daylio EULA forbids reuse).
+
+Body and need states (tired, hungry, overloaded, need to be heard) are a separate
+small set that can accompany a feeling, so tiredness is not mistaken for sadness.
+
+## Question graph
+
+A directed graph of questions in `model.json`; answers are `yes`, `no`, `maybe`,
+`dont_know` (`dont_know` shows an explanation with contrasting examples, then asks
+again or offers the candidates side by side). Root order follows the owner's decision
+map: 1) pleasant / unpleasant / maybe; 2) energy; 3) approach vs avoid vs loss vs social;
+4) control, certainty, focus, time as tie-breakers. Each answer re-weights all
+candidates (not a hard tree), so a "maybe" never dead-ends. At most 3-4 questions
+for adults, 2-3 picture questions for kids. Five universal questions are in help.
+
+## Blends (crossroads)
+
+Curated pairs with a name and meaning (joy + fear = stage fright / nervous
+anticipation; gratitude + sadness = farewell; anger + helplessness = injustice;
+pride + worry = new challenge; ...). An uncurated pair is shown as both feelings
+held at once, never an invented third emotion.
+
+## Districts (my city)
+
+5-7 districts as long-term zones, e.g. storm quarter (neg, high), lowlands (neg, low),
+mirror street (social self), bright square (pos, high), harbor (calm and closeness),
+crossroads (mixed). The current district is the weighted center of the last 7 days
+(exponential decay, intensity-weighted). A move is recorded when the district stays
+changed for 2+ days. District neighbors define realistic next steps (from lowlands
+via acceptance to the harbor, never straight to the bright square).
+
+## Languages
+
+One file per language (`src/content/locales/en.json`, `sk.json`) holds every UI
+string, concept label, gloss, kid text, example, question text, blend meaning,
+district text, what-now advice and the markdown help. Slovak is written natively, not
+translated word by word; where meanings differ, the label is the nearest native word
+and the gloss carries the nuance. A language switch is allowed at any time; a
+one-time note says wording may feel slightly different while records stay identical.
+A test enforces key parity and markdown validity.

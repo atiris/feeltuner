@@ -1,0 +1,46 @@
+# Architecture
+
+- Vite + TypeScript (strict) + Svelte 5 (runes), static output, hosted on GitHub Pages
+  (custom domain feeltuner.com later). Latest stable versions.
+- PWA: `vite-plugin-pwa` (Workbox), installable, fully offline after the first load.
+- Rendering: raw WebGL2 with own small helpers (no three.js) in `src/gfx/`; Canvas2D
+  fallback for the `static` tier.
+- Storage: IndexedDB through `idb`; one database per device, stores `profiles`,
+  `entries`, `events`, `settings`, `peers`, `snapshots`. A schema version with
+  explicit upgrade functions (a migration per version).
+- Crypto: WebCrypto only. QR: a small generator library and `BarcodeDetector` with a
+  JS decoder fallback.
+- Markdown for help: a tiny renderer limited to headings, bold, italics, lists and
+  links (no raw HTML).
+
+## Source layout
+
+```
+src/
+  app/        shell, router (hash based), stores, theme tokens
+  gfx/        WebGL context, tiers, drop, liquid field, fluid swirl, static fallback
+  domain/     pure TS: model types, question engine, blends, districts, stats
+  content/    model.json, locales/en.json, locales/sk.json
+  data/       IndexedDB repository, export/import, crypto
+  sync/       SyncAdapter, LocalAdapter, QR codec
+  features/   tune, quick-log, journal, city, sandbox, what-now, help, profiles,
+              partner, intimate, settings, onboarding
+  ui/         shared Svelte components (liquid toggle, sheet, chips)
+```
+
+`domain/` has no DOM or Svelte imports and carries the unit tests. Features talk to
+storage only through `data/`.
+
+## Checks
+
+- `npm run check` (svelte-check + tsc), `npm test` (Vitest), `npm run build`,
+  `npm run e2e` (Playwright, Chromium, mobile 390x844 and desktop 1440x900 projects).
+- UI work is verified with the Playwright MCP as a real user on a phone viewport;
+  screenshots go to `.e2e/` and are judged by a subagent.
+
+## Visual assets
+
+Dynamic visuals are code. Static artwork (app icons, maskable icon, social preview,
+kids onboarding illustrations) is produced by the owner with an image model from
+the prompts in `assets/prompts.md`; until a file exists, code uses a generated
+placeholder at the same path.
