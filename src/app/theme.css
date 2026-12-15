@@ -1,0 +1,92 @@
+:root {
+  /* Surfaces */
+  --ink-0: oklch(0.15 0.02 265);
+  --ink-1: oklch(0.19 0.025 265);
+  --ink-2: oklch(0.25 0.03 265);
+  --text: oklch(0.93 0.01 265);
+  --text-dim: oklch(0.72 0.02 265);
+
+  /* Emotion family hues (emotion-model.md); chroma/lightness shift per concept later */
+  --hue-threat: 25;
+  --hue-obstacle: 45;
+  --hue-rejection: 125;
+  --hue-loss: 255;
+  --hue-social: 330;
+  --hue-approach: 85;
+  --hue-calm: 195;
+  --hue-connection: 355;
+  --hue-mixed: 295;
+  --family-l: 0.74;
+  --family-c: 0.14;
+  --c-threat: oklch(var(--family-l) var(--family-c) var(--hue-threat));
+  --c-obstacle: oklch(var(--family-l) var(--family-c) var(--hue-obstacle));
+  --c-rejection: oklch(var(--family-l) var(--family-c) var(--hue-rejection));
+  --c-loss: oklch(var(--family-l) var(--family-c) var(--hue-loss));
+  --c-social: oklch(var(--family-l) var(--family-c) var(--hue-social));
+  --c-approach: oklch(var(--family-l) var(--family-c) var(--hue-approach));
+  --c-calm: oklch(var(--family-l) var(--family-c) var(--hue-calm));
+  --c-connection: oklch(var(--family-l) var(--family-c) var(--hue-connection));
+  --c-mixed: oklch(var(--family-l) var(--family-c) var(--hue-mixed));
+
+  /* Type scale: one variable font, fluid steps */
+  --font: 'Inter Variable', system-ui, sans-serif;
+  --fs-0: clamp(0.875rem, 0.84rem + 0.15vw, 0.95rem);
+  --fs-1: clamp(1rem, 0.96rem + 0.2vw, 1.1rem);
+  --fs-2: clamp(1.25rem, 1.15rem + 0.5vw, 1.5rem);
+  --fs-3: clamp(1.6rem, 1.4rem + 1vw, 2.2rem);
+  --fs-4: clamp(2.2rem, 1.8rem + 2vw, 3.4rem);
+
+  /* Safe-area insets */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+
+  --space: 1rem;
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: var(--ink-0);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: var(--fs-1);
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior: none;
+}
+
+#app {
+  position: relative;
+  min-height: 100dvh;
+  isolation: isolate;
+}
+
+/* Subtle film grain over the ink background, no image asset */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+  opacity: 0.06;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--c-calm);
+  outline-offset: 2px;
+}

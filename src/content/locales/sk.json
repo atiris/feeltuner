@@ -1,0 +1,16 @@
+{
+  "app.name": "FeelTuner",
+  "app.tagline": "Naladi sa na to, ako sa cítiš.",
+  "nav.home": "Domov",
+  "nav.tune": "Ladenie",
+  "nav.journal": "Denník",
+  "nav.city": "Mesto",
+  "nav.sandbox": "Pieskovisko",
+  "nav.settings": "Nastavenia",
+  "nav.help": "Pomoc",
+  "shell.comingSoon": "Toto miesto je zatiaľ prázdne.",
+  "settings.language": "Jazyk",
+  "settings.language.auto": "Automaticky",
+  "settings.language.en": "Angličtina",
+  "settings.language.sk": "Slovenčina"
+}

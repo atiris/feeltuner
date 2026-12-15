@@ -1,0 +1,16 @@
+{
+  "app.name": "FeelTuner",
+  "app.tagline": "Tune into how you feel.",
+  "nav.home": "Home",
+  "nav.tune": "Tune",
+  "nav.journal": "Journal",
+  "nav.city": "City",
+  "nav.sandbox": "Sandbox",
+  "nav.settings": "Settings",
+  "nav.help": "Help",
+  "shell.comingSoon": "This place is still empty.",
+  "settings.language": "Language",
+  "settings.language.auto": "Automatic",
+  "settings.language.en": "English",
+  "settings.language.sk": "Slovak"
+}
