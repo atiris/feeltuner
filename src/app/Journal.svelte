@@ -3,6 +3,7 @@
   import { getDb } from '../data/db';
   import { activeId } from './session.svelte';
   import { listEntries, listEvents, saveEvent, setEntryDeleted, setEventDeleted, updateEntry } from '../data/entries';
+  import { AREAS, type AreaId } from '../domain/area';
   import { moodOf, type Entry, type KeyEvent } from '../domain/entry';
   import BodyFigure from './BodyFigure.svelte';
   import { markFills, sideFor } from './body-figure';
@@ -31,17 +32,19 @@
   let family = $state<FamilyId | ''>('');
   let conceptId = $state('');
   let tag = $state('');
+  let area = $state<AreaId | ''>('');
   let range = $state<RangeId>('all');
   let openEntry = $state<Entry | null>(null);
   let whatNowEntry = $state<Entry | null>(null);
   let openEvent = $state<{ event: KeyEvent; isNew: boolean } | null>(null);
 
   const from = $derived(range === 'all' ? undefined : Date.now() - Number(range) * DAY_MS);
-  const active = $derived(!!family || !!conceptId || !!tag || range !== 'all');
+  const active = $derived(!!family || !!conceptId || !!tag || !!area || range !== 'all');
   const filter = $derived<JournalFilter>({
     ...(family ? { family } : {}),
     ...(conceptId ? { conceptId } : {}),
     ...(tag ? { tag } : {}),
+    ...(area ? { area } : {}),
     ...(from !== undefined ? { from } : {}),
   });
   const visibleEntries = $derived(filterEntries(entries, filter));
@@ -90,6 +93,7 @@
     family = '';
     conceptId = '';
     tag = '';
+    area = '';
     range = 'all';
   }
 
@@ -199,6 +203,15 @@
           <option value="">{t('journal.filter.any')}</option>
           {#each tags as value (value)}
             <option {value}>{value}</option>
+          {/each}
+        </select>
+      </label>
+      <label>
+        {t('journal.filter.area')}
+        <select bind:value={area} data-testid="filter-area">
+          <option value="">{t('journal.filter.any')}</option>
+          {#each AREAS as value (value)}
+            <option {value}>{t(`area.${value}` as MessageKey)}</option>
           {/each}
         </select>
       </label>

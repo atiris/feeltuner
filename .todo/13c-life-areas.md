@@ -18,7 +18,7 @@ another life area, so stats, advice and the partner's view can tell them apart.
       the feeling, skippable, last used areas first) and kid log (kid set); entries
       written for a child or partner keep their own areas. Icons are original simple
       glyphs; texts EN + SK written natively.
-- [ ] Journal filter by area; stats "where it comes from": share of entries and
+- [x] Journal filter by area; stats "where it comes from": share of entries and
       mean valence per area over the chosen period, and which feelings dominate
       each area (counts, no percentages of a person); city districts unchanged.
 - [ ] What-now and the support rule engine take the area into account: add
@@ -39,8 +39,10 @@ another life area, so stats, advice and the partner's view can tell them apart.
 - 2026-12-16, session 1: domain (`area.ts`, DB v6, tests) and logging done. `AreaChips`
   (always-visible chips in the save sheet, "more", `other` text), `AreaAfter` (the step
   after the body step in quick log and kid log). The kid picker shows `unknown` as a
-  chip; `school`, `play`, `body` exist for kids only. Open: journal filter + stats,
-  what-now/support/AI, sharing, e2e.
+  chip; `school`, `play`, `body` exist for kids only.
+- Session 2: journal filter (`JournalFilter.area`) and stats `areaStats` ("where it
+  comes from": count, share of entries that name any area, mean valence bar, top 3
+  feelings; same lookback as the body heat). Open: what-now/support/AI, sharing, e2e.
 
 ## Finish
 `npm run check`, `npm test`, `npm run e2e`, `git diff --check`. Playwright MCP at

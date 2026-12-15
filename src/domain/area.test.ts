@@ -1,9 +1,31 @@
 import { describe, expect, it } from 'vitest';
 import { MAIN_AREAS, cleanAreas, cleanOther, orderAreas } from './area';
 import type { Entry } from './entry';
+import { filterEntries } from './journal';
+import { areaStats } from './stats';
 
 const entry = (areas?: string[]): Entry =>
   ({ id: 'x', profileId: 'p', time: 1, feelings: [], bodyStates: [], body: [], tag: '', note: '', shareLevel: 'private', areas }) as unknown as Entry;
+
+describe('areaStats and the area filter', () => {
+  const felt = (areas: string[] | undefined, conceptId: string): Entry =>
+    ({ ...entry(areas), feelings: [{ conceptId, intensity: 3 }] }) as Entry;
+
+  it('counts entries per area with mean valence and dominant feelings', () => {
+    const entries = [felt(['work'], 'anxiety'), felt(['work', 'home'], 'anxiety'), felt(['home'], 'calm'), felt(undefined, 'fear')];
+    const stats = areaStats(entries);
+    expect(stats.map((s) => [s.area, s.count])).toEqual([['home', 2], ['work', 2]]);
+    const work = stats.find((s) => s.area === 'work')!;
+    expect(work.share).toBeCloseTo(2 / 3);
+    expect(work.valence).toBeLessThan(0);
+    expect(work.top[0]).toEqual({ conceptId: 'anxiety', count: 2 });
+  });
+
+  it('filters the journal by area', () => {
+    const entries = [felt(['work'], 'calm'), felt(['home'], 'calm'), felt(undefined, 'calm')];
+    expect(filterEntries(entries, { area: 'work' })).toEqual([entries[0]]);
+  });
+});
 
 describe('areas', () => {
   it('keeps valid distinct ids and drops the rest', () => {

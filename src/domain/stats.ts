@@ -1,4 +1,5 @@
-import type { Entry } from './entry';
+import { cleanAreas, type AreaId } from './area';
+import { moodOf, type Entry } from './entry';
 import { FAMILY_IDS, model as defaultModel, type FamilyId, type Model } from './model';
 
 export type Bucket = 'week' | 'month';
@@ -69,6 +70,39 @@ export function intensityTrend(entries: readonly Entry[], bucket: Bucket): Inten
     const all = es.flatMap((e) => e.feelings.map((f) => f.intensity));
     return { start, mean: all.length ? all.reduce((a, b) => a + b, 0) / all.length : null };
   });
+}
+
+export interface AreaStat {
+  area: AreaId;
+  /** Entries that name the area. */
+  count: number;
+  /** Share of the entries that name any area (an entry with two areas counts in both). */
+  share: number;
+  /** Mean valence of those entries, -1..1. */
+  valence: number;
+  /** The feelings that dominate the area, by number of entries. */
+  top: ConceptCount[];
+}
+
+/** Where the feelings come from over the given entries, the most named area first. */
+export function areaStats(entries: readonly Entry[], topLimit = 3, m: Model = defaultModel): AreaStat[] {
+  const by = new Map<AreaId, Entry[]>();
+  let named = 0;
+  for (const e of live(entries)) {
+    const areas = cleanAreas(e.areas);
+    if (!areas || !moodOf(e.feelings, m)) continue;
+    named += 1;
+    for (const a of areas) by.set(a, [...(by.get(a) ?? []), e]);
+  }
+  return [...by]
+    .map(([area, list]) => ({
+      area,
+      count: list.length,
+      share: list.length / named,
+      valence: list.reduce((s, e) => s + moodOf(e.feelings, m)!.valence, 0) / list.length,
+      top: topConcepts(list, topLimit),
+    }))
+    .sort((a, b) => b.count - a.count || a.area.localeCompare(b.area));
 }
 
 export interface ConceptCount {

@@ -1343,5 +1343,11 @@
   "area.play": "Hra",
   "area.body": "Moje telo",
   "area.unknown": "Neviem",
-  "area.other": "Niečo iné"
+  "area.other": "Niečo iné",
+  "journal.filter.area": "Odkiaľ prichádza",
+  "stats.areas": "Odkiaľ pocity prichádzajú",
+  "stats.areas.row": "záznamov: {n}, {share} % z tých s oblasťou",
+  "stats.areas.mood": "Priemerná nálada: nepríjemná vľavo, príjemná vpravo",
+  "stats.areas.note": "Za posledných {n} dní. Pruh ukazuje priemernú náladu záznamov, riadok pod ním pocity, ktoré sa objavili najčastejšie.",
+  "stats.areas.empty": "Keď pri pocite povieš, odkiaľ prichádza, uvidíš tu, ktoré časti života nesú ktoré pocity."
 }

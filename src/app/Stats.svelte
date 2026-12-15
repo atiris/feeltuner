@@ -5,7 +5,7 @@
   import BodyFigure from './BodyFigure.svelte';
   import { sideOf, type Side } from './body-figure';
   import { dock } from './dock-state.svelte';
-  import { conceptTagTable, familyShares, intensityTrend, topConcepts, type Bucket } from '../domain/stats';
+  import { areaStats, conceptTagTable, familyShares, intensityTrend, topConcepts, type Bucket } from '../domain/stats';
   import { conceptCss } from './drop-style';
   import { currentLang, t, type MessageKey } from './i18n.svelte';
   import { routeHref } from './routes';
@@ -85,6 +85,10 @@
       const sides: Side[] = back ? ['front', 'back'] : ['front'];
       return [{ family, fills, sides, hue: model.families.find((f) => f.id === family)!.color.h }];
     });
+  });
+  const lifeAreas = $derived.by(() => {
+    const from = Date.now() - HEAT_DAYS[bucket] * 86_400_000;
+    return areaStats(entries.filter((e) => e.time >= from));
   });
   const maxTop =$derived(Math.max(1, ...top.map((c) => c.count)));
 </script>
@@ -171,6 +175,27 @@
       {/if}
     </section>
 
+    <section data-testid="stats-areas">
+      <h3>{t('stats.areas')}</h3>
+      {#if lifeAreas.length}
+        <ul class="areas">
+          {#each lifeAreas as a (a.area)}
+            <li data-area={a.area}>
+              <strong>{msg(`area.${a.area}`)}</strong>
+              <span>{t('stats.areas.row').replace('{n}', String(a.count)).replace('{share}', String(Math.round(a.share * 100)))}</span>
+              <span class="valence" aria-label={t('stats.areas.mood')}>
+                <span class="bar" style:inline-size="{Math.round(((a.valence + 1) / 2) * 100)}%"></span>
+              </span>
+              <span class="dim">{a.top.map((c) => `${msg(`concept.${c.conceptId}.label`)} ${c.count}`).join(', ')}</span>
+            </li>
+          {/each}
+        </ul>
+        <p class="note">{t('stats.areas.note').replace('{n}', String(HEAT_DAYS[bucket]))}</p>
+      {:else}
+        <p class="note">{t('stats.areas.empty')}</p>
+      {/if}
+    </section>
+
     <section>
       <h3>{t('stats.table')}</h3>
       {#if table.tags.length}
@@ -251,6 +276,36 @@
     align-items: center;
     gap: 0.3rem;
     font-size: var(--fs-0);
+    color: var(--text-dim);
+  }
+  .areas {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+  }
+  .areas li {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    font-size: var(--fs-0);
+  }
+  .valence {
+    display: block;
+    block-size: 0.35rem;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.14);
+    overflow: hidden;
+  }
+  .bar {
+    display: block;
+    block-size: 100%;
+    border-radius: inherit;
+    background: var(--text);
+  }
+  .dim {
     color: var(--text-dim);
   }
   .figures {

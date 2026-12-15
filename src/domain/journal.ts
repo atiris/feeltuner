@@ -1,3 +1,4 @@
+import type { AreaId } from './area';
 import type { Entry, KeyEvent } from './entry';
 import { model as defaultModel, type Audience, type Concept, type FamilyId, type Model } from './model';
 
@@ -85,6 +86,7 @@ export interface JournalFilter {
   family?: FamilyId;
   conceptId?: string;
   tag?: string;
+  area?: AreaId;
   /** Inclusive epoch milliseconds. */
   from?: number;
 }
@@ -96,6 +98,7 @@ export function filterEntries(entries: readonly Entry[], f: JournalFilter, m: Mo
     (e) =>
       (f.from === undefined || e.time >= f.from) &&
       (f.tag === undefined || e.tag === f.tag) &&
+      (f.area === undefined || !!e.areas?.includes(f.area)) &&
       (f.conceptId === undefined || e.feelings.some((x) => x.conceptId === f.conceptId)) &&
       (f.family === undefined || e.feelings.some((x) => familyOf.get(x.conceptId) === f.family)),
   );
