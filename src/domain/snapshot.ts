@@ -1,3 +1,4 @@
+import { cleanAreas, type AreaId } from './area';
 import { currentDistrict } from './districts';
 import { clampIntensity, type Entry, type Feeling } from './entry';
 import { model as defaultModel, type Model } from './model';
@@ -20,6 +21,8 @@ export interface SharedEntry {
   note?: string;
   talk?: true;
   needs?: Need[];
+  /** Life areas the feeling comes from (ids only, never the free `other` text). */
+  areas?: AreaId[];
 }
 
 /** What a person sends the people close to them: only what their share levels allow. */
@@ -52,12 +55,14 @@ export function buildSnapshot(
       .map((e): SharedEntry => {
         const needs = cleanNeeds(e.needs ?? []);
         const note = e.shareLevel === 'full' ? e.note.trim().slice(0, NOTE_MAX) : '';
+        const areas = cleanAreas(e.areas);
         return {
           time: e.time,
           feelings: e.feelings.map((f) => ({ conceptId: f.conceptId, intensity: f.intensity })),
           ...(note ? { note } : {}),
           ...(e.shareLevel === 'full' && e.talk ? { talk: true as const } : {}),
           ...(needs.length ? { needs } : {}),
+          ...(areas ? { areas } : {}),
         };
       }),
     needs: cleanNeeds(status?.needs ?? []),
@@ -88,6 +93,7 @@ export function readSnapshot(raw: unknown, now: number, m: Model = defaultModel)
     if (!feelings.length) return [];
     const note = typeof e.note === 'string' ? e.note.trim().slice(0, NOTE_MAX) : '';
     const needs = cleanNeeds(strings(e.needs));
+    const areas = cleanAreas(e.areas);
     return [
       {
         time: e.time,
@@ -95,6 +101,7 @@ export function readSnapshot(raw: unknown, now: number, m: Model = defaultModel)
         ...(note ? { note } : {}),
         ...(e.talk === true ? { talk: true as const } : {}),
         ...(needs.length ? { needs } : {}),
+        ...(areas ? { areas } : {}),
       },
     ];
   });
@@ -105,6 +112,12 @@ export function readSnapshot(raw: unknown, now: number, m: Model = defaultModel)
     needs: cleanNeeds(strings(r.needs)),
   };
 }
+
+/** True when the latest shared entry names areas that surely do not include the partner reading it. */
+export const notAboutYou = (s: Snapshot): boolean => {
+  const areas = s.entries[0]?.areas;
+  return !!areas && !areas.some((a) => a === 'partner' || a === 'unknown' || a === 'other');
+};
 
 /**
  * The advice a partner reads under "what can we do from our position": the strongest

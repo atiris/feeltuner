@@ -14,7 +14,7 @@
     type ReceivedSnapshot,
   } from '../data/peers';
   import { isKidMode } from '../domain/profile';
-  import { closeAdvice } from '../domain/snapshot';
+  import { closeAdvice, notAboutYou } from '../domain/snapshot';
   import { unb64url, type PairingCard } from '../sync/crypto';
   import { Assembler, type Assembled } from '../sync/qr';
   import { currentLang, t, type MessageKey } from './i18n.svelte';
@@ -240,6 +240,9 @@
                     <li data-shared-entry>
                       <span class="muted">{when(e.time)}</span>
                       <span>{e.feelings.map((f) => `${msg(`concept.${f.conceptId}.label`)} ${f.intensity}/5`).join(', ')}</span>
+                      {#if e.areas}
+                        <span data-testid="peer-areas">{e.areas.map((a) => msg(`people.about.${a}`)).join(', ')}</span>
+                      {/if}
                       {#if e.note}<span class="note">{e.note}</span>{/if}
                     </li>
                   {/each}
@@ -248,6 +251,7 @@
               {#if advice}
                 <div class="advice" data-testid="peer-advice">
                   <h5>{t('people.forClose')}</h5>
+                  {#if notAboutYou(snap)}<p data-testid="not-about-you">{t('people.notAboutYou')}</p>{/if}
                   <p>{msg(`advice.${advice.kind}.${advice.id}.for_close`)}</p>
                 </div>
               {/if}

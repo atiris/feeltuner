@@ -29,7 +29,7 @@ another life area, so stats, advice and the partner's view can tell them apart.
       e.g. work 4+ times this week) in `src/domain/support.ts`, area reason codes
       backed only by such triggers; `src/ai/prompt.ts` sends area ids and frequent
       areas, never the `other` free text; tests for both engines.
-- [ ] Sharing: the snapshot carries areas at level `feeling` and `full`; the peer
+- [x] Sharing: the snapshot carries areas at level `feeling` and `full`; the peer
       view says it plainly ("Lucia: stress, about work"), and partner advice for a
       non-partner area says it is not about you and how to support.
 - [ ] e2e: quick log anger with area work, stats show it under work, the peer view
@@ -42,7 +42,7 @@ another life area, so stats, advice and the partner's view can tell them apart.
   chip; `school`, `play`, `body` exist for kids only.
 - Session 2: journal filter (`JournalFilter.area`) and stats `areaStats` ("where it
   comes from": count, share of entries that name any area, mean valence bar, top 3
-  feelings; same lookback as the body heat). Open: sharing, e2e.
+  feelings; same lookback as the body heat). Open: e2e.
 - Session 3: support engines. Triggers `areas` (current entry) and `areasOften`
   (areas named on `min` entries in the last 7 days, min 2-7); one `area` reason code
   for both. `SupportInput.areas` + optional `now`. 8 area scenarios (self audience).

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Entry } from './entry';
 import type { ShareLevel } from './share';
-import { buildSnapshot, closeAdvice, readSnapshot } from './snapshot';
+import { buildSnapshot, closeAdvice, notAboutYou, readSnapshot } from './snapshot';
 
 const NOW = 1_800_000_000_000;
 const H = 3_600_000;
@@ -43,6 +43,32 @@ describe('snapshot', () => {
     for (const hidden of ['anger', 'tense', 'work', 'note private', 'note district', 'note feeling', 'gone']) {
       expect(text).not.toContain(hidden);
     }
+  });
+
+  it('carries areas as ids at feeling and full, never the free text, and reads them back', () => {
+    const s = buildSnapshot(
+      [
+        entry('a', 'feeling', H, { areas: ['work', 'other'], areaOther: 'SECRET' }),
+        entry('b', 'district', 2 * H, { areas: ['kids'] }),
+      ],
+      null,
+      NOW,
+    );
+    expect(s.entries).toHaveLength(1);
+    expect(s.entries[0]!.areas).toEqual(['work', 'other']);
+    expect(JSON.stringify(s)).not.toContain('SECRET');
+    const read = readSnapshot(JSON.parse(JSON.stringify(s)), NOW)!;
+    expect(read.entries[0]!.areas).toEqual(['work', 'other']);
+    const bad = readSnapshot({ ...s, entries: [{ ...s.entries[0], areas: ['bogus'] }] }, NOW)!;
+    expect(bad.entries[0]!.areas).toBeUndefined();
+  });
+
+  it('tells a partner when a feeling is not about them', () => {
+    const snap = (areas: Entry['areas']) => buildSnapshot([entry('a', 'feeling', H, { areas })], null, NOW);
+    expect(notAboutYou(snap(['work']))).toBe(true);
+    expect(notAboutYou(snap(['work', 'partner']))).toBe(false);
+    expect(notAboutYou(snap(['unknown']))).toBe(false);
+    expect(notAboutYou(snap(undefined))).toBe(false);
   });
 
   it('has no district when nothing is shared', () => {
