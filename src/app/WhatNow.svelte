@@ -5,7 +5,9 @@
   import { blendOf, type Entry } from '../domain/entry';
   import { model, type Goal } from '../domain/model';
   import { helpedKey, ledHere, needsSafetyCard, usuallyHelps, withHelped } from '../domain/whatnow';
+  import { suggestScenarios } from '../domain/support';
   import { dock } from './dock-state.svelte';
+  import SupportCards from './SupportCards.svelte';
   import HelpLink from './HelpLink.svelte';
   import { t, type MessageKey } from './i18n.svelte';
   import Sheet from './Sheet.svelte';
@@ -40,6 +42,18 @@
     const [a, b] = concepts;
     return concepts.length === 2 && a && b ? blendOf(a, b) : undefined;
   });
+  let child = $state(false);
+  const support = $derived(
+    suggestScenarios({
+      feelings: (current?.feelings ?? concepts.map((conceptId) => ({ conceptId, intensity: 3 }))).filter(
+        (f) => kind === 'concept' && concepts.includes(f.conceptId),
+      ),
+      bodyStates: current?.bodyStates ?? [],
+      districtId: kind === 'district' ? active : null,
+      history: merged,
+      audience: tab === 'me' ? 'self' : child ? 'child' : 'close',
+    }),
+  );
   const name = $derived(msg(kind === 'district' ? `district.${active}.name` : `concept.${active}.label`));
   const key = (suffix: string): string => `advice.${kind}.${active}.${suffix}`;
 
@@ -148,7 +162,15 @@
     {/if}
   {:else if advice}
     <p data-testid="for-close">{msg(key('for_close'))}</p>
+    <label class="check">
+      <input type="checkbox" bind:checked={child} />
+      {t('support.child')}
+    </label>
   {/if}
+
+  {#key `${tab}.${child}.${active}`}
+    <SupportCards result={support} />
+  {/key}
 
   <div class="actions">
     <button type="button" class="btn" onclick={onclose}>{t('whatnow.close')}</button>
@@ -169,6 +191,12 @@
   p {
     margin: 0;
     line-height: 1.5;
+  }
+  .check {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
   }
   .subject {
     font-size: var(--fs-1);

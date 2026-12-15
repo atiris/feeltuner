@@ -17,8 +17,13 @@ test('what now from the journal remembers what helped; the help center searches'
   const dialog = page.getByRole('dialog', { name: 'What now' });
   await expect(dialog.getByTestId('safety')).toBeVisible();
   await dialog.locator('.step').first().getByRole('button', { name: 'It helped' }).click();
+  await dialog.getByTestId('support').getByRole('button', { name: 'Try it' }).first().click();
+  await expect(dialog.getByTestId('support-step')).not.toBeEmpty();
+  await dialog.getByRole('button', { name: 'Next' }).click();
+  await expect(dialog.getByText('Step 2 / 3')).toBeVisible();
   await dialog.getByRole('tab', { name: 'For someone close' }).click();
   await expect(dialog.getByTestId('for-close')).not.toBeEmpty();
+  await expect(dialog.getByTestId('support')).toBeVisible();
   await dialog.getByRole('tab', { name: 'For me' }).click();
   await expect(dialog.getByTestId('usual')).toBeVisible();
   await dialog.getByRole('button', { name: 'Close' }).click();

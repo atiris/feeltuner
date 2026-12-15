@@ -1,0 +1,133 @@
+<script lang="ts">
+  import { model } from '../domain/model';
+  import type { SupportResult } from '../domain/support';
+  import { t, type MessageKey } from './i18n.svelte';
+
+  interface Props {
+    result: SupportResult;
+  }
+  let { result }: Props = $props();
+
+  const msg = (key: string): string => t(key as MessageKey);
+
+  let openId = $state<string | null>(null);
+  let step = $state(1);
+
+  const scenario = $derived(model.scenarios.find((s) => s.id === openId));
+
+  function open(id: string): void {
+    openId = id;
+    step = 1;
+  }
+</script>
+
+{#if result.scenarioIds.length}
+  <section data-testid="support">
+    <h4>{t('support.title')}</h4>
+    {#if scenario}
+      <div class="card" data-testid="support-card" data-scenario={scenario.id}>
+        <span class="goal">{msg(`whatnow.goal.${scenario.goal}`)}</span>
+        <strong>{msg(`support.${scenario.id}.name`)}</strong>
+        {#if scenario.pacer}
+          <div class="pacer" role="img" aria-label={t('support.pacer')}><span class="drop"></span></div>
+        {/if}
+        <p class="muted">{t('support.step')} {step} / {scenario.steps}</p>
+        <p data-testid="support-step">{msg(`support.${scenario.id}.step.${step}`)}</p>
+        <div class="actions">
+          <button type="button" class="btn soft" disabled={step === 1} onclick={() => (step -= 1)}>
+            {t('support.back')}
+          </button>
+          {#if step < scenario.steps}
+            <button type="button" class="btn" onclick={() => (step += 1)}>{t('support.next')}</button>
+          {:else}
+            <button type="button" class="btn" onclick={() => (openId = null)}>{t('support.done')}</button>
+          {/if}
+        </div>
+      </div>
+    {:else}
+      <ul class="list">
+        {#each result.scenarioIds as id, i (id)}
+          <li class="card">
+            <strong>{msg(`support.${id}.name`)}</strong>
+            <p class="muted">{msg(`support.reason.${result.reasonCodes[i]}`)}</p>
+            <button type="button" class="btn soft small" onclick={() => open(id)} data-scenario={id}>
+              {t('support.start')}
+            </button>
+          </li>
+        {/each}
+      </ul>
+    {/if}
+  </section>
+{/if}
+
+<style>
+  h4 {
+    margin: 0.6rem 0 0.2rem;
+    font-size: var(--fs-0);
+    color: var(--text-dim);
+    font-weight: 600;
+  }
+  p {
+    margin: 0;
+    line-height: 1.5;
+  }
+  .muted,
+  .goal {
+    color: var(--text-dim);
+    font-size: var(--fs-0);
+  }
+  .list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+  .card {
+    padding: 0.8rem 1rem;
+    border-radius: 1.2rem;
+    border: 1px solid rgb(255 255 255 / 0.16);
+    background: rgb(255 255 255 / 0.05);
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+  .small {
+    min-height: 2.75rem;
+    font-size: var(--fs-0);
+    align-self: flex-start;
+  }
+  .pacer {
+    display: grid;
+    place-items: center;
+    height: 6rem;
+  }
+  .drop {
+    width: 3rem;
+    height: 3rem;
+    border-radius: 55% 45% 50% 50% / 60% 60% 40% 40%;
+    background: color-mix(in oklab, var(--c-calm) 70%, white);
+    animation: breathe 16s ease-in-out infinite;
+  }
+  /* Box breathing: in 4 s, hold 4 s, out 4 s, hold 4 s. */
+  @keyframes breathe {
+    0%,
+    100% {
+      transform: scale(0.6);
+    }
+    25%,
+    50% {
+      transform: scale(1.6);
+    }
+    75% {
+      transform: scale(0.6);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .drop {
+      animation: none;
+      transform: scale(1.1);
+    }
+  }
+</style>

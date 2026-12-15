@@ -132,6 +132,30 @@ export interface Advice {
   steps: Goal[];
 }
 
+export const SUPPORT_GOALS = [...GOALS, 'reconnect'] as const;
+export type SupportGoal = (typeof SUPPORT_GOALS)[number];
+export type SupportFor = 'self' | 'close' | 'child';
+
+/** A support playbook (.specify/ai-support.md); its texts live under `support.<id>.*`. */
+export interface Scenario {
+  id: string;
+  goal: SupportGoal;
+  for: SupportFor;
+  triggers: {
+    concepts?: string[];
+    families?: FamilyId[];
+    bodyStates?: string[];
+    districts?: string[];
+    /** Inclusive [min, max] of the strongest current feeling, 1..5. */
+    intensity?: [number, number];
+  };
+  /** Number of guided steps; each has a locale text. */
+  steps: number;
+  /** Draw the breathing pacer beside the steps. */
+  pacer?: boolean;
+  avoid_when?: { concepts?: string[]; families?: FamilyId[] };
+}
+
 export interface Model {
   version: number;
   families: Family[];
@@ -142,6 +166,7 @@ export interface Model {
   blends: Blend[];
   districts: District[];
   advice: Advice[];
+  scenarios: Scenario[];
 }
 
 export const DEFAULT_EFFECTS: Record<Exclude<Answer, 'dont_know'>, AnswerEffect> = {
@@ -214,6 +239,10 @@ export const textKeys = {
     ...a.steps.map((g) => `advice.${a.kind}.${a.id}.step.${g}`),
     `advice.${a.kind}.${a.id}.for_close`,
   ],
+  scenario: (s: Scenario) => [
+    `support.${s.id}.name`,
+    ...Array.from({ length: s.steps }, (_, i) => `support.${s.id}.step.${i + 1}`),
+  ],
 };
 
 /** Every locale key the model needs. */
@@ -226,6 +255,7 @@ export function modelTextKeys(model: Model): string[] {
     ...model.blends.flatMap((b) => textKeys.blend(b.id)),
     ...model.districts.flatMap((d) => textKeys.district(d.id)),
     ...model.advice.flatMap(textKeys.advice),
+    ...model.scenarios.flatMap(textKeys.scenario),
   ];
 }
 
@@ -347,6 +377,22 @@ export function modelErrors(m: Model): string[] {
   for (const id of [...concepts, ...districts]) {
     const kind = concepts.has(id) ? 'concept' : 'district';
     if (!m.advice.some((a) => a.kind === kind && a.id === id)) err(`${kind} "${id}" has no advice`);
+  }
+  unique('scenario', m.scenarios.map((s) => s.id));
+  for (const s of m.scenarios) {
+    const at = `scenario "${s.id}"`;
+    if (!SUPPORT_GOALS.includes(s.goal)) err(`${at}: unknown goal "${s.goal}"`);
+    if (!['self', 'close', 'child'].includes(s.for)) err(`${at}: unknown audience`);
+    if (!Number.isInteger(s.steps) || s.steps < 2 || s.steps > 5) err(`${at}: needs 2-5 steps`);
+    for (const id of [...(s.triggers.concepts ?? []), ...(s.avoid_when?.concepts ?? [])])
+      if (!concepts.has(id)) err(`${at}: unknown concept "${id}"`);
+    for (const id of [...(s.triggers.families ?? []), ...(s.avoid_when?.families ?? [])])
+      if (!FAMILY_IDS.includes(id)) err(`${at}: unknown family "${id}"`);
+    for (const id of s.triggers.bodyStates ?? [])
+      if (!m.bodyStates.some((b) => b.id === id)) err(`${at}: unknown body state "${id}"`);
+    for (const id of s.triggers.districts ?? []) if (!districts.has(id)) err(`${at}: unknown district "${id}"`);
+    const [lo, hi] = s.triggers.intensity ?? [1, 5];
+    if (!inRange(lo, 1, 5) || !inRange(hi, lo, 5)) err(`${at}: bad intensity range`);
   }
   if (!questions.size) err('no questions');
   return errors;
