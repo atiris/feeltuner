@@ -62,6 +62,11 @@ joy to touch: the whole experience is built from living liquid, not from buttons
 13. **Settings** - language, handedness, mode (adult / kid), motion level, sound
     (optional tones per feeling via Web Audio, off by default), data export/import,
     a liquid-feeling toggle style throughout.
+14. **Body map** - a small figure (front and back; the kids drop-character style in
+    kid mode) on which one tap marks where a feeling sits in the body and a second
+    tap picks how it feels there (tight, heavy, warm, cold, trembling, butterflies,
+    ache, energy). Attached to an entry or logged alone, no typing; the journal and
+    stats show where feelings live in the body over time.
 
 ## Product principles
 
@@ -70,10 +75,12 @@ joy to touch: the whole experience is built from living liquid, not from buttons
 - Runs on weak devices: performance tiers, a no-WebGL and reduced-motion fallback that
   is still pleasant.
 - All local and free. Nothing leaves the device unless the person exports or shares.
-- Optional paid server later (separate private repo `atiris/feeltuner-server`):
-  encrypted storage, sync between own devices and with partner/family, notifications
-  (state changes, call for help or talk). The client has a backend seam, never a
-  dependency.
+- Optional server (separate private repo `atiris/feeltuner-server`). First a minimal
+  opt-in relay: it only carries end-to-end encrypted snapshots, talk requests and
+  help calls between paired devices and sends push notifications about them, so a
+  partner learns of a talk topic without scanning a code. Later, paid: encrypted
+  storage and sync between own devices. The client has a backend seam, never a
+  dependency; local QR / file exchange keeps working without any server.
 - Complete English and Slovak from day one, opened in the browser's language.
 - Owner first; public use welcome. Feedback channel after release: GitHub issues only.
   No participant research. Fictional data only in tests and examples.

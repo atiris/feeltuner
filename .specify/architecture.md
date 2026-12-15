@@ -1,7 +1,8 @@
 # Architecture
 
 - Vite + TypeScript (strict) + Svelte 5 (runes), static output, hosted on GitHub Pages
-  (custom domain feeltuner.com later). Latest stable versions.
+  at the custom domain feeltuner.com (base `/`, `CNAME` deployed with the build),
+  deployed by GitHub Actions on every push to `main`. Latest stable versions.
 - PWA: `vite-plugin-pwa` (Workbox), installable, fully offline after the first load.
 - Rendering: raw WebGL2 with own small helpers (no three.js) in `src/gfx/`; Canvas2D
   fallback for the `static` tier.

@@ -12,8 +12,9 @@ form is `.specify/` - read `.specify/index.md` and the files your plan names.
 - Mobile first: every UI change is checked at 390x844 first, then desktop 1440x900.
 - The visual bar is `.specify/liquid-interaction.md`; a change that makes the liquid
   feel worse is a regression.
-- Fictional data only. No telemetry, no external calls at runtime; the only exception
-  is the opt-in one-time download of the on-device AI model (`.specify/ai-support.md`).
+- Fictional data only. No telemetry, no external calls at runtime; the only exceptions
+  are the opt-in one-time download of the on-device AI model (`.specify/ai-support.md`)
+  and the opt-in relay server (`.specify/privacy-sharing.md`).
 - Testing until `17-hardening-tests.md`: only essential tests - pure engines (domain,
   crypto, data round trips) and one e2e per plan for its critical path. Skip the
   rest of a plan's test list, name what was skipped in its `## Done` for plan 17.

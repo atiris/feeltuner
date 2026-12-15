@@ -36,6 +36,16 @@ the city, child views or exports without a separate confirmation.
 Full export and import as a password-encrypted file (PBKDF2 + AES-GCM); a plain JSON
 export for the person's own use. Importing merges by entry id.
 
+## Relay server (opt-in)
+
+A minimal relay in the private server repository: paired devices post and fetch
+end-to-end encrypted blobs (snapshots, talk requests, help calls) addressed by
+device key, and receive Web Push notifications ("Lucia wants to talk", "new state
+from Peter") whose payload carries no readable content. Off by default; enabled in
+settings with a server URL, after which it is the only runtime call besides the AI
+model download. No accounts and no payment yet; blobs expire after delivery or 30
+days. The relay never sees plain content, names or keys.
+
 ## Backend seam
 
 `src/sync/` defines a `SyncAdapter` interface (push snapshot, pull snapshots, pair,

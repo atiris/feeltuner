@@ -10,7 +10,8 @@ fast: regressions, edge cases and accessibility.
 ### Step 1 - Test depth
 - [ ] Collect the tests postponed by earlier plans (search plan `## Done` notes and
       `BACKLOG.md`) and add them by risk: data migrations and import merge, crypto
-      and PIN, profile isolation, guest wipe, share-level filtering, intimate diary
+      and PIN, profile isolation, guest wipe, share-level filtering, body map data,
+      relay adapter (signatures, replay, expiry), intimate diary
       exclusion, question engine paths, district math, locale parity.
 - [ ] Visual regression snapshots of key views at 390x844 (`static` tier for
       stability), axe accessibility checks on every view.
