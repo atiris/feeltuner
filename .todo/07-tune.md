@@ -9,13 +9,13 @@ The heart of the app: answering a few questions visibly narrows a vague feeling 
 named feelings, with blending and intensity, then saving.
 
 ### Step 1 - Question engine (domain)
-- [ ] `src/domain/tune.ts`: state = candidate weights over concepts; `answer(q, a)`
+- [x] `src/domain/tune.ts`: state = candidate weights over concepts; `answer(q, a)`
       re-weights per the graph; `nextQuestion()` picks the question with the highest
       expected split among the top candidates; stops when the top 1-3 candidates hold
       70% of the weight or after 4 questions (3 for kids, core level only); `back()`
       restores the previous state; `dont_know` returns an explanation id and the 2-3
       candidates to compare.
-- [ ] Unit tests: deterministic paths for 10 typical cases (e.g. anxiety before a talk,
+- [x] Unit tests: deterministic paths for 10 typical cases (e.g. anxiety before a talk,
       frustration with a stuck task, gratitude, shame vs guilt), back/undo, kids path.
 
 ### Step 2 - Tune view
@@ -38,3 +38,11 @@ named feelings, with blending and intensity, then saving.
 `npm run check`, `npm test`, `npm run e2e`. Playwright MCP at 390x844 as a real user:
 three different paths incl. don't know and a blend; screenshots of each stage judged
 by a Sonnet subagent ("does it feel like liquid, not buttons?").
+
+## Progress
+- Step 1 done. Decisions: the next question is the unasked one of stage >= the last stage
+  with the best split of the 16 leading candidates (4p(1-p), weight only a 5% tie-break),
+  not only the `next` list - with four answers a fixed order missed small families
+  (`Question.next` is now unused by the engine). A perfect-oracle sweep hits 40/55
+  concepts in the top 3; close neighbours (shame/guilt) are told apart by the don't-know
+  comparison, tests assert family-level narrowing for them.
