@@ -52,7 +52,7 @@
   const LONG_PRESS_MS = 500;
   const BUD_SIZE = 46;
 
-  let vw = $state(innerWidth);
+  let vw = $state(document.documentElement.clientWidth);
   let vh = $state(innerHeight);
   let safe = $state<Insets>({ top: 0, right: 0, bottom: 0, left: 0 });
   /** Where the drop is drawn; the springs below move it. */
@@ -290,12 +290,15 @@
     publish();
 
     const resize = (): void => {
-      vw = innerWidth;
+      vw = document.documentElement.clientWidth;
       vh = innerHeight;
       safe = readSafe();
     };
     const leave = (): void => currentStage()?.pointerLeave();
     addEventListener('resize', resize);
+    // A scrollbar appearing changes the usable width without a window resize.
+    const sizeWatch = new ResizeObserver(resize);
+    sizeWatch.observe(document.documentElement);
     addEventListener('pointermove', track);
     addEventListener('keydown', windowKeys);
     document.documentElement.addEventListener('pointerleave', leave);
@@ -317,6 +320,7 @@
 
     return () => {
       removeEventListener('resize', resize);
+      sizeWatch.disconnect();
       removeEventListener('pointermove', track);
       removeEventListener('keydown', windowKeys);
       document.documentElement.removeEventListener('pointerleave', leave);
