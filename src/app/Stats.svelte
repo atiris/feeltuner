@@ -1,0 +1,304 @@
+<script lang="ts">
+  import type { Entry } from '../domain/entry';
+  import { FAMILY_IDS, type FamilyId } from '../domain/model';
+  import { conceptTagTable, familyShares, intensityTrend, topConcepts, type Bucket } from '../domain/stats';
+  import { conceptCss } from './drop-style';
+  import { currentLang, t, type MessageKey } from './i18n.svelte';
+  import { routeHref } from './routes';
+
+  interface Props {
+    entries: Entry[];
+    /** Too few entries for patterns: show an invitation instead. */
+    sparse: boolean;
+  }
+  let { entries, sparse }: Props = $props();
+
+  const msg = (key: string): string => t(key as MessageKey);
+  const W = 320;
+  const H = 150;
+  const PAD = { l: 26, r: 8, t: 8, b: 22 };
+
+  let bucket = $state<Bucket>('week');
+
+  const shares = $derived(familyShares(entries, bucket).filter((s) => s.count > 0));
+  const trend = $derived(intensityTrend(entries, bucket).filter((p) => p.mean !== null));
+  const top = $derived(topConcepts(entries, 6));
+  const table = $derived(conceptTagTable(entries, 5, 4));
+  const used = $derived(FAMILY_IDS.filter((f) => shares.some((s) => s.shares[f] > 0)));
+
+  const x = (i: number, n: number): number => PAD.l + (n < 2 ? (W - PAD.l - PAD.r) / 2 : (i / (n - 1)) * (W - PAD.l - PAD.r));
+  const y = (v: number, min: number, max: number): number => PAD.t + (1 - (v - min) / (max - min)) * (H - PAD.t - PAD.b);
+
+  /** A smooth path through the points: cubic segments with horizontal handles. */
+  function smooth(pts: [number, number][]): string {
+    if (!pts.length) return '';
+    let d = `M${pts[0]![0]},${pts[0]![1]}`;
+    for (let i = 1; i < pts.length; i++) {
+      const [x0, y0] = pts[i - 1]!;
+      const [x1, y1] = pts[i]!;
+      const mx = (x0 + x1) / 2;
+      d += `C${mx},${y0} ${mx},${y1} ${x1},${y1}`;
+    }
+    return d;
+  }
+
+  /** Stacked areas: one closed shape per family, bottom edge forward, top edge back. */
+  const areas = $derived.by(() => {
+    // One bucket only: draw it twice so the stream is a band, not a point.
+    const cols = shares.length === 1 ? [shares[0]!, shares[0]!] : shares;
+    const n = cols.length;
+    const base = new Array<number>(n).fill(0);
+    return used.map((f: FamilyId) => {
+      const lower = base.map((v, i) => [x(i, n), y(v, 0, 1)] as [number, number]);
+      cols.forEach((s, i) => (base[i]! += s.shares[f]));
+      const upper = base.map((v, i) => [x(i, n), y(v, 0, 1)] as [number, number]);
+      const back = [...upper].reverse();
+      const edge = smooth(back);
+      return {
+        family: f,
+        d: `${smooth(lower)}L${back[0]![0]},${back[0]![1]}${edge.slice(edge.indexOf('C'))}Z`,
+      };
+    });
+  });
+
+  const line = $derived(trend.map((p, i) => [x(i, trend.length), y(p.mean!, 1, 5)] as [number, number]));
+  const label = (start: number): string =>
+    new Date(start).toLocaleDateString(currentLang(), bucket === 'month' ? { month: 'short' } : { day: 'numeric', month: 'short' });
+  const ticks = (n: number): number[] => (n <= 4 ? [...Array(n).keys()] : [0, Math.round((n - 1) / 3), Math.round(((n - 1) * 2) / 3), n - 1]);
+  /** The first and last tick lean inward so their labels stay inside the chart. */
+  const anchor = (i: number, n: number): 'start' | 'middle' | 'end' => (n > 1 && i === 0 ? 'start' : n > 1 && i === n - 1 ? 'end' : 'middle');
+  const maxTop = $derived(Math.max(1, ...top.map((c) => c.count)));
+</script>
+
+{#if sparse}
+  <div class="invite">
+    <p>{t('stats.sparse')}</p>
+    <a class="chip" href={routeHref('log')}>{t('city.empty.cta')}</a>
+  </div>
+{:else}
+  <div class="stats">
+    <div class="range" role="group" aria-label={t('stats.range')}>
+      <button type="button" aria-pressed={bucket === 'week'} onclick={() => (bucket = 'week')}>{t('stats.week')}</button>
+      <button type="button" aria-pressed={bucket === 'month'} onclick={() => (bucket = 'month')}>{t('stats.month')}</button>
+    </div>
+
+    <section>
+      <h3>{t('stats.shares')}</h3>
+      <svg viewBox="0 0 {W} {H}" role="img" aria-label={t('stats.shares')} data-testid="stats-shares">
+        {#each areas as a (a.family)}
+          <path d={a.d} fill="var(--c-{a.family})" fill-opacity="0.85" />
+        {/each}
+        {#each ticks(shares.length) as i (i)}
+          <text x={x(i, shares.length)} y={H - 6} text-anchor={anchor(i, shares.length)}>{label(shares[i]!.start)}</text>
+        {/each}
+        <text x="2" y={y(1, 0, 1) + 8}>100%</text>
+        <text x="2" y={y(0, 0, 1)}>0</text>
+      </svg>
+      <ul class="legend">
+        {#each used as f (f)}
+          <li><i style:background="var(--c-{f})"></i>{msg(`family.${f}.name`)}</li>
+        {/each}
+      </ul>
+    </section>
+
+    <section>
+      <h3>{t('stats.intensity')}</h3>
+      <svg viewBox="0 0 {W} {H}" role="img" aria-label={t('stats.intensity')} data-testid="stats-intensity">
+        {#each [1, 3, 5] as v (v)}
+          <line class="grid" x1={PAD.l} x2={W - PAD.r} y1={y(v, 1, 5)} y2={y(v, 1, 5)} />
+          <text x="2" y={y(v, 1, 5) + 4}>{v}</text>
+        {/each}
+        <path class="trend" d={smooth(line)} />
+        {#each line as p, i (i)}
+          <circle cx={p[0]} cy={p[1]} r="3" />
+        {/each}
+        {#each ticks(trend.length) as i (i)}
+          <text x={x(i, trend.length)} y={H - 6} text-anchor={anchor(i, trend.length)}>{label(trend[i]!.start)}</text>
+        {/each}
+      </svg>
+    </section>
+
+    <section>
+      <h3>{t('stats.top')}</h3>
+      <ul class="bars">
+        {#each top as c (c.conceptId)}
+          <li>
+            <span class="name">{msg(`concept.${c.conceptId}.label`)}</span>
+            <span class="bar"><i style:width="{(c.count / maxTop) * 100}%" style:background={conceptCss(c.conceptId)}></i></span>
+            <span class="num">{c.count}</span>
+          </li>
+        {/each}
+      </ul>
+    </section>
+
+    <section>
+      <h3>{t('stats.table')}</h3>
+      {#if table.tags.length}
+        <div class="scroll">
+          <table data-testid="stats-table">
+            <thead>
+              <tr>
+                <th scope="col"></th>
+                {#each table.tags as tag (tag)}<th scope="col">{tag}</th>{/each}
+              </tr>
+            </thead>
+            <tbody>
+              {#each table.rows as r (r.conceptId)}
+                <tr>
+                  <th scope="row">{msg(`concept.${r.conceptId}.label`)}</th>
+                  {#each r.cells as c (c.tag)}
+                    <td>{c.count} {t('stats.of')} {r.total}</td>
+                  {/each}
+                </tr>
+              {/each}
+            </tbody>
+          </table>
+        </div>
+        <p class="note">{t('stats.table.note')}</p>
+      {:else}
+        <p class="note">{t('stats.table.empty')}</p>
+      {/if}
+    </section>
+  </div>
+{/if}
+
+<style>
+  .stats {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+    max-width: 44rem;
+  }
+  .invite {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.6rem;
+    color: var(--text-dim);
+  }
+  .invite p {
+    margin: 0;
+  }
+  .chip,
+  .range button {
+    display: inline-flex;
+    align-items: center;
+    font: inherit;
+    color: var(--text);
+    min-height: 2.75rem;
+    padding: 0 1.1rem;
+    border-radius: 999px;
+    border: 1px solid rgb(255 255 255 / 0.25);
+    background: rgb(255 255 255 / 0.08);
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .range {
+    display: flex;
+    gap: 0.4rem;
+  }
+  .range button[aria-pressed='true'] {
+    border-color: var(--text);
+    background: rgb(255 255 255 / 0.25);
+    font-weight: 600;
+  }
+  section h3 {
+    margin: 0 0 0.4rem;
+    font-size: var(--fs-1);
+  }
+  svg {
+    width: 100%;
+    height: auto;
+    border-radius: 1rem;
+    background: rgb(255 255 255 / 0.04);
+  }
+  svg text {
+    font-size: 9px;
+    fill: var(--text-dim);
+  }
+  .grid {
+    stroke: rgb(255 255 255 / 0.12);
+    stroke-width: 1;
+  }
+  .trend {
+    fill: none;
+    stroke: var(--text);
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+  circle {
+    fill: var(--ink-0);
+    stroke: var(--text);
+    stroke-width: 1.5;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 0.9rem;
+    margin: 0.5rem 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--fs-0);
+    color: var(--text-dim);
+  }
+  .legend i {
+    display: inline-block;
+    width: 0.7rem;
+    height: 0.7rem;
+    margin-right: 0.35rem;
+    border-radius: 50%;
+  }
+  .bars {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .bars li {
+    display: grid;
+    grid-template-columns: 7rem 1fr 2rem;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .bar {
+    height: 0.8rem;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.07);
+    overflow: hidden;
+  }
+  .bar i {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+  }
+  .num {
+    text-align: right;
+    color: var(--text-dim);
+  }
+  .scroll {
+    overflow-x: auto;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--fs-0);
+  }
+  th,
+  td {
+    padding: 0.45rem 0.6rem;
+    text-align: left;
+    white-space: nowrap;
+    border-bottom: 1px solid rgb(255 255 255 / 0.1);
+  }
+  thead th {
+    color: var(--text-dim);
+    font-weight: 500;
+  }
+  .note {
+    margin: 0.4rem 0 0;
+    color: var(--text-dim);
+    font-size: var(--fs-0);
+  }
+</style>

@@ -3,6 +3,7 @@
   import { routeHref, type Route } from './routes';
   import { t, type MessageKey } from './i18n.svelte';
   import CanvasLayer from './CanvasLayer.svelte';
+  import City from './City.svelte';
   import Dock from './Dock.svelte';
   import Journal from './Journal.svelte';
   import Lab from './Lab.svelte';
@@ -42,6 +43,8 @@
         <QuickLog />
       {:else if currentRoute() === 'journal'}
         <Journal />
+      {:else if currentRoute() === 'city'}
+        <City />
       {:else}
         <p class="empty">{t('shell.comingSoon')}</p>
         {#if currentRoute() === 'settings'}

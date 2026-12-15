@@ -8,3 +8,4 @@ Search before adding; an entry is worked only when it is named.
 - [P3] Merged pool desaturates and rim sliver - after "merge" in `#/lab` (calm + connection) the teal pool reads pale blue-gray and a thin hard cyan sliver shows inside the rim in `src/gfx/shaders/field.frag.glsl`; judged from screenshots
 - [P3] Dock menu labels of Settings and Sandbox touch at the arc top - polish in plan 15
 - [P1] Owner feedback: brighter, livelier liquid UI - background and field read too dark (more positive palette), dock drop smaller, Home shows quick-add feeling drops without opening the menu (tap one: the rest shift aside and new options appear), and every drop gets slight random size/shape variation (field, dock, menu, result drops)
+- [P3] City stats desktop layout - Patterns panel is one 44rem column on 1440px in `src/app/Stats.svelte`; lay the charts out in a grid
