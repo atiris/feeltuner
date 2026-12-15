@@ -19,6 +19,11 @@ give each feeling a sound.
       with pitch and brightness from intensity; a short resolving cadence on save; no
       audio files; master volume and mute when the tab is hidden.
 - [ ] e2e: merge two drops in the sandbox and see the blend card.
+- [ ] Owner's start script `D:\personalspace\FeelTuner\start-feeltuner.bat`, outside
+      the repository (never committed): goes to the `feeltuner` folder next to it,
+      runs `npm install` when `node_modules` is missing, starts `npm run dev` with the
+      browser opened on the app (`vite --open`), and leaves the window open on an
+      error. Run it once from the PowerShell tool to see the app come up.
 
 ## Finish
 `npm run check`, `npm test`, `npm run e2e`. Playwright MCP at 390x844: merge three
