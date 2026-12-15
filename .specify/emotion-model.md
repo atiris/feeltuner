@@ -40,8 +40,14 @@ and the people close to them can tell what a feeling is connected to: `self`
 (inner, no outside cause), `partner`, `kids`, `family` (parents, siblings,
 relatives), `work` (or school), `friends`, `health` (body, sleep, illness),
 `money`, `home` (household, chores, living), `leisure` (hobbies, rest, sport),
-`world` (news, society, events far away), `loss` (grief, endings). Kid mode uses
-`self`, `family`, `school`, `friends`, `play`, `body`. Free text tags stay for
+`world` (news, society, events far away), `loss` (grief, endings). Behind "more":
+`pets`, `travel` (commute, trips), `community` (neighbours, school of the kids,
+clubs), `faith` (spirituality, meaning), `past` (memories), `future` (plans,
+uncertainty). Always available: `unknown` ("I don't know where it comes from" - a
+valid, useful answer, never nagged about) and `other` with a short free text. The
+picker shows the person's most used areas first. Kid mode uses `self`, `family`,
+`school`, `friends`, `play`, `body`, `unknown`. Frequent `other` texts are a signal
+for new areas in later review rounds. Free text tags stay for
 detail ("boss", "deadline"). Why: work and family cause many strong feelings, and
 knowing the source changes what helps; a partner who sees "it is about work"
 knows it is not about them. Stats show feelings per area over time, what-now

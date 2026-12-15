@@ -9,8 +9,9 @@ One tap says whether a feeling comes from work, the partner, kids, my inner self
 another life area, so stats, advice and the partner's view can tell them apart.
 
 ### Step 1 - Areas in data, logging, stats, advice and sharing
-- [ ] Domain: `src/domain/area.ts` (pure) with the adult and kid area ids from the
-      spec; `Entry.areas?: string[]` (free `tag` stays). IndexedDB schema version
+- [ ] Domain: `src/domain/area.ts` (pure) with all area ids from the spec (main,
+      "more", `unknown`, `other` + text), adult and kid sets, ordering by use; the
+      `Entry.areas?: string[]` and `areaOther?: string` (free `tag` stays). IndexedDB schema version
       bump with an explicit upgrade function (existing entries get no area, never a
       guess); export/import carry the field; unit test for upgrade and round trip.
 - [ ] Logging: an area row of small liquid chips in the save sheet, quick log (after
