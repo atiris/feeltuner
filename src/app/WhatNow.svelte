@@ -5,7 +5,9 @@
   import { blendOf, type Entry } from '../domain/entry';
   import { model, type Goal } from '../domain/model';
   import { helpedKey, ledHere, needsSafetyCard, usuallyHelps, withHelped } from '../domain/whatnow';
-  import { suggestScenarios } from '../domain/support';
+  import { suggestScenarios, type SupportInput } from '../domain/support';
+  import { suggestSupport, type Suggestion } from '../ai/suggest';
+  import { initAi, modelAsk } from './ai-state.svelte';
   import { dock } from './dock-state.svelte';
   import SupportCards from './SupportCards.svelte';
   import HelpLink from './HelpLink.svelte';
@@ -43,21 +45,37 @@
     return concepts.length === 2 && a && b ? blendOf(a, b) : undefined;
   });
   let child = $state(false);
-  const support = $derived(
-    suggestScenarios({
-      feelings: (current?.feelings ?? concepts.map((conceptId) => ({ conceptId, intensity: 3 }))).filter(
-        (f) => kind === 'concept' && concepts.includes(f.conceptId),
-      ),
-      bodyStates: current?.bodyStates ?? [],
-      districtId: kind === 'district' ? active : null,
-      history: merged,
-      audience: tab === 'me' ? 'self' : child ? 'child' : 'close',
-    }),
+  const supportInput = $derived<SupportInput>({
+    feelings: (current?.feelings ?? concepts.map((conceptId) => ({ conceptId, intensity: 3 }))).filter(
+      (f) => kind === 'concept' && concepts.includes(f.conceptId),
+    ),
+    bodyStates: current?.bodyStates ?? [],
+    districtId: kind === 'district' ? active : null,
+    history: merged,
+    audience: tab === 'me' ? 'self' : child ? 'child' : 'close',
+  });
+  // The rules answer at once; a valid model answer for the same input replaces them when it arrives.
+  let fromModel = $state.raw<{ input: SupportInput; result: Suggestion } | null>(null);
+  const support = $derived<Suggestion>(
+    fromModel?.input === supportInput ? fromModel.result : { ...suggestScenarios(supportInput), engine: 'rules' },
   );
+  $effect(() => {
+    const input = supportInput;
+    const ask = modelAsk();
+    if (!ask) return;
+    let live = true;
+    void suggestSupport(input, ask).then((result) => {
+      if (live) fromModel = { input, result };
+    });
+    return () => {
+      live = false;
+    };
+  });
   const name = $derived(msg(kind === 'district' ? `district.${active}.name` : `concept.${active}.label`));
   const key = (suffix: string): string => `advice.${kind}.${active}.${suffix}`;
 
   onMount(() => {
+    void initAi();
     void (async () => {
       try {
         all = await listEntries(await getDb(), current?.profileId ?? 'default');

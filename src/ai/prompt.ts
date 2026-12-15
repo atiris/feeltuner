@@ -1,0 +1,92 @@
+import en from '../content/locales/en.json';
+import { currentDistrict, districtHistory } from '../domain/districts';
+import { model as defaultModel, type Model, type Scenario } from '../domain/model';
+import type { ReasonCode, SupportInput } from '../domain/support';
+import { usuallyHelps } from '../domain/whatnow';
+
+/** The model reasons in English, from ids only: no note, tag or other free text is ever read here. */
+export interface ModelPrompt {
+  system: string;
+  user: string;
+}
+
+export const REASON_CODES: readonly ReasonCode[] = ['helped', 'strong', 'feeling', 'body', 'family', 'district', 'general'];
+
+const DAY_MS = 86_400_000;
+const WINDOW_DAYS = 14;
+const FREQUENT = 3;
+
+const label = (key: string): string => (en as Record<string, string>)[key] ?? key;
+const lower = (key: string): string => label(key).toLowerCase();
+
+/** JSON schema of the answer; the browser model is constrained to it, every answer is checked against it. */
+export const RESULT_SCHEMA = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['scenarioIds', 'reasonCodes', 'urgency'],
+  properties: {
+    scenarioIds: { type: 'array', minItems: 1, maxItems: 3, items: { type: 'string' } },
+    reasonCodes: { type: 'array', minItems: 1, maxItems: 3, items: { type: 'string', enum: REASON_CODES } },
+    urgency: { type: 'string', enum: ['none', 'gentle', 'safety'] },
+  },
+} as const;
+
+const SYSTEM = [
+  'You pick self-help exercises for a private emotion journal.',
+  'Choose up to 3 exercise ids from the given list that fit the person best, best first.',
+  'Give one reason code per chosen id, in the same order:',
+  'helped = something like it helped before; strong = the feeling is strong, so calm the body first;',
+  'feeling = it fits the current feeling; body = it fits the body state; family = it fits this kind of feeling;',
+  'district = it fits the mood of the last two weeks; general = a gentle option for any moment.',
+  'Urgency: none, gentle when a feeling is strong, safety only for danger.',
+  'Answer with JSON only, no other text:',
+  '{"scenarioIds": ["id"], "reasonCodes": ["feeling"], "urgency": "none"}',
+].join('\n');
+
+const AUDIENCE: Record<SupportInput['audience'], string> = {
+  self: 'the person themself',
+  close: 'someone close to the person',
+  child: 'a child the person cares for',
+};
+
+const summary = (s: Scenario): string => `- ${s.id}: ${label(`support.${s.id}.name`)} (${lower(`whatnow.goal.${s.goal}`)})`;
+
+/** The last two weeks from ids and times alone: where the person has lived, moves, frequent feelings. */
+function recent(input: SupportInput, now: number, m: Model): string[] {
+  const since = now - WINDOW_DAYS * DAY_MS;
+  const window = input.history.filter((e) => e.deletedAt === undefined && e.time >= since && e.time <= now);
+  if (!window.length) return ['Last 14 days: no entries.'];
+  const lines: string[] = [];
+  const district = currentDistrict(window, now, m);
+  const moves = districtHistory(window, now, m).moves;
+  if (district) {
+    const trend = moves.length
+      ? moves.map((mv) => `moved from ${label(`district.${mv.from}.name`)} to ${label(`district.${mv.to}.name`)}`).join(', then ')
+      : 'stayed there';
+    lines.push(`Mood area of the last 14 days: ${label(`district.${district}.name`)}; ${trend}.`);
+  }
+  const counts = new Map<string, number>();
+  for (const e of window) for (const f of e.feelings) counts.set(f.conceptId, (counts.get(f.conceptId) ?? 0) + 1);
+  const frequent = [...counts]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .slice(0, FREQUENT)
+    .map(([id]) => lower(`concept.${id}.label`));
+  lines.push(`Frequent feelings in the last 14 days: ${frequent.join(', ')}.`);
+  return lines;
+}
+
+export function buildPrompt(input: SupportInput, eligible: readonly Scenario[], now: number, m: Model = defaultModel): ModelPrompt {
+  const feelings = input.feelings.map((f) => `${lower(`concept.${f.conceptId}.label`)} (${f.intensity}/5)`);
+  const helped = [...new Set(input.feelings.flatMap((f) => usuallyHelps(input.history, f.conceptId, m)))];
+  const lines = [
+    `For: ${AUDIENCE[input.audience]}.`,
+    feelings.length ? `Feelings now: ${feelings.join(', ')}.` : 'Feelings now: not given.',
+    ...(input.bodyStates.length ? [`Body: ${input.bodyStates.map((id) => lower(`body.${id}.label`)).join(', ')}.`] : []),
+    ...(input.districtId ? [`Asking about the mood area: ${label(`district.${input.districtId}.name`)}.`] : []),
+    ...recent(input, now, m),
+    ...(helped.length ? [`Helped before: ${helped.map((g) => lower(`whatnow.goal.${g}`)).join(', ')}.`] : []),
+    'Exercises:',
+    ...eligible.map(summary),
+  ];
+  return { system: SYSTEM, user: lines.join('\n') };
+}

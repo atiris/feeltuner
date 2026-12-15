@@ -38,11 +38,29 @@ solves languages and keeps advice within reviewed content.
 
 Runtime order, chosen at start and visible in settings:
 - Browser built-in on-device model (Prompt API) when the browser offers it.
-- Otherwise a small instruction model run locally on WebGPU (e.g. WebLLM or
-  transformers.js; pick the latest stable library and a 1-2B 4-bit model at
-  implementation time, record the choice and its license here). Downloaded once on
+- Otherwise a small instruction model run locally on WebGPU. Downloaded once on
   explicit opt-in with the size shown, cached in the browser, deletable in settings.
 - No WebGPU or declined download: rule engine only.
 
-Inference runs in a Web Worker. Safety concepts (hopelessness, panic, self-harm
+The local model runs in a Web Worker; the Prompt API already runs outside the page.
+Urgency always comes from the rules. Safety concepts (hopelessness, panic, self-harm
 words in aliases) bypass the model and show the fixed safety card.
+
+## Runtime choice (2026-12-15)
+
+- **Browser built-in:** Chrome's Prompt API (`LanguageModel`, Gemini Nano) shipped
+  on the web in Chrome 148 (May 2026); English input and output, and a JSON-schema
+  `responseConstraint` that holds the model to the result shape. The browser
+  downloads and owns that model, so the app cannot report its size or delete it.
+  Firefox and Safari do not offer it.
+- **Local:** transformers.js 4.3 (Apache-2.0) with `onnx-community/Qwen3-0.6B-ONNX`
+  in `q4f16` (Qwen3 is Apache-2.0), pinned to one revision; about 606 MB with the
+  tokenizer and the ONNX runtime, which ships with the app instead of a CDN. A 0.6B
+  model rather than 1-2B: the task is choosing ids from a short list, and phones need
+  the smaller download and memory. Needs WebGPU with `shader-f16`; without it the
+  rule engine stays alone. WebLLM was not chosen: still 0.2.x and its own model
+  format, while transformers.js has a stable release and the ONNX model hub.
+- Sources: Chrome 148 release notes (developer.chrome.com/release-notes/148),
+  Prompt API docs (developer.chrome.com/docs/ai/prompt-api), npm
+  `@huggingface/transformers` 4.3.2 (2026-11-25), Hugging Face model card
+  `onnx-community/Qwen3-0.6B-ONNX`; checked 2026-12-15.

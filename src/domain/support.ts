@@ -35,12 +35,32 @@ interface Scored {
   reason: ReasonCode;
 }
 
+const strongestOf = (input: SupportInput): number => Math.max(0, ...input.feelings.map((f) => f.intensity));
+
+/** Scenarios the person may be offered at all: right audience, body and people only in a safety state, no contraindication. */
+export function eligibleScenarios(input: SupportInput, m: Model = defaultModel): Scenario[] {
+  const concepts = input.feelings.map((f) => f.conceptId);
+  const families = concepts.flatMap((id) => m.concepts.find((c) => c.id === id)?.family ?? []);
+  const strongest = strongestOf(input);
+  const safety = needsSafetyCard(concepts);
+  return m.scenarios.filter((s) => {
+    const { triggers: t, avoid_when: avoid } = s;
+    if (s.for !== input.audience || (safety && !SAFETY_GOALS.includes(s.goal))) return false;
+    if (avoid?.concepts?.some((id) => concepts.includes(id)) || avoid?.families?.some((id) => families.includes(id))) return false;
+    return !t.intensity || (strongest >= t.intensity[0] && strongest <= t.intensity[1]);
+  });
+}
+
+/** Deterministic in both engines: a model never raises or lowers it. */
+export function urgencyOf(input: SupportInput): Urgency {
+  if (needsSafetyCard(input.feelings.map((f) => f.conceptId))) return 'safety';
+  return strongestOf(input) >= STRONG ? 'gentle' : 'none';
+}
+
 function score(s: Scenario, input: SupportInput, m: Model, strongest: number, helpedGoals: ReadonlySet<Goal>): Scored | null {
   const concepts = input.feelings.map((f) => f.conceptId);
   const families = concepts.flatMap((id) => m.concepts.find((c) => c.id === id)?.family ?? []);
-  const { triggers: t, avoid_when: avoid } = s;
-  if (avoid?.concepts?.some((id) => concepts.includes(id)) || avoid?.families?.some((id) => families.includes(id))) return null;
-  if (t.intensity && (strongest < t.intensity[0] || strongest > t.intensity[1])) return null;
+  const t = s.triggers;
 
   const hits: [number, ReasonCode][] = [];
   if (t.concepts?.some((id) => concepts.includes(id))) hits.push([3, 'feeling']);
@@ -67,12 +87,10 @@ const SUPPORT_HELP_GOALS = ['body', 'understand', 'express', 'redirect', 'anchor
 /** The rule engine: scores the scenarios against the current state and history. */
 export function suggestScenarios(input: SupportInput, m: Model = defaultModel): SupportResult {
   const concepts = input.feelings.map((f) => f.conceptId);
-  const strongest = Math.max(0, ...input.feelings.map((f) => f.intensity));
-  const safety = needsSafetyCard(concepts);
+  const strongest = strongestOf(input);
   const helpedGoals = new Set(concepts.flatMap((id) => usuallyHelps(input.history, id, m)));
 
-  const picked = m.scenarios
-    .filter((s) => s.for === input.audience && (!safety || SAFETY_GOALS.includes(s.goal)))
+  const picked = eligibleScenarios(input, m)
     .flatMap((s) => score(s, input, m, strongest, helpedGoals) ?? [])
     .sort((a, b) => b.score - a.score || a.scenario.id.localeCompare(b.scenario.id))
     .slice(0, MAX_SCENARIOS);
@@ -80,6 +98,6 @@ export function suggestScenarios(input: SupportInput, m: Model = defaultModel): 
   return {
     scenarioIds: picked.map((p) => p.scenario.id),
     reasonCodes: picked.map((p) => p.reason),
-    urgency: safety ? 'safety' : strongest >= STRONG ? 'gentle' : 'none',
+    urgency: urgencyOf(input),
   };
 }

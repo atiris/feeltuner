@@ -2,6 +2,7 @@
   import { currentRoute } from './router.svelte';
   import { routeHref, type Route } from './routes';
   import { t, type MessageKey } from './i18n.svelte';
+  import AiSettings from './AiSettings.svelte';
   import CanvasLayer from './CanvasLayer.svelte';
   import City from './City.svelte';
   import Dock from './Dock.svelte';
@@ -50,12 +51,12 @@
         <Help />
       {:else if currentRoute() === 'city'}
         <City />
+      {:else if currentRoute() === 'settings'}
+        <p><a href={routeHref('help')}>{t('nav.help')}</a></p>
+        <p><button class="link" onclick={openFirstRun}>{t('settings.welcome')}</button></p>
+        <AiSettings />
       {:else}
         <p class="empty">{t('shell.comingSoon')}</p>
-        {#if currentRoute() === 'settings'}
-          <p><a href={routeHref('help')}>{t('nav.help')}</a></p>
-          <p><button class="link" onclick={openFirstRun}>{t('settings.welcome')}</button></p>
-        {/if}
       {/if}
     </main>
   {/if}

@@ -1,10 +1,10 @@
 <script lang="ts">
   import { model } from '../domain/model';
-  import type { SupportResult } from '../domain/support';
+  import type { Suggestion } from '../ai/suggest';
   import { t, type MessageKey } from './i18n.svelte';
 
   interface Props {
-    result: SupportResult;
+    result: Suggestion;
   }
   let { result }: Props = $props();
 
@@ -22,8 +22,9 @@
 </script>
 
 {#if result.scenarioIds.length}
-  <section data-testid="support">
+  <section data-testid="support" data-engine={result.engine}>
     <h4>{t('support.title')}</h4>
+    {#if result.engine === 'model'}<p class="muted" data-testid="ai-picked">{t('ai.picked')}</p>{/if}
     {#if scenario}
       <div class="card" data-testid="support-card" data-scenario={scenario.id}>
         <span class="goal">{msg(`whatnow.goal.${scenario.goal}`)}</span>

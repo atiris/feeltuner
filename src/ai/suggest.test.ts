@@ -1,0 +1,88 @@
+import { describe, expect, it, vi } from 'vitest';
+import type { Entry } from '../domain/entry';
+import type { ReasonCode, SupportInput } from '../domain/support';
+import { parseModelResult } from './parse';
+import { suggestSupport, type Ask } from './suggest';
+
+const NOW = Date.UTC(2026, 11, 15, 12);
+
+const entry = (conceptId: string, daysAgo: number): Entry => ({
+  id: `e${daysAgo}`,
+  profileId: 'default',
+  time: NOW - daysAgo * 86_400_000,
+  feelings: [{ conceptId, intensity: 3 }],
+  bodyStates: [],
+  tag: 'SECRET-TAG',
+  note: 'SECRET-NOTE about my boss',
+  shareLevel: 'private',
+});
+
+const input = (over: Partial<SupportInput> = {}): SupportInput => ({
+  feelings: [{ conceptId: 'worry', intensity: 2 }],
+  bodyStates: [],
+  districtId: null,
+  history: [entry('worry', 1), entry('sadness', 3)],
+  audience: 'self',
+  ...over,
+});
+
+const answer = (ids: string[], codes: ReasonCode[]) => JSON.stringify({ scenarioIds: ids, reasonCodes: codes, urgency: 'none' });
+
+describe('parseModelResult', () => {
+  const allowed = new Map<string, ReasonCode[]>([
+    ['a', ['feeling', 'general']],
+    ['b', ['feeling', 'helped']],
+  ]);
+
+  it('accepts a valid answer, also inside one json fence', () => {
+    expect(parseModelResult(answer(['b', 'a'], ['helped', 'feeling']), allowed)?.scenarioIds).toEqual(['b', 'a']);
+    expect(parseModelResult('```json\n' + answer(['a'], ['general']) + '\n```', allowed)).not.toBeNull();
+  });
+
+  it.each([
+    ['prose around the json', `Sure! ${answer(['a'], ['feeling'])}`],
+    ['an unknown id', answer(['zzz'], ['feeling'])],
+    ['a reason the data does not back', answer(['a'], ['helped'])],
+    ['an unknown reason', answer(['a'], ['magic' as ReasonCode])],
+    ['codes not matching ids', answer(['a', 'b'], ['feeling'])],
+    ['a duplicate id', answer(['a', 'a'], ['feeling', 'feeling'])],
+    ['no id', answer([], [])],
+    ['an extra key', JSON.stringify({ scenarioIds: ['a'], reasonCodes: ['feeling'], urgency: 'none', text: 'hi' })],
+    ['a bad urgency', JSON.stringify({ scenarioIds: ['a'], reasonCodes: ['feeling'], urgency: 'high' })],
+    ['an array', '[]'],
+  ])('rejects %s', (_, raw) => {
+    expect(parseModelResult(raw, allowed)).toBeNull();
+  });
+});
+
+describe('suggestSupport', () => {
+  it('sends ids and English labels only, never a note or a tag', async () => {
+    const ask = vi.fn<Ask>(async () => answer(['worry_time'], ['feeling']));
+    const r = await suggestSupport(input(), ask, NOW);
+    const prompt = ask.mock.calls[0]![0];
+    const text = prompt.system + prompt.user;
+    expect(text).not.toMatch(/SECRET/);
+    expect(prompt.user).toContain('worry (2/5)');
+    expect(prompt.user).toContain('- worry_time:');
+    expect(r).toMatchObject({ scenarioIds: ['worry_time'], engine: 'model', urgency: 'none' });
+  });
+
+  it('falls back to the rules on an invalid answer, an error or a timeout', async () => {
+    const rules = await suggestSupport(input(), null, NOW);
+    expect(rules.engine).toBe('rules');
+    for (const ask of [
+      async () => 'not json',
+      async () => Promise.reject(new Error('gpu lost')),
+      (_: unknown, signal: AbortSignal) => new Promise<string>((_r, reject) => signal.addEventListener('abort', () => reject(new Error('aborted')))),
+    ] as Ask[]) {
+      expect(await suggestSupport(input(), ask, NOW, 20)).toEqual(rules);
+    }
+  });
+
+  it('never asks the model in a safety state', async () => {
+    const ask = vi.fn<Ask>(async () => answer(['worry_time'], ['feeling']));
+    const r = await suggestSupport(input({ feelings: [{ conceptId: 'panic', intensity: 5 }] }), ask, NOW);
+    expect(ask).not.toHaveBeenCalled();
+    expect(r).toMatchObject({ urgency: 'safety', engine: 'rules' });
+  });
+});
