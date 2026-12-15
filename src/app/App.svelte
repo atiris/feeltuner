@@ -1,8 +1,9 @@
 <script lang="ts">
   import { currentRoute } from './router.svelte';
-  import { ROUTES, routeHref, type Route } from './routes';
+  import { NAV_ROUTES, routeHref, type Route } from './routes';
   import { t, type MessageKey } from './i18n.svelte';
   import CanvasLayer from './CanvasLayer.svelte';
+  import Lab from './Lab.svelte';
 
   const titleKey: Record<Route, MessageKey> = {
     '': 'nav.home',
@@ -12,6 +13,7 @@
     sandbox: 'nav.sandbox',
     settings: 'nav.settings',
     help: 'nav.help',
+    lab: 'lab.title',
   };
 </script>
 
@@ -25,11 +27,15 @@
 
   <main data-route={currentRoute() || 'home'}>
     <h2>{t(titleKey[currentRoute()])}</h2>
-    <p class="empty">{t('shell.comingSoon')}</p>
+    {#if currentRoute() === 'lab'}
+      <Lab />
+    {:else}
+      <p class="empty">{t('shell.comingSoon')}</p>
+    {/if}
   </main>
 
   <nav aria-label={t('app.name')}>
-    {#each ROUTES as r (r)}
+    {#each NAV_ROUTES as r (r)}
       <a href={routeHref(r)} aria-current={currentRoute() === r ? 'page' : undefined}>
         {t(titleKey[r])}
       </a>

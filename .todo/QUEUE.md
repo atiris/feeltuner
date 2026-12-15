@@ -7,7 +7,6 @@ listed here is never run. Lines whose plan has moved to `.todo/.done/` are
 skipped, and the session that finishes a plan removes its line. The order here
 is prose; the runner reads dependencies and slot eligibility from each plan's
 header (`Depends on:`, `Parallel: yes`, `Touches:`).
-- [P1] 02-the-drop.md - signature visual first, so the owner can judge and tune it early
 - [P1] 03-content-model.md - model and English texts everything else runs on
 - [P1] 04-content-sk-help.md - native Slovak and help, after the English model
 - [P1] 05-liquid-field.md - metaball medium, after the drop's WebGL core

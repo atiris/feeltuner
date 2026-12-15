@@ -1,0 +1,126 @@
+#version 300 es
+// Composite pass: the backdrop plus the drop, a round, slightly flattened lens of clear
+// water that refracts what lies behind it. All drop math runs in "drop units": the
+// fragment's offset from the drop center divided by the radius (y up).
+precision highp float;
+
+uniform sampler2D uBack;
+uniform vec2 uRes;
+uniform vec2 uCenter;   // canvas px, y up
+uniform float uRadius;  // canvas px
+uniform vec2 uScale;    // spring squash: x and y scale
+uniform vec2 uLean;     // apex lean toward the pointer, drop units
+uniform float uFlatten; // 0 round .. 0.4 clearly resting on a surface
+uniform float uRefract; // lens strength; above 1 the view through the drop flips
+uniform vec3 uTint;     // mood color
+uniform float uTintAmt; // how much of it the water carries
+uniform float uVisible; // 0 hides the drop, 1 shows it
+
+out vec4 outColor;
+
+const vec3 LIGHT = vec3(-0.45, 0.62, 0.64);
+const float DOME = 0.85;
+
+// Maps drop units into the space where the drop's outline is the unit circle.
+vec2 shapeSpace(vec2 p) {
+  p -= uLean * clamp(p.y + 1.0, 0.0, 2.0) * 0.5; // the apex leans, the base stays put
+  p /= uScale;
+  // Flatter underneath than on top: a drop resting, never sagging into a tail.
+  float fy = 1.0 + uFlatten * mix(1.4, 0.3, smoothstep(-0.9, 0.9, p.y));
+  return vec2(p.x, p.y * fy);
+}
+
+float heightAt(vec2 p) {
+  vec2 q = shapeSpace(p);
+  return DOME * sqrt(max(1.0 - dot(q, q), 0.0));
+}
+
+vec3 normalAt(vec2 p) {
+  const float e = 0.004;
+  float dx = heightAt(p + vec2(e, 0.0)) - heightAt(p - vec2(e, 0.0));
+  float dy = heightAt(p + vec2(0.0, e)) - heightAt(p - vec2(0.0, e));
+  return normalize(vec3(-dx, -dy, 2.0 * e));
+}
+
+vec3 backAt(vec2 px) {
+  return texture(uBack, px / uRes).rgb;
+}
+
+// Soft ellipse around c with radii r, rotated by a (radians): 1 inside, fading out.
+float blob(vec2 q, vec2 c, vec2 r, float a, float edge) {
+  vec2 d = q - c;
+  d = mat2(cos(a), -sin(a), sin(a), cos(a)) * d;
+  return 1.0 - smoothstep(1.0 - edge, 1.0, length(d / r));
+}
+
+void main() {
+  vec2 frag = gl_FragCoord.xy;
+  vec3 back = backAt(frag);
+  vec2 p = (frag - uCenter) / uRadius;
+  if (uVisible <= 0.0 || dot(p, p) > 5.0) {
+    outColor = vec4(back, 1.0);
+    return;
+  }
+
+  vec3 L = normalize(LIGHT);
+  vec2 q = shapeSpace(p);
+  float r = length(q);
+
+  // Ground under the drop: a soft shadow cast away from the light and a tight contact
+  // shade right at the rim.
+  float rShadow = length(shapeSpace(p + L.xy * 0.16 + vec2(0.0, 0.06)));
+  float shadow = (1.0 - smoothstep(0.7, 1.7, rShadow)) * 0.22;
+  float contact = (1.0 - smoothstep(1.0, 1.1, r)) * 0.12;
+  vec3 ground = back * (1.0 - (shadow + contact) * uVisible);
+
+  float aa = 1.3 / uRadius;
+  float mask = 1.0 - smoothstep(1.0 - aa, 1.0 + aa, r);
+  if (mask <= 0.0) {
+    outColor = vec4(ground, 1.0);
+    return;
+  }
+
+  vec3 n = normalAt(p);
+  float h = heightAt(p) / DOME;
+
+  // Lens: look through the drop along the bent normal; a touch of dispersion per channel.
+  vec2 bend = n.xy * uRadius * uRefract;
+  vec3 col = vec3(
+    backAt(frag - bend * 0.965).r,
+    backAt(frag - bend).g,
+    backAt(frag - bend * 1.035).b
+  );
+  // The lens gathers a little light and makes colors slightly more vivid.
+  float luma = dot(col, vec3(0.2126, 0.7152, 0.0722));
+  col = max(mix(vec3(luma), col, 1.12), 0.0) * (1.1 + 0.1 * h);
+
+  // Water carries a thin film of the mood color, deeper where it is thicker.
+  col *= mix(vec3(1.0), 0.4 + uTint, uTintAmt * (0.3 + 0.5 * h));
+
+  // The band just inside the rim where light escapes sideways reads darker.
+  float band = smoothstep(0.72, 0.96, r) * (1.0 - smoothstep(0.96, 1.0, r));
+  col *= 1.0 - band * 0.18;
+
+  // Inner caustic: light focused through the drop pools on the side away from the light.
+  vec2 dir = q / max(r, 1e-4);
+  float away = pow(max(dot(dir, -normalize(L.xy)), 0.0), 1.6);
+  float caustic = smoothstep(0.38, 0.84, r) * (1.0 - smoothstep(0.84, 0.98, r)) * away;
+  col += (vec3(0.9, 0.95, 1.0) * 0.18 + uTint * (0.2 + uTintAmt * 0.3)) * caustic;
+
+  // Fresnel rim reflecting a pale sky above, dimmer below.
+  float fres = 0.02 + 0.98 * pow(1.0 - clamp(n.z, 0.0, 1.0), 5.0);
+  vec3 sky = mix(vec3(0.32, 0.36, 0.46), vec3(0.88, 0.93, 1.0), clamp(n.y * 0.5 + 0.55, 0.0, 1.0));
+  col = mix(col, sky, fres * 0.55);
+  // A hairline of light right at the edge, brightest toward the light, defines the outline.
+  float hair = smoothstep(0.93, 0.985, r) * (1.0 - smoothstep(0.985, 1.0, r));
+  col += sky * hair * (0.12 + 0.2 * max(dot(dir, normalize(L.xy)), 0.0));
+
+  // Sharp window highlight and a pin-point specular from the light, plus a soft
+  // secondary highlight low on the far side; they ride along with squash and lean.
+  float window = blob(q, vec2(-0.36, 0.45), vec2(0.19, 0.085), 0.72, 0.45);
+  float spec = pow(max(dot(n, normalize(L + vec3(0.0, 0.0, 1.0))), 0.0), 220.0);
+  float soft = blob(q, vec2(0.4, -0.5), vec2(0.3, 0.1), 0.62, 0.9);
+  col += vec3(1.0) * (window * 0.7 + spec * 1.2) + vec3(0.92, 0.96, 1.0) * soft * 0.2;
+
+  outColor = vec4(mix(ground, col, mask * uVisible), 1.0);
+}
