@@ -84,3 +84,8 @@ figure, journal thumbnail, stats heat figure; screenshots judged by a Sonnet sub
   QuickLog + kid faces + KidLog: after the save, the map for that entry (skippable,
   each change via `updateEntry`); Journal thumbnail; Stats heat figure per family
   (`bodyHeat`); help topic `body` (EN + SK, add to `HELP_TOPICS`); e2e.
+
+## Done - 2026-12-16
+Shipped: body marks (domain, DB v5, figures, save sheet, quick/kid log, body now, journal thumbnail, stats heat, support scenarios, AI summary, help, e2e).
+Verified: check, test (153), e2e 36 pass (2 canvas specs flaked under load, pass alone), diff check; Playwright MCP at 390x844 and 1440x900: two-tap mark works.
+Left out: Sonnet screenshot judging and the intimate diary map (optional); not queued.
