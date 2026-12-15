@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
   import { getDb } from '../data/db';
+  import { activeId } from './session.svelte';
   import { listEntries, updateEntry } from '../data/entries';
   import { blendOf, type Entry } from '../domain/entry';
   import { model, type Goal } from '../domain/model';
@@ -78,7 +79,7 @@
     void initAi();
     void (async () => {
       try {
-        all = await listEntries(await getDb(), current?.profileId ?? 'default');
+        all = await listEntries(await getDb(), current?.profileId ?? activeId());
       } catch {
         all = [];
       }

@@ -25,6 +25,8 @@ export interface Entry {
   tag: string;
   note: string;
   shareLevel: ShareLevel;
+  /** The profile that wrote this entry for someone else (a parent logging for a child). */
+  loggedBy?: string;
   /** "Did it help?" taps of the what-now steps, by `helpedKey`; local only. */
   helped?: Record<string, boolean>;
   /** Epoch milliseconds of a soft delete; the record stays until it is purged. */

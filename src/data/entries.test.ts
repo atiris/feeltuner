@@ -34,13 +34,13 @@ describe('entries', () => {
     const afterDelete = await setEntryDeleted(db, 'new', true);
     expect((await listEntries(db, 'default')).map((e) => e.id)).toEqual(['old']);
     expect(afterDelete?.hue).toBeCloseTo(195, 0);
-    expect(await getSetting(db, 'latestMood')).toEqual(afterDelete);
+    expect(await getSetting(db, 'latestMood:default')).toEqual(afterDelete);
     expect((await db.get('entries', 'new'))?.deletedAt).toBeTypeOf('number');
     await setEntryDeleted(db, 'new', false);
     expect((await listEntries(db, 'default')).map((e) => e.id)).toEqual(['new', 'old']);
     await setEntryDeleted(db, 'new', true);
     expect(await setEntryDeleted(db, 'old', true)).toBeNull();
-    expect(await getSetting(db, 'latestMood')).toBeUndefined();
+    expect(await getSetting(db, 'latestMood:default')).toBeUndefined();
     db.close();
   });
 

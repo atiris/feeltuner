@@ -1,0 +1,74 @@
+import type { Entry, KeyEvent } from './entry';
+
+export type ProfileKind = 'owner' | 'adult' | 'child' | 'guest';
+/** `core` shows the small kid-friendly set of feelings, `full` the whole model. */
+export type ProfileLevel = 'core' | 'full';
+
+export interface PinRecord {
+  /** Base64 salt and PBKDF2 hash of the PIN. */
+  salt: string;
+  hash: string;
+}
+
+export interface Profile {
+  id: string;
+  name: string;
+  kind: ProfileKind;
+  /** Hue (0..360) of the profile's drop in the switcher. */
+  hue: number;
+  level: ProfileLevel;
+  handedness?: 'left' | 'right';
+  language?: 'auto' | 'en' | 'sk';
+  pin?: PinRecord;
+  createdAt: number;
+}
+
+/** The first profile keeps the id entries had before profiles existed. */
+export const OWNER_ID = 'default';
+export const GUEST_ID = 'guest';
+
+export const PIN_LENGTH = 4;
+export const FREE_TRIES = 5;
+const LOCK_BASE_MS = 30_000;
+const LOCK_MAX_MS = 15 * 60_000;
+
+export const isValidPin = (pin: string): boolean => new RegExp(`^\\d{${PIN_LENGTH}}$`).test(pin);
+
+/** How long a PIN pad stays locked after `fails` wrong tries in a row; doubles from 30 s. */
+export function lockoutMs(fails: number): number {
+  if (fails < FREE_TRIES) return 0;
+  return Math.min(LOCK_MAX_MS, LOCK_BASE_MS * 2 ** (fails - FREE_TRIES));
+}
+
+/** Kid mode: a child profile always, any other profile when its level is `core`. */
+export const isKidMode = (p: Pick<Profile, 'kind' | 'level'>): boolean => p.kind === 'child' || p.level === 'core';
+
+const DAY_MS = 86_400_000;
+
+const DEMO: [day: number, concept: string, intensity: number, tag: string][] = [
+  [6, 'worry', 3, 'work'],
+  [5, 'calm', 4, 'walk'],
+  [4, 'gratitude', 3, 'friends'],
+  [3, 'hope', 4, ''],
+  [2, 'relief', 3, 'home'],
+  [1, 'calm', 3, ''],
+  [0, 'gratitude', 4, 'family'],
+];
+
+/** Fictional entries and one event for the guest profile, spread over the last week. */
+export function demoData(profileId: string, now: number): { entries: Entry[]; events: KeyEvent[] } {
+  const entries = DEMO.map(([day, conceptId, intensity, tag], i): Entry => ({
+    id: `${profileId}-demo-${i}`,
+    profileId,
+    time: now - day * DAY_MS - 3_600_000,
+    feelings: [{ conceptId, intensity }],
+    bodyStates: [],
+    tag,
+    note: '',
+    shareLevel: 'private',
+  }));
+  const events: KeyEvent[] = [
+    { id: `${profileId}-demo-event`, profileId, time: now - 4 * DAY_MS, title: 'Demo', note: '' },
+  ];
+  return { entries, events };
+}

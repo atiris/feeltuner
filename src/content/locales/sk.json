@@ -1118,5 +1118,18 @@
   "sandbox.clear": "Vyprázdniť mláku",
   "sound.title": "Tóny",
   "sound.body": "Jemný tón ku každému pocitu, vytvorený priamo v tomto zariadení. Predvolene vypnuté; keď je karta skrytá, je ticho.",
-  "sound.volume": "Hlasitosť"
+  "sound.volume": "Hlasitosť",
+  "pin.again": "Ešte raz, pre istotu",
+  "pin.mismatch": "Kódy sa nezhodujú. Skús znova.",
+  "pin.wrong": "Tento nie.",
+  "pin.triesLeft": "pokusov do prestávky.",
+  "pin.locked": "Príliš veľa pokusov. Počkaj",
+  "pin.seconds": "s",
+  "pin.cancel": "Zrušiť",
+  "pin.erase": "Zmazať poslednú číslicu",
+  "pin.enter": "Zadaj PIN",
+  "pin.new": "Vymysli 4-miestny PIN",
+  "kidlog.title": "Ako sa cíti {name}?",
+  "kidlog.saved": "Zapísané pre {name}",
+  "entry.loggedBy": "Zapísal rodič"
 }

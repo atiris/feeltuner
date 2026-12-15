@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { getDb } from '../data/db';
+  import { activeId } from './session.svelte';
   import { saveEntry } from '../data/entries';
   import {
     INTENSITY_DEFAULT,
@@ -529,7 +530,7 @@
     const feelings = selected.map((cid) => ({ conceptId: cid, intensity: strength[cid] ?? INTENSITY_DEFAULT }));
     const entry: Entry = {
       id: crypto.randomUUID(),
-      profileId: 'default',
+      profileId: activeId(),
       time: Date.now(),
       feelings,
       ...(blend && blendInfo?.id ? { blendId: blendInfo.id } : {}),

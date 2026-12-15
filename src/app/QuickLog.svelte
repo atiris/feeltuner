@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { getDb } from '../data/db';
+  import { activeId } from './session.svelte';
   import { listEntries, saveEntry, setEntryDeleted } from '../data/entries';
   import { INTENSITY_DEFAULT, clampIntensity, moodOf, type Entry } from '../domain/entry';
   import { searchConcepts, suggestConcepts } from '../domain/journal';
@@ -32,7 +33,7 @@
   onMount(() => {
     void (async () => {
       try {
-        usual = suggestConcepts(await listEntries(await getDb(), 'default'), audience);
+        usual = suggestConcepts(await listEntries(await getDb(), activeId()), audience);
       } catch {
         usual = suggestConcepts([], audience);
       }
@@ -42,7 +43,7 @@
   async function log(conceptId: string, intensity: number): Promise<void> {
     const entry: Entry = {
       id: crypto.randomUUID(),
-      profileId: 'default',
+      profileId: activeId(),
       time: Date.now(),
       feelings: [{ conceptId, intensity }],
       bodyStates: [],

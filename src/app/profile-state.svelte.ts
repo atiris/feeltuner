@@ -1,0 +1,130 @@
+import { getDb } from '../data/db';
+import { latestMood } from '../data/entries';
+import * as store from '../data/profiles';
+import { GUEST_ID, OWNER_ID, isKidMode, type Profile } from '../domain/profile';
+import type { Side } from './dock-math';
+import { dock } from './dock-state.svelte';
+import { applyLangSetting, type LangSetting } from './i18n.svelte';
+import { isGuest, session } from './session.svelte';
+
+/** Every profile on the device except the guest. */
+export const roster = $state<{ profiles: Profile[] }>({ profiles: [] });
+
+async function refresh(): Promise<void> {
+  roster.profiles = (await store.listProfiles(await getDb())).filter((p) => p.kind !== 'guest');
+}
+
+/** Makes a profile the one in use: its hand, language, level and drop mood take over the screen. */
+async function activate(profile: Profile): Promise<void> {
+  session.profile = profile;
+  dock.kids = isKidMode(profile);
+  dock.side = profile.handedness ?? 'right';
+  applyLangSetting(profile.language ?? 'auto');
+  dock.mood = await latestMood(await getDb(), profile.id);
+}
+
+/** Loads the profiles and the one in use before the first paint. */
+export async function initProfiles(): Promise<void> {
+  try {
+    const db = await getDb();
+    await refresh();
+    await activate(await store.getActiveProfile(db));
+  } catch {
+    // Storage unavailable (private mode): the unsaved owner stands.
+    applyLangSetting('auto');
+  }
+}
+
+/** Changes fields of the active profile, merged into its stored record (the PIN may be newer than the session's copy). */
+async function patchActive(patch: Partial<Profile>): Promise<void> {
+  session.profile = { ...session.profile, ...patch };
+  try {
+    const db = await getDb();
+    const stored = (await store.getProfile(db, session.profile.id)) ?? session.profile;
+    await store.saveProfile(db, { ...stored, ...patch });
+    await refresh();
+  } catch {
+    // Not stored: the choice holds until the page closes.
+  }
+}
+
+export const chooseSide = (side: Side): Promise<void> => {
+  dock.side = side;
+  return patchActive({ handedness: side });
+};
+
+export const chooseKids = (kids: boolean): Promise<void> => {
+  dock.kids = kids;
+  return patchActive({ level: kids ? 'core' : 'full' });
+};
+
+export const chooseLanguage = (setting: LangSetting): Promise<void> => {
+  applyLangSetting(setting);
+  return patchActive({ language: setting });
+};
+
+export const needsPin = (id: string): boolean => roster.profiles.some((p) => p.id === id && p.pin);
+
+/** Switches profile; a PIN-protected target asks for its PIN. */
+export async function switchProfile(id: string, pin = ''): Promise<store.PinCheck> {
+  const db = await getDb();
+  const target = await store.getProfile(db, id);
+  if (!target || target.kind === 'guest') return { ok: true };
+  const check = await store.checkPin(db, id, pin);
+  if (!check.ok) return check;
+  await store.setActiveProfile(db, id);
+  await activate(target);
+  return check;
+}
+
+export async function addProfile(name: string, kind: 'adult' | 'child', hue: number): Promise<Profile> {
+  const profile: Profile = {
+    id: crypto.randomUUID(),
+    name: name.trim(),
+    kind,
+    hue,
+    level: kind === 'child' ? 'core' : 'full',
+    createdAt: Date.now(),
+  };
+  await store.saveProfile(await getDb(), profile);
+  await refresh();
+  return profile;
+}
+
+/** Removes a profile and everything it owns; the owner stays. */
+export async function removeProfile(id: string): Promise<void> {
+  if (id === OWNER_ID || id === GUEST_ID) return;
+  const db = await getDb();
+  await store.wipeProfile(db, id);
+  await refresh();
+}
+
+export async function setPin(id: string, pin: string): Promise<boolean> {
+  const ok = await store.setPin(await getDb(), id, pin);
+  await refresh();
+  return ok;
+}
+
+export async function clearPin(id: string): Promise<void> {
+  await store.clearPin(await getDb(), id);
+  await refresh();
+}
+
+export const ownerHasPin = (): boolean => roster.profiles.some((p) => p.id === OWNER_ID && p.pin);
+
+/** Starts guest mode; false when the owner has no PIN yet. */
+export async function enterGuest(): Promise<boolean> {
+  const guest = await store.startGuest(await getDb());
+  if (!guest) return false;
+  await activate(guest);
+  return true;
+}
+
+/** Leaves guest mode with the owner's PIN; the guest's data is wiped. */
+export async function exitGuest(pin: string): Promise<store.PinCheck> {
+  if (!isGuest()) return { ok: true };
+  const db = await getDb();
+  const check = await store.endGuest(db, pin);
+  if (check.ok) await activate(await store.getActiveProfile(db));
+  return check;
+}

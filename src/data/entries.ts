@@ -1,5 +1,5 @@
 import { moodOf, type Entry, type KeyEvent, type Mood } from '../domain/entry';
-import { deleteSetting, setSetting, type Db } from './db';
+import { deleteSetting, moodKey, setSetting, type Db } from './db';
 
 export interface Range {
   /** Inclusive epoch milliseconds. */
@@ -15,14 +15,14 @@ const bound = (r: Range): IDBKeyRange | undefined => {
 };
 
 /** Writes the latest mood setting, or clears it when there is none. */
-async function storeMood(db: Db, mood: Mood | null): Promise<void> {
-  if (mood) await setSetting(db, 'latestMood', mood);
-  else await deleteSetting(db, 'latestMood');
+async function storeMood(db: Db, profileId: string, mood: Mood | null): Promise<void> {
+  if (mood) await setSetting(db, moodKey(profileId), mood);
+  else await deleteSetting(db, moodKey(profileId));
 }
 
 export async function saveEntry(db: Db, entry: Entry, mood: Mood): Promise<void> {
   await db.put('entries', { ...entry });
-  await setSetting(db, 'latestMood', mood);
+  await storeMood(db, entry.profileId, mood);
 }
 
 /** Live entries of a profile, newest first. */
@@ -41,7 +41,7 @@ export async function latestMood(db: Db, profileId: string): Promise<Mood | null
 export async function updateEntry(db: Db, entry: Entry): Promise<Mood | null> {
   await db.put('entries', { ...entry });
   const mood = await latestMood(db, entry.profileId);
-  await storeMood(db, mood);
+  await storeMood(db, entry.profileId, mood);
   return mood;
 }
 
@@ -53,7 +53,7 @@ export async function setEntryDeleted(db: Db, id: string, deleted: boolean, now 
   else delete entry.deletedAt;
   await db.put('entries', entry);
   const mood = await latestMood(db, entry.profileId);
-  await storeMood(db, mood);
+  await storeMood(db, entry.profileId, mood);
   return mood;
 }
 

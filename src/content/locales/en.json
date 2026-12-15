@@ -1118,5 +1118,18 @@
   "sandbox.clear": "Clear the pool",
   "sound.title": "Tones",
   "sound.body": "A soft tone for each feeling, made on this device. Off by default; it is silent while the tab is hidden.",
-  "sound.volume": "Volume"
+  "sound.volume": "Volume",
+  "pin.again": "Once more, to be sure",
+  "pin.mismatch": "The two PINs differ. Try again.",
+  "pin.wrong": "Not this one.",
+  "pin.triesLeft": "tries left before a pause.",
+  "pin.locked": "Too many tries. Wait",
+  "pin.seconds": "s",
+  "pin.cancel": "Cancel",
+  "pin.erase": "Erase the last digit",
+  "pin.enter": "Enter the PIN",
+  "pin.new": "Choose a 4-digit PIN",
+  "kidlog.title": "How does {name} feel?",
+  "kidlog.saved": "Saved for {name}",
+  "entry.loggedBy": "Logged by a parent"
 }

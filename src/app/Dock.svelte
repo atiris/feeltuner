@@ -4,7 +4,8 @@
   import { currentRoute } from './router.svelte';
   import { routeHref, type Route } from './routes';
   import { currentStage, gfx } from './stage.svelte';
-  import { dock, saveSide } from './dock-state.svelte';
+  import { dock } from './dock-state.svelte';
+  import { chooseSide } from './profile-state.svelte';
   import {
     MENU_REACH,
     budPositions,
@@ -182,8 +183,7 @@
     dragging = false;
     const side = sideAfterRelease(sx.x, sx.v, vw);
     if (side !== dock.side) {
-      dock.side = side;
-      void saveSide(side);
+      void chooseSide(side);
       navigator.vibrate?.(10);
     }
     follow(dockPoint(side, vw, vh, radius, safe));

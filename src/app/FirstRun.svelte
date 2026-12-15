@@ -1,7 +1,8 @@
 <script lang="ts">
   import { t, langSetting, type MessageKey } from './i18n.svelte';
   import { dock } from './dock-state.svelte';
-  import { chooseKids, chooseLanguage, chooseSide, closeFirstRun } from './first-run.svelte';
+  import { closeFirstRun } from './first-run.svelte';
+  import { chooseKids, chooseLanguage, chooseSide } from './profile-state.svelte';
   import DropDot from './DropDot.svelte';
 
   const STEPS = ['lang', 'hand', 'mode', 'city'] as const;

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { getDb } from '../data/db';
+  import { activeId } from './session.svelte';
   import { saveEntry } from '../data/entries';
   import { INTENSITY_DEFAULT, moodOf, type Entry } from '../domain/entry';
   import { FAMILY_IDS, conceptColor, model, type FamilyId } from '../domain/model';
@@ -300,7 +301,7 @@
     const blendId = blendIdOf(logging);
     const entry: Entry = {
       id: crypto.randomUUID(),
-      profileId: 'default',
+      profileId: activeId(),
       time: Date.now(),
       feelings,
       ...(blendId ? { blendId } : {}),

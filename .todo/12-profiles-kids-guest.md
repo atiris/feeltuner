@@ -9,16 +9,33 @@ Several people on one device: me, my children (with a fast way to log their
 feeling), and a locked guest mode for showing the app to anyone.
 
 ### Step 1 - Profiles, PIN, kids, guest
-- [ ] `src/data/profiles.ts`: profiles (id, name, kind, color, level, pinHash with
+- [x] `src/data/profiles.ts`: profiles (id, name, kind, color, level, pinHash with
       salt via PBKDF2, handedness, language), DB upgrade; every repository call scoped
       to the active profile; tests that no query leaks across profiles.
+      Done: DB v3 migration makes the owner profile `default` (moves latestMood, kids,
+      handedness, language into it; mood key is `latestMood:<profileId>`); `domain/profile.ts`,
+      `data/profiles.ts` (PIN check with lockout state in settings, guest start/end, wipe),
+      `app/session.svelte.ts` (`activeId()`), `app/profile-state.svelte.ts` (init, switch,
+      add/remove, PIN, guest, chooseSide/Kids/Language writing into the active profile);
+      all views read `activeId()`; hand/language/kids now live in the profile.
+      Decision: switching TO a PIN profile asks its PIN; reload keeps the active profile
+      without a PIN prompt.
 - [ ] Profile switcher in settings and on a long-press of the city "me" drop; PIN pad
       made of small droplets; lockout delay after 5 wrong tries.
+      Done: `PinPad.svelte` (sheet, droplet keys, `confirm` mode, lockout countdown).
+      Open: `ProfileSwitcher.svelte` (state `switcher.open` in profile-state, rendered in
+      App.svelte, hidden in guest), `Profiles.svelte` settings section (list, add
+      adult/child, PIN set/clear via PinPad, remove with confirm), long-press on
+      `.me` in City.svelte, locale keys `profiles.*`, `guest.*`, `jar.*`
+      (`pin.*`, `kidlog.*`, `entry.loggedBy` exist).
 - [ ] Kids mode: core level only, kid texts, 2-3 picture questions, drop with face,
       bigger targets, no stats beyond a simple "feelings this week" jar of colored
       drops, no notes keyboard by default (optional parent note).
 - [ ] "Log for <child>" from the owner profile: pick the child, then a kid-mode quick
       log of 6-8 faces; saved into the child profile, attributed as logged by parent.
+      Done: `KidLog.svelte` + `FaceDrop.svelte` (8 core faces, `Entry.loggedBy`).
+      Open: a "Log for <name>" button per child in `Profiles.svelte` opening it; show
+      `entry.loggedBy` in `EntrySheet.svelte`.
 - [ ] Guest mode: start from settings (requires owner PIN to be set), seeds a demo
       profile with fictional entries, hides profile switcher, export and data
       settings; exit requires the owner PIN and wipes all guest data; reload during

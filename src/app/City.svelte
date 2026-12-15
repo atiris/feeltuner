@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { getDb } from '../data/db';
+  import { activeId } from './session.svelte';
   import { listEntries, listEvents } from '../data/entries';
   import {
     districtFamily,
@@ -69,7 +70,7 @@
   async function load(): Promise<void> {
     try {
       const db = await getDb();
-      [entries, events] = await Promise.all([listEntries(db, 'default'), listEvents(db, 'default')]);
+      [entries, events] = await Promise.all([listEntries(db, activeId()), listEvents(db, activeId())]);
     } catch {
       failed = true;
     }

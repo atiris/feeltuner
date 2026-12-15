@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { getDb } from '../data/db';
+  import { activeId } from './session.svelte';
   import { listEntries, listEvents, saveEvent, setEntryDeleted, setEventDeleted, updateEntry } from '../data/entries';
   import type { Entry, KeyEvent } from '../domain/entry';
   import { filterEntries, groupByDay, type JournalFilter } from '../domain/journal';
@@ -55,7 +56,7 @@
   async function load(): Promise<void> {
     try {
       const db = await getDb();
-      [entries, events] = await Promise.all([listEntries(db, 'default'), listEvents(db, 'default')]);
+      [entries, events] = await Promise.all([listEntries(db, activeId()), listEvents(db, activeId())]);
       failed = false;
     } catch {
       failed = true;
@@ -116,7 +117,7 @@
       : {
           event: {
             id: crypto.randomUUID(),
-            profileId: 'default',
+            profileId: activeId(),
             time: entry.time,
             title: entry.tag || names(entry),
             note: '',
@@ -128,7 +129,7 @@
 
   function addEvent(): void {
     openEvent = {
-      event: { id: crypto.randomUUID(), profileId: 'default', time: Date.now(), title: '', note: '' },
+      event: { id: crypto.randomUUID(), profileId: activeId(), time: Date.now(), title: '', note: '' },
       isNew: true,
     };
   }

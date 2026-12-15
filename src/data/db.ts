@@ -1,8 +1,9 @@
 import { openDB, type DBSchema, type IDBPDatabase, type IDBPTransaction, type StoreNames } from 'idb';
 import type { Entry, KeyEvent } from '../domain/entry';
+import { OWNER_ID, type Profile } from '../domain/profile';
 
 export const DB_NAME = 'feeltuner';
-export const DB_VERSION = 2;
+export const DB_VERSION = 3;
 
 export interface SettingRecord {
   key: string;
@@ -14,7 +15,7 @@ interface IdRecord {
 }
 
 export interface FeelTunerDB extends DBSchema {
-  profiles: { key: string; value: IdRecord & Record<string, unknown> };
+  profiles: { key: string; value: Profile };
   entries: { key: string; value: Entry; indexes: { byTime: number } };
   events: { key: string; value: KeyEvent; indexes: { byTime: number } };
   settings: { key: string; value: SettingRecord };
@@ -26,7 +27,7 @@ export type Db = IDBPDatabase<FeelTunerDB>;
 
 /** One upgrade function per schema version; index = target version - 1. */
 type Upgrade = IDBPTransaction<FeelTunerDB, StoreNames<FeelTunerDB>[], 'versionchange'>;
-const migrations: ((db: Db, tx: Upgrade) => void)[] = [
+const migrations: ((db: Db, tx: Upgrade) => void | Promise<void>)[] = [
   (db) => {
     db.createObjectStore('profiles', { keyPath: 'id' });
     db.createObjectStore('entries', { keyPath: 'id' });
@@ -39,13 +40,36 @@ const migrations: ((db: Db, tx: Upgrade) => void)[] = [
     tx.objectStore('entries').createIndex('byTime', 'time');
     tx.objectStore('events').createIndex('byTime', 'time');
   },
+  // Profiles: the device's existing data becomes the owner's.
+  async (_db, tx) => {
+    const settings = tx.objectStore('settings');
+    const mood = await settings.get('latestMood');
+    const kids = await settings.get('kids');
+    const hand = await settings.get('handedness');
+    const lang = await settings.get('language');
+    await tx.objectStore('profiles').put({
+      id: OWNER_ID,
+      name: '',
+      kind: 'owner',
+      hue: 200,
+      level: kids?.value === true ? 'core' : 'full',
+      ...(hand ? { handedness: hand.value as 'left' | 'right' } : {}),
+      ...(lang ? { language: lang.value as 'auto' | 'en' | 'sk' } : {}),
+      createdAt: Date.now(),
+    });
+    if (mood) await settings.put({ key: moodKey(OWNER_ID), value: mood.value });
+    for (const key of ['latestMood', 'kids', 'handedness', 'language']) await settings.delete(key);
+  },
 ];
+
+/** Settings key of a profile's latest mood, the tint and face of its drop. */
+export const moodKey = (profileId: string): string => `latestMood:${profileId}`;
 
 export function openDb(name: string = DB_NAME): Promise<Db> {
   return openDB<FeelTunerDB>(name, DB_VERSION, {
-    upgrade(db, oldVersion, newVersion, tx) {
+    async upgrade(db, oldVersion, newVersion, tx) {
       for (let v = oldVersion; v < (newVersion ?? DB_VERSION); v++) {
-        migrations[v]?.(db, tx);
+        await migrations[v]?.(db, tx);
       }
     },
   });
