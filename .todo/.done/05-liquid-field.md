@@ -52,3 +52,14 @@ throttling via CDP; `low` tier must stay above 45 fps on throttled desktop.
   - e2e `e2e/field.spec.ts` drags one seeded pool onto another and expects 3 pools.
 - Open: the Finish section (Playwright screenshots at 390x844 into `.e2e/`, Sonnet
   judge of edges and mixing, fps with 4x CPU throttling, `low` > 45 fps).
+
+## Done - 2026-12-15
+Shipped: step 1 (field engine, shader, spill and swirl, static tier, lab playground).
+Finish verified: `npm run check`, `npm test` (36), `npm run build` green; Playwright at
+390x844 in the lab: drag merged pools (e2e), merge button, spill click, swirl, no console
+errors. fps on the desktop (165 Hz display) stayed 165 on `high` and `low`, also with
+4x CPU throttling (the frame count is display-bound, so `low` > 45 fps holds with
+margin; no low-end device was measured). Screenshots in `.e2e/field-*-390.png`. The
+Sonnet judge: edges organic, mixed hues vivid (no brown), `low` reads as the same water;
+it noted a pale desaturated teal after the merge button (calm + connection families) and
+a thin rim sliver, put in the backlog. Skipped tests: none beyond the essential ones.

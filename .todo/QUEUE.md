@@ -7,7 +7,6 @@ listed here is never run. Lines whose plan has moved to `.todo/.done/` are
 skipped, and the session that finishes a plan removes its line. The order here
 is prose; the runner reads dependencies and slot eligibility from each plan's
 header (`Depends on:`, `Parallel: yes`, `Touches:`).
-- [P1] 05-liquid-field.md - metaball medium, after the drop's WebGL core
 - [P1] 06-drop-dock-menu.md - the drop becomes the navigation, after the field
 - [P1] 07-tune.md - progressive questions, needs drop, field and both languages
 - [P1] 08-quick-log-journal.md - fast logging and the journal, after tune saves entries
