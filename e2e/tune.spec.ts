@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 
 const L = {
   en: { yes: 'Yes', no: 'No', dk: "I don't know", save: 'Save', saveFeeling: 'Save feeling', saved: 'Saved', tag: 'What was it about?' },

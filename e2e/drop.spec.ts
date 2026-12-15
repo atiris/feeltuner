@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 
 test('the drop lab renders the drop and switches tiers without errors', async ({ page }) => {
   const errors: string[] = [];

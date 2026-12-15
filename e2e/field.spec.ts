@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 
 test('a pool dragged onto another merges with it', async ({ page }) => {
   const errors: string[] = [];

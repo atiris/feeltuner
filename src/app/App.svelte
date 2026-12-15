@@ -5,6 +5,8 @@
   import CanvasLayer from './CanvasLayer.svelte';
   import City from './City.svelte';
   import Dock from './Dock.svelte';
+  import FirstRun from './FirstRun.svelte';
+  import { firstRun, openFirstRun } from './first-run.svelte';
   import Help from './Help.svelte';
   import Journal from './Journal.svelte';
   import Lab from './Lab.svelte';
@@ -52,6 +54,7 @@
         <p class="empty">{t('shell.comingSoon')}</p>
         {#if currentRoute() === 'settings'}
           <p><a href={routeHref('help')}>{t('nav.help')}</a></p>
+          <p><button class="link" onclick={openFirstRun}>{t('settings.welcome')}</button></p>
         {/if}
       {/if}
     </main>
@@ -62,6 +65,9 @@
   <Dock />
 {/if}
 <Toast />
+{#if firstRun.open}
+  <FirstRun />
+{/if}
 
 <style>
   .ui {
@@ -86,6 +92,16 @@
     margin: 0 0 0.25rem;
     font-size: var(--fs-2);
     font-weight: 600;
+  }
+  .link {
+    font: inherit;
+    color: var(--text);
+    min-height: 2.75rem;
+    padding: 0;
+    background: none;
+    border: 0;
+    text-decoration: underline;
+    cursor: pointer;
   }
   .tagline,
   .empty {

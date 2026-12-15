@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 
 test('the drop opens the menu, navigates and switches hands by drag', async ({ page }) => {
   const errors: string[] = [];
