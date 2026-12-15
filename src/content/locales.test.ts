@@ -1,0 +1,62 @@
+import { describe, expect, it } from 'vitest';
+import en from './locales/en.json';
+import sk from './locales/sk.json';
+
+const catalogs: Record<'en' | 'sk', Record<string, string>> = { en, sk };
+const MODEL_PREFIXES = ['family.', 'concept.', 'body.', 'question.', 'picture.', 'blend.', 'district.', 'advice.'];
+const HELP_TOPICS = ['how', 'system', 'mixed', 'city', 'what_now', 'questions', 'kids', 'sharing', 'data', 'language'];
+
+/** Problems of a help text against the allowed markdown subset: one `#` title first,
+ * `##`/`###` headings, paragraphs, `- ` and `1. ` lists, `**bold**`; nothing else. */
+function markdownProblems(text: string): string[] {
+  const problems: string[] = [];
+  const lines = text.split('\n');
+  if (!/^# \S/.test(lines[0] ?? '')) problems.push('must start with a "# " title');
+  lines.forEach((line, i) => {
+    const at = `line ${i + 1}`;
+    if (line !== line.trimEnd()) problems.push(`${at}: trailing space`);
+    if (i > 0 && line.startsWith('# ')) problems.push(`${at}: second title`);
+    if (/^#{4,}/.test(line) || /^#+[^#\s]/.test(line)) problems.push(`${at}: bad heading`);
+    if (/^\s+\S/.test(line)) problems.push(`${at}: indentation`);
+    if (/^(\* |\+ |> |\||```|---|___)/.test(line)) problems.push(`${at}: unsupported block`);
+    const body = line.replace(/^(#{1,3} |- |\d+\. )/, '');
+    if (/[<>`[\]_\\]|!\[|https?:/.test(body)) problems.push(`${at}: unsupported inline syntax`);
+    const stars = body.replace(/\*\*[^*]+\*\*/g, '');
+    if (stars.includes('*')) problems.push(`${at}: stray or unbalanced *`);
+  });
+  if (/\n{3,}/.test(text)) problems.push('more than one blank line in a row');
+  return problems;
+}
+
+describe('slovak catalog', () => {
+  it('replaces every English model placeholder', () => {
+    const copied = Object.keys(en).filter(
+      (k) => MODEL_PREFIXES.some((p) => k.startsWith(p)) && catalogs.sk[k] === catalogs.en[k],
+    );
+    expect(copied).toEqual([]);
+  });
+});
+
+describe('help', () => {
+  it('has every topic in both languages', () => {
+    for (const cat of Object.values(catalogs)) {
+      const keys = Object.keys(cat).filter((k) => k.startsWith('help.')).sort();
+      expect(keys).toEqual(HELP_TOPICS.map((t) => `help.${t}`).sort());
+    }
+  });
+
+  it('uses only the allowed markdown subset', () => {
+    for (const [lang, cat] of Object.entries(catalogs)) {
+      for (const [key, text] of Object.entries(cat)) {
+        if (key.startsWith('help.')) expect(markdownProblems(text), `${lang} ${key}`).toEqual([]);
+      }
+    }
+  });
+
+  it('rejects syntax outside the subset', () => {
+    expect(markdownProblems('# T\n\nA [link](x).')).not.toEqual([]);
+    expect(markdownProblems('# T\n\n*italic*')).not.toEqual([]);
+    expect(markdownProblems('No title')).not.toEqual([]);
+    expect(markdownProblems('# T\n\n## Part\n\n- **bold** item\n1. step')).toEqual([]);
+  });
+});
