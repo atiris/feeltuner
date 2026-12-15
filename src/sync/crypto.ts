@@ -1,0 +1,156 @@
+/**
+ * Device-to-device crypto for partner and family exchange: an ECDH P-256 key pair per
+ * profile, a pairing card carrying its public key, and AES-GCM envelopes for snapshots
+ * with a key both sides derive from ECDH + HKDF. No server ever sees a key.
+ */
+
+const CURVE = { name: 'ECDH', namedCurve: 'P-256' } as const;
+const ENVELOPE_VERSION = 1;
+/** Bytes of a key id: the start of the SHA-256 of the raw public key. */
+const ID_BYTES = 16;
+const IV_BYTES = 12;
+const HEADER_BYTES = 1 + 2 * ID_BYTES;
+const NAME_MAX = 40;
+const HKDF_INFO = new TextEncoder().encode('feeltuner snapshot v1');
+
+export interface Identity {
+  /** Base64url key id. */
+  id: string;
+  /** Raw (uncompressed point) public key. */
+  publicKey: Uint8Array<ArrayBuffer>;
+  /** Not extractable: it never leaves this device. */
+  privateKey: CryptoKey;
+}
+
+/** What one device shows the other when they pair. */
+export interface PairingCard {
+  id: string;
+  publicKey: Uint8Array<ArrayBuffer>;
+  name: string;
+  hue: number;
+}
+
+export const b64url = (bytes: Uint8Array): string => {
+  let s = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+};
+
+/** Throws on anything that is not base64url. */
+export const unb64url = (s: string): Uint8Array<ArrayBuffer> => {
+  if (!/^[A-Za-z0-9_-]*$/.test(s)) throw new Error('not base64url');
+  return Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+};
+
+const idBytes = async (publicKey: Uint8Array<ArrayBuffer>): Promise<Uint8Array<ArrayBuffer>> =>
+  new Uint8Array(await crypto.subtle.digest('SHA-256', publicKey)).slice(0, ID_BYTES);
+
+export const keyId = async (publicKey: Uint8Array<ArrayBuffer>): Promise<string> => b64url(await idBytes(publicKey));
+
+/** Imports a peer's raw public key; throws when it is not a P-256 point. */
+const importPublic = (raw: Uint8Array<ArrayBuffer>): Promise<CryptoKey> =>
+  crypto.subtle.importKey('raw', raw, CURVE, false, []);
+
+export async function createIdentity(): Promise<Identity> {
+  const pair = await crypto.subtle.generateKey(CURVE, false, ['deriveBits']);
+  const publicKey = new Uint8Array(await crypto.subtle.exportKey('raw', pair.publicKey));
+  return { id: await keyId(publicKey), publicKey, privateKey: pair.privateKey };
+}
+
+export const encodeCard = (me: Identity, name: string, hue: number): Uint8Array<ArrayBuffer> =>
+  new TextEncoder().encode(JSON.stringify({ pub: b64url(me.publicKey), name: name.slice(0, NAME_MAX), hue }));
+
+/** A pairing card from scanned bytes, or null when it is not a valid one. */
+export async function readCard(bytes: Uint8Array<ArrayBuffer>): Promise<PairingCard | null> {
+  try {
+    const raw: unknown = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
+    if (typeof raw !== 'object' || raw === null) return null;
+    const { pub, name, hue } = raw as Record<string, unknown>;
+    if (typeof pub !== 'string' || typeof name !== 'string' || typeof hue !== 'number' || !Number.isFinite(hue)) return null;
+    const publicKey = unb64url(pub);
+    await importPublic(publicKey);
+    return {
+      id: await keyId(publicKey),
+      publicKey,
+      name: name.trim().slice(0, NAME_MAX),
+      hue: ((Math.round(hue) % 360) + 360) % 360,
+    };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Six digits both devices of a pair show alike, from both public keys in a fixed order;
+ * comparing them catches a pairing file swapped on its way.
+ */
+export async function safetyCode(a: Uint8Array<ArrayBuffer>, b: Uint8Array<ArrayBuffer>): Promise<string> {
+  const [first, second] = [a, b].sort((x, y) => (b64url(x) < b64url(y) ? -1 : 1));
+  const both = new Uint8Array(first!.length + second!.length);
+  both.set(first!, 0);
+  both.set(second!, first!.length);
+  const n = new DataView(await crypto.subtle.digest('SHA-256', both)).getUint32(0) % 1_000_000;
+  const digits = String(n).padStart(6, '0');
+  return `${digits.slice(0, 3)} ${digits.slice(3)}`;
+}
+
+/** The AES key two devices share: ECDH, then HKDF salted with both key ids in a fixed order. */
+async function sharedKey(me: Identity, peerPublic: Uint8Array<ArrayBuffer>): Promise<CryptoKey> {
+  const bits = await crypto.subtle.deriveBits({ name: 'ECDH', public: await importPublic(peerPublic) }, me.privateKey, 256);
+  const ids = [await idBytes(me.publicKey), await idBytes(peerPublic)].sort((a, b) => (b64url(a) < b64url(b) ? -1 : 1));
+  const salt = new Uint8Array(2 * ID_BYTES);
+  salt.set(ids[0]!, 0);
+  salt.set(ids[1]!, ID_BYTES);
+  const base = await crypto.subtle.importKey('raw', bits, 'HKDF', false, ['deriveKey']);
+  return crypto.subtle.deriveKey(
+    { name: 'HKDF', hash: 'SHA-256', salt, info: HKDF_INFO },
+    base,
+    { name: 'AES-GCM', length: 256 },
+    false,
+    ['encrypt', 'decrypt'],
+  );
+}
+
+/** Envelope: version, sender id, recipient id (the header, authenticated), nonce, ciphertext. */
+export async function sealFor(
+  me: Identity,
+  peerPublic: Uint8Array<ArrayBuffer>,
+  plain: Uint8Array<ArrayBuffer>,
+): Promise<Uint8Array<ArrayBuffer>> {
+  const header = new Uint8Array(HEADER_BYTES);
+  header[0] = ENVELOPE_VERSION;
+  header.set(await idBytes(me.publicKey), 1);
+  header.set(await idBytes(peerPublic), 1 + ID_BYTES);
+  const iv = crypto.getRandomValues(new Uint8Array(IV_BYTES));
+  const key = await sharedKey(me, peerPublic);
+  const data = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: header }, key, plain));
+  const out = new Uint8Array(HEADER_BYTES + IV_BYTES + data.length);
+  out.set(header, 0);
+  out.set(iv, HEADER_BYTES);
+  out.set(data, HEADER_BYTES + IV_BYTES);
+  return out;
+}
+
+/** The sender's key id, read before decrypting to find its public key. Null when it is no envelope for me. */
+export function envelopeSender(me: Identity, bytes: Uint8Array): string | null {
+  if (bytes.length <= HEADER_BYTES + IV_BYTES || bytes[0] !== ENVELOPE_VERSION) return null;
+  if (b64url(bytes.subarray(1 + ID_BYTES, HEADER_BYTES)) !== me.id) return null;
+  return b64url(bytes.subarray(1, 1 + ID_BYTES));
+}
+
+/** Throws when the envelope was not sealed by this peer for me, or was changed. */
+export async function openFrom(
+  me: Identity,
+  peerPublic: Uint8Array<ArrayBuffer>,
+  bytes: Uint8Array<ArrayBuffer>,
+): Promise<Uint8Array<ArrayBuffer>> {
+  if (envelopeSender(me, bytes) !== (await keyId(peerPublic))) throw new Error('not from this peer');
+  const key = await sharedKey(me, peerPublic);
+  return new Uint8Array(
+    await crypto.subtle.decrypt(
+      { name: 'AES-GCM', iv: bytes.slice(HEADER_BYTES, HEADER_BYTES + IV_BYTES), additionalData: bytes.slice(0, HEADER_BYTES) },
+      key,
+      bytes.slice(HEADER_BYTES + IV_BYTES),
+    ),
+  );
+}

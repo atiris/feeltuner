@@ -13,6 +13,7 @@
   import Intimate from './Intimate.svelte';
   import Journal from './Journal.svelte';
   import Lab from './Lab.svelte';
+  import People from './People.svelte';
   import ProfileSwitcher from './ProfileSwitcher.svelte';
   import Profiles from './Profiles.svelte';
   import { switcher } from './profile-state.svelte';
@@ -40,6 +41,7 @@
     help: 'nav.help',
     lab: 'lab.title',
     intimate: 'intimate.title',
+    people: 'people.title',
   };
 </script>
 
@@ -67,6 +69,8 @@
         <QuickLog />
       {:else if currentRoute() === 'intimate'}
         <Intimate />
+      {:else if currentRoute() === 'people'}
+        <People />
       {:else if currentRoute() === 'journal'}
         <Journal />
       {:else if currentRoute() === 'help'}

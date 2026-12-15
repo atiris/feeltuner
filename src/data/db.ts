@@ -2,6 +2,7 @@ import { openDB, type DBSchema, type IDBPDatabase, type IDBPTransaction, type St
 import type { Entry, KeyEvent } from '../domain/entry';
 import { OWNER_ID, type Profile } from '../domain/profile';
 import type { Sealed } from './crypto';
+import type { Peer, ReceivedSnapshot } from './peers';
 
 export const DB_NAME = 'feeltuner';
 export const DB_VERSION = 4;
@@ -22,8 +23,10 @@ export interface FeelTunerDB extends DBSchema {
   settings: { key: string; value: SettingRecord };
   /** Intimate diary entries, each an AES-GCM sealed JSON; nothing readable outside. */
   intimate: { key: string; value: IdRecord & Sealed };
-  peers: { key: string; value: IdRecord & Record<string, unknown> };
-  snapshots: { key: string; value: IdRecord & Record<string, unknown> };
+  /** Paired people of a profile, keyed `<profileId>:<peerId>`. */
+  peers: { key: string; value: Peer };
+  /** The latest snapshot received from each peer, keyed like the peer. */
+  snapshots: { key: string; value: ReceivedSnapshot };
 }
 
 export type Db = IDBPDatabase<FeelTunerDB>;
@@ -73,6 +76,9 @@ export const moodKey = (profileId: string): string => `latestMood:${profileId}`;
 
 /** Settings key of a profile's "what helps me now" status. */
 export const statusKey = (profileId: string): string => `needsNow:${profileId}`;
+
+/** Settings key of a profile's pairing key pair. */
+export const identityKey = (profileId: string): string => `syncIdentity:${profileId}`;
 
 export function openDb(name: string = DB_NAME): Promise<Db> {
   return openDB<FeelTunerDB>(name, DB_VERSION, {

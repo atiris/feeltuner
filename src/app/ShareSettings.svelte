@@ -32,6 +32,7 @@
   <h4>{t('share.status.title')}</h4>
   <p class="muted">{t('share.status.hint')}</p>
   <NeedChips bind:needs onchange={() => void saveNeeds()} />
+  <a class="btn" href={routeHref('people')} data-testid="open-people">{t('people.open')}</a>
   {#if session.profile.id === OWNER_ID}
     {#if ownerHasPin()}
       <a class="btn" href={routeHref('intimate')} data-testid="open-intimate">{t('intimate.open')}</a>

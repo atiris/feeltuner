@@ -1,0 +1,117 @@
+import { currentDistrict } from './districts';
+import { clampIntensity, type Entry, type Feeling } from './entry';
+import { model as defaultModel, type Model } from './model';
+import { cleanNeeds, type Need, type NeedsStatus } from './share';
+
+const DAY_MS = 86_400_000;
+/** Shared entries older than this stay out of a snapshot. */
+export const SNAPSHOT_DAYS = 7;
+/** The district looks a little further back, as the city does with its decay. */
+const DISTRICT_DAYS = 14;
+export const SNAPSHOT_ENTRIES = 12;
+const NOTE_MAX = 2000;
+/** A snapshot from further in the future than this is refused. */
+const CLOCK_SKEW_MS = 10 * 60_000;
+
+/** One entry as a partner sees it: feelings, and at level full the note and a talk request. */
+export interface SharedEntry {
+  time: number;
+  feelings: Feeling[];
+  note?: string;
+  talk?: true;
+  needs?: Need[];
+}
+
+/** What a person sends the people close to them: only what their share levels allow. */
+export interface Snapshot {
+  /** Epoch milliseconds when it was made. */
+  time: number;
+  /** The current district from every entry shared at any level. */
+  district: string | null;
+  /** Entries shared at level feeling or full, newest first. */
+  entries: SharedEntry[];
+  /** The "what helps me now" status. */
+  needs: Need[];
+}
+
+export function buildSnapshot(
+  entries: readonly Entry[],
+  status: NeedsStatus | null,
+  now: number,
+  m: Model = defaultModel,
+): Snapshot {
+  const shared = entries.filter((e) => e.deletedAt === undefined && e.time <= now && e.shareLevel !== 'private');
+  const recent = shared.filter((e) => e.time >= now - DISTRICT_DAYS * DAY_MS);
+  return {
+    time: now,
+    district: currentDistrict(recent, now, m),
+    entries: shared
+      .filter((e) => (e.shareLevel === 'feeling' || e.shareLevel === 'full') && e.time >= now - SNAPSHOT_DAYS * DAY_MS)
+      .sort((a, b) => b.time - a.time)
+      .slice(0, SNAPSHOT_ENTRIES)
+      .map((e): SharedEntry => {
+        const needs = cleanNeeds(e.needs ?? []);
+        const note = e.shareLevel === 'full' ? e.note.trim().slice(0, NOTE_MAX) : '';
+        return {
+          time: e.time,
+          feelings: e.feelings.map((f) => ({ conceptId: f.conceptId, intensity: f.intensity })),
+          ...(note ? { note } : {}),
+          ...(e.shareLevel === 'full' && e.talk ? { talk: true as const } : {}),
+          ...(needs.length ? { needs } : {}),
+        };
+      }),
+    needs: cleanNeeds(status?.needs ?? []),
+  };
+}
+
+const isTime = (v: unknown, now: number): v is number =>
+  typeof v === 'number' && Number.isFinite(v) && v > 0 && v <= now + CLOCK_SKEW_MS;
+
+const strings = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []);
+
+/** A received snapshot, keeping only known feelings, districts and needs; null when it is not one. */
+export function readSnapshot(raw: unknown, now: number, m: Model = defaultModel): Snapshot | null {
+  if (typeof raw !== 'object' || raw === null) return null;
+  const r = raw as Record<string, unknown>;
+  if (!isTime(r.time, now) || !Array.isArray(r.entries)) return null;
+  const concepts = new Set(m.concepts.map((c) => c.id));
+  const entries = r.entries.slice(0, SNAPSHOT_ENTRIES).flatMap((x): SharedEntry[] => {
+    if (typeof x !== 'object' || x === null) return [];
+    const e = x as Record<string, unknown>;
+    if (!isTime(e.time, now) || !Array.isArray(e.feelings)) return [];
+    const feelings = e.feelings.flatMap((f): Feeling[] => {
+      const { conceptId, intensity } = (f ?? {}) as Record<string, unknown>;
+      return typeof conceptId === 'string' && concepts.has(conceptId) && typeof intensity === 'number' && Number.isFinite(intensity)
+        ? [{ conceptId, intensity: clampIntensity(intensity) }]
+        : [];
+    });
+    if (!feelings.length) return [];
+    const note = typeof e.note === 'string' ? e.note.trim().slice(0, NOTE_MAX) : '';
+    const needs = cleanNeeds(strings(e.needs));
+    return [
+      {
+        time: e.time,
+        feelings,
+        ...(note ? { note } : {}),
+        ...(e.talk === true ? { talk: true as const } : {}),
+        ...(needs.length ? { needs } : {}),
+      },
+    ];
+  });
+  return {
+    time: r.time,
+    district: typeof r.district === 'string' && m.districts.some((d) => d.id === r.district) ? r.district : null,
+    entries: entries.sort((a, b) => b.time - a.time),
+    needs: cleanNeeds(strings(r.needs)),
+  };
+}
+
+/**
+ * The advice a partner reads under "what can we do from our position": the strongest
+ * feeling of the latest shared entry, else the district.
+ */
+export function closeAdvice(s: Snapshot): { kind: 'concept' | 'district'; id: string } | null {
+  const lead = s.entries[0]?.feelings.reduce((a, b) => (b.intensity > a.intensity ? b : a));
+  if (lead) return { kind: 'concept', id: lead.conceptId };
+  return s.district ? { kind: 'district', id: s.district } : null;
+}

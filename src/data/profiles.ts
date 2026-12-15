@@ -10,7 +10,7 @@ import {
 } from '../domain/profile';
 import { b64, unb64 } from './crypto';
 import { hasIntimate, rewrappedKey } from './intimate';
-import { deleteSetting, getSetting, moodKey, setSetting, statusKey, type Db } from './db';
+import { deleteSetting, getSetting, identityKey, moodKey, setSetting, statusKey, type Db } from './db';
 
 const ACTIVE = 'activeProfile';
 const PBKDF2_ROUNDS = 210_000;
@@ -46,10 +46,10 @@ export async function getActiveProfile(db: Db): Promise<Profile> {
 
 export const setActiveProfile = (db: Db, id: string): Promise<void> => setSetting(db, ACTIVE, id);
 
-/** Removes a profile with every entry, event and setting it owns. */
+/** Removes a profile with every entry, event, peer, received snapshot and setting it owns. */
 export async function wipeProfile(db: Db, id: string): Promise<void> {
-  const tx = db.transaction(['entries', 'events', 'settings', 'profiles'], 'readwrite');
-  for (const store of ['entries', 'events'] as const) {
+  const tx = db.transaction(['entries', 'events', 'peers', 'snapshots', 'settings', 'profiles'], 'readwrite');
+  for (const store of ['entries', 'events', 'peers', 'snapshots'] as const) {
     for (const rec of await tx.objectStore(store).getAll()) {
       if (rec.profileId === id) await tx.objectStore(store).delete(rec.id);
     }
@@ -57,6 +57,7 @@ export async function wipeProfile(db: Db, id: string): Promise<void> {
   await tx.objectStore('settings').delete(moodKey(id));
   await tx.objectStore('settings').delete(statusKey(id));
   await tx.objectStore('settings').delete(lockKey(id));
+  await tx.objectStore('settings').delete(identityKey(id));
   await tx.objectStore('profiles').delete(id);
   await tx.done;
 }
