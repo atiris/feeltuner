@@ -10,6 +10,10 @@ Complete native Slovak for everything in `en.json`, and the markdown help in bot
 languages.
 
 ### Step 1 - sk.json and help [opus]
+- [ ] Note from 03: `sk.json` holds English copies of every model key (`family.*`,
+      `concept.*`, `body.*`, `question.*`, `picture.*`, `blend.*`, `district.*`,
+      `advice.*`) as placeholders; replace all of them, and add a test that no
+      `sk.json` value under these prefixes equals its `en.json` value.
 - [ ] `sk.json`: every key of `en.json`, written in natural Slovak (informal "ty" for
       adults, simple words for kids). Where no 1:1 word exists, pick the nearest
       native label and put the nuance in `gloss`/`contrast`; record these cases in

@@ -1,0 +1,363 @@
+import raw from '../content/model.json';
+
+/**
+ * The language-neutral emotion model (.specify/emotion-model.md). Every text lives in
+ * the locale files under keys built from these ids (see `textKeys`).
+ */
+
+export const FAMILY_IDS = [
+  'threat',
+  'obstacle',
+  'rejection',
+  'loss',
+  'social',
+  'approach',
+  'calm',
+  'connection',
+  'mixed',
+] as const;
+export type FamilyId = (typeof FAMILY_IDS)[number];
+
+export const LEVELS = ['core', 'extended', 'deep'] as const;
+export type Level = (typeof LEVELS)[number];
+
+export const TAG_VALUES = {
+  control: ['high', 'low'],
+  certainty: ['certain', 'uncertain'],
+  focus: ['self', 'act', 'other', 'situation'],
+  time: ['past', 'now', 'future'],
+  social: ['alone', 'public', 'close'],
+} as const;
+export type TagName = keyof typeof TAG_VALUES;
+export type Tags = { [K in TagName]: (typeof TAG_VALUES)[K][number] };
+
+export const ANSWERS = ['yes', 'no', 'maybe', 'dont_know'] as const;
+export type Answer = (typeof ANSWERS)[number];
+
+export const GOALS = ['body', 'understand', 'express', 'redirect', 'anchor'] as const;
+export type Goal = (typeof GOALS)[number];
+
+export interface Oklch {
+  l: number;
+  c: number;
+  h: number;
+}
+
+export interface Family {
+  id: FamilyId;
+  color: Oklch;
+}
+
+export interface Concept {
+  id: string;
+  family: FamilyId;
+  /** -2..2 */
+  valence: number;
+  /** 0..4 */
+  arousal: number;
+  tags: Tags;
+  level: Level;
+  /** The nearest neighbor the `contrast` text compares against. */
+  contrast: string;
+  /** Optional per-concept nudge on top of the derived color. */
+  shift?: Partial<Oklch>;
+}
+
+export type BodyKind = 'body' | 'need';
+export interface BodyState {
+  id: string;
+  kind: BodyKind;
+}
+
+/**
+ * Selects concepts. Every given field must hold (AND); list fields match any listed
+ * value; `any` holds when at least one nested matcher holds.
+ */
+export interface Matcher {
+  concepts?: string[];
+  families?: FamilyId[];
+  levels?: Level[];
+  /** Inclusive [min, max]. */
+  valence?: [number, number];
+  arousal?: [number, number];
+  tags?: { [K in TagName]?: Tags[K][] };
+  any?: Matcher[];
+}
+
+export type Audience = 'adult' | 'kid';
+
+/** Weight factors for concepts inside and outside the answer's matcher. */
+export interface AnswerEffect {
+  in: number;
+  out: number;
+  /** Overrides the question's matcher for this answer. */
+  match?: Matcher;
+}
+
+export interface Question {
+  id: string;
+  audience: Audience;
+  /** Root order 1..4 (emotion-model.md: valence, energy, family, tie-breakers). */
+  stage: 1 | 2 | 3 | 4;
+  /** Priority among questions of the same stage. */
+  weight: number;
+  match: Matcher;
+  /** Per-answer effects; missing answers use `DEFAULT_EFFECTS`. */
+  effects?: Partial<Record<Exclude<Answer, 'dont_know'>, AnswerEffect>>;
+  /** Kid picture questions: the picture for "yes" and for "no". */
+  pictures?: [string, string];
+  /** Questions that may follow this one; the engine picks among them. */
+  next: string[];
+}
+
+export interface Blend {
+  id: string;
+  /** Concept ids, order-free. */
+  pair: [string, string];
+}
+
+export interface District {
+  id: string;
+  /** Concepts of this district; a concept belongs to the first district that matches. */
+  match: Matcher;
+  /** Map position, 0..1 in both axes. */
+  position: { x: number; y: number };
+  neighbors: string[];
+}
+
+export interface Advice {
+  kind: 'concept' | 'district';
+  id: string;
+  /** Goals of the 2-3 steps, in display order. */
+  steps: Goal[];
+}
+
+export interface Model {
+  version: number;
+  families: Family[];
+  concepts: Concept[];
+  bodyStates: BodyState[];
+  roots: { adult: string; kid: string };
+  questions: Question[];
+  blends: Blend[];
+  districts: District[];
+  advice: Advice[];
+}
+
+export const DEFAULT_EFFECTS: Record<Exclude<Answer, 'dont_know'>, AnswerEffect> = {
+  yes: { in: 1, out: 0.2 },
+  no: { in: 0.2, out: 1 },
+  maybe: { in: 1, out: 0.6 },
+};
+
+/** Starting weight of a concept: everyday feelings come up more often than deep ones. */
+export const LEVEL_PRIOR: Record<Level, number> = { core: 1, extended: 0.9, deep: 0.75 };
+
+export function matches(m: Matcher, c: Concept): boolean {
+  if (m.concepts && !m.concepts.includes(c.id)) return false;
+  if (m.families && !m.families.includes(c.family)) return false;
+  if (m.levels && !m.levels.includes(c.level)) return false;
+  if (m.valence && (c.valence < m.valence[0] || c.valence > m.valence[1])) return false;
+  if (m.arousal && (c.arousal < m.arousal[0] || c.arousal > m.arousal[1])) return false;
+  if (m.tags) {
+    for (const [name, values] of Object.entries(m.tags) as [TagName, string[]][]) {
+      if (!values.includes(c.tags[name])) return false;
+    }
+  }
+  if (m.any && !m.any.some((sub) => matches(sub, c))) return false;
+  return true;
+}
+
+/** The weight factor an answer applies to one concept (`dont_know` changes nothing). */
+export function answerFactor(q: Question, a: Answer, c: Concept): number {
+  if (a === 'dont_know') return 1;
+  const effect = q.effects?.[a] ?? DEFAULT_EFFECTS[a];
+  return matches(effect.match ?? q.match, c) ? effect.in : effect.out;
+}
+
+/** Concept color: the family color shifted by valence and arousal, then the nudge. */
+export function conceptColor(model: Model, c: Concept): Oklch {
+  const base = model.families.find((f) => f.id === c.family)!.color;
+  return {
+    l: base.l + 0.025 * c.valence + (c.shift?.l ?? 0),
+    c: Math.max(0, base.c + 0.015 * (c.arousal - 2) + (c.shift?.c ?? 0)),
+    h: (base.h + (c.shift?.h ?? 0) + 360) % 360,
+  };
+}
+
+export function districtOf(model: Model, c: Concept): District | undefined {
+  return model.districts.find((d) => matches(d.match, c));
+}
+
+/** Locale keys for every model text; one place so content and code agree. */
+export const textKeys = {
+  family: (id: string) => [`family.${id}.name`, `family.${id}.gloss`],
+  concept: (c: Concept) => [
+    `concept.${c.id}.label`,
+    `concept.${c.id}.gloss`,
+    `concept.${c.id}.example`,
+    `concept.${c.id}.contrast`,
+    `concept.${c.id}.aliases`,
+    ...(c.level === 'core' ? [`concept.${c.id}.kid`] : []),
+  ],
+  body: (id: string) => [`body.${id}.label`, `body.${id}.gloss`],
+  question: (q: Question) => [
+    `question.${q.id}.text`,
+    `question.${q.id}.dont_know`,
+    ...(q.pictures ?? []).map((p) => `picture.${p}`),
+  ],
+  blend: (id: string) => [`blend.${id}.name`, `blend.${id}.meaning`],
+  district: (id: string) => [`district.${id}.name`, `district.${id}.description`],
+  advice: (a: Advice) => [
+    `advice.${a.kind}.${a.id}.tells`,
+    `advice.${a.kind}.${a.id}.why`,
+    ...a.steps.map((g) => `advice.${a.kind}.${a.id}.step.${g}`),
+    `advice.${a.kind}.${a.id}.for_close`,
+  ],
+};
+
+/** Every locale key the model needs. */
+export function modelTextKeys(model: Model): string[] {
+  return [
+    ...model.families.flatMap((f) => textKeys.family(f.id)),
+    ...model.concepts.flatMap(textKeys.concept),
+    ...model.bodyStates.flatMap((b) => textKeys.body(b.id)),
+    ...model.questions.flatMap(textKeys.question),
+    ...model.blends.flatMap((b) => textKeys.blend(b.id)),
+    ...model.districts.flatMap((d) => textKeys.district(d.id)),
+    ...model.advice.flatMap(textKeys.advice),
+  ];
+}
+
+const inRange = (v: unknown, min: number, max: number) =>
+  typeof v === 'number' && Number.isFinite(v) && v >= min && v <= max;
+
+/** Checks shape and references; returns the list of problems (empty when valid). */
+export function modelErrors(m: Model): string[] {
+  const errors: string[] = [];
+  const err = (msg: string) => errors.push(msg);
+  const concepts = new Set(m.concepts.map((c) => c.id));
+  const questions = new Set(m.questions.map((q) => q.id));
+  const districts = new Set(m.districts.map((d) => d.id));
+
+  const unique = (what: string, ids: string[]) => {
+    const seen = new Set<string>();
+    for (const id of ids) {
+      if (!/^[a-z][a-z0-9_]*$/.test(id)) err(`${what} id "${id}" is not snake_case`);
+      if (seen.has(id)) err(`duplicate ${what} id "${id}"`);
+      seen.add(id);
+    }
+  };
+  unique('family', m.families.map((f) => f.id));
+  unique('concept', m.concepts.map((c) => c.id));
+  unique('body state', m.bodyStates.map((b) => b.id));
+  unique('question', m.questions.map((q) => q.id));
+  unique('blend', m.blends.map((b) => b.id));
+  unique('district', m.districts.map((d) => d.id));
+
+  for (const id of FAMILY_IDS) {
+    if (!m.families.some((f) => f.id === id)) err(`family "${id}" missing`);
+  }
+  for (const f of m.families) {
+    if (!FAMILY_IDS.includes(f.id)) err(`unknown family "${f.id}"`);
+    if (!inRange(f.color.l, 0, 1) || !inRange(f.color.c, 0, 0.4) || !inRange(f.color.h, 0, 360))
+      err(`family "${f.id}" has an invalid OKLCH color`);
+  }
+
+  const checkMatcher = (where: string, mt: Matcher) => {
+    for (const id of mt.concepts ?? []) if (!concepts.has(id)) err(`${where}: unknown concept "${id}"`);
+    for (const id of mt.families ?? []) if (!FAMILY_IDS.includes(id)) err(`${where}: unknown family "${id}"`);
+    for (const l of mt.levels ?? []) if (!LEVELS.includes(l)) err(`${where}: unknown level "${l}"`);
+    for (const [name, values] of Object.entries(mt.tags ?? {})) {
+      const allowed: readonly string[] | undefined = TAG_VALUES[name as TagName];
+      if (!allowed) err(`${where}: unknown tag "${name}"`);
+      else for (const v of values as string[]) if (!allowed.includes(v)) err(`${where}: bad ${name} "${v}"`);
+    }
+    for (const sub of mt.any ?? []) checkMatcher(where, sub);
+  };
+
+  for (const c of m.concepts) {
+    const at = `concept "${c.id}"`;
+    if (!FAMILY_IDS.includes(c.family)) err(`${at}: unknown family "${c.family}"`);
+    if (!Number.isInteger(c.valence) || !inRange(c.valence, -2, 2)) err(`${at}: valence out of -2..2`);
+    if (!Number.isInteger(c.arousal) || !inRange(c.arousal, 0, 4)) err(`${at}: arousal out of 0..4`);
+    if (!LEVELS.includes(c.level)) err(`${at}: unknown level "${c.level}"`);
+    for (const name of Object.keys(TAG_VALUES) as TagName[]) {
+      const allowed: readonly string[] = TAG_VALUES[name];
+      if (!allowed.includes(c.tags?.[name])) err(`${at}: tag ${name} "${c.tags?.[name]}" invalid`);
+    }
+    if (c.contrast === c.id || !concepts.has(c.contrast)) err(`${at}: contrast "${c.contrast}" invalid`);
+  }
+
+  for (const b of m.bodyStates) {
+    if (b.kind !== 'body' && b.kind !== 'need') err(`body state "${b.id}": unknown kind`);
+  }
+
+  for (const [aud, id] of Object.entries(m.roots)) {
+    const q = m.questions.find((x) => x.id === id);
+    if (!q || q.audience !== aud) err(`root for ${aud} "${id}" is not a ${aud} question`);
+  }
+  for (const q of m.questions) {
+    const at = `question "${q.id}"`;
+    if (q.audience !== 'adult' && q.audience !== 'kid') err(`${at}: unknown audience`);
+    if (![1, 2, 3, 4].includes(q.stage)) err(`${at}: stage out of 1..4`);
+    if (!inRange(q.weight, 0, 1)) err(`${at}: weight out of 0..1`);
+    checkMatcher(at, q.match);
+    for (const e of Object.values(q.effects ?? {})) {
+      if (!inRange(e.in, 0, 1) || !inRange(e.out, 0, 1)) err(`${at}: effect factor out of 0..1`);
+      if (e.match) checkMatcher(at, e.match);
+    }
+    if (!m.concepts.some((c) => matches(q.match, c))) err(`${at}: matcher selects no concept`);
+    if (q.audience === 'kid' && q.pictures?.length !== 2) err(`${at}: kid question needs two pictures`);
+    for (const n of q.next) {
+      const target = m.questions.find((x) => x.id === n);
+      if (!target) err(`${at}: unknown next "${n}"`);
+      else if (target.audience !== q.audience) err(`${at}: next "${n}" crosses audiences`);
+    }
+  }
+
+  for (const b of m.blends) {
+    for (const id of b.pair) if (!concepts.has(id)) err(`blend "${b.id}": unknown concept "${id}"`);
+    if (b.pair[0] === b.pair[1]) err(`blend "${b.id}": pair repeats one concept`);
+  }
+  const pairs = m.blends.map((b) => [...b.pair].sort().join('+'));
+  if (new Set(pairs).size !== pairs.length) err('two blends share one pair');
+
+  for (const d of m.districts) {
+    const at = `district "${d.id}"`;
+    checkMatcher(at, d.match);
+    if (!inRange(d.position.x, 0, 1) || !inRange(d.position.y, 0, 1)) err(`${at}: position out of 0..1`);
+    for (const n of d.neighbors) {
+      if (!districts.has(n) || n === d.id) err(`${at}: bad neighbor "${n}"`);
+      else if (!m.districts.find((x) => x.id === n)!.neighbors.includes(d.id))
+        err(`${at}: neighbor "${n}" does not link back`);
+    }
+  }
+  for (const c of m.concepts) {
+    if (!districtOf(m, c)) err(`concept "${c.id}" belongs to no district`);
+  }
+
+  for (const a of m.advice) {
+    const at = `advice ${a.kind} "${a.id}"`;
+    if (!(a.kind === 'concept' ? concepts : districts).has(a.id)) err(`${at}: unknown target`);
+    if (a.steps.length < 2 || a.steps.length > 3) err(`${at}: needs 2-3 steps`);
+    if (new Set(a.steps).size !== a.steps.length) err(`${at}: repeats a goal`);
+    for (const g of a.steps) if (!GOALS.includes(g)) err(`${at}: unknown goal "${g}"`);
+  }
+  for (const id of [...concepts, ...districts]) {
+    const kind = concepts.has(id) ? 'concept' : 'district';
+    if (!m.advice.some((a) => a.kind === kind && a.id === id)) err(`${kind} "${id}" has no advice`);
+  }
+  if (!questions.size) err('no questions');
+  return errors;
+}
+
+export function validateModel(data: unknown): Model {
+  const m = data as Model;
+  const errors = modelErrors(m);
+  if (errors.length) throw new Error(`model.json is invalid:\n- ${errors.join('\n- ')}`);
+  return m;
+}
+
+/** The app's model; validated in dev and tests, trusted in production builds. */
+export const model: Model = import.meta.env.DEV ? validateModel(raw) : (raw as unknown as Model);

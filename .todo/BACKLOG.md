@@ -4,3 +4,4 @@ Everything found outside the current task, one line each, most important first:
 `- [P1|P2|P3] <title> - <one line: what is wrong and where>`.
 Search before adding; an entry is worked only when it is named.
 - [P2] Drop refraction barely visible - the soft backdrop gives the lens in `src/gfx/shaders/drop.frag.glsl` little to bend (judge rated it a marginal fail); add backdrop structure or a stronger lens, judged in `#/lab`
+- [P3] Family hues defined twice - `src/app/theme.css` (`--hue-*`) and `src/gfx/color.ts` (`FAMILIES`) duplicate the family colors and ids now in `src/content/model.json`; derive both from the model
