@@ -13,7 +13,9 @@ Language-neutral in `src/content/model.json`, texts per locale:
 - `id`, `goal` (calm the body, understand, express / set a boundary, redirect,
   reconnect, anchor), `for` (self / someone close / child)
 - `triggers`: concepts, families, blends, districts, intensity range, duration
-  (e.g. same district 5+ days), body states, share flags (talk request)
+  (e.g. same district 5+ days), body states, body map marks (region + sensation,
+  e.g. chest + tight), life areas (e.g. work 4+ entries this week), share flags
+  (talk request)
 - `steps`: ordered step ids (texts in locales), optional timer or breathing pacer
 - `avoid_when`: contraindications (e.g. no "reframe" during panic, body first)
 - ~25 scenarios in phase one, written from the owner's taxonomy and general
@@ -31,8 +33,9 @@ solves languages and keeps advice within reviewed content.
    recent history and "did it help?" feedback. Instant, deterministic, tested.
 2. **On-device model** (opt-in, `src/ai/`): reasons in English, because small models
    are best in English. Input: a compact English summary built from ids (current
-   feelings with English labels and intensity, 14-day district and trend, frequent
-   concepts, what helped before) plus the eligible scenarios as `id: one-line English
+   feelings with English labels and intensity, body map marks and life areas of the
+   current entry, 14-day district and trend, frequent concepts, frequent areas and
+   body regions, what helped before) plus the eligible scenarios as `id: one-line English
    summary`. Output: JSON per the schema above, parsed and validated; anything invalid
    falls back to the rule engine. Notes and free text are never sent to the model.
 

@@ -27,6 +27,12 @@ Record a body sensation and its place in two taps on a figure instead of typing.
 - [ ] Journal shows marks as a tiny figure thumbnail; stats get "where feelings live":
       a heat figure per family over the chosen period; what-now may use a frequent
       region (e.g. chest + anxiety -> breathing step first).
+- [ ] Support (`.specify/ai-support.md`): scenario triggers accept body marks
+      (region + sensation) in `src/domain/support.ts` and `model.json`; add 3-4
+      scenarios that use them (chest tight -> slow breathing, stomach knot ->
+      grounding, shoulders heavy -> release and rest) with reason codes and EN + SK
+      texts; the AI summary in `src/ai/prompt.ts` lists the marks; the reason check
+      accepts a body reason only when a trigger backs it; tests for both engines.
 - [ ] EN + SK texts written natively (region and sensation names, hints); help
       center gets a short section on why body signals matter.
 - [ ] e2e: quick log a feeling, mark chest + tight in two taps, see it in the journal.

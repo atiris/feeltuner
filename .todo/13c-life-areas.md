@@ -25,7 +25,10 @@ another life area, so stats, advice and the partner's view can tell them apart.
       area-specific steps to `model.json` content (work: decompress after work, set a
       boundary, talk to a colleague; partner: talk request, needs; kids: co-regulate
       first; self: self-care; health: rest, see a doctor when it persists) with EN +
-      SK texts; the AI prompt gets the area ids, output validation unchanged.
+      SK texts; scenario triggers accept life areas (current entry and frequency,
+      e.g. work 4+ times this week) in `src/domain/support.ts`, area reason codes
+      backed only by such triggers; `src/ai/prompt.ts` sends area ids and frequent
+      areas, never the `other` free text; tests for both engines.
 - [ ] Sharing: the snapshot carries areas at level `feeling` and `full`; the peer
       view says it plainly ("Lucia: stress, about work"), and partner advice for a
       non-partner area says it is not about you and how to support.
