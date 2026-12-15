@@ -679,6 +679,7 @@
           <button class="chip soft" onclick={() => mergeBlend(selected[0]!, selected[1]!)}>{t('tune.blend')}</button>
         {/if}
         <button class="chip soft" onclick={back}>{t('tune.answer.back')}</button>
+        <button class="chip save" disabled={!selected.length} onclick={() => (sheet = true)}>{t('tune.save')}</button>
       </div>
       {#if blendInfo}
         <p class="meaning"><b>{blendInfo.name}</b> - {blendInfo.meaning}</p>
@@ -694,9 +695,6 @@
             {msg(`body.${b.id}.label`)}
           </button>
         {/each}
-      </div>
-      <div class="chips">
-        <button class="chip save" disabled={!selected.length} onclick={() => (sheet = true)}>{t('tune.save')}</button>
       </div>
     {:else if phase === 'saved'}
       <div class="card teaser">
@@ -744,7 +742,7 @@
     display: flex;
     flex-direction: column;
     min-height: 0;
-    padding: 0 var(--space) 7.5rem;
+    padding: 0 var(--space) 6rem;
   }
   .head {
     min-height: 5.5rem;
@@ -762,7 +760,7 @@
   }
   .field {
     flex: 1;
-    min-height: 14rem;
+    min-height: 9rem;
   }
   .labels {
     position: fixed;
@@ -800,7 +798,7 @@
     display: flex;
     flex-direction: column;
     gap: 0.6rem;
-    max-height: 48dvh;
+    max-height: 40dvh;
     overflow-y: auto;
   }
   .chips {

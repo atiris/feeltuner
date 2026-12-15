@@ -53,7 +53,10 @@ by a Sonnet subagent ("does it feel like liquid, not buttons?").
   `profileId` is `'default'` until plan 12. Not yet verified in a real browser (see step 3).
 
 ### Step 3 - Real-user verification
-- [ ] Run the full Finish below: `npm run e2e` (all specs), then Playwright MCP at 390x844 and
+- [x] Run the full Finish below (done: e2e 14/14, check, test; MCP at 390x844 - don't know + SK, drag-merge
+      blend + save, kids via stored setting; 1440x900 result view; console clean, no network calls. Fixed:
+      page overflowed 844 px in the result phase and Save was hidden under body chips - field min-height
+      9rem, panel max 40dvh, Save moved next to Back): `npm run e2e` (all specs), then Playwright MCP at 390x844 and
       1440x900: three paths (one with don't know, one with a drag-merge blend, one kids via the
       stored `kids` setting), read console and network, fix what is found (watch: label overlap
       on three drops, panel height on 390x844 vs the dock drop, drain animation, blend label).

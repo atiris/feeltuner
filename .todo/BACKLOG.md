@@ -7,3 +7,4 @@ Search before adding; an entry is worked only when it is named.
 - [P3] Family hues defined twice - `src/app/theme.css` (`--hue-*`) and `src/gfx/color.ts` (`FAMILIES`) duplicate the family colors and ids now in `src/content/model.json`; derive both from the model
 - [P3] Merged pool desaturates and rim sliver - after "merge" in `#/lab` (calm + connection) the teal pool reads pale blue-gray and a thin hard cyan sliver shows inside the rim in `src/gfx/shaders/field.frag.glsl`; judged from screenshots
 - [P3] Dock menu labels of Settings and Sandbox touch at the arc top - polish in plan 15
+- [P1] Owner feedback: brighter, livelier liquid UI - background and field read too dark (more positive palette), dock drop smaller, Home shows quick-add feeling drops without opening the menu (tap one: the rest shift aside and new options appear), and every drop gets slight random size/shape variation (field, dock, menu, result drops)
