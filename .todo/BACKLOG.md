@@ -6,3 +6,4 @@ Search before adding; an entry is worked only when it is named.
 - [P2] Drop refraction barely visible - the soft backdrop gives the lens in `src/gfx/shaders/drop.frag.glsl` little to bend (judge rated it a marginal fail); add backdrop structure or a stronger lens, judged in `#/lab`
 - [P3] Family hues defined twice - `src/app/theme.css` (`--hue-*`) and `src/gfx/color.ts` (`FAMILIES`) duplicate the family colors and ids now in `src/content/model.json`; derive both from the model
 - [P3] Merged pool desaturates and rim sliver - after "merge" in `#/lab` (calm + connection) the teal pool reads pale blue-gray and a thin hard cyan sliver shows inside the rim in `src/gfx/shaders/field.frag.glsl`; judged from screenshots
+- [P3] Dock menu labels of Settings and Sandbox touch at the arc top - polish in plan 15

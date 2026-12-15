@@ -1,0 +1,576 @@
+<script lang="ts">
+  import { onMount, tick } from 'svelte';
+  import { t, type MessageKey } from './i18n.svelte';
+  import { currentRoute } from './router.svelte';
+  import { routeHref, type Route } from './routes';
+  import { currentStage, gfx } from './stage.svelte';
+  import { dock, saveSide } from './dock-state.svelte';
+  import {
+    MENU_REACH,
+    budPositions,
+    clampToScreen,
+    dockPoint,
+    eyeOffset,
+    mouthPath,
+    sideAfterRelease,
+    type Insets,
+  } from './dock-math';
+  import { stepSpring, type SpringState } from '../gfx/spring';
+  import { REDUCED_MOTION } from '../gfx/tiers';
+
+  const ITEMS: { route: Route; key: MessageKey; color: string; icon: string }[] = [
+    {
+      route: 'tune',
+      key: 'nav.tune',
+      color: 'var(--c-calm)',
+      icon: 'M4 8h9m4 0h3M4 16h3m4 0h9M16 8m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0M8 16m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0',
+    },
+    { route: 'log', key: 'nav.log', color: 'var(--c-approach)', icon: 'M12 5v14M5 12h14' },
+    {
+      route: 'journal',
+      key: 'nav.journal',
+      color: 'var(--c-connection)',
+      icon: 'M6 4h11a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H6zM6 4v16M10 9h5M10 13h5',
+    },
+    { route: 'city', key: 'nav.city', color: 'var(--c-loss)', icon: 'M4 20V10h6v10M10 20V4h6v16M16 20v-8h4v8M3 20h18' },
+    {
+      route: 'sandbox',
+      key: 'nav.sandbox',
+      color: 'var(--c-mixed)',
+      icon: 'M9 12m-5 0a5 5 0 1 0 10 0a5 5 0 1 0-10 0M15 12m-5 0a5 5 0 1 0 10 0a5 5 0 1 0-10 0',
+    },
+    {
+      route: 'settings',
+      key: 'nav.settings',
+      color: 'var(--c-social)',
+      icon: 'M12 15a3 3 0 1 0 0-6a3 3 0 0 0 0 6zM12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1',
+    },
+  ];
+
+  /** Finger travel before a press becomes a drag, and the hold that becomes a long press. */
+  const DRAG_SLOP = 8;
+  const LONG_PRESS_MS = 500;
+  const BUD_SIZE = 46;
+
+  let vw = $state(innerWidth);
+  let vh = $state(innerHeight);
+  let safe = $state<Insets>({ top: 0, right: 0, bottom: 0, left: 0 });
+  /** Where the drop is drawn; the springs below move it. */
+  let x = $state(0);
+  let y = $state(0);
+  let pointer = $state({ x: 0, y: 0 });
+  let blink = $state(false);
+  let dropButton: HTMLButtonElement | undefined = $state();
+  let menu: HTMLElement | undefined = $state();
+
+  const sx: SpringState = { x: 0, v: 0 };
+  const sy: SpringState = { x: 0, v: 0 };
+  let target = { x: 0, y: 0 };
+  let dragging = false;
+  let grab = { x: 0, y: 0 };
+  let press: { x: number; y: number; moved: boolean; long: boolean; timer: number } | null = null;
+  /** The click that follows a drag or a long press must not toggle the menu. */
+  let swallowClick = false;
+  let raf = 0;
+  let lastFrame = 0;
+
+  const radius = $derived(gfx.params.radius);
+  const hit = $derived(Math.max(radius * 2.2, 48));
+  const home = $derived(dockPoint(dock.side, vw, vh, radius, safe));
+  const buds = $derived(budPositions(dock.side, ITEMS.length, home));
+  const eyes = $derived(eyeOffset(pointer.x - x, pointer.y - y, radius * 0.1));
+
+  const reduced = (): boolean => matchMedia(REDUCED_MOTION).matches;
+
+  function readSafe(): Insets {
+    const probe = document.createElement('div');
+    probe.style.cssText =
+      'position:fixed;visibility:hidden;padding:var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left)';
+    document.body.append(probe);
+    const s = getComputedStyle(probe);
+    const insets = {
+      top: parseFloat(s.paddingTop) || 0,
+      right: parseFloat(s.paddingRight) || 0,
+      bottom: parseFloat(s.paddingBottom) || 0,
+      left: parseFloat(s.paddingLeft) || 0,
+    };
+    probe.remove();
+    return insets;
+  }
+
+  const publish = (): void => {
+    x = sx.x;
+    y = sy.x;
+    gfx.place = { visible: true, x, y };
+  };
+
+  /** Spring follow: stiff while a finger holds the drop, loose and jelly once it is let go. */
+  function frame(now: number): void {
+    raf = 0;
+    const dt = Math.min((now - lastFrame) / 1000, 0.05);
+    lastFrame = now;
+    const k = dragging ? 520 : 120;
+    const c = 2 * (dragging ? 0.85 : 0.5) * Math.sqrt(k);
+    for (let i = 0; i < 4; i++) {
+      stepSpring(sx, target.x, k, c, dt / 4);
+      stepSpring(sy, target.y, k, c, dt / 4);
+    }
+    publish();
+    const settled =
+      Math.hypot(sx.x - target.x, sy.x - target.y) < 0.2 && Math.hypot(sx.v, sy.v) < 2 && !dragging;
+    if (settled) {
+      sx.x = target.x;
+      sy.x = target.y;
+      sx.v = sy.v = 0;
+      publish();
+    } else {
+      raf = requestAnimationFrame(frame);
+    }
+  }
+
+  function follow(to: { x: number; y: number }): void {
+    target = to;
+    if (!raf) {
+      lastFrame = performance.now();
+      raf = requestAnimationFrame(frame);
+    }
+  }
+
+  // Resizes and a change of hand send the drop home; the springs carry it there.
+  $effect(() => {
+    if (!dragging) follow(home);
+  });
+
+  // The drop wears the color of the latest entry.
+  $effect(() => {
+    if (dock.mood) gfx.params.tintHue = dock.mood.hue;
+  });
+
+  function down(e: PointerEvent): void {
+    if (e.button !== 0) return;
+    swallowClick = false;
+    dropButton?.setPointerCapture(e.pointerId);
+    grab = { x: e.clientX - sx.x, y: e.clientY - sy.x };
+    currentStage()?.pressAt(sx.x, sy.x);
+    const timer = window.setTimeout(() => {
+      if (!press || press.moved) return;
+      press.long = true;
+      quickLogLast();
+    }, LONG_PRESS_MS);
+    press = { x: e.clientX, y: e.clientY, moved: false, long: false, timer };
+  }
+
+  function move(e: PointerEvent): void {
+    if (!press || press.long) return;
+    if (!press.moved && Math.hypot(e.clientX - press.x, e.clientY - press.y) > DRAG_SLOP) {
+      press.moved = true;
+      clearTimeout(press.timer);
+      dragging = true;
+      closeMenu();
+    }
+    if (dragging) follow(clampToScreen({ x: e.clientX - grab.x, y: e.clientY - grab.y }, vw, vh, radius));
+  }
+
+  function up(): void {
+    if (!press) return;
+    clearTimeout(press.timer);
+    const was = press;
+    press = null;
+    currentStage()?.release();
+    if (was.moved || was.long) swallowClick = true;
+    if (!dragging) return;
+    dragging = false;
+    const side = sideAfterRelease(sx.x, sx.v, vw);
+    if (side !== dock.side) {
+      dock.side = side;
+      void saveSide(side);
+      navigator.vibrate?.(10);
+    }
+    follow(dockPoint(side, vw, vh, radius, safe));
+  }
+
+  function click(): void {
+    if (swallowClick) {
+      swallowClick = false;
+      return;
+    }
+    if (dock.open) closeMenu();
+    else void openMenu();
+  }
+
+  async function openMenu(): Promise<void> {
+    dock.open = true;
+    await tick();
+    menu?.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
+  }
+
+  function closeMenu(refocus = false): void {
+    if (!dock.open) return;
+    dock.open = false;
+    if (refocus) dropButton?.focus();
+  }
+
+  /** Long press: log the last used feeling. Plan 08 provides it; until then the quick log opens. */
+  function quickLogLast(): void {
+    navigator.vibrate?.(10);
+    goTo('log', { x, y }, 'var(--c-approach)');
+  }
+
+  /** The chosen bud grows and floods the screen, the view changes under it, the liquid drains. */
+  function goTo(route: Route, from: { x: number; y: number }, color: string): void {
+    closeMenu();
+    if (reduced()) {
+      location.hash = routeHref(route);
+      return;
+    }
+    const el = document.createElement('div');
+    el.className = 'dock-flood';
+    el.style.background = `color-mix(in oklab, ${color} 65%, var(--ink-0))`;
+    document.body.append(el);
+    const reach = Math.hypot(Math.max(from.x, vw - from.x), Math.max(from.y, vh - from.y)) + 24;
+    const clip = (r: number): string => `circle(${r}px at ${from.x}px ${from.y}px)`;
+    el.animate([{ clipPath: clip(BUD_SIZE / 2) }, { clipPath: clip(reach) }], {
+      duration: 420,
+      easing: 'cubic-bezier(0.5, 0, 0.2, 1)',
+      fill: 'forwards',
+    })
+      .finished.then(() => {
+        location.hash = routeHref(route);
+        return el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380, fill: 'forwards' }).finished;
+      })
+      .catch(() => {})
+      .finally(() => el.remove());
+  }
+
+  function choose(e: MouseEvent, item: (typeof ITEMS)[number]): void {
+    if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+    goTo(item.route, { x: r.left + r.width / 2, y: r.top + r.height / 2 }, item.color);
+  }
+
+  function menuKeys(e: KeyboardEvent): void {
+    const list = [...(menu?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])];
+    const at = list.indexOf(document.activeElement as HTMLElement);
+    const to = (i: number): void => {
+      e.preventDefault();
+      list[(i + list.length) % list.length]?.focus();
+    };
+    if (e.key === 'ArrowDown' || e.key === 'ArrowRight') to(at + 1);
+    else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') to(at - 1);
+    else if (e.key === 'Home') to(0);
+    else if (e.key === 'End') to(list.length - 1);
+    else if (e.key === 'Escape') {
+      e.preventDefault();
+      closeMenu(true);
+    }
+  }
+
+  function windowKeys(e: KeyboardEvent): void {
+    swallowClick = false;
+    if (e.key === 'Escape' && dock.open) closeMenu(true);
+  }
+
+  function menuFocusOut(e: FocusEvent): void {
+    const next = e.relatedTarget as Node | null;
+    if (next && !menu?.contains(next) && next !== dropButton) closeMenu();
+  }
+
+  function track(e: PointerEvent): void {
+    currentStage()?.pointerMove(e.clientX, e.clientY, e.pointerType === 'mouse');
+    if (dock.kids) pointer = { x: e.clientX, y: e.clientY };
+  }
+
+  onMount(() => {
+    safe = readSafe();
+    const home0 = dockPoint(dock.side, vw, vh, radius, safe);
+    sx.x = home0.x;
+    sy.x = home0.y;
+    target = home0;
+    publish();
+
+    const resize = (): void => {
+      vw = innerWidth;
+      vh = innerHeight;
+      safe = readSafe();
+    };
+    const leave = (): void => currentStage()?.pointerLeave();
+    addEventListener('resize', resize);
+    addEventListener('pointermove', track);
+    addEventListener('keydown', windowKeys);
+    document.documentElement.addEventListener('pointerleave', leave);
+
+    let blinkTimer = 0;
+    const scheduleBlink = (): void => {
+      blinkTimer = window.setTimeout(
+        () => {
+          blink = true;
+          blinkTimer = window.setTimeout(() => {
+            blink = false;
+            scheduleBlink();
+          }, 140);
+        },
+        2500 + Math.random() * 3000,
+      );
+    };
+    scheduleBlink();
+
+    return () => {
+      removeEventListener('resize', resize);
+      removeEventListener('pointermove', track);
+      removeEventListener('keydown', windowKeys);
+      document.documentElement.removeEventListener('pointerleave', leave);
+      clearTimeout(blinkTimer);
+      if (press) clearTimeout(press.timer);
+      cancelAnimationFrame(raf);
+      dock.open = false;
+      gfx.place = { ...gfx.place, visible: false };
+    };
+  });
+</script>
+
+<svg class="defs" width="0" height="0" aria-hidden="true" focusable="false">
+  <filter id="dock-goo">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="6" />
+    <feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -9" />
+  </filter>
+</svg>
+
+<div class="dock" data-side={dock.side} class:open={dock.open}>
+  {#if dock.open}
+    <div class="scrim" onpointerdown={() => closeMenu()} aria-hidden="true"></div>
+  {/if}
+
+  <div class="goo" aria-hidden="true">
+    {#each ITEMS as item, i (item.route)}
+      <span
+        class="blob"
+        style:--cx="{home.x - BUD_SIZE / 2}px"
+        style:--cy="{home.y - BUD_SIZE / 2}px"
+        style:--bx="{buds[i]!.x - BUD_SIZE / 2}px"
+        style:--by="{buds[i]!.y - BUD_SIZE / 2}px"
+        style:--i={i}
+        style:background={item.color}
+      ></span>
+    {/each}
+  </div>
+
+  <div
+    class="menu"
+    id="dock-menu"
+    role="menu"
+    aria-label={t('app.name')}
+    tabindex="-1"
+    bind:this={menu}
+    onkeydown={menuKeys}
+    onfocusout={menuFocusOut}
+  >
+    {#each ITEMS as item, i (item.route)}
+      <a
+        class="bud"
+        role="menuitem"
+        tabindex="-1"
+        href={routeHref(item.route)}
+        aria-current={currentRoute() === item.route ? 'page' : undefined}
+        style:--cx="{home.x - BUD_SIZE / 2}px"
+        style:--cy="{home.y - BUD_SIZE / 2}px"
+        style:--bx="{buds[i]!.x - BUD_SIZE / 2}px"
+        style:--by="{buds[i]!.y - BUD_SIZE / 2}px"
+        style:--i={i}
+        style:--dx={(buds[i]!.x - home.x) / MENU_REACH}
+        style:--dy={(buds[i]!.y - home.y) / MENU_REACH}
+        onclick={(e) => choose(e, item)}
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d={item.icon} /></svg>
+        <span class="label">{t(item.key)}</span>
+      </a>
+    {/each}
+  </div>
+
+  <button
+    class="drop"
+    type="button"
+    bind:this={dropButton}
+    aria-label={t('dock.label')}
+    aria-haspopup="menu"
+    aria-expanded={dock.open}
+    aria-controls="dock-menu"
+    data-side={dock.side}
+    style:width="{hit}px"
+    style:height="{hit}px"
+    style:transform="translate({x - hit / 2}px, {y - hit / 2}px)"
+    onpointerdown={down}
+    onpointermove={move}
+    onpointerup={up}
+    onpointercancel={up}
+    onclick={click}
+  >
+    {#if dock.kids}
+      <svg class="face" viewBox="-30 -30 60 60" aria-hidden="true">
+        <g class="eyes" class:blink style:transform="translate({eyes.x}px, {eyes.y}px)">
+          <ellipse cx="-10" cy="-7" rx="4.2" ry="5.2" />
+          <ellipse cx="10" cy="-7" rx="4.2" ry="5.2" />
+        </g>
+        <path class="mouth" d={mouthPath(dock.mood?.valence ?? 0.4)} transform="translate(0 9)" />
+      </svg>
+    {/if}
+  </button>
+</div>
+
+<style>
+  .dock {
+    position: fixed;
+    inset: 0;
+    z-index: 5;
+    pointer-events: none;
+  }
+  .drop {
+    position: absolute;
+    left: 0;
+    top: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--ink-0);
+    pointer-events: auto;
+    touch-action: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .face {
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  .face ellipse {
+    fill: currentColor;
+  }
+  .face .mouth {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 3.2;
+    stroke-linecap: round;
+  }
+  .eyes {
+    transition: transform 0.12s ease-out;
+    transform-box: fill-box;
+  }
+  .eyes ellipse {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform 0.07s;
+  }
+  .eyes.blink ellipse {
+    transform: scaleY(0.12);
+  }
+  .scrim {
+    position: absolute;
+    inset: 0;
+    pointer-events: auto;
+    background: oklch(0.1 0.02 265 / 0.25);
+  }
+  :global(.dock-flood) {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    pointer-events: none;
+  }
+
+  .goo {
+    position: absolute;
+    inset: 0;
+    filter: url(#dock-goo);
+    visibility: hidden;
+    transition: visibility 0s linear 0.45s;
+  }
+  .open .goo {
+    visibility: visible;
+    transition-delay: 0s;
+  }
+  .blob,
+  .bud {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    transform: translate(var(--cx), var(--cy)) scale(0.3);
+    opacity: 0;
+    transition:
+      transform 0.42s cubic-bezier(0.34, 1.5, 0.5, 1) calc((5 - var(--i)) * 18ms),
+      opacity 0.2s linear calc((5 - var(--i)) * 18ms);
+  }
+  .open .blob,
+  .open .bud {
+    transform: translate(var(--bx), var(--by)) scale(1);
+    opacity: 1;
+    transition-delay: calc(var(--i) * 45ms);
+  }
+  .menu {
+    position: absolute;
+    inset: 0;
+    outline: none;
+    visibility: hidden;
+    transition: visibility 0s linear 0.45s;
+  }
+  .open .menu {
+    visibility: visible;
+    transition-delay: 0s;
+  }
+  .bud {
+    display: grid;
+    place-items: center;
+    color: var(--ink-0);
+    text-decoration: none;
+    pointer-events: auto;
+    background:
+      radial-gradient(circle at 32% 26%, rgb(255 255 255 / 0.75) 0 9%, transparent 22%),
+      radial-gradient(circle at 50% 60%, transparent 55%, rgb(255 255 255 / 0.35) 100%);
+    box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.35);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .bud svg {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .bud[aria-current='page'] {
+    box-shadow: inset 0 0 0 2.5px var(--text);
+  }
+  .label {
+    position: absolute;
+    /* Outward from the drop, so neighbours on the arc never share a label's space. */
+    left: 50%;
+    top: 50%;
+    translate: calc(-50% + var(--dx) * (31px + 50%)) calc(-50% + var(--dy) * (22px + 50%));
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    background: oklch(0.15 0.02 265 / 0.72);
+    color: var(--text);
+    font-size: var(--fs-0);
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 0.15s linear;
+  }
+  .open .label {
+    opacity: 1;
+    transition-duration: 0.25s;
+    transition-delay: calc(var(--i) * 45ms + 160ms);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .blob,
+    .bud,
+    .label,
+    .eyes {
+      transition-duration: 0.01s !important;
+      transition-delay: 0s !important;
+    }
+  }
+</style>

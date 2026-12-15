@@ -3,6 +3,7 @@ import './app/theme.css';
 import { mount } from 'svelte';
 import App from './app/App.svelte';
 import { applyLangSetting, type LangSetting } from './app/i18n.svelte';
+import { initDock } from './app/dock-state.svelte';
 import { getDb, getSetting } from './data/db';
 
 async function start(): Promise<void> {
@@ -13,6 +14,7 @@ async function start(): Promise<void> {
     // Storage unavailable (private mode): fall back to the browser language.
   }
   applyLangSetting(setting);
+  await initDock();
   mount(App, { target: document.getElementById('app')! });
 }
 

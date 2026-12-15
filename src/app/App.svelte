@@ -1,13 +1,15 @@
 <script lang="ts">
   import { currentRoute } from './router.svelte';
-  import { NAV_ROUTES, routeHref, type Route } from './routes';
+  import { routeHref, type Route } from './routes';
   import { t, type MessageKey } from './i18n.svelte';
   import CanvasLayer from './CanvasLayer.svelte';
+  import Dock from './Dock.svelte';
   import Lab from './Lab.svelte';
 
   const titleKey: Record<Route, MessageKey> = {
     '': 'nav.home',
     tune: 'nav.tune',
+    log: 'nav.log',
     journal: 'nav.journal',
     city: 'nav.city',
     sandbox: 'nav.sandbox',
@@ -31,17 +33,16 @@
       <Lab />
     {:else}
       <p class="empty">{t('shell.comingSoon')}</p>
+      {#if currentRoute() === 'settings'}
+        <p><a href={routeHref('help')}>{t('nav.help')}</a></p>
+      {/if}
     {/if}
   </main>
-
-  <nav aria-label={t('app.name')}>
-    {#each NAV_ROUTES as r (r)}
-      <a href={routeHref(r)} aria-current={currentRoute() === r ? 'page' : undefined}>
-        {t(titleKey[r])}
-      </a>
-    {/each}
-  </nav>
 </div>
+
+{#if currentRoute() !== 'lab'}
+  <Dock />
+{/if}
 
 <style>
   .ui {
@@ -74,21 +75,7 @@
   }
   main {
     flex: 1;
-  }
-  nav {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem 0.75rem;
-    padding: var(--space);
-    font-size: var(--fs-0);
-  }
-  nav a {
-    text-decoration: none;
-    color: var(--text-dim);
-    padding: 0.5rem 0.25rem;
-  }
-  nav a[aria-current='page'] {
-    color: var(--text);
-    border-bottom: 2px solid var(--c-calm);
+    /* Room for the docked drop below the content. */
+    padding-bottom: 9rem;
   }
 </style>
