@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { getDb } from '../data/db';
-  import { activeId } from './session.svelte';
+  import { activeId, defaultShare } from './session.svelte';
   import { listEntries, saveEntry, setEntryDeleted } from '../data/entries';
   import { INTENSITY_DEFAULT, clampIntensity, moodOf, type Entry } from '../domain/entry';
   import { searchConcepts, suggestConcepts } from '../domain/journal';
@@ -55,7 +55,7 @@
       bodyStates: [],
       tag: '',
       note: '',
-      shareLevel: 'private',
+      shareLevel: defaultShare(),
     };
     error = false;
     try {

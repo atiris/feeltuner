@@ -9,6 +9,8 @@
   import FirstRun from './FirstRun.svelte';
   import { firstRun, openFirstRun } from './first-run.svelte';
   import Help from './Help.svelte';
+  import { dock } from './dock-state.svelte';
+  import Intimate from './Intimate.svelte';
   import Journal from './Journal.svelte';
   import Lab from './Lab.svelte';
   import ProfileSwitcher from './ProfileSwitcher.svelte';
@@ -17,6 +19,7 @@
   import { isGuest, session } from './session.svelte';
   import QuickLog from './QuickLog.svelte';
   import Sandbox from './Sandbox.svelte';
+  import ShareSettings from './ShareSettings.svelte';
   import SoundSettings from './SoundSettings.svelte';
   import { loadSound } from './sound';
   import Toast from './Toast.svelte';
@@ -36,6 +39,7 @@
     settings: 'nav.settings',
     help: 'nav.help',
     lab: 'lab.title',
+    intimate: 'intimate.title',
   };
 </script>
 
@@ -61,6 +65,8 @@
         <Lab />
       {:else if currentRoute() === 'log'}
         <QuickLog />
+      {:else if currentRoute() === 'intimate'}
+        <Intimate />
       {:else if currentRoute() === 'journal'}
         <Journal />
       {:else if currentRoute() === 'help'}
@@ -72,6 +78,7 @@
         <p><button class="link" onclick={openFirstRun}>{t('settings.welcome')}</button></p>
         {#if !isGuest()}<AiSettings />{/if}
         <SoundSettings />
+        {#if !isGuest() && !dock.kids}<ShareSettings />{/if}
         <Profiles />
       {:else}
         <p class="empty">{t('shell.comingSoon')}</p>

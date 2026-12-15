@@ -1,7 +1,10 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { getDb } from '../data/db';
-  import { activeId } from './session.svelte';
+  import { activeId, defaultShare, isGuest } from './session.svelte';
+  import { shareFields, type ShareLevel } from '../domain/share';
+  import NeedChips from './NeedChips.svelte';
+  import ShareLevelPicker from './ShareLevelPicker.svelte';
   import { saveEntry } from '../data/entries';
   import {
     INTENSITY_DEFAULT,
@@ -61,6 +64,11 @@
   let sheet = $state(false);
   let tag = $state('');
   let note = $state('');
+  let shareLevel = $state<ShareLevel>(defaultShare());
+  let talk = $state(false);
+  let needs = $state<string[]>([]);
+  /** Kid mode and guest sessions never share. */
+  const canShare = $derived(!dock.kids && !isGuest());
   let saving = $state(false);
   let saveError = $state(false);
   let labels = $state<Label[]>([]);
@@ -537,7 +545,7 @@
       bodyStates: $state.snapshot(bodyPicked),
       tag: tag.trim(),
       note: note.trim(),
-      shareLevel: 'private',
+      ...(canShare ? shareFields(shareLevel, talk, $state.snapshot(needs)) : { shareLevel: 'private' as const }),
     };
     const lead = feelings.reduce((m, f) => (f.intensity > m.intensity ? f : m));
     const mood = moodOf(feelings)!;
@@ -731,6 +739,13 @@
         {t('tune.note.label')}
         <textarea bind:value={note} rows="3" maxlength="1000"></textarea>
       </label>
+      {#if canShare}
+        <fieldset>
+          <legend>{t('share.title')}</legend>
+          <ShareLevelPicker bind:level={shareLevel} bind:talk />
+          <NeedChips bind:needs />
+        </fieldset>
+      {/if}
       {#if saveError}<p class="error" role="alert">{t('tune.error.save')}</p>{/if}
       <div class="chips">
         <button type="button" class="chip soft" onclick={() => (sheet = false)}>{t('tune.sheet.cancel')}</button>
@@ -941,6 +956,8 @@
     display: flex;
     flex-direction: column;
     gap: 0.7rem;
+    max-height: 88dvh;
+    overflow-y: auto;
     padding: 1.2rem var(--space) calc(1.2rem + var(--safe-bottom));
     border-radius: 1.6rem 1.6rem 0 0;
     border: 1px solid rgb(255 255 255 / 0.2);
@@ -970,6 +987,20 @@
     border-radius: 0.9rem;
     border: 1px solid rgb(255 255 255 / 0.2);
     background: rgb(255 255 255 / 0.06);
+  }
+  fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+  legend {
+    padding: 0;
+    margin-bottom: 0.4rem;
+    font-size: var(--fs-0);
+    color: var(--text-dim);
   }
   .error {
     margin: 0;

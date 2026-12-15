@@ -2,9 +2,11 @@ import { getDb } from '../data/db';
 import { latestMood } from '../data/entries';
 import * as store from '../data/profiles';
 import { GUEST_ID, OWNER_ID, isKidMode, type Profile } from '../domain/profile';
+import type { ShareLevel } from '../domain/share';
 import type { Side } from './dock-math';
 import { dock } from './dock-state.svelte';
 import { applyLangSetting, type LangSetting } from './i18n.svelte';
+import { lockDiary } from './intimate-state.svelte';
 import { isGuest, session } from './session.svelte';
 
 /** Every profile on the device except the guest. */
@@ -16,6 +18,7 @@ async function refresh(): Promise<void> {
 
 /** Makes a profile the one in use: its hand, language, level and drop mood take over the screen. */
 async function activate(profile: Profile): Promise<void> {
+  lockDiary();
   session.profile = profile;
   dock.kids = isKidMode(profile);
   dock.side = profile.handedness ?? 'right';
@@ -57,6 +60,8 @@ export const chooseKids = (kids: boolean): Promise<void> => {
   dock.kids = kids;
   return patchActive({ level: kids ? 'core' : 'full' });
 };
+
+export const chooseShareDefault = (level: ShareLevel): Promise<void> => patchActive({ shareDefault: level });
 
 export const chooseLanguage = (setting: LangSetting): Promise<void> => {
   applyLangSetting(setting);
@@ -107,15 +112,18 @@ export async function removeProfile(id: string): Promise<void> {
   await refresh();
 }
 
-export async function setPin(id: string, pin: string): Promise<boolean> {
-  const ok = await store.setPin(await getDb(), id, pin);
+/** Sets a PIN; changing the owner's PIN passes the old one so the intimate diary key moves along. */
+export async function setPin(id: string, pin: string, oldPin?: string): Promise<boolean> {
+  const ok = await store.setPin(await getDb(), id, pin, oldPin);
   await refresh();
   return ok;
 }
 
-export async function clearPin(id: string): Promise<void> {
-  await store.clearPin(await getDb(), id);
+/** Removes a PIN; false when the owner's PIN still locks a diary. */
+export async function clearPin(id: string): Promise<boolean> {
+  const ok = await store.clearPin(await getDb(), id);
   await refresh();
+  return ok;
 }
 
 export const ownerHasPin = (): boolean => roster.profiles.some((p) => p.id === OWNER_ID && p.pin);

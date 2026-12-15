@@ -9,12 +9,12 @@ Share chosen parts of my inner state with a partner or family on another device
 without any server, and keep a separate locked intimate diary.
 
 ### Step 1 - Share levels, needs, intimate diary
-- [ ] Share level per entry in the save sheet (default from the profile setting) and
+- [x] Share level per entry in the save sheet (default from the profile setting) and
       in entry detail; "let's talk about this" flag at level `full`.
-- [ ] "What helps me now": needs chips (quiet presence, touch / hug, words of
+- [x] "What helps me now": needs chips (quiet presence, touch / hug, words of
       appreciation, help with tasks, time together, space alone, to be heard) on an
       entry and as a current status.
-- [ ] Intimate diary (`#/intimate`, reached from settings, not from the menu): PIN
+- [x] Intimate diary (`#/intimate`, reached from settings, not from the menu): PIN
       gate (owner PIN), entries with mood and energy before/after, closeness vs
       distance, desire, tiredness/stress, note; excluded from stats, city, journal,
       child and guest views and plain export; content encrypted at rest with a key
@@ -36,3 +36,16 @@ without any server, and keep a separate locked intimate diary.
 ## Finish
 `npm run check`, `npm test`, `npm run e2e`. Playwright MCP at 390x844: share levels,
 intimate diary lock, peer view; screenshots judged by a Sonnet subagent.
+
+## Progress
+- Step 1 done. Decisions: diary key is a random AES key wrapped by a PBKDF2 key of the
+  owner PIN (PIN change rewraps, entries untouched); the owner PIN cannot be removed
+  while a diary exists (delete the diary first); the key lives in memory only and is
+  locked on leaving the route and on profile switch. "Shared explicitly to one partner"
+  for diary entries is left to step 2 (not built). Share fields are hidden in kid and
+  guest sessions.
+- Second view on the diary (opus subagent): fixed a PIN change that could orphan the key
+  (rewrap and new PIN hash now share one transaction), PIN removal guarded in the store,
+  a wrong-key unlock returns a failed try instead of throwing, and an unlock finishing
+  after a lock is dropped. Accepted: a 4-digit PIN is brute-forceable offline from a
+  copy of the database (210k PBKDF2 rounds only slow it).

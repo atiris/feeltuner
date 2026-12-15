@@ -1,4 +1,5 @@
 import type { Entry, KeyEvent } from './entry';
+import type { ShareLevel } from './share';
 
 export type ProfileKind = 'owner' | 'adult' | 'child' | 'guest';
 /** `core` shows the small kid-friendly set of feelings, `full` the whole model. */
@@ -20,6 +21,8 @@ export interface Profile {
   handedness?: 'left' | 'right';
   language?: 'auto' | 'en' | 'sk';
   pin?: PinRecord;
+  /** Share level new entries start with; private when unset. */
+  shareDefault?: ShareLevel;
   createdAt: number;
 }
 

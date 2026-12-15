@@ -1,9 +1,10 @@
 import { openDB, type DBSchema, type IDBPDatabase, type IDBPTransaction, type StoreNames } from 'idb';
 import type { Entry, KeyEvent } from '../domain/entry';
 import { OWNER_ID, type Profile } from '../domain/profile';
+import type { Sealed } from './crypto';
 
 export const DB_NAME = 'feeltuner';
-export const DB_VERSION = 3;
+export const DB_VERSION = 4;
 
 export interface SettingRecord {
   key: string;
@@ -19,6 +20,8 @@ export interface FeelTunerDB extends DBSchema {
   entries: { key: string; value: Entry; indexes: { byTime: number } };
   events: { key: string; value: KeyEvent; indexes: { byTime: number } };
   settings: { key: string; value: SettingRecord };
+  /** Intimate diary entries, each an AES-GCM sealed JSON; nothing readable outside. */
+  intimate: { key: string; value: IdRecord & Sealed };
   peers: { key: string; value: IdRecord & Record<string, unknown> };
   snapshots: { key: string; value: IdRecord & Record<string, unknown> };
 }
@@ -60,10 +63,16 @@ const migrations: ((db: Db, tx: Upgrade) => void | Promise<void>)[] = [
     if (mood) await settings.put({ key: moodKey(OWNER_ID), value: mood.value });
     for (const key of ['latestMood', 'kids', 'handedness', 'language']) await settings.delete(key);
   },
+  (db) => {
+    db.createObjectStore('intimate', { keyPath: 'id' });
+  },
 ];
 
 /** Settings key of a profile's latest mood, the tint and face of its drop. */
 export const moodKey = (profileId: string): string => `latestMood:${profileId}`;
+
+/** Settings key of a profile's "what helps me now" status. */
+export const statusKey = (profileId: string): string => `needsNow:${profileId}`;
 
 export function openDb(name: string = DB_NAME): Promise<Db> {
   return openDB<FeelTunerDB>(name, DB_VERSION, {

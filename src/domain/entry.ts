@@ -1,10 +1,9 @@
 import { conceptColor, model as defaultModel, type Blend, type Model } from './model';
+import type { ShareLevel } from './share';
 
 export const INTENSITY_MIN = 1;
 export const INTENSITY_MAX = 5;
 export const INTENSITY_DEFAULT = 3;
-
-export type ShareLevel = 'private';
 
 export interface Feeling {
   conceptId: string;
@@ -25,6 +24,10 @@ export interface Entry {
   tag: string;
   note: string;
   shareLevel: ShareLevel;
+  /** "Let's talk about this": a request to the people the entry is shared with, only at level full. */
+  talk?: true;
+  /** "What helps me now" needs attached to the entry, ids from `NEEDS`. */
+  needs?: string[];
   /** The profile that wrote this entry for someone else (a parent logging for a child). */
   loggedBy?: string;
   /** "Did it help?" taps of the what-now steps, by `helpedKey`; local only. */

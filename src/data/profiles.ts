@@ -8,13 +8,12 @@ import {
   type PinRecord,
   type Profile,
 } from '../domain/profile';
-import { deleteSetting, getSetting, moodKey, setSetting, type Db } from './db';
+import { b64, unb64 } from './crypto';
+import { hasIntimate, rewrappedKey } from './intimate';
+import { deleteSetting, getSetting, moodKey, setSetting, statusKey, type Db } from './db';
 
 const ACTIVE = 'activeProfile';
 const PBKDF2_ROUNDS = 210_000;
-
-const b64 = (bytes: Uint8Array): string => btoa(String.fromCharCode(...bytes));
-const unb64 = (s: string): Uint8Array<ArrayBuffer> => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 
 async function derive(pin: string, salt: Uint8Array<ArrayBuffer>): Promise<string> {
   const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveBits']);
@@ -56,6 +55,7 @@ export async function wipeProfile(db: Db, id: string): Promise<void> {
     }
   }
   await tx.objectStore('settings').delete(moodKey(id));
+  await tx.objectStore('settings').delete(statusKey(id));
   await tx.objectStore('settings').delete(lockKey(id));
   await tx.objectStore('profiles').delete(id);
   await tx.done;
@@ -68,20 +68,32 @@ interface LockState {
   until: number;
 }
 
-export async function setPin(db: Db, id: string, pin: string): Promise<boolean> {
+/**
+ * Sets a PIN. Changing the owner's PIN passes the old one: the intimate diary key is then
+ * rewrapped and stored in the same transaction as the new hash, so the two never disagree.
+ */
+export async function setPin(db: Db, id: string, pin: string, oldPin?: string): Promise<boolean> {
   const profile = await getProfile(db, id);
   if (!profile || !isValidPin(pin)) return false;
-  await saveProfile(db, { ...profile, pin: await hashPin(pin) });
-  await deleteSetting(db, lockKey(id));
+  const pinRecord = await hashPin(pin);
+  const wrapped = id === OWNER_ID && oldPin ? await rewrappedKey(db, oldPin, pin) : null;
+  const tx = db.transaction(['profiles', 'settings'], 'readwrite');
+  await tx.objectStore('profiles').put({ ...profile, pin: pinRecord });
+  await tx.objectStore('settings').delete(lockKey(id));
+  if (wrapped) await tx.objectStore('settings').put(wrapped);
+  await tx.done;
   return true;
 }
 
-export async function clearPin(db: Db, id: string): Promise<void> {
+/** Removes a PIN; false when the owner's PIN still locks an intimate diary. */
+export async function clearPin(db: Db, id: string): Promise<boolean> {
   const profile = await getProfile(db, id);
-  if (!profile) return;
+  if (!profile) return true;
+  if (id === OWNER_ID && (await hasIntimate(db))) return false;
   const { pin: _pin, ...rest } = profile;
   await saveProfile(db, rest);
   await deleteSetting(db, lockKey(id));
+  return true;
 }
 
 export type PinCheck = { ok: true } | { ok: false; lockedUntil: number; triesLeft: number };

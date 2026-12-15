@@ -6,7 +6,11 @@
   import { dotSize } from './drop-style';
   import DropDot from './DropDot.svelte';
   import { currentLang, t, type MessageKey } from './i18n.svelte';
+  import { shareFields, type ShareLevel } from '../domain/share';
+  import NeedChips from './NeedChips.svelte';
   import Sheet from './Sheet.svelte';
+  import { isGuest } from './session.svelte';
+  import ShareLevelPicker from './ShareLevelPicker.svelte';
 
   interface Props {
     entry: Entry;
@@ -28,6 +32,11 @@
   let note = $state(untrack(() => entry.note));
   let query = $state('');
   let showNote = $state(untrack(() => !!entry.note || !!entry.tag));
+  let shareLevel = $state<ShareLevel>(untrack(() => entry.shareLevel));
+  let talk = $state(untrack(() => entry.talk === true));
+  let needs = $state<string[]>(untrack(() => [...(entry.needs ?? [])]));
+  /** Kid mode and guest sessions never share. */
+  const canShare = $derived(!dock.kids && !isGuest());
 
   const when = $derived(
     new Date(entry.time).toLocaleString(currentLang(), { dateStyle: 'full', timeStyle: 'short' }),
@@ -48,9 +57,10 @@
   function save(): void {
     const [a, b] = feelings;
     const blendId = feelings.length === 2 && a && b ? blendOf(a.conceptId, b.conceptId)?.id : undefined;
-    const { blendId: _old, ...rest } = $state.snapshot(entry);
+    const { blendId: _old, talk: _talk, needs: _needs, ...rest } = $state.snapshot(entry);
     onsave({
       ...rest,
+      ...(canShare ? shareFields(shareLevel, talk, $state.snapshot(needs)) : {}),
       ...(blendId ? { blendId } : {}),
       feelings: feelings.map((f) => ({ conceptId: f.conceptId, intensity: clampIntensity(f.intensity) })),
       tag: tag.trim(),
@@ -119,6 +129,13 @@
     {:else}
       <button type="button" class="btn soft" onclick={() => (showNote = true)}>{t('entry.addNote')}</button>
     {/if}
+    {#if canShare}
+      <fieldset>
+        <legend>{t('share.title')}</legend>
+        <ShareLevelPicker bind:level={shareLevel} bind:talk />
+        <NeedChips bind:needs />
+      </fieldset>
+    {/if}
     <div class="actions">
       <button type="submit" class="btn">{t('entry.save')}</button>
       <button type="button" class="btn soft" onclick={onwhatnow}>{t('whatnow.open')}</button>
@@ -148,6 +165,20 @@
     grid-template-columns: 2.75rem minmax(4rem, 7rem) 1fr 2.4rem 2.5rem;
     align-items: center;
     gap: 0.5rem;
+  }
+  fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+  legend {
+    padding: 0;
+    margin-bottom: 0.4rem;
+    font-size: var(--fs-0);
+    color: var(--text-dim);
   }
   .by {
     margin: 0;

@@ -1,4 +1,7 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
+  import { getDb } from '../data/db';
+  import { hasIntimate } from '../data/intimate';
   import { OWNER_ID, type Profile } from '../domain/profile';
   import { t } from './i18n.svelte';
   import KidLog from './KidLog.svelte';
@@ -24,6 +27,15 @@
   let pad = $state<Pad | null>(null);
   let removing = $state<string | null>(null);
   let logFor = $state<Profile | null>(null);
+  /** The owner's PIN locks the intimate diary, so it stays while a diary exists. */
+  let diaryExists = $state(false);
+
+  onMount(() => {
+    void getDb()
+      .then(hasIntimate)
+      .then((has) => (diaryExists = has))
+      .catch(() => {});
+  });
 
   /** A child's own session offers no way to manage people. */
   const manage = $derived(!dock.kids);
@@ -35,30 +47,31 @@
     name = '';
   }
 
-  const choosePin = (p: Profile): Pad => ({
+  /** `oldPin` is the verified current PIN of a change; the owner's diary key moves to the new one. */
+  const choosePin = (p: Profile, oldPin?: string): Pad => ({
     title: t('pin.new'),
     confirm: true,
     submit: async (pin) => {
-      await setPin(p.id, pin);
+      await setPin(p.id, pin, oldPin);
       return { ok: true };
     },
   });
 
   /** Changing or removing a PIN first asks for the current one. */
-  const askCurrent = (p: Profile, then: () => Promise<void> | void): Pad => ({
+  const askCurrent = (p: Profile, then: (current: string) => Promise<void> | void): Pad => ({
     title: t('profiles.pinCurrent'),
     submit: async (pin) => {
       const check = await verifyPin(p.id, pin);
-      if (check.ok) setTimeout(() => void then(), 0);
+      if (check.ok) setTimeout(() => void then(pin), 0);
       return check;
     },
   });
 
   const changePin = (p: Profile): Pad =>
-    askCurrent(p, () => {
-      pad = choosePin(p);
+    askCurrent(p, (current) => {
+      pad = choosePin(p, current);
     });
-  const removePin = (p: Profile): Pad => askCurrent(p, () => clearPin(p.id));
+  const removePin = (p: Profile): Pad => askCurrent(p, async () => void (await clearPin(p.id)));
 
   const leaveGuest: Pad = { title: t('guest.exitPin'), submit: exitGuest };
 </script>
@@ -90,7 +103,13 @@
               {/if}
               {#if p.pin}
                 <button type="button" class="btn soft" onclick={() => (pad = changePin(p))}>{t('profiles.pinChange')}</button>
-                <button type="button" class="btn soft" onclick={() => (pad = removePin(p))}>{t('profiles.pinClear')}</button>
+                <button
+                  type="button"
+                  class="btn soft"
+                  disabled={p.id === OWNER_ID && diaryExists}
+                  title={p.id === OWNER_ID && diaryExists ? t('profiles.pinDiary') : undefined}
+                  onclick={() => (pad = removePin(p))}>{t('profiles.pinClear')}</button
+                >
               {:else}
                 <button type="button" class="btn soft" onclick={() => (pad = choosePin(p))}>{t('profiles.pinSet')}</button>
               {/if}
