@@ -5,7 +5,10 @@
   import { listEntries, saveEntry, setEntryDeleted } from '../data/entries';
   import { INTENSITY_DEFAULT, clampIntensity, moodOf, type Entry } from '../domain/entry';
   import { searchConcepts, suggestConcepts } from '../domain/journal';
+  import { model } from '../domain/model';
   import { dock } from './dock-state.svelte';
+  import FaceDrop from './FaceDrop.svelte';
+  import Jar from './Jar.svelte';
   import { dotSize } from './drop-style';
   import DropDot from './DropDot.svelte';
   import { t, type MessageKey } from './i18n.svelte';
@@ -19,6 +22,9 @@
   const msg = (key: string): string => t(key as MessageKey);
   const audience = dock.kids ? 'kid' : 'adult';
 
+  /** Kid mode: the eight core faces instead of a search. */
+  const faces = model.concepts.filter((c) => c.level === 'core').slice(0, 8);
+  let saved = $state(0);
   let query = $state('');
   let usual = $state<string[]>([]);
   let error = $state(false);
@@ -57,12 +63,14 @@
       const db = await getDb();
       await saveEntry(db, entry, mood);
       dock.mood = mood;
+      saved += 1;
       showToast({
         message: `${t('log.logged')}: ${msg(`concept.${conceptId}.label`)}`,
         undo: {
           label: t('toast.undo'),
           run: async () => {
             dock.mood = await setEntryDeleted(db, entry.id, true);
+            saved += 1;
           },
         },
       });
@@ -101,6 +109,21 @@
 </script>
 
 <div class="quick">
+  {#if dock.kids}
+    <h3>{t('kid.ask')}</h3>
+    {#if error}<p class="error" role="alert">{t('log.error')}</p>{/if}
+    <ul class="faces" data-testid="kid-faces">
+      {#each faces as c (c.id)}
+        <li>
+          <button type="button" class="face" data-concept={c.id} onclick={() => log(c.id, INTENSITY_DEFAULT)}>
+            <FaceDrop concept={c.id} size={72} />
+            <span class="name">{msg(`concept.${c.id}.label`)}</span>
+          </button>
+        </li>
+      {/each}
+    </ul>
+    <Jar version={saved} />
+  {:else}
   <label class="search">
     <span>{t('log.search.label')}</span>
     <input type="search" bind:value={query} placeholder={t('log.search.placeholder')} autocomplete="off" />
@@ -133,6 +156,7 @@
     </ul>
   {:else}
     <p class="none">{t('log.none')}</p>
+  {/if}
   {/if}
 </div>
 
@@ -196,6 +220,30 @@
     cursor: pointer;
     touch-action: none;
     user-select: none;
+  }
+  .faces {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.6rem;
+  }
+  .face {
+    width: 100%;
+    min-height: 8.4rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    font: inherit;
+    font-size: var(--fs-1);
+    color: var(--text);
+    border-radius: 1.6rem;
+    border: 1px solid rgb(255 255 255 / 0.18);
+    background: rgb(255 255 255 / 0.06);
+    cursor: pointer;
   }
   .tile.dragging {
     border-color: rgb(255 255 255 / 0.4);

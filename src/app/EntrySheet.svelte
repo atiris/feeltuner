@@ -27,6 +27,7 @@
   let tag = $state(untrack(() => entry.tag));
   let note = $state(untrack(() => entry.note));
   let query = $state('');
+  let showNote = $state(untrack(() => !!entry.note || !!entry.tag));
 
   const when = $derived(
     new Date(entry.time).toLocaleString(currentLang(), { dateStyle: 'full', timeStyle: 'short' }),
@@ -103,14 +104,21 @@
         </div>
       {/if}
     {/if}
-    <label>
-      {t('tune.tag.label')}
-      <input type="text" bind:value={tag} maxlength="60" placeholder={t('tune.tag.placeholder')} />
-    </label>
-    <label>
-      {t('tune.note.label')}
-      <textarea bind:value={note} rows="3" maxlength="1000"></textarea>
-    </label>
+    {#if entry.loggedBy && entry.loggedBy !== entry.profileId}
+      <p class="by" data-testid="logged-by">{t('entry.loggedBy')}</p>
+    {/if}
+    {#if !dock.kids || showNote}
+      <label>
+        {t('tune.tag.label')}
+        <input type="text" bind:value={tag} maxlength="60" placeholder={t('tune.tag.placeholder')} />
+      </label>
+      <label>
+        {t('tune.note.label')}
+        <textarea bind:value={note} rows="3" maxlength="1000"></textarea>
+      </label>
+    {:else}
+      <button type="button" class="btn soft" onclick={() => (showNote = true)}>{t('entry.addNote')}</button>
+    {/if}
     <div class="actions">
       <button type="submit" class="btn">{t('entry.save')}</button>
       <button type="button" class="btn soft" onclick={onwhatnow}>{t('whatnow.open')}</button>
@@ -140,6 +148,11 @@
     grid-template-columns: 2.75rem minmax(4rem, 7rem) 1fr 2.4rem 2.5rem;
     align-items: center;
     gap: 0.5rem;
+  }
+  .by {
+    margin: 0;
+    color: var(--text-dim);
+    font-size: var(--fs-0);
   }
   .name {
     overflow-wrap: anywhere;

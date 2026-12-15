@@ -1,7 +1,8 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { getDb } from '../data/db';
-  import { activeId } from './session.svelte';
+  import { activeId, isGuest } from './session.svelte';
+  import { switcher } from './profile-state.svelte';
   import { listEntries, listEvents } from '../data/entries';
   import {
     districtFamily,
@@ -97,6 +98,13 @@
 
   /** District pools are the field's balls: they rest on the stylized map and breathe with the weights. */
   const balls = new Map<string, number>();
+  let holdTimer = 0;
+  /** A press-and-hold on the "me" drop opens the profile switcher. */
+  const holdStart = (e: PointerEvent): void => {
+    if (isGuest() || !dropAt || Math.hypot(e.clientX - dropAt.x, e.clientY - dropAt.y) > 24) return;
+    holdTimer = window.setTimeout(() => (switcher.open = true), 600);
+  };
+  const holdEnd = (): void => clearTimeout(holdTimer);
   let raf = 0;
 
   const bounds = () => {
@@ -195,6 +203,8 @@
     }),
   );
 </script>
+
+<svelte:window onpointerdown={holdStart} onpointerup={holdEnd} onpointercancel={holdEnd} />
 
 <div class="city">
   <div class="tabs" role="tablist">

@@ -63,7 +63,15 @@ export const chooseLanguage = (setting: LangSetting): Promise<void> => {
   return patchActive({ language: setting });
 };
 
-export const needsPin = (id: string): boolean => roster.profiles.some((p) => p.id === id && p.pin);
+/** Whether the profile switcher sheet is open. */
+export const switcher = $state({ open: false });
+
+/** Checks a PIN without switching anything (used before a PIN is removed). */
+export async function verifyPin(id: string, pin: string): Promise<store.PinCheck> {
+  return store.checkPin(await getDb(), id, pin);
+}
+
+export const needsPin =(id: string): boolean => roster.profiles.some((p) => p.id === id && p.pin);
 
 /** Switches profile; a PIN-protected target asks for its PIN. */
 export async function switchProfile(id: string, pin = ''): Promise<store.PinCheck> {

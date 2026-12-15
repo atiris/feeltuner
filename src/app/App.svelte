@@ -11,6 +11,10 @@
   import Help from './Help.svelte';
   import Journal from './Journal.svelte';
   import Lab from './Lab.svelte';
+  import ProfileSwitcher from './ProfileSwitcher.svelte';
+  import Profiles from './Profiles.svelte';
+  import { switcher } from './profile-state.svelte';
+  import { isGuest, session } from './session.svelte';
   import QuickLog from './QuickLog.svelte';
   import Sandbox from './Sandbox.svelte';
   import SoundSettings from './SoundSettings.svelte';
@@ -41,8 +45,11 @@
   <header>
     <h1>{t('app.name')}</h1>
     <p class="tagline">{t('app.tagline')}</p>
+    {#if isGuest()}<p class="guest" data-testid="guest-banner">{t('guest.banner')}</p>{/if}
   </header>
 
+  <!-- A profile switch rebuilds the views so none keeps the previous profile's data. -->
+  {#key session.profile.id}
   {#if currentRoute() === 'tune'}
     <Tune />
   {:else if currentRoute() === 'sandbox'}
@@ -63,19 +70,24 @@
       {:else if currentRoute() === 'settings'}
         <p><a href={routeHref('help')}>{t('nav.help')}</a></p>
         <p><button class="link" onclick={openFirstRun}>{t('settings.welcome')}</button></p>
-        <AiSettings />
+        {#if !isGuest()}<AiSettings />{/if}
         <SoundSettings />
+        <Profiles />
       {:else}
         <p class="empty">{t('shell.comingSoon')}</p>
       {/if}
     </main>
   {/if}
+  {/key}
 </div>
 
 {#if currentRoute() !== 'lab'}
   <Dock />
 {/if}
 <Toast />
+{#if switcher.open && !isGuest()}
+  <ProfileSwitcher />
+{/if}
 {#if firstRun.open}
   <FirstRun />
 {/if}
@@ -113,6 +125,11 @@
     border: 0;
     text-decoration: underline;
     cursor: pointer;
+  }
+  .guest {
+    margin: 0.4rem 0 0;
+    font-size: var(--fs-0);
+    color: var(--c-calm);
   }
   .tagline,
   .empty {
