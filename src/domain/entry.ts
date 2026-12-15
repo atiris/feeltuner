@@ -1,4 +1,5 @@
 import { conceptColor, model as defaultModel, type Blend, type Model } from './model';
+import type { AreaId } from './area';
 import type { BodyMark } from './body';
 import type { ShareLevel } from './share';
 
@@ -24,6 +25,10 @@ export interface Entry {
   bodyStates: string[];
   /** Where in the body the feelings sit; several regions allowed, one mark each. */
   body: BodyMark[];
+  /** Life areas the feeling comes from, ids from `AREAS`; absent when not said. */
+  areas?: AreaId[];
+  /** The short free text behind the area `other`. */
+  areaOther?: string;
   tag: string;
   note: string;
   shareLevel: ShareLevel;

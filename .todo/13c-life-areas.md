@@ -9,12 +9,12 @@ One tap says whether a feeling comes from work, the partner, kids, my inner self
 another life area, so stats, advice and the partner's view can tell them apart.
 
 ### Step 1 - Areas in data, logging, stats, advice and sharing
-- [ ] Domain: `src/domain/area.ts` (pure) with all area ids from the spec (main,
+- [x] Domain: `src/domain/area.ts` (pure) with all area ids from the spec (main,
       "more", `unknown`, `other` + text), adult and kid sets, ordering by use; the
       `Entry.areas?: string[]` and `areaOther?: string` (free `tag` stays). IndexedDB schema version
       bump with an explicit upgrade function (existing entries get no area, never a
       guess); export/import carry the field; unit test for upgrade and round trip.
-- [ ] Logging: an area row of small liquid chips in the save sheet, quick log (after
+- [x] Logging: an area row of small liquid chips in the save sheet, quick log (after
       the feeling, skippable, last used areas first) and kid log (kid set); entries
       written for a child or partner keep their own areas. Icons are original simple
       glyphs; texts EN + SK written natively.
@@ -34,6 +34,13 @@ another life area, so stats, advice and the partner's view can tell them apart.
       non-partner area says it is not about you and how to support.
 - [ ] e2e: quick log anger with area work, stats show it under work, the peer view
       of a paired context shows "about work".
+
+## Progress
+- 2026-12-16, session 1: domain (`area.ts`, DB v6, tests) and logging done. `AreaChips`
+  (always-visible chips in the save sheet, "more", `other` text), `AreaAfter` (the step
+  after the body step in quick log and kid log). The kid picker shows `unknown` as a
+  chip; `school`, `play`, `body` exist for kids only. Open: journal filter + stats,
+  what-now/support/AI, sharing, e2e.
 
 ## Finish
 `npm run check`, `npm test`, `npm run e2e`, `git diff --check`. Playwright MCP at

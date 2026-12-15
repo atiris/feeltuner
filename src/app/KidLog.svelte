@@ -4,6 +4,7 @@
   import { INTENSITY_DEFAULT, moodOf, type Entry } from '../domain/entry';
   import { model } from '../domain/model';
   import type { Profile } from '../domain/profile';
+  import AreaAfter from './AreaAfter.svelte';
   import BodyAfter from './BodyAfter.svelte';
   import FaceDrop from './FaceDrop.svelte';
   import { t, type MessageKey } from './i18n.svelte';
@@ -23,6 +24,8 @@
   let error = $state(false);
   /** The child's entry just logged, waiting for its optional body marks. */
   let after = $state<Entry | null>(null);
+  /** The optional steps after a save: body marks, then life areas. */
+  let step = $state<'body' | 'area'>('body');
 
   /** One tap writes a feeling into the child's profile, marked as logged by the active profile. */
   async function log(conceptId: string): Promise<void> {
@@ -53,6 +56,7 @@
           },
         },
       });
+      step = 'body';
       after = entry;
     } catch {
       error = true;
@@ -65,7 +69,11 @@
     <h3>{title}</h3>
     {#if error}<p class="error" role="alert">{t('log.error')}</p>{/if}
     {#if after}
-      <BodyAfter entry={after} hue={moodOf(after.feelings)?.hue ?? 0} kid ondone={onclose} />
+      {#if step === 'body'}
+        <BodyAfter entry={after} hue={moodOf(after.feelings)?.hue ?? 0} kid ondone={() => (step = 'area')} />
+      {:else}
+        <AreaAfter entry={after} kid ondone={onclose} />
+      {/if}
     {:else}
     <ul class="faces">
       {#each faces as c (c.id)}

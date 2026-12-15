@@ -24,6 +24,8 @@
   import { routeHref } from './routes';
   import WhatNow from './WhatNow.svelte';
   import BodyMap from './BodyMap.svelte';
+  import AreaChips from './AreaChips.svelte';
+  import { cleanOther, type AreaId } from '../domain/area';
   import type { BodyMark } from '../domain/body';
   import { currentStage, field, gfx } from './stage.svelte';
   import {
@@ -65,6 +67,8 @@
   let bodyPicked = $state<string[]>([]);
   let bodyMarks = $state<BodyMark[]>([]);
   let bodyOpen = $state(false);
+  let areas = $state<AreaId[]>([]);
+  let areaOther = $state('');
   let sheet = $state(false);
   let tag = $state('');
   let note = $state('');
@@ -253,6 +257,8 @@
     bodyPicked = [];
     bodyMarks = [];
     bodyOpen = false;
+    areas = [];
+    areaOther = '';
     if (reuse) {
       for (const c of list) {
         const id = con.get(c.id);
@@ -552,6 +558,8 @@
       ...(blend && blendInfo?.id ? { blendId: blendInfo.id } : {}),
       bodyStates: $state.snapshot(bodyPicked),
       body: $state.snapshot(bodyMarks),
+      ...(areas.length ? { areas: $state.snapshot(areas) } : {}),
+      ...(areas.includes('other') && cleanOther(areaOther) ? { areaOther: cleanOther(areaOther) } : {}),
       tag: tag.trim(),
       note: note.trim(),
       ...(canShare ? shareFields(shareLevel, talk, $state.snapshot(needs)) : { shareLevel: 'private' as const }),
@@ -760,6 +768,8 @@
       {#if bodyOpen}
         <BodyMap marks={bodyMarks} hue={moodOf(feelingsNow())?.hue ?? 0} onchange={(m) => (bodyMarks = m)} />
       {/if}
+      <p class="body-title">{t('area.title')}</p>
+      <AreaChips profileId={activeId()} bind:areas bind:other={areaOther} />
       {#if canShare}
         <fieldset>
           <legend>{t('share.title')}</legend>

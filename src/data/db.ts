@@ -1,4 +1,5 @@
 import { openDB, type DBSchema, type IDBPDatabase, type IDBPTransaction, type StoreNames } from 'idb';
+import { cleanAreas, cleanOther } from '../domain/area';
 import { cleanMarks } from '../domain/body';
 import type { Entry, KeyEvent } from '../domain/entry';
 import { OWNER_ID, type Profile } from '../domain/profile';
@@ -6,7 +7,7 @@ import type { Sealed } from './crypto';
 import type { Peer, ReceivedSnapshot } from './peers';
 
 export const DB_NAME = 'feeltuner';
-export const DB_VERSION = 5;
+export const DB_VERSION = 6;
 
 export interface SettingRecord {
   key: string;
@@ -75,6 +76,16 @@ const migrations: ((db: Db, tx: Upgrade) => void | Promise<void>)[] = [
     const entries = tx.objectStore('entries');
     for (let cursor = await entries.openCursor(); cursor; cursor = await cursor.continue()) {
       await cursor.update({ ...cursor.value, body: cleanMarks(cursor.value.body) });
+    }
+  },
+  // Life areas: valid ids only; an entry without one stays without, never a guess.
+  async (_db, tx) => {
+    const entries = tx.objectStore('entries');
+    for (let cursor = await entries.openCursor(); cursor; cursor = await cursor.continue()) {
+      const { areas: rawAreas, areaOther: rawOther, ...rest } = cursor.value;
+      const areas = cleanAreas(rawAreas);
+      const areaOther = areas?.includes('other') ? cleanOther(rawOther) : undefined;
+      await cursor.update({ ...rest, ...(areas ? { areas } : {}), ...(areaOther ? { areaOther } : {}) });
     }
   },
 ];

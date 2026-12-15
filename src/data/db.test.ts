@@ -29,6 +29,24 @@ describe('db', () => {
     db.close();
   });
 
+  it('upgrades version 5 entries without inventing areas, and round-trips them', async () => {
+    const old = await openDB('t-area', 5, {
+      upgrade(db) {
+        db.createObjectStore('entries', { keyPath: 'id' });
+      },
+    });
+    await old.put('entries', { id: 'a', profileId: 'p', time: 1, feelings: [], bodyStates: [], body: [] });
+    await old.put('entries', { id: 'b', profileId: 'p', time: 2, feelings: [], bodyStates: [], body: [], areas: ['work', 'nope', 'work'] });
+    old.close();
+    const db = await openDb('t-area');
+    const a = (await db.get('entries', 'a'))!;
+    expect('areas' in a).toBe(false);
+    expect((await db.get('entries', 'b'))?.areas).toEqual(['work']);
+    await db.put('entries', { ...a, areas: ['other'], areaOther: 'neighbour' });
+    expect(await db.get('entries', 'a')).toMatchObject({ areas: ['other'], areaOther: 'neighbour' });
+    db.close();
+  });
+
   it('round-trips settings', async () => {
     const db = await openDb('t-settings');
     expect(await getSetting(db, 'language')).toBeUndefined();
