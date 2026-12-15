@@ -1,0 +1,66 @@
+<script lang="ts">
+  import { parseMarkdown, type Inline } from '../domain/help';
+
+  interface Props {
+    source: string;
+  }
+  let { source }: Props = $props();
+
+  const blocks = $derived(parseMarkdown(source));
+</script>
+
+{#snippet inline(parts: Inline[])}
+  {#each parts as p}
+    {#if p.kind === 'bold'}<strong>{p.text}</strong>
+    {:else if p.kind === 'italic'}<em>{p.text}</em>
+    {:else if p.kind === 'link'}<a href={p.href} rel={p.href.startsWith('#') ? undefined : 'noopener noreferrer'}>{p.text}</a>
+    {:else}{p.text}{/if}
+  {/each}
+{/snippet}
+
+<div class="md">
+  {#each blocks as b}
+    {#if b.kind === 'h1'}<h3 class="title">{@render inline(b.inline)}</h3>
+    {:else if b.kind === 'h2'}<h4>{@render inline(b.inline)}</h4>
+    {:else if b.kind === 'h3'}<h5>{@render inline(b.inline)}</h5>
+    {:else if b.kind === 'p'}<p>{@render inline(b.inline)}</p>
+    {:else if b.kind === 'ul'}<ul>{#each b.items as item}<li>{@render inline(item)}</li>{/each}</ul>
+    {:else if b.kind === 'ol'}<ol>{#each b.items as item}<li>{@render inline(item)}</li>{/each}</ol>
+    {/if}
+  {/each}
+</div>
+
+<style>
+  .md :global(h3),
+  .md :global(h4),
+  .md :global(h5) {
+    margin: 1.1rem 0 0.3rem;
+    line-height: 1.25;
+  }
+  .md :global(h3) {
+    margin-top: 0;
+    font-size: var(--fs-2);
+  }
+  .md :global(h4) {
+    font-size: var(--fs-1);
+  }
+  .md :global(h5) {
+    font-size: var(--fs-0);
+    color: var(--text-dim);
+  }
+  .md :global(p),
+  .md :global(li) {
+    line-height: 1.5;
+  }
+  .md :global(p) {
+    margin: 0.4rem 0;
+  }
+  .md :global(ul),
+  .md :global(ol) {
+    margin: 0.4rem 0;
+    padding-left: 1.3rem;
+  }
+  .md :global(a) {
+    color: var(--text);
+  }
+</style>

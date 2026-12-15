@@ -5,6 +5,7 @@
   import CanvasLayer from './CanvasLayer.svelte';
   import City from './City.svelte';
   import Dock from './Dock.svelte';
+  import Help from './Help.svelte';
   import Journal from './Journal.svelte';
   import Lab from './Lab.svelte';
   import QuickLog from './QuickLog.svelte';
@@ -43,6 +44,8 @@
         <QuickLog />
       {:else if currentRoute() === 'journal'}
         <Journal />
+      {:else if currentRoute() === 'help'}
+        <Help />
       {:else if currentRoute() === 'city'}
         <City />
       {:else}

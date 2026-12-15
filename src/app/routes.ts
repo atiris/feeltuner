@@ -8,3 +8,11 @@ export function parseHash(hash: string): Route {
 }
 
 export const routeHref = (r: Route): string => `#/${r}`;
+
+/** The second segment of a help location (`#/help/city`), else an empty string. */
+export const helpTopic = (hash: string): string => {
+  const [route, topic] = hash.replace(/^#\/?/, '').split(/[/?]/);
+  return route === 'help' ? (topic ?? '') : '';
+};
+
+export const helpHref = (topic: string): string => `#/help/${topic}`;

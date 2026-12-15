@@ -1,0 +1,234 @@
+<script lang="ts">
+  import { onMount, untrack } from 'svelte';
+  import { getDb } from '../data/db';
+  import { listEntries, updateEntry } from '../data/entries';
+  import { blendOf, type Entry } from '../domain/entry';
+  import { model, type Goal } from '../domain/model';
+  import { helpedKey, ledHere, needsSafetyCard, usuallyHelps, withHelped } from '../domain/whatnow';
+  import { dock } from './dock-state.svelte';
+  import HelpLink from './HelpLink.svelte';
+  import { t, type MessageKey } from './i18n.svelte';
+  import Sheet from './Sheet.svelte';
+
+  interface Props {
+    /** The feelings of an entry or a blend (one tab each when several), or one district. */
+    concepts?: string[];
+    district?: string;
+    /** The entry the "did it help?" taps are stored on; without one there are no taps. */
+    entry?: Entry;
+    onchange?: (next: Entry) => void;
+    onclose: () => void;
+  }
+  let { concepts = [], district, entry, onchange, onclose }: Props = $props();
+
+  const msg = (key: string): string => t(key as MessageKey);
+  const kind = $derived(district ? 'district' : 'concept');
+
+  let current = $state<Entry | undefined>(untrack(() => entry));
+  let all = $state<Entry[]>([]);
+  let active = $state(untrack(() => district ?? concepts[0] ?? ''));
+  let tab = $state<'me' | 'close'>('me');
+  let failed = $state(false);
+
+  const advice = $derived(model.advice.find((a) => a.kind === kind && a.id === active));
+  const concept = $derived(model.concepts.find((c) => c.id === active));
+  const positive = $derived((concept?.valence ?? 0) > 0);
+  const merged = $derived(all.map((e) => (e.id === current?.id ? current : e)));
+  const usual = $derived(kind === 'concept' ? usuallyHelps(merged, active) : []);
+  const led = $derived(kind === 'concept' && positive ? ledHere(merged, active, current?.id) : []);
+  const blend = $derived.by(() => {
+    const [a, b] = concepts;
+    return concepts.length === 2 && a && b ? blendOf(a, b) : undefined;
+  });
+  const name = $derived(msg(kind === 'district' ? `district.${active}.name` : `concept.${active}.label`));
+  const key = (suffix: string): string => `advice.${kind}.${active}.${suffix}`;
+
+  onMount(() => {
+    void (async () => {
+      try {
+        all = await listEntries(await getDb(), current?.profileId ?? 'default');
+      } catch {
+        all = [];
+      }
+    })();
+  });
+
+  async function tap(goal: Goal, helped: boolean): Promise<void> {
+    if (!current) return;
+    const next = withHelped($state.snapshot(current), active, goal, helped);
+    failed = false;
+    try {
+      dock.mood = (await updateEntry(await getDb(), next)) ?? dock.mood;
+    } catch {
+      failed = true;
+      return;
+    }
+    current = next;
+    onchange?.(next);
+  }
+</script>
+
+<Sheet label={t('whatnow.title')} {onclose}>
+  <div class="head">
+    <h3>{t('whatnow.title')}<HelpLink topic="what_now" /></h3>
+  </div>
+
+  {#if needsSafetyCard(kind === 'concept' ? concepts : [])}
+    <section class="safety" aria-label={t('safety.title')} data-testid="safety">
+      <h4>{t('safety.title')}</h4>
+      <p>{t('safety.body')}</p>
+      <p>{t('safety.sk')}</p>
+      <p>{t('safety.intl')}</p>
+    </section>
+  {/if}
+
+  {#if concepts.length > 1}
+    <div class="actions" role="group" aria-label={t('entry.feelings')}>
+      {#each concepts as id (id)}
+        <button type="button" class="btn soft" aria-pressed={active === id} onclick={() => (active = id)}>
+          {msg(`concept.${id}.label`)}
+        </button>
+      {/each}
+    </div>
+    {#if blend}
+      <p class="muted"><strong>{msg(`blend.${blend.id}.name`)}</strong> - {msg(`blend.${blend.id}.meaning`)}</p>
+    {/if}
+  {:else}
+    <p class="subject"><strong>{name}</strong></p>
+  {/if}
+
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" class="btn soft" aria-selected={tab === 'me'} onclick={() => (tab = 'me')}>
+      {t('whatnow.tab.me')}
+    </button>
+    <button type="button" role="tab" class="btn soft" aria-selected={tab === 'close'} onclick={() => (tab = 'close')}>
+      {t('whatnow.tab.close')}
+    </button>
+  </div>
+
+  {#if advice && tab === 'me'}
+    <section>
+      <h4>{t('whatnow.tells')}</h4>
+      <p>{msg(key('tells'))}</p>
+      <h4>{t('whatnow.why')}</h4>
+      <p>{msg(key('why'))}</p>
+    </section>
+    {#if usual.length}
+      <p class="usual" data-testid="usual">
+        <strong>{t('whatnow.usual')}:</strong>
+        {usual.map((g) => msg(`whatnow.goal.${g}`)).join(', ')}
+      </p>
+    {/if}
+    <h4>{t('whatnow.steps')}</h4>
+    <ul class="steps">
+      {#each advice.steps as goal (goal)}
+        {@const tapped = current?.helped?.[helpedKey(active, goal)]}
+        <li class="step" data-goal={goal}>
+          <span class="goal">{msg(`whatnow.goal.${goal}`)}</span>
+          <p>{msg(key(`step.${goal}`))}</p>
+          {#if current && kind === 'concept'}
+            <div class="actions" role="group" aria-label={t('whatnow.didhelp')}>
+              <button type="button" class="btn soft small" aria-pressed={tapped === true} onclick={() => tap(goal, true)}>
+                {t('whatnow.helped')}
+              </button>
+              <button type="button" class="btn soft small" aria-pressed={tapped === false} onclick={() => tap(goal, false)}>
+                {t('whatnow.nothelped')}
+              </button>
+            </div>
+          {/if}
+        </li>
+      {/each}
+    </ul>
+    {#if failed}<p class="muted" role="alert">{t('journal.error')}</p>{/if}
+    {#if kind === 'concept' && positive}
+      <section>
+        <h4>{t('whatnow.led')}</h4>
+        <p>{led.length ? `${t('whatnow.led.often')}: ${led.join(', ')}` : t('whatnow.led.prompt')}</p>
+      </section>
+    {/if}
+  {:else if advice}
+    <p data-testid="for-close">{msg(key('for_close'))}</p>
+  {/if}
+
+  <div class="actions">
+    <button type="button" class="btn" onclick={onclose}>{t('whatnow.close')}</button>
+  </div>
+</Sheet>
+
+<style>
+  .head h3 {
+    display: flex;
+    align-items: center;
+  }
+  h4 {
+    margin: 0.6rem 0 0.2rem;
+    font-size: var(--fs-0);
+    color: var(--text-dim);
+    font-weight: 600;
+  }
+  p {
+    margin: 0;
+    line-height: 1.5;
+  }
+  .subject {
+    font-size: var(--fs-1);
+  }
+  .muted {
+    color: var(--text-dim);
+    font-size: var(--fs-0);
+  }
+  .tabs {
+    display: flex;
+    gap: 0.4rem;
+  }
+  .tabs button[aria-selected='true'],
+  .actions button[aria-pressed='true'] {
+    background: rgb(255 255 255 / 0.16);
+    border-color: rgb(255 255 255 / 0.55);
+  }
+  .steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+  .step {
+    padding: 0.8rem 1rem;
+    border-radius: 1.2rem;
+    border: 1px solid rgb(255 255 255 / 0.16);
+    background: rgb(255 255 255 / 0.05);
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+  .goal {
+    font-size: var(--fs-0);
+    font-weight: 600;
+    color: var(--text-dim);
+  }
+  .small {
+    min-height: 2.75rem;
+    font-size: var(--fs-0);
+  }
+  .usual {
+    padding: 0.6rem 0.9rem;
+    border-radius: 1rem;
+    background: color-mix(in oklab, var(--c-calm) 22%, transparent);
+  }
+  .safety {
+    padding: 0.9rem 1rem;
+    border-radius: 1.2rem;
+    border: 1px solid rgb(255 255 255 / 0.3);
+    background: color-mix(in oklab, var(--c-connection) 24%, transparent);
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+  .safety h4 {
+    margin: 0;
+    color: var(--text);
+    font-size: var(--fs-1);
+  }
+</style>

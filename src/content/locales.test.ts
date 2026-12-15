@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import en from './locales/en.json';
 import sk from './locales/sk.json';
+import { HELP_TOPICS } from '../domain/help';
 
 const catalogs: Record<'en' | 'sk', Record<string, string>> = { en, sk };
 const MODEL_PREFIXES = ['family.', 'concept.', 'body.', 'question.', 'picture.', 'blend.', 'district.', 'advice.'];
-const HELP_TOPICS = ['how', 'system', 'mixed', 'city', 'what_now', 'questions', 'kids', 'sharing', 'data', 'language'];
 
 /** Problems of a help text against the allowed markdown subset: one `#` title first,
- * `##`/`###` headings, paragraphs, `- ` and `1. ` lists, `**bold**`; nothing else. */
+ * `##`/`###` headings, paragraphs, `- ` and `1. ` lists, `**bold**`, `*italic*` and links to `#/...` or `https://...`; nothing else. */
 function markdownProblems(text: string): string[] {
   const problems: string[] = [];
   const lines = text.split('\n');
@@ -19,9 +19,11 @@ function markdownProblems(text: string): string[] {
     if (/^#{4,}/.test(line) || /^#+[^#\s]/.test(line)) problems.push(`${at}: bad heading`);
     if (/^\s+\S/.test(line)) problems.push(`${at}: indentation`);
     if (/^(\* |\+ |> |\||```|---|___)/.test(line)) problems.push(`${at}: unsupported block`);
-    const body = line.replace(/^(#{1,3} |- |\d+\. )/, '');
+    const body = line
+      .replace(/^(#{1,3} |- |\d+\. )/, '')
+      .replace(/\[[^\]]+\]\((#\/[a-z0-9_/]*|https:\/\/[^\s)]+)\)/g, '');
     if (/[<>`[\]_\\]|!\[|https?:/.test(body)) problems.push(`${at}: unsupported inline syntax`);
-    const stars = body.replace(/\*\*[^*]+\*\*/g, '');
+    const stars = body.replace(/\*\*[^*]+\*\*/g, '').replace(/\*[^*\s][^*]*\*/g, '');
     if (stars.includes('*')) problems.push(`${at}: stray or unbalanced *`);
   });
   if (/\n{3,}/.test(text)) problems.push('more than one blank line in a row');
@@ -55,7 +57,8 @@ describe('help', () => {
 
   it('rejects syntax outside the subset', () => {
     expect(markdownProblems('# T\n\nA [link](x).')).not.toEqual([]);
-    expect(markdownProblems('# T\n\n*italic*')).not.toEqual([]);
+    expect(markdownProblems('# T\n\nA [link](#/help/city) and *italic*.')).toEqual([]);
+    expect(markdownProblems('# T\n\n*italic')).not.toEqual([]);
     expect(markdownProblems('No title')).not.toEqual([]);
     expect(markdownProblems('# T\n\n## Part\n\n- **bold** item\n1. step')).toEqual([]);
   });

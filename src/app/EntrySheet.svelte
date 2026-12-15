@@ -14,9 +14,10 @@
     onsave: (next: Entry) => void;
     ondelete: () => void;
     onpin: () => void;
+    onwhatnow: () => void;
     onclose: () => void;
   }
-  let { entry, pinned, onsave, ondelete, onpin, onclose }: Props = $props();
+  let { entry, pinned, onsave, ondelete, onpin, onwhatnow, onclose }: Props = $props();
 
   const MAX_FEELINGS = 3;
   const msg = (key: string): string => t(key as MessageKey);
@@ -112,6 +113,7 @@
     </label>
     <div class="actions">
       <button type="submit" class="btn">{t('entry.save')}</button>
+      <button type="button" class="btn soft" onclick={onwhatnow}>{t('whatnow.open')}</button>
       <button type="button" class="btn soft" onclick={onpin}>{pinned ? t('entry.pinned') : t('entry.pin')}</button>
       <button type="button" class="btn soft danger" onclick={ondelete}>{t('entry.delete')}</button>
       <button type="button" class="btn soft" onclick={onclose}>{t('entry.close')}</button>

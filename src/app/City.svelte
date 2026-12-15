@@ -14,8 +14,10 @@
   import { model } from '../domain/model';
   import { familyLab } from '../gfx/color';
   import DropDot from './DropDot.svelte';
+  import HelpLink from './HelpLink.svelte';
   import { currentLang, t, type MessageKey } from './i18n.svelte';
   import Sheet from './Sheet.svelte';
+  import WhatNow from './WhatNow.svelte';
   import { currentStage, field } from './stage.svelte';
   import Stats from './Stats.svelte';
   import { routeHref } from './routes';
@@ -40,6 +42,7 @@
   let frame = $state(0);
   let playing = $state(false);
   let open = $state<string | null>(null);
+  let whatNow = $state<string | null>(null);
   let spots = $state<Spot[]>([]);
   let fieldEl: HTMLElement | undefined = $state();
 
@@ -190,13 +193,13 @@
       return i >= 0 ? [{ ev, i }] : [];
     }),
   );
-  const advice = $derived(open ? model.advice.find((a) => a.kind === 'district' && a.id === open) : undefined);
 </script>
 
 <div class="city">
   <div class="tabs" role="tablist">
     <button type="button" role="tab" aria-selected={tab === 'map'} onclick={() => (tab = 'map')}>{t('city.tab.map')}</button>
     <button type="button" role="tab" aria-selected={tab === 'stats'} onclick={() => (tab = 'stats')}>{t('city.tab.stats')}</button>
+    <HelpLink topic="city" />
   </div>
 
   {#if failed}
@@ -280,21 +283,12 @@
   {/if}
 </div>
 
-{#if open}
+{#if whatNow}
+  <WhatNow district={whatNow} onclose={() => (whatNow = null)} />
+{:else if open}
   <Sheet label={nameOf(open)} onclose={() => (open = null)}>
     <h3>{nameOf(open)}</h3>
-    <p class="text">{msg(`district.${open}.description`)}</p>
-    {#if advice}
-      {#if open === here}
-        <p class="text"><strong>{msg(`advice.district.${open}.tells`)}</strong> {msg(`advice.district.${open}.why`)}</p>
-      {/if}
-      <h4>{t('city.whatNow')}</h4>
-      <ul class="steps">
-        {#each advice.steps as goal (goal)}
-          <li>{msg(`advice.district.${open}.step.${goal}`)}</li>
-        {/each}
-      </ul>
-    {/if}
+    <p>{msg(`district.${open}.description`)}</p>
     <h4>{t('city.next')}</h4>
     <div class="actions">
       {#each nextDistricts(open) as id (id)}
@@ -302,7 +296,8 @@
       {/each}
     </div>
     <div class="actions">
-      <button type="button" class="btn" onclick={() => (open = null)}>{t('city.close')}</button>
+      <button type="button" class="btn" onclick={() => (whatNow = open)}>{t('whatnow.open')}</button>
+      <button type="button" class="btn soft" onclick={() => (open = null)}>{t('city.close')}</button>
     </div>
   </Sheet>
 {/if}
@@ -442,16 +437,9 @@
     font-size: var(--fs-0);
     color: var(--text-dim);
   }
-  .text {
-    margin: 0;
-  }
   h4 {
     margin: 0.2rem 0 0;
     font-size: var(--fs-0);
     color: var(--text-dim);
-  }
-  .steps {
-    margin: 0;
-    padding-left: 1.2rem;
   }
 </style>

@@ -8,14 +8,14 @@ After naming comes "what now"; the system of emotions is explained clearly; firs
 sets up the hand and the mode in a playful way.
 
 ### Step 1 - What now, help, first run
-- [ ] What-now view for a concept, blend or district (opened after saving, from the
+- [x] What-now view for a concept, blend or district (opened after saving, from the
       journal, the city and the sandbox): "what it tells you", "why a small move", 2-3
       step cards grouped by goal, each with a "did it help?" tap stored on the entry
       (local only, shown later as "what usually helps you"); for a positive state
       "what led here" anchors. A "for someone close" tab uses `for_close`.
-- [ ] Safety line: for hopelessness and panic concepts a calm card pointing to help
+- [x] Safety line: for hopelessness and panic concepts a calm card pointing to help
       lines (Slovak and international numbers in the locale files) without alarmism.
-- [ ] Help center at `#/help`: renders the markdown help with the restricted renderer
+- [x] Help center at `#/help`: renders the markdown help with the restricted renderer
       (headings, bold, italics, lists, links), table of contents, search; links from
       every "?" in the app to its section.
 - [ ] First run (skippable, re-openable from settings): 1) language check; 2) "hold
@@ -24,7 +24,17 @@ sets up the hand and the mode in a playful way.
       metaphor in three short liquid scenes (kids version uses the illustrations from
       `assets/prompts.md` or placeholders). Adults never see the metaphor again unless
       they open it.
-- [ ] e2e: first run on mobile for left hand, then what-now after a save.
+- [ ] e2e: first run on mobile for left hand (the what-now e2e is done: `e2e/whatnow.spec.ts`).
+      Existing specs need a fixture that skips the first-run overlay (`addLocatorHandler`).
+
+## Progress
+- Part 1 done (what-now, safety, help): `WhatNow.svelte` opens from the journal entry sheet,
+  the saved screen of Tune (automatically when a concept needs the safety card) and the city
+  district sheet (no taps there: taps live on entries as `Entry.helped`, key
+  `<concept>.<goal>`). Safety concepts: hopelessness, panic; lines in `safety.*` (SK and
+  international; the owner should verify the numbers). Help center `#/help[/topic]` with
+  `domain/help.ts` (bold, italic, `#/` and https links) and search; `?` links in Tune and
+  city. Sandbox opens what-now in plan 11. First run and its e2e are still open.
 
 ## Finish
 `npm run check`, `npm test`, `npm run e2e`. Playwright MCP at 390x844 in SK and EN:

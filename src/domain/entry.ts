@@ -25,6 +25,8 @@ export interface Entry {
   tag: string;
   note: string;
   shareLevel: ShareLevel;
+  /** "Did it help?" taps of the what-now steps, by `helpedKey`; local only. */
+  helped?: Record<string, boolean>;
   /** Epoch milliseconds of a soft delete; the record stays until it is purged. */
   deletedAt?: number;
 }

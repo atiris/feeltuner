@@ -10,6 +10,7 @@
   import DropDot from './DropDot.svelte';
   import EntrySheet from './EntrySheet.svelte';
   import EventSheet from './EventSheet.svelte';
+  import WhatNow from './WhatNow.svelte';
   import { currentLang, t, type MessageKey } from './i18n.svelte';
   import { showToast } from './toast-state.svelte';
 
@@ -29,6 +30,7 @@
   let tag = $state('');
   let range = $state<RangeId>('all');
   let openEntry = $state<Entry | null>(null);
+  let whatNowEntry = $state<Entry | null>(null);
   let openEvent = $state<{ event: KeyEvent; isNew: boolean } | null>(null);
 
   const from = $derived(range === 'all' ? undefined : Date.now() - Number(range) * DAY_MS);
@@ -267,7 +269,19 @@
     onsave={saveEdited}
     ondelete={() => removeEntry(openEntry!)}
     onpin={() => pin(openEntry!)}
+    onwhatnow={() => {
+      whatNowEntry = openEntry;
+      openEntry = null;
+    }}
     onclose={() => (openEntry = null)}
+  />
+{/if}
+{#if whatNowEntry}
+  <WhatNow
+    concepts={whatNowEntry.feelings.map((f) => f.conceptId)}
+    entry={whatNowEntry}
+    onchange={(next) => (entries = entries.map((e) => (e.id === next.id ? next : e)))}
+    onclose={() => (whatNowEntry = null)}
   />
 {/if}
 {#if openEvent}

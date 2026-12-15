@@ -108,6 +108,6 @@ exists, the label is the nearest native word and the gloss carries the nuance:
 `help.<topic>` holds one markdown page per topic (`how`, `system`, `mixed`, `city`,
 `what_now`, `questions`, `kids`, `sharing`, `data`, `language`). Allowed subset, checked
 by `locales.test.ts`: a `# ` title on the first line, `##`/`###` headings, paragraphs,
-`- ` and `1. ` lists, `**bold**`. No links, HTML, code, italics, tables or quotes.
+`- ` and `1. ` lists, `**bold**`, `*italic*` and links to `#/...` or `https://...`. No HTML, code, tables or quotes.
 The five universal questions (`help.questions`) follow the question graph's root order:
 pleasant, energy, direction (toward, against, away, missing), control, focus and time.

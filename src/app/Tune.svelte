@@ -11,10 +11,13 @@
   } from '../domain/entry';
   import { conceptColor, model, type Concept, type Question } from '../domain/model';
   import { Tune, type DontKnow } from '../domain/tune';
+  import { needsSafetyCard } from '../domain/whatnow';
   import { familyLab, oklchToOklab, type Family, type Lab } from '../gfx/color';
   import { dock } from './dock-state.svelte';
   import { t, type MessageKey } from './i18n.svelte';
+  import HelpLink from './HelpLink.svelte';
   import { routeHref } from './routes';
+  import WhatNow from './WhatNow.svelte';
   import { currentStage, field, gfx } from './stage.svelte';
   import {
     edgeTarget,
@@ -60,6 +63,7 @@
   let saveError = $state(false);
   let labels = $state<Label[]>([]);
   let saved = $state<Entry | null>(null);
+  let whatNow = $state(false);
   let fieldEl: HTMLElement | undefined = $state();
 
   /** Ball ids by family id and by concept id. */
@@ -556,6 +560,7 @@
       blend = null;
       dock.mood = mood;
       phase = 'saved';
+      whatNow = needsSafetyCard(feelings.map((f) => f.conceptId));
       saving = false;
     }, 650);
   }
@@ -598,7 +603,7 @@
   <div class="head" aria-live="polite">
     {#if phase === 'ask' && question}
       <h2 class="q">{msg(`question.${question.id}.text`)}</h2>
-      <p class="hint">{t('tune.hint.ask')}</p>
+      <p class="hint">{t('tune.hint.ask')}<HelpLink topic="questions" /></p>
     {:else if phase === 'compare' && compare}
       <h2 class="q">{t('tune.compare.title')}</h2>
       <p class="hint">{msg(compare.textKey)}</p>
@@ -697,6 +702,7 @@
         <p>{tease}</p>
       </div>
       <div class="chips">
+        <button class="chip save" onclick={() => (whatNow = true)}>{t('whatnow.open')}</button>
         <button class="chip" onclick={again}>{t('tune.saved.again')}</button>
         <a class="chip soft" href={routeHref('')}>{t('tune.saved.home')}</a>
       </div>
@@ -730,6 +736,10 @@
     </div>
   {/if}
 </section>
+
+{#if whatNow && saved}
+  <WhatNow concepts={saved.feelings.map((f) => f.conceptId)} entry={saved} onchange={(next) => (saved = next)} onclose={() => (whatNow = false)} />
+{/if}
 
 <style>
   .tune {
