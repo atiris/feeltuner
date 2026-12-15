@@ -12,8 +12,15 @@
   import Journal from './Journal.svelte';
   import Lab from './Lab.svelte';
   import QuickLog from './QuickLog.svelte';
+  import Sandbox from './Sandbox.svelte';
+  import SoundSettings from './SoundSettings.svelte';
+  import { loadSound } from './sound';
   import Toast from './Toast.svelte';
   import Tune from './Tune.svelte';
+
+  import { onMount } from 'svelte';
+
+  onMount(() => void loadSound());
 
   const titleKey: Record<Route, MessageKey> = {
     '': 'nav.home',
@@ -38,6 +45,8 @@
 
   {#if currentRoute() === 'tune'}
     <Tune />
+  {:else if currentRoute() === 'sandbox'}
+    <Sandbox />
   {:else}
     <main data-route={currentRoute() || 'home'}>
       <h2>{t(titleKey[currentRoute()])}</h2>
@@ -55,6 +64,7 @@
         <p><a href={routeHref('help')}>{t('nav.help')}</a></p>
         <p><button class="link" onclick={openFirstRun}>{t('settings.welcome')}</button></p>
         <AiSettings />
+        <SoundSettings />
       {:else}
         <p class="empty">{t('shell.comingSoon')}</p>
       {/if}

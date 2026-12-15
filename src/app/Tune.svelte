@@ -14,6 +14,7 @@
   import { needsSafetyCard } from '../domain/whatnow';
   import { familyLab, oklchToOklab, type Family, type Lab } from '../gfx/color';
   import { dock } from './dock-state.svelte';
+  import { playCadence, playTone } from './sound';
   import { t, type MessageKey } from './i18n.svelte';
   import HelpLink from './HelpLink.svelte';
   import { routeHref } from './routes';
@@ -289,6 +290,7 @@
     } else {
       selected = [...selected, cid];
       active = cid;
+      playTone(model.concepts.find((c) => c.id === cid)!.family, strength[cid] ?? INTENSITY_DEFAULT);
     }
     restyle();
   }
@@ -547,6 +549,7 @@
     }
     saved = entry;
     sheet = false;
+    playCadence();
     // The drops spill into the dock drop, which takes the new mood.
     const { x, y } = gfx.place;
     for (const id of con.values()) field.setTarget(id, x, y);

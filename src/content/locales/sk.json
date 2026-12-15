@@ -1106,5 +1106,17 @@
   "ai.error": "Sťahovanie sa nedokončilo. Skús to znova na stabilnom pripojení.",
   "ai.delete": "Vymazať model",
   "ai.browserManaged": "Tento model má prehliadač pre všetky stránky; odstrániť ho môžeš v jeho nastaveniach.",
-  "ai.picked": "Vybral model v tomto zariadení"
+  "ai.picked": "Vybral model v tomto zariadení",
+  "sandbox.hint": "Klepni na pocit dole alebo ho pretiahni do mláky. Pusti jeden na druhý a zmiešaš až tri. Nič sa neuloží, kým to nezapíšeš.",
+  "sandbox.family": "Filtrovať podľa skupiny",
+  "sandbox.family.all": "Všetky",
+  "sandbox.tray": "Pocity na miešanie",
+  "sandbox.cards": "Čo zmesi znamenajú",
+  "sandbox.all": "všetko naraz",
+  "sandbox.log": "Zapísať",
+  "sandbox.logged": "Zapísané",
+  "sandbox.clear": "Vyprázdniť mláku",
+  "sound.title": "Tóny",
+  "sound.body": "Jemný tón ku každému pocitu, vytvorený priamo v tomto zariadení. Predvolene vypnuté; keď je karta skrytá, je ticho.",
+  "sound.volume": "Hlasitosť"
 }

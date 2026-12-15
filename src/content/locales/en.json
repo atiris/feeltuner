@@ -1106,5 +1106,17 @@
   "ai.error": "The download did not finish. Try again on a stable connection.",
   "ai.delete": "Delete the model",
   "ai.browserManaged": "Your browser keeps this model for all sites; you can remove it in the browser's settings.",
-  "ai.picked": "Chosen by the model on this device"
+  "ai.picked": "Chosen by the model on this device",
+  "sandbox.hint": "Tap a feeling below or drag it into the pool. Drop one onto another to blend up to three. Nothing is saved unless you log it.",
+  "sandbox.family": "Filter by family",
+  "sandbox.family.all": "All",
+  "sandbox.tray": "Feelings to mix",
+  "sandbox.cards": "What the blends mean",
+  "sandbox.all": "all at once",
+  "sandbox.log": "Log this",
+  "sandbox.logged": "Logged",
+  "sandbox.clear": "Clear the pool",
+  "sound.title": "Tones",
+  "sound.body": "A soft tone for each feeling, made on this device. Off by default; it is silent while the tab is hidden.",
+  "sound.volume": "Volume"
 }

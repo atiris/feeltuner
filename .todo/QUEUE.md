@@ -7,7 +7,6 @@ listed here is never run. Lines whose plan has moved to `.todo/.done/` are
 skipped, and the session that finishes a plan removes its line. The order here
 is prose; the runner reads dependencies and slot eligibility from each plan's
 header (`Depends on:`, `Parallel: yes`, `Touches:`).
-- [P2] 11-sandbox-sound.md - free mixing and optional tones
 - [P2] 12-profiles-kids-guest.md - several profiles, kids, guest lock
 - [P2] 13-partner-intimate.md - share levels, QR exchange, intimate diary
 - [P2] 14-data-sync-settings.md - backup, backend seam, liquid settings
