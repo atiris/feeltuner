@@ -1,9 +1,10 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { t, type MessageKey } from './i18n.svelte';
-  import { currentStage, gfx, setTierSetting } from './stage.svelte';
+  import { currentStage, field, gfx, setTierSetting } from './stage.svelte';
   import { TIER_SETTINGS, type TierSetting } from '../gfx/tiers';
   import type { DropParams } from '../gfx/drop-params';
+  import { FAMILIES, familyLab, type Family } from '../gfx/color';
 
   type NumericParam = keyof DropParams;
   const sliders: { key: NumericParam; label: MessageKey; min: number; max: number; step: number }[] = [
@@ -17,18 +18,96 @@
   ];
 
   let fps = $state(0);
+  let pools = $state(0);
   let copied = $state(false);
+  let family = $state<Family>('calm');
   let panel: HTMLElement | undefined = $state();
   let hint: HTMLElement | undefined = $state();
+  /** The pool a finger or mouse is dragging. */
+  let dragging: number | null = null;
 
-  /** Drop sits in the free space between the hint and the control sheet (beside it on desktop). */
-  function placeDrop(): void {
+  /** The free space between the hint and the control sheet (beside it on desktop). */
+  function freeArea(): { left: number; right: number; top: number; bottom: number } {
     const w = innerWidth;
-    const h = innerHeight;
     const wide = w >= 900;
-    const top = hint?.getBoundingClientRect().bottom ?? 0;
-    const bottom = wide ? h : h - (panel?.offsetHeight ?? 0);
-    gfx.place = { visible: true, x: wide ? (w - 340) / 2 : w / 2, y: Math.max((top + bottom) / 2, top + gfx.params.radius) };
+    return {
+      left: 0,
+      right: wide ? w - 340 : w,
+      top: hint?.getBoundingClientRect().bottom ?? 0,
+      bottom: wide ? innerHeight : innerHeight - (panel?.offsetHeight ?? 0),
+    };
+  }
+
+  /** Drop sits in the middle of the free space. */
+  function placeDrop(): void {
+    const a = freeArea();
+    gfx.place = {
+      visible: true,
+      x: (a.left + a.right) / 2,
+      y: Math.max((a.top + a.bottom) / 2, a.top + gfx.params.radius),
+    };
+  }
+
+  /** A spot in the free space as fractions of it. */
+  function spot(fx: number, fy: number): [number, number] {
+    const a = freeArea();
+    return [a.left + (a.right - a.left) * fx, a.top + (a.bottom - a.top) * fy];
+  }
+
+  function addPool(f: Family, fx: number, fy: number, r = 42): void {
+    field.add(...spot(fx, fy), r, familyLab(f));
+    fieldChanged();
+  }
+
+  function fieldChanged(): void {
+    pools = field.pools.length;
+    currentStage()?.touchField();
+  }
+
+  let added = 0;
+  function addChosen(): void {
+    // Walk a few spots around the drop so new pools do not stack up.
+    const spots = [
+      [0.5, 0.18],
+      [0.2, 0.5],
+      [0.8, 0.5],
+      [0.5, 0.85],
+    ] as const;
+    const [fx, fy] = spots[added++ % spots.length]!;
+    addPool(family, fx, fy, 34);
+  }
+
+  function mergeTwo(): void {
+    const list = field.pools;
+    let best: [number, number] | null = null;
+    let bestD = Infinity;
+    for (let i = 0; i < list.length; i++) {
+      for (let j = i + 1; j < list.length; j++) {
+        const d = Math.hypot(list[i]!.x - list[j]!.x, list[i]!.y - list[j]!.y) - list[i]!.r - list[j]!.r;
+        if (d < bestD) [best, bestD] = [[list[i]!.id, list[j]!.id], d];
+      }
+    }
+    if (best) field.join(...best);
+    fieldChanged();
+  }
+
+  const largest = () => field.pools.reduce<(typeof field.balls)[number] | null>((m, b) => (!m || b.r > m.r ? b : m), null);
+
+  function splitLargest(): void {
+    const b = largest();
+    if (b) field.split(b.id, 3);
+    fieldChanged();
+  }
+
+  function swirl(): void {
+    const b = largest();
+    const [x, y] = b ? [b.x, b.y] : spot(0.5, 0.5);
+    currentStage()?.swirl(x, y);
+  }
+
+  function clearField(): void {
+    field.clear();
+    fieldChanged();
   }
 
   const ignore = (e: Event): boolean =>
@@ -36,11 +115,32 @@
 
   function onDown(e: PointerEvent): void {
     if (ignore(e)) return;
-    if (currentStage()?.pressAt(e.clientX, e.clientY)) e.preventDefault();
+    const stage = currentStage();
+    if (!stage) return;
+    e.preventDefault();
+    if (stage.pressAt(e.clientX, e.clientY)) return;
+    const pool = field.hit(e.clientX, e.clientY);
+    if (pool) {
+      dragging = pool.id;
+      field.grab(pool.id, e.clientX, e.clientY);
+      fieldChanged();
+    } else {
+      stage.spill(e.clientX, e.clientY);
+    }
   }
-  const onUp = (): void => currentStage()?.release();
-  const onMove = (e: PointerEvent): void =>
+  function onUp(): void {
+    currentStage()?.release();
+    if (dragging === null) return;
+    field.release(dragging);
+    dragging = null;
+    fieldChanged();
+  }
+  function onMove(e: PointerEvent): void {
     currentStage()?.pointerMove(e.clientX, e.clientY, e.pointerType === 'mouse');
+    if (dragging === null) return;
+    field.drag(dragging, e.clientX, e.clientY);
+    fieldChanged();
+  }
   const onLeave = (): void => currentStage()?.pointerLeave();
 
   async function copyValues(): Promise<void> {
@@ -56,7 +156,17 @@
 
   onMount(() => {
     placeDrop();
-    const timer = setInterval(() => (fps = currentStage()?.fps() ?? 0), 500);
+    if (!field.balls.length) {
+      addPool('calm', 0.2, 0.22, 46);
+      addPool('approach', 0.8, 0.28);
+      addPool('connection', 0.25, 0.8, 38);
+      addPool('loss', 0.78, 0.78, 40);
+    }
+    pools = field.pools.length;
+    const timer = setInterval(() => {
+      fps = currentStage()?.fps() ?? 0;
+      pools = field.pools.length;
+    }, 500);
     const resize = new ResizeObserver(placeDrop);
     if (panel) resize.observe(panel);
     addEventListener('resize', placeDrop);
@@ -75,6 +185,9 @@
       removeEventListener('pointermove', onMove);
       document.documentElement.removeEventListener('pointerleave', onLeave);
       gfx.place = { ...gfx.place, visible: false };
+      // The playground's pools belong to the lab only.
+      field.clear();
+      currentStage()?.touchField();
     };
   });
 
@@ -86,16 +199,17 @@
 
 <p class="hint" bind:this={hint}>{t('lab.hint')}</p>
 
-<section class="panel" bind:this={panel} aria-label={t('lab.controls')}>
+<section class="panel" bind:this={panel} aria-label={t('lab.panel')}>
   <details open>
     <summary>
-      <span>{t('lab.controls')}</span>
+      <span>{t('lab.field')}</span>
       <span class="fps" data-testid="fps">{gfx.tier ?? '…'} · {fps} {t('lab.fps')}</span>
     </summary>
 
     <label class="row">
       <span>{t('lab.tier')}</span>
       <select
+        data-testid="tier"
         value={gfx.setting}
         onchange={(e) => setTierSetting(e.currentTarget.value as TierSetting)}
       >
@@ -104,6 +218,28 @@
         {/each}
       </select>
     </label>
+
+    <label class="row">
+      <span>{t('lab.family')}</span>
+      <select data-testid="family" bind:value={family}>
+        {#each FAMILIES as f (f)}
+          <option value={f}>{t(`family.${f}.name`)}</option>
+        {/each}
+      </select>
+    </label>
+
+    <div class="actions">
+      <button type="button" onclick={addChosen}>{t('lab.addPool')}</button>
+      <button type="button" onclick={mergeTwo}>{t('lab.merge')}</button>
+      <button type="button" onclick={splitLargest}>{t('lab.split')}</button>
+      <button type="button" onclick={swirl}>{t('lab.swirl')}</button>
+      <button type="button" onclick={clearField}>{t('lab.clear')}</button>
+      <span class="count" data-testid="pools">{t('lab.poolCount')}: {pools}</span>
+    </div>
+  </details>
+
+  <details>
+    <summary>{t('lab.controls')}</summary>
 
     {#each sliders as s (s.key)}
       <label class="row">
@@ -191,6 +327,24 @@
     text-align: right;
     font-variant-numeric: tabular-nums;
     color: var(--text-dim);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    padding-bottom: 0.25rem;
+  }
+  .actions button {
+    width: auto;
+    margin-top: 0;
+    padding: 0 0.9rem;
+  }
+  .count {
+    margin-left: auto;
+    font-size: var(--fs-0);
+    color: var(--text-dim);
+    font-variant-numeric: tabular-nums;
   }
   button {
     margin-top: 0.5rem;

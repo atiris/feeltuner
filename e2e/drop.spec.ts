@@ -18,9 +18,9 @@ test('the drop lab renders the drop and switches tiers without errors', async ({
   await page.mouse.down();
   await page.mouse.up();
 
-  await page.locator('select').selectOption('static');
+  await page.getByTestId('tier').selectOption('static');
   await expect(canvas).toHaveAttribute('data-kind', '2d');
-  await page.locator('select').selectOption('high');
+  await page.getByTestId('tier').selectOption('high');
   await expect(canvas).toHaveAttribute('data-tier', /high|static/);
   expect(errors).toEqual([]);
 });

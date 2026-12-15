@@ -1,10 +1,51 @@
 export type Rgb = [number, number, number];
+/** OKLab: lightness 0..1 and the a/b opponent axes. */
+export type Lab = [number, number, number];
+
+export function oklchToOklab(l: number, c: number, hueDeg: number): Lab {
+  const h = (hueDeg * Math.PI) / 180;
+  return [l, c * Math.cos(h), c * Math.sin(h)];
+}
 
 /** OKLCH (hue in degrees) to gamma-encoded sRGB in 0..1, clamped to the gamut. */
 export function oklchToSrgb(l: number, c: number, hueDeg: number): Rgb {
-  const h = (hueDeg * Math.PI) / 180;
-  const a = c * Math.cos(h);
-  const b = c * Math.sin(h);
+  return oklabToSrgb(oklchToOklab(l, c, hueDeg));
+}
+
+export const MAX_CHROMA_BOOST = 3;
+
+/**
+ * Weighted OKLab mix that keeps the weighted chroma: a plain average of two distant hues
+ * falls toward gray (the muddy brown of paint), so the mixed hue is rescaled to the
+ * average colorfulness. Only exact complements still meet in gray.
+ */
+export function mixLab(colors: readonly Lab[], weights: readonly number[]): Lab {
+  let sum = 0;
+  let l = 0;
+  let a = 0;
+  let b = 0;
+  let chroma = 0;
+  colors.forEach(([cl, ca, cb], i) => {
+    const w = weights[i] ?? 0;
+    sum += w;
+    l += cl * w;
+    a += ca * w;
+    b += cb * w;
+    chroma += Math.hypot(ca, cb) * w;
+  });
+  if (sum <= 0) return [0, 0, 0];
+  l /= sum;
+  a /= sum;
+  b /= sum;
+  chroma /= sum;
+  const c = Math.hypot(a, b);
+  // Capped so near-complements fade smoothly to gray instead of jumping hue.
+  const k = c > 1e-6 ? Math.min(chroma / c, MAX_CHROMA_BOOST) : 1;
+  return [l, a * k, b * k];
+}
+
+/** OKLab to gamma-encoded sRGB in 0..1, clamped to the gamut. */
+export function oklabToSrgb([l, a, b]: Lab): Rgb {
   const l_ = (l + 0.3963377774 * a + 0.2158037573 * b) ** 3;
   const m_ = (l - 0.1055613458 * a - 0.0638541728 * b) ** 3;
   const s_ = (l - 0.0894841775 * a - 1.291485548 * b) ** 3;
@@ -38,5 +79,13 @@ export function familyHue(family: Family): number {
   return Number.parseFloat(raw) || 0;
 }
 
-export const toCss = ([r, g, b]: Rgb, alpha = 1): string =>
+/** A family's pool color in OKLab, from the theme's family lightness, chroma and hue. */
+export function familyLab(family: Family): Lab {
+  const style = getComputedStyle(document.documentElement);
+  const l = Number.parseFloat(style.getPropertyValue('--family-l')) || 0.74;
+  const c = Number.parseFloat(style.getPropertyValue('--family-c')) || 0.14;
+  return oklchToOklab(l, c, familyHue(family));
+}
+
+export const toCss =([r, g, b]: Rgb, alpha = 1): string =>
   `rgb(${Math.round(r * 255)} ${Math.round(g * 255)} ${Math.round(b * 255)} / ${alpha})`;

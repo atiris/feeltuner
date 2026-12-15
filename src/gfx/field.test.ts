@@ -1,0 +1,155 @@
+import { describe, expect, it } from 'vitest';
+import { mixLab, oklchToOklab, type Lab } from './color';
+import { BLEND, Field, MAX_BALLS, RIPPLE_LIFE, sampleField } from './field';
+
+const FRAME = 1 / 60;
+const RED: Lab = oklchToOklab(0.68, 0.15, 25);
+const BLUE: Lab = oklchToOklab(0.68, 0.15, 255);
+const YELLOW: Lab = oklchToOklab(0.68, 0.15, 85);
+
+const run = (f: Field, seconds: number): void => {
+  for (let t = 0; t < seconds; t += FRAME) f.step(FRAME);
+};
+const chroma = ([, a, b]: Lab): number => Math.hypot(a, b);
+const totalArea = (f: Field): number => f.pools.reduce((s, b) => s + b.r * b.r, 0);
+
+describe('mixLab', () => {
+  it('keeps the colorfulness when two hues mix (no muddy middle)', () => {
+    const mid = mixLab([RED, YELLOW], [1, 1]);
+    expect(chroma(mid)).toBeCloseTo(0.15, 3);
+    expect(mid[0]).toBeCloseTo(0.68, 3);
+  });
+
+  it('weights the mix toward the larger share', () => {
+    const mostlyRed = mixLab([RED, BLUE], [9, 1]);
+    const toRed = Math.hypot(mostlyRed[1] - RED[1], mostlyRed[2] - RED[2]);
+    const toBlue = Math.hypot(mostlyRed[1] - BLUE[1], mostlyRed[2] - BLUE[2]);
+    expect(toRed).toBeLessThan(toBlue);
+  });
+});
+
+describe('Field', () => {
+  it('pulls a pool to its target and comes to rest', () => {
+    const f = new Field();
+    const id = f.add(0, 0, 40, RED)!;
+    f.setTarget(id, 200, 100);
+    run(f, 3);
+    const b = f.get(id)!;
+    expect(b.x).toBeCloseTo(200, 0);
+    expect(b.y).toBeCloseTo(100, 0);
+    expect(f.moving).toBe(false);
+  });
+
+  it('pushes overlapping free pools apart', () => {
+    const f = new Field();
+    const a = f.add(0, 0, 40, RED)!;
+    const b = f.add(10, 0, 40, BLUE)!;
+    run(f, 3);
+    const d = Math.hypot(f.get(a)!.x - f.get(b)!.x, f.get(a)!.y - f.get(b)!.y);
+    expect(d).toBeGreaterThan(50);
+  });
+
+  it('merges joined pools into one, keeping their area and mixing the color', () => {
+    const f = new Field();
+    const a = f.add(0, 0, 40, RED)!;
+    const b = f.add(200, 0, 30, YELLOW)!;
+    const before = totalArea(f);
+    f.join(a, b);
+    run(f, 4);
+    expect(f.pools).toHaveLength(1);
+    expect(totalArea(f)).toBeCloseTo(before, 6);
+    const merged = f.pools[0]!;
+    expect(merged.id).toBe(a);
+    expect(chroma(merged.lab)).toBeGreaterThan(0.14);
+    expect(f.drain()).toEqual([expect.objectContaining({ type: 'merge' })]);
+    expect(f.drain()).toEqual([]);
+  });
+
+  it('joins a dragged pool dropped onto another', () => {
+    const f = new Field();
+    const a = f.add(0, 0, 40, RED)!;
+    const b = f.add(300, 0, 40, BLUE)!;
+    f.grab(a, 0, 0);
+    f.drag(a, 290, 10);
+    run(f, 1);
+    expect(f.release(a)).toBe(b);
+    run(f, 4);
+    expect(f.pools).toHaveLength(1);
+  });
+
+  it('splits a pool into children of equal total area that spread out', () => {
+    const f = new Field();
+    const id = f.add(100, 100, 60, BLUE)!;
+    const before = totalArea(f);
+    const kids = f.split(id, 3);
+    expect(kids).toHaveLength(3);
+    expect(f.get(id)).toBeUndefined();
+    expect(totalArea(f)).toBeCloseTo(before, 6);
+    run(f, 3);
+    for (const k of kids) {
+      const c = f.get(k)!;
+      expect(Math.hypot(c.x - 100, c.y - 100)).toBeGreaterThan(c.r * 0.8);
+    }
+  });
+
+  it('respects its capacity', () => {
+    const f = new Field();
+    for (let i = 0; i < MAX_BALLS; i++) expect(f.add(i * 10, 0, 5, RED)).not.toBeNull();
+    expect(f.add(0, 0, 5, RED)).toBeNull();
+    expect(f.split(1, 3)).toEqual([]);
+  });
+
+  it('spills droplets that evaporate and a ripple that fades', () => {
+    const f = new Field();
+    f.add(0, 0, 40, RED);
+    f.spill(120, 0);
+    expect(f.balls.length).toBeGreaterThan(1);
+    expect(f.balls.at(-1)!.lab).toEqual(RED);
+    expect(f.ripples).toHaveLength(1);
+    run(f, Math.max(RIPPLE_LIFE, 2));
+    expect(f.balls).toHaveLength(1);
+    expect(f.ripples).toHaveLength(0);
+    run(f, 2);
+    expect(f.moving).toBe(false);
+  });
+
+  it('settles at once for the static tier', () => {
+    const f = new Field();
+    const id = f.add(0, 0, 40, RED)!;
+    f.setTarget(id, 100, 0);
+    f.settle();
+    expect(f.moving).toBe(false);
+    expect(f.get(id)!.x).toBeCloseTo(100, 0);
+  });
+});
+
+describe('sampleField', () => {
+  it('bridges two close pools and keeps distant ones apart', () => {
+    const f = new Field();
+    f.add(0, 0, 40, RED);
+    f.add(80 + BLEND * 0.3, 0, 40, BLUE);
+    const mid = (80 + BLEND * 0.3) / 2;
+    expect(sampleField(f.balls, mid, 0).d).toBeLessThan(0);
+    const g = new Field();
+    g.add(0, 0, 40, RED);
+    g.add(80 + BLEND, 0, 40, BLUE);
+    expect(sampleField(g.balls, (80 + BLEND) / 2, 0).d).toBeGreaterThan(0);
+  });
+
+  it('shows each pool its own color inside and a vivid mix at the seam', () => {
+    const f = new Field();
+    f.add(0, 0, 40, RED);
+    f.add(84, 0, 40, YELLOW);
+    const inRed = sampleField(f.balls, -20, 0).lab;
+    expect(Math.hypot(inRed[1] - RED[1], inRed[2] - RED[2])).toBeLessThan(0.02);
+    expect(chroma(sampleField(f.balls, 42, 0).lab)).toBeGreaterThan(0.14);
+  });
+
+  it('points the gradient outward', () => {
+    const f = new Field();
+    f.add(0, 0, 40, RED);
+    const s = sampleField(f.balls, 30, 0);
+    expect(s.gx).toBeGreaterThan(0.9);
+    expect(s.d).toBeCloseTo(-10, 3);
+  });
+});

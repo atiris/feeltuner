@@ -1,19 +1,27 @@
 import { backdropColors } from './backdrop';
-import { toCss, type Rgb } from './color';
+import { oklabToSrgb, toCss, type Rgb } from './color';
 import { dropTint, hitsDrop, type DropParams, type DropPlacement } from './drop-params';
-import type { Stage } from './stage';
+import { BLEND, sampleField, type Field } from './field';
+import { fieldCapacity, type Stage } from './stage';
+import { REDUCED_MOTION } from './tiers';
 
 /**
- * The `static` tier: no WebGL or reduced motion. Canvas2D draws a still backdrop and a
- * drop of layered gradients, redrawn only when something changes; a press shows as a
- * held squash, without animation.
+ * The `static` tier: no WebGL or reduced motion. Canvas2D draws a still backdrop, the
+ * field's pools and a drop of layered gradients, redrawn only when something changes.
+ * The field jumps to its resting state instead of animating; a press shows as a held
+ * squash, a tap as a short CSS ripple.
  */
 export function createStaticStage(
   canvas: HTMLCanvasElement,
   initialParams: DropParams,
   initialPlace: DropPlacement,
+  field: Field,
 ): Stage {
   const ctx = canvas.getContext('2d')!;
+  const pools = document.createElement('canvas');
+  field.capacity = fieldCapacity('static');
+  // No droplets on this tier: drop any a faster tier left in flight.
+  for (const b of field.balls.filter((b) => b.life)) field.remove(b.id);
   const colors = backdropColors();
   let params = initialParams;
   let place = initialPlace;
@@ -31,6 +39,9 @@ export function createStaticStage(
     }
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
     drawBackdrop(ctx, canvas.clientWidth, canvas.clientHeight, colors.ink, colors.fields);
+    field.settle();
+    field.drain();
+    if (field.balls.length) drawPools(ctx, pools, field, canvas.clientWidth, canvas.clientHeight);
     if (place.visible) drawDrop(ctx, place, params, pressed, scale);
   };
   const redraw = (): void => {
@@ -63,6 +74,9 @@ export function createStaticStage(
       pressed = false;
       redraw();
     },
+    touchField: redraw,
+    spill: (x, y) => cssRipple(canvas, x, y),
+    swirl: (x, y) => cssRipple(canvas, x, y),
     fps: () => 0,
     retier: () => false,
     probe: () => Promise.resolve([]),
@@ -97,6 +111,81 @@ function drawBackdrop(ctx: CanvasRenderingContext2D, w: number, h: number, ink: 
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, w, h);
   });
+}
+
+/** CSS px per cell of the CPU-sampled field; smoothing on the upscale keeps edges soft. */
+const CELL = 4;
+const RIM = 26;
+/** Toward the light (top left), y down, as in the shaders. */
+const LIGHT_DIR = [-0.59, -0.81] as const;
+
+/**
+ * Pools on the CPU, with the shader's math (`sampleField`): a quarter-resolution image
+ * of the smooth-min field, OKLab-mixed and lit at the rim, scaled up with smoothing.
+ */
+function drawPools(ctx: CanvasRenderingContext2D, buf: HTMLCanvasElement, field: Field, w: number, h: number): void {
+  const gw = Math.ceil(w / CELL);
+  const gh = Math.ceil(h / CELL);
+  if (buf.width !== gw || buf.height !== gh) {
+    buf.width = gw;
+    buf.height = gh;
+  }
+  const bctx = buf.getContext('2d')!;
+  const img = bctx.createImageData(gw, gh);
+  const reach = BLEND;
+  const x0 = Math.max(0, Math.floor((Math.min(...field.balls.map((b) => b.x - b.r)) - reach) / CELL));
+  const x1 = Math.min(gw, Math.ceil((Math.max(...field.balls.map((b) => b.x + b.r)) + reach) / CELL));
+  const y0 = Math.max(0, Math.floor((Math.min(...field.balls.map((b) => b.y - b.r)) - reach) / CELL));
+  const y1 = Math.min(gh, Math.ceil((Math.max(...field.balls.map((b) => b.y + b.r)) + reach) / CELL));
+  for (let gy = y0; gy < y1; gy++) {
+    for (let gx = x0; gx < x1; gx++) {
+      const s = sampleField(field.balls, (gx + 0.5) * CELL, (gy + 0.5) * CELL);
+      const alpha = Math.min(Math.max(0.5 - s.d / CELL, 0), 1);
+      if (alpha <= 0) continue;
+      const t = Math.min(Math.max(-s.d / RIM, 0), 1);
+      const lit = Math.max(s.gx * LIGHT_DIR[0] + s.gy * LIGHT_DIR[1], 0);
+      const shade = 0.92 + (1 - t) * (lit * 0.45 - 0.08);
+      const rgb = oklabToSrgb(s.lab);
+      const i = (gy * gw + gx) * 4;
+      img.data[i] = Math.min(255, rgb[0] * shade * 255);
+      img.data[i + 1] = Math.min(255, rgb[1] * shade * 255);
+      img.data[i + 2] = Math.min(255, rgb[2] * shade * 255);
+      img.data[i + 3] = alpha * 225;
+    }
+  }
+  bctx.putImageData(img, 0, 0);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(buf, 0, 0, gw * CELL, gh * CELL);
+}
+
+/** A short ring at a tap, as a DOM element right above the canvas; opacity only on reduced motion. */
+function cssRipple(canvas: HTMLCanvasElement, x: number, y: number): void {
+  const size = 140;
+  const el = document.createElement('div');
+  Object.assign(el.style, {
+    position: 'fixed',
+    left: `${x - size / 2}px`,
+    top: `${y - size / 2}px`,
+    width: `${size}px`,
+    height: `${size}px`,
+    borderRadius: '50%',
+    border: '2px solid rgb(220 235 255 / 0.6)',
+    pointerEvents: 'none',
+    zIndex: '0',
+  });
+  canvas.after(el);
+  const still = matchMedia(REDUCED_MOTION).matches;
+  const anim = el.animate(
+    still
+      ? [{ opacity: 0.7 }, { opacity: 0 }]
+      : [
+          { transform: 'scale(0.15)', opacity: 0.9 },
+          { transform: 'scale(1)', opacity: 0 },
+        ],
+    { duration: still ? 450 : 700, easing: 'ease-out' },
+  );
+  anim.onfinish = () => el.remove();
 }
 
 function ellipse(ctx: CanvasRenderingContext2D, x: number, y: number, rx: number, ry: number, rot = 0): void {

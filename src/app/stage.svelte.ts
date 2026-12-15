@@ -1,5 +1,6 @@
 import { getDb, getSetting } from '../data/db';
 import { DROP_DEFAULTS, type DropParams, type DropPlacement } from '../gfx/drop-params';
+import { Field } from '../gfx/field';
 import { createGlStage, type Stage } from '../gfx/stage';
 import { createStaticStage } from '../gfx/static-stage';
 import {
@@ -25,6 +26,9 @@ export const gfx = $state<{
   params: { ...DROP_DEFAULTS },
   place: { visible: false, x: 0, y: 0 },
 });
+
+/** The liquid field outlives any stage, so a change of tier keeps the pools. */
+export const field = new Field();
 
 let stage: Stage | null = null;
 let probePending = false;
@@ -75,7 +79,10 @@ export function setTierSetting(setting: TierSetting): void {
 export function mountStage(canvas: HTMLCanvasElement, tier: Tier): () => void {
   const params = $state.snapshot(gfx.params);
   const place = $state.snapshot(gfx.place);
-  let s: Stage | null = tier === 'static' ? createStaticStage(canvas, params, place) : createGlStage(canvas, tier, params, place);
+  let s: Stage | null =
+    tier === 'static'
+      ? createStaticStage(canvas, params, place, field)
+      : createGlStage(canvas, tier, params, place, field);
   if (!s) {
     gfx.tier = 'static';
     return () => {};

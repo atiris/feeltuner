@@ -1,11 +1,35 @@
 import { Backdrop, backdropColors } from './backdrop';
+import { oklabToSrgb, type Lab, type Rgb } from './color';
 import { DropPass } from './drop';
 import { hitsDrop, type DropParams, type DropPlacement } from './drop-params';
-import { RenderLoop, bindTarget, createContext, resizeCanvas, type FrameDemand } from './gl';
+import { WATER, type Field } from './field';
+import { FieldPass } from './field-pass';
+import {
+  RenderLoop,
+  bindTarget,
+  createContext,
+  deleteTarget,
+  ensureTarget,
+  resizeCanvas,
+  type FrameDemand,
+  type Target,
+} from './gl';
 import { DropBody } from './spring';
+import { Swirl } from './swirl';
 import type { Tier } from './tiers';
 
-/** The render layer behind the UI: backdrop plus drop, in whichever tier the device runs. */
+/** Balls the field may hold per tier: `low` draws fewer. */
+export const fieldCapacity = (tier: Tier): number => (tier === 'low' ? 32 : 64);
+
+/** The two dye colors of a swirl: the liquid's color and a brighter wash of it. */
+export function swirlColors(lab: Lab): [Rgb, Rgb] {
+  return [oklabToSrgb(lab), oklabToSrgb([Math.min(lab[0] + 0.12, 0.95), lab[1] * 0.7, lab[2] * 0.7])];
+}
+
+/**
+ * The render layer behind the UI: backdrop, liquid field and drop, in whichever tier the
+ * device runs. The field itself lives outside, so it survives a change of tier.
+ */
 export interface Stage {
   readonly tier: Tier;
   setParams(params: DropParams): void;
@@ -16,6 +40,12 @@ export interface Stage {
   /** Starts a press when the point is on the drop; returns whether it was. */
   pressAt(x: number, y: number): boolean;
   release(): void;
+  /** The field was edited (pools added, dragged, joined, split): show it. */
+  touchField(): void;
+  /** Tap on empty space at (x, y): a ripple and droplets (a CSS ripple on `static`). */
+  spill(x: number, y: number): void;
+  /** A big moment at (x, y): a fluid swirl on `high`, a ripple on the other tiers. */
+  swirl(x: number, y: number, lab?: Lab): void;
   /** Frames drawn per second, 0 when nothing animates. */
   fps(): number;
   /** Switches between `high` and `low` in place; false when the stage cannot. */
@@ -36,11 +66,13 @@ export function createGlStage(
   initialTier: 'high' | 'low',
   initialParams: DropParams,
   initialPlace: DropPlacement,
+  field: Field,
 ): Stage | null {
   const gl = createContext(canvas);
   if (!gl) return null;
 
   let tier: Tier = initialTier;
+  field.capacity = fieldCapacity(tier);
   let params = initialParams;
   let place = initialPlace;
   let time = 0;
@@ -53,10 +85,26 @@ export function createGlStage(
   const colors = backdropColors();
   let backdrop: Backdrop;
   let dropPass: DropPass;
+  let fieldPass: FieldPass;
+  let swirl: Swirl;
+  let scene: Target | null = null;
 
   const build = (): void => {
+    scene = null;
     backdrop = new Backdrop(gl, colors);
     dropPass = new DropPass(gl);
+    fieldPass = new FieldPass(gl);
+    swirl = new Swirl(gl);
+  };
+
+  /** Canvas px (y up) and radius of a big moment at a point in CSS px. */
+  const startSwirl = (x: number, y: number, r: number, lab: Lab): void => {
+    const scale = canvas.width / Math.max(canvas.clientWidth, 1);
+    swirl.start(x * scale, canvas.height - y * scale, Math.max(r * 1.6, 90) * scale, swirlColors(lab));
+  };
+  const bigMoment = (x: number, y: number, r: number, lab: Lab): void => {
+    if (tier === 'high') startSwirl(x, y, r, lab);
+    else field.spill(x, y, 0);
   };
   try {
     build();
@@ -69,11 +117,22 @@ export function createGlStage(
     if (gl.isContextLost()) return 'idle';
     const scale = pixelScale(tier);
     resizeCanvas(canvas, scale);
+    const { width, height } = canvas;
+    const px = width / canvas.clientWidth;
     time += dt;
     body.step(dt);
-    const tex = backdrop.render(canvas.width, canvas.height, time);
+    field.step(dt);
+    for (const e of field.drain()) bigMoment(e.x, e.y, e.r, e.lab);
+    let tex = backdrop.render(width, height, time);
+    const dye = swirl.step(dt, width, height);
+    if (field.balls.length || field.ripples.length || dye) {
+      scene = ensureTarget(gl, scene, width, height);
+      bindTarget(gl, scene);
+      fieldPass.render(tex, dye, swirl.amount(), width, height, px, time, field);
+      tex = scene.tex;
+    }
     bindTarget(gl, null, canvas);
-    dropPass.render(tex, canvas.width, canvas.height, canvas.width / canvas.clientWidth, place, params, body.shape());
+    dropPass.render(tex, width, height, px, place, params, body.shape());
 
     if (probeLeft > 0) {
       if (probeLast) probeTimes.push(now - probeLast);
@@ -84,7 +143,7 @@ export function createGlStage(
       }
       return 'busy';
     }
-    if (body.moving) return 'busy';
+    if (body.moving || field.moving || swirl.active) return 'busy';
     return now - lastInput > IDLE_AFTER_MS ? 'idle' : 'ambient';
   };
 
@@ -139,10 +198,21 @@ export function createGlStage(
       body.release();
       touched();
     },
+    touchField: touched,
+    spill(x, y) {
+      field.spill(x, y);
+      touched();
+    },
+    swirl(x, y, lab) {
+      const near = field.nearest(x, y, 200);
+      bigMoment(x, y, near?.r ?? 60, lab ?? near?.lab ?? WATER);
+      touched();
+    },
     fps: () => loop.fps,
     retier(next) {
       if (next === 'static') return false;
       tier = next;
+      field.capacity = fieldCapacity(tier);
       touched();
       return true;
     },
@@ -160,6 +230,9 @@ export function createGlStage(
       canvas.removeEventListener('webglcontextrestored', onRestored);
       backdrop.destroy();
       dropPass.destroy();
+      fieldPass.destroy();
+      swirl.destroy();
+      if (scene) deleteTarget(gl, scene);
       probeDone?.([]);
     },
   };
