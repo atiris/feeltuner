@@ -46,3 +46,15 @@ by a Sonnet subagent ("does it feel like liquid, not buttons?").
   (`Question.next` is now unused by the engine). A perfect-oracle sweep hits 40/55
   concepts in the top 3; close neighbours (shame/guilt) are told apart by the don't-know
   comparison, tests assert family-level narrowing for them.
+- Step 2 done (Tune.svelte, tune-math.ts, entry.ts, data/entries.ts, e2e/tune.spec.ts, en+sk keys). Decisions: first result
+  drop is preselected; strength = drag a chosen drop vertically, pinch, or the slider (also the
+  keyboard path); the Blend/Separate chips are the accessible path to the drag-merge; `Mood` moved
+  to `data/entries.ts`; saved entry teaser shows the concept's `advice.*.tells` text until plan 10.
+  `profileId` is `'default'` until plan 12. Not yet verified in a real browser (see step 3).
+
+### Step 3 - Real-user verification
+- [ ] Run the full Finish below: `npm run e2e` (all specs), then Playwright MCP at 390x844 and
+      1440x900: three paths (one with don't know, one with a drag-merge blend, one kids via the
+      stored `kids` setting), read console and network, fix what is found (watch: label overlap
+      on three drops, panel height on 390x844 vs the dock drop, drain animation, blend label).
+- [ ] Sonnet subagent judges screenshots of each stage in text ("liquid, not buttons?").
