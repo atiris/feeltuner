@@ -60,4 +60,15 @@ by a Sonnet subagent ("does it feel like liquid, not buttons?").
       1440x900: three paths (one with don't know, one with a drag-merge blend, one kids via the
       stored `kids` setting), read console and network, fix what is found (watch: label overlap
       on three drops, panel height on 390x844 vs the dock drop, drain animation, blend label).
-- [ ] Sonnet subagent judges screenshots of each stage in text ("liquid, not buttons?").
+- [x] Sonnet subagent judges screenshots of each stage in text ("liquid, not buttons?").
+
+- Step 3 done. Judge (Sonnet, text): drops and the blend merge read as liquid; the result panel,
+  compare cards and sheet read as form/cards (native scrollbars in the panel, clipped second card,
+  empty saved view), desktop drops looked squashed to ellipses, everything dark. Not fixed here:
+  it matches the owner's brighter/livelier request, queued in BACKLOG (P1). Also fixed on owner
+  request: the dock drop stays clear of the scrollbar (clientWidth + ResizeObserver).
+
+## Done - 2026-12-15
+
+Shipped: question engine, liquid Tune view with blend/strength/save, EN+SK e2e, real-user pass at 390x844 and 1440x900 (result panel now fits the mobile viewport, Save next to Back), dock drop clear of the scrollbar.
+Left out (BACKLOG P1): brighter/livelier palette, smaller dock drop, quick-add drops on Home, random drop sizes, card-like compare/sheet/saved views, desktop drop aspect.
