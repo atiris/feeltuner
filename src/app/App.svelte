@@ -5,6 +5,7 @@
   import CanvasLayer from './CanvasLayer.svelte';
   import Dock from './Dock.svelte';
   import Lab from './Lab.svelte';
+  import Tune from './Tune.svelte';
 
   const titleKey: Record<Route, MessageKey> = {
     '': 'nav.home',
@@ -27,17 +28,21 @@
     <p class="tagline">{t('app.tagline')}</p>
   </header>
 
-  <main data-route={currentRoute() || 'home'}>
-    <h2>{t(titleKey[currentRoute()])}</h2>
-    {#if currentRoute() === 'lab'}
-      <Lab />
-    {:else}
-      <p class="empty">{t('shell.comingSoon')}</p>
-      {#if currentRoute() === 'settings'}
-        <p><a href={routeHref('help')}>{t('nav.help')}</a></p>
+  {#if currentRoute() === 'tune'}
+    <Tune />
+  {:else}
+    <main data-route={currentRoute() || 'home'}>
+      <h2>{t(titleKey[currentRoute()])}</h2>
+      {#if currentRoute() === 'lab'}
+        <Lab />
+      {:else}
+        <p class="empty">{t('shell.comingSoon')}</p>
+        {#if currentRoute() === 'settings'}
+          <p><a href={routeHref('help')}>{t('nav.help')}</a></p>
+        {/if}
       {/if}
-    {/if}
-  </main>
+    </main>
+  {/if}
 </div>
 
 {#if currentRoute() !== 'lab'}

@@ -1,11 +1,6 @@
 import { getDb, getSetting, setSetting } from '../data/db';
+import type { Mood } from '../data/entries';
 import type { Side } from './dock-math';
-
-/** The latest entry's color and valence; entries themselves arrive with plan 08. */
-export interface Mood {
-  hue: number;
-  valence: number;
-}
 
 /** State of the drop as navigation, stored in settings where it must survive a restart. */
 export const dock = $state<{
