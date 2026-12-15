@@ -4,7 +4,10 @@
   import { t, type MessageKey } from './i18n.svelte';
   import CanvasLayer from './CanvasLayer.svelte';
   import Dock from './Dock.svelte';
+  import Journal from './Journal.svelte';
   import Lab from './Lab.svelte';
+  import QuickLog from './QuickLog.svelte';
+  import Toast from './Toast.svelte';
   import Tune from './Tune.svelte';
 
   const titleKey: Record<Route, MessageKey> = {
@@ -35,6 +38,10 @@
       <h2>{t(titleKey[currentRoute()])}</h2>
       {#if currentRoute() === 'lab'}
         <Lab />
+      {:else if currentRoute() === 'log'}
+        <QuickLog />
+      {:else if currentRoute() === 'journal'}
+        <Journal />
       {:else}
         <p class="empty">{t('shell.comingSoon')}</p>
         {#if currentRoute() === 'settings'}
@@ -48,6 +55,7 @@
 {#if currentRoute() !== 'lab'}
   <Dock />
 {/if}
+<Toast />
 
 <style>
   .ui {

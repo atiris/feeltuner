@@ -1,4 +1,4 @@
-import { model as defaultModel, type Blend, type Model } from './model';
+import { conceptColor, model as defaultModel, type Blend, type Model } from './model';
 
 export const INTENSITY_MIN = 1;
 export const INTENSITY_MAX = 5;
@@ -25,6 +25,43 @@ export interface Entry {
   tag: string;
   note: string;
   shareLevel: ShareLevel;
+  /** Epoch milliseconds of a soft delete; the record stays until it is purged. */
+  deletedAt?: number;
+}
+
+/** A key event on the timeline: pinned to an entry, or standing alone. */
+export interface KeyEvent {
+  id: string;
+  profileId: string;
+  /** Epoch milliseconds. */
+  time: number;
+  title: string;
+  note: string;
+  /** The entry this event was pinned from, when there is one. */
+  entryId?: string;
+  /** Epoch milliseconds of a soft delete; the record stays until it is purged. */
+  deletedAt?: number;
+}
+
+/** The latest entry's color and valence, kept in settings for the drop's tint and face. */
+export interface Mood {
+  hue: number;
+  valence: number;
+}
+
+/** The hue of the strongest feeling and the intensity-weighted valence (-1..1). */
+export function moodOf(feelings: readonly Feeling[], m: Model = defaultModel): Mood | null {
+  const known = feelings.flatMap((f) => {
+    const c = m.concepts.find((x) => x.id === f.conceptId);
+    return c ? [{ c, intensity: f.intensity }] : [];
+  });
+  if (!known.length) return null;
+  const lead = known.reduce((a, b) => (b.intensity > a.intensity ? b : a));
+  const weight = known.reduce((s, k) => s + k.intensity, 0);
+  return {
+    hue: conceptColor(m, lead.c).h,
+    valence: known.reduce((s, k) => s + (k.c.valence / 2) * k.intensity, 0) / weight,
+  };
 }
 
 export const clampIntensity = (v: number): number =>

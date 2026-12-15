@@ -1,5 +1,5 @@
 import { getDb, getSetting, setSetting } from '../data/db';
-import type { Mood } from '../data/entries';
+import type { Mood } from '../domain/entry';
 import type { Side } from './dock-math';
 
 /** State of the drop as navigation, stored in settings where it must survive a restart. */

@@ -1,11 +1,12 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { getDb } from '../data/db';
-  import { saveEntry, type Mood } from '../data/entries';
+  import { saveEntry } from '../data/entries';
   import {
     INTENSITY_DEFAULT,
     blendOf,
     clampIntensity,
+    moodOf,
     type Entry,
   } from '../domain/entry';
   import { conceptColor, model, type Concept, type Question } from '../domain/model';
@@ -39,7 +40,6 @@
 
   const audience = dock.kids ? 'kid' : 'adult';
   const tune = new Tune(audience);
-  const conceptById = new Map(model.concepts.map((c) => [c.id, c]));
   const familyOrder = [...new Set(model.concepts.filter((c) => audience === 'adult' || c.level === 'core').map((c) => c.family))];
 
   let phase = $state<Phase>('ask');
@@ -533,12 +533,7 @@
       shareLevel: 'private',
     };
     const lead = feelings.reduce((m, f) => (f.intensity > m.intensity ? f : m));
-    const leadConcept = conceptById.get(lead.conceptId)!;
-    const weight = feelings.reduce((s, f) => s + f.intensity, 0);
-    const mood: Mood = {
-      hue: conceptColor(model, leadConcept).h,
-      valence: feelings.reduce((s, f) => s + (conceptById.get(f.conceptId)!.valence / 2) * f.intensity, 0) / weight,
-    };
+    const mood = moodOf(feelings)!;
     try {
       await saveEntry(await getDb(), entry, mood);
     } catch {

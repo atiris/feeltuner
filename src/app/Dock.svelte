@@ -155,7 +155,7 @@
     const timer = window.setTimeout(() => {
       if (!press || press.moved) return;
       press.long = true;
-      quickLogLast();
+      openQuickLog();
     }, LONG_PRESS_MS);
     press = { x: e.clientX, y: e.clientY, moved: false, long: false, timer };
   }
@@ -210,8 +210,8 @@
     if (refocus) dropButton?.focus();
   }
 
-  /** Long press: log the last used feeling. Plan 08 provides it; until then the quick log opens. */
-  function quickLogLast(): void {
+  /** Long press on the drop opens the quick log. */
+  function openQuickLog(): void {
     navigator.vibrate?.(10);
     goTo('log', { x, y }, 'var(--c-approach)');
   }

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { DB_VERSION, deleteSetting, getSetting, openDb, setSetting } from './db';
 
 describe('db', () => {
-  it('creates all stores at schema version 1', async () => {
+  it('creates all stores at the current schema version', async () => {
     const db = await openDb('t-stores');
     expect(db.version).toBe(DB_VERSION);
     expect([...db.objectStoreNames].sort()).toEqual(

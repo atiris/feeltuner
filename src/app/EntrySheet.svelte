@@ -1,0 +1,169 @@
+<script lang="ts">
+  import { untrack } from 'svelte';
+  import { INTENSITY_DEFAULT, blendOf, clampIntensity, type Entry, type Feeling } from '../domain/entry';
+  import { searchConcepts } from '../domain/journal';
+  import { dock } from './dock-state.svelte';
+  import { dotSize } from './drop-style';
+  import DropDot from './DropDot.svelte';
+  import { currentLang, t, type MessageKey } from './i18n.svelte';
+  import Sheet from './Sheet.svelte';
+
+  interface Props {
+    entry: Entry;
+    pinned: boolean;
+    onsave: (next: Entry) => void;
+    ondelete: () => void;
+    onpin: () => void;
+    onclose: () => void;
+  }
+  let { entry, pinned, onsave, ondelete, onpin, onclose }: Props = $props();
+
+  const MAX_FEELINGS = 3;
+  const msg = (key: string): string => t(key as MessageKey);
+  const audience = dock.kids ? 'kid' : 'adult';
+
+  let feelings = $state<Feeling[]>(untrack(() => entry.feelings.map((f) => ({ ...f }))));
+  let tag = $state(untrack(() => entry.tag));
+  let note = $state(untrack(() => entry.note));
+  let query = $state('');
+
+  const when = $derived(
+    new Date(entry.time).toLocaleString(currentLang(), { dateStyle: 'full', timeStyle: 'short' }),
+  );
+  const found = $derived(
+    feelings.length >= MAX_FEELINGS
+      ? []
+      : searchConcepts(query, audience, (k) => msg(k))
+          .filter((id) => !feelings.some((f) => f.conceptId === id))
+          .slice(0, 5),
+  );
+
+  function add(conceptId: string): void {
+    feelings.push({ conceptId, intensity: INTENSITY_DEFAULT });
+    query = '';
+  }
+
+  function save(): void {
+    const [a, b] = feelings;
+    const blendId = feelings.length === 2 && a && b ? blendOf(a.conceptId, b.conceptId)?.id : undefined;
+    const { blendId: _old, ...rest } = $state.snapshot(entry);
+    onsave({
+      ...rest,
+      ...(blendId ? { blendId } : {}),
+      feelings: feelings.map((f) => ({ conceptId: f.conceptId, intensity: clampIntensity(f.intensity) })),
+      tag: tag.trim(),
+      note: note.trim(),
+    });
+  }
+</script>
+
+<Sheet label={t('entry.title')} {onclose}>
+  <form
+    onsubmit={(e) => {
+      e.preventDefault();
+      save();
+    }}
+  >
+    <h3>{when}</h3>
+    <ul class="feelings" aria-label={t('entry.feelings')}>
+      {#each feelings as f, i (f.conceptId)}
+        <li>
+          <DropDot concepts={[f.conceptId]} size={dotSize(f.intensity, 24, 44)} />
+          <span class="name">{msg(`concept.${f.conceptId}.label`)}</span>
+          <input
+            type="range"
+            min="1"
+            max="5"
+            step="1"
+            bind:value={f.intensity}
+            aria-label={`${t('entry.strength')}: ${msg(`concept.${f.conceptId}.label`)}`}
+          />
+          <span class="num">{f.intensity}/5</span>
+          <button
+            type="button"
+            class="x"
+            disabled={feelings.length === 1}
+            aria-label={`${t('entry.remove')}: ${msg(`concept.${f.conceptId}.label`)}`}
+            onclick={() => feelings.splice(i, 1)}>×</button
+          >
+        </li>
+      {/each}
+    </ul>
+    {#if feelings.length < MAX_FEELINGS}
+      <label>
+        {t('entry.add')}
+        <input type="search" bind:value={query} placeholder={t('log.search.placeholder')} autocomplete="off" />
+      </label>
+      {#if found.length}
+        <div class="actions">
+          {#each found as id (id)}
+            <button type="button" class="btn soft" onclick={() => add(id)}>+ {msg(`concept.${id}.label`)}</button>
+          {/each}
+        </div>
+      {/if}
+    {/if}
+    <label>
+      {t('tune.tag.label')}
+      <input type="text" bind:value={tag} maxlength="60" placeholder={t('tune.tag.placeholder')} />
+    </label>
+    <label>
+      {t('tune.note.label')}
+      <textarea bind:value={note} rows="3" maxlength="1000"></textarea>
+    </label>
+    <div class="actions">
+      <button type="submit" class="btn">{t('entry.save')}</button>
+      <button type="button" class="btn soft" onclick={onpin}>{pinned ? t('entry.pinned') : t('entry.pin')}</button>
+      <button type="button" class="btn soft danger" onclick={ondelete}>{t('entry.delete')}</button>
+      <button type="button" class="btn soft" onclick={onclose}>{t('entry.close')}</button>
+    </div>
+  </form>
+</Sheet>
+
+<style>
+  form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+  }
+  .feelings {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  li {
+    display: grid;
+    grid-template-columns: 2.75rem minmax(4rem, 7rem) 1fr 2.4rem 2.5rem;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .name {
+    overflow-wrap: anywhere;
+  }
+  .num {
+    color: var(--text-dim);
+    font-variant-numeric: tabular-nums;
+    font-size: var(--fs-0);
+  }
+  .x {
+    font: inherit;
+    font-size: 1.3rem;
+    color: var(--text);
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    border: 1px solid rgb(255 255 255 / 0.2);
+    background: transparent;
+    cursor: pointer;
+  }
+  .x:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+  input[type='range'] {
+    width: 100%;
+    min-width: 0;
+  }
+</style>

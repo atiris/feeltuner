@@ -1,0 +1,409 @@
+<script lang="ts">
+  import { onMount } from 'svelte';
+  import { getDb } from '../data/db';
+  import { listEntries, listEvents, saveEvent, setEntryDeleted, setEventDeleted, updateEntry } from '../data/entries';
+  import type { Entry, KeyEvent } from '../domain/entry';
+  import { filterEntries, groupByDay, type JournalFilter } from '../domain/journal';
+  import { FAMILY_IDS, model, type FamilyId } from '../domain/model';
+  import { dock } from './dock-state.svelte';
+  import { dotSize } from './drop-style';
+  import DropDot from './DropDot.svelte';
+  import EntrySheet from './EntrySheet.svelte';
+  import EventSheet from './EventSheet.svelte';
+  import { currentLang, t, type MessageKey } from './i18n.svelte';
+  import { showToast } from './toast-state.svelte';
+
+  const DAY_MS = 86_400_000;
+  const RANGES = ['all', '7', '30', '90'] as const;
+  type RangeId = (typeof RANGES)[number];
+
+  const msg = (key: string): string => t(key as MessageKey);
+
+  let entries = $state<Entry[]>([]);
+  let events = $state<KeyEvent[]>([]);
+  let loaded = $state(false);
+  let failed = $state(false);
+  let showFilters = $state(false);
+  let family = $state<FamilyId | ''>('');
+  let conceptId = $state('');
+  let tag = $state('');
+  let range = $state<RangeId>('all');
+  let openEntry = $state<Entry | null>(null);
+  let openEvent = $state<{ event: KeyEvent; isNew: boolean } | null>(null);
+
+  const from = $derived(range === 'all' ? undefined : Date.now() - Number(range) * DAY_MS);
+  const active = $derived(!!family || !!conceptId || !!tag || range !== 'all');
+  const filter = $derived<JournalFilter>({
+    ...(family ? { family } : {}),
+    ...(conceptId ? { conceptId } : {}),
+    ...(tag ? { tag } : {}),
+    ...(from !== undefined ? { from } : {}),
+  });
+  const visibleEntries = $derived(filterEntries(entries, filter));
+  const visibleEvents = $derived(from === undefined ? events : events.filter((e) => e.time >= from));
+  const days = $derived(groupByDay(visibleEntries, visibleEvents));
+  const tags = $derived([...new Set(entries.map((e) => e.tag).filter(Boolean))].sort());
+  const conceptIds = $derived(
+    [...new Set(entries.flatMap((e) => e.feelings.map((f) => f.conceptId)))].sort((a, b) =>
+      msg(`concept.${a}.label`).localeCompare(msg(`concept.${b}.label`), currentLang()),
+    ),
+  );
+  const pinnedEvent = $derived(openEntry ? events.find((e) => e.entryId === openEntry!.id) : undefined);
+
+  async function load(): Promise<void> {
+    try {
+      const db = await getDb();
+      [entries, events] = await Promise.all([listEntries(db, 'default'), listEvents(db, 'default')]);
+      failed = false;
+    } catch {
+      failed = true;
+    }
+    loaded = true;
+  }
+
+  onMount(() => void load());
+
+  const dayLabel = (start: number): string =>
+    new Date(start).toLocaleDateString(currentLang(), {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      ...(new Date(start).getFullYear() === new Date().getFullYear() ? {} : { year: 'numeric' }),
+    });
+  const timeLabel = (time: number): string =>
+    new Date(time).toLocaleTimeString(currentLang(), { hour: '2-digit', minute: '2-digit' });
+
+  const names = (e: Entry): string => e.feelings.map((f) => msg(`concept.${f.conceptId}.label`)).join(' · ');
+  const preview = (note: string): string => (note.length > 90 ? `${note.slice(0, 90)}…` : note);
+
+  function clearFilters(): void {
+    family = '';
+    conceptId = '';
+    tag = '';
+    range = 'all';
+  }
+
+  async function saveEdited(next: Entry): Promise<void> {
+    dock.mood = await updateEntry(await getDb(), next);
+    openEntry = null;
+    await load();
+  }
+
+  async function removeEntry(entry: Entry): Promise<void> {
+    const db = await getDb();
+    dock.mood = await setEntryDeleted(db, entry.id, true);
+    openEntry = null;
+    await load();
+    showToast({
+      message: t('toast.entryDeleted'),
+      undo: {
+        label: t('toast.undo'),
+        run: async () => {
+          dock.mood = await setEntryDeleted(db, entry.id, false);
+          await load();
+        },
+      },
+    });
+  }
+
+  function pin(entry: Entry): void {
+    const existing = events.find((e) => e.entryId === entry.id);
+    openEntry = null;
+    openEvent = existing
+      ? { event: existing, isNew: false }
+      : {
+          event: {
+            id: crypto.randomUUID(),
+            profileId: 'default',
+            time: entry.time,
+            title: entry.tag || names(entry),
+            note: '',
+            entryId: entry.id,
+          },
+          isNew: true,
+        };
+  }
+
+  function addEvent(): void {
+    openEvent = {
+      event: { id: crypto.randomUUID(), profileId: 'default', time: Date.now(), title: '', note: '' },
+      isNew: true,
+    };
+  }
+
+  async function storeEvent(next: KeyEvent): Promise<void> {
+    await saveEvent(await getDb(), next);
+    openEvent = null;
+    await load();
+  }
+
+  async function removeEvent(event: KeyEvent): Promise<void> {
+    const db = await getDb();
+    await setEventDeleted(db, event.id, true);
+    openEvent = null;
+    await load();
+    showToast({
+      message: t('toast.eventDeleted'),
+      undo: {
+        label: t('toast.undo'),
+        run: async () => {
+          await setEventDeleted(db, event.id, false);
+          await load();
+        },
+      },
+    });
+  }
+</script>
+
+<div class="journal">
+  <div class="bar">
+    <button type="button" class="chip" aria-expanded={showFilters} onclick={() => (showFilters = !showFilters)}>
+      {t('journal.filters')}{active ? ' •' : ''}
+    </button>
+    <button type="button" class="chip" onclick={addEvent}>{t('journal.addEvent')}</button>
+  </div>
+
+  {#if showFilters}
+    <div class="filters">
+      <label>
+        {t('journal.filter.family')}
+        <select bind:value={family}>
+          <option value="">{t('journal.filter.any')}</option>
+          {#each FAMILY_IDS as f (f)}
+            <option value={f}>{msg(`family.${f}.name`)}</option>
+          {/each}
+        </select>
+      </label>
+      <label>
+        {t('journal.filter.concept')}
+        <select bind:value={conceptId}>
+          <option value="">{t('journal.filter.any')}</option>
+          {#each conceptIds as id (id)}
+            <option value={id}>{msg(`concept.${id}.label`)}</option>
+          {/each}
+        </select>
+      </label>
+      <label>
+        {t('journal.filter.tag')}
+        <select bind:value={tag}>
+          <option value="">{t('journal.filter.any')}</option>
+          {#each tags as value (value)}
+            <option {value}>{value}</option>
+          {/each}
+        </select>
+      </label>
+      <label>
+        {t('journal.filter.range')}
+        <select bind:value={range}>
+          {#each RANGES as r (r)}
+            <option value={r}>{msg(`journal.range.${r}`)}</option>
+          {/each}
+        </select>
+      </label>
+      {#if active}
+        <button type="button" class="chip soft" onclick={clearFilters}>{t('journal.clearFilters')}</button>
+      {/if}
+    </div>
+  {/if}
+
+  {#if failed}
+    <p class="note" role="alert">{t('journal.error')}</p>
+  {:else if loaded && !days.length}
+    <p class="note">{entries.length || events.length ? t('journal.noMatch') : t('journal.empty')}</p>
+  {/if}
+
+  <ol class="timeline">
+    {#each days as day (day.key)}
+      <li class="day">
+        <h3>{dayLabel(day.start)}</h3>
+        <ul>
+          {#each day.items as item (item.kind === 'entry' ? item.entry.id : item.event.id)}
+            <li>
+              {#if item.kind === 'entry'}
+                {@const e = item.entry}
+                <button type="button" class="row" data-entry={e.id} onclick={() => (openEntry = e)}>
+                  <span class="well">
+                    <DropDot
+                      concepts={e.feelings.slice(0, 2).map((f) => f.conceptId)}
+                      size={dotSize(Math.max(...e.feelings.map((f) => f.intensity)), 26, 50)}
+                    />
+                  </span>
+                  <span class="text">
+                    <span class="title">{names(e)}</span>
+                    <span class="meta">{timeLabel(e.time)}{e.tag ? ` · ${e.tag}` : ''}</span>
+                    {#if e.note}<span class="preview">{preview(e.note)}</span>{/if}
+                  </span>
+                </button>
+              {:else}
+                {@const ev = item.event}
+                <button
+                  type="button"
+                  class="row event"
+                  data-event={ev.id}
+                  onclick={() => (openEvent = { event: ev, isNew: false })}
+                >
+                  <span class="well" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M12 21s-6-5.3-6-10a6 6 0 0 1 12 0c0 4.700-6 10-6 10zM12 11m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0" /></svg>
+                  </span>
+                  <span class="text">
+                    <span class="title">{ev.title}</span>
+                    <span class="meta">{t('journal.event')}</span>
+                    {#if ev.note}<span class="preview">{preview(ev.note)}</span>{/if}
+                  </span>
+                </button>
+              {/if}
+            </li>
+          {/each}
+        </ul>
+      </li>
+    {/each}
+  </ol>
+</div>
+
+{#if openEntry}
+  <EntrySheet
+    entry={openEntry}
+    pinned={!!pinnedEvent}
+    onsave={saveEdited}
+    ondelete={() => removeEntry(openEntry!)}
+    onpin={() => pin(openEntry!)}
+    onclose={() => (openEntry = null)}
+  />
+{/if}
+{#if openEvent}
+  <EventSheet
+    event={openEvent.event}
+    isNew={openEvent.isNew}
+    onsave={storeEvent}
+    ondelete={() => removeEvent(openEvent!.event)}
+    onclose={() => (openEvent = null)}
+  />
+{/if}
+
+<style>
+  .journal {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+    max-width: 44rem;
+    margin-top: 0.6rem;
+  }
+  .bar,
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .filters {
+    padding: 0.8rem;
+    border-radius: 1.2rem;
+    border: 1px solid rgb(255 255 255 / 0.14);
+    background: rgb(255 255 255 / 0.05);
+  }
+  .filters label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    flex: 1 1 8rem;
+    font-size: var(--fs-0);
+    color: var(--text-dim);
+  }
+  select {
+    font: inherit;
+    color: var(--text);
+    padding: 0.5rem 0.6rem;
+    border-radius: 0.8rem;
+    border: 1px solid rgb(255 255 255 / 0.2);
+    background: var(--ink-2);
+  }
+  .chip {
+    font: inherit;
+    color: var(--text);
+    min-height: 2.75rem;
+    padding: 0 1.1rem;
+    border-radius: 999px;
+    border: 1px solid rgb(255 255 255 / 0.25);
+    background: rgb(255 255 255 / 0.1);
+    cursor: pointer;
+  }
+  .chip.soft {
+    background: transparent;
+  }
+  .note {
+    margin: 0;
+    color: var(--text-dim);
+  }
+  .timeline,
+  .timeline ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .day h3 {
+    margin: 0.8rem 0 0.3rem;
+    font-size: var(--fs-0);
+    font-weight: 600;
+    color: var(--text-dim);
+    text-transform: capitalize;
+  }
+  .timeline ul {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    padding-left: 0.6rem;
+    border-left: 1px solid rgb(255 255 255 / 0.14);
+  }
+  .row {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.4rem 0.6rem;
+    font: inherit;
+    text-align: left;
+    color: var(--text);
+    border-radius: 1.1rem;
+    border: 1px solid transparent;
+    background: rgb(255 255 255 / 0.04);
+    cursor: pointer;
+  }
+  .row:hover,
+  .row:focus-visible {
+    border-color: rgb(255 255 255 / 0.25);
+  }
+  .well {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 3.2rem;
+    height: 3.2rem;
+  }
+  .text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .title {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  .meta,
+  .preview {
+    font-size: var(--fs-0);
+    color: var(--text-dim);
+    overflow-wrap: anywhere;
+  }
+  .event {
+    background: color-mix(in oklab, var(--c-approach) 14%, transparent);
+    border-color: color-mix(in oklab, var(--c-approach) 40%, transparent);
+  }
+  svg {
+    width: 1.7rem;
+    height: 1.7rem;
+    fill: none;
+    stroke: var(--c-approach);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+</style>

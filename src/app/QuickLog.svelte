@@ -1,0 +1,220 @@
+<script lang="ts">
+  import { onMount } from 'svelte';
+  import { getDb } from '../data/db';
+  import { listEntries, saveEntry, setEntryDeleted } from '../data/entries';
+  import { INTENSITY_DEFAULT, clampIntensity, moodOf, type Entry } from '../domain/entry';
+  import { searchConcepts, suggestConcepts } from '../domain/journal';
+  import { dock } from './dock-state.svelte';
+  import { dotSize } from './drop-style';
+  import DropDot from './DropDot.svelte';
+  import { t, type MessageKey } from './i18n.svelte';
+  import { showToast } from './toast-state.svelte';
+
+  /** Vertical finger travel per intensity step, and the travel before a press becomes a drag. */
+  const STEP_PX = 22;
+  const SLOP = 6;
+  const SEARCH_LIMIT = 12;
+
+  const msg = (key: string): string => t(key as MessageKey);
+  const audience = dock.kids ? 'kid' : 'adult';
+
+  let query = $state('');
+  let usual = $state<string[]>([]);
+  let error = $state(false);
+  /** The tile under a finger and the strength it would be logged at. */
+  let drag = $state<{ id: string; intensity: number } | null>(null);
+  let press: { id: string; y: number; moved: boolean } | null = null;
+
+  const shown = $derived(
+    query.trim() ? searchConcepts(query, audience, (k) => msg(k)).slice(0, SEARCH_LIMIT) : usual,
+  );
+
+  onMount(() => {
+    void (async () => {
+      try {
+        usual = suggestConcepts(await listEntries(await getDb(), 'default'), audience);
+      } catch {
+        usual = suggestConcepts([], audience);
+      }
+    })();
+  });
+
+  async function log(conceptId: string, intensity: number): Promise<void> {
+    const entry: Entry = {
+      id: crypto.randomUUID(),
+      profileId: 'default',
+      time: Date.now(),
+      feelings: [{ conceptId, intensity }],
+      bodyStates: [],
+      tag: '',
+      note: '',
+      shareLevel: 'private',
+    };
+    error = false;
+    try {
+      const mood = moodOf(entry.feelings)!;
+      const db = await getDb();
+      await saveEntry(db, entry, mood);
+      dock.mood = mood;
+      showToast({
+        message: `${t('log.logged')}: ${msg(`concept.${conceptId}.label`)}`,
+        undo: {
+          label: t('toast.undo'),
+          run: async () => {
+            dock.mood = await setEntryDeleted(db, entry.id, true);
+          },
+        },
+      });
+    } catch {
+      error = true;
+    }
+  }
+
+  function down(e: PointerEvent, id: string): void {
+    if (e.button !== 0) return;
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    press = { id, y: e.clientY, moved: false };
+  }
+
+  function move(e: PointerEvent): void {
+    if (!press) return;
+    const dy = press.y - e.clientY;
+    if (!press.moved && Math.abs(dy) > SLOP) press.moved = true;
+    if (press.moved) drag = { id: press.id, intensity: clampIntensity(INTENSITY_DEFAULT + dy / STEP_PX) };
+  }
+
+  function up(e: PointerEvent): void {
+    if (!press) return;
+    const id = press.id;
+    const intensity = drag?.intensity ?? INTENSITY_DEFAULT;
+    press = null;
+    drag = null;
+    // A finger lifted off the tile (a cancelled gesture) logs nothing.
+    if (e.type === 'pointerup') void log(id, intensity);
+  }
+
+  /** Keyboard activation; a pointer press is handled on release. */
+  function key(e: MouseEvent, id: string): void {
+    if (e.detail === 0) void log(id, INTENSITY_DEFAULT);
+  }
+</script>
+
+<div class="quick">
+  <label class="search">
+    <span>{t('log.search.label')}</span>
+    <input type="search" bind:value={query} placeholder={t('log.search.placeholder')} autocomplete="off" />
+  </label>
+  <p class="hint">{t('log.hint')}</p>
+  <h3>{query.trim() ? t('log.matches') : t('log.usual')}</h3>
+  {#if error}<p class="error" role="alert">{t('log.error')}</p>{/if}
+  {#if shown.length}
+    <ul class="tiles">
+      {#each shown as id (id)}
+        {@const level = drag?.id === id ? drag.intensity : INTENSITY_DEFAULT}
+        <li>
+          <button
+            type="button"
+            class="tile"
+            class:dragging={drag?.id === id}
+            data-concept={id}
+            onpointerdown={(e) => down(e, id)}
+            onpointermove={move}
+            onpointerup={up}
+            onpointercancel={up}
+            onclick={(e) => key(e, id)}
+          >
+            <span class="well"><DropDot concepts={[id]} size={dotSize(level, 34, 66)} /></span>
+            <span class="name">{msg(`concept.${id}.label`)}</span>
+            <span class="level" aria-hidden={drag?.id !== id}>{drag?.id === id ? `${level}/5` : ''}</span>
+          </button>
+        </li>
+      {/each}
+    </ul>
+  {:else}
+    <p class="none">{t('log.none')}</p>
+  {/if}
+</div>
+
+<style>
+  .quick {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    max-width: 44rem;
+  }
+  .search {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    font-size: var(--fs-0);
+    color: var(--text-dim);
+  }
+  input {
+    font: inherit;
+    color: var(--text);
+    padding: 0.7rem 0.9rem;
+    border-radius: 999px;
+    border: 1px solid rgb(255 255 255 / 0.2);
+    background: rgb(255 255 255 / 0.06);
+  }
+  .hint,
+  .none {
+    margin: 0;
+    color: var(--text-dim);
+    font-size: var(--fs-0);
+  }
+  h3 {
+    margin: 0.4rem 0 0;
+    font-size: var(--fs-1);
+    font-weight: 600;
+  }
+  .error {
+    margin: 0;
+    color: var(--c-threat);
+  }
+  .tiles {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(5.6rem, 1fr));
+    gap: 0.5rem;
+  }
+  .tile {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.2rem;
+    padding: 0.5rem 0.2rem;
+    font: inherit;
+    color: var(--text);
+    border-radius: 1.2rem;
+    border: 1px solid rgb(255 255 255 / 0.14);
+    background: rgb(255 255 255 / 0.05);
+    cursor: pointer;
+    touch-action: none;
+    user-select: none;
+  }
+  .tile.dragging {
+    border-color: rgb(255 255 255 / 0.4);
+    background: rgb(255 255 255 / 0.1);
+  }
+  .well {
+    display: grid;
+    place-items: center;
+    width: 4.2rem;
+    height: 4.2rem;
+  }
+  .name {
+    font-size: var(--fs-0);
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+  .level {
+    min-height: 1.1em;
+    font-size: var(--fs-0);
+    color: var(--text-dim);
+    font-variant-numeric: tabular-nums;
+  }
+</style>

@@ -1,0 +1,37 @@
+import { expect, test } from '@playwright/test';
+
+test('quick log, edit, undo a delete and pin an event', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+
+  // Quick log: search, tap the drop - saved at the default strength, with an undo toast.
+  await page.goto('/#/log');
+  await page.getByLabel('Search a feeling').fill('calm');
+  await page.locator('.tile[data-concept="calm"]').click();
+  await expect(page.getByRole('status')).toContainText('Logged: Calm');
+
+  // Journal: the entry is there; open it and edit the note.
+  await page.goto('/#/journal');
+  await page.locator('.row[data-entry]').first().click();
+  await page.getByLabel('A note for yourself').fill('a quiet walk');
+  await page.getByRole('button', { name: 'Save changes' }).click();
+  await expect(page.locator('.row[data-entry]').first()).toContainText('a quiet walk');
+
+  // Delete and undo.
+  await page.locator('.row[data-entry]').first().click();
+  await page.getByRole('button', { name: 'Delete' }).click();
+  await expect(page.locator('.row[data-entry]')).toHaveCount(0);
+  await page.getByRole('status').getByRole('button', { name: 'Undo' }).click();
+  await expect(page.locator('.row[data-entry]')).toHaveCount(1);
+
+  // Pin as a key event.
+  await page.locator('.row[data-entry]').first().click();
+  await page.getByRole('button', { name: 'Pin as key event' }).click();
+  await page.getByLabel('Title').fill('Moved house');
+  await page.getByRole('button', { name: 'Save event' }).click();
+  await expect(page.locator('.row[data-event]')).toContainText('Moved house');
+
+  expect(errors).toEqual([]);
+});
