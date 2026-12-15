@@ -10,6 +10,8 @@ Check that the owner's requirements in the focus are met as well as they can be,
 learn what users of similar apps want, miss and complain about, then make the app
 better in that direction while every requirement still holds.
 Focus: share levels, "what helps me now" (love languages and their alternatives), talk requests, help calls, pairing, relay notifications, intimate diary.
+Also weigh heavily: ease of use, readability, visual quality and the urge to play
+(`.specify/product.md` principles); the audit rates them per screen.
 Rules for this plan: nothing goes to `BACKLOG.md`; everything found in the focus is
 fixed here. Before step 2, take every `BACKLOG.md` entry that touches the focus,
 fix it in step 2 and delete its line. Earlier rounds' `.research/improve-*.md` are

@@ -1,0 +1,32 @@
+# 17c Daily return - rewards that make people come back
+
+Depends on: 17b-play-and-ease.md
+Read: `.specify/product.md` (Product principles: coming back is rewarded),
+`.specify/liquid-interaction.md`, `.specify/competitors.md`.
+
+## Goal
+People open the app daily because it is a small pleasure, not a duty. All rewards
+are local, visible and lasting; missing days costs nothing.
+
+### Step 1 - Design and build the rewards [opus]
+- [ ] Decide the set (write it into `.specify/product.md` as WHAT/WHY) from these,
+      keep 3-4 that fit together: dew drop collection (each day with a log adds a
+      unique drop tinted by that day's feelings, a shelf to play with); city lights
+      (a new light, tree or window in the current district per logged day);
+      discovered blends (a collectible card the first time a blend is reached);
+      weekly story (a short liquid replay of the week every Sunday); kids: a sticker
+      or a new face expression in the jar per day. No streak counter, no loss.
+- [ ] Domain (pure, `src/domain/rewards.ts`): rewards derived from entries and dates
+      (recomputed, so import and edits stay consistent); unit tests incl. gaps,
+      time zones and imported history.
+- [ ] UI: a reward appears with a short liquid moment right after saving (skippable,
+      never blocks), a collection view reachable from the menu, guest gets a demo
+      collection; texts EN + SK written natively, kind and never guilt-tripping.
+- [ ] Optional gentle reminder: off by default, one local notification at a chosen
+      time (relay push only if enabled), text invites, never scolds.
+- [ ] e2e: three logged days with a gap give three rewards and the gap costs nothing.
+
+## Finish
+`npm run check`, `npm test`, `npm run e2e`, `git diff --check`; Playwright MCP at
+390x844 (adult and kid): reward moment, collection, reduced motion; push,
+`gh run list` green.

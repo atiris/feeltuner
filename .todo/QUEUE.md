@@ -15,6 +15,8 @@ header (`Depends on:`, `Parallel: yes`, `Touches:`).
 - [P2] 15-visual-polish.md - mobile-first polish pass over everything
 - [P3] 16-release.md - feeltuner.com via Pages, license, README, scenario
 - [P3] 17-hardening-tests.md - postponed test depth once features stand
+- [P3] 17b-play-and-ease.md - simple, readable, beautiful, playful
+- [P3] 17c-daily-return.md - rewards for coming back, no guilt
 - [P3] 18-improve-1-logging.md - review + user research + improve: logging core
 - [P3] 19-improve-2-partner.md - review + research + improve: partner, intimacy
 - [P3] 20-improve-3-insight.md - review + research + improve: city, stats, support

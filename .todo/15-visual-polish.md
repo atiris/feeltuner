@@ -14,6 +14,9 @@ desktop, still pleasant on weak devices.
       top issues; fix them in order of impact.
 - [ ] Motion system: one set of spring presets and durations used everywhere; no
       layout jumps; 60 fps target, measured with the in-app counter.
+- [ ] Kids drop face: eyes and mouth must read clearly on every mood tint (owner
+      found them nearly invisible); dark outline or inner shade, contrast >= 3:1 to
+      the drop body at all tints and tiers, checked on screenshots at 390x844.
 - [ ] Owner's images: wire in any files that exist under `public/` per
       `assets/prompts.md`; keep placeholders otherwise.
 

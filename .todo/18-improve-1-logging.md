@@ -1,6 +1,6 @@
 # 18 Review and improve 1/5 - Logging core
 
-Depends on: 17-hardening-tests.md
+Depends on: 17c-daily-return.md
 Read: `.specify/index.md` and every spec it lists that covers the focus,
 `.specify/competitors.md`; the owner's private brief in `../brief/` (read only,
 never quote it into git).
@@ -10,6 +10,8 @@ Check that the owner's requirements in the focus are met as well as they can be,
 learn what users of similar apps want, miss and complain about, then make the app
 better in that direction while every requirement still holds.
 Focus: the Drop, Tune, quick log, body map, journal (edit, undo, pinned events).
+Also weigh heavily: ease of use, readability, visual quality and the urge to play
+(`.specify/product.md` principles); the audit rates them per screen.
 Rules for this plan: nothing goes to `BACKLOG.md`; everything found in the focus is
 fixed here. Before step 2, take every `BACKLOG.md` entry that touches the focus,
 fix it in step 2 and delete its line. Earlier rounds' `.research/improve-*.md` are

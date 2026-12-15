@@ -85,3 +85,10 @@ joy to touch: the whole experience is built from living liquid, not from buttons
 - Owner first; public use welcome. Feedback channel after release: GitHub issues only.
   No participant research. Fictional data only in tests and examples.
 - Claims stay modest: naming a feeling, a chart or advice is not therapy or diagnosis.
+- Feels like a game, not a form: a simple surface with depth on demand (the first
+  screen asks one thing; blends, body map, areas, sharing appear when reached for),
+  readable at a glance, visually striking, so people want to play with the liquid.
+- Coming back is rewarded, never punished: a daily open or log adds something
+  visible and lasting (a new dew drop in the collection, a light in the city, a
+  discovered blend, a sticker in the kids' jar, a short weekly story); no streak
+  that breaks, no lost progress, no guilt texts, no nagging notifications.
