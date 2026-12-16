@@ -20,6 +20,9 @@ out vec4 outColor;
 
 const vec3 LIGHT = vec3(-0.45, 0.62, 0.64);
 const float DOME = 0.85;
+// Half vector of the specular, steeper than LIGHT's: the glint lands near the rim
+// (q ~ (-0.44, 0.61)) instead of over the face.
+const vec3 SPEC_H = vec3(-0.566, 0.781, 1.0);
 
 // Maps drop units into the space where the drop's outline is the unit circle.
 vec2 shapeSpace(vec2 p) {
@@ -97,7 +100,7 @@ void main() {
   col = col * 0.5 + 0.125 * (backAt(at + vec2(bl, 0.0)) + backAt(at - vec2(bl, 0.0)) +
     backAt(at + vec2(0.0, bl)) + backAt(at - vec2(0.0, bl)));
   // The backdrop is soft, so the lens sharpens what it sees: the faint differences from
-  // the average of the surroundings grow, the bokeh and color fields read as a small
+  // the average of the surroundings grow, the pools and color fields read as a small
   // flipped picture. Strong differences (a pool next to the drop) and the far view near
   // the rim are left nearly as they are, so they never turn neon or into hard slivers.
   float rr = uRadius * 1.6;
@@ -134,12 +137,13 @@ void main() {
   float hair = smoothstep(0.93, 0.985, r) * (1.0 - smoothstep(0.985, 1.0, r));
   col += sky * hair * (0.12 + 0.2 * max(dot(dir, normalize(L.xy)), 0.0));
 
-  // Sharp window highlight and a pin-point specular from the light, plus a soft
-  // secondary highlight low on the far side; they ride along with squash and lean.
-  float window = blob(q, vec2(-0.36, 0.45), vec2(0.19, 0.085), 0.72, 0.45);
-  float spec = pow(max(dot(n, normalize(L + vec3(0.0, 0.0, 1.0))), 0.0), 220.0);
+  // A soft window crescent along the upper-left rim with a small specular inside it, plus
+  // a soft secondary highlight low on the far side; they ride along with squash and lean.
+  // Both upper lights stay above r ~ 0.7, clear of the kids-mode eyes (around y 0.23).
+  float window = blob(q, vec2(-0.4, 0.68), vec2(0.2, 0.055), 0.53, 0.7);
+  float spec = pow(max(dot(n, normalize(SPEC_H)), 0.0), 260.0);
   float soft = blob(q, vec2(0.4, -0.5), vec2(0.3, 0.1), 0.62, 0.9);
-  col += vec3(1.0) * (window * 0.7 + spec * 1.2) + vec3(0.92, 0.96, 1.0) * soft * 0.2;
+  col += vec3(1.0) * (window * 0.45 + spec * 0.8) + vec3(0.92, 0.96, 1.0) * soft * 0.2;
 
   outColor = vec4(mix(ground, col, mask * uVisible), 1.0);
 }

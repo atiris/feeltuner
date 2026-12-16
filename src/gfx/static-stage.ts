@@ -255,7 +255,8 @@ function drawDrop(
   ctx.fillRect(-rx, -rx, rx * 2, rx * 2);
   ctx.restore();
 
-  highlight(ctx, x - rx * 0.36, cy - ry * 0.43, rx * 0.25, ry * 0.12, -0.72, 0.85);
+  // The window crescent hugs the upper-left rim, clear of the kids-mode eyes.
+  highlight(ctx, x - rx * 0.4, cy - ry * 0.68, rx * 0.22, ry * 0.06, -0.53, 0.5);
   highlight(ctx, x + rx * 0.4, cy + ry * 0.5, rx * 0.3, ry * 0.1, -0.62, 0.22);
 }
 

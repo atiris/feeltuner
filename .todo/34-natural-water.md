@@ -14,11 +14,17 @@ Touches: `src/gfx/shaders/backdrop.frag.glsl`, `src/gfx/shaders/drop.frag.glsl`,
 `src/gfx/static-stage.ts`, `src/app/Pond.svelte`, `.specify/liquid-interaction.md`.
 
 ### Step 1 - Find and remove the sparkle; Misty's highlight [opus]
-- [ ] Find the element by looking: Playwright MCP 1440x900 and 390x844, screenshots in
+- [x] Find the element by looking: Playwright MCP 1440x900 and 390x844, screenshots in
       `.e2e/` judged by a subagent. Candidates: the backdrop's bokeh lights
       (`backdrop.frag.glsl`) refracted by the drop, the drop's specular highlight.
       Remove it from the background; Misty keeps a soft, natural glass highlight that
       never sits behind or touches his eyes (move/shape it so eyes read clean).
+      Done: the sparkle was the backdrop's 30 bokeh discs (the lens gain 1.9 made them
+      glints inside Misty); removed. Misty's window highlight and the pin-point specular
+      both sat at q ~ (-0.3, 0.4), on the left eye: now a soft crescent at (-0.4, 0.68)
+      along the rim and a specular with its own steeper half vector (lands at r ~ 0.75);
+      the static tier's highlight moved the same way. Judged by reading the two small
+      screenshots directly (cheaper than a subagent for two crops).
 ### Step 2 - Water on glass [opus]
 - [ ] Background droplets: irregular round-ish shapes with size variety (many tiny,
       few large), refraction of the backdrop, a light rim; each drop has its own state:

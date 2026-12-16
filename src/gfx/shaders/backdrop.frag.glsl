@@ -1,6 +1,6 @@
 #version 300 es
-// Slowly drifting abstract backdrop: soft color fields of the family hues on ink, plus a
-// few faint bokeh lights that give the drop's refraction something to bend.
+// Slowly drifting abstract backdrop: soft color fields of the family hues on ink, no
+// point lights (the drop's lens would turn them into sparkles).
 precision highp float;
 
 uniform vec2 uRes;
@@ -33,21 +33,6 @@ void main() {
     float r = 0.4 + 0.14 * hash(fi + 3.3);
     float d = length(p - home - drift) / r;
     col = mix(col, uHues[i], exp(-d * d * 1.4) * 0.62);
-  }
-
-  // Bokeh: out-of-focus lights with a slightly brighter rim, rising very slowly.
-  for (int i = 0; i < 30; i++) {
-    float fi = float(i);
-    float size = mix(0.012, 0.05, hash(fi * 3.1));
-    vec2 c = vec2(
-      (hash(fi * 1.7) - 0.5) * span,
-      fract(hash(fi * 5.3) + uTime * mix(0.002, 0.006, hash(fi * 2.9))) * 1.2 - 0.6
-    );
-    float d = length(p - c) / size;
-    float disc = smoothstep(1.0, 0.85, d);
-    float rim = smoothstep(0.6, 0.95, d) * disc;
-    vec3 tint = mix(vec3(1.0, 0.95, 0.85), uHues[i % 5] * 1.6, 0.45);
-    col += tint * (disc * 0.12 + rim * 0.1) * mix(0.5, 1.0, hash(fi * 9.7));
   }
 
   outColor = vec4(col, 1.0);
