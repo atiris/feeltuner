@@ -294,6 +294,9 @@
       });
       composer.after = true;
       composer.marked = null;
+      // The confirm button is gone: keep focus in the dialog so Escape still closes it.
+      await tick();
+      root?.focus();
     } catch {
       error = true;
     } finally {
