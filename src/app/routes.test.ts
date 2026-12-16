@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { helpTopic, journalHref, journalTab, parseHash, shortcutRoute } from './routes';
+import { helpTopic, journalHref, journalTab, parseHash, settingsHref, settingsSection, shortcutRoute } from './routes';
 
 describe('shortcutRoute', () => {
   const key = (k: string, mod: Partial<KeyboardEvent> = {}) => ({ key: k, ctrlKey: false, metaKey: false, altKey: false, ...mod });
@@ -39,5 +39,14 @@ describe('parseHash', () => {
     expect(journalTab('#/me/city')).toBe('entries');
     expect(journalHref('city')).toBe('#/journal/city');
     expect(journalHref('entries')).toBe('#/journal');
+  });
+
+  it('reads the settings section only on the settings route', () => {
+    expect(parseHash('#/settings/language')).toBe('settings');
+    expect(settingsSection('#/settings/language')).toBe('language');
+    expect(settingsSection('#/settings')).toBeNull();
+    expect(settingsSection('#/settings/nope')).toBeNull();
+    expect(settingsSection('#/me/data')).toBeNull();
+    expect(settingsHref('data')).toBe('#/settings/data');
   });
 });

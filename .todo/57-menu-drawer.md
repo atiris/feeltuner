@@ -35,8 +35,13 @@ locales, `e2e/` menu spec, `.specify/product.md` 1., `.specify/liquid-interactio
       Items: a small drop icon tinted per group + label + keyboard letter on a fine
       pointer; features turned off in Fine-tuning hide their items. Kid mode: Profile,
       New entry, Journal, My city, Collection, Help only.
+- [x] Update `routes.ts` for the settings sections.
+      Done: `#/settings/<section>` (`SETTINGS_SECTIONS`: look, language, reminders,
+      sound, privacy, data, ai, install; `settingsHref`), router `currentSettingsSection`;
+      Settings unfolds the section's fold and scrolls it into view. `privacy` = the
+      sharing/relay fold (the profile lock stays with profiles until plan 55).
 - [ ] `#/me` keeps About me, Edit profile and Fine-tuning; Collection, Settings and Help
-      leave it (they are in the menu now). Update `routes.ts` for the settings sections.
+      leave it (they are in the menu now) - together with the drawer.
 - [ ] Specs: rewrite the menu passages in `product.md` 1. and `liquid-interaction.md`;
       add a "Menu" section to `home-and-records.md`; drop the backlog line about the
       open menu covering home drops.

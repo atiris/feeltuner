@@ -1,9 +1,10 @@
-import { helpTopic, journalTab, parseHash, routeHref, type JournalTab, type Route } from './routes';
+import { helpTopic, journalTab, parseHash, routeHref, settingsSection, type JournalTab, type Route, type SettingsSection } from './routes';
 
-const state = $state<{ route: Route; topic: string; tab: JournalTab; visit: number }>({
+const state = $state<{ route: Route; topic: string; tab: JournalTab; section: SettingsSection | null; visit: number }>({
   route: parseHash(location.hash),
   topic: helpTopic(location.hash),
   tab: journalTab(location.hash),
+  section: settingsSection(location.hash),
   visit: 0,
 });
 
@@ -14,6 +15,7 @@ window.addEventListener('hashchange', () => {
   state.route = route;
   state.topic = helpTopic(location.hash);
   state.tab = journalTab(location.hash);
+  state.section = settingsSection(location.hash);
 });
 
 export const currentRoute = (): Route => state.route;
@@ -31,3 +33,5 @@ export function openRoute(route: Route): void {
 export const currentTopic = (): string => state.topic;
 /** The journal tab named after `#/journal/`. */
 export const currentJournalTab = (): JournalTab => state.tab;
+/** The settings section named after `#/settings/`, or null. */
+export const currentSettingsSection = (): SettingsSection | null => state.section;

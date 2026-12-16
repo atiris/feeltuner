@@ -13,8 +13,36 @@
   import ShareSettings from './ShareSettings.svelte';
   import SoundSettings from './SoundSettings.svelte';
   import { isGuest, session } from './session.svelte';
+  import { currentSettingsSection } from './router.svelte';
+  import type { SettingsSection } from './routes';
+  import { tick } from 'svelte';
 
   const ISSUES = 'https://github.com/atiris/feeltuner/issues';
+
+  /** The block each menu section opens; a section hidden for this profile has none. */
+  const SECTION_BLOCK: Record<SettingsSection, string> = {
+    look: 'look-settings',
+    language: 'language-picker',
+    reminders: 'reminder-settings',
+    sound: 'sound-settings',
+    privacy: 'fold-share',
+    data: 'fold-data',
+    ai: 'ai-settings',
+    install: 'install',
+  };
+
+  // `#/settings/<section>` unfolds the section's fold and brings it into view.
+  $effect(() => {
+    const section = currentSettingsSection();
+    if (!section) return;
+    void tick().then(() => {
+      const block = document.querySelector<HTMLElement>(`[data-testid="${SECTION_BLOCK[section]}"]`);
+      if (!block) return;
+      const fold = block.closest('details');
+      if (fold) fold.open = true;
+      block.scrollIntoView({ block: 'start' });
+    });
+  });
 </script>
 
 <LookSettings />

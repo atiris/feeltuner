@@ -28,6 +28,20 @@ export const journalHref = (tab: JournalTab): string => (tab === 'entries' ? '#/
 
 export const helpHref = (topic: string): string => `#/help/${topic}`;
 
+/** The sections of `#/settings` the menu opens directly. */
+export const SETTINGS_SECTIONS = ['look', 'language', 'reminders', 'sound', 'privacy', 'data', 'ai', 'install'] as const;
+export type SettingsSection = (typeof SETTINGS_SECTIONS)[number];
+
+/** The settings section named after `#/settings/`, else null (the page's top). */
+export const settingsSection = (hash: string): SettingsSection | null => {
+  const [route, section] = hash.replace(/^#\/?/, '').split(/[/?]/);
+  return route === 'settings' && (SETTINGS_SECTIONS as readonly string[]).includes(section ?? '')
+    ? (section as SettingsSection)
+    : null;
+};
+
+export const settingsHref = (section: SettingsSection): string => `#/settings/${section}`;
+
 const SHORTCUTS: Readonly<Record<string, Route>> = { j: 'journal', m: 'me' };
 
 /** The letter that opens a route, uppercase, or undefined. */
