@@ -51,7 +51,7 @@
         <p class="what">{title(item)}</p>
         <div class="answers" role="group">
           {#each item.type === 'help' ? HELP_ANSWERS : ANSWERS as a (a)}
-            <button type="button" data-answer={a} onclick={() => void answer(item, a)}>{msg(`people.answer.${a}`)}</button>
+            <button type="button" class="chip" data-answer={a} onclick={() => void answer(item, a)}>{msg(`people.answer.${a}`)}</button>
           {/each}
         </div>
       </section>
@@ -93,16 +93,6 @@
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
-  }
-  button {
-    min-height: 2.75rem;
-    padding: 0 1rem;
-    font: inherit;
-    color: var(--text);
-    border-radius: 999px;
-    border: 1px solid rgb(255 255 255 / 0.3);
-    background: rgb(255 255 255 / 0.12);
-    cursor: pointer;
   }
   .failed {
     margin: 0;

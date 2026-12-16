@@ -124,7 +124,7 @@
 
 {#if items.length}
   <section class="private" data-testid="private-records">
-    <button type="button" class="head" aria-expanded={open} data-role="private-toggle" onclick={() => (open = !open)}>
+    <button type="button" class="chip" aria-expanded={open} data-role="private-toggle" onclick={() => (open = !open)}>
       {t('private.title')} ({items.length})
     </button>
     {#if open}
@@ -133,11 +133,11 @@
           <li data-record={item.record} data-id={item.id}>
             <span class="text"><b>{when(item.time)}</b> {text(item) || t('journal.record.empty')}</span>
             {#each peers as peer (peer.id)}
-              <button type="button" class="act" data-role="private-share" onclick={() => void share(item, peer)}>
+              <button type="button" class="chip" data-role="private-share" onclick={() => void share(item, peer)}>
                 {peers.length > 1 ? `${t('private.share')} · ${peer.name}` : t('private.share')}
               </button>
             {/each}
-            <button type="button" class="act" data-role="private-delete" aria-label={t('journal.record.remove')} onclick={() => void remove(item)}>×</button>
+            <button type="button" class="chip" data-role="private-delete" aria-label={t('journal.record.remove')} onclick={() => void remove(item)}>×</button>
           </li>
         {/each}
       </ul>
@@ -149,18 +149,6 @@
 <style>
   .private {
     margin: 0 0 0.75rem;
-  }
-  .head,
-  .act {
-    min-height: 2.75rem;
-    padding: 0 0.85rem;
-    font: inherit;
-    font-size: var(--fs-0);
-    color: var(--text);
-    border: 1px solid rgb(255 255 255 / 0.22);
-    border-radius: 999px;
-    background: none;
-    cursor: pointer;
   }
   ul {
     margin: 0.5rem 0 0;

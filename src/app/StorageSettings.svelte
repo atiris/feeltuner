@@ -218,7 +218,7 @@
   });
 </script>
 
-<section class="storage" data-testid="storage-settings" aria-labelledby="storage-title">
+<section class="storage glass-card" data-testid="storage-settings" aria-labelledby="storage-title">
   <h3 id="storage-title">{t(restore ? 'storage.restore' : 'storage.title')}<HelpLink topic="storage" /></h3>
 
   {#if current}
@@ -328,10 +328,6 @@
 <style>
   .storage {
     margin-top: 1rem;
-    padding: 1rem;
-    border-radius: 1.4rem;
-    border: 1px solid rgb(255 255 255 / 0.16);
-    background: rgb(255 255 255 / 0.05);
     display: flex;
     flex-direction: column;
     gap: 0.6rem;

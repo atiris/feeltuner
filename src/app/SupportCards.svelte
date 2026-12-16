@@ -66,7 +66,7 @@
 {#snippet beads(chosen: Helped | undefined, pick: (h: Helped) => void)}
   <div class="beads" role="group" aria-label={t('whatnow.didhelp')}>
     {#each HELPED as h (h)}
-      <button type="button" class="bead" aria-pressed={chosen === h} data-helped={h} onclick={() => pick(h)}>
+      <button type="button" class="chip" aria-pressed={chosen === h} data-helped={h} onclick={() => pick(h)}>
         {t(`reco.${h}`)}
       </button>
     {/each}
@@ -74,7 +74,7 @@
 {/snippet}
 
 {#if ask && onanswer}
-  <section class="card ask" data-testid="reco-ask">
+  <section class="card glass-card ask" data-testid="reco-ask">
     <p>{t('reco.ask').replace('{title}', msg(scenarioTitleKey(ask.scenarioId, ask.variant)))}</p>
     {@render beads(undefined, onanswer)}
   </section>
@@ -85,7 +85,7 @@
     <h4>{t('support.title')}</h4>
     {#if result.engine === 'model'}<p class="muted" data-testid="ai-picked">{t('ai.picked')}</p>{/if}
     {#if scenario}
-      <div class="card" data-testid="support-card" data-scenario={scenario.id}>
+      <div class="card glass-card" data-testid="support-card" data-scenario={scenario.id}>
         <span class="goal">{msg(`whatnow.goal.${scenario.goal}`)}</span>
         <strong>{msg(scenarioTitleKey(scenario.id, variantOf(scenario.id)))}</strong>
         {#if scenario.pacer}
@@ -111,7 +111,7 @@
     {:else}
       <ul class="list">
         {#each result.scenarioIds as id, i (id)}
-          <li class="card">
+          <li class="card glass-card">
             <strong>{msg(scenarioTitleKey(id, variantOf(id)))}</strong>
             <p class="muted" data-testid="support-reason">{reason(result.reasonCodes[i]!, id)}</p>
             <button type="button" class="btn small" onclick={() => open(id)} data-scenario={id}>
@@ -149,10 +149,6 @@
     gap: 0.6rem;
   }
   .card {
-    padding: 0.8rem 1rem;
-    border-radius: 1.2rem;
-    border: 1px solid rgb(255 255 255 / 0.16);
-    background: rgb(255 255 255 / 0.05);
     display: flex;
     flex-direction: column;
     gap: 0.4rem;
@@ -166,20 +162,6 @@
     display: flex;
     flex-wrap: wrap;
     gap: 0.4rem;
-  }
-  .bead {
-    min-height: 2.75rem;
-    padding: 0 1rem;
-    border-radius: 999px;
-    border: 1px solid rgb(255 255 255 / 0.22);
-    background: rgb(255 255 255 / 0.06);
-    color: inherit;
-    font: inherit;
-    font-size: var(--fs-0);
-  }
-  .bead[aria-pressed='true'] {
-    background: color-mix(in oklab, var(--c-calm) 40%, transparent);
-    border-color: rgb(255 255 255 / 0.55);
   }
   .ask {
     margin-block: 0.6rem;
