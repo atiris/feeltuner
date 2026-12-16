@@ -13,6 +13,7 @@
     exitGuest,
     ownerHasPin,
     removeProfile,
+    renameProfile,
     roster,
     setPin,
     switcher,
@@ -28,6 +29,15 @@
   let name = $state('');
   let pad = $state<Pad | null>(null);
   let removing = $state<string | null>(null);
+  /** The profile being renamed and the name typed so far. */
+  let renaming = $state<{ id: string; name: string } | null>(null);
+
+  async function rename(e: SubmitEvent): Promise<void> {
+    e.preventDefault();
+    if (!renaming?.name.trim()) return;
+    await renameProfile(renaming.id, renaming.name);
+    renaming = null;
+  }
   let logFor = $state<Profile | null>(null);
   /** The owner's PIN locks the intimate diary, so it stays while a diary exists. */
   let diaryExists = $state(false);
@@ -97,8 +107,21 @@
             {#if p.kind === 'child'}<span class="muted">{t('profiles.child.tag')}</span>{/if}
             {#if p.id === session.profile.id}<span class="muted">{t('profiles.active')}</span>{/if}
           </div>
-          {#if manage}
+          {#if manage && renaming?.id === p.id}
+            <form class="actions" onsubmit={rename}>
+              <label class="field">
+                {t('profiles.name')}
+                <!-- svelte-ignore a11y_autofocus -->
+                <input type="text" bind:value={renaming.name} maxlength="30" autocomplete="off" autofocus />
+              </label>
+              <button type="submit" class="btn soft" disabled={!renaming.name.trim()}>{t('profiles.renameSave')}</button>
+              <button type="button" class="btn soft" onclick={() => (renaming = null)}>{t('pin.cancel')}</button>
+            </form>
+          {:else if manage}
             <div class="actions">
+              <button type="button" class="btn soft" onclick={() => (renaming = { id: p.id, name: p.name || label(p) })}
+                >{t('profiles.rename')}</button
+              >
               {#if p.kind === 'child'}
                 <button type="button" class="btn soft" onclick={() => (logFor = p)}>
                   {t('profiles.logFor').replace('{name}', p.name)}

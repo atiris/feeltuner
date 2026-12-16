@@ -1193,6 +1193,8 @@
   "profiles.pinChange": "Change the PIN",
   "profiles.pinClear": "Remove the PIN",
   "profiles.pinCurrent": "Enter the current PIN",
+  "profiles.rename": "Rename",
+  "profiles.renameSave": "Save the name",
   "profiles.remove": "Remove",
   "profiles.removeConfirm": "Remove {name} and all their entries? This cannot be undone.",
   "profiles.removeYes": "Yes, remove",

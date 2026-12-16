@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { currentRoute } from './router.svelte';
+  import { currentRoute, currentVisit, openRoute } from './router.svelte';
   import { routeHref, shortcutRoute, type Route } from './routes';
   import { t, type MessageKey } from './i18n.svelte';
   import CanvasLayer from './CanvasLayer.svelte';
@@ -66,7 +66,7 @@
     const el = e.target instanceof HTMLElement ? e.target : null;
     if (el?.closest('input, textarea, select, [contenteditable]') || document.querySelector('[aria-modal="true"]')) return;
     e.preventDefault();
-    location.hash = routeHref(to);
+    openRoute(to);
   }
 
   const titleKey: Record<Route, MessageKey> = {
@@ -105,7 +105,7 @@
        The welcome shows its own pond on the bare canvas, so no view runs behind it
        and the shell is veiled. -->
   {#if !firstRun.open}
-  {#key session.profile.id}
+  {#key `${session.profile.id}:${currentVisit()}`}
   {#if currentRoute() === 'tune' || currentRoute() === 'sandbox'}
     <main class="bare" data-route={currentRoute()}>
       {#await views[currentRoute()]() then { default: View }}

@@ -110,6 +110,16 @@ export async function addProfile(
   return profile;
 }
 
+/** Renames a profile; an empty name is refused. */
+export async function renameProfile(id: string, name: string): Promise<void> {
+  const db = await getDb();
+  const stored = await store.getProfile(db, id);
+  if (!stored || !name.trim()) return;
+  await store.saveProfile(db, { ...stored, name: name.trim() });
+  if (session.profile.id === id) session.profile = { ...session.profile, name: name.trim() };
+  await refresh();
+}
+
 /** Removes a profile and everything it owns; the owner stays. */
 export async function removeProfile(id: string): Promise<void> {
   if (id === OWNER_ID || id === GUEST_ID) return;

@@ -1193,6 +1193,8 @@
   "profiles.pinChange": "Zmeniť PIN",
   "profiles.pinClear": "Zrušiť PIN",
   "profiles.pinCurrent": "Zadaj súčasný PIN",
+  "profiles.rename": "Premenovať",
+  "profiles.renameSave": "Uložiť meno",
   "profiles.remove": "Odstrániť",
   "profiles.removeConfirm": "Odstrániť profil {name} aj so všetkými zápismi? Nedá sa to vrátiť.",
   "profiles.removeYes": "Áno, odstrániť",

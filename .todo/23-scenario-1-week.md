@@ -49,6 +49,18 @@ in the MCP: wipe IndexedDB/SW/caches, `page.clock.install`, then `page.clock.set
 per moment. Driver pitfall: `page.goto('#/tune')` while already on `#/tune` does not restart
 tuning; use "Naladiť ďalší pocit" or go home first.
 
+Progress (2026-12-16, session 2): restarted from a wiped profile (PIN 2580, children Ema
+and Samko; no language step in the intro - language follows the browser, switchable in
+settings; accepted). Logged Mon-Fri with the driver (seed 23; the driver now goes home
+before `#/tune`, dropped "únava" as F02 is known, logs the page text on a failure); one
+tune per day still failed sporadically at 30 s and two blends came back "blend failed" -
+look at the driver's failure text first in the next run. Tuesday key event "Porada o
+reorganizácii" added. P04 half done: Ema logged joy (body + Priatelia) and fear via kid
+tune; owner journal shows none of Ema's, Ema's switch to "Ja" asks the PIN, the diary
+refuses her. Next session: rebuild + restart preview (source has the fixes F04-F08),
+wipe and redo P01-P03 quickly with the driver (or continue), check the fixed findings in
+the browser, then Samko from the owner's home (P04 S2), P05-P09.
+
 ### Step 2 - Fix the findings
 - [ ] Fix every open finding by root cause, highest severity first, plus the touched
       backlog entries; an e2e for each fixed critical path; tick the finding.
@@ -75,9 +87,27 @@ tuning; use "Naladiť ďalší pocit" or go home first.
       note (`src/domain/intimate.ts` `INTIMATE_SCALES`); the brief names a "sexual diary"
       and the story asks for it. Expected: an optional, private "what happened" choice
       (e.g. none / closeness or touch / sex), kept encrypted like the rest, never shared.
-- [ ] F04 P3 - Opening "Ladenie" from the menu while the tune result screen is shown
+- [x] F04 P3 - Opening "Ladenie" from the menu while the tune result screen is shown
       keeps the old result instead of starting a new tuning (seen after a half-finished
-      tune). Decide in step 2 whether a menu tap should restart when the result is unsaved.
+      tune). Fixed (session 2): the menu and the letter shortcuts go through
+      `openRoute` (router.svelte.ts); asking for the view already open bumps a visit
+      counter that is part of App's `{#key}`, so the view starts afresh. Decision: an
+      unsaved result is dropped, the person asked for a new tuning. Browser check pending.
+- [x] F05 P3 - The own profile shows as "Ja" everywhere (switcher, children's view of
+      the switcher) and cannot be named: no rename control (`Profiles.svelte`). Fixed:
+      "Premenovať" on every profile row (inline name field, `renameProfile` in
+      profile-state). Browser check pending.
+- [x] F06 P3 - Journal rows do not show the life area (work vs partner is the point of
+      this week): `Journal.svelte` meta showed only time, tag and pin. Fixed: the areas
+      (or the "other" text) follow the time. Browser check pending.
+- [ ] F07 P3 - Kid mode says "Fuj" in the tune pool (family kid word) but the result,
+      home drop and journal say "Znechutenie" (`concept.disgust.label`); no kid label
+      exists for concepts. Expected: one kid word per core concept where the adult label
+      is hard (at least disgust; check EN "Disgust" vs "Yuck" too).
+- [x] F08 P2 - Kid-mode Tune save sheet offered adult areas (Partner, Práca, Peniaze,
+      Strata...) and the adult body map, while the kid quick-log area step uses kid
+      areas. Fixed: Tune's sheet passes `kid={dock.kids}` to AreaChips and BodyMap and
+      asks "O čom to je?". Browser check pending.
 
 ## Finish
 `npm run check`, `npm test`, `npm run build`, `npm run e2e`, `git diff --check`;

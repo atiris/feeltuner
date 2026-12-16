@@ -778,10 +778,10 @@
         {t('bodymap.title')}{bodyMarks.length ? ` · ${t('bodymap.count').replace('{n}', String(bodyMarks.length))}` : ''}
       </button>
       {#if bodyOpen}
-        <BodyMap marks={bodyMarks} hue={moodOf(feelingsNow())?.hue ?? 0} onchange={(m) => (bodyMarks = m)} />
+        <BodyMap marks={bodyMarks} hue={moodOf(feelingsNow())?.hue ?? 0} kid={dock.kids} onchange={(m) => (bodyMarks = m)} />
       {/if}
-      <p class="body-title">{t('area.title')}</p>
-      <AreaChips profileId={activeId()} bind:areas bind:other={areaOther} />
+      <p class="body-title">{t(dock.kids ? 'area.after.kid' : 'area.title')}</p>
+      <AreaChips profileId={activeId()} bind:areas bind:other={areaOther} kid={dock.kids} />
       {#if canShare}
         <fieldset>
           <legend>{t('share.title')}</legend>

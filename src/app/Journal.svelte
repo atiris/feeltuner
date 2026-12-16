@@ -95,6 +95,9 @@
       '{list}',
       e.body.map((m) => `${msg(`bodymap.region.${m.region}`)} ${msg(`bodymap.sensation.${m.sensation}`)}`).join(', '),
     );
+  /** The life areas said for an entry, the free text standing in for "other". */
+  const areaNames = (e: Entry): string =>
+    (e.areas ?? []).map((a) => (a === 'other' && e.areaOther ? e.areaOther : msg(`area.${a}`))).join(', ');
   const preview = (note: string): string => (note.length > 90 ? `${note.slice(0, 90)}…` : note);
 
   function clearFilters(): void {
@@ -273,7 +276,7 @@
                   </span>
                   <span class="text">
                     <span class="title">{names(e)}</span>
-                    <span class="meta">{timeLabel(e.time)}{e.tag ? ` · ${e.tag}` : ''}{pinnedIds.has(e.id) ? ' · ' + t('entry.pinnedShort') : ''}</span>
+                    <span class="meta">{timeLabel(e.time)}{e.areas?.length ? ` · ${areaNames(e)}` : ''}{e.tag ? ` · ${e.tag}` : ''}{pinnedIds.has(e.id) ? ' · ' + t('entry.pinnedShort') : ''}</span>
                     {#if e.note}<span class="preview">{preview(e.note)}</span>{/if}
                   </span>
                   {#if e.body.length}

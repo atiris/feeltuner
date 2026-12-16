@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
   import { t, type MessageKey } from './i18n.svelte';
-  import { currentRoute } from './router.svelte';
+  import { currentRoute, openRoute } from './router.svelte';
   import { routeHref, shortcutKey, type Route } from './routes';
   import { currentStage, gfx } from './stage.svelte';
   import { dock, markOpened } from './dock-state.svelte';
@@ -259,7 +259,7 @@
   function goTo(route: Route, from: { x: number; y: number }, color: string): void {
     closeMenu();
     if (reduced()) {
-      location.hash = routeHref(route);
+      openRoute(route);
       return;
     }
     const el = document.createElement('div');
@@ -274,7 +274,7 @@
       fill: 'forwards',
     })
       .finished.then(() => {
-        location.hash = routeHref(route);
+        openRoute(route);
         return el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: DUR.pour, fill: 'forwards' }).finished;
       })
       .catch(() => {})
