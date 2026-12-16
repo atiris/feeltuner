@@ -88,7 +88,19 @@ joy to touch: the whole experience is built from living liquid, not from buttons
 - Feels like a game, not a form: a simple surface with depth on demand (the first
   screen asks one thing; blends, body map, areas, sharing appear when reached for),
   readable at a glance, visually striking, so people want to play with the liquid.
-- Coming back is rewarded, never punished: a daily open or log adds something
-  visible and lasting (a new dew drop in the collection, a light in the city, a
-  discovered blend, a sticker in the kids' jar, a short weekly story); no streak
-  that breaks, no lost progress, no guilt texts, no nagging notifications.
+- Coming back is rewarded, never punished: a day with a log adds something visible
+  and lasting; no streak that breaks, no lost progress, no guilt texts, no nagging
+  notifications. The set, chosen to fit together (one reward per logged day, one
+  per first-found blend):
+  - **Dew drop**: each logged day leaves one drop in the collection, tinted by that
+    day's feelings and shaped by its date, so no two are alike; a shelf to play with.
+    Why: the liquid itself is the reward, and the shelf shows a life, not a score.
+  - **City light**: the same day lights a window in the district that led that day.
+    Why: the city grows with use, and the light sits where the feeling lived.
+  - **Discovered blend**: the first time a blend is reached it becomes a card.
+    Why: blends are the depth of the model; finding them is curiosity, not duty.
+  - **Kids' sticker**: in kids mode the day's drop is a face sticker in the jar,
+    its expression from the day's leading family. Why: the same reward, read by a child.
+  Rewards are derived from the entries every time (never stored), so an import, an
+  edit or a deleted entry keeps the collection right, and a gap is simply no drop.
+  Left out: a weekly story (a replay is a feature of its own, not a daily reward).

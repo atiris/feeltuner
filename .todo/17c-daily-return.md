@@ -9,16 +9,26 @@ People open the app daily because it is a small pleasure, not a duty. All reward
 are local, visible and lasting; missing days costs nothing.
 
 ### Step 1 - Design and build the rewards [opus]
-- [ ] Decide the set (write it into `.specify/product.md` as WHAT/WHY) from these,
+- [x] Decide the set (write it into `.specify/product.md` as WHAT/WHY) from these,
       keep 3-4 that fit together: dew drop collection (each day with a log adds a
       unique drop tinted by that day's feelings, a shelf to play with); city lights
       (a new light, tree or window in the current district per logged day);
       discovered blends (a collectible card the first time a blend is reached);
       weekly story (a short liquid replay of the week every Sunday); kids: a sticker
       or a new face expression in the jar per day. No streak counter, no loss.
-- [ ] Domain (pure, `src/domain/rewards.ts`): rewards derived from entries and dates
+      Done: dew drop, city light, discovered blend, kids' sticker (the day's drop
+      read as a face). Weekly story left out: a replay is a feature, not a daily
+      reward. The city light and the sticker reuse the day reward, so one logged day
+      = one reward shown three ways.
+- [x] Domain (pure, `src/domain/rewards.ts`): rewards derived from entries and dates
       (recomputed, so import and edits stay consistent); unit tests incl. gaps,
       time zones and imported history.
+      Decisions: `rewards(entries)` takes one profile's entries (the caller filters);
+      days are local calendar days (`dayKey`), so a time-zone change moves a log to
+      the day it was on the clock there; the tint is concept ids with summed
+      intensity (the UI mixes colors, the domain stays free of `gfx`); the light's
+      district is `currentDistrict` at the day's end; `earned(before, after)` gives
+      the moment after a save (a new day, new blends; nothing for a second log).
 - [ ] UI: a reward appears with a short liquid moment right after saving (skippable,
       never blocks), a collection view reachable from the menu, guest gets a demo
       collection; texts EN + SK written natively, kind and never guilt-tripping.
