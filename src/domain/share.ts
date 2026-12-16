@@ -2,7 +2,30 @@
 export const SHARE_LEVELS = ['private', 'district', 'feeling', 'full'] as const;
 export type ShareLevel = (typeof SHARE_LEVELS)[number];
 
-/** "What helps me now", love-language style needs; ids are language neutral. */
+/** Relationship needs of the partner record (what I miss, what I give); ids are language neutral. */
+export const RELATIONSHIP_NEEDS = [
+  'words',
+  'time_together',
+  'touch',
+  'help',
+  'gifts_attention',
+  'closeness',
+  'romance',
+  'space',
+  'heard',
+  'fun',
+] as const;
+export type RelationshipNeed = (typeof RELATIONSHIP_NEEDS)[number];
+/** The most a partner record names in one row. */
+export const RELATIONSHIP_NEEDS_MAX = 3;
+
+export const isRelationshipNeed = (v: unknown): v is RelationshipNeed => (RELATIONSHIP_NEEDS as readonly unknown[]).includes(v);
+
+/** Known relationship needs only, once each, in the canonical order, at most three. */
+export const cleanRelationshipNeeds = (ids: readonly unknown[]): RelationshipNeed[] =>
+  RELATIONSHIP_NEEDS.filter((n) => ids.includes(n)).slice(0, RELATIONSHIP_NEEDS_MAX);
+
+/** "What helps me now" needs; ids are language neutral. */
 export const NEEDS = ['presence', 'touch', 'words', 'help', 'time', 'space', 'heard', 'reassure', 'appreciation', 'fairness', 'fun'] as const;
 /** Kid mode keeps the original set. */
 export const KID_NEEDS: readonly Need[] = NEEDS.slice(0, 8);

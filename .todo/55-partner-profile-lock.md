@@ -52,6 +52,38 @@ routes, tests, specs.
       a 4-digit PIN guards against a casual look, not an offline attack on a DB copy.
 
 ### Step 2 - Relationship needs, the partner and intimate types
+Design decided (first session of step 2; only `RELATIONSHIP_NEEDS`, `cleanRelationshipNeeds`,
+`RELATIONSHIP_NEEDS_MAX` in `src/domain/share.ts` are written so far):
+- Partner and intimate records are NOT `Entry` rows: new `src/domain/partner.ts`
+  (`PartnerEntry`: id, time, miss, give, atmosphere?, feelings) and a rewritten
+  `src/domain/intimate.ts` (`IntimateEntry`: id, time, desire?, activity?, satisfaction?;
+  the old scales and note go) live in the `private` store (`PRIVATE_KINDS` += `partner`,
+  `data/partner.ts` like `data/intimate.ts`). Drop `partner` from `ENTRY_KINDS`;
+  `RecordKind` = entry kinds + `partner` + `intimate` (drop its `satisfies EntryKind`);
+  `offeredKinds` adds them only for an adult non-guest, `intimate` only with record sex.
+- "Record sex": `FEATURES` `intimate` -> `sex`, the one opt-in feature: `Profile.on?:
+  Feature[]` (the others stay opt-out in `off`); `featureOn` knows both; backup
+  `cleanProfile` keeps `on` and `off` (it drops `off` today). `dayAreasOf(chosen, sex)`
+  filters `sex` unless on; Fine-tuning offers the day area only with sex on.
+- Day area `sex`: `logDay` splits that rating into a private record (kind `daysex`, id
+  `daysex:<profile>:<day>`), `openDay` merges it back; Patterns shows no sex line
+  (privacy; name it in Done).
+- Sharing one item: TalkBody `note` becomes `{record:'partner', miss, give}` or
+  `{record:'intimate', desire?, satisfaction?, activity?}` (no text); `sealTalk` keeps no
+  content; `People.svelte` renders it; the share button sits in the journal list below.
+- Advice: `partnerGaps(records, now)` in `domain/partner.ts`; `SupportInput.partnerNeeds`;
+  reason `partner` (add to `REASON_CODES`, `reasonHits` for the two scenarios), text
+  `support.reason.partner` names the need (`{need}`); `WhatNow` loads the records (none
+  while locked); never in `buildPrompt`.
+- UI: `kinds/PartnerRecord.svelte` (steps miss, give, atmosphere, feelings like
+  `PeopleRecord`; `composer.partner` with `picking`), `kinds/IntimateRecord.svelte`;
+  `logPartner`/`logIntimate` in `record-log.ts`; no reward, no drop mood; a collapsible
+  list of private records (delete, share) at the top of `JournalEntries`, reloaded when
+  the composer closes. Remove `Intimate.svelte`, route `intimate`, the `ShareSettings`
+  link, `intimate.*` keys; `data.diary` text says private records.
+- Two sessions: 2a = domain, data, advice, feature switch, sharing wire, removal of the
+  old view, unit tests; 2b = composer UI, journal list, day area, e2e, Playwright check,
+  specs, review subagent. Mark each bullet below when its part is done.
 - [ ] "Love languages" become **Relationship needs** (sk "Vzťahové potreby") in code,
       texts and specs. New set `RELATIONSHIP_NEEDS` in `src/domain/share.ts`: `words`,
       `time_together`, `touch`, `help`, `gifts_attention`, `closeness`, `romance`,
