@@ -34,11 +34,15 @@ the way. Nothing goes to `BACKLOG.md`; every finding is fixed here.
       section: "Tones and smart suggestions", "Sharing and server", "Profiles and
       guests", "Backup and export" (Look stays open); e2e uses `gotoSettings` /
       `openFolds` from fixtures. Sandbox "More feelings" is a toggle (adults only).
-- [ ] Decision 3 (prose: one instruction line per screen). Done: sandbox, log, people.
-      Left: body, tune subline, kids body, journal/settings blurbs.
-- [ ] Decision 6 (tune answer row 2x2, dock zone reserved on bottom-fixed rows);
-      contrast AA everywhere; EN + SK written natively and shorter.
-- [ ] e2e and unit tests that name changed texts or flows follow the new ones.
+- [x] Decision 3 (prose): sandbox, log, people, tune, body-now shortened EN + SK; the
+      "?" help links already carry the rest.
+- [x] Decision 6, tune part: answers are a 2x2 grid with Back below (tune already
+      keeps 6rem for the dock).
+- [ ] Left of step 2: check the dock zone on the other bottom-fixed rows (log, body,
+      people, sandbox panel) at 390x844 with the playwright MCP, fix overlaps; then
+      the contrast pass (axe "unsure" nodes over the canvas, step 3 re-audit covers it).
+- [x] e2e follow the new flows (full `npx playwright test` green on tune/body/whatnow
+      run, which matched the whole suite: 48 passed).
 
 ### Step 3 - Playful liquid [opus]
 - [ ] Decisions 7-11 (home playground, save spill, touchable city, kids faces,

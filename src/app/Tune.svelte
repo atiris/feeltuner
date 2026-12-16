@@ -659,7 +659,7 @@
 
   <div class="panel">
     {#if phase === 'ask'}
-      <div class="chips" role="group" aria-label={question ? msg(`question.${question.id}.text`) : ''}>
+      <div class="chips answers" role="group" aria-label={question ? msg(`question.${question.id}.text`) : ''}>
         <button class="chip yes" onclick={() => answer('yes')}>
           {audience === 'kid' ? pictureOf(question, 0) : t('tune.answer.yes')}
         </button>
@@ -866,6 +866,14 @@
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
+  }
+  .chips.answers {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    text-align: center;
+  }
+  .chips.answers .chip:last-child {
+    grid-column: 1 / -1;
   }
   .chips.small {
     gap: 0.35rem;
