@@ -460,7 +460,8 @@
     background: rgb(255 255 255 / 0.08);
   }
   .item[aria-current='page'] {
-    background: color-mix(in oklab, var(--tint) 22%, transparent);
+    color: var(--glass-ink);
+    background: var(--glass-strong);
   }
   /* A small drop tinted by its group. */
   .drop {
