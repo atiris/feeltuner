@@ -1,5 +1,9 @@
+import 'fake-indexeddb/auto';
 import { describe, expect, it, vi } from 'vitest';
-import type { Entry } from '../domain/entry';
+import { diaryEntry, type Entry } from '../domain/entry';
+import { openDb } from '../data/db';
+import { listEntries, saveEntry } from '../data/entries';
+import { saveDiary } from '../data/private-store';
 import type { ReasonCode, SupportInput } from '../domain/support';
 import { parseModelResult } from './parse';
 import { suggestSupport, type Ask } from './suggest';
@@ -61,6 +65,17 @@ describe('parseModelResult', () => {
 });
 
 describe('suggestSupport', () => {
+  it('never sees diary text: the history the app reads holds entries only', async () => {
+    const db = await openDb('t-suggest-diary');
+    await saveEntry(db, entry('worry', 1), { hue: 0, valence: -0.5 });
+    await saveDiary(db, 'default', diaryEntry('d1', NOW - 86_400_000, NOW, 'SECRET-DIARY my boss shouted'));
+    const ask = vi.fn<Ask>(async () => answer(['worry_time'], ['feeling']));
+    await suggestSupport(input({ history: await listEntries(db, 'default') }), ask, NOW);
+    const prompt = ask.mock.calls[0]![0];
+    expect(prompt.system + prompt.user).not.toMatch(/SECRET|shouted/);
+    db.close();
+  });
+
   it('sends ids and English labels only, never a note or a tag', async () => {
     const ask = vi.fn<Ask>(async () => answer(['worry_time'], ['feeling']));
     const r = await suggestSupport(input(), ask, NOW);

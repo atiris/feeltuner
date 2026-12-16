@@ -22,3 +22,4 @@ Search before adding; an entry is worked only when it is named.
 
 - [P1] e2e/field.spec.ts home-city test outdated - plan 91 removed my city and the Worry drop from home; rewrite it against the journal city tab, fix e2e/firstrun.spec.ts:98, and drop the HomeCity mention in src/app/tilt.svelte.ts
 - [P2] Own storage never tried live - `src/storage/` (plan 70) is built from docs only: register Google/Dropbox/OneDrive client ids in `.env.local`, then try connect, write, read, refresh and disconnect for each; open: CORS of Dropbox token/revoke endpoints, OneDrive app folder for work accounts
+- [P2] Diary switch shows in kid mode - `src/app/Me.svelte` lists every FEATURES switch; `diary` is an ADULT_FEATURES one that kid mode never has (plan 59), so hide its switch there (and the diary as a RecordKind in `domain/composer.ts` would retire the Composer-local bead)

@@ -9,7 +9,6 @@ is prose; the runner reads dependencies and slot eligibility from each plan's
 header (`Depends on:`, `Parallel: yes`, `Touches:`). A plan whose Touches overlap
 an earlier open plan waits, so independent plans sit early.
 
-- [P2] 59-diary-dictation.md - sealed diary with on-device dictation (waits for 70 on db.ts)
 - [P2] 60-day-anchors.md - anchors, wins and gratitude on the day record
 - [P3] 56-need-finder.md - after 58, phrase search for feelings and needs
 - [P2] 61-sources-boundaries.md - energy tags and boundary cards

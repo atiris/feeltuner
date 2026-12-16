@@ -72,6 +72,9 @@ export const identityKey = (profileId: string): string => `syncIdentity:${profil
 /** Settings key of a profile's gentle daily reminder (`Reminder` in `reminder.ts`); absent when off. */
 export const reminderKey = (profileId: string): string => `reminder:${profileId}`;
 
+/** Settings key set once a profile without a PIN was told its diary stays unencrypted. */
+export const diaryPlainKey = (profileId: string): string => `diaryPlainSeen:${profileId}`;
+
 export function openDb(name: string = DB_NAME): Promise<Db> {
   return openDB<FeelTunerDB>(name, DB_VERSION, {
     upgrade(db, _old, _new, tx) {

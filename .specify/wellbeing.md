@@ -48,6 +48,28 @@ only where the browser recognizes speech on the device (an on-device mode the pl
 verifies), so no audio leaves the device; elsewhere the keyboard's own dictation is
 the way. No Whisper or other downloaded speech model.
 
+The diary is a page, not a feeling record: no feelings, ratings or share level, at most
+20 000 characters. A profile without a PIN keeps its pages unencrypted, and the diary
+says so once with a way to set a PIN. Feature `diary` in Fine-tuning, on for adults;
+kid mode and guests never have it. The composer's diary bead opens a full-height sheet;
+the page saves itself 2 s after typing and on close, and a page emptied to nothing goes.
+Locking drops the key at once, so at most the last 2 s typed before a lock are lost;
+no decrypted text stays on screen. The journal lists the pages (first line, date, a
+lock when sealed) and its search matches their words only while the profile is open,
+in memory.
+
+On-device speech, checked 2026-12-16: the Web Speech API draft (W3C CG, 27 October
+2026) adds a `processLocally` switch on the recognition and the static
+`SpeechRecognition.available({langs, processLocally})` (`unavailable`, `downloadable`,
+`downloading`, `available`) and `install({langs, processLocally})`; MDN documents
+them (pages of 16 November 2026), and starting with `processLocally` but without the
+language pack fails with `service-not-allowed`. Which Chrome release ships it was not
+confirmed (its Chrome Platform Status page did not load). The app shows the mic only
+when `available` answers `available`, `downloadable` or `downloading`; with
+`downloadable` the first tap calls `install`, so the browser asks and downloads in that
+gesture. A browser that does not keep `processLocally` on gets no dictation. Interim
+words show greyed, final ones go in at the caret.
+
 ## Day anchor: wins and gratitude
 
 The day record gains optional rows: **anchor of the day** (the best moment), **wins

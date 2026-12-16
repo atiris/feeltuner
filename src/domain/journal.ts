@@ -1,5 +1,5 @@
 import type { AreaId } from './area';
-import type { Entry, KeyEvent } from './entry';
+import type { DiaryEntry, Entry, KeyEvent } from './entry';
 import { model as defaultModel, type Audience, type Concept, type FamilyId, type Model } from './model';
 
 const DAY_MS = 86_400_000;
@@ -123,6 +123,15 @@ export interface JournalFilter {
   area?: AreaId;
   /** Inclusive epoch milliseconds. */
   from?: number;
+  /** Words that must all appear in the note, tag or diary text, accents and case ignored. */
+  text?: string;
+}
+
+/** Whether every word of the query appears in one of the texts. */
+export function matchesText(query: string, ...texts: (string | undefined)[]): boolean {
+  const words = fold(query).split(/\s+/).filter(Boolean);
+  const hay = fold(texts.filter(Boolean).join(' '));
+  return words.every((w) => hay.includes(w));
 }
 
 /** Entries that satisfy every given criterion. */
@@ -131,11 +140,21 @@ export function filterEntries(entries: readonly Entry[], f: JournalFilter, m: Mo
   return entries.filter(
     (e) =>
       (f.from === undefined || e.time >= f.from) &&
+      (!f.text || matchesText(f.text, e.note, e.tag, e.areaOther)) &&
       (f.tag === undefined || e.tag === f.tag) &&
       (f.area === undefined || !!e.areas?.includes(f.area)) &&
       (f.conceptId === undefined || e.feelings.some((x) => x.conceptId === f.conceptId)) &&
       (f.family === undefined || e.feelings.some((x) => familyOf.get(x.conceptId) === f.family)),
   );
+}
+
+/**
+ * Diary pages that satisfy the filter: they carry no feeling, tag or area, so any of those
+ * criteria hides them; the text is searched only in memory, after the page was opened.
+ */
+export function filterDiary(pages: readonly DiaryEntry[], f: JournalFilter): DiaryEntry[] {
+  if (f.family || f.conceptId || f.tag || f.area) return [];
+  return pages.filter((p) => (f.from === undefined || p.time >= f.from) && (!f.text || matchesText(f.text, p.text)));
 }
 
 export type TimelineItem = { kind: 'entry'; entry: Entry } | { kind: 'event'; event: KeyEvent };

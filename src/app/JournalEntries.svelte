@@ -1,13 +1,16 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { getDb } from '../data/db';
-  import { activeId } from './session.svelte';
   import { listEvents, listRecords, saveEvent, setEntryDeleted, setEventDeleted, updateEntry } from '../data/entries';
   import { AREAS, type AreaId } from '../domain/area';
-  import { cutText, moodOf, type Entry, type KeyEvent } from '../domain/entry';
+  import { cutText, diaryTitle, moodOf, type DiaryEntry, type Entry, type KeyEvent } from '../domain/entry';
   import BodyFigure from './BodyFigure.svelte';
   import { markFills, sideFor } from './body-figure';
-  import { filterEntries, groupByDay, type JournalFilter } from '../domain/journal';
+  import { filterDiary, filterEntries, groupByDay, type JournalFilter } from '../domain/journal';
+  import { listDiary } from '../data/private-store';
+  import DiaryRecord from './kinds/DiaryRecord.svelte';
+  import { featureOn } from './profile-state.svelte';
+  import { activeId, isGuest, session } from './session.svelte';
   import { FAMILY_IDS, model, type FamilyId } from '../domain/model';
   import { dock } from './dock-state.svelte';
   import { dotSize } from './drop-style';
@@ -53,7 +56,14 @@ import { conceptLabel } from './concept-label';
   let openEntry = $state<Entry | null>(null);
   let whatNowEntry = $state<Entry | null>(null);
   let openEvent = $state<{ event: KeyEvent; isNew: boolean } | null>(null);
+  /** Diary pages, decrypted in memory only while the profile is open; gone with the view on a lock. */
+  let pages = $state.raw<DiaryEntry[]>([]);
+  let openPage = $state<DiaryEntry | null>(null);
+  let allPages = $state(false);
+  let query = $state('');
 
+  /** The personal diary is for grown-ups in their own profile. */
+  const diaryOn = $derived(featureOn('diary') && !dock.kids && !isGuest());
   const from = $derived(range === 'all' ? undefined : Date.now() - Number(range) * DAY_MS);
   const active = $derived(!!family || !!conceptId || !!tag || !!area || range !== 'all');
   const filter = $derived<JournalFilter>({
@@ -62,8 +72,13 @@ import { conceptLabel } from './concept-label';
     ...(tag ? { tag } : {}),
     ...(area ? { area } : {}),
     ...(from !== undefined ? { from } : {}),
+    ...(query.trim() ? { text: query.trim() } : {}),
   });
   const visibleEntries = $derived(filterEntries(entries, filter));
+  /** A few newest pages, all of them on request or while searching. */
+  const PAGES_SHOWN = 3;
+  const visiblePages = $derived(filterDiary(pages, filter));
+  const listedPages = $derived(allPages || filter.text ? visiblePages : visiblePages.slice(0, PAGES_SHOWN));
   const visibleEvents = $derived(from === undefined ? events : events.filter((e) => e.time >= from));
   const days = $derived(groupByDay(visibleEntries, visibleEvents));
   const pageDays = $derived(days.slice(0, shown));
@@ -94,7 +109,12 @@ import { conceptLabel } from './concept-label';
   async function load(): Promise<void> {
     try {
       const db = await getDb();
-      [entries, events] = await Promise.all([listRecords(db, activeId()), listEvents(db, activeId())]);
+      [entries, events, pages] = await Promise.all([
+        listRecords(db, activeId()),
+        listEvents(db, activeId()),
+        // Locked, the pages stay sealed: nothing to list.
+        diaryOn ? listDiary(db, activeId()).catch(() => []) : Promise.resolve([]),
+      ]);
       failed = false;
     } catch {
       failed = true;
@@ -167,6 +187,18 @@ import { conceptLabel } from './concept-label';
     tag = '';
     area = '';
     range = 'all';
+  }
+
+  const pageDate = (time: number): string =>
+    new Date(time).toLocaleDateString(currentLang(), {
+      day: 'numeric',
+      month: 'short',
+      ...(new Date(time).getFullYear() === new Date().getFullYear() ? {} : { year: 'numeric' }),
+    });
+
+  async function pageClosed(): Promise<void> {
+    openPage = null;
+    await load();
   }
 
   async function saveEdited(next: Entry, from: DOMRect | undefined): Promise<void> {
@@ -260,13 +292,49 @@ import { conceptLabel } from './concept-label';
 
 <div class="journal">
   <PrivateRecords />
-  {#if entries.length}
+  {#if entries.length || pages.length}
     <div class="bar">
-      <button type="button" class="chip" aria-expanded={showFilters} onclick={() => (showFilters = !showFilters)}>
-        {t('journal.filters')}{active ? ' •' : ''}
-      </button>
-      <button type="button" class="chip" onclick={addEvent}>{t('journal.addEvent')}</button>
+      <input
+        type="search"
+        class="search"
+        data-testid="journal-search"
+        placeholder={t('journal.search')}
+        aria-label={t('journal.search')}
+        bind:value={query}
+      />
+      {#if entries.length}
+        <button type="button" class="chip" aria-expanded={showFilters} onclick={() => (showFilters = !showFilters)}>
+          {t('journal.filters')}{active ? ' •' : ''}
+        </button>
+        <button type="button" class="chip" onclick={addEvent}>{t('journal.addEvent')}</button>
+      {/if}
     </div>
+  {/if}
+
+  {#if visiblePages.length}
+    <section class="diary" data-testid="journal-diary" aria-labelledby="journal-diary-title">
+      <h3 id="journal-diary-title">{t('diary.title')}</h3>
+      <ul>
+        {#each listedPages as p (p.id)}
+          <li>
+            <button type="button" class="row page" data-page={p.id} onclick={() => (openPage = p)}>
+              <span class="text">
+                <span class="title">{preview(diaryTitle(p.text))}</span>
+                <span class="meta">{pageDate(p.time)}</span>
+              </span>
+              {#if session.profile.pin}
+                <svg class="lock" viewBox="0 0 24 24" role="img" aria-label={t('diary.sealed')}><path d="M7 11V8a5 5 0 0 1 10 0v3M5.5 11h13v9h-13z" /></svg>
+              {/if}
+            </button>
+          </li>
+        {/each}
+      </ul>
+      {#if listedPages.length < visiblePages.length}
+        <button type="button" class="chip soft" onclick={() => (allPages = true)}>
+          {t('diary.all').replace('{n}', String(visiblePages.length))}
+        </button>
+      {/if}
+    </section>
   {/if}
 
   {#if entries.length && showFilters}
@@ -323,9 +391,9 @@ import { conceptLabel } from './concept-label';
 
   {#if failed}
     <p class="note" role="alert">{t('journal.error')}</p>
-  {:else if loaded && (entries.length || events.length) && !days.length}
+  {:else if loaded && (entries.length || events.length || pages.length) && !days.length && !visiblePages.length}
     <p class="note">{t('journal.noMatch')}</p>
-  {:else if loaded && !days.length}
+  {:else if loaded && !days.length && !pages.length}
     <div class="empty" data-testid="journal-empty">
       <p class="note">{t('journal.empty')}</p>
       <button type="button" class="chip pill" onclick={openComposer}>{t('journal.logFirst')}</button>
@@ -427,6 +495,11 @@ import { conceptLabel } from './concept-label';
     onclose={() => (whatNowEntry = null)}
   />
 {/if}
+{#if openPage}
+  {#key openPage.id}
+    <DiaryRecord page={openPage} onclose={() => void pageClosed()} />
+  {/key}
+{/if}
 {#if openEvent}
   <EventSheet
     event={openEvent.event}
@@ -485,6 +558,47 @@ import { conceptLabel } from './concept-label';
   }
   .chip.soft {
     background: transparent;
+  }
+  .search {
+    flex: 1 1 12rem;
+    min-width: 0;
+    min-height: 2.75rem;
+    padding: 0 1rem;
+    font: inherit;
+    color: var(--text);
+    border-radius: 999px;
+    border: 1px solid rgb(255 255 255 / 0.25);
+    background: rgb(255 255 255 / 0.05);
+  }
+  .diary {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.3rem;
+  }
+  .diary h3 {
+    margin: 0;
+    font-size: var(--fs-0);
+    font-weight: 600;
+    color: var(--text-dim);
+  }
+  .diary ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+  .page {
+    min-height: 2.75rem;
+  }
+  .page .lock {
+    flex: none;
+    width: 1.1rem;
+    height: 1.1rem;
+    stroke: var(--text-dim);
   }
   .older {
     align-self: center;

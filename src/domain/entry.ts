@@ -110,6 +110,47 @@ export function cleanBodyLog(raw: Record<string, unknown>): Pick<Entry, 'sleepHo
   };
 }
 
+/** The longest personal diary text. */
+export const DIARY_MAX = 20_000;
+
+/**
+ * One personal diary page: free text only, no ratings, feelings or share level. It lives
+ * in the private store (sealed with the profile key when the profile has a PIN) and never
+ * reaches a snapshot, a share, a kid or guest view or any model input.
+ */
+export interface DiaryEntry {
+  id: string;
+  /** Epoch milliseconds the page was started. */
+  time: number;
+  /** Epoch milliseconds of the latest save. */
+  updated: number;
+  text: string;
+}
+
+/** A clean page: the text cut to `DIARY_MAX`. */
+export const diaryEntry = (id: string, time: number, updated: number, text: string): DiaryEntry => ({
+  id,
+  time,
+  updated,
+  text: cutText(text, DIARY_MAX),
+});
+
+/** Rebuilds a page from decrypted JSON, ignoring anything unknown. */
+export function parseDiary(raw: unknown): DiaryEntry | null {
+  if (typeof raw !== 'object' || raw === null) return null;
+  const r = raw as Record<string, unknown>;
+  if (typeof r.id !== 'string' || typeof r.time !== 'number' || !Number.isFinite(r.time) || typeof r.text !== 'string') return null;
+  const updated = typeof r.updated === 'number' && Number.isFinite(r.updated) ? r.updated : r.time;
+  return diaryEntry(r.id, r.time, updated, r.text);
+}
+
+/** The first non-empty line of a page, the journal's title for it. */
+export const diaryTitle = (text: string): string =>
+  text
+    .split('\n')
+    .map((l) => l.trim())
+    .find(Boolean) ?? '';
+
 /** A key event on the timeline: pinned to an entry, or standing alone. */
 export interface KeyEvent {
   id: string;

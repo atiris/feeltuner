@@ -1,16 +1,17 @@
+import { parseDiary, type DiaryEntry } from '../domain/entry';
 import type { PinRecord } from '../domain/profile';
 import { keyFromSecret, open as openBytes, seal as sealBytes, unb64, type Sealed } from './crypto';
 import type { Db } from './db';
 
 /**
- * Private data of a profile: partner and intimate records, the sex rating of a day; the diary
- * and parked thoughts later.
+ * Private data of a profile: partner and intimate records, the sex rating of a day, the diary;
+ * parked thoughts later.
  * With a PIN every record is sealed with a key derived from that PIN; the key lives only
  * in memory while the profile is unlocked. Without a PIN records stay readable as they are.
  * Every private record lives in the `private` store, so a PIN change can re-encrypt all of them.
  */
 
-export const PRIVATE_KINDS = ['intimate', 'partner', 'daysex'] as const;
+export const PRIVATE_KINDS = ['intimate', 'partner', 'daysex', 'diary'] as const;
 export type PrivateKind = (typeof PRIVATE_KINDS)[number];
 export const isPrivateKind = (v: unknown): v is PrivateKind => PRIVATE_KINDS.some((k) => k === v);
 
@@ -116,6 +117,17 @@ export async function listPrivate(db: Db, profileId: string, kind: PrivateKind):
 }
 
 export const deletePrivate = (db: Db, id: string): Promise<void> => db.delete('private', id);
+
+/** Diary pages are private records: sealed with the profile key when the profile has a PIN. */
+export const saveDiary = (db: Db, profileId: string, entry: DiaryEntry): Promise<void> =>
+  putPrivate(db, { id: entry.id, profileId, kind: 'diary' }, entry);
+
+/** Readable diary pages, newest first; throws while the profile is locked. */
+export async function listDiary(db: Db, profileId: string): Promise<DiaryEntry[]> {
+  return (await listPrivate(db, profileId, 'diary'))
+    .flatMap(({ data }) => parseDiary(data) ?? [])
+    .sort((a, b) => b.time - a.time);
+}
 
 export async function hasPrivate(db: Db, profileId?: string): Promise<boolean> {
   return (await db.getAll('private')).some((r) => profileId === undefined || r.profileId === profileId);

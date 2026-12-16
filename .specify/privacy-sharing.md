@@ -4,7 +4,7 @@
 
 - Profile kinds: `owner` (the main adult), `adult`, `child` (kid mode forced),
   `guest` (ephemeral).
-- Optional PIN per profile; the PIN seals the profile's private partner and intimate records and locks the profile after inactivity.
+- Optional PIN per profile; the PIN seals the profile's private partner and intimate records and diary pages and locks the profile after inactivity.
 - A child profile can be logged into quickly from the owner profile ("log for
   Ema") without leaving the owner's session.
 - Guest mode: started from the owner profile, locked by the owner PIN; the guest sees a
@@ -27,6 +27,13 @@ always private unless one record's needs (partner) or ratings (intimate) are sen
 and sealed, to one partner through the relay (no text travels, the sender keeps no copy of the
 content among the people, the receiver sees it as "a private record just for you"), and never appear in stats,
 the city, child views or exports without a separate confirmation.
+
+The personal diary has no share level: its pages are sealed with the profile key like
+intimate records (plain only on a profile without a PIN, which the diary says once),
+never shared, never in a snapshot, the city, stats, a kid or guest view, and never in
+any model input; dictation into it runs only on the device. The encrypted backup carries the pages
+sealed as they are stored, so they open on a new device with the same PIN; the plain
+export leaves them out.
 
 An entry's `place` (where the person was) never leaves the device at any level: not in
 snapshots, not to the AI, not in the aggregate; only the person's own backup carries it.

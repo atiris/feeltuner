@@ -14,7 +14,7 @@
   import { circleLogged, isCircle } from '../domain/people';
   import { withPain } from '../domain/body';
   import { dayAreasOf, hasOverall } from '../domain/day';
-  import { besideMarked, BUBBLE_H, LABEL_W, MARKED_R, pickerRoom, pickerSlots } from './composer-math';
+  import { besideMarked, BUBBLE_H, composerLayout, LABEL_W, MARKED_R, pickerRoom, pickerSlots } from './composer-math';
   import { dockPoint, type Point } from './dock-math';
   import {
     pickArea,
@@ -31,7 +31,8 @@
   } from './composer-state.svelte';
   import { logBody, logCircle, logDay, logIntimate, logPartner } from './record-log';
   import { featureOn } from './profile-state.svelte';
-  import { session } from './session.svelte';
+  import { isGuest, session } from './session.svelte';
+  import DiaryRecord from './kinds/DiaryRecord.svelte';
   import BodyRecord from './kinds/BodyRecord.svelte';
   import DayRecord from './kinds/DayRecord.svelte';
   import PeopleRecord from './kinds/PeopleRecord.svelte';
@@ -76,10 +77,28 @@
     intimate: 'M15 4a8 8 0 1 0 5 12A7 7 0 0 1 15 4z',
     around: 'M8 9m-2.5 0a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0M16.5 9.5m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0M3.5 19c0-3 2.2-4.5 4.5-4.5s4.5 1.5 4.5 4.5M14 15c.8-.4 1.6-.5 2.5-.5 2 0 4 1.2 4 4.5',
   };
+  const DIARY_ICON = 'M6 3.5h10.5a1.5 1.5 0 0 1 1.5 1.5v14.5a1 1 0 0 1-1 1H6zM9 3.5v17M12 8h3.5M12 11h3.5';
 
   const audience = $derived(dock.kids ? 'kid' : 'adult');
-  const geo = $derived(composerGeometry());
   const kinds = $derived(kindsOffered());
+  /**
+   * The personal diary is not a record type: its bead ends the kind row and opens a sheet of
+   * its own. Never for kids, guests or the sandbox; Misty's point does not depend on the count.
+   */
+  const diaryOn = $derived(featureOn('diary') && !dock.kids && !composer.sandbox && !isGuest());
+  const geo = $derived(
+    diaryOn
+      ? composerLayout(composer.screen.vw, composer.screen.vh, gfx.params.radius, composer.screen.safe, kinds.length + 1)
+      : composerGeometry(),
+  );
+  let diaryOpen = $state(false);
+
+  /** A stored page closes the composer like any saved record; an empty one returns to it. */
+  function diaryClosed(stored: boolean): void {
+    diaryOpen = false;
+    if (stored) closeComposer();
+    else void tick().then(() => root?.querySelector<HTMLElement>('[data-kind="diary"]')?.focus());
+  }
   const circleKind = $derived(isCircle(composer.kind) ? composer.kind : null);
   /** Body, day, family and around records hide the feeling picker: their own controls sit above Misty (a circle record's feelings step brings the picker back). */
   const feelingKind = $derived(
@@ -725,7 +744,23 @@
           <span class="name kind-name">{t(`composer.kind.${kind}`)}</span>
         </button>
       {/each}
+      {#if diaryOn}
+        <button
+          type="button"
+          class="control kind"
+          data-role="kind"
+          data-kind="diary"
+          aria-pressed={diaryOpen}
+          style:--x="{geo.kinds[kinds.length]?.x ?? geo.misty.x}px"
+          style:--y="{geo.kinds[kinds.length]?.y ?? geo.misty.y}px"
+          onclick={() => (diaryOpen = true)}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d={DIARY_ICON} /></svg>
+          <span class="name kind-name">{t('composer.kind.diary')}</span>
+        </button>
+      {/if}
     </div>
+    {#if diaryOpen}<DiaryRecord page={null} onclose={diaryClosed} />{/if}
 
     <MistySays at={geo.bubble} {...says} />
     {#if feelingKind}

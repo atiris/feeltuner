@@ -7,7 +7,8 @@ import { openDb, type Db } from './db';
 import { saveEntry, saveRecord, setEntryDeleted } from './entries';
 import { dayRecord } from '../domain/day';
 import { listIntimate, saveIntimate } from './intimate';
-import { dropKey } from './private-store';
+import { dropKey, listDiary, saveDiary } from './private-store';
+import { diaryEntry } from '../domain/entry';
 import { setNeedsStatus } from './share';
 import { savePerson } from './people';
 import { intimateEntry } from '../domain/intimate';
@@ -154,6 +155,30 @@ describe('backup', () => {
     expect(await mergeBackup(guarded, withDiary)).toMatchObject({ diary: 'skipped' });
     expect((await unlockProfile(guarded, OWNER_ID, '1234')).ok).toBe(false);
     expect((await unlockProfile(guarded, OWNER_ID, '5678')).ok).toBe(true);
+    dropKey();
+  });
+
+  it('carries diary pages sealed as stored and opens them with the PIN on the new device', async () => {
+    const from = await seeded();
+    await setPin(from, OWNER_ID, '1234');
+    await unlockProfile(from, OWNER_ID, '1234');
+    const page = diaryEntry('p1', 10, 10, 'Morning by the lake, quiet and slow.');
+    await saveDiary(from, OWNER_ID, page);
+    dropKey();
+    const data = await collectBackup(from, { private: true });
+    expect(data.private?.map((r) => r.kind)).toEqual(['diary']);
+    const file = await encryptBackup(data, 'pass-word');
+    expect(JSON.stringify(data)).not.toContain('lake');
+    expect(plainExport(data)).not.toContain('p1');
+
+    const read = await readBackup(file, 'pass-word');
+    if (!read.ok) throw new Error('unreadable');
+    const to = await fresh();
+    await addTestProfile(to, OWNER_ID, 'owner');
+    expect(await mergeBackup(to, read.data)).toMatchObject({ diary: 'imported' });
+    await expect(listDiary(to, OWNER_ID)).rejects.toThrow();
+    expect((await unlockProfile(to, OWNER_ID, '1234')).ok).toBe(true);
+    expect(await listDiary(to, OWNER_ID)).toEqual([page]);
     dropKey();
   });
 
