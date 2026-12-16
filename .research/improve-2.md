@@ -100,7 +100,7 @@ Pairing and connection
    file unchanged, no nagging, nothing when nobody is paired. Files: new
    `app/share-out.ts`, save paths (`QuickLog`, `Tune`, `EntrySheet`, `ShareSettings`).
    Check: e2e relay spec: a flagged entry appears on the partner's side without "send".
-4. [ ] **Share in the check-in** - WHAT: once someone is paired, the quick log's last
+4. [x] **Share in the check-in** - WHAT: once someone is paired, the quick log's last
    step shows who sees the entry (the share chips with the default chosen) and the
    "let's talk" flag at full. WHY: brief "check-in 2-3 taps + optional share switch".
    Keeps: one optional tap, hidden for people who never paired. Files: `AreaAfter.svelte`
