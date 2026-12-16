@@ -30,8 +30,10 @@ function reachable(m: Model, audience: Audience, depth: number): Set<string> {
     const q = byId.get(qid)!;
     for (const a of ['yes', 'no', 'maybe'] as const) {
       const w = weights.map((x, i) => x * answerFactor(q, a, pool[i]!));
+      // Fewer than 3 others at or above x means x beats the 4th largest weight.
+      const fourth = [...w].sort((a, b) => b - a)[3] ?? -Infinity;
       w.forEach((x, i) => {
-        if (w.filter((y, j) => j !== i && y >= x).length < 3) found.add(pool[i]!.id);
+        if (x > fourth) found.add(pool[i]!.id);
       });
       if (asked.length + 1 < depth) {
         for (const n of q.next) if (!asked.includes(n)) walk(n, w, [...asked, qid]);

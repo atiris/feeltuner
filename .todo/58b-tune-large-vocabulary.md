@@ -1,0 +1,36 @@
+# 58b - Question engine and tests for the 132-concept vocabulary
+
+Spec: `.specify/emotion-model.md` (Question graph, Tree), `.specify/wellbeing.md`
+(Emotion vocabulary). Plan 58 grew the model from 59 to 132 concepts; the model and
+locale tests are green, but tests outside its Touches still assume the small model.
+
+Depends on: 58-emotion-vocabulary.md
+Parallel: yes
+Touches: `src/domain/tune.ts`, `src/domain/tune.test.ts`, `src/domain/composer.test.ts`, `src/domain/journal.test.ts`
+Touch notes: `src/domain/tune.ts` (+ test), `src/domain/composer.test.ts`, `src/domain/journal.test.ts`; `src/content/model.json` tags only if the engine fix needs them (then also run `npx vitest run src/domain/model.test.ts`).
+
+Failing after 58 (`npx vitest run src/domain`):
+- `tune.test.ts`: gratitude is not in the result after 4 questions (close, felt_heard,
+  felt_loved win); shame and loneliness are no longer narrowed to their family. Raising
+  `SPLIT_POOL` to 32 or 48 fixes gratitude and shame but breaks frustration and keeps
+  loneliness failing: the engine needs a real change (e.g. ask the family question
+  earlier, or split by family weight), not a constant. Keep 4 adult questions at most.
+- `composer.test.ts`: the loss layer now has `tired_of_it` as a top feeling, the
+  dejection arc has `discouraged`: update the expected lists (data is right).
+- `journal.test.ts`: "nervous" is now its own concept (anxiety lost that alias) and
+  "longing" is now a concept (loneliness lost the alias; sk "tuzba" now finds
+  `longing`): update the expectations to the new concepts.
+
+### Step 1 - Engine and expectations [opus]
+- [ ] Fix the Tune engine so every case in `tune.test.ts` passes with the 132 concepts.
+- [ ] Update `composer.test.ts` and `journal.test.ts` expectations, and `src/app/face.test.ts` (new core `longing` makes 9 cores: the count and the unique-face check need a face for it).
+- [ ] `npx vitest run src/domain` green.
+
+### Step 2 - UI check at 390x844 [sonnet]
+- [ ] Playwright MCP (plan 58 could not run a browser): unfold every family in the
+      composer, search a few new words in en and sk (natesenie, odcudzenie, left out),
+      open the city; no overflow, Slovak labels fit; then 1440x900.
+
+## Finish
+`npm run check`, `npm test`, `npm run e2e -- composer journal city`, `git diff --check`;
+move to `.todo/.done/`.

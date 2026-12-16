@@ -6,7 +6,7 @@ language changes.
 
 ## Concepts
 
-About 60 concepts, each with: `id`, `family`, `valence` (-2..2), `arousal` (0..4),
+About 130 concepts, each with: `id`, `family`, `valence` (-2..2), `arousal` (0..4),
 appraisal tags (`control`: high/low, `certainty`: certain/uncertain, `focus`:
 self/act/other/situation, `time`: past/now/future, `social`: alone/public/close),
 `level` (`core` = kids and quick, `extended` = adult default, `deep`), and a color
@@ -16,15 +16,15 @@ Families (from the owner's taxonomy, each with one hue band):
 
 | id | name | valence / arousal | examples |
 |---|---|---|---|
-| threat | Threat and escape | neg / high | anxiety, fear, panic, worry |
-| obstacle | Obstacle and confrontation | neg / high | irritation, frustration, anger, contempt |
-| rejection | Rejection | neg / mid | disgust, aversion |
-| loss | Loss and low energy | neg / low | sadness, hurt, feeling down, emptiness, despair, worthlessness |
-| social | Social self | neg-mixed / mid | embarrassment, shame, guilt, envy, jealousy |
-| approach | Approach and activation | pos / mid-high | curiosity, anticipation, joy, amusement, enthusiasm, pride |
-| calm | Calm and closeness | pos / low-mid | calm, relief, gratitude, affection, awe, hope, acceptance |
-| connection | Being with others | both poles | felt loved, accepted, heard, safe / rejected, overlooked, misunderstood |
-| mixed | Borderline and mixed | context | surprise, confusion, nostalgia, ambivalence |
+| threat | Threat and escape | neg / high | anxiety, fear, panic, worry, dread, overwhelmed |
+| obstacle | Obstacle and confrontation | neg / high | irritation, frustration, anger, contempt, indignant, impatience |
+| rejection | Rejection | neg / mid | disgust, aversion, disapproval, distrust |
+| loss | Loss and low energy | neg / low | sadness, hurt, feeling down, emptiness, despair, regret, numb |
+| social | Social self | neg-mixed / mid | embarrassment, shame, guilt, remorse, envy, jealousy |
+| approach | Approach and activation | pos / mid-high | curiosity, anticipation, joy, enthusiasm, pride, courage, flow |
+| calm | Calm and closeness | pos / low-mid | calm, serenity, relief, gratitude, compassion, hope, self-compassion |
+| connection | Being with others | both poles | felt loved, close, belonging, heard, safe / longing, rejected, left out, distant |
+| mixed | Borderline and mixed | context | surprise, shock, confusion, nostalgia, ambivalence, torn |
 
 Coverage base (owner, 2026-12-16): the words and categories of the common feelings
 wheel (e.g. the emotion-wheel image on https://daylio.net/how-to-track-moods/) may be
