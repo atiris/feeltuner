@@ -61,6 +61,8 @@ export interface Concept {
   level: Level;
   /** The nearest neighbor the `contrast` text compares against. */
   contrast: string;
+  /** Negative concepts only: the positive concept that is a realistic next step out of it. */
+  toward?: string;
   /** Optional per-concept nudge on top of the derived color. */
   shift?: Partial<Oklch>;
 }
@@ -325,6 +327,9 @@ export function modelErrors(m: Model): string[] {
       if (!allowed.includes(c.tags?.[name])) err(`${at}: tag ${name} "${c.tags?.[name]}" invalid`);
     }
     if (c.contrast === c.id || !concepts.has(c.contrast)) err(`${at}: contrast "${c.contrast}" invalid`);
+    const way = m.concepts.find((o) => o.id === c.toward);
+    if (c.valence < 0 && (!way || way.valence <= 0)) err(`${at}: toward "${c.toward}" is not a positive concept`);
+    if (c.valence >= 0 && c.toward !== undefined) err(`${at}: toward only belongs to negative concepts`);
   }
 
   for (const b of m.bodyStates) {

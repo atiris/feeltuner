@@ -44,6 +44,28 @@ describe('suggestConcepts', () => {
     expect(new Set(list).size).toBe(8);
   });
 
+  it('offers the way-out feeling of a negative latest entry once', () => {
+    const entries = [entry('1', NOW - DAY, ['calm', 'relief', 'relief']), entry('2', NOW, ['worry'])];
+    const list = suggestConcepts(entries, 'adult', 8, NOW);
+    expect(list.filter((id) => id === 'relief')).toHaveLength(1);
+    expect(list).toHaveLength(8);
+    expect(suggestConcepts([entry('3', NOW, ['sadness'])], 'adult', 8, NOW)).toContain('hope');
+  });
+
+  it('offers calm to a child, who sees only core concepts', () => {
+    const list = suggestConcepts([entry('1', NOW, ['worry'])], 'kid', 8, NOW);
+    expect(list).toContain('calm');
+    expect(list).not.toContain('relief');
+  });
+
+  it('leaves the list alone when the latest entry is not negative or there is none', () => {
+    const positive = suggestConcepts([entry('1', NOW, ['joy'])], 'adult', 8, NOW);
+    expect(positive[0]).toBe('joy');
+    expect(positive).not.toContain('relief');
+    const none = suggestConcepts([], 'adult', 8, NOW);
+    expect(none).not.toContain('relief');
+  });
+
   it('keeps kids to core concepts', () => {
     const extended = model.concepts.find((c) => c.level !== 'core')!.id;
     const list = suggestConcepts([entry('1', NOW, [extended])], 'kid', 8, NOW);

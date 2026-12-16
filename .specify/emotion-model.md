@@ -93,3 +93,30 @@ translated word by word; where meanings differ, the label is the nearest native 
 and the gloss carries the nuance. A language switch is allowed at any time; a
 one-time note says wording may feel slightly different while records stay identical.
 A test enforces key parity and markdown validity.
+
+### Way-out feelings (`toward`)
+
+Every negative concept names one positive concept that is a realistic next step out
+of it, not a jump to its opposite. The quick "How do you feel?" row always offers the
+way-out feeling of the profile's latest negative main feeling, so logging also invites
+noticing the first step toward feeling better. A child profile sees only core
+concepts, so when the way-out feeling is not core it offers `calm`.
+
+| from | toward | from | toward |
+|---|---|---|---|
+| worry | relief | anxiety | calm |
+| fear | felt_safe | panic | calm |
+| stress | relief | irritation | calm |
+| frustration | relief | anger | calm |
+| resentment | acceptance | contempt | acceptance |
+| disgust | relief | aversion | calm |
+| disapproval | acceptance | disappointment | hope |
+| sadness | hope | grief | acceptance |
+| boredom | curiosity | loneliness | felt_heard |
+| emptiness | hope | helplessness | confidence |
+| hopelessness | hope | embarrassment | felt_accepted |
+| shame | felt_accepted | guilt | acceptance |
+| envy | contentment | jealousy | felt_loved |
+| inadequacy | confidence | felt_rejected | felt_accepted |
+| felt_overlooked | felt_heard | felt_misunderstood | felt_heard |
+| betrayed | felt_safe | confusion | calm |

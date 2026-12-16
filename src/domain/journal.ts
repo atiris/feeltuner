@@ -10,7 +10,9 @@ const allowed = (c: Concept, audience: Audience): boolean => audience === 'adult
 
 /**
  * The concepts to offer first in the quick log: the profile's recent and frequent ones,
- * topped up with the core concepts, one family at a time so the start is varied.
+ * topped up with the core concepts, one family at a time so the start is varied. When
+ * the latest entry's main feeling is negative, its way-out feeling (`toward`) is
+ * always among them.
  */
 export function suggestConcepts(
   entries: readonly Entry[],
@@ -43,6 +45,16 @@ export function suggestConcepts(
       }
     }
     if (!added) break;
+  }
+  const latest = entries.reduce<Entry | undefined>((a, e) => (!a || e.time > a.time ? e : a), undefined);
+  const main = latest?.feelings.reduce<Entry['feelings'][number] | undefined>(
+    (a, f) => (!a || f.intensity > a.intensity ? f : a),
+    undefined,
+  );
+  const from = m.concepts.find((c) => c.id === main?.conceptId);
+  if (from && from.valence < 0 && from.toward) {
+    const way = usable.has(from.toward) ? from.toward : 'calm';
+    return [...out.filter((id) => id !== way).slice(0, limit - 1), way];
   }
   return out;
 }

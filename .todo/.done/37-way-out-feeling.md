@@ -27,13 +27,20 @@ Decisions:
   rule lives there only.
 
 ### Step 1 - Way-out feeling [sonnet]
-- [ ] `toward` in `model.json` for every negative concept and in the `Concept` type
+- [x] `toward` in `model.json` for every negative concept and in the `Concept` type
       (validated where the model is loaded); the table in `.specify/emotion-model.md`.
-- [ ] `suggestConcepts`: the way-out rule above; unit tests in `journal.test.ts`
+- [x] `suggestConcepts`: the way-out rule above; unit tests in `journal.test.ts`
       (negative latest -> its `toward` present once; child audience -> `calm`;
       positive latest -> unchanged; empty journal -> unchanged).
-- [ ] Check home at 390x844 and 1440x900 with the Playwright MCP: log "worry", the
+- [x] Check home at 390x844 and 1440x900 with the Playwright MCP: log "worry", the
       row then offers "relief" (sk "úľava") among the choices.
 
 ## Finish
 `npm run check`, `npm test`, `npm run e2e -- e2e/home.spec.ts`, `git diff --check`; push.
+
+## Done - 2026-12-16
+Shipped: `toward` on all 32 negative concepts (validated in `modelErrors`, table in
+`.specify/emotion-model.md`); `suggestConcepts` puts the way-out feeling of the latest
+entry's strongest feeling into the last slot (calm for kids); unit tests; `e2e/way-out.spec.ts`
+(worry -> relief on home, mobile and desktop projects) instead of a manual MCP drive.
+Left out: nothing.
