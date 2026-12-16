@@ -8,6 +8,7 @@
  */
 
 import { inContact } from './field';
+import { BACKGROUND_LOOKS, type GlassLook } from './looks';
 
 export interface GlassDrop {
   x: number;
@@ -30,12 +31,10 @@ export interface GlassDrop {
   vy: number;
 }
 
-/** Most drops the glass holds (the `high` tier); `low` shows half. */
-export const MAX_GLASS = 40;
-/** Seconds between two slides anywhere on the glass, on average. */
-export const SLIDE_EVERY = 4.5;
-const R_MIN = 1.6;
-const R_MAX = 15;
+/** Drops on the glass on the `high` tier in look A (`low` shows half); a look scales it. */
+export const GLASS_COUNT = 40;
+/** Most drops the glass map can draw (keep in step with `glass.frag.glsl`). */
+export const MAX_GLASS = 64;
 /** Seconds a drop takes to swell before it slides. */
 const SWELL_S = 0.7;
 /** Seconds a new drop takes to condense. */
@@ -47,17 +46,33 @@ export class Glass {
   readonly drops: GlassDrop[] = [];
   private w = 0;
   private h = 0;
-  private count = MAX_GLASS;
+  private base = GLASS_COUNT;
+  private count = GLASS_COUNT;
   private seed: number;
+  look: GlassLook = BACKGROUND_LOOKS.A.glass;
 
   constructor(seed = 7) {
     this.seed = seed >>> 0 || 1;
   }
 
-  /** How many drops to keep (at most MAX_GLASS). */
+  /** The tier's drop count in look A; the look scales it (at most MAX_GLASS). */
   setCount(n: number, t: number): void {
-    this.count = Math.max(0, Math.min(MAX_GLASS, Math.round(n)));
+    this.base = n;
+    this.recount();
     if (this.w) this.fill(t, false);
+  }
+
+  /** Switches the look: the glass is laid out afresh with resting drops of the new kind. */
+  setLook(look: GlassLook, t: number): void {
+    if (look === this.look) return;
+    this.look = look;
+    this.recount();
+    this.drops.length = 0;
+    if (this.w) this.fill(t, true);
+  }
+
+  private recount(): void {
+    this.count = Math.max(0, Math.min(MAX_GLASS, Math.round(this.base * this.look.density)));
   }
 
   /**
@@ -100,7 +115,7 @@ export class Glass {
         case 'rest':
           if (t >= d.next) {
             d.state = 'swell';
-            d.grow = Math.min(d.r * 1.18, R_MAX * 1.3);
+            d.grow = Math.min(d.r * 1.18, this.look.rMax * 1.3);
           }
           break;
         case 'condense':
@@ -125,7 +140,8 @@ export class Glass {
     d.x0 = d.x;
     d.y0 = d.y;
     // Heavier drops run further and faster.
-    d.dist = d.r * (2 + this.random() * 5);
+    const [short, long] = this.look.run;
+    d.dist = d.r * (short + this.random() * (long - short));
     d.dur = 0.8 + this.random() * 1.2 + d.r * 0.04;
     d.vy = 0;
   }
@@ -142,7 +158,7 @@ export class Glass {
       if (o === d || o.state === 'condense') continue;
       if (inContact(Math.hypot(o.x - d.x, o.y - d.y), o.r, d.r)) {
         // Swallows the other: area adds up, and the extra weight carries it a bit further.
-        d.r = Math.min(Math.hypot(d.r, o.r), R_MAX * 1.6);
+        d.r = Math.min(Math.hypot(d.r, o.r), this.look.rMax * 1.6);
         d.dist += o.r * 1.5;
         d.dur += 0.3;
         this.respawn(o);
@@ -157,14 +173,23 @@ export class Glass {
 
   private rest(d: GlassDrop, t: number): void {
     d.state = 'rest';
-    // Each drop on its own exponential timer: together about one slide per SLIDE_EVERY.
-    d.next = t - Math.log(1 - this.random()) * SLIDE_EVERY * Math.max(this.count, 1);
+    // Each drop on its own exponential timer: together about one slide per `slideEvery`.
+    d.next = t - Math.log(1 - this.random()) * this.look.slideEvery * Math.max(this.count, 1);
   }
 
   /** Moves a drop to a free spot where it condenses again. */
   private respawn(d: GlassDrop): void {
     const at = this.freeSpot(this.size());
-    Object.assign(d, { x: at.x, y: at.y, x0: at.x, y0: at.y, r: 0, grow: at.r, vy: 0, state: 'condense' });
+    Object.assign(d, {
+      x: at.x,
+      y: at.y,
+      x0: at.x,
+      y0: at.y,
+      r: 0,
+      grow: at.r,
+      vy: 0,
+      state: 'condense',
+    });
     d.seed = this.random();
   }
 
@@ -194,10 +219,10 @@ export class Glass {
     }
   }
 
-  /** Many tiny, few large. */
+  /** Many tiny, few large (how many tiny: the look's size curve). */
   private size(): number {
-    const u = this.random();
-    return R_MIN + (R_MAX - R_MIN) * u * u * u;
+    const { rMin, rMax, sizePow } = this.look;
+    return rMin + (rMax - rMin) * this.random() ** sizePow;
   }
 
   /** A random spot that does not touch another drop (a few tries, then any). */

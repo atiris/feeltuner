@@ -5,7 +5,8 @@ import { hitsDrop, type DropParams, type DropPlacement } from './drop-params';
 import { WATER, type Field } from './field';
 import { FieldPass } from './field-pass';
 import { GlassPass } from './glass-pass';
-import { MAX_GLASS, type Glass } from './glass';
+import { GLASS_COUNT, type Glass } from './glass';
+import { BACKGROUND_LOOKS, MISTY_LOOKS, type StageLooks } from './looks';
 import {
   RenderLoop,
   bindTarget,
@@ -23,8 +24,8 @@ import type { Tier } from './tiers';
 /** Balls the field may hold per tier: `low` draws fewer. */
 export const fieldCapacity = (tier: Tier): number => (tier === 'low' ? 32 : 64);
 
-/** Droplets on the glass per tier: `high` shows them all, the others half. */
-export const glassCount = (tier: Tier): number => (tier === 'high' ? MAX_GLASS : MAX_GLASS / 2);
+/** Droplets on the glass per tier in look A: `high` shows them all, the others half. */
+export const glassCount = (tier: Tier): number => (tier === 'high' ? GLASS_COUNT : GLASS_COUNT / 2);
 
 /** Seconds on the clock the glass runs on (it keeps time while the stage sleeps). */
 export const glassClock = (): number => performance.now() / 1000;
@@ -41,6 +42,8 @@ export function swirlColors(lab: Lab): [Rgb, Rgb] {
 export interface Stage {
   readonly tier: Tier;
   setParams(params: DropParams): void;
+  /** The look variants of the backdrop with its glass and of Misty. */
+  setLooks(looks: StageLooks): void;
   place(placement: DropPlacement): void;
   /** Pointer in viewport CSS px; `mouse` false for touch and pen. */
   pointerMove(x: number, y: number, mouse: boolean): void;
@@ -82,6 +85,7 @@ export function createGlStage(
   initialTier: 'high' | 'low',
   initialParams: DropParams,
   initialPlace: DropPlacement,
+  initialLooks: StageLooks,
   field: Field,
   glass: Glass,
 ): Stage | null {
@@ -89,8 +93,10 @@ export function createGlStage(
   if (!gl) return null;
 
   let tier: Tier = initialTier;
+  let looks = initialLooks;
   field.capacity = fieldCapacity(tier);
   glass.setCount(glassCount(tier), glassClock());
+  glass.setLook(BACKGROUND_LOOKS[looks.backdrop].glass, glassClock());
   let params = initialParams;
   let place = initialPlace;
   let time = 0;
@@ -100,7 +106,6 @@ export function createGlStage(
   let probeLast = 0;
   let probeDone: ((ms: number[]) => void) | null = null;
   const body = new DropBody({ wobble: params.wobble, arousal: params.arousal });
-  const colors = backdropColors();
   let backdrop: Backdrop;
   let dropPass: DropPass;
   let fieldPass: FieldPass;
@@ -113,7 +118,7 @@ export function createGlStage(
 
   const build = (): void => {
     scene = null;
-    backdrop = new Backdrop(gl, colors);
+    backdrop = new Backdrop(gl, backdropColors(looks.backdrop));
     dropPass = new DropPass(gl);
     fieldPass = new FieldPass(gl);
     glassPass = new GlassPass(gl);
@@ -154,13 +159,13 @@ export function createGlStage(
     for (const e of field.drain()) bigMoment(e.x, e.y, e.r, e.lab);
     const back = backdrop.render(width, height, time);
     const dye = swirl.step(dt, width, height);
-    const wet = glassPass.render(width, height, px, glass.drops);
+    const wet = glassPass.render(width, height, px, glass);
     // The glass is never empty, so the field pass always runs.
     scene = ensureTarget(gl, scene, width, height);
     bindTarget(gl, scene);
     fieldPass.render(back, dye, swirl.amount(), width, height, px, time, field, wet);
     bindTarget(gl, null, canvas);
-    dropPass.render(scene.tex, width, height, px, place, params, body.shape());
+    dropPass.render(scene.tex, width, height, px, place, params, body.shape(), MISTY_LOOKS[looks.misty]);
 
     if (probeLeft > 0) {
       if (probeLast) probeTimes.push(now - probeLast);
@@ -205,6 +210,14 @@ export function createGlStage(
       params = next;
       body.params.wobble = next.wobble;
       body.params.arousal = next.arousal;
+      touched();
+    },
+    setLooks(next) {
+      if (next.backdrop !== looks.backdrop) {
+        backdrop.setColors(backdropColors(next.backdrop));
+        glass.setLook(BACKGROUND_LOOKS[next.backdrop].glass, glassClock());
+      }
+      looks = next;
       touched();
     },
     place(next) {

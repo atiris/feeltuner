@@ -1,5 +1,6 @@
 import { bindTarget, createProgram, deleteTarget, drawFullscreen, ensureTarget, type Target } from './gl';
-import { MAX_GLASS, glassStretch, type GlassDrop } from './glass';
+import { MAX_GLASS, glassStretch, type Glass } from './glass';
+import type { GlassLook } from './looks';
 import frag from './shaders/glass.frag.glsl?raw';
 
 /** The largest lens offset the glass map stores, CSS px (the field pass reads it back). */
@@ -16,17 +17,19 @@ export class GlassPass {
   private readonly packed = new Float32Array(MAX_GLASS * 4);
   private drawn = new Float32Array(0);
   private drawnScale = 0;
+  private drawnLook: GlassLook | null = null;
 
   constructor(private readonly gl: WebGL2RenderingContext) {
-    this.prog = createProgram(gl, 'glass', frag, ['uPx', 'uReach', 'uGlassCount', 'uGlass'] as const);
+    this.prog = createProgram(gl, 'glass', frag, ['uPx', 'uReach', 'uGlassCount', 'uGlass', 'uLook'] as const);
   }
 
   /**
    * `scale` converts CSS px (y down) to drawing-buffer px (y up). Each drop packs its
    * stretch and seed into one float. Leaves the map's framebuffer bound when it draws.
    */
-  render(width: number, height: number, scale: number, drops: readonly GlassDrop[]): WebGLTexture {
+  render(width: number, height: number, scale: number, glass: Pick<Glass, 'drops' | 'look'>): WebGLTexture {
     const { gl, prog, packed } = this;
+    const { drops, look } = glass;
     const wet = drops.filter((d) => d.r > 0.5).slice(0, MAX_GLASS);
     wet.forEach((d, i) => {
       const pack = Math.floor(glassStretch(d) * 100) + d.seed * 0.99;
@@ -34,7 +37,9 @@ export class GlassPass {
     });
     const now = packed.subarray(0, wet.length * 4);
     const fresh = this.target?.width === width && this.target.height === height;
-    if (fresh && scale === this.drawnScale && sameValues(now, this.drawn)) return this.target!.tex;
+    if (fresh && scale === this.drawnScale && look === this.drawnLook && sameValues(now, this.drawn)) {
+      return this.target!.tex;
+    }
 
     this.target = ensureTarget(gl, this.target, width, height);
     bindTarget(gl, this.target);
@@ -43,9 +48,11 @@ export class GlassPass {
     gl.uniform1f(prog.u.uReach, GLASS_REACH * scale);
     gl.uniform1i(prog.u.uGlassCount, wet.length);
     if (wet.length) gl.uniform4fv(prog.u.uGlass, now);
+    gl.uniform2f(prog.u.uLook, look.cover, look.light);
     drawFullscreen(gl);
     this.drawn = now.slice();
     this.drawnScale = scale;
+    this.drawnLook = look;
     return this.target.tex;
   }
 

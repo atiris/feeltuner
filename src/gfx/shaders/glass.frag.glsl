@@ -7,12 +7,13 @@
 // the drop replaces what lies behind it. Canvas px, y up.
 precision highp float;
 
-#define MAX_GLASS 40
+#define MAX_GLASS 64
 
 uniform float uPx;    // canvas px per CSS px
 uniform float uReach; // the largest lens offset, canvas px
 uniform int uGlassCount;
 uniform vec4 uGlass[MAX_GLASS]; // x, y, radius, floor(stretch * 100) + seed * 0.99
+uniform vec2 uLook; // the look's cover (how much a drop replaces) and light strength
 
 out vec4 outColor;
 
@@ -32,8 +33,8 @@ void main() {
     float a = atan(p.y, p.x);
     float rr = r * (1.0 + 0.06 * sin(2.0 * a + seed) + 0.04 * sin(3.0 * a + seed * 2.7) - 0.07 * sin(a));
     float e = len - rr;
-    // Unobtrusive: the drop only half replaces what lies behind it.
-    float cover = clamp(0.5 - e, 0.0, 1.0) * 0.55;
+    // Unobtrusive: the drop only partly replaces what lies behind it.
+    float cover = clamp(0.5 - e, 0.0, 1.0) * uLook.x;
     if (cover <= best.a) continue;
     float u = clamp(len / rr, 0.0, 1.0);
     vec2 dir = len > 1e-3 ? p / len : vec2(0.0);
@@ -50,7 +51,7 @@ void main() {
     // A dim specular, only on the larger drops.
     vec2 sq = p / rr - vec2(-0.32, 0.42);
     light += exp(-dot(sq, sq) * 70.0) * 0.12 * smoothstep(7.0, 10.0, r / uPx);
-    best = vec4(clamp(off / uReach, -1.0, 1.0) * 0.5 + 0.5, clamp(light, -0.5, 0.5) + 0.5, cover);
+    best = vec4(clamp(off / uReach, -1.0, 1.0) * 0.5 + 0.5, clamp(light * uLook.y, -0.5, 0.5) + 0.5, cover);
   }
   outColor = best;
 }

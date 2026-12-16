@@ -1,5 +1,6 @@
 import { familyHue, oklchToSrgb, type Family, type Rgb } from './color';
 import { bindTarget, createProgram, drawFullscreen, ensureTarget, deleteTarget, type Target } from './gl';
+import { BACKGROUND_LOOKS, type Look } from './looks';
 import frag from './shaders/backdrop.frag.glsl?raw';
 
 /** The family hues the backdrop's color fields use, bright enough to keep the ink cheerful. */
@@ -10,10 +11,11 @@ export interface BackdropColors {
   fields: Rgb[];
 }
 
-export function backdropColors(): BackdropColors {
+export function backdropColors(look: Look = 'A'): BackdropColors {
+  const { ink, fieldL, fieldC, hues } = BACKGROUND_LOOKS[look].backdrop;
   return {
-    ink: oklchToSrgb(0.22, 0.045, 280),
-    fields: FIELD_FAMILIES.map((f) => oklchToSrgb(0.58, 0.12, familyHue(f))),
+    ink: oklchToSrgb(...ink),
+    fields: FIELD_FAMILIES.map((f, i) => oklchToSrgb(fieldL, fieldC, hues?.[i] ?? familyHue(f))),
   };
 }
 
@@ -24,13 +26,19 @@ const BACKDROP_SCALE = 0.5;
 export class Backdrop {
   private readonly prog;
   private target: Target | null = null;
-  private readonly flat: Float32Array;
+  private flat = new Float32Array(0);
+  private colors!: BackdropColors;
 
   constructor(
     private readonly gl: WebGL2RenderingContext,
-    private readonly colors: BackdropColors,
+    colors: BackdropColors,
   ) {
     this.prog = createProgram(gl, 'backdrop', frag, ['uRes', 'uTime', 'uInk', 'uHues'] as const);
+    this.setColors(colors);
+  }
+
+  setColors(colors: BackdropColors): void {
+    this.colors = colors;
     this.flat = new Float32Array(colors.fields.flat());
   }
 

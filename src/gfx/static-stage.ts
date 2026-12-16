@@ -3,6 +3,7 @@ import { oklabToSrgb, toCss, type Rgb } from './color';
 import { dropTint, hitsDrop, type DropParams, type DropPlacement } from './drop-params';
 import { BLEND, sampleField, type Field } from './field';
 import type { Glass } from './glass';
+import { BACKGROUND_LOOKS, type StageLooks } from './looks';
 import { fieldCapacity, glassClock, glassCount, type Stage } from './stage';
 import { REDUCED_MOTION } from './tiers';
 import { DUR, EASE } from './motion';
@@ -17,6 +18,7 @@ export function createStaticStage(
   canvas: HTMLCanvasElement,
   initialParams: DropParams,
   initialPlace: DropPlacement,
+  initialLooks: StageLooks,
   field: Field,
   glass: Glass,
 ): Stage {
@@ -26,7 +28,10 @@ export function createStaticStage(
   glass.setCount(glassCount('static'), glassClock());
   // No droplets on this tier: drop any a faster tier left in flight.
   for (const b of field.balls.filter((b) => b.life)) field.remove(b.id);
-  const colors = backdropColors();
+  // Misty's look variants need the WebGL drop; this tier varies only the background.
+  let backdropLook = initialLooks.backdrop;
+  let colors = backdropColors(backdropLook);
+  glass.setLook(BACKGROUND_LOOKS[backdropLook].glass, glassClock());
   let params = initialParams;
   let place = initialPlace;
   let pressed = false;
@@ -61,6 +66,13 @@ export function createStaticStage(
     tier: 'static',
     setParams(next) {
       params = next;
+      redraw();
+    },
+    setLooks(next) {
+      if (next.backdrop === backdropLook) return;
+      backdropLook = next.backdrop;
+      colors = backdropColors(backdropLook);
+      glass.setLook(BACKGROUND_LOOKS[backdropLook].glass, glassClock());
       redraw();
     },
     place(next) {

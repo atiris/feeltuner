@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
   budPositions,
+  BUD_SPACING,
   clampToScreen,
   dockPoint,
+  menuLayout,
   eyeOffset,
   mouthPath,
   placeLabels,
@@ -82,6 +84,31 @@ describe('menu buds', () => {
       expect(b.x - 48).toBeCloseTo(342 - r[i]!.x);
       expect(b.y).toBeCloseTo(r[i]!.y);
     });
+  });
+});
+
+describe('menu looks B and C', () => {
+  it('keep 44 px targets, 64 px spacing and every bud on screen', () => {
+    const scales = Array.from({ length: 8 }, () => 1);
+    for (const look of ['B', 'C'] as const) {
+      for (const [vw, vh] of [[390, 844], [360, 640], [1440, 900]] as const) {
+        for (const side of ['left', 'right'] as const) {
+          const home = dockPoint(side, vw, vh, 50, NO_INSETS);
+          const buds = menuLayout(look, side, scales, home, vw, vh);
+          buds.forEach((b, i) => {
+            expect(46 * b.scale).toBeGreaterThanOrEqual(44);
+            expect(b.at.x).toBeGreaterThanOrEqual(23);
+            expect(b.at.x).toBeLessThanOrEqual(vw - 23);
+            expect(b.at.y).toBeGreaterThanOrEqual(23);
+            expect(b.at.y).toBeLessThanOrEqual(vh - 23);
+            for (const o of buds.slice(i + 1)) {
+              expect(Math.hypot(b.at.x - o.at.x, b.at.y - o.at.y)).toBeGreaterThanOrEqual(BUD_SPACING - 0.01);
+            }
+            expect(Math.hypot(b.at.x - home.x, b.at.y - home.y)).toBeGreaterThanOrEqual(BUD_SPACING);
+          });
+        }
+      }
+    }
   });
 });
 

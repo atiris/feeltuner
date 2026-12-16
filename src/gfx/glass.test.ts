@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { Glass, MAX_GLASS, SLIDE_EVERY } from './glass';
+import { GLASS_COUNT, Glass } from './glass';
+import { BACKGROUND_LOOKS } from './looks';
+
+const SLIDE_EVERY = BACKGROUND_LOOKS.A.glass.slideEvery;
 
 const FRAME = 1 / 60;
 
@@ -7,7 +10,7 @@ describe('Glass', () => {
   it('lays out resting drops, many tiny and few large, none touching', () => {
     const g = new Glass();
     g.fit(1440, 900, 0);
-    expect(g.drops).toHaveLength(MAX_GLASS);
+    expect(g.drops).toHaveLength(GLASS_COUNT);
     expect(g.active).toBe(false);
     const small = g.drops.filter((d) => d.r < 5).length;
     const large = g.drops.filter((d) => d.r > 10).length;
@@ -43,15 +46,28 @@ describe('Glass', () => {
     for (let t = 0; t < 4; t += FRAME) g.step(t, FRAME);
     expect(d.state === 'condense' || d.y >= y).toBe(true);
     for (let t = 4; t < 300; t += FRAME) g.step(t, FRAME);
-    expect(g.drops).toHaveLength(MAX_GLASS);
+    expect(g.drops).toHaveLength(GLASS_COUNT);
   });
 
   it('halves on the low tier and reports when it next needs a frame', () => {
     const g = new Glass();
     g.fit(800, 600, 10);
-    g.setCount(MAX_GLASS / 2, 10);
-    expect(g.drops).toHaveLength(MAX_GLASS / 2);
+    g.setCount(GLASS_COUNT / 2, 10);
+    expect(g.drops).toHaveLength(GLASS_COUNT / 2);
     expect(g.nextIn(10)).toBeGreaterThanOrEqual(0);
     expect(Number.isFinite(g.nextIn(10))).toBe(true);
+  });
+
+  it('lays out a look afresh: B fewer and larger drops, C many tiny beads', () => {
+    const g = new Glass();
+    g.fit(1440, 900, 0);
+    const meanA = g.drops.reduce((s, d) => s + d.r, 0) / g.drops.length;
+    g.setLook(BACKGROUND_LOOKS.B.glass, 0);
+    expect(g.drops.length).toBeLessThan(GLASS_COUNT / 2);
+    expect(g.drops.reduce((s, d) => s + d.r, 0) / g.drops.length).toBeGreaterThan(meanA * 2);
+    expect(g.active).toBe(false);
+    g.setLook(BACKGROUND_LOOKS.C.glass, 0);
+    expect(g.drops.length).toBeGreaterThan(GLASS_COUNT);
+    expect(Math.max(...g.drops.map((d) => d.r))).toBeLessThanOrEqual(7);
   });
 });

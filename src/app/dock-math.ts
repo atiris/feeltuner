@@ -1,5 +1,7 @@
 /** Pure geometry of the dock: where the drop rests, where menu buds go, the kids face. */
 
+import type { Look } from '../gfx/looks';
+
 export type Side = 'left' | 'right';
 
 export interface Insets {
@@ -78,6 +80,118 @@ export function budPositions(side: Side, count: number, center: Point, reach = M
   });
 }
 
+/** Least distance between two bud centers in the B and C menus, CSS px. */
+export const BUD_SPACING = 64;
+/** Smallest bud scale: a 46 px bud never shrinks under a 44 px target. */
+const MIN_BUD_SCALE = 0.96;
+/** Keeps bud centers this far from the screen edges. */
+const BUD_EDGE = 32;
+
+export interface Bud {
+  at: Point;
+  /** Unit direction a bud's label prefers. */
+  dir: Point;
+  /** Visual scale, at least MIN_BUD_SCALE. */
+  scale: number;
+  /** 0 = far (smaller, softer), 1 = near; the A and B menus keep everything near. */
+  depth: number;
+}
+
+/**
+ * The menu buds in each look: A a staggered zig-zag arc (`budPositions`), B a loose
+ * cascade climbing the screen edge above the drop, C a scatter at different depths
+ * around a wide curve. `scales` are A's own per-bud sizes.
+ */
+export function menuLayout(
+  look: Look,
+  side: Side,
+  scales: readonly number[],
+  center: Point,
+  vw: number,
+  vh: number,
+  top = 0,
+): Bud[] {
+  const count = scales.length;
+  const inward = side === 'right' ? -1 : 1;
+  if (look === 'B') {
+    // Columns of drops up the edge; a short screen starts a new column further inward.
+    const first = center.y - 92;
+    const perColumn = Math.max(1, Math.floor((first - top - BUD_EDGE) / (BUD_SPACING + 2)) + 1);
+    return Array.from({ length: count }, (_, i) => {
+      const col = Math.floor(i / perColumn);
+      const row = i % perColumn;
+      const zig = row % 2 === 0 ? -4 : 14;
+      const at = {
+        x: center.x + inward * (col * (BUD_SPACING + 12) + zig + jitter(i, 0) * 4),
+        y: first - row * (BUD_SPACING + 2) + jitter(i, 1) * 2,
+      };
+      return { at, dir: { x: inward, y: 0 }, scale: scales[i]!, depth: 1 };
+    });
+  }
+  if (look === 'C') {
+    const pts = Array.from({ length: count }, (_, i) => {
+      const t = count > 1 ? i / (count - 1) : 0.5;
+      const a = Math.PI + 0.05 + t * (Math.PI / 2 - 0.1) + jitter(i, 0) * 0.12;
+      const r = MENU_REACH * (0.8 + 0.45 * (jitter(i, 2) * 0.5 + 0.5));
+      return {
+        x: center.x + Math.cos(a) * r * -inward,
+        y: center.y + Math.sin(a) * r,
+      };
+    });
+    spreadApart(pts, BUD_SPACING, vw, vh, top);
+    return pts.map((at, i) => {
+      const depth = jitter(i, 3) * 0.5 + 0.5;
+      const dx = at.x - center.x;
+      const dy = at.y - center.y;
+      const d = Math.hypot(dx, dy) || 1;
+      return {
+        at,
+        dir: { x: dx / d, y: dy / d },
+        scale: MIN_BUD_SCALE + 0.24 * depth,
+        depth,
+      };
+    });
+  }
+  return budPositions(side, count, center).map((at, i) => {
+    const dx = at.x - center.x;
+    const dy = at.y - center.y;
+    const d = Math.hypot(dx, dy) || 1;
+    return { at, dir: { x: dx / d, y: dy / d }, scale: scales[i]!, depth: 1 };
+  });
+}
+
+/** Pushes points apart until no two are closer than `min`, keeping them on screen. */
+function spreadApart(pts: Point[], min: number, vw: number, vh: number, top: number): void {
+  const keep = (p: Point): void => {
+    p.x = Math.min(Math.max(p.x, BUD_EDGE), vw - BUD_EDGE);
+    p.y = Math.min(Math.max(p.y, top + BUD_EDGE), vh - BUD_EDGE);
+  };
+  for (let round = 0; round < 60; round++) {
+    let moved = false;
+    for (let i = 0; i < pts.length; i++) {
+      for (let j = i + 1; j < pts.length; j++) {
+        const a = pts[i]!;
+        const b = pts[j]!;
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const d = Math.hypot(dx, dy);
+        if (d >= min) continue;
+        const push = (min - d) / 2 + 0.5;
+        const ux = d > 1e-6 ? dx / d : 1;
+        const uy = d > 1e-6 ? dy / d : 0;
+        a.x -= ux * push;
+        a.y -= uy * push;
+        b.x += ux * push;
+        b.y += uy * push;
+        keep(a);
+        keep(b);
+        moved = true;
+      }
+    }
+    if (!moved) return;
+  }
+}
+
 /** A box by its center and size, CSS px. */
 export interface Box {
   x: number;
@@ -127,7 +241,10 @@ export function placeLabels(labels: MenuLabel[], obstacles: Box[], vw: number, v
       { x: bud.x, y: bud.y + up * ay },
       { x: bud.x, y: bud.y - up * ay },
       // Crowded arc: further out, a step of one label height at a time.
-      ...[1, 2, 3].map((k) => ({ x: bud.x + dir.x * (ax + k * h), y: bud.y + dir.y * (ay + k * h) })),
+      ...[1, 2, 3].map((k) => ({
+        x: bud.x + dir.x * (ax + k * h),
+        y: bud.y + dir.y * (ay + k * h),
+      })),
       // Still crowded (narrow phone): slid along the arc, beside the bud, up or down.
       ...[1, 2, 3].flatMap((k) => [
         { x: bud.x + side * ax, y: bud.y + k * h },
@@ -148,7 +265,6 @@ export function placeLabels(labels: MenuLabel[], obstacles: Box[], vw: number, v
     return { x: best!.x, y: best!.y };
   });
 }
-
 
 /** Offset of the pupils toward a pointer, at most `max` px from rest. */
 export function eyeOffset(dx: number, dy: number, max: number): Point {

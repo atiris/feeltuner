@@ -15,6 +15,7 @@ uniform float uRefract; // lens strength; above 1 the view through the drop flip
 uniform vec3 uTint;     // mood color
 uniform float uTintAmt; // how much of it the water carries
 uniform float uVisible; // 0 hides the drop, 1 shows it
+uniform vec4 uLook;     // Misty's look (looks.ts): clear, rim, glow, core; all 0 in look A
 
 out vec4 outColor;
 
@@ -119,7 +120,7 @@ void main() {
 
   // The band just inside the rim where light escapes sideways reads darker.
   float band = smoothstep(0.72, 0.96, r) * (1.0 - smoothstep(0.96, 1.0, r));
-  col *= 1.0 - band * 0.18;
+  col *= 1.0 - band * 0.18 * (1.0 - 0.7 * uLook.x);
 
   // Inner caustic: light focused through the drop pools on the side away from the light.
   vec2 dir = q / max(r, 1e-4);
@@ -132,10 +133,18 @@ void main() {
   // Fresnel rim reflecting a pale sky above, dimmer below.
   float fres = 0.02 + 0.98 * pow(1.0 - clamp(n.z, 0.0, 1.0), 5.0);
   vec3 sky = mix(vec3(0.32, 0.36, 0.46), vec3(0.88, 0.93, 1.0), clamp(n.y * 0.5 + 0.55, 0.0, 1.0));
-  col = mix(col, sky, fres * 0.55);
+  col = mix(col, sky, fres * 0.55 * (1.0 - 0.5 * uLook.x));
   // A hairline of light right at the edge, brightest toward the light, defines the outline.
   float hair = smoothstep(0.93, 0.985, r) * (1.0 - smoothstep(0.985, 1.0, r));
   col += sky * hair * (0.12 + 0.2 * max(dot(dir, normalize(L.xy)), 0.0));
+  // Look B: a thin, bright rim all around and a soft light glowing from inside.
+  float thin = smoothstep(0.95, 0.985, r) * (1.0 - smoothstep(0.985, 1.0, r));
+  col += vec3(1.0) * thin * uLook.y * (0.35 + 0.3 * max(dot(dir, normalize(L.xy)), 0.0));
+  vec3 inner = vec3(1.0, 0.97, 0.92) * (1.0 - smoothstep(0.0, 0.95, r)) * 0.16 * uLook.z;
+  col = 1.0 - (1.0 - min(col, 1.0)) * (1.0 - inner);
+  // Look C: a gel, its tinted core fades to clearer water toward the rim.
+  float gel = uLook.w * (0.22 + 0.4 * (1.0 - smoothstep(0.1, 0.85, r)));
+  col = mix(col, (0.35 + 0.6 * uTint) * (0.9 + 0.2 * h), gel);
 
   // A soft window crescent along the upper-left rim with a small specular inside it, plus
   // a soft secondary highlight low on the far side; they ride along with squash and lean.
