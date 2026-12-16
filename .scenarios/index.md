@@ -22,3 +22,10 @@
   offline as an installed app with the relay catching up afterwards, a weak phone (4x CPU,
   static tier), an encrypted backup moved to a new phone and merged, and the live site.
   Wipes only its own throwaway context; fresh contexts, throwaway relay DB.
+- [scenario-5-edges.md](scenario-5-edges.md) - S6: the edges over four simulated days - a
+  1500-entry import (journal, city and stats without jank), interrupted flows (left tune,
+  reload mid-save, profile switch with a sheet open, double taps, huge and emoji notes),
+  smart suggestions with a stand-in model answering nonsense, three paired people with one
+  removed and a replayed or tampered snapshot, relay off, keyboard only, axe, reduced
+  motion, dark and light themes, a 360x740 phone. Not destructive; fresh contexts,
+  throwaway relay DB.
