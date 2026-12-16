@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { currentJournalTab, currentRoute, currentVisit, openRoute } from './router.svelte';
+  import { currentJournalTab, currentRoute, currentTopic, currentVisit, openRoute } from './router.svelte';
   import { routeHref, shortcutRoute, type Route } from './routes';
   import { t, type MessageKey } from './i18n.svelte';
   import CanvasLayer from './CanvasLayer.svelte';
@@ -21,7 +21,7 @@
   import Toast from './Toast.svelte';
   import ScrollThumb from './ScrollThumb.svelte';
 
-  import DropDot from './DropDot.svelte';
+  import GlassBead from './GlassBead.svelte';
   import { composer, openComposer } from './composer-state.svelte';
   import { onMount, tick, type Component } from 'svelte';
 
@@ -49,7 +49,7 @@
       landed = true;
       return;
     }
-    void tick().then(() => document.querySelector<HTMLElement>('main h2')?.focus({ preventScroll: true }));
+    void tick().then(() => document.querySelector<HTMLElement>('header h2')?.focus({ preventScroll: true }));
   });
 
   onMount(() => {
@@ -105,7 +105,16 @@
   <!-- A small wordmark on home; other views start with their own title. -->
   <header class:compact={currentRoute() !== ''}>
     {#if currentRoute() !== ''}
-      <a class="home" href={routeHref('')} data-testid="home-link"><DropDot concepts={['calm']} size={18} />{t('nav.home')}</a>
+      <div class="bar">
+        <GlassBead
+          href={currentRoute() === 'help' && currentTopic() ? routeHref('help') : routeHref('')}
+          label={currentRoute() === 'help' && currentTopic() ? t('helpcenter.all') : t('nav.home')}
+          data-testid="home-link"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6l-6 6 6 6" /></svg>
+        </GlassBead>
+        <h2 tabindex="-1" class:sr-only={currentRoute() === 'sandbox'}>{t(titleKey[currentRoute()])}</h2>
+      </div>
     {/if}
     <h1 class:sr-only={currentRoute() !== ''}>{t('app.name')}</h1>
     {#if isGuest()}<p class="guest" data-testid="guest-banner">{t('guest.banner')}</p>{/if}
@@ -117,7 +126,6 @@
   {#if !firstRun.open && !lock.locked}
   {#key `${session.profile.id}:${currentVisit()}`}
   <main data-route={currentRoute() || 'home'} data-tab={currentRoute() === 'journal' ? currentJournalTab() : undefined}>
-    <h2 tabindex="-1" class:sr-only={currentRoute() === '' || currentRoute() === 'sandbox'}>{t(titleKey[currentRoute()])}</h2>
     {#await views[currentRoute()]() then { default: View }}
       <View />
     {/await}
@@ -193,28 +201,22 @@
     color: var(--text-dim);
     letter-spacing: -0.02em;
   }
+  /* The page header: back bead and title in one row, clear of the menu bead at the right. */
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+    padding-right: calc(var(--bead) + var(--s-3));
+  }
   h2 {
-    margin: 0 0 0.25rem;
-    font-size: var(--fs-2);
+    margin: 0;
+    font-size: var(--fs-title);
     font-weight: 600;
   }
   .guest {
     margin: 0.4rem 0 0;
     font-size: var(--fs-0);
     color: var(--c-calm);
-  }
-  .home {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    min-height: 2.75rem;
-    padding-right: 0.6rem;
-    color: var(--text-dim);
-    text-decoration: none;
-  }
-  .home:hover,
-  .home:focus-visible {
-    color: var(--text);
   }
   h2:focus {
     outline: none;

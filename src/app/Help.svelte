@@ -1,6 +1,6 @@
 <script lang="ts">
   import { HELP_TOPICS, isHelpTopic, searchHelp, titleOf, type HelpTopic } from '../domain/help';
-  import { helpHref, routeHref } from './routes';
+  import { helpHref } from './routes';
   import { t, type MessageKey } from './i18n.svelte';
   import { currentTopic } from './router.svelte';
   import DropDot from './DropDot.svelte';
@@ -25,7 +25,6 @@
 
 <div class="help">
   {#if topic}
-    <a class="back" href={routeHref('help')}>← {t('helpcenter.all')}</a>
     <article data-topic={topic}><Markdown source={pageOf(topic)} /></article>
   {:else}
     <label class="search">
@@ -52,11 +51,11 @@
       <h3>{t('helpcenter.toc')}</h3>
       <ul class="list" data-testid="help-toc">
         {#each moreTopics ? HELP_TOPICS : HELP_TOPICS.slice(0, CORE_TOPICS) as k, i (k)}
-          <li><a class="topic" href={helpHref(k)}><DropDot concepts={[DOTS[i % DOTS.length]!]} size={20} /><strong>{titleOf(pageOf(k))}</strong></a></li>
+          <li><a class="topic" href={helpHref(k)}><span class="mark"><DropDot concepts={[DOTS[i % DOTS.length]!]} size={20} /></span><strong>{titleOf(pageOf(k))}</strong></a></li>
         {/each}
       </ul>
       {#if !moreTopics}
-        <button type="button" class="link" onclick={() => (moreTopics = true)}>{t('helpcenter.more')}</button>
+        <button type="button" class="btn more" onclick={() => (moreTopics = true)}>{t('helpcenter.more')}</button>
       {/if}
     {/if}
   {/if}
@@ -72,7 +71,9 @@
   }
   h3 {
     margin: 0.4rem 0 0;
-    font-size: var(--fs-1);
+    font-size: var(--fs-meta);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
     color: var(--text-dim);
   }
   .search {
@@ -86,9 +87,9 @@
     font: inherit;
     color: var(--text);
     padding: 0.7rem 0.9rem;
-    border-radius: 0.9rem;
-    border: 1px solid rgb(255 255 255 / 0.2);
-    background: rgb(255 255 255 / 0.06);
+    border-radius: 999px;
+    border: 1px solid var(--glass-line);
+    background: var(--glass-fill);
   }
   .list {
     list-style: none;
@@ -105,9 +106,9 @@
     min-height: 2.75rem;
     justify-content: center;
     padding: 0.6rem 0.9rem;
-    border-radius: 1rem;
-    border: 1px solid rgb(255 255 255 / 0.16);
-    background: rgb(255 255 255 / 0.05);
+    border-radius: var(--r-card);
+    border: 1px solid rgb(255 255 255 / 0.18);
+    background: rgb(255 255 255 / 0.08);
     color: var(--text);
     text-decoration: none;
   }
@@ -121,23 +122,16 @@
     color: var(--text-dim);
     font-size: var(--fs-0);
   }
-  .back {
-    align-self: flex-start;
-    min-height: 2.75rem;
-    display: inline-flex;
-    align-items: center;
-    color: var(--text-dim);
+  /* Every topic mark sits in the same box, whatever its drop's own size. */
+  .mark {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
   }
-  .link {
+  .more {
     align-self: flex-start;
-    font: inherit;
-    color: var(--text);
-    min-height: 2.75rem;
-    padding: 0 1.1rem;
-    border-radius: 999px;
-    border: 1px solid rgb(255 255 255 / 0.18);
-    background: none;
-    cursor: pointer;
   }
   .none {
     margin: 0;
