@@ -24,7 +24,7 @@ Story:
 - Body map used under stress (chest, stomach), seen in stats afterwards.
 
 ### Step 1 - Write and run the scenario [opus]
-- [ ] Write `.scenarios/scenario-2-couple.md` with the `scenario-write` skill: intents
+- [x] Write `.scenarios/scenario-2-couple.md` with the `scenario-write` skill: intents
       and outcomes, phases per simulated day, assertions (privacy, data, liquid
       response, EN/SK texts), budgets (quick log <= 10 s, taps). Simulated days use
       the Playwright clock (`page.clock`) or the app's own date seam; the relay runs
@@ -33,6 +33,23 @@ Story:
       where the story says), but triage differs: every defect, gap or awkward moment
       goes into `## Findings` below (symptom, where, severity), nothing elsewhere.
 - [ ] Fix right away what is trivial; commit the scenario and findings.
+
+Progress (2026-12-16, session 1): scenario written and committed. Run done through P01,
+P02 and P03 (needs set; A04, A05 seen). Setup: `npm run build`, `npm run preview -- --port
+4180 --strictPort`; relay from `../feeltuner-server` with a time-offset preload, so the
+relay's clock follows the simulated browser clock (its signatures allow 5 min skew):
+`PORT=8795 DB_PATH=<scratch>/relay.db node --import file:///<repo>/.playwright-mcp/relay-offset.mjs
+--env-file .env src/main.ts`; `GET http://127.0.0.1:8796/?at=<browser ms>` sets the offset
+(do it after every `page.clock.setSystemTime`). In the MCP: two contexts made with
+`browser.newContext` (390x844, `isMobile`, locale en-US for Lena / sk-SK for Marek,
+an init script that answers the notification prompt "denied"), `page.clock.install`,
+then contexts()[1] = Lena, [2] = Marek. Both PIN 2580, relay on, paired by files. Driver:
+`.playwright-mcp/couple.js` (gitignored; edit `STEPS`; body = [region label, sensation
+label], SK regions are "hruď", "žalúdok"; quick log by a body-state word like "tired"
+picks a usual tile, avoid). Next session: the MCP browser state is probably gone, redo
+P01-P03 fast with the driver (Day 1 private; Day 2: Marek anger chest district + sadness
+stomach feeling, Lena tune with note full + talk flag; needs via People), then P04-P09.
+Lena's day-2 tune gave Worry (no sad result with all "No"): try other answers for sadness.
 
 ### Step 2 - Fix the findings
 - [ ] Fix every open finding by root cause, highest severity first, plus the touched
@@ -44,6 +61,29 @@ Story:
       re-run is green.
 
 ## Findings
+
+- [ ] F01 P2 - With the relay on and the phone clock more than 5 min off the relay's, opening
+      a pairing file does nothing: no confirm, no status; console shows a 401 `stale` from the
+      relay and an uncaught `stale` page error (P01, Lena). A real phone with a wrong clock
+      cannot pair by file at all and is told nothing. Cause: the relay signs with the local
+      clock (`src/sync/relay-client.ts` `now`, server `SKEW_MS` 5 min in
+      `../feeltuner-server/src/auth.ts`) and the pull in `People.svelte` `openFile` -> `handle`
+      lets the error escape. Expected: pairing by file never depends on the relay (a relay
+      error only shows a status), and the client corrects its clock skew from the server's
+      `Date` header (or the 401) and retries once.
+- [ ] F02 P2 - A "let's talk" flagged entry (Lena, full level) reaches Marek's People page
+      ("Chce sa porozprávať" with Hneď teraz / Dnes neskôr / Teraz nie) but not his home, even
+      after reopening; the spec says an unanswered talk request shows on home. Cause: home
+      news (`src/app/people-news.svelte.ts` `refreshNews`) lists only talk messages
+      (ask/help), not flagged snapshot entries. Expected: an unanswered talk flag from a
+      snapshot shows on home like an ask, and its answer clears it.
+- [ ] F03 P2 - "What we can do from our side" ignores the partner's current needs and can
+      contradict them: Lena needs "to be heard" + "reassurance that we are fine", Marek's
+      advice says listen before reassuring, "'it will be fine' can sound dismissive"; Marek
+      needs "space alone", Lena's advice says "Be there without trying to fix it". Expected
+      (story, spec "what can we do from our position"): the advice fits the shared state and
+      the needs - it names the need (or an alternative) first and never contradicts it.
+      Where: the advice builder behind `people` "What we can do from our side".
 
 ## Finish
 `npm run check`, `npm test`, `npm run build`, `npm run e2e`, `git diff --check`;
