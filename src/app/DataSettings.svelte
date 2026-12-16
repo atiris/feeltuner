@@ -197,7 +197,7 @@
             asking = false;
           }}>{t('data.diary.yes')}</button
         >
-        <button type="button" class="btn soft" onclick={() => (asking = false)}>{t('data.cancel')}</button>
+        <button type="button" class="btn" onclick={() => (asking = false)}>{t('data.cancel')}</button>
       </div>
     {/if}
   {/if}
@@ -210,13 +210,13 @@
       disabled={password.length < MIN_PASSWORD}
       onclick={() => gate(exportEncrypted)}>{t('data.export.encrypted')}</button
     >
-    <button type="button" class="btn soft" data-testid="export-plain" onclick={() => gate(exportPlain)}>{t('data.export.plain')}</button>
+    <button type="button" class="btn" data-testid="export-plain" onclick={() => gate(exportPlain)}>{t('data.export.plain')}</button>
   </div>
 
   {#if isOwner}
     <h4>{t('data.import.title')}</h4>
     <p class="muted">{t('data.import.hint')}</p>
-    <label class="btn soft file">
+    <label class="btn file">
       {importName || t('data.import.choose')}
       <input type="file" accept=".ftbackup,.json,application/json" data-testid="import-file" onchange={(e) => void pick(e)} />
     </label>
@@ -245,10 +245,10 @@
       <div class="confirm" role="group" aria-label={t('data.wipe.title')}>
         <p>{t('data.wipe.confirm')}</p>
         <button type="button" class="btn" data-testid="wipe-confirm" onclick={() => gate(wipe)}>{t('data.wipe.yes')}</button>
-        <button type="button" class="btn soft" onclick={() => (wiping = false)}>{t('data.cancel')}</button>
+        <button type="button" class="btn" onclick={() => (wiping = false)}>{t('data.cancel')}</button>
       </div>
     {:else}
-      <button type="button" class="btn soft" data-testid="wipe" onclick={() => (wiping = true)}>{t('data.wipe.title')}</button>
+      <button type="button" class="btn" data-testid="wipe" onclick={() => (wiping = true)}>{t('data.wipe.title')}</button>
     {/if}
   {/if}
 
@@ -325,25 +325,6 @@
   }
   .confirm p {
     flex-basis: 100%;
-  }
-  .btn {
-    display: inline-flex;
-    align-items: center;
-    min-height: 2.75rem;
-    padding: 0 1rem;
-    font: inherit;
-    color: var(--text);
-    border-radius: 999px;
-    border: 1px solid rgb(255 255 255 / 0.3);
-    background: rgb(255 255 255 / 0.1);
-    cursor: pointer;
-  }
-  .btn.soft {
-    background: transparent;
-  }
-  .btn:disabled {
-    opacity: 0.5;
-    cursor: default;
   }
   .file {
     position: relative;

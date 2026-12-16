@@ -166,9 +166,9 @@
             </form>
             {#if dock.kids}<p class="hint">{t('firstrun.kid.hint')}</p>{/if}
             {#if canRestore}
-              <button class="btn soft restore" data-testid="firstrun-restore" onclick={() => (restoring = 'storage')}>{t('storage.restore')}</button>
+              <button class="btn restore" data-testid="firstrun-restore" onclick={() => (restoring = 'storage')}>{t('storage.restore')}</button>
             {/if}
-            <button class="btn soft restore" data-testid="firstrun-restore-relay" onclick={() => (restoring = 'relay')}>
+            <button class="btn restore" data-testid="firstrun-restore-relay" onclick={() => (restoring = 'relay')}>
               {t('relayBackup.restore')}
             </button>
           {:else}
@@ -179,7 +179,7 @@
               <button class="btn" data-testid="firstrun-ai-yes" onclick={() => void finish(true)}>
                 {t(ai.runtime === 'browser' ? 'firstrun.ai.on' : 'firstrun.ai.download')}
               </button>
-              <button class="btn soft" data-testid="firstrun-ai-no" onclick={() => void finish()}>{t('ai.cancel')}</button>
+              <button class="btn" data-testid="firstrun-ai-no" onclick={() => void finish()}>{t('ai.cancel')}</button>
             </div>
           {/if}
         </div>
@@ -187,7 +187,7 @@
 
       <!-- The buttons keep clear of Misty at the bottom centre. -->
       <nav style:--misty="{gfx.params.radius * 2 + 16}px">
-        <button class="btn soft" onclick={back}>{t('firstrun.back')}</button>
+        <button class="btn" onclick={back}>{t('firstrun.back')}</button>
         <span class="spacer"></span>
         {#if STEPS[step] !== 'ai' && !restoring}
           <button class="btn" onclick={next}>{last ? t('firstrun.done') : t('firstrun.next')}</button>
@@ -432,21 +432,6 @@
   .spacer {
     flex: 1;
     min-width: var(--misty);
-  }
-  .btn {
-    font: inherit;
-    font-weight: 600;
-    color: var(--text);
-    min-height: 2.75rem;
-    padding: 0 1.1rem;
-    border-radius: 999px;
-    border: 1px solid rgb(255 255 255 / 0.25);
-    background: rgb(255 255 255 / 0.1);
-    cursor: pointer;
-  }
-  .btn.soft {
-    background: transparent;
-    font-weight: 500;
   }
   .restore {
     align-self: flex-start;

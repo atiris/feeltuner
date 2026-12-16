@@ -396,7 +396,7 @@ import { conceptLabel } from './concept-label';
   {:else if loaded && !days.length && !pages.length}
     <div class="empty" data-testid="journal-empty">
       <p class="note">{t('journal.empty')}</p>
-      <button type="button" class="chip pill" onclick={openComposer}>{t('journal.logFirst')}</button>
+      <button type="button" class="btn primary" onclick={openComposer}>{t('journal.logFirst')}</button>
       <Pond pools={GHOSTS} />
     </div>
   {/if}
@@ -616,14 +616,6 @@ import { conceptLabel } from './concept-label';
   }
   .empty :global(.pond) {
     align-self: stretch;
-  }
-  .pill {
-    display: inline-flex;
-    align-items: center;
-    font-weight: 600;
-    text-decoration: none;
-    border-color: color-mix(in oklab, var(--c-calm) 60%, transparent);
-    background: color-mix(in oklab, var(--c-calm) 22%, transparent);
   }
   .timeline,
   .timeline ul {

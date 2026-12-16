@@ -317,7 +317,7 @@
       <div class="actions">
         <button type="button" class="btn" data-testid="people-mine" onclick={() => void showMine()}><DropDot concepts={['affection']} size={16} />{t('people.myCode')}</button>
         <button type="button" class="btn" onclick={() => ((showing = { kind: 'scan' }), (status = ''))}><DropDot concepts={['curiosity']} size={16} />{t('people.scan')}</button>
-        <label class="btn soft file">
+        <label class="btn file">
           <DropDot concepts={['calm']} size={16} />{t('people.openFile')}
           <input bind:this={fileInput} type="file" accept=".txt,text/plain" data-testid="people-file" onchange={() => void openFile()} />
         </label>
@@ -342,7 +342,7 @@
             <button type="button" class="btn" onclick={() => void shareFile(s)}>{t('people.share')}</button>
           {/if}
           <button type="button" class="btn" data-testid="people-save" onclick={() => saveFile(s)}>{t('people.saveFile')}</button>
-          <button type="button" class="btn soft" onclick={() => (showing = null)}>{t('people.cancel')}</button>
+          <button type="button" class="btn" onclick={() => (showing = null)}>{t('people.cancel')}</button>
         </div>
       </section>
     {/if}
@@ -363,7 +363,7 @@
         {/if}
         <div class="actions">
           <button type="submit" class="btn" disabled={!pendingName.trim()}>{t('people.add')}</button>
-          <button type="button" class="btn soft" onclick={() => (pending = null)}>{t('people.cancel')}</button>
+          <button type="button" class="btn" onclick={() => (pending = null)}>{t('people.cancel')}</button>
         </div>
       </form>
     {/if}
@@ -511,7 +511,7 @@
                     </label>
                     <div class="actions">
                       <button type="submit" class="btn" data-testid="talk-send">{t('people.talkSend')}</button>
-                      <button type="button" class="btn soft" onclick={() => (asking = null)}>{t('people.cancel')}</button>
+                      <button type="button" class="btn" onclick={() => (asking = null)}>{t('people.cancel')}</button>
                     </div>
                   </form>
                 {:else}
@@ -531,12 +531,12 @@
               <div class="actions">
                 <span>{fill(t('people.removeConfirm'), { name: peer.name })}</span>
                 <button type="button" class="btn danger" onclick={() => void remove(peer)}>{t('people.removeYes')}</button>
-                <button type="button" class="btn soft" onclick={() => (removing = null)}>{t('people.cancel')}</button>
+                <button type="button" class="btn" onclick={() => (removing = null)}>{t('people.cancel')}</button>
               </div>
             {:else}
               <div class="actions">
                 <button type="button" class="btn" data-testid="people-send" onclick={() => void send(peer)}><DropDot concepts={['affection']} size={16} />{t('people.send')}</button>
-                <button type="button" class="btn soft" onclick={() => (removing = peer.id)}>{t('people.remove')}</button>
+                <button type="button" class="btn" onclick={() => (removing = peer.id)}>{t('people.remove')}</button>
               </div>
             {/if}
           </li>
@@ -550,11 +550,11 @@
               <div class="actions">
                 <span>{fill(t('people.removeConfirm'), { name: peer.name })}</span>
                 <button type="button" class="btn danger" onclick={() => void remove(peer)}>{t('people.removeYes')}</button>
-                <button type="button" class="btn soft" onclick={() => (removing = null)}>{t('people.cancel')}</button>
+                <button type="button" class="btn" onclick={() => (removing = null)}>{t('people.cancel')}</button>
               </div>
             {:else}
               <div class="actions">
-                <button type="button" class="btn soft" onclick={() => (removing = peer.id)}>{t('people.remove')}</button>
+                <button type="button" class="btn" onclick={() => (removing = peer.id)}>{t('people.remove')}</button>
               </div>
             {/if}
           </li>
@@ -749,27 +749,6 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 0.5rem;
-  }
-  .btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    min-height: 2.75rem;
-    padding: 0 1rem;
-    font: inherit;
-    color: var(--text);
-    border-radius: 999px;
-    border: 1px solid rgb(255 255 255 / 0.3);
-    background: rgb(255 255 255 / 0.1);
-    cursor: pointer;
-  }
-  .btn:disabled {
-    opacity: 0.5;
-    cursor: default;
-  }
-  .btn.soft {
-    background: none;
-    border-color: rgb(255 255 255 / 0.18);
   }
   .btn.alarm {
     border-color: color-mix(in oklab, var(--c-threat) 70%, transparent);

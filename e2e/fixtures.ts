@@ -22,7 +22,7 @@ export async function gotoMe(page: Page): Promise<void> {
 
 /** Expands every collapsed row of the profile page. */
 export async function openMe(page: Page): Promise<void> {
-  await page.getByTestId('me-header').waitFor();
+  await page.getByTestId('me-profile').waitFor();
   await page.locator('details.row').evaluateAll((all) => all.forEach((d) => ((d as HTMLDetailsElement).open = true)));
 }
 

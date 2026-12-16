@@ -65,17 +65,4 @@
     color: var(--text-dim);
     font-size: var(--fs-0);
   }
-  .btn {
-    display: inline-flex;
-    align-items: center;
-    min-height: 2.75rem;
-    padding: 0 1rem;
-    font: inherit;
-    color: var(--text);
-    text-decoration: none;
-    border-radius: 999px;
-    border: 1px solid rgb(255 255 255 / 0.3);
-    background: rgb(255 255 255 / 0.1);
-    cursor: pointer;
-  }
 </style>

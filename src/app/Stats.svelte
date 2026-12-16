@@ -577,7 +577,7 @@
     background: rgb(255 255 255 / 0.04);
   }
   svg text {
-    font-size: 9px;
+    font-size: var(--fs-label);
     fill: var(--text-dim);
   }
   .day-lines,

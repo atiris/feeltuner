@@ -229,7 +229,7 @@
     {#if current.state === 'needs-tap'}
       <p class="muted" role="status" data-testid="storage-tap">
         {t('storage.tap')}
-        <button type="button" class="btn soft" disabled={busy} onclick={() => void connect(current!.id)}>{t('storage.continue')}</button>
+        <button type="button" class="btn" disabled={busy} onclick={() => void connect(current!.id)}>{t('storage.continue')}</button>
       </p>
     {/if}
 
@@ -244,7 +244,7 @@
           <button type="button" class="btn" disabled={busy} data-testid="storage-backup-now" onclick={() => void now()}>
             {t('storage.backup.now')}
           </button>
-          <button type="button" class="btn soft" disabled={busy} onclick={() => open('change')}>{t('storage.backup.change')}</button>
+          <button type="button" class="btn" disabled={busy} onclick={() => open('change')}>{t('storage.backup.change')}</button>
         </div>
       {/if}
     {/if}
@@ -285,16 +285,16 @@
                     : 'storage.backup.start',
             )}
           </button>
-          {#if !restore}<button type="button" class="btn soft" onclick={() => open(null)}>{t('data.cancel')}</button>{/if}
+          {#if !restore}<button type="button" class="btn" onclick={() => open(null)}>{t('data.cancel')}</button>{/if}
         </div>
       </form>
     {:else if !restore}
-      <button type="button" class="btn soft" disabled={busy} data-testid="storage-restore" onclick={() => open('restore')}>
+      <button type="button" class="btn" disabled={busy} data-testid="storage-restore" onclick={() => open('restore')}>
         {t('storage.restore')}
       </button>
     {/if}
 
-    <button type="button" class="btn soft" disabled={busy} data-testid="storage-disconnect" onclick={() => void disconnect()}>
+    <button type="button" class="btn" disabled={busy} data-testid="storage-disconnect" onclick={() => void disconnect()}>
       {t('storage.disconnect')}
     </button>
   {:else}
@@ -383,8 +383,5 @@
     border-radius: 0.8rem;
     border: 1px solid rgb(255 255 255 / 0.3);
     background: rgb(255 255 255 / 0.08);
-  }
-  .btn {
-    align-self: flex-start;
   }
 </style>

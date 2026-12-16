@@ -58,9 +58,9 @@
     <div class="actions">
       <button type="submit" class="btn">{t('event.save')}</button>
       {#if !isNew}
-        <button type="button" class="btn soft danger" onclick={ondelete}>{t('event.delete')}</button>
+        <button type="button" class="btn danger" onclick={ondelete}>{t('event.delete')}</button>
       {/if}
-      <button type="button" class="btn soft" onclick={onclose}>{t('entry.close')}</button>
+      <button type="button" class="btn" onclick={onclose}>{t('entry.close')}</button>
     </div>
   </form>
 </Sheet>

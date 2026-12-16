@@ -139,7 +139,7 @@ import { conceptLabel } from './concept-label';
       {#if found.length}
         <div class="actions">
           {#each found as id (id)}
-            <button type="button" class="btn soft" onclick={() => add(id)}>+ {conceptLabel(id)}</button>
+            <button type="button" class="btn" onclick={() => add(id)}>+ {conceptLabel(id)}</button>
           {/each}
         </div>
       {/if}
@@ -166,7 +166,7 @@ import { conceptLabel } from './concept-label';
         <NoteCount text={note} />
       </label>
     {:else}
-      <button type="button" class="btn soft" onclick={() => (showNote = true)}>{t('entry.addNote')}</button>
+      <button type="button" class="btn" onclick={() => (showNote = true)}>{t('entry.addNote')}</button>
     {/if}
     {#if canShare}
       <fieldset>
@@ -177,10 +177,10 @@ import { conceptLabel } from './concept-label';
     {/if}
     <div class="actions">
       <button type="submit" class="btn">{t('entry.save')}</button>
-      <button type="button" class="btn soft" onclick={onwhatnow}>{t('whatnow.open')}</button>
-      <button type="button" class="btn soft" onclick={onpin}>{pinned ? t('entry.pinned') : t('entry.pin')}</button>
-      <button type="button" class="btn soft danger" onclick={ondelete}>{t('entry.delete')}</button>
-      <button type="button" class="btn soft" onclick={onclose}>{t('entry.close')}</button>
+      <button type="button" class="btn" onclick={onwhatnow}>{t('whatnow.open')}</button>
+      <button type="button" class="btn" onclick={onpin}>{pinned ? t('entry.pinned') : t('entry.pin')}</button>
+      <button type="button" class="btn danger" onclick={ondelete}>{t('entry.delete')}</button>
+      <button type="button" class="btn" onclick={onclose}>{t('entry.close')}</button>
     </div>
   </form>
 </Sheet>

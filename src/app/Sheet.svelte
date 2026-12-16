@@ -91,21 +91,6 @@
     flex-wrap: wrap;
     gap: 0.5rem;
   }
-  .sheet :global(.btn) {
-    font: inherit;
-    font-weight: 600;
-    color: var(--text);
-    min-height: 2.75rem;
-    padding: 0 1.1rem;
-    border-radius: 999px;
-    border: 1px solid rgb(255 255 255 / 0.25);
-    background: rgb(255 255 255 / 0.1);
-    cursor: pointer;
-  }
-  .sheet :global(.btn.soft) {
-    background: transparent;
-    font-weight: 500;
-  }
   .sheet :global(.btn.danger) {
     color: var(--c-threat);
   }

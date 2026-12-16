@@ -269,7 +269,7 @@
   {#if concepts.length > 1}
     <div class="actions" role="group" aria-label={t('entry.feelings')}>
       {#each concepts as id (id)}
-        <button type="button" class="btn soft" aria-pressed={active === id} onclick={() => (active = id)}>
+        <button type="button" class="btn" aria-pressed={active === id} onclick={() => (active = id)}>
           {msg(`concept.${id}.label`)}
         </button>
       {/each}
@@ -294,10 +294,10 @@
   {:else}
   {#if !aboutChild}
     <div class="tabs" role="tablist">
-      <button type="button" role="tab" class="btn soft" aria-selected={tab === 'me'} onclick={() => (tab = 'me')}>
+      <button type="button" role="tab" class="btn" aria-selected={tab === 'me'} onclick={() => (tab = 'me')}>
         {t('whatnow.tab.me')}
       </button>
-      <button type="button" role="tab" class="btn soft" aria-selected={tab === 'close'} onclick={() => (tab = 'close')}>
+      <button type="button" role="tab" class="btn" aria-selected={tab === 'close'} onclick={() => (tab = 'close')}>
         {t('whatnow.tab.close')}
       </button>
     </div>
@@ -316,7 +316,7 @@
         <li class="step" data-testid="whatnow-park">
           <span class="goal">{t('nav.park')}</span>
           <p>{t('whatnow.park')}</p>
-          <a class="btn soft small" href={parkHref()} onclick={onclose}>{t('nav.park')}</a>
+          <a class="btn small" href={parkHref()} onclick={onclose}>{t('nav.park')}</a>
         </li>
       {/if}
       {#if areaStep}

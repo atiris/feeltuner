@@ -159,7 +159,7 @@
         {#if support}
           <button
             type="button"
-            class="btn soft"
+            class="btn"
             data-testid="park-mic"
             aria-pressed={dictation.listening}
             onpointerdown={(e) => e.preventDefault()}
@@ -178,7 +178,7 @@
 
     {#if due}
       <h3>{t('park.due')}</h3>
-      <a class="btn soft" href={parkHref()}>{t('park.all')}</a>
+      <a class="btn" href={parkHref()}>{t('park.all')}</a>
     {/if}
 
     {#if loaded && !shown.length}
@@ -193,17 +193,17 @@
             <p class="note" data-testid="park-back">{t('park.back.set').replace('{time}', timeLabel(p.returnAt))}</p>
           {/if}
           <div class="row">
-            <button type="button" class="btn soft small" data-testid="park-done" onclick={() => void close(p, 'done')}>{t('park.done')}</button>
-            <button type="button" class="btn soft small" data-testid="park-letgo" onclick={() => void close(p, 'let_go')}>{t('park.letgo')}</button>
+            <button type="button" class="btn small" data-testid="park-done" onclick={() => void close(p, 'done')}>{t('park.done')}</button>
+            <button type="button" class="btn small" data-testid="park-letgo" onclick={() => void close(p, 'let_go')}>{t('park.letgo')}</button>
           </div>
           <div class="row" role="group" aria-label={t('park.back')}>
             <span class="note">{t('park.back')}:</span>
             {#each Object.entries(returnChoices(now)) as [id, at] (id)}
-              <button type="button" class="btn soft small" data-testid={`park-back-${id}`} onclick={() => void comeBack(p, at)}>
+              <button type="button" class="btn small" data-testid={`park-back-${id}`} onclick={() => void comeBack(p, at)}>
                 {t(`park.back.${id as 'evening' | 'tomorrow'}`)}
               </button>
             {/each}
-            <button type="button" class="btn soft small" data-testid="park-back-pick" onclick={() => pickTime(p)}>{t('park.back.pick')}</button>
+            <button type="button" class="btn small" data-testid="park-back-pick" onclick={() => pickTime(p)}>{t('park.back.pick')}</button>
           </div>
           {#if picking === p.id}
             <div class="row">

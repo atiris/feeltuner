@@ -102,7 +102,7 @@
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    font-size: var(--fs-2);
+    font-size: var(--fs-row);
     font-weight: 600;
     cursor: pointer;
     list-style: none;

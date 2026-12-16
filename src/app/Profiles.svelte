@@ -107,39 +107,39 @@
                 <!-- svelte-ignore a11y_autofocus -->
                 <input type="text" bind:value={renaming.name} maxlength="30" autocomplete="off" autofocus />
               </label>
-              <button type="submit" class="btn soft" disabled={!renaming.name.trim()}>{t('profiles.renameSave')}</button>
-              <button type="button" class="btn soft" onclick={() => (renaming = null)}>{t('pin.cancel')}</button>
+              <button type="submit" class="btn" disabled={!renaming.name.trim()}>{t('profiles.renameSave')}</button>
+              <button type="button" class="btn" onclick={() => (renaming = null)}>{t('pin.cancel')}</button>
             </form>
           {:else if manage}
             <div class="actions">
-              <button type="button" class="btn soft" onclick={() => (renaming = { id: p.id, name: p.name || label(p) })}
+              <button type="button" class="btn" onclick={() => (renaming = { id: p.id, name: p.name || label(p) })}
                 >{t('profiles.rename')}</button
               >
               {#if p.kind === 'child'}
-                <button type="button" class="btn soft" onclick={() => (logFor = p)}>
+                <button type="button" class="btn" onclick={() => (logFor = p)}>
                   {t('profiles.logFor').replace('{name}', p.name)}
                 </button>
               {/if}
               {#if p.pin}
-                <button type="button" class="btn soft" onclick={() => (pad = changePin(p))}>{t('profiles.pinChange')}</button>
-                <button type="button" class="btn soft" onclick={() => (pad = removePin(p))}>{t('profiles.pinClear')}</button>
+                <button type="button" class="btn" onclick={() => (pad = changePin(p))}>{t('profiles.pinChange')}</button>
+                <button type="button" class="btn" onclick={() => (pad = removePin(p))}>{t('profiles.pinClear')}</button>
               {:else}
-                <button type="button" class="btn soft" onclick={() => (pad = choosePin(p))}>{t('profiles.pinSet')}</button>
+                <button type="button" class="btn" onclick={() => (pad = choosePin(p))}>{t('profiles.pinSet')}</button>
               {/if}
               {#if p.id !== OWNER_ID}
                 {#if removing === p.id}
                   <span class="muted">{t('profiles.removeConfirm').replace('{name}', p.name)}</span>
                   <button
                     type="button"
-                    class="btn soft danger"
+                    class="btn danger"
                     onclick={async () => {
                       removing = null;
                       await removeProfile(p.id);
                     }}>{t('profiles.removeYes')}</button
                   >
-                  <button type="button" class="btn soft" onclick={() => (removing = null)}>{t('pin.cancel')}</button>
+                  <button type="button" class="btn" onclick={() => (removing = null)}>{t('pin.cancel')}</button>
                 {:else}
-                  <button type="button" class="btn soft danger" onclick={() => (removing = p.id)}>{t('profiles.remove')}</button>
+                  <button type="button" class="btn danger" onclick={() => (removing = p.id)}>{t('profiles.remove')}</button>
                 {/if}
               {/if}
             </div>
@@ -152,7 +152,7 @@
       <div class="actions" role="group" aria-label={t('profiles.lockAfter')} data-testid="lock-minutes">
         <span class="muted">{t('profiles.lockAfter')}</span>
         {#each LOCK_MINUTES as m (m)}
-          <button type="button" class="btn soft" aria-pressed={m === delay} onclick={() => void chooseLockMinutes(m)}
+          <button type="button" class="btn" aria-pressed={m === delay} onclick={() => void chooseLockMinutes(m)}
             >{t('profiles.lockMinutes').replace('{n}', String(m))}</button
           >
         {/each}
@@ -171,8 +171,8 @@
         <input type="text" bind:value={name} maxlength="30" autocomplete="off" />
       </label>
       <div class="actions">
-        <button type="button" class="btn soft" disabled={!name.trim()} onclick={() => add('adult')}>{t('profiles.adult')}</button>
-        <button type="button" class="btn soft" disabled={!name.trim()} onclick={() => add('child')}>{t('profiles.child')}</button>
+        <button type="button" class="btn" disabled={!name.trim()} onclick={() => add('adult')}>{t('profiles.adult')}</button>
+        <button type="button" class="btn" disabled={!name.trim()} onclick={() => add('child')}>{t('profiles.child')}</button>
       </div>
     {/if}
   </section>
@@ -260,25 +260,7 @@
     border: 1px solid rgb(255 255 255 / 0.2);
     background: rgb(255 255 255 / 0.06);
   }
-  .btn {
-    min-height: 2.75rem;
-    padding: 0 1rem;
-    font: inherit;
-    color: var(--text);
-    border-radius: 999px;
-    border: 1px solid rgb(255 255 255 / 0.3);
-    background: rgb(255 255 255 / 0.1);
-    cursor: pointer;
-  }
-  .btn.soft {
-    background: none;
-    border-color: rgb(255 255 255 / 0.18);
-  }
   .btn.danger {
     color: var(--c-threat);
-  }
-  .btn:disabled {
-    opacity: 0.4;
-    cursor: default;
   }
 </style>

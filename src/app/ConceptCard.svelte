@@ -34,7 +34,7 @@
       {#if onchoose}
         <button type="button" class="btn" onclick={onchoose}>{t('hint.choose')}</button>
       {/if}
-      <button type="button" class="btn soft" onclick={onclose}>{t('hint.close')}</button>
+      <button type="button" class="btn" onclick={onclose}>{t('hint.close')}</button>
     </div>
   </div>
 </Sheet>

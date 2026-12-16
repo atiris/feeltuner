@@ -24,7 +24,7 @@
   import { listEntries } from '../data/entries';
   import { DEFAULT_COMPASS_DAY, VALUES, VALUES_MAX, cleanValues, toggleValue } from '../domain/compass';
   import { districtHistory } from '../domain/districts';
-  import { FEATURES, NEED_CIRCLES, NEED_LINES_MAX, NEED_LINE_MAX, OWNER_ID, type Feature, type NeedCircle } from '../domain/profile';
+  import { FEATURES, NEED_CIRCLES, NEED_LINES_MAX, NEED_LINE_MAX, type Feature, type NeedCircle } from '../domain/profile';
   import { changeReminder } from './reminder';
   import { setSound } from './sound';
   import { conceptLabel } from './concept-label';
@@ -56,7 +56,6 @@
 
   const chosenValues = $derived(cleanValues(session.profile.values));
   const dayAreas = $derived(dayAreasOf(session.profile.dayAreas, featureOn('sex')));
-  const name = $derived(session.profile.id === OWNER_ID && !session.profile.name ? t('profiles.me') : session.profile.name);
 
   /** What the journal says about the profile: entries, the feelings logged most, the district it stands in. */
   let about = $state<{ count: number; frequent: string[]; district: string | null } | null>(null);
@@ -105,11 +104,6 @@
     if (feature === 'reminders') await changeReminder(activeId(), null);
   }
 </script>
-
-<header class="who glass-card" data-testid="me-header">
-  <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICONS.person} /></svg>
-  <strong>{name}</strong>
-</header>
 
 {#snippet icon(path: string)}
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d={path} /></svg>
@@ -279,15 +273,11 @@
 {/if}
 
 <style>
-  .who,
   .row {
     display: flex;
     align-items: center;
     gap: 0.7rem;
     margin-top: 0.8rem;
-  }
-  .who {
-    font-size: var(--fs-2);
   }
   details.row {
     display: block;

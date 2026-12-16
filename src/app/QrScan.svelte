@@ -73,7 +73,7 @@
         : t('people.scanHint')}
     </p>
   {/if}
-  <button type="button" class="btn soft" onclick={onclose}>{t('people.cancel')}</button>
+  <button type="button" class="btn" onclick={onclose}>{t('people.cancel')}</button>
 </div>
 
 <style>
@@ -99,15 +99,5 @@
   }
   .error {
     color: var(--c-threat);
-  }
-  .btn {
-    min-height: 2.75rem;
-    padding: 0 1rem;
-    font: inherit;
-    color: var(--text);
-    border-radius: 999px;
-    border: 1px solid rgb(255 255 255 / 0.18);
-    background: none;
-    cursor: pointer;
   }
 </style>

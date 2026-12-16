@@ -335,10 +335,10 @@
               <button type="button" class="btn" disabled={busy} data-testid="relay-backup-now" onclick={() => void now()}>
                 {t('storage.backup.now')}
               </button>
-              <button type="button" class="btn soft" disabled={busy} onclick={() => open('change')}>{t('storage.backup.change')}</button>
+              <button type="button" class="btn" disabled={busy} onclick={() => open('change')}>{t('storage.backup.change')}</button>
             </div>
           {/if}
-          <button type="button" class="btn soft" disabled={busy} data-testid="relay-backup-delete" onclick={() => open('delete')}>
+          <button type="button" class="btn" disabled={busy} data-testid="relay-backup-delete" onclick={() => open('delete')}>
             {t('relayBackup.delete')}
           </button>
         {/if}
@@ -350,7 +350,7 @@
               <button type="button" class="btn" disabled={busy} data-testid="relay-backup-delete-yes" onclick={() => gate(remove)}>
                 {t('relayBackup.deleteYes')}
               </button>
-              <button type="button" class="btn soft" onclick={() => open(null)}>{t('data.cancel')}</button>
+              <button type="button" class="btn" onclick={() => open(null)}>{t('data.cancel')}</button>
             </div>
           </div>
         {:else if form}
@@ -391,7 +391,7 @@
               >
                 {t(form === 'start' ? 'relayBackup.start' : 'storage.backup.save')}
               </button>
-              <button type="button" class="btn soft" onclick={() => open(null)}>{t('data.cancel')}</button>
+              <button type="button" class="btn" onclick={() => open(null)}>{t('data.cancel')}</button>
             </div>
           </form>
         {/if}
@@ -505,8 +505,5 @@
     align-items: center;
     gap: 0.6rem;
     min-height: 2.75rem;
-  }
-  .btn {
-    align-self: flex-start;
   }
 </style>

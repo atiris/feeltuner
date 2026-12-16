@@ -389,12 +389,12 @@
     <h4>{t('city.next')}</h4>
     <div class="actions">
       {#each nextDistricts(open) as id (id)}
-        <button type="button" class="btn soft" onclick={() => (open = id)}>{nameOf(id)}</button>
+        <button type="button" class="btn" onclick={() => (open = id)}>{nameOf(id)}</button>
       {/each}
     </div>
     <div class="actions">
       <button type="button" class="btn" onclick={() => (whatNow = open)}>{t('whatnow.open')}</button>
-      <button type="button" class="btn soft" onclick={() => (open = null)}>{t('city.close')}</button>
+      <button type="button" class="btn" onclick={() => (open = null)}>{t('city.close')}</button>
     </div>
   </Sheet>
 {/if}

@@ -94,7 +94,7 @@
         <p class="muted">{t('support.step')} {step} / {scenario.steps.length}</p>
         <p data-testid="support-step">{msg(scenarioStepKey(scenario.id, variantOf(scenario.id), scenario.steps[step - 1]!))}</p>
         <div class="actions">
-          <button type="button" class="btn soft" disabled={step === 1} onclick={() => (step -= 1)}>
+          <button type="button" class="btn" disabled={step === 1} onclick={() => (step -= 1)}>
             {t('support.back')}
           </button>
           {#if step < scenario.steps.length}
@@ -114,7 +114,7 @@
           <li class="card">
             <strong>{msg(scenarioTitleKey(id, variantOf(id)))}</strong>
             <p class="muted" data-testid="support-reason">{reason(result.reasonCodes[i]!, id)}</p>
-            <button type="button" class="btn soft small" onclick={() => open(id)} data-scenario={id}>
+            <button type="button" class="btn small" onclick={() => open(id)} data-scenario={id}>
               {t('support.start')}
             </button>
           </li>

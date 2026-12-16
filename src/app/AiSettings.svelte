@@ -56,7 +56,7 @@
         <p>{t('ai.confirm')}{megabytes ? ` (${megabytes})` : ''}</p>
         <div class="actions">
           <button type="button" class="btn" onclick={download}>{t('ai.download')}</button>
-          <button type="button" class="btn soft" onclick={() => (confirming = false)}>{t('ai.cancel')}</button>
+          <button type="button" class="btn" onclick={() => (confirming = false)}>{t('ai.cancel')}</button>
         </div>
       </div>
     {/if}
@@ -71,7 +71,7 @@
     {/if}
 
     {#if ai.runtime === 'local' && ai.installed}
-      <button type="button" class="btn soft" onclick={() => void deleteModel()}>{t('ai.delete')}</button>
+      <button type="button" class="btn" onclick={() => void deleteModel()}>{t('ai.delete')}</button>
     {:else if ai.runtime === 'browser'}
       <p class="muted">{t('ai.browserManaged')}</p>
     {/if}
@@ -135,22 +135,6 @@
     flex-wrap: wrap;
     gap: 0.5rem;
   }
-  .btn {
-    align-self: flex-start;
-    font: inherit;
-    font-weight: 600;
-    color: var(--text);
-    min-height: 2.75rem;
-    padding: 0 1.1rem;
-    border-radius: 999px;
-    border: 1px solid rgb(255 255 255 / 0.25);
-    background: rgb(255 255 255 / 0.1);
-    cursor: pointer;
-  }
-  .btn.soft {
-    background: transparent;
-    font-weight: 500;
-  }
   .progress {
     height: 0.6rem;
     border-radius: 999px;
@@ -163,5 +147,8 @@
     border-radius: inherit;
     background: linear-gradient(90deg, color-mix(in oklab, var(--c-calm) 60%, white 10%), var(--c-calm));
     transition: width var(--dur-base) var(--ease-out);
+  }
+  .btn {
+    align-self: flex-start;
   }
 </style>
