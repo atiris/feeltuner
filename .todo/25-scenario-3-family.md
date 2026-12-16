@@ -84,7 +84,7 @@ kids logged on Thu; what-now and the city read from the kids' profiles. A13 part
 - [ ] F03 P2 - Quick log search misses common adjective forms: SK "unavená", "vyčerpaná"
       find nothing (only the noun "únava"), EN "curious" finds nothing (only "curio...").
       Where: `searchConcepts`/`searchBodyStates` in `src/domain/journal.ts` and aliases.
-- [ ] F04 P2 - Guest demo entries show raw English tags in a Slovak UI ("18:00 · family",
+- [x] F04 P2 - Guest demo entries show raw English tags in a Slovak UI ("18:00 · family",
       "· home") and an English key event "Demo". Where: `demoData` in
       `src/domain/profile.ts` (tags instead of areas, literal title).
 - [x] F05 P2 - Leaving guest mode after switching the language: the PIN pad title stays in

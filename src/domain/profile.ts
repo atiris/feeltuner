@@ -1,3 +1,4 @@
+import type { AreaId } from './area';
 import type { Entry, KeyEvent } from './entry';
 import type { ShareLevel } from './share';
 
@@ -48,31 +49,32 @@ export const isKidMode = (p: Pick<Profile, 'kind' | 'level'>): boolean => p.kind
 
 const DAY_MS = 86_400_000;
 
-const DEMO: [day: number, concept: string, intensity: number, tag: string][] = [
+const DEMO: [day: number, concept: string, intensity: number, area?: AreaId][] = [
   [6, 'worry', 3, 'work'],
-  [5, 'calm', 4, 'walk'],
+  [5, 'calm', 4, 'leisure'],
   [4, 'gratitude', 3, 'friends'],
-  [3, 'hope', 4, ''],
+  [3, 'hope', 4],
   [2, 'relief', 3, 'home'],
-  [1, 'calm', 3, ''],
+  [1, 'calm', 3],
   [0, 'gratitude', 4, 'family'],
 ];
 
-/** Fictional entries and one event for the guest profile, spread over the last week. */
-export function demoData(profileId: string, now: number): { entries: Entry[]; events: KeyEvent[] } {
-  const entries = DEMO.map(([day, conceptId, intensity, tag], i): Entry => ({
+/** Fictional entries and one event (titled in the reader's language) for the guest profile, over the last week. */
+export function demoData(profileId: string, now: number, eventTitle: string): { entries: Entry[]; events: KeyEvent[] } {
+  const entries = DEMO.map(([day, conceptId, intensity, area], i): Entry => ({
     id: `${profileId}-demo-${i}`,
     profileId,
     time: now - day * DAY_MS - 3_600_000,
     feelings: [{ conceptId, intensity }],
     bodyStates: [],
     body: [],
-    tag,
+    tag: '',
+    ...(area ? { areas: [area] } : {}),
     note: '',
     shareLevel: 'private',
   }));
   const events: KeyEvent[] = [
-    { id: `${profileId}-demo-event`, profileId, time: now - 4 * DAY_MS, title: 'Demo', note: '' },
+    { id: `${profileId}-demo-event`, profileId, time: now - 4 * DAY_MS, title: eventTitle, note: '' },
   ];
   return { entries, events };
 }

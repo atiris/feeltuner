@@ -104,9 +104,9 @@ describe('guest mode', () => {
   it('needs an owner pin, seeds demo data and wipes it on exit', async () => {
     const db = await openDb('t-guest');
     await saveEntry(db, entry('secret', OWNER_ID), { hue: 25, valence: 0 });
-    expect(await startGuest(db)).toBeNull();
+    expect(await startGuest(db, 'Demo')).toBeNull();
     await setPin(db, OWNER_ID, '4321');
-    const guest = await startGuest(db);
+    const guest = await startGuest(db, 'Demo');
     expect(guest?.id).toBe(GUEST_ID);
     expect((await getActiveProfile(db)).id).toBe(GUEST_ID);
     expect((await listEntries(db, GUEST_ID)).length).toBeGreaterThan(3);

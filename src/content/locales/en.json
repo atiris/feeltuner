@@ -1215,6 +1215,7 @@
   "guest.banner": "Guest mode - made-up demo entries",
   "guest.exit": "Leave guest mode",
   "guest.exitPin": "Enter your PIN to leave",
+  "guest.demoEvent": "Weekend at the cottage",
   "kid.ask": "How do you feel?",
   "jar.title": "My feelings this week",
   "jar.empty": "Your jar is empty. Tap a face and the first drop goes in.",

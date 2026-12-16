@@ -119,12 +119,12 @@ export async function checkPin(db: Db, id: string, pin: string, now = Date.now()
 }
 
 /** Starts guest mode with fresh fictional data; needs the owner's PIN to be set. */
-export async function startGuest(db: Db, now = Date.now()): Promise<Profile | null> {
+export async function startGuest(db: Db, eventTitle: string, now = Date.now()): Promise<Profile | null> {
   const owner = await getProfile(db, OWNER_ID);
   if (!owner?.pin) return null;
   await wipeProfile(db, GUEST_ID);
   const guest: Profile = { id: GUEST_ID, name: '', kind: 'guest', hue: 40, level: 'full', createdAt: now };
-  const { entries, events } = demoData(GUEST_ID, now);
+  const { entries, events } = demoData(GUEST_ID, now, eventTitle);
   const tx = db.transaction(['entries', 'events', 'profiles', 'settings'], 'readwrite');
   for (const e of entries) await tx.objectStore('entries').put(e);
   for (const e of events) await tx.objectStore('events').put(e);

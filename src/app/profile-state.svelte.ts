@@ -5,7 +5,7 @@ import { GUEST_ID, OWNER_ID, isKidMode, type Profile } from '../domain/profile';
 import type { ShareLevel } from '../domain/share';
 import type { Side } from './dock-math';
 import { dock } from './dock-state.svelte';
-import { applyLangSetting, type LangSetting } from './i18n.svelte';
+import { applyLangSetting, t, type LangSetting } from './i18n.svelte';
 import { lockDiary } from './intimate-state.svelte';
 import { isGuest, session } from './session.svelte';
 
@@ -146,7 +146,7 @@ export const ownerHasPin = (): boolean => roster.profiles.some((p) => p.id === O
 
 /** Starts guest mode; false when the owner has no PIN yet. */
 export async function enterGuest(): Promise<boolean> {
-  const guest = await store.startGuest(await getDb());
+  const guest = await store.startGuest(await getDb(), t('guest.demoEvent'));
   if (!guest) return false;
   await activate(guest);
   return true;

@@ -26,7 +26,7 @@ describe('kid mode', () => {
 describe('demo data', () => {
   it('belongs to the profile and lies in the past', () => {
     const now = Date.now();
-    const { entries, events } = demoData('guest', now);
+    const { entries, events } = demoData('guest', now, 'Weekend at the cottage');
     expect(entries.length).toBeGreaterThan(0);
     expect([...entries, ...events].every((x) => x.profileId === 'guest' && x.time <= now)).toBe(true);
   });
