@@ -54,12 +54,21 @@ Every entry has exactly one `kind`. Feelings stay optional where marked.
 | kind | what it records | feelings |
 |---|---|---|
 | `mind` (default) | a feeling and where it comes from; Misty keeps asking whether it comes from the body, the partner, the family, the surroundings or the day, and the answer becomes the entry's life areas | required |
-| `body` | the state of the body without a feeling: body map marks (region + sensation), pain with strength, body and need states (tired, hungry, ...) | none |
+| `body` | the state of the body without a feeling: body map marks (region + sensation), pain with strength, body and need states (tired, hungry, ...), sleep (hours, quality) and energy | none |
 | `partner` | partner life: needs toward the partner (communication, closeness, touch, romance, time together, help, space, being heard, sex), desire for closeness and for sex, sexual activity and satisfaction with it, the atmosphere between us | optional |
 | `family` | family life without intimate topics: a person or the whole family, the atmosphere (warmth, tension, being heard, fairness), what I need from them | optional |
 | `around` | the world outside the family: work or school, friends, neighbours, community, society; per person or group like family | optional |
-| `day` | the rhythm of the day: sleep (hours, quality), food, movement, time outside, screen time, energy | none |
+| `day` | the rating of a day: a number 0-9 overall and per area, each with an optional short note | none |
 
+- **Day rating.** One record per calendar day, kept apart from the moment entries: a
+  quick look back at the whole day. "Overall" is always there; the areas to rate are
+  chosen per profile in Fine-tuning (defaults: overall, partner, kids, work, people
+  around; also family, health, me, sex when "record sex" is on). Each area is a single
+  digit 0-9 (one tap, no slider) with an optional note. Opening it again on the same day
+  edits that day's record; a past day can be rated later. Why: a number per area is the
+  fastest honest summary and shows over weeks which part of life carries or drains me.
+  Patterns show each area's line over time and the city counts it apart from feelings
+  (a day rating never moves the district).
 - **People.** Family and surroundings entries can name a person or group the profile
   has defined once (mum, dad, brother, a child; boss, colleagues, friend X). Why: how
   I am with each person over time is the value of these types, not one more feeling.

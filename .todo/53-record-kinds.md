@@ -11,12 +11,16 @@ new `src/app/kinds/DayRecord.svelte`, `src/app/JournalEntries.svelte`, tests.
 
 ### Step 1 - The kind field and three types [opus]
 - [ ] `Entry.kind: 'mind' | 'body' | 'partner' | 'family' | 'around' | 'day'`, default
-      `mind`; feelings required only for `mind`. `day` data: sleep hours (0-14, 0.5
-      steps), sleep quality 1-5, food (regular / skipped / too much), movement minutes,
-      time outside minutes, screen time (low / normal / high), energy 1-5; every field
-      optional. `body` data: body map marks (existing), pain 0-5 per mark, body/need
-      states (existing set). Alpha: bump the DB version, no migration; backup export /
-      import carry `kind` and the new data (round-trip test).
+      `mind`; feelings required only for `mind`. `body` data: body map marks
+      (existing), pain 0-5 per mark, body/need states (existing set), sleep hours (0-14,
+      0.5 steps), sleep quality 1-5, energy 1-5; all optional. `day` data (spec: Day
+      rating): `day` (local date `YYYY-MM-DD`, unique per profile: saving an existing
+      day replaces it), `ratings: { area, value 0-9, note? (max 280) }[]` with
+      `overall` required. Areas: overall, partner, kids, family, work, around, health,
+      me, sex; profile setting `dayAreas` (default overall, partner, kids, work, around;
+      `sex` is offered in Fine-tuning only once plan 55 adds "record sex"). Alpha: bump
+      the DB version, no migration; backup export / import carry `kind` and the new data
+      (round-trip test).
 - [ ] Composer: the type row under Misty lists mind, body, day (partner, family,
       around come in 54/55; keep the list data-driven). `body` and `day` hide the feeling
       picker and show their own compact controls above Misty (drop scales via
@@ -27,11 +31,16 @@ new `src/app/kinds/DayRecord.svelte`, `src/app/JournalEntries.svelte`, tests.
       entry's life areas (body -> health, partner -> partner, family -> family, around ->
       work/friends/community chosen in a second bubble, day -> health). Replaces the
       "with whom or what" context drop; where/body/note drops stay.
-- [ ] Journal shows a small kind badge and a one-line summary for body and day entries;
-      stats and districts count only entries with feelings; snapshots never carry body
-      or day data beyond what they carry today.
-- [ ] Check: domain unit tests (kind defaults, validation, backup round trip), e2e: a
-      day entry saved and shown in the journal; Playwright MCP 390x844.
+- [ ] Day: a row per chosen area, ten digit beads 0-9 (one tap), a note bead opening one
+      line; it opens on today's record when one exists, with a date step back for a
+      missed day. Fine-tuning gets the area list.
+- [ ] Journal shows a small kind badge and a one-line summary for body and day entries
+      (day: overall digit + the area digits); Patterns get a line per day area over
+      time; districts and feeling stats count only entries with feelings; snapshots
+      never carry body or day data beyond what they carry today.
+- [ ] Check: domain unit tests (kind defaults, one day per date, validation, backup
+      round trip), e2e: rate today, rate it again (replaced, not doubled), shown in the
+      journal; Playwright MCP 390x844.
 
 ## Finish
 `npm run check`, `npm test`, `npm run e2e` for touched specs, `git diff --check`; move

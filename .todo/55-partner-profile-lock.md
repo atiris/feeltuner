@@ -28,6 +28,8 @@ Touches: `src/domain/intimate.ts`, `src/data/intimate.ts`, `src/app/intimate-sta
       help, space, heard, sex when "record sex" is on), desire for closeness 1-5, and with
       "record sex": desire for sex 1-5, activity (none / touch / sex, existing), satisfaction
       1-5, the existing before/after scales; atmosphere between us 1-5; optional feelings.
+- [ ] "Record sex" also offers `sex` as a day rating area (plan 53's `dayAreas`); its
+      rating follows the partner type's privacy (never in shared, kid or guest views).
 - [ ] The `#/intimate` view and its route go; its entries become partner entries in the
       journal behind the same rules (never in shared or child views); sharing one item
       with the paired partner keeps today's flow.
