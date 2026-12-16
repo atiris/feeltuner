@@ -11,7 +11,7 @@ tested), new `src/domain/composer.ts` (+ test), `src/app/Dock.svelte`, `src/gfx/
 `.specify/product.md`, `.specify/liquid-interaction.md`.
 
 ### Step 1 - Layout, unfold, pour [opus]
-- [ ] Geometry (pure, unit tested at 360x640, 390x844, 1440x900, both hands): Misty
+- [x] Geometry (pure, unit tested at 360x640, 390x844, 1440x900, both hands): Misty
       moves ~30% of the way to the centre and scales to ~0.75. Toward his corner (an arc
       between him and the corner): **control drops** back (one layer up), cancel, and
       confirm (enabled once a feeling is poured). Toward the centre (a wide arc): the
@@ -37,6 +37,36 @@ tested), new `src/domain/composer.ts` (+ test), `src/app/Dock.svelte`, `src/gfx/
 - [ ] Specs: Drop tap = composer; how the layers unfold.
 - [ ] Check: `e2e/composer.spec.ts` (sadness -> a child -> pour -> confirm -> in journal),
       `npm run check`, Playwright MCP at 390x844 and 1440x900, screenshots judged by a subagent.
+
+### Progress
+- Done (pure, tested): `src/domain/composer.ts` - `DropRef` (section / concept / body
+  state), `layerOf(marked, audience)` -> marked + choices + corrections, `parentDrop`
+  (Back), `pour` (repeat moves to the end), `entryParts`, `canConfirm`;
+  `src/app/composer-math.ts` - `composerLayout` (Misty, back/cancel/confirm on an arc
+  toward his corner, search, marked spot toward the centre) and `arcSlots(n)` (choices,
+  corrections at the ends, on arcs 84 px apart toward the centre, +-100 deg).
+- Decision: the plan's `composer.svelte.ts` "state, pure, tested" is split like dock and
+  tune: pure layers in `domain/composer.ts`, pure geometry in `app/composer-math.ts`,
+  `app/composer.svelte.ts` holds only reactive state (open, marked, poured, intensity).
+- Decision: the layer is derived from the marked drop alone (its ancestry gives Back), so
+  a correction tap simply marks that drop; a leaf keeps its siblings on the arc.
+- Decision: kids start on the 8 core feelings directly (a family layer with one feeling
+  in it is an empty tap); no body section for kids (body and needs come in plan 45).
+- Decision: confirm needs at least one feeling; a poured body state goes to `bodyStates`.
+- Decision: choices are 84 px apart (a drop plus its label); every choice shows its name
+  below it (short family labels would need new keys; the full `family.*.name` wraps).
+- Decision: the search spot is the ring point farthest from the controls and the marked
+  drop ("opposite the controls" points at the centre on desktop, where the marked drop is).
+- Next (open bullets below): `composer.svelte.ts` state; `field.ts` veil (hide the view's
+  pools while the composer is open: a `veiled` flag skipped by renderers, `hit`,
+  `nearest` and repulsion); `Composer.svelte` as a modal layer (`role=dialog`,
+  `aria-modal`) mounted in App, `.ui` faded and `inert` while open, drops as field balls
+  (corrections `faint`) with transparent 44 px buttons and labels on top, spilling from
+  the marked drop, drained on change; Dock: tap opens / pours, no drag or menu button while
+  open, home = `layout.misty`, radius tweened to x0.75, "+" while marked, long press
+  removed, N opens the composer; streams = up to 3 small field balls orbiting inside
+  Misty (the drop refracts the field); save via a shared `logEntry` in `quick-log.ts`;
+  City / JournalEntries / Stats "log" links open the composer.
 
 ## Finish
 `npm run check`, `npm test`, `npm run build`, `npm run e2e`, `git diff --check`; push.
