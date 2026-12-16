@@ -27,7 +27,7 @@ test('a mocked browser model picks a scenario and the app renders its own locali
       prompt: async (text: string) => {
         const id = 'worry_time';
         (window as unknown as { lastPrompt: string }).lastPrompt = text;
-        return JSON.stringify({ scenarioIds: [id], reasonCodes: ['feeling'], urgency: 'none' });
+        return JSON.stringify({ scenarioIds: [id], reasonCodes: ['feeling'], variants: ['gentle'], urgency: 'none' });
       },
       destroy: () => {},
     };

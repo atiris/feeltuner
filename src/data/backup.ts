@@ -9,13 +9,16 @@ import { cleanNeeds, isShareLevel, type NeedsStatus } from '../domain/share';
 import { b64, keyFromSecret, open, randomBytes, seal, unb64 } from './crypto';
 import { cleanEnv, cleanValues, isCompassDay, parseCompass, type CompassRecord } from '../domain/compass';
 import { listCompass, saveCompass, statusKey, type Db } from './db';
+import { parseRecoEvent, type RecoEvent } from '../domain/reco-log';
+import { listReco, saveReco } from './reco-log';
 import { latestMood, storeMood } from './entries';
 import { dropKey, exportPrivate, hasKey, isPrivateKind, type Box, type PrivateRecord } from './private-store';
 import { getNeedsStatus } from './share';
 
 /**
  * Backup and device transfer. A backup holds profiles (with their PIN hashes), entries,
- * key events, the "what helps me now" status and, only on request, the private records
+ * key events, the "what helps me now" status, the compass and the recommendation log and,
+ * only on request, the private records
  * as stored (sealed with the profile PIN key when the profile has a PIN). Pairing keys
  * never leave a device (they are not extractable), so paired people pair again on the new phone.
  */
@@ -29,6 +32,8 @@ export interface BackupData {
   needs: Record<string, NeedsStatus>;
   /** The weekly compass records per profile. */
   compass?: Record<string, CompassRecord[]>;
+  /** The recommendation log per profile; local only, never shared. */
+  reco?: Record<string, RecoEvent[]>;
   /** Present only when asked for; sealed records open only with their profile's PIN. */
   private?: PrivateRecord[];
 }
@@ -66,8 +71,22 @@ export async function collectBackup(db: Db, scope: BackupScope = {}): Promise<Ba
     const records = await listCompass(db, p.id);
     if (records.length) compass[p.id] = records;
   }
+  const reco: Record<string, RecoEvent[]> = {};
+  for (const p of profiles) {
+    const events = await listReco(db, p.id);
+    if (events.length) reco[p.id] = events;
+  }
   const priv = scope.private && !scope.profileId ? await exportPrivate(db, ids) : [];
-  return { profiles, entries, events, people, needs, ...(Object.keys(compass).length ? { compass } : {}),...(priv.length ? { private: priv } : {}) };
+  return {
+    profiles,
+    entries,
+    events,
+    people,
+    needs,
+    ...(Object.keys(compass).length ? { compass } : {}),
+    ...(Object.keys(reco).length ? { reco } : {}),
+    ...(priv.length ? { private: priv } : {}),
+  };
 }
 
 export async function encryptBackup(data: BackupData, password: string): Promise<string> {
@@ -188,9 +207,6 @@ function cleanEntry(raw: unknown): Entry | null {
   );
   const areas = cleanAreas(raw.areas);
   const areaOther = areas?.includes('other') ? cleanOther(raw.areaOther) : undefined;
-  const helped = isObject(raw.helped)
-    ? Object.fromEntries(Object.entries(raw.helped).filter((kv): kv is [string, boolean] => typeof kv[1] === 'boolean'))
-    : {};
   const kind = isEntryKind(raw.kind) ? raw.kind : 'mind';
   const ratings = kind === 'day' ? cleanRatings(raw.ratings) : [];
   const atmosphere = cleanAtmosphere(raw.atmosphere);
@@ -213,7 +229,6 @@ function cleanEntry(raw: unknown): Entry | null {
     ...(raw.talk === true ? { talk: true as const } : {}),
     ...(Array.isArray(raw.needs) ? { needs: strings(raw.needs) } : {}),
     ...(str(raw.loggedBy) ? { loggedBy: raw.loggedBy } : {}),
-    ...(Object.keys(helped).length ? { helped } : {}),
     ...(kind === 'body' ? cleanBodyLog(raw) : {}),
     ...(kind === 'day' && isDayKey(raw.day) ? { day: raw.day } : {}),
     ...(ratings.length ? { ratings } : {}),
@@ -270,6 +285,13 @@ function cleanBackup(raw: Record<string, unknown>): BackupData {
       if (kept.length) compass[id] = kept;
     }
   }
+  const reco: Record<string, RecoEvent[]> = {};
+  if (isObject(raw.reco)) {
+    for (const [id, events] of Object.entries(raw.reco)) {
+      const kept = list(events).flatMap((r) => parseRecoEvent(r) ?? []).filter((e) => e.profileId === id);
+      if (kept.length) reco[id] = kept;
+    }
+  }
   const priv = list(raw.private).flatMap((r) => cleanPrivate(r) ?? []);
   return {
     profiles: list(raw.profiles).flatMap((p) => cleanProfile(p) ?? []),
@@ -278,6 +300,7 @@ function cleanBackup(raw: Record<string, unknown>): BackupData {
     people: list(raw.people).flatMap((p) => cleanPerson(p) ?? []),
     needs,
     ...(Object.keys(compass).length ? { compass } : {}),
+    ...(Object.keys(reco).length ? { reco } : {}),
     ...(priv.length ? { private: priv } : {}),
   };
 }
@@ -379,6 +402,14 @@ export async function mergeBackup(db: Db, data: BackupData): Promise<ImportSumma
       await saveCompass(db, r);
       sum.added++;
     }
+  }
+  // A logged offer is kept as this device has it; only new ones come in.
+  for (const [id, events] of Object.entries(data.reco ?? {})) {
+    const have = new Set((await listReco(db, id)).map((e) => e.id));
+    const fresh = events.filter((e) => !have.has(e.id));
+    await saveReco(db, id, fresh);
+    sum.added += fresh.length;
+    sum.skipped += events.length - fresh.length;
   }
 
   for (const id of new Set(data.entries.map((e) => e.profileId))) await storeMood(db, id, await latestMood(db, id));

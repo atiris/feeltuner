@@ -5,8 +5,7 @@ import { dayKey } from './journal';
 import type { DayReward } from './rewards';
 import type { SourceSign } from './sources';
 import type { EnvChip } from './compass';
-import { GOALS, model as defaultModel, type FamilyId, type Goal, type Model } from './model';
-import { helpedKey } from './whatnow';
+import { model as defaultModel, type FamilyId, type Model } from './model';
 
 /** How far back the noticings look. */
 export const INSIGHT_DAYS = 90;
@@ -19,7 +18,6 @@ export type DayPart = 'morning' | 'afternoon' | 'evening' | 'night';
 export type Insight =
   | { kind: 'areaHard' | 'areaSoft'; area: AreaId; n: number; of: number }
   | { kind: 'body'; family: FamilyId; region: BodyRegion; sensation: BodySensation; n: number; of: number }
-  | { kind: 'helped'; conceptId: string; goal: Goal; n: number; of: number }
   | { kind: 'daypart'; part: DayPart; n: number; of: number };
 
 export const dayPartOf = (time: number): DayPart => {
@@ -76,16 +74,6 @@ export function insights(entries: readonly Entry[], now: number, m: Model = defa
     .sort((a, b) => b.n / b.of - a.n / a.of || b.n - a.n || `${a.family}${a.region}`.localeCompare(`${b.family}${b.region}`))[0];
   if (bodyBest) found.push(bodyBest);
 
-  const helpedBest = [...new Set(recent.flatMap((e) => e.feelings.map((f) => f.conceptId)))]
-    .flatMap((conceptId) =>
-      GOALS.map((goal) => {
-        const taps = recent.map((e) => e.helped?.[helpedKey(conceptId, goal)]).filter((v): v is boolean => v !== undefined);
-        return { kind: 'helped' as const, conceptId, goal, n: taps.filter(Boolean).length, of: taps.length };
-      }),
-    )
-    .filter((x) => x.of >= INSIGHT_MIN && x.n / x.of >= 0.6)
-    .sort((a, b) => b.n / b.of - a.n / a.of || b.n - a.n || `${a.conceptId}${a.goal}`.localeCompare(`${b.conceptId}${b.goal}`))[0];
-  if (helpedBest) found.push(helpedBest);
 
   const moods = recent.filter((e) => valence.get(e.id) !== null);
   const overall = moods.length ? moods.filter((e) => valence.get(e.id)! < 0).length / moods.length : 0;

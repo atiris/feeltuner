@@ -29,3 +29,4 @@ Search before adding; an entry is worked only when it is named.
 - [P2] e2e for Boundary now — two paired profiles: send a boundary, the other sees it on home until the time, end early (plan 61 wrote only the sources e2e; run `e2e/sources-boundaries.spec.ts` too)
 - [P3] Model prompt ignores env chips and compass values — src/ai/prompt.ts does not pass SupportInput.env/lowestValue/valueLow to the on-device model
 - [P3] Scenario step actions — `brain_dump` and `expressive_writing` name thought parking and the diary only in text, `focus_timer` has no running timer; `SupportCards.svelte` needs an optional step action (open parking, open the diary, start a timer) from the scenario file
+- [P3] WhatNow `onchange` prop is dead — since plan 67 the sheet never changes the entry; drop the prop (marked TEMP in `src/app/WhatNow.svelte`) and the handler `JournalEntries.svelte` passes

@@ -1,6 +1,8 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { getDb, listCompass } from '../data/db';
+  import { listReco } from '../data/reco-log';
+  import { whatHelped, type RecoEvent } from '../domain/reco-log';
   import type { Entry } from '../domain/entry';
   import { bodyHeat, bodyTop, type BodyRegion } from '../domain/body';
   import { cleanValues, compassLine, type CompassRecord } from '../domain/compass';
@@ -9,7 +11,7 @@
   import { featureOn } from './profile-state.svelte';
   import { activeId, session } from './session.svelte';
   import { sourceLabel } from './source-label';
-  import { FAMILY_IDS, model, type FamilyId } from '../domain/model';
+  import { FAMILY_IDS, model, scenarioTitleKey, type FamilyId } from '../domain/model';
   import BodyFigure from './BodyFigure.svelte';
   import { sideOf, type Side } from './body-figure';
   import { dock } from './dock-state.svelte';
@@ -142,6 +144,27 @@
       .then((r) => (compass = r))
       .catch(() => undefined);
   });
+  /** The profile's recommendation log, for "What helped you": scenarios with 3+ offers and a helped outcome. */
+  let reco = $state<RecoEvent[]>([]);
+  onMount(() => {
+    void getDb()
+      .then((db) => listReco(db, activeId()))
+      .then((r) => (reco = r))
+      .catch(() => undefined);
+  });
+  const helpedLines = $derived(
+    whatHelped(reco).flatMap(({ scenarioId, helped, offered }) => {
+      if (!model.scenarios.some((s) => s.id === scenarioId)) return [];
+      // The title as the person saw it last: the newest event's variant.
+      const variant = reco.findLast((e) => e.scenarioId === scenarioId)!.variant;
+      return [
+        msg('stats.helped.line')
+          .replaceAll('{title}', msg(scenarioTitleKey(scenarioId, variant)))
+          .replaceAll('{n}', String(helped))
+          .replaceAll('{m}', String(offered)),
+      ];
+    }),
+  );
   const compassLines = $derived(
     cleanValues(session.profile.values).flatMap((value) => {
       const points = compassLine(compass, value);
@@ -163,8 +186,6 @@
           region: msg(`bodymap.region.${i.region}`),
           sensation: msg(`bodymap.sensation.${i.sensation}`),
         });
-      case 'helped':
-        return fill('insight.helped', { feeling: msg(`concept.${i.conceptId}.label`), goal: msg(`whatnow.goal.${i.goal}`) });
       case 'daypart':
         return fill('insight.daypart', { part: msg(`insight.part.${i.part}`) });
     }
@@ -281,6 +302,16 @@
         <ul>
           {#each compassLines as line (line)}<li>{line}</li>{/each}
         </ul>
+      </section>
+    {/if}
+
+    {#if helpedLines.length}
+      <section class="notice" data-testid="stats-helped">
+        <h3>{t('stats.helped')}</h3>
+        <ul>
+          {#each helpedLines as line (line)}<li>{line}</li>{/each}
+        </ul>
+        <p class="note">{t('stats.helped.note')}</p>
       </section>
     {/if}
 

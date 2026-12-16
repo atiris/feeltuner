@@ -1,8 +1,8 @@
+import type { Variant } from '../domain/model';
 import { MAX_SCENARIOS, type ReasonCode, type SupportResult } from '../domain/support';
-import { REASON_CODES } from './prompt';
 
 const URGENCIES: readonly string[] = ['none', 'gentle', 'safety'];
-const KEYS = ['reasonCodes', 'scenarioIds', 'urgency'];
+const KEYS = ['reasonCodes', 'scenarioIds', 'urgency', 'variants'];
 /** A model may wrap its JSON in one markdown fence; nothing else around it is accepted. */
 const FENCE = /^```(?:json)?\s*([\s\S]*?)\s*```$/;
 
@@ -21,22 +21,32 @@ function parseObject(raw: string, keys: readonly string[]): Record<string, unkno
   return Object.keys(data).sort().join() === keys.join() ? (data as Record<string, unknown>) : null;
 }
 
+/** What a model may name for one eligible scenario: the reasons true for it and its listed variants. */
+export interface Allowed {
+  reasons: readonly ReasonCode[];
+  variants: readonly Variant[];
+}
+
 /**
  * Strict parse and schema check of a model answer. `allowed` maps each eligible
- * scenario id to the reason codes that are true for it, so a model can neither
- * invent an id nor claim a reason the person's data does not back. Null when invalid.
+ * scenario id to the reason codes that are true for it and to its variants, so a model
+ * can neither invent an id or a shade nor claim a reason the person's data does not
+ * back. Null when invalid.
  */
-export function parseModelResult(raw: string, allowed: ReadonlyMap<string, readonly ReasonCode[]>): SupportResult | null {
+export function parseModelResult(raw: string, allowed: ReadonlyMap<string, Allowed>): SupportResult | null {
   const data = parseObject(raw, KEYS);
   if (!data) return null;
-  const { scenarioIds: ids, reasonCodes: codes, urgency } = data;
-  if (!isStrings(ids) || !isStrings(codes) || typeof urgency !== 'string' || !URGENCIES.includes(urgency)) return null;
-  if (!ids.length || ids.length > MAX_SCENARIOS || codes.length !== ids.length || new Set(ids).size !== ids.length) return null;
+  const { scenarioIds: ids, reasonCodes: codes, variants, urgency } = data;
+  if (!isStrings(ids) || !isStrings(codes) || !isStrings(variants) || typeof urgency !== 'string' || !URGENCIES.includes(urgency)) return null;
+  if (!ids.length || ids.length > MAX_SCENARIOS || new Set(ids).size !== ids.length) return null;
+  if (codes.length !== ids.length || variants.length !== ids.length) return null;
   const valid = ids.every((id, i) => {
-    const code = codes[i] as ReasonCode;
-    return REASON_CODES.includes(code) && (allowed.get(id)?.includes(code) ?? false);
+    const ok = allowed.get(id);
+    return !!ok && ok.reasons.includes(codes[i] as ReasonCode) && ok.variants.includes(variants[i] as Variant);
   });
-  return valid ? { scenarioIds: ids, reasonCodes: codes as ReasonCode[], urgency: urgency as SupportResult['urgency'] } : null;
+  return valid
+    ? { scenarioIds: ids, reasonCodes: codes as ReasonCode[], variants: variants as Variant[], urgency: urgency as SupportResult['urgency'] }
+    : null;
 }
 
 /** The most ids a phrase answer may name. */

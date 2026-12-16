@@ -4,9 +4,9 @@ import sk from '../content/locales/sk.json';
 import type { Entry } from './entry';
 import { model } from './model';
 import { dayRecord } from './day';
-import { SAFETY_CONCEPTS, anchorCard, anchorDaysCount, ledHere, needsSafetyCard, usuallyHelps, withHelped } from './whatnow';
+import { SAFETY_CONCEPTS, anchorCard, anchorDaysCount, ledHere, needsSafetyCard } from './whatnow';
 
-const entry = (id: string, concept: string, tag = '', helped?: Record<string, boolean>): Entry => ({
+const entry = (id: string, concept: string, tag = ''): Entry => ({
   id,
   profileId: 'default',
   time: 1,
@@ -17,29 +17,6 @@ const entry = (id: string, concept: string, tag = '', helped?: Record<string, bo
   tag,
   note: '',
   shareLevel: 'private',
-  ...(helped ? { helped } : {}),
-});
-
-describe('withHelped', () => {
-  it('sets, flips and clears a tap', () => {
-    const a = entry('a', 'worry');
-    const yes = withHelped(a, 'worry', 'body', true);
-    expect(yes.helped).toEqual({ 'worry.body': true });
-    expect(withHelped(yes, 'worry', 'body', false).helped).toEqual({ 'worry.body': false });
-    expect('helped' in withHelped(yes, 'worry', 'body', true)).toBe(false);
-  });
-});
-
-describe('usuallyHelps', () => {
-  it('ranks goals that helped more often than not', () => {
-    const list = [
-      entry('1', 'worry', '', { 'worry.body': true, 'worry.understand': true }),
-      entry('2', 'worry', '', { 'worry.body': true, 'worry.understand': false }),
-      entry('3', 'anger', '', { 'anger.body': false }),
-    ];
-    expect(usuallyHelps(list, 'worry')).toEqual(['body']);
-    expect(usuallyHelps(list, 'anger')).toEqual([]);
-  });
 });
 
 describe('ledHere', () => {

@@ -1,5 +1,7 @@
 <script lang="ts">
+  import { onDestroy, untrack } from 'svelte';
   import { model, scenarioStepKey, scenarioTitleKey, type Variant } from '../domain/model';
+  import { HELPED, type Helped, type RecoEvent } from '../domain/reco-log';
   import type { Suggestion } from '../ai/suggest';
   import { t, type MessageKey } from './i18n.svelte';
 
@@ -7,8 +9,24 @@
     result: Suggestion;
     /** The relationship need the `partner` reason names. */
     partnerNeed?: string;
+    /** A card was opened. */
+    onopen?: (id: string) => void;
+    /** The answer to "did it help?" on the last step of an opened card. */
+    onhelped?: (id: string, helped: Helped) => void;
+    /** The cards leave the screen (a new tab, or the sheet closes) with the result last shown; read once, at mount. */
+    onleave?: (result: Suggestion) => void;
+    /** A scenario opened on an earlier what-now, asked about once more, softly. */
+    ask?: RecoEvent;
+    onanswer?: (helped: Helped) => void;
   }
-  let { result, partnerNeed }: Props = $props();
+  let { result, partnerNeed, onopen, onhelped, onleave, ask, onanswer }: Props = $props();
+  // Read once and kept from the last render: when the cards leave, the props already describe what comes next.
+  const leave = untrack(() => onleave);
+  let shown = untrack(() => result);
+  $effect(() => {
+    shown = result;
+  });
+  onDestroy(() => leave?.(shown));
 
   const msg = (key: string): string => t(key as MessageKey);
   /** A `trend` names the district its scenario is about: a long stay there, or a drift toward it. */
@@ -27,15 +45,40 @@
   let step = $state(1);
 
   const scenario = $derived(model.scenarios.find((s) => s.id === openId));
-  /** The picked shade of a scenario's advice; the first listed when the answer named none. */
+  /** The picked shade of a scenario's advice; the first listed once the shown answer no longer names the open card. */
   const variantOf = (id: string): Variant =>
-    result.variants?.[result.scenarioIds.indexOf(id)] ?? model.scenarios.find((s) => s.id === id)!.variants[0]!;
+    result.variants[result.scenarioIds.indexOf(id)] ?? model.scenarios.find((s) => s.id === id)!.variants[0]!;
+
+  /** The answers given on this screen, per scenario id. */
+  let answers = $state<Record<string, Helped>>({});
 
   function open(id: string): void {
     openId = id;
     step = 1;
+    onopen?.(id);
+  }
+  function answer(id: string, h: Helped): void {
+    answers[id] = h;
+    onhelped?.(id, h);
   }
 </script>
+
+{#snippet beads(chosen: Helped | undefined, pick: (h: Helped) => void)}
+  <div class="beads" role="group" aria-label={t('whatnow.didhelp')}>
+    {#each HELPED as h (h)}
+      <button type="button" class="bead" aria-pressed={chosen === h} data-helped={h} onclick={() => pick(h)}>
+        {t(`reco.${h}`)}
+      </button>
+    {/each}
+  </div>
+{/snippet}
+
+{#if ask && onanswer}
+  <section class="card ask" data-testid="reco-ask">
+    <p>{t('reco.ask').replace('{title}', msg(scenarioTitleKey(ask.scenarioId, ask.variant)))}</p>
+    {@render beads(undefined, onanswer)}
+  </section>
+{/if}
 
 {#if result.scenarioIds.length}
   <section data-testid="support" data-engine={result.engine}>
@@ -60,6 +103,10 @@
             <button type="button" class="btn" onclick={() => (openId = null)}>{t('support.done')}</button>
           {/if}
         </div>
+        {#if step === scenario.steps.length}
+          <p class="muted">{t('whatnow.didhelp')}</p>
+          {@render beads(answers[scenario.id], (h) => answer(scenario.id, h))}
+        {/if}
       </div>
     {:else}
       <ul class="list">
@@ -114,6 +161,28 @@
     min-height: 2.75rem;
     font-size: var(--fs-0);
     align-self: flex-start;
+  }
+  .beads {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .bead {
+    min-height: 2.75rem;
+    padding: 0 1rem;
+    border-radius: 999px;
+    border: 1px solid rgb(255 255 255 / 0.22);
+    background: rgb(255 255 255 / 0.06);
+    color: inherit;
+    font: inherit;
+    font-size: var(--fs-0);
+  }
+  .bead[aria-pressed='true'] {
+    background: color-mix(in oklab, var(--c-calm) 40%, transparent);
+    border-color: rgb(255 255 255 / 0.55);
+  }
+  .ask {
+    margin-block: 0.6rem;
   }
   .pacer {
     display: grid;

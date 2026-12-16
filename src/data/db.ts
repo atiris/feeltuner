@@ -9,7 +9,7 @@ import type { TalkMessage } from './talks';
 import type { TokenRecord } from '../storage/oauth';
 
 export const DB_NAME = 'feeltuner';
-export const DB_VERSION = 14;
+export const DB_VERSION = 15;
 
 export interface SettingRecord {
   key: string;
@@ -87,6 +87,9 @@ export const parkNotifiedKey = (profileId: string): string => `parkNotified:${pr
 
 /** Settings key of a profile's weekly compass records (`CompassRecord[]`). */
 export const compassKey = (profileId: string): string => `compass:${profileId}`;
+
+/** Settings key of a profile's recommendation log (`RecoEvent[]` in `reco-log.ts`); local only, never shared. */
+export const recoLogKey = (profileId: string): string => `recoLog:${profileId}`;
 
 /** The most compass records kept per profile; the oldest go first. */
 export const COMPASS_KEEP = 300;

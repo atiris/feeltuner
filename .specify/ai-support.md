@@ -40,19 +40,25 @@ One language-neutral file per scenario, `src/content/scenarios/<id>.json` (the s
 ## Two engines, one output
 
 Both return the same validated result: `{ scenarioIds: string[<=3], reasonCodes:
-ReasonCode[], urgency: 'none'|'gentle'|'safety' }`. The UI renders only localized
-texts for these ids and codes - **a model never writes text the user sees**, which
-solves languages and keeps advice within reviewed content.
+ReasonCode[], variants: Variant[], urgency: 'none'|'gentle'|'safety' }`, one reason
+and one variant per id. The UI renders only localized texts for these ids, codes and
+variants - **a model never writes text the user sees**, which solves languages and
+keeps advice within reviewed content.
 
 1. **Rule engine** (always on, `src/domain/support.ts`): scores scenarios by triggers,
-   recent history and "did it help?" feedback. Instant, deterministic, tested.
+   recent history and the recommendation log ("did it help?", see `wellbeing.md`),
+   which also picks the variant. Instant, deterministic, tested.
 2. **On-device model** (opt-in, `src/ai/`): reasons in English, because small models
    are best in English. Input: a compact English summary built from ids (current
    feelings with English labels and intensity, body map marks and life areas of the
    current entry, 14-day district and trend, frequent concepts, frequent areas and
-   body regions, what helped before) plus the eligible scenarios as `id: one-line English
-   summary` with their variant ids. Output: JSON per the schema above, parsed and validated; anything invalid
-   falls back to the rule engine. Notes and free text are never sent to the model.
+   body regions) plus the eligible scenarios the person's data gives a reason for, as
+   `id: one-line English summary` with their variant ids, the reason codes that are
+   true for them and, from the recommendation log, only `offered N, helped M` per
+   listed scenario - never a time, a reason or a district of a single event. Output:
+   JSON per the schema above; each id, reason and variant is checked against what the
+   rules allow for that scenario, and anything invalid falls back to the rule engine.
+   Notes and free text are never sent to the model.
    The settings name exactly this list (what is read, what never is, nothing leaves
    the device), because people hesitate with AI over what it sees.
 

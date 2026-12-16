@@ -55,12 +55,16 @@ export async function suggestSupport(
   cancel?: AbortSignal,
 ): Promise<Suggestion> {
   const rules: Suggestion = { ...suggestScenarios(input, m), engine: 'rules' };
-  const eligible = eligibleScenarios(input, m);
-  if (!ask || rules.urgency === 'safety' || !eligible.length) return rules;
+  if (!ask || rules.urgency === 'safety') return rules;
+  // Only scenarios with a reason the person's data backs: any other pick would be rejected.
+  const options = eligibleScenarios(input, m)
+    .map((scenario) => ({ scenario, reasons: reasonHits(scenario, input, m).map(([, code]) => code) }))
+    .filter((o) => o.reasons.length);
+  if (!options.length) return rules;
 
-  const allowed = new Map(eligible.map((s) => [s.id, reasonHits(s, input, m).map(([, code]) => code)]));
+  const allowed = new Map(options.map((o) => [o.scenario.id, { reasons: o.reasons, variants: o.scenario.variants }]));
   try {
-    const parsed = parseModelResult(await askWithin(ask, buildPrompt(input, eligible, now, m), timeoutMs, cancel), allowed);
+    const parsed = parseModelResult(await askWithin(ask, buildPrompt(input, options, now, m), timeoutMs, cancel), allowed);
     return parsed ? { ...parsed, urgency: urgencyOf(input), engine: 'model' } : rules;
   } catch {
     return rules;

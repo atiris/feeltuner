@@ -2,7 +2,6 @@ import { marksMatch, type BodyMark } from './body';
 import type { Entry, Feeling } from './entry';
 import {
   model as defaultModel,
-  type Goal,
   type Model,
   type Scenario,
   type ScenarioFixture,
@@ -10,7 +9,8 @@ import {
   type SupportFor,
   type Variant,
 } from './model';
-import { needsSafetyCard, usuallyHelps } from './whatnow';
+import { needsSafetyCard } from './whatnow';
+import { lighterThan, pickVariant, scenarioWeight, type RecoEvent } from './reco-log';
 
 import { cleanAreas, type AreaId } from './area';
 import { dayKeyOf, shiftDay } from './day';
@@ -21,7 +21,9 @@ import type { Source } from './sources';
 import type { EnvChip, ValueId, ValueScore } from './compass';
 import { LONG_STAY_DAYS } from './trajectory';
 
-export type ReasonCode = 'helped' | 'strong' | 'feeling' | 'body' | 'area' | 'partner' | 'trend' | 'family' | 'district' | 'general';
+export const REASON_CODES = ['helped', 'strong', 'feeling', 'body', 'partner', 'area', 'trend', 'family', 'district', 'general'] as const;
+/** Why a scenario was picked; the order is the precedence when several reasons hold. */
+export type ReasonCode = (typeof REASON_CODES)[number];
 export type Urgency = 'none' | 'gentle' | 'safety';
 
 export interface SupportInput {
@@ -61,8 +63,10 @@ export interface SupportInput {
   dwell?: { district: string; days: number };
   /** The worse neighbour this week drifts toward (`trajectory`), when it does. */
   driftToward?: string;
-  /** Past entries carrying "did it help?" taps. */
+  /** Past entries: the life areas of the week. */
   history: readonly Entry[];
+  /** The profile's recommendation log (`reco-log.ts`): weights scenarios and their variants in the rules. */
+  reco?: readonly RecoEvent[];
   audience: SupportFor;
 }
 
@@ -74,9 +78,10 @@ export interface SupportResult {
   reasonCodes: ReasonCode[];
   /**
    * One per scenario id, in the same order: the shade of its advice. The rules pick the
-   * first listed; absent from a model answer, which then gets the first listed too.
+   * best weighted by the log (`pickVariant`), the first listed without one; a model picks
+   * one of the listed.
    */
-  variants?: Variant[];
+  variants: Variant[];
   urgency: Urgency;
 }
 
@@ -104,8 +109,6 @@ const INTENT_WEIGHTS = {
   driftToward: [3, 'trend'],
   longStay: [3, 'trend'],
 } as const satisfies Record<keyof ScenarioIntent | 'sourcesHelped', readonly [number, ReasonCode]>;
-/** Districts from the hardest to the lightest; a tag that went with a lighter one than today's helped before. */
-const DISTRICT_RANK = ['storm', 'lowlands', 'mirror', 'crossroads', 'bright', 'harbor'];
 /** Safety states offer only these goals: the body first, then people. */
 const SAFETY_GOALS: readonly string[] = ['body', 'reconnect'];
 
@@ -157,7 +160,7 @@ function intentHits(intent: ScenarioIntent, input: SupportInput): [number, Reaso
   if (intent.sources?.length && input.sources) {
     const plus = input.sources.plus.find((p) => intent.sources!.some((s) => s.sign === '+' && s.tag === p.tag));
     const recent = input.sources.recent.some((r) => intent.sources!.some((s) => s.sign === r.sign && s.tag === r.tag));
-    const lighter = !!plus && !!input.districtId && DISTRICT_RANK.indexOf(plus.district) > DISTRICT_RANK.indexOf(input.districtId);
+    const lighter = !!plus && lighterThan(plus.district, input.districtId);
     if (lighter) hit('sourcesHelped');
     else if (plus || recent) hit('sources');
   }
@@ -174,7 +177,6 @@ function intentHits(intent: ScenarioIntent, input: SupportInput): [number, Reaso
 export function reasonHits(s: Scenario, input: SupportInput, m: Model = defaultModel): [number, ReasonCode][] {
   const concepts = input.feelings.map((f) => f.conceptId);
   const families = concepts.flatMap((id) => m.concepts.find((c) => c.id === id)?.family ?? []);
-  const helpedGoals = new Set(concepts.flatMap((id) => usuallyHelps(input.history, id, m)));
   const t = s.triggers;
 
   const hits: [number, ReasonCode][] = [];
@@ -195,20 +197,27 @@ export function reasonHits(s: Scenario, input: SupportInput, m: Model = defaultM
 
   if (s.intent.lowDays && input.anchorDays !== undefined && input.anchorDays < ANCHOR_DAYS_ENOUGH) hits.push([...INTENT_WEIGHTS.lowDays]);
   if (strongestOf(input) >= STRONG && s.goal === 'body') hits.push([1.5, 'strong']);
-  if ((SUPPORT_HELP_GOALS as readonly string[]).includes(s.goal) && helpedGoals.has(s.goal as Goal)) hits.push([2, 'helped']);
+  // The log only weights a scenario the moment already offers; a clear plus is a reason of its own.
+  const logged = logWeight(s, input);
+  if (logged >= HELPED_REASON_MIN) hits.push([logged, 'helped']);
   return hits;
 }
+
+/** A log weight from this much up names `helped` as a reason. */
+const HELPED_REASON_MIN = 1;
+
+const logWeight = (s: Scenario, input: SupportInput): number =>
+  input.reco?.length ? scenarioWeight(input.reco, s.id, input.now ?? Date.now()) : 0;
 
 function score(s: Scenario, input: SupportInput, m: Model): Scored | null {
   const hits = reasonHits(s, input, m);
   if (!hits.length) return null;
-  const total = hits.reduce((sum, [w]) => sum + w, 0);
-  const order: ReasonCode[] = ['helped', 'strong', 'feeling', 'body', 'partner', 'area', 'trend', 'family', 'district', 'general'];
-  const reason = order.find((r) => hits.some(([, code]) => code === r)) ?? 'general';
+  // A clear plus of the log is already among the hits; a smaller or negative weight counts without a reason.
+  const logged = logWeight(s, input);
+  const total = hits.reduce((sum, [w]) => sum + w, 0) + (logged < HELPED_REASON_MIN ? logged : 0);
+  const reason = REASON_CODES.find((r) => hits.some(([, code]) => code === r)) ?? 'general';
   return { scenario: s, score: total, reason };
 }
-
-const SUPPORT_HELP_GOALS = ['body', 'understand', 'express', 'redirect', 'anchor'];
 
 /** The rule engine: scores the scenarios against the current state and history. */
 export function suggestScenarios(input: SupportInput, m: Model = defaultModel): SupportResult {
@@ -220,7 +229,7 @@ export function suggestScenarios(input: SupportInput, m: Model = defaultModel): 
   return {
     scenarioIds: picked.map((p) => p.scenario.id),
     reasonCodes: picked.map((p) => p.reason),
-    variants: picked.map((p) => p.scenario.variants[0]!),
+    variants: picked.map((p) => pickVariant(p.scenario, input.reco ?? [], input.now ?? Date.now())),
     urgency: urgencyOf(input),
   };
 }

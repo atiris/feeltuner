@@ -40,16 +40,14 @@ describe('insights', () => {
     expect(insights([...old, ...gone], NOW)).toEqual([]);
   });
 
-  it('finds the body place of a family and the helpful step', () => {
+  it('finds the body place of a family', () => {
     const list = [0, 1, 2, 3, 4].map((i) =>
       entry(i, {
         body: [{ region: 'chest', sensation: 'tight' }],
-        helped: { 'anger.body': true },
       }),
     );
     const found = insights(list, NOW);
     expect(found).toContainEqual({ kind: 'body', family: 'obstacle', region: 'chest', sensation: 'tight', n: 5, of: 5 });
-    expect(found).toContainEqual({ kind: 'helped', conceptId: 'anger', goal: 'body', n: 5, of: 5 });
   });
 
   it('names a harder part of the day only when it stands out', () => {

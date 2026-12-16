@@ -3,15 +3,15 @@
   import { getDb, listCompass } from '../data/db';
   import { compassSignals, recentEnv, type EnvChip } from '../domain/compass';
   import { activeId } from './session.svelte';
-  import { listEntries, listRecords, updateEntry } from '../data/entries';
+  import { listEntries, listRecords } from '../data/entries';
   import { listPartner } from '../data/partner';
   import { risingTension, type Circle } from '../domain/people';
   import { partnerGaps } from '../domain/partner';
   import type { RelationshipNeed } from '../domain/share';
   import { cleanAreas } from '../domain/area';
   import { blendOf, type Entry } from '../domain/entry';
-  import { model, type Goal } from '../domain/model';
-  import { anchorCard, anchorDaysCount, areaStepOf, helpedKey, ledHere, needsSafetyCard, usuallyHelps, withHelped, type AnchorPick } from '../domain/whatnow';
+  import { model } from '../domain/model';
+  import { anchorCard, anchorDaysCount, areaStepOf, ledHere, needsSafetyCard, type AnchorPick } from '../domain/whatnow';
   import { dayKeyOf } from '../domain/day';
   import { getAnchorsShown, markAnchorShown } from '../data/anchors';
   import { listParked } from '../data/parking';
@@ -19,7 +19,9 @@
   import { parkHref } from './routes';
   import { featureOn } from './profile-state.svelte';
   import { suggestScenarios, type SupportInput } from '../domain/support';
-  import { districtHistory } from '../domain/districts';
+  import { currentDistrict, districtHistory } from '../domain/districts';
+  import { askAgain, fillOutcomes, type Helped, type RecoEvent } from '../domain/reco-log';
+  import { listReco, saveReco } from '../data/reco-log';
   import { trajectory } from '../domain/trajectory';
   import { suggestSupport, type Suggestion } from '../ai/suggest';
   import { initAi, modelAsk } from './ai-state.svelte';
@@ -34,14 +36,15 @@
     /** The feelings of an entry or a blend (one tab each when several), or one district. */
     concepts?: string[];
     district?: string;
-    /** The entry the "did it help?" taps are stored on; without one there are no taps. */
+    /** The entry the sheet is about: its feelings, body and areas feed the scenarios. */
     entry?: Entry;
     /** A parent reads what to do for a child's feeling: only the "someone close" view, for a child. */
     aboutChild?: boolean;
+    // TEMP: unused since the "did it help?" taps left the entry; goes with its caller in JournalEntries (backlog).
     onchange?: (next: Entry) => void;
     onclose: () => void;
   }
-  let { concepts = [], district, entry, aboutChild = false, onchange, onclose }: Props = $props();
+  let { concepts = [], district, entry, aboutChild = false, onclose }: Props = $props();
 
   const msg = (key: string): string => t(key as MessageKey);
   const kind = $derived(district ? 'district' : 'concept');
@@ -60,18 +63,23 @@
   let compass = $state.raw<ReturnType<typeof compassSignals>>({});
   const loadSeen =$derived(!!load && loadHigh(load, Date.now()));
   let historyLoaded = $state(false);
+  /**
+   * The recommendation log as it was when the sheet opened: it weights the rules. What this
+   * sheet logs goes only to the store, so the order does not move while the person reads.
+   */
+  let reco = $state.raw<RecoEvent[]>([]);
+  /** The scenario asked about once more, until it is answered. */
+  let asked = $state.raw<RecoEvent>();
   let active = $state(untrack(() => district ?? concepts[0] ?? ''));
   let tab = $state<'me' | 'close'>(untrack(() => (aboutChild ? 'close' : 'me')));
   /** A child reading its own sheet gets a few steps in a child's words instead of the adult advice. */
   const kidSheet = dock.kids;
-  let failed = $state(false);
 
   const advice = $derived(model.advice.find((a) => a.kind === kind && a.id === active));
   const concept = $derived(model.concepts.find((c) => c.id === active));
   const positive = $derived((concept?.valence ?? 0) > 0);
   const areaStep = $derived(kind === 'concept' ? areaStepOf(cleanAreas(current?.areas)) : undefined);
   const merged = $derived(all.map((e) => (e.id === current?.id ? current : e)));
-  const usual = $derived(kind === 'concept' ? usuallyHelps(merged, active) : []);
   const led = $derived(kind === 'concept' && positive ? ledHere(merged, active, current?.id) : []);
   const blend = $derived.by(() => {
     const [a, b] = concepts;
@@ -100,6 +108,7 @@
     ...(trend && tab === 'me' ? { dwell: { district: trend.district, days: trend.dwellDays } } : {}),
     ...(trend?.driftToward && tab === 'me' ? { driftToward: trend.driftToward } : {}),
     partnerNeeds: tab === 'me' ? gaps : [],
+    ...(tab === 'me' ? { reco } : {}),
     audience: tab === 'me' ? 'self' : child ? 'child' : 'close',
   });
   // The rules answer at once; a valid model answer for the same input replaces them when it arrives.
@@ -118,6 +127,46 @@
     });
     return () => cancel.abort();
   });
+  const profileId = (): string => current?.profileId ?? activeId();
+  /** This sheet's events by scenario id: one per scenario, however often its cards are shown. */
+  const logged = new Map<string, RecoEvent>();
+  // One write after another: saveReco reads the log before it writes it.
+  let saving = Promise.resolve();
+  function persist(events: RecoEvent[]): void {
+    if (!events.length) return;
+    const profile = profileId();
+    saving = saving.then(async () => saveReco(await getDb(), profile, events)).catch(() => undefined);
+  }
+  function eventOf(result: Suggestion, id: string): RecoEvent {
+    const i = result.scenarioIds.indexOf(id);
+    return (
+      logged.get(id) ?? {
+        id: crypto.randomUUID(),
+        profileId: profileId(),
+        time: Date.now(),
+        scenarioId: id,
+        variant: result.variants[i] ?? model.scenarios.find((s) => s.id === id)!.variants[0]!,
+        engine: result.engine,
+        reasons: result.reasonCodes[i] ? [result.reasonCodes[i]] : [],
+        taken: false,
+        districtBefore: currentDistrict(all, Date.now()),
+      }
+    );
+  }
+  function log(next: RecoEvent): void {
+    logged.set(next.scenarioId, next);
+    persist([next]);
+  }
+  const opened = (id: string): void => log({ ...eventOf(support, id), taken: true });
+  const helped = (id: string, h: Helped): void => log({ ...eventOf(support, id), taken: true, helped: h });
+  // Logged as not taken only when the cards leave: a rules list the model answer replaces is never shown long enough to count.
+  const left = (result: Suggestion): void => {
+    for (const id of result.scenarioIds) if (!logged.has(id)) log(eventOf(result, id));
+  };
+  function answerAgain(h: Helped): void {
+    if (asked) persist([{ ...asked, askedAgain: true, helped: h }]);
+    asked = undefined;
+  }
   const name = $derived(kind === 'district' ? msg(`district.${active}.name`) : conceptLabel(active));
   const key = (suffix: string): string => `advice.${kind}.${active}.${suffix}`;
 
@@ -149,6 +198,16 @@
         if (featureOn('compass')) compass = compassSignals(await listCompass(db, profile).catch(() => []));
         // Partner records are sealed: while the profile is locked there is nothing to read.
         gaps = partnerGaps(await listPartner(db, profile).catch(() => []), Date.now());
+        const log = await listReco(db, profile).catch(() => []);
+        const filled = fillOutcomes(log, all, Date.now());
+        persist(filled);
+        const byId = new Map(filled.map((e) => [e.id, e]));
+        reco = log.map((e) => byId.get(e.id) ?? e);
+        const again = kidSheet ? undefined : askAgain(reco, Date.now());
+        if (again) {
+          asked = again;
+          persist([{ ...again, askedAgain: true }]);
+        }
       } catch {
         all = [];
       }
@@ -156,19 +215,6 @@
     })();
   });
 
-  async function tap(goal: Goal, helped: boolean): Promise<void> {
-    if (!current) return;
-    const next = withHelped($state.snapshot(current), active, goal, helped);
-    failed = false;
-    try {
-      dock.mood = (await updateEntry(await getDb(), next)) ?? dock.mood;
-    } catch {
-      failed = true;
-      return;
-    }
-    current = next;
-    onchange?.(next);
-  }
 </script>
 
 <Sheet label={t('whatnow.title')} {onclose}>
@@ -229,12 +275,6 @@
       <h4>{t('whatnow.why')}</h4>
       <p>{msg(key('why'))}</p>
     </section>
-    {#if usual.length}
-      <p class="usual" data-testid="usual">
-        <strong>{t('whatnow.usual')}:</strong>
-        {usual.map((g) => msg(`whatnow.goal.${g}`)).join(', ')}
-      </p>
-    {/if}
     <h4>{t('whatnow.steps')}</h4>
     <ul class="steps">
       {#if loadSeen}
@@ -251,24 +291,12 @@
         </li>
       {/if}
       {#each advice.steps as goal (goal)}
-        {@const tapped = current?.helped?.[helpedKey(active, goal)]}
         <li class="step" data-goal={goal}>
           <span class="goal">{msg(`whatnow.goal.${goal}`)}</span>
           <p>{msg(key(`step.${goal}`))}</p>
-          {#if current && kind === 'concept'}
-            <div class="actions" role="group" aria-label={t('whatnow.didhelp')}>
-              <button type="button" class="btn soft small" aria-pressed={tapped === true} onclick={() => tap(goal, true)}>
-                {t('whatnow.helped')}
-              </button>
-              <button type="button" class="btn soft small" aria-pressed={tapped === false} onclick={() => tap(goal, false)}>
-                {t('whatnow.nothelped')}
-              </button>
-            </div>
-          {/if}
         </li>
       {/each}
     </ul>
-    {#if failed}<p class="muted" role="alert">{t('journal.error')}</p>{/if}
     {#if kind === 'concept' && positive}
       <section>
         <h4>{t('whatnow.led')}</h4>
@@ -293,7 +321,11 @@
   {/if}
 
   {#key `${tab}.${child}.${active}`}
-    <SupportCards result={support} partnerNeed={gaps[0]} />
+    <SupportCards
+      result={support}
+      partnerNeed={gaps[0]}
+      {...tab === 'me' ? { onopen: opened, onhelped: helped, onleave: left, ask: asked, onanswer: answerAgain } : {}}
+    />
   {/key}
   {/if}
 
@@ -374,11 +406,6 @@
   .small {
     min-height: 2.75rem;
     font-size: var(--fs-0);
-  }
-  .usual {
-    padding: 0.6rem 0.9rem;
-    border-radius: 1rem;
-    background: color-mix(in oklab, var(--c-calm) 22%, transparent);
   }
   .safety {
     padding: 0.9rem 1rem;

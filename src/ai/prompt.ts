@@ -1,10 +1,10 @@
 import en from '../content/locales/en.json';
 import { cleanAreas, type AreaId } from '../domain/area';
 import { currentDistrict, districtHistory } from '../domain/districts';
-import { model as defaultModel, scenarioTitleKey, type Model, type Scenario } from '../domain/model';
+import { model as defaultModel, scenarioTitleKey, VARIANTS, type Model, type Scenario } from '../domain/model';
+import { helpedCounts } from '../domain/reco-log';
 import { PHRASE_MAX, phraseKey, type PhraseRef } from '../domain/phrase-match';
-import type { ReasonCode, SupportInput } from '../domain/support';
-import { usuallyHelps } from '../domain/whatnow';
+import { REASON_CODES, type ReasonCode, type SupportInput } from '../domain/support';
 
 /**
  * The model reasons in English, from ids only: no note, tag or other free text is ever
@@ -15,8 +15,6 @@ export interface ModelPrompt {
   system: string;
   user: string;
 }
-
-export const REASON_CODES: readonly ReasonCode[] = ['helped', 'strong', 'feeling', 'body', 'partner', 'area', 'trend', 'family', 'district', 'general'];
 
 const DAY_MS = 86_400_000;
 const WINDOW_DAYS = 14;
@@ -29,10 +27,11 @@ const lower = (key: string): string => label(key).toLowerCase();
 export const RESULT_SCHEMA = {
   type: 'object',
   additionalProperties: false,
-  required: ['scenarioIds', 'reasonCodes', 'urgency'],
+  required: ['scenarioIds', 'reasonCodes', 'variants', 'urgency'],
   properties: {
     scenarioIds: { type: 'array', minItems: 1, maxItems: 3, items: { type: 'string' } },
     reasonCodes: { type: 'array', minItems: 1, maxItems: 3, items: { type: 'string', enum: REASON_CODES } },
+    variants: { type: 'array', minItems: 1, maxItems: 3, items: { type: 'string', enum: VARIANTS } },
     urgency: { type: 'string', enum: ['none', 'gentle', 'safety'] },
   },
 } as const;
@@ -40,16 +39,18 @@ export const RESULT_SCHEMA = {
 const SYSTEM = [
   'You pick self-help exercises for a private emotion journal.',
   'Choose up to 3 exercise ids from the given list that fit the person best, best first.',
-  'Give one reason code per chosen id, in the same order:',
-  'helped = something like it helped before; strong = the feeling is strong, so calm the body first;',
+  'Give one reason code per chosen id, in the same order, from the reasons listed for it:',
+  'helped = it helped this person before; strong = the feeling is strong, so calm the body first;',
   'feeling = it fits the current feeling; body = it fits the body state or where the feeling sits in the body;',
   'area = it fits the life area the feeling comes from;',
   'trend = it fits a long stay in one mood area or a drift toward a harder one;',
   'family = it fits this kind of feeling;',
   'district = it fits the mood of the last two weeks; general = a gentle option for any moment.',
+  'Give one variant per chosen id, in the same order, from the variants listed for it.',
+  '"offered N, helped M" on an exercise: it was shown N times before and the person said it helped M times; prefer what helped.',
   'Urgency: none, gentle when a feeling is strong, safety only for danger.',
   'Answer with JSON only, no other text:',
-  '{"scenarioIds": ["id"], "reasonCodes": ["feeling"], "urgency": "none"}',
+  '{"scenarioIds": ["id"], "reasonCodes": ["feeling"], "variants": ["gentle"], "urgency": "none"}',
 ].join('\n');
 
 const AUDIENCE: Record<SupportInput['audience'], string> = {
@@ -58,9 +59,16 @@ const AUDIENCE: Record<SupportInput['audience'], string> = {
   child: 'a child the person cares for',
 };
 
-/** One line per eligible scenario: its English title, goal and variant ids (plan 67 lets the model pick one). */
-const summary = (s: Scenario): string =>
-  `- ${s.id}: ${label(scenarioTitleKey(s.id, s.variants[0]!))} (${lower(`whatnow.goal.${s.goal}`)}; variants: ${s.variants.join(', ')})`;
+/**
+ * One line per scenario the model may pick: its English title, goal, variant ids, the
+ * reason codes the person's data backs and, from the recommendation log, only how often
+ * it was offered and helped: never a time, a reason or a district of an event.
+ */
+const summary = ({ scenario: s, reasons }: PromptOption, counts: ReturnType<typeof helpedCounts>): string => {
+  const c = counts.get(s.id);
+  const log = c ? `; offered ${c.offered}, helped ${c.helped}` : '';
+  return `- ${s.id}: ${label(scenarioTitleKey(s.id, s.variants[0]!))} (${lower(`whatnow.goal.${s.goal}`)}; variants: ${s.variants.join(', ')}; reasons: ${reasons.join(', ')}${log})`;
+};
 
 /** The last two weeks from ids and times alone: where the person has lived, moves, frequent feelings. */
 function recent(input: SupportInput, now: number, m: Model): string[] {
@@ -96,9 +104,15 @@ function recent(input: SupportInput, now: number, m: Model): string[] {
   return lines;
 }
 
-export function buildPrompt(input: SupportInput, eligible: readonly Scenario[], now: number, m: Model = defaultModel): ModelPrompt {
+/** A scenario the model may pick, with the reason codes the person's data backs for it. */
+export interface PromptOption {
+  scenario: Scenario;
+  reasons: readonly ReasonCode[];
+}
+
+export function buildPrompt(input: SupportInput, options: readonly PromptOption[], now: number, m: Model = defaultModel): ModelPrompt {
   const feelings = input.feelings.map((f) => `${lower(`concept.${f.conceptId}.label`)} (${f.intensity}/5)`);
-  const helped = [...new Set(input.feelings.flatMap((f) => usuallyHelps(input.history, f.conceptId, m)))];
+  const counts = helpedCounts(input.reco ?? []);
   const lines = [
     `For: ${AUDIENCE[input.audience]}.`,
     feelings.length ? `Feelings now: ${feelings.join(', ')}.` : 'Feelings now: not given.',
@@ -109,9 +123,8 @@ export function buildPrompt(input: SupportInput, eligible: readonly Scenario[], 
     ...(input.areas.length ? [`Comes from: ${input.areas.map((id) => lower(`area.${id}`)).join(', ')}.`] : []),
     ...(input.districtId ? [`Asking about the mood area: ${label(`district.${input.districtId}.name`)}.`] : []),
     ...recent(input, now, m),
-    ...(helped.length ? [`Helped before: ${helped.map((g) => lower(`whatnow.goal.${g}`)).join(', ')}.`] : []),
     'Exercises:',
-    ...eligible.map(summary),
+    ...options.map((o) => summary(o, counts)),
   ];
   return { system: SYSTEM, user: lines.join('\n') };
 }
