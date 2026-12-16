@@ -138,12 +138,21 @@ export const notAboutYou = (s: Snapshot): boolean => {
   return !!areas && !areas.some((a) => a === 'partner' || a === 'unknown' || a === 'other');
 };
 
+/** Needs the generic feeling advice can contradict ("be there", "do not say it will be fine"). */
+const CLASHING_NEEDS: readonly string[] = ['space', 'reassure'];
+
 /**
- * The advice a partner reads under "what can we do from our position": the strongest
- * feeling of the latest shared entry, else the district.
+ * The advice a partner reads under "what can we do from our position": first what the other
+ * person asked for right now (`needs`), then the strongest feeling of the latest shared entry,
+ * else the district (`lead`), which is left out when it could contradict a need.
  */
-export function closeAdvice(s: Snapshot): { kind: 'concept' | 'district'; id: string } | null {
-  const lead = s.entries[0]?.feelings.reduce((a, b) => (b.intensity > a.intensity ? b : a));
-  if (lead) return { kind: 'concept', id: lead.conceptId };
-  return s.district ? { kind: 'district', id: s.district } : null;
+export function closeAdvice(
+  s: Snapshot,
+  now: number,
+): { needs: string[]; lead: { kind: 'concept' | 'district'; id: string } | null } | null {
+  const needs = currentNeeds(s, now);
+  const top = s.entries[0]?.feelings.reduce((a, b) => (b.intensity > a.intensity ? b : a));
+  const found = top ? { kind: 'concept' as const, id: top.conceptId } : s.district ? { kind: 'district' as const, id: s.district } : null;
+  const lead = needs.some((n) => CLASHING_NEEDS.includes(n)) ? null : found;
+  return needs.length || lead ? { needs, lead } : null;
 }

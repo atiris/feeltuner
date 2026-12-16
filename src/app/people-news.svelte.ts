@@ -1,6 +1,6 @@
 import { getDb } from '../data/db';
-import { listPeers, type Peer } from '../data/peers';
-import { listTalks, unanswered, type TalkAnswer, type TalkMessage } from '../data/talks';
+import { listPeers, listSnapshots, type Peer } from '../data/peers';
+import { listTalks, unanswered, type TalkAnswer } from '../data/talks';
 import { isKidMode } from '../domain/profile';
 import { adapter, loadRelay, relayConfig } from './relay-state.svelte';
 import { activeId, isGuest, session } from './session.svelte';
@@ -9,7 +9,12 @@ import { activeId, isGuest, session } from './session.svelte';
 const PULL_MS = 60_000;
 
 export interface OpenItem {
-  message: TalkMessage;
+  /** Unique among the open items. */
+  id: string;
+  type: 'help' | 'ask';
+  topic?: string;
+  /** What an answer refers to: a message id, or `entry:<time>` for a talk-flagged shared entry. */
+  replyTo: string;
   peer: Peer;
 }
 
@@ -26,12 +31,27 @@ export async function refreshNews(): Promise<void> {
     return;
   }
   const db = await getDb();
-  const [peers, talks] = await Promise.all([listPeers(db, activeId()), listTalks(db, activeId())]);
+  const [peers, talks, snaps] = await Promise.all([
+    listPeers(db, activeId()),
+    listTalks(db, activeId()),
+    listSnapshots(db, activeId()),
+  ]);
   news.peers = peers.length;
-  news.open = unanswered(talks).flatMap((message) => {
-    const peer = peers.find((p) => p.peerId === message.peerId);
-    return peer ? [{ message, peer }] : [];
+  const asked = unanswered(talks).flatMap((m): OpenItem[] => {
+    const peer = peers.find((p) => p.peerId === m.peerId);
+    return peer && (m.type === 'help' || m.type === 'ask')
+      ? [{ id: m.id, type: m.type, ...(m.type === 'ask' && m.topic ? { topic: m.topic } : {}), replyTo: m.msgId, peer }]
+      : [];
   });
+  // A talk flag on a shared entry is a request too; the same answer clears it.
+  const flagged = peers.flatMap((peer): OpenItem[] => {
+    const e = snaps.find((s) => s.peerId === peer.peerId)?.snapshot.entries.find((x) => x.talk);
+    if (!e) return [];
+    const replyTo = `entry:${e.time}`;
+    const done = talks.some((m) => m.peerId === peer.peerId && m.type === 'answer' && m.dir === 'out' && m.replyTo === replyTo);
+    return done ? [] : [{ id: `${peer.peerId}|${replyTo}`, type: 'ask', replyTo, peer }];
+  });
+  news.open = [...asked, ...flagged];
 }
 
 /** Takes in what waits on the relay (a quiet no-op when it is off or unreachable), then refreshes. */
@@ -51,7 +71,7 @@ export async function pullNews(): Promise<void> {
 /** Answers an incoming help call or talk request; false when it could not be sent. */
 export async function answerNews(item: OpenItem, answer: TalkAnswer): Promise<boolean> {
   const sent = await adapter()
-    .sendTalk(activeId(), $state.snapshot(item.peer), { type: 'answer', replyTo: item.message.msgId, answer })
+    .sendTalk(activeId(), $state.snapshot(item.peer), { type: 'answer', replyTo: item.replyTo, answer })
     .catch(() => null);
   await refreshNews().catch(() => undefined);
   return sent !== null;

@@ -16,6 +16,7 @@
   import type { Delivery } from '../sync/adapter';
   import { unb64url, type PairingCard } from '../sync/crypto';
   import { Assembler, type Assembled } from '../sync/qr';
+  import { RelayError } from '../sync/relay-client';
   import { currentLang, t, type MessageKey } from './i18n.svelte';
   import { adapter, loadRelay, relayConfig, relayOrNull } from './relay-state.svelte';
   import DropDot from './DropDot.svelte';
@@ -93,8 +94,9 @@
     try {
       const got = await adapter().pullSnapshots(activeId());
       if (got.some((r) => r.kind === 'snapshot' || r.kind === 'talk')) await load();
-    } catch {
-      // Offline or the server is down: the next round tries again.
+    } catch (e) {
+      // Offline or the server is down: the next round tries again; a wrong clock needs the person.
+      if (e instanceof RelayError && e.status === 401 && e.message === 'stale') status = t('people.clock');
     }
   }
 
@@ -360,7 +362,7 @@
       <ul class="list">
         {#each peers as peer (peer.id)}
           {@const snap = snaps[peer.peerId]?.snapshot}
-          {@const advice = snap && closeAdvice(snap)}
+          {@const advice = snap && closeAdvice(snap, Date.now())}
           {@const needs = snap ? currentNeeds(snap, Date.now()) : []}
           <li class="peer" data-peer={peer.peerId}>
             <h4><span class="dot" style:background={dot(peer.hue)}></span>{peer.name}</h4>
@@ -397,7 +399,8 @@
                 <div class="advice" data-testid="peer-advice">
                   <h5>{t('people.forClose')}</h5>
                   {#if notAboutYou(snap)}<p data-testid="not-about-you">{t('people.notAboutYou')}</p>{/if}
-                  <p>{msg(`advice.${advice.kind}.${advice.id}.for_close`)}</p>
+                  {#each advice.needs as n (n)}<p data-testid="need-advice">{msg(`advice.need.${n}.for_close`)}</p>{/each}
+                  {#if advice.lead}<p>{msg(`advice.${advice.lead.kind}.${advice.lead.id}.for_close`)}</p>{/if}
                 </div>
               {/if}
             {:else}

@@ -60,6 +60,16 @@ test('two devices pair and exchange a snapshot through files', async ({ page: a,
   await expect(card.getByText('Wants to talk')).toBeVisible();
   await expect(card).toContainText('Touch or a hug');
   await expect(card.getByTestId('peer-advice')).toBeVisible();
+  // The advice starts with the need they named.
+  await expect(card.getByTestId('need-advice')).toContainText('touch or a hug');
+
+  // The talk flag also waits on the reader's home until answered.
+  await b.goto('/#/');
+  const news = b.getByTestId('people-news').locator('[data-kind="ask"]');
+  await expect(news).toContainText('Alex');
+  await news.locator('[data-answer]').first().click();
+  await expect(b.getByTestId('people-news')).toHaveCount(0);
+  await b.goto('/#/people');
 
   // The same file again changes nothing.
   await b.getByTestId('people-file').setInputFiles(state);

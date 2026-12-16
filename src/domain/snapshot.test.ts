@@ -74,7 +74,16 @@ describe('snapshot', () => {
   it('has no district when nothing is shared', () => {
     const s = buildSnapshot([entry('a', 'private', H)], null, NOW);
     expect(s).toEqual({ time: NOW, district: null, entries: [], needs: [] });
-    expect(closeAdvice(s)).toBeNull();
+    expect(closeAdvice(s, NOW)).toBeNull();
+  });
+
+  it('puts the needs first and drops feeling advice that could contradict them', () => {
+    const shared = (needs: string[]) =>
+      buildSnapshot([entry('a', 'full', H)], { needs: needs as never, time: NOW }, NOW);
+    expect(closeAdvice(shared(['touch']), NOW)).toMatchObject({ needs: ['touch'], lead: { kind: 'concept' } });
+    expect(closeAdvice(shared(['heard', 'reassure']), NOW)).toEqual({ needs: ['heard', 'reassure'], lead: null });
+    expect(closeAdvice(shared(['space']), NOW)).toEqual({ needs: ['space'], lead: null });
+    expect(closeAdvice(shared(['space']), NOW + 25 * H)).toMatchObject({ needs: [], lead: { kind: 'concept' } });
   });
 
   it('sends a needs status with its time and drops one older than a day', () => {
@@ -93,7 +102,7 @@ describe('snapshot', () => {
   it('reads back a valid snapshot and drops what it does not know', () => {
     const s = buildSnapshot([entry('a', 'full', H, { talk: true, needs: ['heard'] })], { needs: ['time'], time: NOW }, NOW);
     expect(readSnapshot(JSON.parse(JSON.stringify(s)), NOW)).toEqual(s);
-    expect(closeAdvice(s)).toEqual({ kind: 'concept', id: 'worry' });
+    expect(closeAdvice(s, NOW)).toEqual({ needs: ['time'], lead: { kind: 'concept', id: 'worry' } });
     const odd = readSnapshot(
       {
         time: NOW,

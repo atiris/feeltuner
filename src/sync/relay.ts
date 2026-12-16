@@ -67,7 +67,14 @@ export class RelayAdapter implements SyncAdapter {
     const handed = await this.local.pullSnapshots(profileId, incoming);
     const db = await getDb();
     const client = await this.client(db, profileId);
-    const inbox = await client.call('GET', '/v1/snapshots');
+    let inbox: unknown;
+    try {
+      inbox = await client.call('GET', '/v1/snapshots');
+    } catch (e) {
+      // What the person just handed in (a pairing or state file) never depends on the relay.
+      if (incoming.length) return handed;
+      throw e;
+    }
     if (!isInbox(inbox)) return handed;
     const got: Received[] = [];
     for (const item of inbox.items) {

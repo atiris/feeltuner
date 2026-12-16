@@ -72,7 +72,7 @@ needs space, Lena's advice says "ask what felt unfair"). No console errors on ei
 phone. The help call button shows only with the relay on (by design: it needs a push).
 
 ### Step 2 - Fix the findings
-- [ ] Fix every open finding by root cause, highest severity first, plus the touched
+- [x] Fix every open finding by root cause, highest severity first, plus the touched
       backlog entries; an e2e for each fixed critical path; tick the finding.
 
 ### Step 3 - Re-run and finish the fixes
@@ -82,7 +82,7 @@ phone. The help call button shows only with the relay on (by design: it needs a 
 
 ## Findings
 
-- [ ] F01 P2 - With the relay on and the phone clock more than 5 min off the relay's, opening
+- [x] F01 P2 - With the relay on and the phone clock more than 5 min off the relay's, opening
       a pairing file does nothing: no confirm, no status; console shows a 401 `stale` from the
       relay and an uncaught `stale` page error (P01, Lena). A real phone with a wrong clock
       cannot pair by file at all and is told nothing. Cause: the relay signs with the local
@@ -91,19 +91,28 @@ phone. The help call button shows only with the relay on (by design: it needs a 
       lets the error escape. Expected: pairing by file never depends on the relay (a relay
       error only shows a status), and the client corrects its clock skew from the server's
       `Date` header (or the 401) and retries once.
-- [ ] F02 P2 - A "let's talk" flagged entry (Lena, full level) reaches Marek's People page
+      Fixed: `RelayAdapter.pullSnapshots` returns what the file handed in when the relay call
+      fails; People shows `people.clock` on a `stale` 401. Decision: no client skew correction,
+      the browser cannot read `Date` cross-origin without a change in the private server repo;
+      the status tells the person to fix the phone clock. No e2e (needs a skewed clock).
+- [x] F02 P2 - A "let's talk" flagged entry (Lena, full level) reaches Marek's People page
       ("Chce sa porozprávať" with Hneď teraz / Dnes neskôr / Teraz nie) but not his home, even
       after reopening; the spec says an unanswered talk request shows on home. Cause: home
       news (`src/app/people-news.svelte.ts` `refreshNews`) lists only talk messages
       (ask/help), not flagged snapshot entries. Expected: an unanswered talk flag from a
       snapshot shows on home like an ask, and its answer clears it.
-- [ ] F03 P2 - "What we can do from our side" ignores the partner's current needs and can
+      Fixed: `refreshNews` adds the flagged entry as an open item (its answer replies to
+      `entry:<time>`); e2e in `people.spec.ts`.
+- [x] F03 P2 - "What we can do from our side" ignores the partner's current needs and can
       contradict them: Lena needs "to be heard" + "reassurance that we are fine", Marek's
       advice says listen before reassuring, "'it will be fine' can sound dismissive"; Marek
       needs "space alone", Lena's advice says "Be there without trying to fix it". Expected
       (story, spec "what can we do from our position"): the advice fits the shared state and
       the needs - it names the need (or an alternative) first and never contradicts it.
       Where: the advice builder behind `people` "What we can do from our side".
+      Fixed: `closeAdvice(snap, now)` in `src/domain/snapshot.ts` lists the current needs first
+      (`advice.need.<id>.for_close`, EN/SK) and drops the feeling advice when the needs include
+      space or reassurance (it could contradict them); unit test, e2e in `people.spec.ts`.
 - [x] F04 P3 - Answers in a People talk list render as empty `.msg` boxes (extra gaps) and
       take the six visible slots, pushing real requests out (P04). Fixed: the list skips
       answers (they show under their request) in `src/app/People.svelte`.

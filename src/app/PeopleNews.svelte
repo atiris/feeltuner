@@ -19,10 +19,9 @@
   const msg = (key: string): string => t(key as MessageKey);
 
   function title(item: OpenItem): string {
-    const m = item.message;
     const name = item.peer.name;
-    if (m.type === 'help') return fill(t('home.news.help'), { name });
-    if (m.type === 'ask' && m.topic) return fill(t('home.news.askAbout'), { name, topic: m.topic });
+    if (item.type === 'help') return fill(t('home.news.help'), { name });
+    if (item.topic) return fill(t('home.news.askAbout'), { name, topic: item.topic });
     return fill(t('home.news.ask'), { name });
   }
 
@@ -33,11 +32,11 @@
 
 {#if news.open.length}
   <div class="news" data-testid="people-news">
-    {#each news.open as item (item.message.id)}
-      <section class="card glass-card" class:help={item.message.type === 'help'} data-kind={item.message.type}>
+    {#each news.open as item (item.id)}
+      <section class="card glass-card" class:help={item.type === 'help'} data-kind={item.type}>
         <p class="what">{title(item)}</p>
         <div class="answers" role="group">
-          {#each item.message.type === 'help' ? HELP_ANSWERS : ANSWERS as a (a)}
+          {#each item.type === 'help' ? HELP_ANSWERS : ANSWERS as a (a)}
             <button type="button" data-answer={a} onclick={() => void answer(item, a)}>{msg(`people.answer.${a}`)}</button>
           {/each}
         </div>
