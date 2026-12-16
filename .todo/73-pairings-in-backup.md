@@ -12,7 +12,7 @@ Touches: `src/sync/crypto.ts` (+ test), `src/data/peers.ts` (+ test), `src/data/
       only used through WebCrypto. Alpha: bump the DB version; existing pairs pair again
       once (say it in the plan's `## Done`).
 - [ ] Encrypted backups (file and storage) gain `identities` (per profile the private key
-      as JWK) and `peers` (cards, names, hues, relay and outbox addresses, cursors).
+      as JWK) and `peers` (cards, names, hues, relay addresses, cursors).
       They live only inside the encrypted backup; the plain JSON export never carries keys
       or peers.
 - [ ] Import: a profile's identity is replaced only when the device has no pairing for that

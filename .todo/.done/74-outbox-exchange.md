@@ -39,3 +39,6 @@ trigger in the app shell.
 ## Finish
 `npm run check`, `npm test`, `npm run e2e -- relay people`, `git diff --check`; move to
 `.todo/.done/`.
+
+## Dropped - 2026-12-16
+Owner: own cloud storage (Drive, Dropbox, OneDrive) is for backup and restore only, never an exchange; partner and family sharing, sync and notifications stay on the relay.

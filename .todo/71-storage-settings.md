@@ -10,23 +10,24 @@ exceptions), new `src/app/StorageSettings.svelte`, `src/app/Settings.svelte`,
 
 ### Step 1 - Spec, settings section, explanation
 - [ ] Spec: `privacy-sharing.md` gains "Own storage (opt-in)" (WHAT and WHY from the
-      research file: private backup file, outbox shared by link, per-member outboxes,
-      what providers see: accounts, timing, sizes, key ids, never content). AGENTS.md:
+      research file: backup and restore only, never an exchange between people, which
+      stays on the relay; what providers see: that a file exists, its size and when it
+      changes, never content). AGENTS.md:
       the opt-in own cloud storage joins the runtime exceptions. `architecture.md`:
       `src/storage/`.
 - [ ] Settings section "My storage" (sk "Moje úložisko"), owner profile only (child and
       guest never see it), linked from "Your data": three provider buttons (only those
       with a client id), then the connected account, "Disconnect", and the state of the
-      backup and exchange (filled by plans 72 and 75; placeholders hidden until then).
-- [ ] Explanation card before connecting, short and native in sk and en:
-      benefit - "Your entries and messages stay only in your storage and in the storage of
-      the people you pair with. No FeelTuner server sees anything."; cost - "No
-      notifications: news from your people arrives when you open the app."; for Google
-      "Google asks you to confirm the connection again after about an hour."; what the
-      provider sees (that files exist and change, not what is in them). A "Read more" opens
-      the help topic, which gets the same text.
-- [ ] A connection that needs a tap again shows one quiet line on the section and on
-      people, never a modal.
+      backup (filled by plan 72; hidden until then).
+- [ ] Explanation card before connecting, short and native in sk and en: "Your backup is
+      encrypted on this device with your password and kept in your own storage; nobody
+      else can read it, not even FeelTuner."; that it serves backup and restore only
+      (sharing with people goes through the relay); for Google "Google asks you to confirm
+      the connection again after about an hour."; what the provider sees (that the file
+      exists and changes, not what is in it). A "Read more" opens the help topic, which
+      gets the same text.
+- [ ] A connection that needs a tap again shows one quiet line on the section, never a
+      modal.
 - [ ] Check: `npm run check`; e2e with the fake provider at 390x844: connect, see the
       account, disconnect; child profile has no section; Playwright MCP look at 390x844
       and 1440x900.
