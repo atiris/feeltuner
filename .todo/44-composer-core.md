@@ -17,23 +17,23 @@ tested), new `src/domain/composer.ts` (+ test), `src/app/Dock.svelte`, `src/gfx/
       confirm (enabled once a feeling is poured). Toward the centre (a wide arc): the
       **choice drops**. On the free side, opposite the controls: a search drop (lupa,
       opens plan 46's panel; until then hidden). Every target 44 px, 64 px apart.
-- [ ] Start: the ring of 10 families (plan 42 `order`, family colours). Tap a family:
+- [x] Start: the ring of 10 families (plan 42 `order`, family colours). Tap a family:
       it is marked, moves next to Misty and spills into its top feelings (`childrenOf`);
       the two ring neighbours stay as faint **correction drops** at the edge of the arc.
       Tap a feeling: it is marked, its label shown beside it, it moves next to Misty
       and its children unfold; its `similar` feelings stay as correction drops. A leaf
       just stays marked. Back goes one layer up.
-- [ ] Misty shows "+" while something is marked; tap him: the marked feeling pours
+- [x] Misty shows "+" while something is marked; tap him: the marked feeling pours
       into him (field animation), the ring resets to families. Misty then swirls with
       the colours of all poured feelings (up to 3 streams).
-- [ ] Intensity: a marked drop dragged up or down sets it (1-5, default 3), its size
+- [x] Intensity: a marked drop dragged up or down sets it (1-5, default 3), its size
       shows it, as in the old quick log.
-- [ ] Kid mode: only `core` feelings, kid words, Misty's face.
-- [ ] Confirm saves an entry (feelings in pour order) through the existing save path and
+- [x] Kid mode: only `core` feelings, kid words, Misty's face.
+- [x] Confirm saves an entry (feelings in pour order) through the existing save path and
       shows the existing after-log; cancel discards. Context (whom, where, body, note)
       comes in plan 45.
-- [ ] Keyboard: arrows move between drops, Enter picks, Escape cancels.
-- [ ] Old `QuickLog`, `Tune` and `Body` stop being reachable from the UI (removed in plan 47).
+- [x] Keyboard: arrows move between drops, Enter picks, Escape cancels.
+- [x] Old `QuickLog`, `Tune` and `Body` stop being reachable from the UI (removed in plan 47).
 - [ ] Specs: Drop tap = composer; how the layers unfold.
 - [ ] Check: `e2e/composer.spec.ts` (sadness -> a child -> pour -> confirm -> in journal),
       `npm run check`, Playwright MCP at 390x844 and 1440x900, screenshots judged by a subagent.
@@ -74,14 +74,23 @@ tested), new `src/domain/composer.ts` (+ test), `src/app/Dock.svelte`, `src/gfx/
   the dialog); Up/Down on the focused marked drop set the strength, other arrows move.
 - Decision: N opens the composer from App's shortcut handler; `routes.ts` SHORTCUTS loses
   `n` (update `routes.test.ts`).
-- Next (open bullets below): `Composer.svelte` as a modal layer (`role=dialog`,
-  `aria-modal`) mounted in App, `.ui` faded and `inert` while open, drops as field balls
-  (corrections `faint`) with transparent 44 px buttons and labels on top, spilling from
-  the marked drop, drained on change; Dock: tap opens / pours, no drag or menu button while
-  open, home = `layout.misty`, radius tweened to x0.75, "+" while marked, long press
-  removed, N opens the composer; streams = up to 3 small field balls orbiting inside
-  Misty (the drop refracts the field); save via a shared `logEntry` in `quick-log.ts`;
-  City / JournalEntries / Stats "log" links open the composer.
+- Done (session 3, `npm run check` + unit tests + `e2e/dock.spec.ts` green, NOT yet seen
+  in a browser): `Composer.svelte` (lazy, mounted in App while `composer.open`; dialog,
+  `.ui` faded + `inert`; field balls per drop spilled from the marked spot, drained into
+  Misty; 44 px clear buttons with labels; back / cancel / confirm glass beads; strength
+  drag + Up/Down; tap on the marked drop pours; streams orbit in Misty; confirm ->
+  `logEntry` -> `AfterLog` in a panel, Escape / done closes); Dock (tap opens / pours, "+"
+  bead and `aria-label` "Pour into Misty" while a pourable drop is marked, menu hidden and
+  drag off while open, third spring `ss` -> `gfx.shrink`, long press and the flood
+  transition gone); `gfx.shrink` + `drawnParams()` in stage; N opens it; City /
+  JournalEntries / Stats "log" chips open it; locale keys `composer.*`.
+- Decision: the state module is `composer-state.svelte.ts` (like `dock-state`):
+  `composer.svelte.ts` and `Composer.svelte` collide on a case-insensitive disk.
+- Decision: `composer.after` (entry saved, its optional steps show): Misty goes home at
+  full size (`composing()`), the dialog shows the existing `AfterLog`.
+- Next: write `e2e/composer.spec.ts`, then the Playwright MCP pass at 390x844 and
+  1440x900 (screenshots judged by a subagent) and fix what it shows (label overlaps,
+  10 families fitting the arc, focus order); then the Specs bullet; then Finish.
 
 ## Finish
 `npm run check`, `npm test`, `npm run build`, `npm run e2e`, `git diff --check`; push.

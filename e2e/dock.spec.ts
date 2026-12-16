@@ -1,6 +1,6 @@
 import { expect, test } from './fixtures';
 
-test('the menu button cascades the three places; Misty opens the Tune and switches hands by drag', async ({ page }) => {
+test('the menu button cascades the three places; Misty opens the composer and switches hands by drag', async ({ page }) => {
   const errors: string[] = [];
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   page.on('pageerror', (e) => errors.push(e.message));
@@ -35,10 +35,12 @@ test('the menu button cascades the three places; Misty opens the Tune and switch
   await page.getByRole('tab', { name: 'City' }).click();
   await expect(page).toHaveURL(/#\/journal\/city$/);
 
-  // Until the composer arrives a tap on Misty opens the Tune.
+  // A tap on Misty opens the composer; Escape closes it.
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await misty.click();
-  await expect(page).toHaveURL(/#\/tune$/);
+  await expect(page.getByRole('dialog', { name: 'New entry' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog', { name: 'New entry' })).toHaveCount(0);
 
   // Dragging past the middle docks Misty and the menu button on the other side and remembers it.
   const box = (await misty.boundingBox())!;

@@ -28,13 +28,13 @@ export const journalHref = (tab: JournalTab): string => (tab === 'entries' ? '#/
 
 export const helpHref = (topic: string): string => `#/help/${topic}`;
 
-const SHORTCUTS: Readonly<Record<string, Route>> = { n: 'tune', j: 'journal', m: 'me' };
+const SHORTCUTS: Readonly<Record<string, Route>> = { j: 'journal', m: 'me' };
 
 /** The letter that opens a route, uppercase, or undefined. */
 export const shortcutKey = (route: Route): string | undefined =>
   Object.entries(SHORTCUTS).find(([, r]) => r === route)?.[0].toUpperCase();
 
-/** The route a plain letter key opens (N new entry, J journal, M me); never with a modifier. */
+/** The route a plain letter key opens (J journal, M me; N opens the composer in App); never with a modifier. */
 export function shortcutRoute(e: Pick<KeyboardEvent, 'key' | 'ctrlKey' | 'metaKey' | 'altKey'>): Route | null {
   if (e.ctrlKey || e.metaKey || e.altKey) return null;
   return SHORTCUTS[e.key.toLowerCase()] ?? null;

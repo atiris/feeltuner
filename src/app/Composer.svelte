@@ -1,0 +1,537 @@
+<script lang="ts">
+  import { onMount, tick, untrack } from 'svelte';
+  import { clampIntensity } from '../domain/entry';
+  import { canConfirm, entryParts, layerOf, parentDrop, type DropRef } from '../domain/composer';
+  import { arcSlots } from './composer-math';
+  import type { Point } from './dock-math';
+  import { closeComposer, composer, composerGeometry, dropLab, mark, pourMarked } from './composer-state.svelte';
+  import { dock } from './dock-state.svelte';
+  import { currentStage, field, gfx } from './stage.svelte';
+  import { t, type MessageKey } from './i18n.svelte';
+  import { conceptLabel } from './concept-label';
+  import { dotSize } from './drop-style';
+  import { logEntry, type Logged } from './quick-log';
+  import AfterLog from './AfterLog.svelte';
+  import { REDUCED_MOTION } from '../gfx/tiers';
+
+  /** Pool radii, CSS px: a family, a feeling, a faint correction; the marked one grows with its strength. */
+  const R_SECTION = 19;
+  const R_CHOICE = 16;
+  const R_CORRECTION = 11;
+  /** Vertical finger travel per strength step, and the travel before a press becomes a drag. */
+  const STEP_PX = 22;
+  const SLOP = 6;
+  /** Most poured feelings that swirl inside Misty. */
+  const STREAMS = 3;
+
+  const audience = $derived(dock.kids ? 'kid' : 'adult');
+  const geo = $derived(composerGeometry());
+  const layer = $derived(layerOf(composer.marked, audience));
+
+  interface Shown {
+    ref: DropRef;
+    faint: boolean;
+    at: Point;
+  }
+
+  /** The arc: corrections at its two ends, the choices between; corrections give way when room runs out. */
+  const shown = $derived.by((): Shown[] => {
+    const { vw, vh, safe } = composer.screen;
+    const half = Math.ceil(layer.corrections.length / 2);
+    const choice = (ref: DropRef) => ({ ref, faint: false });
+    const correction = (ref: DropRef) => ({ ref, faint: true });
+    let list = [
+      ...layer.corrections.slice(0, half).map(correction),
+      ...layer.choices.map(choice),
+      ...layer.corrections.slice(half).map(correction),
+    ];
+    let slots = arcSlots(list.length, geo, vw, vh, safe);
+    if (slots.length < list.length) {
+      list = layer.choices.map(choice);
+      slots = arcSlots(list.length, geo, vw, vh, safe);
+    }
+    return list.slice(0, slots.length).map((d, i) => ({ ...d, at: slots[i]! }));
+  });
+
+  const keyOf = (ref: DropRef): string => `${ref.kind}:${ref.id}`;
+  const msg = (key: string): string => t(key as MessageKey);
+  const nameOf = (ref: DropRef): string =>
+    ref.kind === 'concept'
+      ? conceptLabel(ref.id)
+      : ref.kind === 'body'
+        ? msg(`body.${ref.id}.label`)
+        : msg(ref.id === 'body' ? 'ring.body.name' : `family.${ref.id}.name`);
+
+  const markedR = $derived(dotSize(composer.intensity, 30, 60) / 2);
+  const reduced = (): boolean => matchMedia(REDUCED_MOTION).matches;
+
+  // ---- The pools: one field ball per shown drop, spilled from the marked drop, drained on change.
+
+  /** Drop key -> field ball. */
+  const balls = new Map<string, number>();
+  /** Ball -> the radius it grows or drains to. */
+  const radii = new Map<number, { r: number; drain: boolean }>();
+  /** Poured drop key -> its small stream ball inside Misty. */
+  const streams = new Map<string, number>();
+  let raf = 0;
+  let last = 0;
+
+  function sync(): void {
+    const want = new Map<string, { at: Point; r: number; faint: boolean; ref: DropRef }>();
+    const marked = composer.after ? null : composer.marked;
+    if (marked) want.set(keyOf(marked), { at: geo.marked, r: markedR, faint: false, ref: marked });
+    if (!composer.after) {
+      for (const s of shown)
+        want.set(keyOf(s.ref), {
+          at: s.at,
+          r: s.faint ? R_CORRECTION : s.ref.kind === 'section' ? R_SECTION : R_CHOICE,
+          faint: s.faint,
+          ref: s.ref,
+        });
+    }
+    // What leaves flows back into Misty as it drains.
+    for (const [k, id] of balls) {
+      if (want.has(k)) continue;
+      balls.delete(k);
+      field.setTarget(id, gfx.place.x, gfx.place.y);
+      radii.set(id, { r: 0, drain: true });
+    }
+    const from = marked ? geo.marked : { x: gfx.place.x, y: gfx.place.y };
+    for (const [k, w] of want) {
+      let id = balls.get(k);
+      if (id === undefined || !field.get(id)) {
+        const added = field.add(from.x, from.y, 2, dropLab(w.ref), w.faint);
+        if (added === null) continue;
+        id = added;
+        balls.set(k, id);
+      }
+      field.get(id)!.faint = w.faint;
+      field.setTarget(id, w.at.x, w.at.y);
+      radii.set(id, { r: w.r, drain: false });
+    }
+    syncStreams();
+    wake();
+  }
+
+  /** The latest poured feelings swirl inside Misty as small pools. */
+  function syncStreams(): void {
+    const keep = composer.after ? [] : composer.poured.slice(-STREAMS);
+    const keys = new Set(keep.map((p) => keyOf(p.ref)));
+    for (const [k, id] of streams) {
+      if (keys.has(k)) continue;
+      streams.delete(k);
+      field.remove(id);
+    }
+    for (const p of keep) {
+      const k = keyOf(p.ref);
+      if (streams.has(k)) continue;
+      const id = field.add(gfx.place.x, gfx.place.y, geo.mistyR * 0.28, dropLab(p.ref));
+      if (id !== null) streams.set(k, id);
+    }
+  }
+
+  function placeStreams(now: number): void {
+    const n = streams.size;
+    const spin = reduced() ? 0 : now / 1400;
+    let i = 0;
+    for (const id of streams.values()) {
+      const a = spin + (i++ * 2 * Math.PI) / n;
+      const r = n > 1 ? geo.mistyR * 0.42 : 0;
+      field.setTarget(id, gfx.place.x + r * Math.cos(a), gfx.place.y + r * Math.sin(a));
+    }
+  }
+
+  function wake(): void {
+    if (!raf) raf = requestAnimationFrame(frame);
+  }
+
+  function frame(now: number): void {
+    raf = 0;
+    const dt = Math.min((now - (last || now)) / 1000, 0.1);
+    last = now;
+    const k = 1 - Math.exp(-dt * 9);
+    for (const [id, tw] of radii) {
+      const b = field.get(id);
+      if (!b) {
+        radii.delete(id);
+        continue;
+      }
+      b.r += (tw.r - b.r) * k;
+      if (Math.abs(tw.r - b.r) < 0.25) {
+        b.r = tw.r;
+        radii.delete(id);
+        if (tw.drain) field.remove(id);
+      } else if (tw.drain && b.r < 1.5) {
+        radii.delete(id);
+        field.remove(id);
+      }
+    }
+    placeStreams(now);
+    currentStage()?.touchField();
+    // The streams keep turning; otherwise the loop rests once every pool has its size.
+    if (radii.size || (streams.size > 1 && !reduced())) raf = requestAnimationFrame(frame);
+    else last = 0;
+  }
+
+  $effect(() => {
+    void [shown, composer.marked, markedR, composer.poured, composer.after, geo];
+    untrack(sync);
+  });
+
+  onMount(() => {
+    void focusFirst();
+    return () => {
+      cancelAnimationFrame(raf);
+      for (const id of [...balls.values(), ...streams.values(), ...radii.keys()]) field.remove(id);
+      currentStage()?.touchField();
+    };
+  });
+
+  // ---- Focus and keys.
+
+  let root: HTMLElement | undefined = $state();
+
+  async function focusFirst(): Promise<void> {
+    await tick();
+    root?.querySelector<HTMLElement>('[data-role="marked"], [data-role="choice"]')?.focus();
+  }
+
+  function buttons(): HTMLButtonElement[] {
+    return [...(root?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)') ?? [])].filter(
+      (b) => !b.closest('.after'),
+    );
+  }
+
+  function keys(e: KeyboardEvent): void {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      closeComposer();
+      return;
+    }
+    if (composer.after || !e.key.startsWith('Arrow')) return;
+    const el = document.activeElement as HTMLElement | null;
+    if (el?.dataset.role === 'marked' && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+      e.preventDefault();
+      composer.intensity = clampIntensity(composer.intensity + (e.key === 'ArrowUp' ? 1 : -1));
+      return;
+    }
+    const list = buttons();
+    const at = list.indexOf(el as HTMLButtonElement);
+    const step = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : -1;
+    e.preventDefault();
+    list[(at + step + list.length) % list.length]?.focus();
+  }
+
+  // ---- Taps.
+
+  function pick(ref: DropRef): void {
+    mark(ref);
+    void focusFirst();
+  }
+
+  function back(): void {
+    if (!composer.marked) return;
+    mark(parentDrop(composer.marked, audience));
+    void focusFirst();
+  }
+
+  /** Strength drag on the marked drop; a press that does not move is a tap and pours it. */
+  let press: { y: number; from: number; moved: boolean } | null = null;
+  let dragged = false;
+  let dragging = $state(false);
+
+  function down(e: PointerEvent): void {
+    if (e.button !== 0) return;
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    press = { y: e.clientY, from: composer.intensity, moved: false };
+    dragged = false;
+  }
+
+  function move(e: PointerEvent): void {
+    if (!press) return;
+    const dy = press.y - e.clientY;
+    if (!press.moved && Math.abs(dy) > SLOP) press.moved = dragging = true;
+    if (press.moved) composer.intensity = clampIntensity(press.from + dy / STEP_PX);
+  }
+
+  function up(): void {
+    if (!press) return;
+    dragged = press.moved;
+    press = null;
+    dragging = false;
+  }
+
+  function tapMarked(): void {
+    if (dragged) {
+      dragged = false;
+      return;
+    }
+    if (pourMarked()) void focusFirst();
+  }
+
+  /** A tap on bare water ripples it. */
+  function water(e: PointerEvent): void {
+    if (e.target === e.currentTarget) currentStage()?.spill(e.clientX, e.clientY);
+  }
+
+  // ---- Save.
+
+  let confirmEl: HTMLButtonElement | undefined = $state();
+  let saving = false;
+  let error = $state(false);
+  let logged = $state<Logged | null>(null);
+
+  async function confirm(): Promise<void> {
+    if (saving || !canConfirm(composer.poured) || !confirmEl) return;
+    saving = true;
+    error = false;
+    const { feelings, bodyStates } = entryParts(composer.poured);
+    try {
+      logged = await logEntry(feelings, bodyStates, confirmEl, {
+        undoing: (entry) => {
+          if (logged?.entry.id === entry.id) closeComposer();
+        },
+      });
+      composer.after = true;
+      composer.marked = null;
+    } catch {
+      error = true;
+    } finally {
+      saving = false;
+    }
+  }
+
+  const poured = $derived(composer.poured.map((p) => nameOf(p.ref)).join(', '));
+</script>
+
+<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+<div
+  class="composer"
+  role="dialog"
+  aria-modal="true"
+  aria-label={t('composer.label')}
+  aria-describedby="composer-hint"
+  tabindex="-1"
+  bind:this={root}
+  onkeydown={keys}
+  onpointerdown={water}
+>
+  <p class="sr-only" id="composer-hint">{t('composer.hint')}</p>
+
+  {#if logged && composer.after}
+    <div class="after">
+      {#key logged.entry.id}
+        <AfterLog entry={logged.entry} hue={logged.hue} kid={dock.kids} ondone={closeComposer} />
+      {/key}
+    </div>
+  {:else}
+    {#each shown as s (keyOf(s.ref))}
+      <button
+        type="button"
+        class="drop"
+        class:faint={s.faint}
+        data-role={s.faint ? 'correction' : 'choice'}
+        data-drop={keyOf(s.ref)}
+        style:--x="{s.at.x}px"
+        style:--y="{s.at.y}px"
+        onclick={() => pick(s.ref)}
+      >
+        <span class="name">{nameOf(s.ref)}</span>
+      </button>
+    {/each}
+
+    {#if composer.marked}
+      <button
+        type="button"
+        class="drop marked"
+        class:dragging
+        data-role="marked"
+        data-drop={keyOf(composer.marked)}
+        aria-label="{nameOf(composer.marked)}, {t('composer.strength').replace('{n}', String(composer.intensity))}"
+        style:--x="{geo.marked.x}px"
+        style:--y="{geo.marked.y}px"
+        style:--r="{markedR}px"
+        onpointerdown={down}
+        onpointermove={move}
+        onpointerup={up}
+        onpointercancel={up}
+        onclick={tapMarked}
+      >
+        <span class="name" aria-hidden="true">{nameOf(composer.marked)}{#if dragging}<b>{composer.intensity}/5</b>{/if}</span>
+      </button>
+    {/if}
+
+    <button
+      type="button"
+      class="control"
+      data-role="back"
+      aria-label={t('composer.back')}
+      disabled={!composer.marked}
+      style:--x="{geo.back.x}px"
+      style:--y="{geo.back.y}px"
+      onclick={back}
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6l-6 6 6 6" /></svg>
+    </button>
+    <button
+      type="button"
+      class="control"
+      data-role="cancel"
+      aria-label={t('composer.cancel')}
+      style:--x="{geo.cancel.x}px"
+      style:--y="{geo.cancel.y}px"
+      onclick={closeComposer}
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" /></svg>
+    </button>
+    <button
+      type="button"
+      class="control confirm"
+      data-role="confirm"
+      aria-label={t('composer.confirm')}
+      disabled={!canConfirm(composer.poured)}
+      bind:this={confirmEl}
+      style:--x="{geo.confirm.x}px"
+      style:--y="{geo.confirm.y}px"
+      onclick={() => void confirm()}
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+    </button>
+
+    {#if error}<p class="error" role="alert">{t('log.error')}</p>{/if}
+    <p class="sr-only" aria-live="polite">{poured ? `${t('composer.poured')}: ${poured}` : ''}</p>
+  {/if}
+</div>
+
+<style>
+  .composer {
+    position: fixed;
+    inset: 0;
+    z-index: 4;
+    outline: none;
+    touch-action: none;
+  }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  /* A clear 44 px target over its pool; the pool itself is drawn by the field. */
+  .drop,
+  .control {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    transform: translate(calc(var(--x) - 22px), calc(var(--y) - 22px));
+    transition: transform var(--dur-base) var(--ease-spring);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .drop:focus-visible,
+  .control:focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: 3px;
+  }
+  .marked {
+    touch-action: none;
+    user-select: none;
+  }
+  .marked:focus-visible {
+    outline-offset: calc(var(--r) - 18px);
+  }
+  .name {
+    position: absolute;
+    top: calc(100% + 1px);
+    left: 50%;
+    width: 84px;
+    margin-left: -42px;
+    font-size: 0.78rem;
+    line-height: 1.15;
+    text-align: center;
+    letter-spacing: -0.01em;
+    text-shadow: 0 1px 2px var(--ink-0);
+    hyphens: auto;
+    pointer-events: none;
+  }
+  .faint .name {
+    color: var(--text-dim);
+  }
+  .marked .name {
+    top: calc(50% + var(--r) + 4px);
+    width: 120px;
+    margin-left: -60px;
+    font-size: var(--fs-0);
+    font-weight: 600;
+  }
+  .marked .name b {
+    display: block;
+    font-weight: 500;
+    color: var(--text-dim);
+    font-variant-numeric: tabular-nums;
+  }
+  /* The controls are glass beads: no color of their own. */
+  .control {
+    display: grid;
+    place-items: center;
+    border: 1px solid rgb(255 255 255 / 0.3);
+    background:
+      radial-gradient(circle at 32% 26%, rgb(255 255 255 / 0.35) 0 9%, transparent 24%),
+      color-mix(in oklab, var(--ink-0) 55%, transparent);
+  }
+  .control:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+  .confirm:not(:disabled) {
+    border-color: var(--c-calm);
+    color: var(--c-calm);
+  }
+  .control svg {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .error {
+    position: absolute;
+    left: var(--space);
+    right: var(--space);
+    top: calc(var(--safe-top) + var(--space));
+    margin: 0;
+    color: var(--c-threat);
+    text-align: center;
+  }
+  .after {
+    position: absolute;
+    inset: 0;
+    overflow-y: auto;
+    padding: calc(var(--safe-top) + var(--space)) calc(var(--safe-right) + var(--space)) 9rem
+      calc(var(--safe-left) + var(--space));
+    background: color-mix(in oklab, var(--ink-0) 82%, transparent);
+    touch-action: auto;
+  }
+  .after > :global(*) {
+    max-width: 44rem;
+    margin-inline: auto;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .drop,
+    .control {
+      transition: none;
+    }
+  }
+</style>

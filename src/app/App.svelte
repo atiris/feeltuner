@@ -20,6 +20,7 @@
   import ScrollThumb from './ScrollThumb.svelte';
 
   import DropDot from './DropDot.svelte';
+  import { composer, openComposer } from './composer-state.svelte';
   import { onMount, tick, type Component } from 'svelte';
 
   /** Views load on first visit, so the initial bundle only holds the shell. */
@@ -63,12 +64,15 @@
 
   /** Desktop letter shortcuts; never while typing or while a modal sheet is open (Esc closes those). */
   function shortcut(e: KeyboardEvent): void {
+    const plain = !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey;
+    const compose = plain && e.key.toLowerCase() === 'n' && currentRoute() !== 'lab' && !firstRun.open;
     const to = e.repeat ? null : shortcutRoute(e);
-    if (to === null) return;
+    if (to === null && !compose) return;
     const el = e.target instanceof HTMLElement ? e.target : null;
     if (el?.closest('input, textarea, select, [contenteditable]') || document.querySelector('[aria-modal="true"]')) return;
     e.preventDefault();
-    openRoute(to);
+    if (to === null) openComposer();
+    else openRoute(to);
   }
 
   const titleKey: Record<Route, MessageKey> = {
@@ -93,7 +97,7 @@
 <CanvasLayer />
 <ScrollThumb />
 
-<div class="ui" class:veiled={firstRun.open}>
+<div class="ui" class:veiled={firstRun.open} class:composing={composer.open} inert={composer.open}>
   <!-- The name and tagline greet on home; other views start with their own title. -->
   <header class:compact={currentRoute() !== ''}>
     {#if currentRoute() !== ''}
@@ -129,6 +133,11 @@
 
 {#if currentRoute() !== 'lab' && !firstRun.open}
   <Dock />
+  {#if composer.open}
+    {#await import('./Composer.svelte') then { default: Composer }}
+      <Composer />
+    {/await}
+  {/if}
 {/if}
 <MistyNotice />
 <Toast />
@@ -151,6 +160,11 @@
   }
   .ui.veiled {
     visibility: hidden;
+  }
+  /* The view rests under the composer, faded and out of reach. */
+  .ui.composing {
+    opacity: 0.18;
+    transition: opacity var(--dur-base) var(--ease-out);
   }
   header,
   main {

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
-  import { currentStage, gfx, initTier, mountStage } from './stage.svelte';
+  import { currentStage, drawnParams, gfx, initTier, mountStage } from './stage.svelte';
 
   // A canvas holds either a WebGL2 or a 2D context for life, so a switch between the
   // two kinds needs a fresh element.
@@ -18,7 +18,7 @@
   });
 
   $effect(() => {
-    const params = $state.snapshot(gfx.params);
+    const params = drawnParams();
     untrack(() => currentStage()?.setParams(params));
   });
 

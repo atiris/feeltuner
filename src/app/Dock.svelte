@@ -4,14 +4,15 @@
   import { currentRoute, openRoute } from './router.svelte';
   import { routeHref, shortcutKey, type Route } from './routes';
   import { currentStage, gfx } from './stage.svelte';
-  import { dock, markOpened, readSafeInsets } from './dock-state.svelte';
+  import { dock, readSafeInsets } from './dock-state.svelte';
   import { chooseSide } from './profile-state.svelte';
   import { OWNER_ID } from '../domain/profile';
   import { session } from './session.svelte';
   import { clampToScreen, dockPoint, eyeOffset, mouthPath, rubberBand, sideAfterRelease, type Insets } from './dock-math';
-  import { DUR, EASE } from '../gfx/motion';
   import { stepSpring, type SpringState } from '../gfx/spring';
-  import { REDUCED_MOTION } from '../gfx/tiers';
+  import { MISTY_SCALE } from './composer-math';
+  import { composer, composerGeometry, composing, openComposer, pourMarked } from './composer-state.svelte';
+  import { pourable } from '../domain/composer';
   import { chooserOf, conceptAt, conceptOfFocus, hint, type HintTarget } from './concept-hint.svelte';
   import ConceptCard from './ConceptCard.svelte';
 
@@ -41,9 +42,8 @@
   const labelOf = (key: MessageKey | null): string =>
     key ? t(key) : session.profile.id === OWNER_ID && !session.profile.name ? t('profiles.me') : session.profile.name;
 
-  /** Finger travel before a press becomes a drag, and the hold that becomes a long press. */
+  /** Finger travel before a press becomes a drag. */
   const DRAG_SLOP = 8;
-  const LONG_PRESS_MS = 500;
   /** Gap between the menu button and the screen edge, CSS px. */
   const MENU_INSET = 8;
 
@@ -66,11 +66,13 @@
 
   const sx: SpringState = { x: 0, v: 0 };
   const sy: SpringState = { x: 0, v: 0 };
+  /** Misty's size: shrinks while the composer is open. */
+  const ss: SpringState = { x: 1, v: 0 };
   let target = { x: 0, y: 0 };
   let dragging = false;
   let grab = { x: 0, y: 0 };
-  let press: { x: number; y: number; moved: boolean; long: boolean; timer: number } | null = null;
-  /** The click that follows a drag or a long press must not open the Tune. */
+  let press: { x: number; y: number; moved: boolean } | null = null;
+  /** The click that follows a drag must not open the composer. */
   let swallowClick = false;
   /** The feeling under the dragged drop. */
   let over: HintTarget | null = null;
@@ -80,16 +82,22 @@
   let lastFrame = 0;
 
   const radius = $derived(gfx.params.radius);
-  const hit = $derived(Math.max(radius * 2.2, 48));
-  const home = $derived(dockPoint(dock.side, vw, vh, radius, safe));
+  const hit = $derived(Math.max(radius * 2.2 * (composing() ? MISTY_SCALE : 1), 48));
+  /** While the composer is open Misty glides toward the centre. */
+  const home = $derived(composing() ? composerGeometry().misty : dockPoint(dock.side, vw, vh, radius, safe));
   const eyes = $derived(eyeOffset(pointer.x - x, pointer.y - y, radius * 0.1));
+  /** Misty asks to be filled while a pourable drop is marked. */
+  const fill = $derived(composing() && pourable(composer.marked));
 
-  const reduced = (): boolean => matchMedia(REDUCED_MOTION).matches;
+  $effect(() => {
+    composer.screen = { vw, vh, safe };
+  });
 
   const publish = (): void => {
     x = sx.x;
     y = sy.x;
     gfx.place = { visible: true, x, y };
+    gfx.shrink = ss.x;
   };
 
   /** Spring follow: stiff while a finger holds the drop, loose and jelly once it is let go. */
@@ -99,9 +107,11 @@
     lastFrame = now;
     const k = dragging ? 520 : 120;
     const c = 2 * (dragging ? 0.85 : 0.5) * Math.sqrt(k);
+    const size = composing() ? MISTY_SCALE : 1;
     for (let i = 0; i < 4; i++) {
       stepSpring(sx, target.x, k, c, dt / 4);
       stepSpring(sy, target.y, k, c, dt / 4);
+      stepSpring(ss, size, 120, 2 * 0.6 * Math.sqrt(120), dt / 4);
       // A fling stretches only a little past the edge: the band eats the outward speed.
       const band = rubberBand({ x: sx.x, y: sy.x }, vw, vh, radius);
       if (band.x !== sx.x) [sx.x, sx.v] = [band.x, (band.x - sx.x) * sx.v > 0 ? sx.v : 0];
@@ -109,11 +119,16 @@
     }
     publish();
     const settled =
-      Math.hypot(sx.x - target.x, sy.x - target.y) < 0.2 && Math.hypot(sx.v, sy.v) < 2 && !dragging;
+      Math.hypot(sx.x - target.x, sy.x - target.y) < 0.2 &&
+      Math.hypot(sx.v, sy.v) < 2 &&
+      Math.abs(ss.x - size) < 0.002 &&
+      Math.abs(ss.v) < 0.01 &&
+      !dragging;
     if (settled) {
       sx.x = target.x;
       sy.x = target.y;
-      sx.v = sy.v = 0;
+      ss.x = size;
+      sx.v = sy.v = ss.v = 0;
       publish();
     } else {
       raf = requestAnimationFrame(frame);
@@ -144,19 +159,14 @@
     dropButton?.setPointerCapture(e.pointerId);
     grab = { x: e.clientX - sx.x, y: e.clientY - sy.x };
     currentStage()?.pressAt(sx.x, sy.x);
-    const timer = window.setTimeout(() => {
-      if (!press || press.moved) return;
-      press.long = true;
-      openQuickLog();
-    }, LONG_PRESS_MS);
-    press = { x: e.clientX, y: e.clientY, moved: false, long: false, timer };
+    press = { x: e.clientX, y: e.clientY, moved: false };
   }
 
   function move(e: PointerEvent): void {
-    if (!press || press.long) return;
+    // While the composer is open Misty stays where it put him.
+    if (!press || composer.open) return;
     if (!press.moved && Math.hypot(e.clientX - press.x, e.clientY - press.y) > DRAG_SLOP) {
       press.moved = true;
-      clearTimeout(press.timer);
       dragging = true;
       closeMenu();
       // A drag is no press: Misty springs back round and only leans and wobbles as he moves.
@@ -180,11 +190,10 @@
 
   function up(): void {
     if (!press) return;
-    clearTimeout(press.timer);
     const was = press;
     press = null;
     currentStage()?.release();
-    if (was.moved || was.long) swallowClick = true;
+    if (was.moved) swallowClick = true;
     if (!dragging) return;
     dragging = false;
     const target = over;
@@ -203,14 +212,16 @@
     follow(dockPoint(side, vw, vh, radius, safe));
   }
 
-  /** Until the composer arrives a tap on Misty opens the Tune. */
+  /** A tap on Misty opens the composer; while it is open, it pours the marked feeling into him. */
   function click(): void {
     if (swallowClick) {
       swallowClick = false;
       return;
     }
-    markOpened();
-    goTo('tune', { x, y }, 'var(--c-calm)');
+    if (!composer.open) {
+      closeMenu();
+      openComposer();
+    } else if (pourMarked()) navigator.vibrate?.(10);
   }
 
   async function toggleMenu(): Promise<void> {
@@ -224,39 +235,6 @@
     if (!dock.open) return;
     dock.open = false;
     if (refocus) menuButton?.focus();
-  }
-
-  /** Long press on the drop opens the quick log. */
-  function openQuickLog(): void {
-    markOpened();
-    navigator.vibrate?.(10);
-    goTo('log', { x, y }, 'var(--c-approach)');
-  }
-
-  /** Misty grows and floods the screen, the view changes under it, the liquid drains. */
-  function goTo(route: Route, from: { x: number; y: number }, color: string): void {
-    closeMenu();
-    if (reduced()) {
-      openRoute(route);
-      return;
-    }
-    const el = document.createElement('div');
-    el.className = 'dock-flood';
-    el.style.background = `color-mix(in oklab, ${color} 65%, var(--ink-0))`;
-    document.body.append(el);
-    const reach = Math.hypot(Math.max(from.x, vw - from.x), Math.max(from.y, vh - from.y)) + 24;
-    const clip = (r: number): string => `circle(${r}px at ${from.x}px ${from.y}px)`;
-    el.animate([{ clipPath: clip(radius) }, { clipPath: clip(reach) }], {
-      duration: DUR.pour,
-      easing: EASE.inOut,
-      fill: 'forwards',
-    })
-      .finished.then(() => {
-        openRoute(route);
-        return el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: DUR.pour, fill: 'forwards' }).finished;
-      })
-      .catch(() => {})
-      .finally(() => el.remove());
   }
 
   function choose(e: MouseEvent, item: (typeof ITEMS)[number]): void {
@@ -369,7 +347,6 @@
       removeEventListener('keydown', windowKeys);
       document.documentElement.removeEventListener('pointerleave', leave);
       clearTimeout(blinkTimer);
-      if (press) clearTimeout(press.timer);
       cancelAnimationFrame(raf);
       hover(null);
       dock.open = false;
@@ -385,6 +362,8 @@
     <div class="scrim" onpointerdown={() => closeMenu()} aria-hidden="true"></div>
   {/if}
 
+  <!-- The composer has its own controls: the menu steps aside while it is open. -->
+  {#if !composer.open}
   <div
     class="corner"
     data-side={dock.side}
@@ -432,13 +411,15 @@
       {/each}
     </div>
   </div>
+  {/if}
 
   <button
     class="drop"
     type="button"
     bind:this={dropButton}
-    aria-label={t('dock.label')}
+    aria-label={fill ? t('composer.pour') : t('dock.label')}
     data-side={dock.side}
+    data-fill={fill}
     class:pulse={!dock.opened}
     style:width="{hit}px"
     style:height="{hit}px"
@@ -464,6 +445,7 @@
         <path class="mouth" d={mouthPath(dock.mood?.valence ?? 0.4)} transform="translate(0 9)" />
       </svg>
     {/if}
+    {#if fill}<span class="plus" aria-hidden="true">+</span>{/if}
   </button>
 </div>
 
@@ -528,6 +510,30 @@
       }
     }
   }
+  /* "Pour it into me": a glass bead on Misty's shoulder, toward the centre. */
+  .plus {
+    position: absolute;
+    top: -2px;
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1;
+    color: #fff;
+    text-shadow: 0 1px 1.5px rgb(0 0 0 / 0.55);
+    background: color-mix(in oklab, var(--ink-0) 45%, transparent);
+    box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.55);
+    pointer-events: none;
+  }
+  .drop[data-side='right'] .plus {
+    left: -2px;
+  }
+  .drop[data-side='left'] .plus {
+    right: -2px;
+  }
   .face {
     width: 100%;
     height: 100%;
@@ -570,12 +576,6 @@
     inset: 0;
     pointer-events: auto;
     background: oklch(0.1 0.02 265 / 0.25);
-  }
-  :global(.dock-flood) {
-    position: fixed;
-    inset: 0;
-    z-index: 50;
-    pointer-events: none;
   }
 
   /* The menu button sits in the top corner on Misty's side; the cascade opens below it. */

@@ -25,7 +25,7 @@
   import WhatNow from './WhatNow.svelte';
   import { currentStage, field } from './stage.svelte';
   import Stats from './Stats.svelte';
-  import { routeHref } from './routes';
+  import { openComposer } from './composer-state.svelte';
 
   /** Entries needed before the patterns panel has something to say. */
   const SPARSE = 5;
@@ -293,7 +293,7 @@
         {/if}
       {:else}
         <span class="note">{t(dock.kids ? 'city.kid.empty' : 'city.empty')}</span>
-        <a class="chip cta" href={routeHref('log')}>{t('city.empty.cta')}</a>
+        <button type="button" class="chip cta" onclick={openComposer}>{t('city.empty.cta')}</button>
       {/if}
     </div>
 

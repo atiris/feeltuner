@@ -14,6 +14,8 @@ export const composer = $state<{
   /** The strength the marked drop would pour at, 1-5. */
   intensity: number;
   poured: Poured[];
+  /** The entry is saved and its optional steps show: Misty is back home at full size. */
+  after: boolean;
   /** The screen Misty lives on, as the dock measures it. */
   screen: { vw: number; vh: number; safe: Insets };
 }>({
@@ -21,6 +23,7 @@ export const composer = $state<{
   marked: null,
   intensity: INTENSITY_DEFAULT,
   poured: [],
+  after: false,
   screen: { vw: 0, vh: 0, safe: { top: 0, right: 0, bottom: 0, left: 0 } },
 });
 
@@ -31,18 +34,23 @@ const layout = $derived(
 /** Where Misty, the controls and the marked drop sit while the composer is open. */
 export const composerGeometry = (): ComposerLayout => layout;
 
+/** Misty sits in the composer, shrunk, and takes pours. */
+export const composing = (): boolean => composer.open && !composer.after;
+
+const fresh = () => ({ marked: null, intensity: INTENSITY_DEFAULT, poured: [], after: false });
+
 /** Opens the composer over the current view; the view's pools are veiled until it closes. */
 export function openComposer(): void {
   if (composer.open) return;
   markOpened();
   field.veil();
-  Object.assign(composer, { open: true, marked: null, intensity: INTENSITY_DEFAULT, poured: [] });
+  Object.assign(composer, { ...fresh(), open: true });
 }
 
 /** Closes the composer; nothing poured is kept. */
 export function closeComposer(): void {
   if (!composer.open) return;
-  Object.assign(composer, { open: false, marked: null, intensity: INTENSITY_DEFAULT, poured: [] });
+  Object.assign(composer, { ...fresh(), open: false });
   field.unveil();
 }
 

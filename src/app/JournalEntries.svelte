@@ -18,7 +18,7 @@
   import { currentLang, t, type MessageKey } from './i18n.svelte';
 import { conceptLabel } from './concept-label';
   import Pond, { type PondPool } from './Pond.svelte';
-  import { routeHref } from './routes';
+  import { openComposer } from './composer-state.svelte';
   import { shareOut } from './share-out';
   import { pourIntoDrop } from './stage.svelte';
   import { showToast } from './toast-state.svelte';
@@ -274,7 +274,7 @@ import { conceptLabel } from './concept-label';
   {:else if loaded && !days.length}
     <div class="empty" data-testid="journal-empty">
       <p class="note">{t('journal.empty')}</p>
-      <a class="chip pill" href={routeHref('log')}>{t('journal.logFirst')}</a>
+      <button type="button" class="chip pill" onclick={openComposer}>{t('journal.logFirst')}</button>
       <Pond pools={GHOSTS} />
     </div>
   {/if}

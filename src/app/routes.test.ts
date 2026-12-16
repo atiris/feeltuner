@@ -3,8 +3,8 @@ import { helpTopic, journalHref, journalTab, parseHash, shortcutRoute } from './
 
 describe('shortcutRoute', () => {
   const key = (k: string, mod: Partial<KeyboardEvent> = {}) => ({ key: k, ctrlKey: false, metaKey: false, altKey: false, ...mod });
-  it('maps the letter keys to views, in either case', () => {
-    expect(shortcutRoute(key('n'))).toBe('tune');
+  it('maps the letter keys to views, in either case; N is the composer, no view', () => {
+    expect(shortcutRoute(key('n'))).toBeNull();
     expect(shortcutRoute(key('J'))).toBe('journal');
     expect(shortcutRoute(key('m'))).toBe('me');
   });
@@ -13,7 +13,7 @@ describe('shortcutRoute', () => {
     expect(shortcutRoute(key('c'))).toBeNull();
     expect(shortcutRoute(key('Escape'))).toBeNull();
     expect(shortcutRoute(key('m', { ctrlKey: true }))).toBeNull();
-    expect(shortcutRoute(key('n', { metaKey: true }))).toBeNull();
+    expect(shortcutRoute(key('j', { metaKey: true }))).toBeNull();
   });
 });
 

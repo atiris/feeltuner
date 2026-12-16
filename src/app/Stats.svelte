@@ -9,7 +9,7 @@
   import { areaStats, conceptTagTable, familyShares, intensityTrend, topConcepts, type Bucket } from '../domain/stats';
   import { conceptCss } from './drop-style';
   import { currentLang, t, type MessageKey } from './i18n.svelte';
-  import { routeHref } from './routes';
+  import { openComposer } from './composer-state.svelte';
 
   interface Props {
     entries: Entry[];
@@ -125,7 +125,7 @@
 {#if sparse}
   <div class="invite">
     <p>{t('stats.sparse')}</p>
-    <a class="chip" href={routeHref('log')}>{t('city.empty.cta')}</a>
+    <button type="button" class="chip" onclick={openComposer}>{t('city.empty.cta')}</button>
   </div>
 {:else}
   <div class="stats">

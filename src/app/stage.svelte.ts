@@ -22,12 +22,18 @@ export const gfx = $state<{
   tier: Tier | null;
   params: DropParams;
   place: DropPlacement;
+  /** Misty's size against `params.radius`: below 1 while the composer is open. Never stored. */
+  shrink: number;
 }>({
   setting: 'auto',
   tier: null,
   params: { ...DROP_DEFAULTS },
   place: { visible: false, x: 0, y: 0 },
+  shrink: 1,
 });
+
+/** The params the stage draws with: the radius as Misty's shrink leaves it. */
+export const drawnParams = (): DropParams => ({ ...$state.snapshot(gfx.params), radius: gfx.params.radius * gfx.shrink });
 
 /** The liquid field outlives any stage, so a change of tier keeps the pools. */
 export const field = new Field();
@@ -103,7 +109,7 @@ export async function chooseTier(setting: TierSetting): Promise<void> {
 
 /** Builds the stage for the current tier on a fresh canvas; WebGL failure falls to static. */
 export function mountStage(canvas: HTMLCanvasElement, tier: Tier): () => void {
-  const params = $state.snapshot(gfx.params);
+  const params = drawnParams();
   const place = $state.snapshot(gfx.place);
   let s: Stage | null =
     tier === 'static'
