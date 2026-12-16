@@ -39,7 +39,7 @@
         {#each TIERS as tier (tier)}
           <button
             type="button"
-            class="choice"
+            class="chip"
             disabled={reduced}
             aria-pressed={gfx.setting === tier}
             onclick={() => void chooseTier(tier)}
@@ -103,30 +103,5 @@
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
-  }
-  .choice {
-    min-height: 2.75rem;
-    padding: 0 1rem;
-    font: inherit;
-    color: var(--text);
-    border-radius: 999px;
-    border: 1px solid rgb(255 255 255 / 0.2);
-    background: rgb(255 255 255 / 0.06);
-    cursor: pointer;
-    transition:
-      background var(--dur-base) var(--ease-out),
-      border-color var(--dur-base) var(--ease-out);
-  }
-  .choice[aria-pressed='true'] {
-    background: color-mix(in oklab, var(--c-calm) 38%, transparent);
-    border-color: color-mix(in oklab, var(--c-calm) 70%, white 10%);
-  }
-  .choice:disabled {
-    opacity: 0.4;
-    cursor: default;
-  }
-  .choice:focus-visible {
-    outline: 2px solid var(--text);
-    outline-offset: 2px;
   }
 </style>

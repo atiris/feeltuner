@@ -269,7 +269,7 @@
   {#if concepts.length > 1}
     <div class="actions" role="group" aria-label={t('entry.feelings')}>
       {#each concepts as id (id)}
-        <button type="button" class="btn" aria-pressed={active === id} onclick={() => (active = id)}>
+        <button type="button" class="chip" aria-pressed={active === id} onclick={() => (active = id)}>
           {msg(`concept.${id}.label`)}
         </button>
       {/each}
@@ -294,10 +294,10 @@
   {:else}
   {#if !aboutChild}
     <div class="tabs" role="tablist">
-      <button type="button" role="tab" class="btn" aria-selected={tab === 'me'} onclick={() => (tab = 'me')}>
+      <button type="button" role="tab" class="chip" aria-selected={tab === 'me'} onclick={() => (tab = 'me')}>
         {t('whatnow.tab.me')}
       </button>
-      <button type="button" role="tab" class="btn" aria-selected={tab === 'close'} onclick={() => (tab = 'close')}>
+      <button type="button" role="tab" class="chip" aria-selected={tab === 'close'} onclick={() => (tab = 'close')}>
         {t('whatnow.tab.close')}
       </button>
     </div>
@@ -458,11 +458,6 @@
   .tabs {
     display: flex;
     gap: 0.4rem;
-  }
-  .tabs button[aria-selected='true'],
-  .actions button[aria-pressed='true'] {
-    background: rgb(255 255 255 / 0.16);
-    border-color: rgb(255 255 255 / 0.55);
   }
   .steps {
     list-style: none;
