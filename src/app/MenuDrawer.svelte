@@ -96,6 +96,7 @@
           ? [
               { id: 'find', label: t('composer.search.label'), run: () => openSearch('questions') },
               { id: 'what-now', label: t('whatnow.title'), run: onwhatnow },
+              ...(!guest && featureOn('desired') ? [{ id: 'desired', label: t('desired.title'), href: `${routeHref('me')}/desired` }] : []),
               ...(!guest && featureOn('parking') ? [{ id: 'park', label: t('nav.park'), href: parkHref(), current: currentRoute() === 'park' }] : []),
               { id: 'sandbox', label: t('nav.sandbox'), href: routeHref('sandbox'), current: currentRoute() === 'sandbox' },
             ]

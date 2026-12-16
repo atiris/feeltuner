@@ -2,7 +2,9 @@
   import { onMount, untrack } from 'svelte';
   import { getDb, listCompass } from '../data/db';
   import { compassSignals, recentEnv, type EnvChip } from '../domain/compass';
-  import { activeId } from './session.svelte';
+  import { activeId, session } from './session.svelte';
+  import { DESIRED_FALLBACK, desiredMetToday, isDesiredState, ownPaths, type DesiredState, type OwnPath } from '../domain/desired';
+  import { sourceLabel } from './source-label';
   import { listEntries, listRecords } from '../data/entries';
   import { listPartner } from '../data/partner';
   import { risingTension, type Circle } from '../domain/people';
@@ -10,7 +12,7 @@
   import type { RelationshipNeed } from '../domain/share';
   import { cleanAreas } from '../domain/area';
   import { blendOf, type Entry } from '../domain/entry';
-  import { model } from '../domain/model';
+  import { model, scenarioTitleKey } from '../domain/model';
   import { anchorCard, anchorDaysCount, areaStepOf, ledHere, needsSafetyCard, type AnchorPick } from '../domain/whatnow';
   import { dayKeyOf } from '../domain/day';
   import { getAnchorsShown, markAnchorShown } from '../data/anchors';
@@ -62,6 +64,8 @@
   let env = $state.raw<EnvChip[]>();
   let compass = $state.raw<ReturnType<typeof compassSignals>>({});
   const loadSeen =$derived(!!load && loadHigh(load, Date.now()));
+  /** The state the person wants to move toward, not met today, with their own paths into it (empty: too little history). */
+  let desired = $state.raw<{ state: DesiredState; paths: OwnPath[] }>();
   let historyLoaded = $state(false);
   /**
    * The recommendation log as it was when the sheet opened: it weights the rules. What this
@@ -109,6 +113,7 @@
     ...(trend?.driftToward && tab === 'me' ? { driftToward: trend.driftToward } : {}),
     partnerNeeds: tab === 'me' ? gaps : [],
     ...(tab === 'me' ? { reco } : {}),
+    ...(desired && tab === 'me' ? { desired } : {}),
     audience: tab === 'me' ? 'self' : child ? 'child' : 'close',
   });
   // The rules answer at once; a valid model answer for the same input replaces them when it arrives.
@@ -170,6 +175,30 @@
   const name = $derived(kind === 'district' ? msg(`district.${active}.name`) : conceptLabel(active));
   const key = (suffix: string): string => `advice.${kind}.${active}.${suffix}`;
 
+  const scenarioTitle = (id: string): string => {
+    const s = model.scenarios.find((x) => x.id === id);
+    return s ? msg(scenarioTitleKey(id, s.variants[0]!)) : id;
+  };
+  /** The words of an own path item: a source, an environment chip, a scenario, an anchor or a warm contact. */
+  function pathLabel(p: OwnPath): string {
+    switch (p.kind) {
+      case 'source':
+        return sourceLabel(p.id, dock.kids);
+      case 'env':
+        return msg(`env.${p.id}`);
+      case 'scenario':
+        return scenarioTitle(p.id);
+      default:
+        return msg(`desired.item.${p.kind}`);
+    }
+  }
+  /** Brings a scenario's support card into view, when the cards show it. */
+  function showScenario(id: string): void {
+    const button = document.querySelector<HTMLElement>(`[data-testid="support"] button[data-scenario="${id}"]`);
+    button?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    button?.focus({ preventScroll: true });
+  }
+
   onMount(() => {
     void initAi();
     void (async () => {
@@ -197,12 +226,18 @@
         if (featureOn('environment')) env = recentEnv(records, Date.now());
         if (featureOn('compass')) compass = compassSignals(await listCompass(db, profile).catch(() => []));
         // Partner records are sealed: while the profile is locked there is nothing to read.
-        gaps = partnerGaps(await listPartner(db, profile).catch(() => []), Date.now());
+        const partner = await listPartner(db, profile).catch(() => []);
+        gaps = partnerGaps(partner, Date.now());
         const log = await listReco(db, profile).catch(() => []);
         const filled = fillOutcomes(log, all, Date.now());
         persist(filled);
         const byId = new Map(filled.map((e) => [e.id, e]));
         reco = log.map((e) => byId.get(e.id) ?? e);
+        const state = session.profile.desired;
+        if (isDesiredState(state) && featureOn('desired')) {
+          const history = { records, reco, partner };
+          if (!desiredMetToday(history, state, Date.now())) desired = { state, paths: ownPaths(history, state, Date.now()) };
+        }
         const again = kidSheet ? undefined : askAgain(reco, Date.now());
         if (again) {
           asked = again;
@@ -320,6 +355,36 @@
     </section>
   {/if}
 
+  {#if desired && tab === 'me'}
+    <section class="anchor-card" data-testid="whatnow-desired" data-state={desired.state}>
+      {#snippet item(label: string, scenarioId?: string)}
+        {#if scenarioId && support.scenarioIds.includes(scenarioId)}
+          <button type="button" class="link" data-scenario={scenarioId} onclick={() => showScenario(scenarioId)}>{label}</button>
+        {:else}
+          {label}
+        {/if}
+      {/snippet}
+      {#if desired.paths.length}
+        <h4>{msg(`desired.card.${desired.state}`)}</h4>
+        <ul class="paths">
+          {#each desired.paths as p (`${p.kind}:${p.id}`)}
+            <li data-path={`${p.kind}:${p.id}`}>
+              {@render item(pathLabel(p), p.kind === 'scenario' ? p.id : undefined)}
+              - {msg(`desired.count.${desired.state}`).replace('{n}', String(p.n)).replace('{m}', String(p.m))}
+            </li>
+          {/each}
+        </ul>
+      {:else}
+        <p class="muted">{t('desired.general')}</p>
+        <ul class="paths">
+          {#each DESIRED_FALLBACK[desired.state] as id (id)}
+            <li data-path={`scenario:${id}`}>{@render item(scenarioTitle(id), id)}</li>
+          {/each}
+        </ul>
+      {/if}
+    </section>
+  {/if}
+
   {#key `${tab}.${child}.${active}`}
     <SupportCards
       result={support}
@@ -348,6 +413,24 @@
   }
   .anchor-card p {
     margin: 0;
+  }
+  .anchor-card h4 {
+    margin-top: 0;
+  }
+  .paths {
+    margin: 0;
+    padding-left: 1.1rem;
+    line-height: 1.5;
+  }
+  .link {
+    min-height: 2.75rem;
+    padding: 0;
+    font: inherit;
+    color: var(--text);
+    background: none;
+    border: 0;
+    text-decoration: underline;
+    cursor: pointer;
   }
   h4 {
     margin: 0.6rem 0 0.2rem;

@@ -9,7 +9,6 @@ is prose; the runner reads dependencies and slot eligibility from each plan's
 header (`Depends on:`, `Parallel: yes`, `Touches:`). A plan whose Touches overlap
 an earlier open plan waits, so independent plans sit early.
 
-- [P2] 69-desired-state.md - after 60-63, 66 and 67, advice from the person's own history
 - [P2] 72-cloud-backup.md - after 71, automatic encrypted backup to own storage and restore
 - [P2] 73-pairings-in-backup.md - after 72, pairing keys and peers travel in the encrypted backup
 - [P2] 77-relay-backup.md - relay phase, after 72 and server plan 01: backup by login name

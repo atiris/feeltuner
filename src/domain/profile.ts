@@ -3,6 +3,7 @@ import type { DayArea } from './day';
 import type { Entry, KeyEvent } from './entry';
 import type { ShareLevel } from './share';
 import type { ValueId } from './compass';
+import type { DesiredState } from './desired';
 import { cutText } from './entry';
 
 export type ProfileKind = 'owner' | 'adult' | 'child' | 'guest';
@@ -10,12 +11,12 @@ export type ProfileKind = 'owner' | 'adult' | 'child' | 'guest';
 export type ProfileLevel = 'core' | 'full';
 
 /** Parts of the app a profile can switch off; each hides its own UI. */
-export const FEATURES = ['sharing', 'areas', 'sex', 'family', 'sound', 'reminders', 'diary', 'anchors', 'sources', 'boundaries', 'parking', 'environment', 'compass'] as const;
+export const FEATURES = ['sharing', 'areas', 'sex', 'family', 'sound', 'reminders', 'diary', 'anchors', 'sources', 'boundaries', 'parking', 'environment', 'compass', 'desired'] as const;
 export type Feature = (typeof FEATURES)[number];
 /** Features that stay off until a profile switches them on (`Profile.on`); the rest are on until switched off. */
 export const OPT_IN_FEATURES: readonly Feature[] = ['sex', 'parking', 'compass'];
 /** Features kid mode never has, whatever the profile's switches say. */
-export const ADULT_FEATURES: readonly Feature[] = ['diary', 'boundaries', 'parking', 'compass'];
+export const ADULT_FEATURES: readonly Feature[] = ['diary', 'boundaries', 'parking', 'compass', 'desired'];
 
 /** Whether a profile has a feature on; kid mode never has an adult feature. */
 export const hasFeature = (p: Pick<Profile, 'on' | 'off'> & Partial<Pick<Profile, 'kind' | 'level'>>, feature: Feature): boolean => {
@@ -84,6 +85,8 @@ export interface Profile {
   compassDay?: number;
   /** "What I need from ..." per circle: private short lines, never sent unless the person copies them (`cleanNeedLines`). */
   needLines?: Partial<Record<NeedCircle, string[]>>;
+  /** The state support helps toward from the person's own history (`ownPaths`); none when unset. */
+  desired?: DesiredState;
   createdAt: number;
 }
 

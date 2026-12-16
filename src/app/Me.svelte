@@ -1,6 +1,26 @@
+<script lang="ts" module>
+  import { getDb } from '../data/db';
+  import { getProfile, saveProfile } from '../data/profiles';
+  import type { DesiredState } from '../domain/desired';
+  import { session } from './session.svelte';
+
+  // TEMP: profile-state.svelte.ts was outside plan 69's Touches; `chooseDesired` moves there as a patchActive call (backlog).
+  /** Sets the state the active profile wants to move toward, none with `undefined`. */
+  export async function chooseDesired(desired: DesiredState | undefined): Promise<void> {
+    session.profile = { ...session.profile, desired };
+    try {
+      const db = await getDb();
+      const stored = (await getProfile(db, session.profile.id)) ?? session.profile;
+      await saveProfile(db, { ...stored, desired });
+    } catch {
+      // Not stored: the choice holds until the page closes.
+    }
+  }
+</script>
+
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { getDb } from '../data/db';
+  import { DESIRED_STATES } from '../domain/desired';
   import { listEntries } from '../data/entries';
   import { DEFAULT_COMPASS_DAY, VALUES, VALUES_MAX, cleanValues, toggleValue } from '../domain/compass';
   import { districtHistory } from '../domain/districts';
@@ -14,7 +34,7 @@
   import Profiles from './Profiles.svelte';
   import { dayAreasOf, offeredDayAreas } from '../domain/day';
   import { chooseCompassDay, chooseDayArea, chooseFeature, chooseNeedLines, chooseValues, featureOn } from './profile-state.svelte';
-  import { activeId, isGuest, session } from './session.svelte';
+  import { activeId, isGuest } from './session.svelte';
   import { dock } from './dock-state.svelte';
   import { CIRCLES, PERSON_NAME_MAX, rolesOf, type Circle } from '../domain/people';
   import { addPerson, loadPeople, people, removePerson, renamePerson } from './people-list.svelte';
@@ -41,7 +61,16 @@
   /** What the journal says about the profile: entries, the feelings logged most, the district it stands in. */
   let about = $state<{ count: number; frequent: string[]; district: string | null } | null>(null);
 
+  /** The menu's "Where I want to get" opens the Me page with that section open (`#/me/desired`). */
+  let openDesired = $state(false);
+  function followHash(): void {
+    openDesired = location.hash === '#/me/desired';
+    if (openDesired) requestAnimationFrame(() => document.getElementById('me-desired')?.scrollIntoView({ block: 'start' }));
+  }
+
   onMount(() => {
+    followHash();
+    addEventListener('hashchange', followHash);
     void loadPeople();
     void (async () => {
       try {
@@ -55,6 +84,7 @@
         about = { count: 0, frequent: [], district: null };
       }
     })();
+    return () => removeEventListener('hashchange', followHash);
   });
 
   /** The lasting "what I need" lines of a circle as one line per row; copying never sends anything. */
@@ -144,6 +174,21 @@
       {/each}
     </div>
   </details>
+
+  {#if featureOn('desired')}
+    <details class="row glass-card" id="me-desired" data-testid="me-desired" open={openDesired}>
+      <summary>{@render icon(ICONS.home)}{t('desired.title')}</summary>
+      <p class="muted">{t('desired.hint')}</p>
+      <div class="chips">
+        {#each [undefined, ...DESIRED_STATES] as id (id ?? 'none')}
+          {@const on = session.profile.desired === id}
+          <button type="button" class="chip" class:on aria-pressed={on} data-desired={id ?? 'none'} onclick={() => void chooseDesired(id)}
+            >{id ? t(`desired.state.${id}`) : t('desired.none')}</button
+          >
+        {/each}
+      </div>
+    </details>
+  {/if}
 
   {#if featureOn('compass')}
     <details class="row glass-card" data-testid="me-values">

@@ -55,7 +55,10 @@ keeps advice within reviewed content.
    body regions) plus the eligible scenarios the person's data gives a reason for, as
    `id: one-line English summary` with their variant ids, the reason codes that are
    true for them and, from the recommendation log, only `offered N, helped M` per
-   listed scenario - never a time, a reason or a district of a single event. Output:
+   listed scenario - never a time, a reason or a district of a single event. With a
+   desired state chosen (`wellbeing.md`, rule 2) also its id and what preceded the
+   person's own moves into it as `kind:id (n of m)` - built-in source tags, environment
+   chips, scenario ids, `anchor`, `people`; own tag names never. Output:
    JSON per the schema above; each id, reason and variant is checked against what the
    rules allow for that scenario, and anything invalid falls back to the rule engine.
    Notes and free text are never sent to the model.

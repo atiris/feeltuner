@@ -1,5 +1,6 @@
 import en from '../content/locales/en.json';
 import { cleanAreas, type AreaId } from '../domain/area';
+import { modelPaths } from '../domain/desired';
 import { currentDistrict, districtHistory } from '../domain/districts';
 import { model as defaultModel, scenarioTitleKey, VARIANTS, type Model, type Scenario } from '../domain/model';
 import { helpedCounts } from '../domain/reco-log';
@@ -47,6 +48,7 @@ const SYSTEM = [
   'family = it fits this kind of feeling;',
   'district = it fits the mood of the last two weeks; general = a gentle option for any moment.',
   'Give one variant per chosen id, in the same order, from the variants listed for it.',
+  '"Wants to move toward" names the state the person chose; "before own moves" lists, as ids, what preceded their own past moves into it: N of M moves; prefer exercises that build on it.',
   '"offered N, helped M" on an exercise: it was shown N times before and the person said it helped M times; prefer what helped.',
   'Urgency: none, gentle when a feeling is strong, safety only for danger.',
   'Answer with JSON only, no other text:',
@@ -104,6 +106,13 @@ function recent(input: SupportInput, now: number, m: Model): string[] {
   return lines;
 }
 
+/** The desired state and its own paths as ids with counts: never a text, never an own tag. */
+function desiredLines(input: SupportInput): string[] {
+  if (!input.desired) return [];
+  const paths = modelPaths(input.desired.paths).map((p) => `${p.kind}:${p.id} (${p.n} of ${p.m})`);
+  return [`Wants to move toward: ${input.desired.state}.`, ...(paths.length ? [`Before own moves toward it: ${paths.join(', ')}.`] : [])];
+}
+
 /** A scenario the model may pick, with the reason codes the person's data backs for it. */
 export interface PromptOption {
   scenario: Scenario;
@@ -123,6 +132,7 @@ export function buildPrompt(input: SupportInput, options: readonly PromptOption[
     ...(input.areas.length ? [`Comes from: ${input.areas.map((id) => lower(`area.${id}`)).join(', ')}.`] : []),
     ...(input.districtId ? [`Asking about the mood area: ${label(`district.${input.districtId}.name`)}.`] : []),
     ...recent(input, now, m),
+    ...desiredLines(input),
     'Exercises:',
     ...options.map((o) => summary(o, counts)),
   ];

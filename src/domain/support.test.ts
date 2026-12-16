@@ -149,3 +149,12 @@ describe('suggestScenarios', () => {
     expect(suggestScenarios({ ...base, ...minus }, only).scenarioIds).toEqual([]);
   });
 });
+
+describe('desired state', () => {
+  it('offers a scenario from the own paths toward the desired state as helped', () => {
+    const desired = { state: 'calm' as const, paths: [{ kind: 'scenario' as const, id: 'gratitude_three', n: 3, m: 4 }] };
+    const r = suggestScenarios(input('worry', 2, { desired }));
+    expect(r.reasonCodes[r.scenarioIds.indexOf('gratitude_three')]).toBe('helped');
+    expect(suggestScenarios(input('worry', 2)).scenarioIds).not.toContain('gratitude_three');
+  });
+});

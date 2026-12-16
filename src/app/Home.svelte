@@ -114,6 +114,9 @@
 
 <p class="prompt">{t(dock.kids ? 'home.prompt.kid' : 'home.prompt')}</p>
 <p class="hint">{t('home.hint')}</p>
+{#if session.profile.desired && !isGuest() && featureOn('desired')}
+  <p class="hint" data-testid="home-desired">{t(`desired.toward.${session.profile.desired}`)}</p>
+{/if}
 {#if today.length}<p class="sr-only">{t('home.today')} {today.join(', ')}</p>{/if}
 {#if !isGuest() && roster.profiles.length > 1}
   <div class="who-row" data-testid="home-who">

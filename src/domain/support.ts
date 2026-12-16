@@ -20,6 +20,7 @@ import type { RelationshipNeed } from './share';
 import type { Source } from './sources';
 import type { EnvChip, ValueId, ValueScore } from './compass';
 import { LONG_STAY_DAYS } from './trajectory';
+import type { DesiredState, OwnPath } from './desired';
 
 export const REASON_CODES = ['helped', 'strong', 'feeling', 'body', 'partner', 'area', 'trend', 'family', 'district', 'general'] as const;
 /** Why a scenario was picked; the order is the precedence when several reasons hold. */
@@ -67,6 +68,11 @@ export interface SupportInput {
   history: readonly Entry[];
   /** The profile's recommendation log (`reco-log.ts`): weights scenarios and their variants in the rules. */
   reco?: readonly RecoEvent[];
+  /**
+   * The state the person wants to move toward and what preceded their own past moves into
+   * it (`ownPaths`); a scenario among the paths is offered as `helped`. Ids and counts only.
+   */
+  desired?: { state: DesiredState; paths: readonly OwnPath[] };
   audience: SupportFor;
 }
 
@@ -188,6 +194,8 @@ export function reasonHits(s: Scenario, input: SupportInput, m: Model = defaultM
   if (t.areasOften && areaCountThisWeek(input, t.areasOften.areas) >= t.areasOften.min) hits.push([2.5, 'area']);
   if (input.districtId && t.districts?.includes(input.districtId)) hits.push([1.5, 'district']);
   hits.push(...intentHits(s.intent, input));
+  // A scenario that preceded the person's own moves toward the desired state offers itself.
+  if (input.desired?.paths.some((p) => p.kind === 'scenario' && p.id === s.id)) hits.push([OWN_PATH_WEIGHT, 'helped']);
 
   // An intent that may offer a scenario on its own counts as a trigger: unmatched, it offers nothing.
   const hasTriggers = Object.keys(t).some((k) => k !== 'intensity') || Object.keys(s.intent).some((k) => k !== 'lowDays');
@@ -202,6 +210,9 @@ export function reasonHits(s: Scenario, input: SupportInput, m: Model = defaultM
   if (logged >= HELPED_REASON_MIN) hits.push([logged, 'helped']);
   return hits;
 }
+
+/** What a scenario among the own paths toward the desired state adds; above a single trigger, so it reaches the top three. */
+const OWN_PATH_WEIGHT = 4;
 
 /** A log weight from this much up names `helped` as a reason. */
 const HELPED_REASON_MIN = 1;
