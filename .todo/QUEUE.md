@@ -8,7 +8,6 @@ skipped, and the session that finishes a plan removes its line. The order here
 is prose; the runner reads dependencies and slot eligibility from each plan's
 header (`Depends on:`, `Parallel: yes`, `Touches:`).
 
-- [P2] 39-firstrun-who.md - shorter first run, inline name confirm
 - [P1] 41-one-look.md - one look, no drops, variants end; menu B needed by 43
 - [P1] 42-emotion-tree.md - tree and similar feelings the composer needs
 - [P1] 43-menu-restructure.md - after 41; frees Misty's tap for the composer

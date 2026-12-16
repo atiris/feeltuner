@@ -29,3 +29,8 @@ Touches: `src/app/FirstRun.svelte`, `src/app/MistyIntro.svelte`, `src/content/lo
 
 ## Finish
 `npm run check`, `npm test`, `npm run build`, `git diff --check`; push.
+
+## Done - 2026-12-16
+Shipped: first run is home -> who -> (ai); shorter who texts; the name pill with a
+44 px check drop that bursts into droplets and keeps the keyboard open. Tests skipped
+for plan 17: a reduced-motion check of the burst fade.
