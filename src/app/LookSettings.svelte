@@ -8,6 +8,7 @@
   import { chooseKids } from './profile-state.svelte';
   import { session } from './session.svelte';
   import { chooseTier, gfx } from './stage.svelte';
+  import { chooseTilt, tilt } from './tilt.svelte';
 
   /** A child profile is always in kid mode, so only the others can switch it. */
   const modeChangeable = $derived(session.profile.kind !== 'child' && session.profile.kind !== 'guest');
@@ -47,6 +48,14 @@
           </button>
         {/each}
       </div>
+    </div>
+
+    <div class="row">
+      <div>
+        <h4>{t('settings.tilt')}</h4>
+        <p class="muted">{t('settings.tilt.hint')}</p>
+      </div>
+      <LiquidToggle checked={tilt.on} label={t('settings.tilt')} onchange={(on) => void chooseTilt(on)} />
     </div>
 
     <div class="row">

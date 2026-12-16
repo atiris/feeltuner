@@ -41,6 +41,15 @@ export function backdropColors(t = 0): BackdropColors {
   };
 }
 
+/** The sheen: a wide, soft warm-white light that slides across the glass with the tilt. */
+export const SHEEN = { rgb: [1, 0.96, 0.88] as Rgb, alpha: 0.13, radius: 0.55 };
+
+/** Where the sheen's centre lies, as fractions of the screen (y down), for a tilt vector. */
+export const sheenSpot = (tiltX: number, tiltY: number): { x: number; y: number } => ({
+  x: 0.5 + tiltX * 0.3,
+  y: 0.38 + tiltY * 0.3,
+});
+
 /** Fraction of the canvas resolution the backdrop renders at; it is soft, so less is fine. */
 const BACKDROP_SCALE = 0.5;
 
@@ -51,11 +60,11 @@ export class Backdrop {
   private readonly fields = new Float32Array(FIELD_HUES.length * 3);
 
   constructor(private readonly gl: WebGL2RenderingContext) {
-    this.prog = createProgram(gl, 'backdrop', frag, ['uRes', 'uTime', 'uInk', 'uHues'] as const);
+    this.prog = createProgram(gl, 'backdrop', frag, ['uRes', 'uTime', 'uInk', 'uHues', 'uSheen', 'uSheenColor'] as const);
   }
 
-  /** `time` moves the color fields; `wanderTime` moves their hue and lightness. */
-  render(width: number, height: number, time: number, wanderTime: number): WebGLTexture {
+  /** `time` moves the color fields; `wanderTime` moves their hue and lightness; `tilt` the sheen. */
+  render(width: number, height: number, time: number, wanderTime: number, tiltX: number, tiltY: number): WebGLTexture {
     const { gl, prog } = this;
     const w = Math.max(1, Math.round(width * BACKDROP_SCALE));
     const h = Math.max(1, Math.round(height * BACKDROP_SCALE));
@@ -68,6 +77,9 @@ export class Backdrop {
     gl.uniform1f(prog.u.uTime, time);
     gl.uniform3f(prog.u.uInk, ...colors.ink);
     gl.uniform3fv(prog.u.uHues, this.fields);
+    const spot = sheenSpot(tiltX, tiltY);
+    gl.uniform3f(prog.u.uSheen, spot.x, 1 - spot.y, SHEEN.radius);
+    gl.uniform4f(prog.u.uSheenColor, ...SHEEN.rgb, SHEEN.alpha);
     drawFullscreen(gl);
     return this.target.tex;
   }

@@ -7,6 +7,9 @@ uniform vec2 uRes;
 uniform float uTime;
 uniform vec3 uInk;
 uniform vec3 uHues[5];
+// The tilt sheen: centre in uv (y up) and radius in screens; warm white color and alpha.
+uniform vec3 uSheen;
+uniform vec4 uSheenColor;
 
 out vec4 outColor;
 
@@ -34,6 +37,9 @@ void main() {
     float d = length(p - home - drift) / r;
     col = mix(col, uHues[i], exp(-d * d * 1.4) * 0.62);
   }
+
+  vec2 s = vec2((uv.x - uSheen.x) * aspect, uv.y - uSheen.y) / uSheen.z;
+  col += uSheenColor.rgb * uSheenColor.a * exp(-dot(s, s) * 1.6);
 
   outColor = vec4(col, 1.0);
 }

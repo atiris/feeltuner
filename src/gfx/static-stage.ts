@@ -1,4 +1,4 @@
-import { backdropColors } from './backdrop';
+import { backdropColors, SHEEN, sheenSpot } from './backdrop';
 import { oklabToSrgb, toCss, type Rgb } from './color';
 import { dropTint, hitsDrop, type DropParams, type DropPlacement } from './drop-params';
 import { BLEND, sampleField, type Field } from './field';
@@ -28,6 +28,7 @@ export function createStaticStage(
   let place = initialPlace;
   let pressed = false;
   let queued = 0;
+  let sheen = sheenSpot(0, 0);
 
   const draw = (): void => {
     queued = 0;
@@ -39,7 +40,7 @@ export function createStaticStage(
       canvas.height = h;
     }
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
-    drawBackdrop(ctx, canvas.clientWidth, canvas.clientHeight, colors.ink, colors.fields);
+    drawBackdrop(ctx, canvas.clientWidth, canvas.clientHeight, colors.ink, colors.fields, sheen);
     field.settle();
     field.drain();
     if (field.shown.length) drawPools(ctx, pools, field, canvas.clientWidth, canvas.clientHeight);
@@ -75,6 +76,10 @@ export function createStaticStage(
       pressed = false;
       redraw();
     },
+    setTilt(x, y) {
+      sheen = sheenSpot(x, y);
+      redraw();
+    },
     touchField: redraw,
     spill: (x, y) => cssRipple(canvas, x, y),
     pour: (x, y) => (place.visible ? cssRipple(canvas, place.x, place.y) : cssRipple(canvas, x, y)),
@@ -98,7 +103,14 @@ const FIELD_SPOTS: readonly [number, number, number][] = [
   [0.8, 0.9, 0.4],
 ];
 
-function drawBackdrop(ctx: CanvasRenderingContext2D, w: number, h: number, ink: Rgb, fields: Rgb[]): void {
+function drawBackdrop(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  ink: Rgb,
+  fields: Rgb[],
+  sheen: { x: number; y: number },
+): void {
   const base = ctx.createLinearGradient(0, 0, 0, h);
   base.addColorStop(0, toCss(ink.map((c) => c * 1.2) as Rgb));
   base.addColorStop(1, toCss(ink));
@@ -113,6 +125,13 @@ function drawBackdrop(ctx: CanvasRenderingContext2D, w: number, h: number, ink: 
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, w, h);
   });
+  const sx = sheen.x * w;
+  const sy = sheen.y * h;
+  const light = ctx.createRadialGradient(sx, sy, 0, sx, sy, SHEEN.radius * Math.max(w, h));
+  light.addColorStop(0, toCss(SHEEN.rgb, SHEEN.alpha * 1.4));
+  light.addColorStop(1, toCss(SHEEN.rgb, 0));
+  ctx.fillStyle = light;
+  ctx.fillRect(0, 0, w, h);
 }
 
 /** CSS px per cell of the CPU-sampled field; smoothing on the upscale keeps edges soft. */

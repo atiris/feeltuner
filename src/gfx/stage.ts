@@ -40,6 +40,8 @@ export interface Stage {
   /** Starts a press when the point is on the drop; returns whether it was. */
   pressAt(x: number, y: number): boolean;
   release(): void;
+  /** The tilt vector in [-1, 1]^2 (right and down positive): where the backdrop's sheen lies. */
+  setTilt(x: number, y: number): void;
   /** The field was edited (pools added, dragged, joined, split): show it. */
   touchField(): void;
   /** Tap on empty space at (x, y): a ripple and droplets (a CSS ripple on `static`). */
@@ -94,6 +96,7 @@ export function createGlStage(
   let scene: Target | null = null;
   let pourTimer = 0;
   let wanderTime = 0;
+  const sheen = { x: 0, y: 0 };
   const still = matchMedia(REDUCED_MOTION);
 
   const build = (): void => {
@@ -132,7 +135,7 @@ export function createGlStage(
     body.step(dt);
     field.step(dt);
     for (const e of field.drain()) bigMoment(e.x, e.y, e.r, e.lab);
-    const back = backdrop.render(width, height, time, wanderTime);
+    const back = backdrop.render(width, height, time, wanderTime, sheen.x, sheen.y);
     const dye = swirl.step(dt, width, height);
     scene = ensureTarget(gl, scene, width, height);
     bindTarget(gl, scene);
@@ -202,6 +205,11 @@ export function createGlStage(
     release() {
       if (!body.isPressed) return;
       body.release();
+      touched();
+    },
+    setTilt(x, y) {
+      sheen.x = x;
+      sheen.y = y;
       touched();
     },
     touchField: touched,

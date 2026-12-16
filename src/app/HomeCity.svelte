@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import { getDb } from '../data/db';
   import { listEntries } from '../data/entries';
   import { districtFamily, districtHistory, dominant } from '../domain/districts';
@@ -12,6 +12,7 @@
   import { t, type MessageKey } from './i18n.svelte';
   import { activeId } from './session.svelte';
   import { currentStage, field } from './stage.svelte';
+  import { tilt } from './tilt.svelte';
 
   /**
    * My city on home: the district I am in now as one pool of its family's color behind
@@ -51,10 +52,17 @@
     };
   });
 
+  /** Px the city moves against the tilt: a parallax of a glance. */
+  const PARALLAX = 6;
+  const shiftX = $derived(-tilt.x * PARALLAX);
+  const shiftY = $derived(-tilt.y * PARALLAX);
+  /** The pool as laid out without the parallax, for the lights and the retargets. */
+  let live: { id: number; at: { x: number; y: number; r: number } } | null = null;
+
   /** The pool fills the scene below the text, centred, as large as that room allows. */
   function measure(): { x: number; y: number; r: number } {
     const b = box!.getBoundingClientRect();
-    const top = (label?.getBoundingClientRect().bottom ?? b.top) + 12;
+    const top = (label ? label.getBoundingClientRect().bottom - shiftY : b.top) + 12;
     const r = Math.max(36, Math.min(b.width * 0.34, (b.bottom - top) * 0.45, MAX_R));
     return { x: b.left + b.width / 2, y: (top + b.bottom) / 2, r };
   }
@@ -64,6 +72,8 @@
     const at = measure();
     const id = field.add(at.x, at.y, at.r, here ? familyLab(districtFamily(here)) : [...WATER], !here);
     if (id === null) return;
+    live = { id, at };
+    field.setTarget(id, at.x + shiftX, at.y + shiftY);
     pool = at;
     currentStage()?.touchField();
     const relayout = (): void => {
@@ -71,7 +81,8 @@
       const ball = field.get(id);
       if (!ball) return;
       ball.r = next.r;
-      field.setTarget(id, next.x, next.y);
+      live = { id, at: next };
+      field.setTarget(id, next.x + shiftX, next.y + shiftY);
       pool = next;
       currentStage()?.touchField();
     };
@@ -84,14 +95,25 @@
       removeEventListener('resize', relayout);
       removeEventListener('scroll', relayout);
       field.remove(id);
+      live = null;
       pool = null;
       currentStage()?.touchField();
     };
   });
+
+  $effect(() => {
+    const x = shiftX;
+    const y = shiftY;
+    untrack(() => {
+      if (!live || !field.get(live.id)) return;
+      field.setTarget(live.id, live.at.x + x, live.at.y + y);
+      currentStage()?.touchField();
+    });
+  });
 </script>
 
 <a class="scene" href="#/journal/city" aria-label={t('home.city.open')} bind:this={box} data-testid="home-city">
-  <span class="label" bind:this={label}>
+  <span class="label" bind:this={label} style:translate="{shiftX}px {shiftY}px">
     {#if entries}
       <span class="title">{t('home.city.title')}</span>
       {#if here}
@@ -104,7 +126,7 @@
   </span>
 </a>
 {#if pool}
-  <div class="lights" aria-hidden="true"><CityLights {lights} poolOf={() => pool ?? undefined} /></div>
+  <div class="lights" aria-hidden="true" style:translate="{shiftX}px {shiftY}px"><CityLights {lights} poolOf={() => pool ?? undefined} /></div>
 {/if}
 
 <style>

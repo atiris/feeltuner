@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
   import { currentStage, drawnParams, gfx, initTier, mountStage } from './stage.svelte';
+  import { initTilt, setCalm } from './tilt.svelte';
 
   // A canvas holds either a WebGL2 or a 2D context for life, so a switch between the
   // two kinds needs a fresh element.
@@ -9,7 +10,10 @@
 
   onMount(() => {
     void initTier();
+    void initTilt();
   });
+
+  $effect(() => setCalm(gfx.setting === 'static'));
 
   $effect(() => {
     if (!canvas || kind === 'pending' || canvas.dataset.kind !== kind) return;

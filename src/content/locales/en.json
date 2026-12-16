@@ -1511,6 +1511,8 @@
   "settings.tier.hint": "Automatic fits the liquid to your phone. Lower is lighter on the battery.",
   "settings.motion": "Calm motion",
   "settings.motion.hint": "A still picture instead of the moving liquid.",
+  "settings.tilt": "Answer the tilt",
+  "settings.tilt.hint": "A soft light slides across the background when you tilt the phone.",
   "settings.about": "About",
   "settings.about.version": "Version",
   "settings.about.license": "License",

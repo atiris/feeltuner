@@ -38,6 +38,9 @@ export const drawnParams = (): DropParams => ({ ...$state.snapshot(gfx.params), 
 /** The liquid field outlives any stage, so a change of tier keeps the pools. */
 export const field = new Field();
 
+/** The tilt vector the stage was last given, for a stage built after it. */
+export const tiltVec = { x: 0, y: 0 };
+
 let stage: Stage | null = null;
 let probePending = false;
 
@@ -120,6 +123,7 @@ export function mountStage(canvas: HTMLCanvasElement, tier: Tier): () => void {
     return () => {};
   }
   stage = s;
+  s.setTilt(tiltVec.x, tiltVec.y);
   if (probePending) runProbe(s);
   return () => {
     if (stage === s) stage = null;
