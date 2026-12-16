@@ -182,3 +182,6 @@ by hand: F13 by file with the relay off, plain export without PIN material - lef
 ## Finish
 `npm run check`, `npm test`, `npm run build`, `npm run e2e`, `git diff --check`;
 push (deploys to feeltuner.com), `gh run list` green.
+
+## Done - 2026-12-16
+Scenario `.scenarios/scenario-1-week.md` written and run; F01-F14 all fixed (F11 last: own needs status shows its age and an alternative line per need; no free-text note on the status, notes live on entries). Second-opinion review (opus) of the plain export and the talk-in-state-file change: no defects. Full check, unit tests, build and e2e green. Left out: a repeat of the whole browser run, and a by-hand look at F13 (relay off) and the plain export - both go to plan 17 hardening; no backlog entries added (plan rule).
