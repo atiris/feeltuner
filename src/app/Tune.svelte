@@ -23,6 +23,7 @@
   import HelpLink from './HelpLink.svelte';
   import { routeHref } from './routes';
   import WhatNow from './WhatNow.svelte';
+  import Sheet from './Sheet.svelte';
   import BodyMap from './BodyMap.svelte';
   import AreaChips from './AreaChips.svelte';
   import { cleanOther, type AreaId } from '../domain/area';
@@ -751,8 +752,7 @@
   </div>
 
   {#if sheet}
-    <div class="scrim" aria-hidden="true"></div>
-    <div class="sheet" role="dialog" aria-modal="true" aria-label={t('tune.sheet.title')}>
+    <Sheet label={t('tune.sheet.title')} onclose={() => (sheet = false)}>
     <form
       onsubmit={(e) => {
         e.preventDefault();
@@ -795,7 +795,7 @@
         <button type="submit" class="chip save" disabled={saving}>{t('tune.sheet.save')}</button>
       </div>
     </form>
-    </div>
+    </Sheet>
   {/if}
 </section>
 
@@ -997,52 +997,10 @@
   .teaser {
     flex: none;
   }
-  .scrim {
-    position: fixed;
-    inset: 0;
-    z-index: 5;
-    background: rgb(0 0 0 / 0.45);
-  }
-  .sheet {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 6;
+  form {
     display: flex;
     flex-direction: column;
     gap: 0.7rem;
-    max-height: 88dvh;
-    overflow-y: auto;
-    padding: 1.2rem var(--space) calc(1.2rem + var(--safe-bottom));
-    border-radius: 1.6rem 1.6rem 0 0;
-    border: 1px solid rgb(255 255 255 / 0.2);
-    background: color-mix(in oklab, var(--ink-1) 80%, transparent);
-    backdrop-filter: blur(22px) saturate(1.4);
-  }
-  .sheet form {
-    display: flex;
-    flex-direction: column;
-    gap: 0.7rem;
-  }
-  .sheet h3 {
-    margin: 0;
-  }
-  .sheet label {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-    font-size: var(--fs-0);
-    color: var(--text-dim);
-  }
-  .sheet input,
-  .sheet textarea {
-    font: inherit;
-    color: var(--text);
-    padding: 0.6rem 0.8rem;
-    border-radius: 0.9rem;
-    border: 1px solid rgb(255 255 255 / 0.2);
-    background: rgb(255 255 255 / 0.06);
   }
   .body-row {
     align-self: flex-start;
