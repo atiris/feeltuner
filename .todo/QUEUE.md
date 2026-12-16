@@ -10,7 +10,6 @@ header (`Depends on:`, `Parallel: yes`, `Touches:`). A plan whose Touches overla
 an earlier open plan waits, so independent plans sit early.
 
 - [P2] 58-emotion-vocabulary.md - parallel, early: about 135 concepts the phrase search (56) matches against
-- [P2] 70-storage-providers.md - parallel, early: Drive/Dropbox/OneDrive layer for backup
 - [P2] 71-storage-settings.md - after 70, "My storage" settings for backup, spec
 - [P2] 59-diary-dictation.md - sealed diary with on-device dictation (waits for 70 on db.ts)
 - [P2] 60-day-anchors.md - anchors, wins and gratitude on the day record

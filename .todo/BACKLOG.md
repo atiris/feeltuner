@@ -21,3 +21,4 @@ Search before adding; an entry is worked only when it is named.
 - [P2] Misty 80 px on home - design-rules.md asks for 80 px (talk position about 96); the size comes from `gfx.params.radius` (liquid params, outside plan 90 Touches), still about 108
 
 - [P1] e2e/field.spec.ts home-city test outdated - plan 91 removed my city and the Worry drop from home; rewrite it against the journal city tab, fix e2e/firstrun.spec.ts:98, and drop the HomeCity mention in src/app/tilt.svelte.ts
+- [P2] Own storage never tried live - `src/storage/` (plan 70) is built from docs only: register Google/Dropbox/OneDrive client ids in `.env.local`, then try connect, write, read, refresh and disconnect for each; open: CORS of Dropbox token/revoke endpoints, OneDrive app folder for work accounts
