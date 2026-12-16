@@ -4,27 +4,36 @@
   import { dock } from './dock-state.svelte';
   import { firstRun } from './first-run.svelte';
   import { gfx } from './stage.svelte';
-  import { t } from './i18n.svelte';
+  import { t, type MessageKey } from './i18n.svelte';
+  import { hint } from './concept-hint.svelte';
 
-  /** Misty's one short bubble at his corner when the AI the welcome asked for is ready (or failed). */
+  /**
+   * Misty's one short bubble at his corner: the AI the welcome asked for is ready (or
+   * failed), or, the first time Tune opens, that he explains a feeling he is dragged onto.
+   */
   const SHOW_MS = 9000;
 
   onMount(() => void initAi());
 
-  const visible = $derived(ai.notice !== null && !firstRun.open);
+  const text = $derived.by((): MessageKey | null => {
+    if (firstRun.open) return null;
+    if (ai.notice) return ai.notice === 'error' ? 'firstrun.ai.notice.error' : 'firstrun.ai.notice.ready';
+    return hint.tip ? 'misty.hint.tip' : null;
+  });
 
   $effect(() => {
-    if (!visible) return;
+    if (!text) return;
     const timer = window.setTimeout(close, SHOW_MS);
     return () => window.clearTimeout(timer);
   });
 
   function close(): void {
-    ai.notice = null;
+    if (ai.notice) ai.notice = null;
+    else hint.tip = false;
   }
 </script>
 
-{#if visible}
+{#if text}
   <div
     class="notice"
     data-side={dock.side}
@@ -32,8 +41,8 @@
     role="status"
     data-testid="misty-notice"
   >
-    <p>{t(ai.notice === 'error' ? 'firstrun.ai.notice.error' : 'firstrun.ai.notice.ready')}</p>
-    <button type="button" onclick={close} aria-label={t('firstrun.ai.notice.close')}>&times;</button>
+    <p>{t(text)}</p>
+    <button type="button" onclick={close} aria-label={t('misty.notice.close')}>&times;</button>
   </div>
 {/if}
 

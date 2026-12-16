@@ -111,7 +111,6 @@ import { conceptLabel } from './concept-label';
   const timeLabel = (time: number): string =>
     new Date(time).toLocaleTimeString(currentLang(), { hour: '2-digit', minute: '2-digit' });
 
-  const names = (e: Entry): string => e.feelings.map((f) => conceptLabel(f.conceptId)).join(' · ');
   const bodyLabel = (e: Entry): string =>
     t('journal.body').replace(
       '{list}',
@@ -297,7 +296,7 @@ import { conceptLabel } from './concept-label';
                     />
                   </span>
                   <span class="text">
-                    <span class="title">{names(e)}</span>
+                    <span class="title">{#each e.feelings as f, i (i)}{#if i}{' · '}{/if}<span data-concept={f.conceptId}>{conceptLabel(f.conceptId)}</span>{/each}</span>
                     <span class="meta">{timeLabel(e.time)}{e.areas?.length ? ` · ${areaNames(e)}` : ''}{e.tag ? ` · ${e.tag}` : ''}{pinnedIds.has(e.id) ? ' · ' + t('entry.pinnedShort') : ''}</span>
                     {#if e.note}<span class="preview">{preview(e.note)}</span>{/if}
                   </span>

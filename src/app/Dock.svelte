@@ -22,6 +22,8 @@
   import { REDUCED_MOTION } from '../gfx/tiers';
   import { seedOf, unit } from '../gfx/variation';
   import { dropShape } from './drop-style';
+  import { chooserOf, conceptAt, conceptOfFocus, hint, type HintTarget } from './concept-hint.svelte';
+  import ConceptCard from './ConceptCard.svelte';
 
   const ITEMS: { route: Route; key: MessageKey; color: string; icon: string }[] = [
     {
@@ -95,6 +97,10 @@
   let press: { x: number; y: number; moved: boolean; long: boolean; timer: number } | null = null;
   /** The click that follows a drag or a long press must not toggle the menu. */
   let swallowClick = false;
+  /** The feeling under the dragged drop. */
+  let over: HintTarget | null = null;
+  /** The card came from a drag: closing it hands the focus back to Misty. */
+  let cardFromDrag = false;
   let raf = 0;
   let lastFrame = 0;
 
@@ -191,7 +197,20 @@
       // A drag is no press: Misty springs back round and only leans and wobbles as he moves.
       currentStage()?.release();
     }
-    if (dragging) follow(clampToScreen({ x: e.clientX - grab.x, y: e.clientY - grab.y }, vw, vh, radius));
+    if (dragging) {
+      follow(clampToScreen({ x: e.clientX - grab.x, y: e.clientY - grab.y }, vw, vh, radius));
+      if (dropButton) hover(conceptAt(e.clientX, e.clientY, dropButton));
+    }
+  }
+
+  /** The feeling under Misty glows softly while he is dragged over it. */
+  function hover(next: HintTarget | null): void {
+    if (over?.el !== next?.el) {
+      over?.el?.removeAttribute('data-hint-over');
+      next?.el?.setAttribute('data-hint-over', '');
+    }
+    over = next;
+    hint.over = next?.id ?? null;
   }
 
   function up(): void {
@@ -203,6 +222,14 @@
     if (was.moved || was.long) swallowClick = true;
     if (!dragging) return;
     dragging = false;
+    const target = over;
+    hover(null);
+    // Dropped on a feeling he tells about it and goes back home; no side switch.
+    if (target) {
+      openCard(target, true);
+      follow(home);
+      return;
+    }
     const side = sideAfterRelease(sx.x, sx.v, vw);
     if (side !== dock.side) {
       void chooseSide(side);
@@ -291,9 +318,38 @@
     }
   }
 
+  let card = $state<{ id: string; choose: (() => void) | null } | null>(null);
+
+  function openCard(target: HintTarget, fromDrag: boolean): void {
+    cardFromDrag = fromDrag;
+    hint.tip = false;
+    card = { id: target.id, choose: chooserOf(target) };
+  }
+
+  async function closeCard(): Promise<void> {
+    card = null;
+    if (!cardFromDrag) return;
+    // After the sheet has handed the focus back to its opener.
+    await tick();
+    dropButton?.focus();
+  }
+
+  function chooseFromCard(): void {
+    const choose = card?.choose;
+    card = null;
+    choose?.();
+  }
+
   function windowKeys(e: KeyboardEvent): void {
     swallowClick = false;
     if (e.key === 'Escape' && dock.open) closeMenu(true);
+    if (e.key === '?' && !card && !(e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement)) {
+      const target = conceptOfFocus(document.activeElement);
+      if (target) {
+        e.preventDefault();
+        openCard(target, false);
+      }
+    }
   }
 
   function menuFocusOut(e: FocusEvent): void {
@@ -352,6 +408,7 @@
       clearTimeout(blinkTimer);
       if (press) clearTimeout(press.timer);
       cancelAnimationFrame(raf);
+      hover(null);
       dock.open = false;
       gfx.place = { ...gfx.place, visible: false };
     };
@@ -457,6 +514,12 @@
     {/if}
   </button>
 </div>
+
+{#if card}
+  {#key card.id}
+    <ConceptCard id={card.id} onchoose={card.choose && chooseFromCard} onclose={() => void closeCard()} />
+  {/key}
+{/if}
 
 <style>
   /* Out of the flow: an inline svg, even 0x0, adds a line below the page and a scrollbar. */

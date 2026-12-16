@@ -34,6 +34,12 @@ joy to touch: the whole experience is built from living liquid, not from buttons
    who will use him, an adult or a child, each with an optional name (an adult's name
    renames the owner profile, a child's name makes a child profile), shows the drop,
    and offers the on-device AI (`ai-support.md`).
+   Misty is also the hint: dragged onto any feeling (a drop in Tune or the sandbox, a
+   home drop, a quick-log tile, a journal name) he opens its card - meaning, an
+   example, how it differs from its neighbor, what it tells you - and floats home; a
+   tap still selects the feeling, and the card offers to choose it where the view can.
+   A focused feeling and `?` open the same card. The first time Tune opens he says so
+   once in his bubble.
 2. **Tune** - progressive questions (yes / no / maybe / don't know) refine a vague
    feeling to a concrete one. Each answer pours, splits and blends colored liquid pools
    of the emotion families on screen, so the narrowing is *seen*. When a person cannot

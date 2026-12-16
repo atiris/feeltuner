@@ -19,6 +19,7 @@
   import { needsSafetyCard } from '../domain/whatnow';
   import { familyLab, oklchToOklab, type Family, type Lab } from '../gfx/color';
   import { dock } from './dock-state.svelte';
+  import { hint, offerHintTip, useHintView } from './concept-hint.svelte';
   import { playCadence, playTone } from './sound';
   import { t, type MessageKey } from './i18n.svelte';
   import NoteCount from './NoteCount.svelte';
@@ -91,6 +92,7 @@ import { conceptLabel } from './concept-label';
   let saving = $state(false);
   let saveError = $state(false);
   let labels = $state<Label[]>([]);
+  let halo = $state<{ x: number; y: number; r: number } | null>(null);
   let saved = $state<Entry | null>(null);
   let whatNow = $state(false);
   let fieldEl: HTMLElement | undefined = $state();
@@ -521,7 +523,31 @@ import { conceptLabel } from './concept-label';
     }
     const sig = (l: Label[]): string => l.map((x) => `${x.key}|${x.text}|${x.on}|${Math.round(x.x)}|${Math.round(x.y)}`).join(';');
     if (sig(next) !== sig(labels)) labels = next;
+    // The drop Misty is dragged over glows.
+    const b = hint.over && shown.includes(hint.over) ? field.get(con.get(hint.over) ?? -1) : undefined;
+    const nextHalo = b ? { x: Math.round(b.x), y: Math.round(b.y), r: Math.round(b.r) } : null;
+    if (nextHalo?.x !== halo?.x || nextHalo?.y !== halo?.y || nextHalo?.r !== halo?.r) halo = nextHalo;
   }
+
+  /** Misty explains the drops on the field; choosing one picks it here. */
+  const hintView = {
+    at: (x: number, y: number): string | null => {
+      if (phase !== 'compare' && phase !== 'result') return null;
+      const pool = field.hit(x, y);
+      const cid = pool ? conceptOfBall(pool.id) : undefined;
+      return cid && shown.includes(cid) ? cid : null;
+    },
+    chooser: (cid: string): (() => void) | null => {
+      const candidate = compare?.candidates.find((c) => c.id === cid);
+      if (phase === 'compare' && candidate) return () => pickCompared(candidate);
+      if (phase === 'result' && results.some((c) => c.id === cid)) {
+        return () => {
+          if (!selected.includes(cid)) toggle(cid);
+        };
+      }
+      return null;
+    },
+  };
 
   let raf = 0;
   let last = 0;
@@ -614,6 +640,8 @@ import { conceptLabel } from './concept-label';
 
   onMount(() => {
     updateFamilies();
+    const dropHint = useHintView(hintView);
+    void offerHintTip();
     raf = requestAnimationFrame(frame);
     const resize = new ResizeObserver(relayout);
     if (fieldEl) resize.observe(fieldEl);
@@ -624,6 +652,7 @@ import { conceptLabel } from './concept-label';
     addEventListener('pointermove', onMove);
     document.documentElement.addEventListener('pointerleave', onLeave);
     return () => {
+      dropHint();
       cancelAnimationFrame(raf);
       resize.disconnect();
       removeEventListener('resize', relayout);
@@ -662,6 +691,9 @@ import { conceptLabel } from './concept-label';
   <div class="field" bind:this={fieldEl} data-testid="tune-field"></div>
 
   <div class="labels" aria-hidden="true">
+    {#if halo}
+      <span class="halo" style:left="{halo.x}px" style:top="{halo.y}px" style:--r="{halo.r}px" data-testid="tune-hint-halo"></span>
+    {/if}
     {#each labels as l (l.key)}
       <span class="label {l.kind}" class:on={l.on} style:left="{l.x}px" style:top="{l.y}px">
         {l.text}{#if l.sub}<small>{l.sub}</small>{/if}
@@ -685,7 +717,7 @@ import { conceptLabel } from './concept-label';
     {:else if phase === 'compare' && compare}
       <ul class="cards">
         {#each compare.candidates as c (c.id)}
-          <li class="card">
+          <li class="card" data-concept={c.id}>
             <h3>{conceptLabel(c.id)}</h3>
             <p>{msg(audience === 'kid' ? `concept.${c.id}.kid` : `concept.${c.id}.gloss`)}</p>
             {#if audience === 'adult'}
@@ -700,7 +732,7 @@ import { conceptLabel } from './concept-label';
     {:else if phase === 'result'}
       <div class="chips" role="group" aria-label={t('tune.result.title')}>
         {#each results as c (c.id)}
-          <button class="chip pick" aria-pressed={selected.includes(c.id)} onclick={() => toggle(c.id)}>
+          <button class="chip pick" data-concept={c.id} aria-pressed={selected.includes(c.id)} onclick={() => toggle(c.id)}>
             {conceptLabel(c.id)}
           </button>
         {/each}
@@ -857,6 +889,16 @@ import { conceptLabel } from './concept-label';
     line-height: 1.2;
     color: var(--text-dim);
     text-shadow: 0 1px 6px rgb(0 0 0 / 0.6);
+  }
+  .halo {
+    position: absolute;
+    width: calc(var(--r) * 2 + 18px);
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    border-radius: 50%;
+    box-shadow:
+      0 0 0 2px rgb(255 255 255 / 0.4),
+      0 0 26px 6px rgb(255 255 255 / 0.25);
   }
   .label.family {
     font-size: 0.875rem;

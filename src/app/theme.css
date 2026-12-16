@@ -102,3 +102,12 @@ a {
     0 6px 18px rgb(0 0 0 / 0.16);
   backdrop-filter: blur(8px);
 }
+
+/* The feeling Misty is dragged over: it glows softly, ready to be told about. */
+[data-hint-over] {
+  border-radius: 1rem;
+  box-shadow:
+    0 0 0 2px rgb(255 255 255 / 0.45),
+    0 0 22px 4px rgb(255 255 255 / 0.28);
+  transition: box-shadow var(--dur-fast) var(--ease-out);
+}

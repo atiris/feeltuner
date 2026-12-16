@@ -18,6 +18,7 @@
   import { currentStage, field } from './stage.svelte';
   import { edgeTarget } from './tune-math';
   import { showToast } from './toast-state.svelte';
+  import { useHintView } from './concept-hint.svelte';
 
   const msg = (key: string): string => t(key as MessageKey);
   const audience = dock.kids ? 'kid' : 'adult';
@@ -346,6 +347,18 @@
   }
 
   onMount(() => {
+    // Misty explains a single drop in the pool too; choosing a feeling pours it in, like a tap on the tray.
+    const dropHint = useHintView({
+      at: (x, y) => {
+        const pool = field.hit(x, y);
+        const ids = pool ? holds.get(pool.id) : undefined;
+        return ids?.length === 1 ? ids[0]! : null;
+      },
+      chooser: (cid) => () => {
+        const spot = nextSpot();
+        addDrop(cid, spot.x, spot.y);
+      },
+    });
     const resize = new ResizeObserver(keepInside);
     if (fieldEl) resize.observe(fieldEl);
     raf = requestAnimationFrame(frame);
@@ -356,6 +369,7 @@
     addEventListener('devicemotion', onMotion);
     document.documentElement.addEventListener('pointerleave', onLeave);
     return () => {
+      dropHint();
       cancelAnimationFrame(raf);
       resize.disconnect();
       removeEventListener('pointerdown', onDown);
