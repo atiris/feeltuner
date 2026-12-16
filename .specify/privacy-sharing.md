@@ -11,6 +11,12 @@
   fresh demo profile with fictional sample data, can try everything, and cannot reach
   other profiles, export or settings beyond language. Leaving requires the PIN and wipes
   the guest data.
+- With more than one profile, home names the profile in use and opens the switcher, so
+  nobody logs into someone else's journal unknowingly.
+- A forgotten PIN cannot be recovered (no account, no server); the app says so when a
+  PIN is chosen and in help ("Profiles, PIN and guest"), and suggests the owner PIN
+  when the first child is added, since only it keeps a child out of the parent's
+  journal.
 
 ## Share levels
 

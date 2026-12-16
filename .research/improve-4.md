@@ -2,11 +2,11 @@
 
 Focus: kid mode, child profiles and "log for a child", guest mode, PIN, onboarding (first
 run), help center, Slovak texts. Audit 2026-12-16 with the Playwright MCP on the dev server,
-fresh isolated browser, Slovak UI, 390x844. Rounds 1-3 (`improve-1.md` logging,
+fresh isolated browser, Slovak UI, 390x844, then 1440x900. Rounds 1-3 (`improve-1.md` logging,
 `improve-2.md` partner, `improve-3.md` insight) are read; nothing below undoes them.
 `BACKLOG.md` holds no entry in this focus.
 
-## Audit (390x844 done; guest, PIN pad and 1440x900 still to drive)
+## Audit
 
 | Requirement | Rating | Reason |
 |---|---|---|
@@ -27,6 +27,12 @@ fresh isolated browser, Slovak UI, 390x844. Rounds 1-3 (`improve-1.md` logging,
 | Help center: kids and parents | met | "Pre deti a rodičov" with weather metaphor and parent tips |
 | Help center: profiles, PIN, guest | **missing** | no topic says what a PIN protects, that a forgotten PIN cannot be recovered, or how guest mode works |
 | Slovak written natively | met poorly | "Zapísať za Ema", "Zapísané pre Ema" (no declension of a name: needs a form without the name in a case), tagline "Naladi sa" (neither "Nalaď" nor "Naladí"), "appke"/"appku" slang beside "aplikácia", "Klepni" and "Ťukni" mixed, PIN error "Tento nie." |
+| Guest mode: start needs the owner PIN, demo data, owner data locked | met | button disabled until a PIN exists with the reason shown; home shows the banner and demo feelings; survives a reload |
+| Guest mode: hand the phone over and take it back | met poorly | the guest starts on the settings screen (the owner must go home first); leaving needs the PIN (works); no line says the guest's taps are wiped |
+| PIN: set, confirm, change | met poorly | set and change work (current, new, again), but no warning that a forgotten PIN cannot be recovered and no confirmation once it is set |
+| PIN: wrong PIN and lockout | met poorly | 5 tries, then 30 s wait with a countdown (met); the count has no plural forms: "1 pokusov", "4 pokusov", EN "1 tries" |
+| Desktop 1440x900: first run | met poorly | card centered, drops in the far corners 1300 px apart; the question "V ktorej ruke držíš telefón?" makes no sense at a desk |
+| Desktop 1440x900: profiles and kid log | met | the people list and actions wrap well; the faces sheet opens centered, 4 by 2 |
 
 ## User voices (accessed 2026-12-16 unless dated)
 
@@ -68,12 +74,63 @@ parent's area in a feelings app, a complaint about guest or try-first modes.
 
 ## Decision list
 
-(pending; draft candidates from the audit so far, to be weighed and ranked:
-children's faces on home or in quick log for a one-tap "log for Ema"; the active
-profile's name visible on home when more than one profile exists; first run "for a
-child" creates a child profile beside the owner and asks for the owner PIN; kid family
-names on Tune pools and "a bit of both" for either/or kid questions; kid-worded body and
-need anchors ("tired, hungry, something did not work") before the save; a help topic on
-profiles, PIN and guest including "a forgotten PIN cannot be recovered"; one sentence
-of the city metaphor in the first run; Slovak fixes: name forms without case endings,
-tagline, "aplikácia" instead of "appka", one verb "ťukni", PIN error text.)
+Ranked; each keeps local first, no guilt mechanics, no therapy claims, liquid as the
+interface, EN and SK written natively.
+
+1. [ ] **Children on home.** WHAT: when child profiles exist and an adult uses the app,
+   home shows a small row "Za deti" / "For the kids" with each child's drop and name; a
+   tap opens that child's faces sheet (`KidLog`). WHY: parent logging met poorly (4 taps
+   and a scroll); voices "a child's play does not show in the parent app", "several
+   children". Keeps: the entry goes to the child's own profile on this device; hidden in
+   a child or guest session. Files: `Home.svelte`, `KidLog.svelte`, locales. Check: e2e
+   adds a child, logs from home in 2 taps, the child's journal holds it.
+2. [ ] **Who is here.** WHAT: with more than one profile, home shows the active profile
+   (drop and name, "Ja" for the owner) as a button that opens the profile switcher.
+   WHY: "which profile is in use" met poorly, the switch is a hidden long press. Keeps:
+   switching still asks the target's PIN. Files: `Home.svelte`, locales. Check: MCP at
+   390x844, the name shows and the switcher opens.
+3. [ ] **First run for a child.** WHAT: the "for a child" choice asks for the child's
+   name; finishing creates a child profile, keeps the owner adult and switches to the
+   child; the card says the parent's own journal is locked with a PIN in settings.
+   Without a name it falls back to kid mode on the owner (today's behavior). WHY: first
+   run "Pre dieťa" met poorly (the parent's journal became the child's). Keeps: no real
+   name required (any nickname), nothing leaves the device. Files: `FirstRun.svelte`,
+   `profile-state.svelte.ts`, locales. Check: MCP drive at 390x844.
+4. [ ] **Words a child reads.** WHAT: in kid Tune the pools carry kid family names
+   (`family.<id>.kid`, e.g. "Strach", "Hnev", "Smútok", "Radosť"); the either/or kid
+   question offers "Trochu oboje" / "A bit of both" in place of "Možno"; the body and
+   need line is worded for a child ("Si unavený, hladný alebo ti niečo nevyšlo?").
+   WHY: kid pools, either/or and body anchor met poorly; voice "feelings hard for a child
+   to understand". Keeps: same answers in the engine (both = maybe). Files: `Tune.svelte`,
+   locales. Check: MCP kid Tune at 390x844.
+5. [ ] **PIN and guest, said plainly.** WHAT: a help topic "Profily, PIN a hosť" /
+   "Profiles, PIN and guest" (what a PIN protects, that a forgotten PIN cannot be
+   recovered, how guest mode starts and ends, that guest taps are wiped); the new-PIN pad
+   shows "Zapamätaj si ho, obnoviť sa nedá"; a toast once a PIN is set; adding a child
+   while the owner has no PIN shows a line to set one; guest mode starts on home. WHY:
+   help topic missing, PIN and guest handover met poorly; voice "an app lock so someone
+   using my phone cannot read it". Files: `Help.svelte` topics, `PinPad.svelte`,
+   `Profiles.svelte`, locales. Check: MCP drive, help link opens the topic.
+6. [ ] **Slovak and plurals.** WHAT: tries left with plural forms (`Intl.PluralRules`,
+   EN and SK); "Tento nie." becomes "Nesedí."; tagline "Nalaď sa na to, ako sa cítiš.";
+   name forms without a case ("Ema: zapísať pocit", "Zapísané: Ema"); "appka" becomes
+   "aplikácia"; one verb "ťukni"; one name "Detský režim" with one hint, adult hint
+   "Všetky pocity aj jemné odtiene". WHY: Slovak met poorly, PIN plural. Files: locales,
+   `PinPad.svelte`, pure plural helper in `i18n.svelte.ts`. Check: unit test for the
+   plural helper; grep for "appk", "Klepni", "Naladi".
+7. [ ] **First run tells the city, and fits a desk.** WHAT: the last card adds one line
+   "Z tvojich zápisov vyrastie mesto, mapa toho, kde citovo žiješ."; on a wide screen
+   (fine pointer) the hand card asks "Na ktorej strane chceš kvapku?". WHY: city metaphor
+   missing in the first run (brief), desktop first run met poorly. Files: `FirstRun.svelte`,
+   locales. Check: MCP at 390x844 and 1440x900.
+
+Rejected
+- Spoken feeling names for children who cannot read: Slovak voices are missing on many
+  devices, so the SK interface would be weaker than EN; faces and colors carry it now.
+- Levels, streaks or more rewards for children: voices say game mechanics overstimulate
+  ("made tantrums worse"); the daily sticker stays the only reward.
+- Child accounts with birthdate or photo: voices object; a nickname is enough.
+- A parent reading a child's entries on another device: needs the relay or pairing per
+  child, a sharing topic for round 5, not kid mode.
+- A PIN recovery path: there is no account or server to recover through; saying so
+  plainly (decision 5) is the honest answer.

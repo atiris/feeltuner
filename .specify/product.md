@@ -56,7 +56,12 @@ joy to touch: the whole experience is built from living liquid, not from buttons
 7. **Sandbox** - free mixing of feelings to explore what blends mean.
 8. **Kids** - 6-8 core feelings, simple words, body and situation anchors, a friendly
    drop asking simple questions ("more like a storm or a fog?"); a parent can quickly
-   log a child's feeling in the child's profile.
+   log a child's feeling in the child's profile. Everything a child reads in kid mode is
+   in a child's words (pool names, answers such as "a bit of both", the body and need
+   line), because adult family names are unreadable for a child. An adult's home shows
+   the children's drops, so logging for a child is two taps (parents of several
+   children asked for this). The first run's "for a child" creates a child profile with
+   any nickname, so the parent's own journal never becomes the child's.
 9. **Profiles and guest** - several profiles on one device (me, children, a partner);
    a lockable guest mode so anyone can try the app without reaching my profile.
 10. **Partner and family** - per-entry and default share levels (private / district
