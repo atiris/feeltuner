@@ -17,7 +17,7 @@ import { deflate, inflate, toFrames, type Assembled } from '../sync/qr';
 import { getSetting, identityKey, setSetting, type Db } from './db';
 import { listEntries } from './entries';
 import { getNeedsStatus } from './share';
-import type { TalkReceived } from './talks';
+import { ingestTalks, sharedTalks, type TalkReceived } from './talks';
 
 /** A person this profile paired with. */
 export interface Peer {
@@ -111,7 +111,8 @@ export async function listSnapshots(db: Db, profileId: string): Promise<Received
 
 /** What this profile shares right now, sealed for one peer. */
 export async function sealedSnapshot(db: Db, profileId: string, peer: Peer, now = Date.now()): Promise<Uint8Array<ArrayBuffer>> {
-  const snapshot = buildSnapshot(await listEntries(db, profileId), await getNeedsStatus(db, profileId), now);
+  const talks = await sharedTalks(db, profileId, peer, now);
+  const snapshot = { ...buildSnapshot(await listEntries(db, profileId), await getNeedsStatus(db, profileId), now), ...(talks.length ? { talks } : {}) };
   const plain = await deflate(new TextEncoder().encode(JSON.stringify(snapshot)));
   return sealFor(await getIdentity(db, profileId), unb64url(peer.publicKey), plain);
 }
@@ -145,8 +146,10 @@ export async function receive(db: Db, profileId: string, msg: Assembled, now = D
     const peer = from ? await db.get('peers', recordId(profileId, from)) : undefined;
     if (!peer) return { kind: 'unknown' };
     const plain = await inflate(await openFrom(me, unb64url(peer.publicKey), msg.bytes));
-    const snapshot = readSnapshot(JSON.parse(new TextDecoder().decode(plain)), now);
-    if (!snapshot) return { kind: 'invalid' };
+    const read = readSnapshot(JSON.parse(new TextDecoder().decode(plain)), now);
+    if (!read) return { kind: 'invalid' };
+    const { talks, ...snapshot } = read;
+    await ingestTalks(db, profileId, peer, talks, now);
     const tx = db.transaction('snapshots', 'readwrite');
     const before = await tx.store.get(peer.id);
     const stale = !!before && before.snapshot.time >= snapshot.time;

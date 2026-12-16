@@ -4,7 +4,7 @@ import { b64url, cleanRelayUrl, readCard } from '../sync/crypto';
 import { Assembler } from '../sync/qr';
 import { getRelayDevice } from '../sync/relay-client';
 import { openDb, type Db } from './db';
-import { deletePeer, getIdentity, listPeers, pairingFrames, receive, savePeer } from './peers';
+import { deletePeer, getIdentity, listPeers, pairingFrames, receive, savePeer, snapshotFrames } from './peers';
 import { listTalks, receiveTalk, saveTalk, sealTalk, unanswered } from './talks';
 
 const RELAY = 'https://relay.example';
@@ -76,6 +76,35 @@ describe('talk messages', () => {
 
     await deletePeer(a, toB.id);
     expect(await listTalks(a, 'p')).toEqual([]);
+  });
+
+  it('carries a topic and an answer in the state file when there is no relay', async () => {
+    const [a, b] = [await openDb('t-talk-file-a'), await openDb('t-talk-file-b')];
+    await pair(a, b);
+    const [toB] = await listPeers(a, 'p');
+    const [toA] = await listPeers(b, 'p');
+    if (!toB || !toA) throw new Error('not paired');
+    const readFrames = async (db: Db, frames: string[]): Promise<void> => {
+      const asm = new Assembler();
+      let out: ReturnType<Assembler['add']> = null;
+      for (const f of frames) out = asm.add(f);
+      if (!out || !('kind' in out)) throw new Error('incomplete');
+      expect((await receive(db, 'p', out)).kind).toBe('snapshot');
+    };
+
+    await saveTalk(a, (await sealTalk(a, 'p', toB, { type: 'ask', topic: 'the move' })).message);
+    await saveTalk(a, (await sealTalk(a, 'p', toB, { type: 'help' })).message);
+    await readFrames(b, await snapshotFrames(a, 'p', toB));
+    const asked = await listTalks(b, 'p');
+    expect(asked.map((m) => m.dir + ':' + m.type)).toEqual(['in:ask']);
+    expect(unanswered(asked)).toHaveLength(1);
+
+    await saveTalk(b, (await sealTalk(b, 'p', toA, { type: 'answer', replyTo: asked[0]!.msgId, answer: 'later' })).message);
+    await readFrames(a, await snapshotFrames(b, 'p', toA));
+    expect(await listTalks(a, 'p')).toHaveLength(3);
+    // The same file read twice stores nothing twice.
+    await readFrames(b, await snapshotFrames(a, 'p', toB));
+    expect(await listTalks(b, 'p')).toHaveLength(2);
   });
 
   it('lists incoming asks and help calls until they are answered', async () => {

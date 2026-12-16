@@ -37,6 +37,8 @@ export interface Snapshot {
   needs: Need[];
   /** When the status was set; only with `needs`. */
   needsTime?: number;
+  /** Talk requests and answers riding along in a state file (wire bodies, read by the talk store). */
+  talks?: unknown[];
 }
 
 /** A status older than this is no longer "now" and stays out of a snapshot. */
@@ -120,6 +122,7 @@ export function readSnapshot(raw: unknown, now: number, m: Model = defaultModel)
     district: typeof r.district === 'string' && m.districts.some((d) => d.id === r.district) ? r.district : null,
     entries: entries.sort((a, b) => b.time - a.time),
     needs: cleanNeeds(strings(r.needs)),
+    ...(Array.isArray(r.talks) && r.talks.length ? { talks: r.talks.slice(0, SNAPSHOT_ENTRIES) } : {}),
     ...(isTime(r.needsTime, now) && cleanNeeds(strings(r.needs)).length ? { needsTime: r.needsTime } : {}),
   };
 }

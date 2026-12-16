@@ -91,7 +91,7 @@ browser held a notification prompt (a real person answers it; the partner contex
 notifications blocked, finished at once). Console: no errors.
 
 ### Step 2 - Fix the findings
-- [ ] Fix every open finding by root cause, highest severity first, plus the touched
+- [ ] Only F11 is open (session 5 fixed the rest; the plain export, diary activity, kid labels and talk-by-file changes await the step 3 browser re-run, and the second-opinion review of F10 and F13). Fix every open finding by root cause, highest severity first, plus the touched
       backlog entries; an e2e for each fixed critical path; tick the finding.
 
 ### Step 3 - Re-run and finish the fixes
@@ -158,7 +158,7 @@ notifications blocked, finished at once). Console: no errors.
       server between the two and everything travels as a QR code or a file; the opt-in
       relay exists. Check EN too.
       Fixed (session 5): help text now names the optional relay.
-- [ ] F13 gap P2 - A talk topic and its answer exist only through the relay: with the relay
+- [x] F13 gap P2 - A talk topic and its answer exist only through the relay: with the relay
       off the whole "Rozhovor" block (topic field, "Poprosiť o rozhovor", and the history of
       earlier requests and answers) disappears on both sides, and the file path carries only
       an entry flagged "Poďme sa o tom porozprávať" (no topic, no way to answer "Teraz /
@@ -166,6 +166,7 @@ notifications blocked, finished at once). Console: no errors.
       history stays visible with the relay off; a topic and an answer ride in the state
       file (`Poslať môj stav`) like the rest; the partner's home shows a talk wish that
       came by file. Where: `People.svelte` talk block, `src/sync/` state file, home news.
+      Fixed (session 5): the state file carries the sender's recent talk requests and answers (`talks` in the snapshot, wire bodies from `sharedTalks`, read back by `ingestTalks`; help calls and diary notes never ride along, same id = stored once so the relay and the file do not double); `LocalAdapter.sendTalk` keeps the message locally; the talk block shows with the relay off (help call stays relay-only) and after a request the state file is offered at once. Test: talks.test.ts. Not seen in the browser yet: check in step 3.
 - [x] F14 4 P3 - Body map: the head is tappable only on a ~10 px rim; the face shape lies on
       its centre (`body-figure.ts` adult front: `face` drawn after `head`), so a tap on the
       head marks the face (same pattern as the shoulders under the shared limb shapes).

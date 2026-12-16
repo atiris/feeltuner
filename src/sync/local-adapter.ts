@@ -1,5 +1,6 @@
 import { getDb } from '../data/db';
 import { pairingFrames, receive, snapshotFrames, type Peer, type Received } from '../data/peers';
+import { saveTalk, sealTalk, type TalkBody, type TalkMessage } from '../data/talks';
 import type { AdapterStatus, Delivery, SyncAdapter } from './adapter';
 import type { Assembled } from './qr';
 
@@ -26,8 +27,13 @@ export class LocalAdapter implements SyncAdapter {
     return false;
   }
 
-  async sendTalk(): Promise<null> {
-    return null;
+  /** Without a server the request is only kept here; the next state file carries it. */
+  async sendTalk(profileId: string, peer: Peer, body: Extract<TalkBody, { type: 'ask' | 'answer' | 'note' }>): Promise<TalkMessage | null> {
+    if (body.type === 'note') return null;
+    const db = await getDb();
+    const { message } = await sealTalk(db, profileId, peer, body);
+    await saveTalk(db, message);
+    return message;
   }
 
   async callForHelp(): Promise<boolean> {

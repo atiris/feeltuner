@@ -12,7 +12,7 @@
   } from '../data/peers';
   import { ANSWERS, HELP_ANSWERS, listTalks, TOPIC_MAX, type TalkAnswer, type TalkMessage } from '../data/talks';
   import { isKidMode } from '../domain/profile';
-  import { closeAdvice, notAboutYou } from '../domain/snapshot';
+  import { closeAdvice, notAboutYou, type Snapshot } from '../domain/snapshot';
   import type { Delivery } from '../sync/adapter';
   import { unb64url, type PairingCard } from '../sync/crypto';
   import { Assembler, type Assembled } from '../sync/qr';
@@ -62,6 +62,7 @@
   const dot = (hue: number): string => `oklch(0.75 0.13 ${hue})`;
 
 
+  const entryAsk = (s: Snapshot | undefined) => s?.entries.find((e) => e.talk);
   const mine = (peerId: string): TalkMessage[] => talks.filter((m) => m.peerId === peerId);
   /** The answer to a request, by who gave it: `out` is mine, `in` is the peer's. */
   const answerTo = (peerId: string, replyTo: string, dir: 'in' | 'out'): TalkAnswer | undefined => {
@@ -151,6 +152,8 @@
       asking = null;
       topic = '';
       await load();
+      // Without a relay the request travels in the next state file: offer it at once.
+      if (sent && !reachable(peer)) await send(peer);
     } catch {
       status = t('people.failed');
     }
@@ -389,15 +392,12 @@
             {:else}
               <p class="muted">{t('people.nothingYet')}</p>
             {/if}
-            {#if reachable(peer)}
-              {@const history = mine(peer.peerId).slice(0, 6)}
-              {@const entryAsk = snap?.entries.find((e) => e.talk)}
               <div class="talks" data-testid="peer-talks">
                 <h5>{t('people.talks')}</h5>
-                {#if entryAsk && !answerTo(peer.peerId, `entry:${entryAsk.time}`, 'out')}
-                  {@render answers(peer, `entry:${entryAsk.time}`)}
+                {#if entryAsk(snap) && !answerTo(peer.peerId, `entry:${entryAsk(snap)?.time}`, 'out')}
+                  {@render answers(peer, `entry:${entryAsk(snap)?.time}`)}
                 {/if}
-                {#each history as m (m.id)}
+                {#each mine(peer.peerId).slice(0, 6) as m (m.id)}
                   <div class="msg" data-kind={m.type} data-dir={m.dir}>
                     {#if m.type === 'ask'}
                       <p>
@@ -457,13 +457,14 @@
                     <button type="button" class="btn" data-testid="talk-ask" onclick={() => ((asking = peer.id), (topic = ''))}>
                       <DropDot concepts={['curiosity']} size={16} />{t('people.talkAsk')}
                     </button>
+                    {#if reachable(peer)}
                     <button type="button" class="btn alarm" data-testid="help-call" onclick={() => void callHelp(peer)}>
                       <DropDot concepts={['worry']} size={16} />{t('people.helpCall')}
                     </button>
+                    {/if}
                   </div>
                 {/if}
               </div>
-            {/if}
             {#if removing === peer.id}
               <div class="actions">
                 <span>{fill(t('people.removeConfirm'), { name: peer.name })}</span>

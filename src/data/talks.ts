@@ -64,6 +64,44 @@ function readBody(raw: unknown): (TalkBody & { msgId: string; time: number }) | 
   return null;
 }
 
+const SHARED_TALK_DAYS = 7;
+const SHARED_TALK_MAX = 8;
+
+/**
+ * The talk requests and answers this profile sent one peer lately, as wire bodies for the state
+ * file: with no relay the file is the only road a topic or an answer has. Help calls and diary
+ * notes never ride along.
+ */
+export async function sharedTalks(db: Db, profileId: string, peer: Peer, now = Date.now()): Promise<unknown[]> {
+  return (await listTalks(db, profileId))
+    .filter((m) => m.peerId === peer.peerId && m.dir === 'out' && (m.type === 'ask' || m.type === 'answer') && m.time >= now - SHARED_TALK_DAYS * 86_400_000)
+    .slice(0, SHARED_TALK_MAX)
+    .map((m) => ({
+      type: m.type,
+      id: m.msgId,
+      time: m.time,
+      ...(m.type === 'ask' && m.topic ? { topic: m.topic } : {}),
+      ...(m.type === 'answer' ? { replyTo: m.replyTo, answer: m.answer } : {}),
+    }));
+}
+
+/** Stores the talk bodies a peer's state file carried; what is already stored stays as it is. */
+export async function ingestTalks(db: Db, profileId: string, peer: Peer, raw: unknown, now = Date.now()): Promise<boolean> {
+  let fresh = false;
+  const tx = db.transaction('talks', 'readwrite');
+  for (const item of Array.isArray(raw) ? raw.slice(0, SHARED_TALK_MAX) : []) {
+    const body = readBody(item);
+    if (!body || (body.type !== 'ask' && body.type !== 'answer')) continue;
+    const { msgId, time, ...rest } = body;
+    const id = storeId(profileId, msgId);
+    if (await tx.store.get(id)) continue;
+    await tx.store.put({ ...rest, id, msgId, profileId, peerId: peer.peerId, dir: 'in', time: Math.min(time, now) });
+    fresh = true;
+  }
+  await tx.done;
+  return fresh;
+}
+
 /** A new message for one peer and its sealed bytes; store it with `saveTalk` once it is sent. */
 export async function sealTalk(
   db: Db,
