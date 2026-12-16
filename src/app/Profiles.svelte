@@ -206,11 +206,6 @@
     gap: 0.6rem;
     margin-top: 1.4rem;
   }
-  h3 {
-    margin: 0;
-    font-size: var(--fs-1);
-    font-weight: 600;
-  }
   p {
     margin: 0;
     line-height: 1.5;

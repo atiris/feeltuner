@@ -566,10 +566,6 @@
     background: rgb(255 255 255 / 0.25);
     font-weight: 600;
   }
-  section h3 {
-    margin: 0 0 0.4rem;
-    font-size: var(--fs-1);
-  }
   svg {
     width: 100%;
     height: auto;

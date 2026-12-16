@@ -75,20 +75,10 @@
     gap: 0.9rem;
     margin-top: 1.4rem;
   }
-  h3,
   h4 {
     margin: 0;
-    font-weight: 600;
-  }
-  h3 {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding-top: 0.8rem;
-    font-size: var(--fs-1);
-  }
-  h4 {
     font-size: var(--fs-0);
+    font-weight: 600;
   }
   p {
     margin: 0;

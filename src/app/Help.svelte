@@ -69,13 +69,6 @@
     margin-top: 0.4rem;
     max-width: 44rem;
   }
-  h3 {
-    margin: 0.4rem 0 0;
-    font-size: var(--fs-meta);
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--text-dim);
-  }
   .search {
     display: flex;
     flex-direction: column;

@@ -442,13 +442,9 @@
     flex-wrap: wrap;
     gap: 0.5rem;
   }
-  h3,
   h4 {
     margin: 0;
     font-weight: 600;
-  }
-  h3 {
-    font-size: var(--fs-1);
   }
   h4 {
     font-size: var(--fs-0);

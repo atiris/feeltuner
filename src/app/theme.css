@@ -151,6 +151,19 @@ a {
   backdrop-filter: blur(10px);
 }
 
+/* A section label: small caps, the same on every page. */
+h3 {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin: var(--s-2) 0 0;
+  font-size: var(--fs-meta);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-dim);
+}
+
 /* Buttons: primary is a solid pill, secondary a glass pill. */
 .btn {
   display: inline-flex;

@@ -154,11 +154,6 @@ import { conceptLabel } from './concept-label';
     color: var(--c-calm);
     font-size: var(--fs-0);
   }
-  h3 {
-    margin: 0 0 0.6rem;
-    font-size: var(--fs-1);
-    font-weight: 600;
-  }
   h3 a {
     color: inherit;
   }

@@ -129,15 +129,6 @@
     gap: 0.5rem;
     margin-top: 1.4rem;
   }
-  h3 {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    margin: 0;
-    padding-top: 0.8rem;
-    font-size: var(--fs-1);
-    font-weight: 600;
-  }
   p,
   dd {
     margin: 0;

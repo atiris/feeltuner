@@ -583,23 +583,15 @@
     letter-spacing: 0.08em;
     color: var(--text);
   }
-  h3,
   h4,
   h5,
   p {
     margin: 0;
   }
-  h3 {
-    font-size: var(--fs-1);
-    font-weight: 600;
-  }
-  h4,
-  h3 {
+  h4 {
     display: flex;
     align-items: center;
     gap: 0.5rem;
-  }
-  h4 {
     font-size: var(--fs-1);
     font-weight: 600;
   }

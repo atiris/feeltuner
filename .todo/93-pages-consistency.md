@@ -14,7 +14,7 @@ EntrySheet, Sheet), `src/app/kinds/*`, `src/app/theme.css`, `e2e/`.
       it needs the liquid params (backlog, see 90).
 ### Step 2 - Pages (one commit per group, check each at 390x844 then 1440x900)
 - [x] Header: back bead + title in one row (App.svelte; Help topic back = the bead to the list).
-- [ ] h3 section labels 13 px caps on every page (Help done; Stats, People, Settings, Me, Collection ... open).
+- [x] h3 section labels 13 px caps on every page: one global `h3` rule in theme.css, page-local h3 rules deleted (overlay h3 in Sheet, Composer panel, MenuDrawer, KidLog, Jar, PinPad keep their own).
 - [ ] Replace every local card/chip/button/input recipe with the global classes; delete the
       local CSS (zero copies left: grep for `rgb(255 255 255 / 0.` outside theme.css should
       only hit the liquid/gfx code). Buttons done (every local `.btn`/`.btn.soft`/`.pill` copy
