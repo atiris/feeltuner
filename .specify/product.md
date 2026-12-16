@@ -32,8 +32,9 @@ joy to touch: the whole experience is built from living liquid, not from buttons
    choice (no button), anywhere else he floats back and asks again. Arrow keys and
    Enter do the same, and a small Skip leaves the welcome at any time. He then asks
    who will use him, an adult or a child, each with an optional name (an adult's name
-   renames the owner profile, a child's name makes a child profile), shows the drop,
-   and offers the on-device AI (`ai-support.md`).
+   renames the owner profile, a child's name makes a child profile; a drop beside the
+   name confirms it without closing the keyboard) and offers the on-device AI
+   (`ai-support.md`).
    Misty is also the hint: dragged onto any feeling (a drop in Tune or the sandbox, a
    home drop, a quick-log tile, a journal name) he opens its card - meaning, an
    example, how it differs from its neighbor, what it tells you - and floats home; a

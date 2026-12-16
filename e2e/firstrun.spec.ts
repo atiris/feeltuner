@@ -44,9 +44,10 @@ const noModel = (page: Page) =>
 test('an adult with a name renames the owner profile', async ({ page }) => {
   await noModel(page);
   const welcome = await sendHome(page);
+  // The drop beside the name confirms it with the keyboard still open.
   await welcome.getByTestId('firstrun-name').fill('Mira');
-  await welcome.getByRole('button', { name: 'Next' }).click();
-  await welcome.getByTestId('firstrun-drop').click();
+  await welcome.getByTestId('firstrun-name-confirm').click();
+  await expect(welcome.getByTestId('firstrun-name')).toBeFocused();
   await expect(welcome).toBeHidden();
   await expect.poll(() => profileNames(page)).toEqual([{ kind: 'owner', name: 'Mira' }]);
 });
@@ -54,10 +55,9 @@ test('an adult with a name renames the owner profile', async ({ page }) => {
 test('a child with a name gets their own profile and the owner stays an adult', async ({ page }) => {
   await noModel(page);
   const welcome = await sendHome(page);
-  await welcome.getByRole('button', { name: /A kid/ }).click();
+  await welcome.getByRole('button', { name: /Child/ }).click();
   await welcome.getByTestId('firstrun-name').fill('Tom');
-  await welcome.getByRole('button', { name: 'Next' }).click();
-  await welcome.getByTestId('firstrun-drop').click();
+  await welcome.getByTestId('firstrun-name').press('Enter');
   await expect(welcome).toBeHidden();
   await expect
     .poll(async () => (await profileNames(page)).map((p) => `${p.kind}:${p.name}`).sort())
@@ -68,7 +68,6 @@ test('Misty offers the local AI, "Not now" leaves it off', async ({ page }) => {
   await fakeBrowserModel(page);
   const welcome = await sendHome(page);
   await welcome.getByRole('button', { name: 'Next' }).click();
-  await welcome.getByTestId('firstrun-drop').click();
   await expect(welcome.getByTestId('firstrun-ai-body')).toContainText('nothing to download');
   await welcome.getByTestId('firstrun-ai-no').click();
   await expect(welcome).toBeHidden();
@@ -79,7 +78,6 @@ test('the AI downloads after the welcome and Misty says it is ready', async ({ p
   await fakeBrowserModel(page);
   const welcome = await sendHome(page);
   await welcome.getByRole('button', { name: 'Next' }).click();
-  await welcome.getByTestId('firstrun-drop').click();
   await welcome.getByTestId('firstrun-ai-yes').click();
   await expect(welcome).toBeHidden();
   await expect(page.getByTestId('misty-notice')).toContainText('ready');
@@ -116,9 +114,7 @@ test('first run on mobile sets the left hand and kid mode and stays closed after
   await dragTo(50, height - 50);
   await expect(welcome).toHaveAttribute('data-step', 'who');
   await expect(welcome.getByTestId('firstrun-pond')).toBeVisible();
-  await welcome.getByRole('button', { name: /A kid/ }).click();
-  await welcome.getByRole('button', { name: 'Next' }).click();
-  await expect(welcome.getByTestId('firstrun-drop')).toBeVisible();
+  await welcome.getByRole('button', { name: /Child/ }).click();
   await welcome.getByRole('button', { name: 'Let us begin' }).click();
   await expect(welcome).toBeHidden();
 

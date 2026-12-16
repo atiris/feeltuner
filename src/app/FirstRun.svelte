@@ -15,13 +15,26 @@
   import { onMount } from 'svelte';
 
   /** Misty arrives and is dragged home first; the rest he asks from his corner. The AI question only when the device can run one. */
-  const STEPS = ['home', 'who', 'drop', 'ai'] as const;
+  const STEPS = ['home', 'who', 'ai'] as const;
   let step = $state(0);
   onMount(() => void initAi());
   const askAi = $derived(ai.ready && ai.runtime !== null && !ai.enabled);
-  const last = $derived(STEPS[step] === 'ai' || (STEPS[step] === 'drop' && !askAi));
+  const last = $derived(STEPS[step] === 'ai' || (STEPS[step] === 'who' && !askAi));
   /** What the person wants to be called; a child's nickname makes a child profile, an adult's renames the owner. */
   let name = $state('');
+  /** The confirm drop bursts into droplets, then the welcome goes on. */
+  let bursting = $state(false);
+  const BURST_MS = 400;
+
+  function confirmName(e: SubmitEvent): void {
+    e.preventDefault();
+    if (bursting) return;
+    bursting = true;
+    window.setTimeout(() => {
+      bursting = false;
+      next();
+    }, BURST_MS);
+  }
   const megabytes = $derived(new Intl.NumberFormat(currentLang()).format(Math.round((ai.size ?? 0) / 1e6)));
   const aiBody = $derived(
     ai.runtime === 'browser'
@@ -89,12 +102,34 @@
                 </button>
               {/each}
             </div>
-            <label class="kidname">
-              {t(dock.kids ? 'firstrun.kid.name' : 'firstrun.who.name')}
-              <input type="text" bind:value={name} maxlength="30" autocomplete="off" data-testid="firstrun-name" />
-            </label>
+            <!-- One pill: the name and its drop; Enter or a tap confirms with the keyboard still open. -->
+            <form class="kidname" onsubmit={confirmName}>
+              <label for="firstrun-name">{t(dock.kids ? 'firstrun.kid.name' : 'firstrun.who.name')}</label>
+              <div class="pill">
+                <input
+                  id="firstrun-name"
+                  type="text"
+                  bind:value={name}
+                  maxlength="30"
+                  autocomplete="off"
+                  enterkeyhint="done"
+                  data-testid="firstrun-name"
+                />
+                <button
+                  class="confirm"
+                  class:bursting
+                  type="submit"
+                  aria-label={t('firstrun.name.confirm')}
+                  data-testid="firstrun-name-confirm"
+                  onpointerdown={(e) => e.preventDefault()}
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4 8-9" /></svg>
+                  {#each [0, 1, 2, 3, 4, 5] as i (i)}<span class="droplet" style:--a="{i * 60 + 15}deg" aria-hidden="true"></span>{/each}
+                </button>
+              </div>
+            </form>
             {#if dock.kids}<p class="hint">{t('firstrun.kid.hint')}</p>{/if}
-          {:else if STEPS[step] === 'ai'}
+          {:else}
             <h2>{t('firstrun.ai.title')}</h2>
             <p class="hint" data-testid="firstrun-ai-body">{aiBody}</p>
             <p class="hint">{t('firstrun.ai.later')}</p>
@@ -104,24 +139,6 @@
               </button>
               <button class="btn soft" data-testid="firstrun-ai-no" onclick={() => void finish()}>{t('ai.cancel')}</button>
             </div>
-          {:else}
-            <h2>{t('firstrun.drop.title')}</h2>
-            <p class="hint">{t(dock.kids ? 'firstrun.drop.hint.kid' : 'firstrun.drop.hint')}</p>
-            <p class="hint">{t(dock.kids ? 'firstrun.city.kid' : 'firstrun.city')}</p>
-            <button
-              class="bigdrop"
-              class:kid={dock.kids}
-              aria-label={t('firstrun.drop.title')}
-              data-testid="firstrun-drop"
-              onclick={next}
-            >
-              {#if dock.kids}
-                <span class="ring" aria-hidden="true"></span>
-                <FaceDrop concept="joy" size={128} />
-              {:else}
-                <DropDot concepts={['calm']} size={128} />
-              {/if}
-            </button>
           {/if}
         </div>
       </div>
@@ -191,13 +208,117 @@
     font-size: var(--fs-0);
     color: var(--text-dim);
   }
-  .kidname input {
-    font: inherit;
-    color: var(--text);
-    padding: 0.7rem 0.9rem;
+  .pill {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.2rem;
     border-radius: 999px;
     border: 1px solid rgb(255 255 255 / 0.2);
     background: rgb(255 255 255 / 0.06);
+  }
+  .pill:focus-within {
+    border-color: var(--c-calm);
+  }
+  .pill input {
+    flex: 1;
+    min-width: 0;
+    font: inherit;
+    font-size: var(--fs-1);
+    color: var(--text);
+    padding: 0.5rem 0.7rem;
+    border: 0;
+    background: none;
+    outline: none;
+  }
+  /* The confirm is a small calm drop with a check; on confirm it bursts into droplets. */
+  .confirm {
+    position: relative;
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 50% 50% 50% 50% / 56% 56% 44% 44%;
+    background: none;
+    color: var(--ink-0);
+    cursor: pointer;
+  }
+  .confirm::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(circle at 35% 30%, color-mix(in oklab, var(--c-calm) 55%, white), var(--c-calm) 70%);
+  }
+  .confirm:focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: 2px;
+  }
+  .confirm svg {
+    position: relative;
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .droplet {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 9px;
+    height: 9px;
+    margin: -4.5px;
+    border-radius: 50%;
+    background: var(--c-calm);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .confirm.bursting::before {
+    animation: pop 400ms var(--ease-out) forwards;
+  }
+  .confirm.bursting svg {
+    opacity: 0;
+  }
+  .confirm.bursting .droplet {
+    animation: fly 400ms var(--ease-out) forwards;
+  }
+  @keyframes pop {
+    30% {
+      transform: scale(1.15);
+    }
+    to {
+      transform: scale(0.2);
+      opacity: 0;
+    }
+  }
+  @keyframes fly {
+    from {
+      opacity: 1;
+      transform: rotate(var(--a)) translateX(0) scale(1);
+    }
+    to {
+      opacity: 0;
+      transform: rotate(var(--a)) translateX(34px) scale(0.4);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .confirm.bursting::before {
+      animation: fade 400ms linear forwards;
+    }
+    .confirm.bursting .droplet {
+      animation: none;
+    }
+    @keyframes fade {
+      to {
+        opacity: 0;
+      }
+    }
   }
   .actions {
     display: flex;
@@ -256,56 +377,6 @@
     text-decoration: underline;
     text-underline-offset: 0.2em;
     cursor: pointer;
-  }
-  .bigdrop {
-    position: relative;
-    align-self: center;
-    display: grid;
-    place-items: center;
-    margin: 1.5rem 0 0.5rem;
-    padding: 0;
-    border: 0;
-    background: none;
-    cursor: pointer;
-  }
-  .ring {
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    border: 2px solid var(--c-approach);
-    opacity: 0;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .bigdrop {
-      animation: pulse 2.4s ease-in-out infinite;
-    }
-    @keyframes pulse {
-      50% {
-        transform: scale(1.08);
-      }
-    }
-    /* The kid's face drop bobs instead, and a ring ripples out of it. */
-    .bigdrop.kid {
-      animation: bob 2.6s ease-in-out infinite;
-    }
-    @keyframes bob {
-      50% {
-        transform: translateY(-10px);
-      }
-    }
-    .ring {
-      animation: ripple 2.6s ease-out infinite;
-    }
-    @keyframes ripple {
-      from {
-        transform: scale(0.9);
-        opacity: 0.7;
-      }
-      to {
-        transform: scale(1.7);
-        opacity: 0;
-      }
-    }
   }
   nav {
     position: relative;
