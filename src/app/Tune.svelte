@@ -800,7 +800,7 @@
     display: flex;
     flex-direction: column;
     min-height: 0;
-    padding: 0 var(--space) 6rem;
+    padding: 0 var(--space) 10rem;
   }
   .head {
     min-height: 5.5rem;

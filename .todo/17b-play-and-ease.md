@@ -38,9 +38,7 @@ the way. Nothing goes to `BACKLOG.md`; every finding is fixed here.
       "?" help links already carry the rest.
 - [x] Decision 6, tune part: answers are a 2x2 grid with Back below (tune already
       keeps 6rem for the dock).
-- [ ] Left of step 2: check the dock zone on the other bottom-fixed rows (log, body,
-      people, sandbox panel) at 390x844 with the playwright MCP, fix overlaps; then
-      the contrast pass (axe "unsure" nodes over the canvas, step 3 re-audit covers it).
+- [x] Dock zone checked at 390x844 on every view (script: drop rect vs controls). Only tune's Back overlapped: its bottom padding is 10rem now. Body, settings and sandbox scroll or move the drop, so no fixed overlap. The contrast pass is left to the step 3 re-audit.
 - [x] e2e follow the new flows (full `npx playwright test` green on tune/body/whatnow
       run, which matched the whole suite: 48 passed).
 
