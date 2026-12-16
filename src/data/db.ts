@@ -5,9 +5,10 @@ import type { Entry, KeyEvent } from '../domain/entry';
 import { OWNER_ID, type Profile } from '../domain/profile';
 import type { Sealed } from './crypto';
 import type { Peer, ReceivedSnapshot } from './peers';
+import type { TalkMessage } from './talks';
 
 export const DB_NAME = 'feeltuner';
-export const DB_VERSION = 6;
+export const DB_VERSION = 7;
 
 export interface SettingRecord {
   key: string;
@@ -29,6 +30,8 @@ export interface FeelTunerDB extends DBSchema {
   peers: { key: string; value: Peer };
   /** The latest snapshot received from each peer, keyed like the peer. */
   snapshots: { key: string; value: ReceivedSnapshot };
+  /** Talk requests, answers and help calls with paired people, both directions. */
+  talks: { key: string; value: TalkMessage };
 }
 
 export type Db = IDBPDatabase<FeelTunerDB>;
@@ -88,6 +91,10 @@ const migrations: ((db: Db, tx: Upgrade) => void | Promise<void>)[] = [
       await cursor.update({ ...rest, ...(areas ? { areas } : {}), ...(areaOther ? { areaOther } : {}) });
     }
   },
+  // Talk requests, answers and help calls received through a relay or sent to it.
+  (db) => {
+    db.createObjectStore('talks', { keyPath: 'id' });
+  },
 ];
 
 /** Settings key of a profile's latest mood, the tint and face of its drop. */
@@ -95,6 +102,9 @@ export const moodKey = (profileId: string): string => `latestMood:${profileId}`;
 
 /** Settings key of a profile's "what helps me now" status. */
 export const statusKey = (profileId: string): string => `needsNow:${profileId}`;
+
+/** Settings key of a profile's relay device key. */
+export const relayDeviceKey = (profileId: string): string => `relayDevice:${profileId}`;
 
 /** Settings key of a profile's pairing key pair. */
 export const identityKey = (profileId: string): string => `syncIdentity:${profileId}`;

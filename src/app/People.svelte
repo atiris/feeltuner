@@ -10,13 +10,14 @@
     type Peer,
     type ReceivedSnapshot,
   } from '../data/peers';
+  import { ANSWERS, listTalks, TOPIC_MAX, type TalkAnswer, type TalkMessage } from '../data/talks';
   import { isKidMode } from '../domain/profile';
   import { closeAdvice, notAboutYou } from '../domain/snapshot';
   import type { Delivery } from '../sync/adapter';
   import { unb64url, type PairingCard } from '../sync/crypto';
-  import { syncAdapter } from '../sync/local-adapter';
   import { Assembler, type Assembled } from '../sync/qr';
   import { currentLang, t, type MessageKey } from './i18n.svelte';
+  import { adapter, loadRelay, relayConfig, relayOrNull } from './relay-state.svelte';
   import QrCode from './QrCode.svelte';
   import QrScan from './QrScan.svelte';
   import { activeId, isGuest, session } from './session.svelte';
@@ -24,10 +25,16 @@
   /** Kid and guest sessions never share. */
   const allowed = $derived(!isGuest() && !isKidMode(session.profile));
   const FILE_MAX = 1_000_000;
+  /** How often an open people page looks for waiting messages. */
+  const PULL_MS = 15_000;
 
   type Showing = { kind: 'mine'; frames: string[] } | { kind: 'send'; peer: Peer; frames: string[] } | { kind: 'scan' };
   let peers = $state<Peer[]>([]);
   let snaps = $state<Record<string, ReceivedSnapshot>>({});
+  let talks = $state<TalkMessage[]>([]);
+  /** The peer a talk request is being written to. */
+  let asking = $state<string | null>(null);
+  let topic = $state('');
   let showing = $state<Showing | null>(null);
   let pending = $state<PairingCard | null>(null);
   let pendingName = $state('');
@@ -44,8 +51,18 @@
   const when = (time: number): string => new Date(time).toLocaleString(currentLang(), { dateStyle: 'medium', timeStyle: 'short' });
   const dot = (hue: number): string => `oklch(0.75 0.13 ${hue})`;
 
+  /** Whether this person can be reached through the relay that is on now. */
+  const reachable = (peer: Peer): boolean => relayConfig.enabled && !!peer.relay && peer.relay.url === relayConfig.url;
+  const mine = (peerId: string): TalkMessage[] => talks.filter((m) => m.peerId === peerId);
+  /** The answer to a request, by who gave it: `out` is mine, `in` is the peer's. */
+  const answerTo = (peerId: string, replyTo: string, dir: 'in' | 'out'): TalkAnswer | undefined => {
+    const m = mine(peerId).find((x) => x.type === 'answer' && x.replyTo === replyTo && x.dir === dir);
+    return m?.type === 'answer' ? m.answer : undefined;
+  };
+
   async function load(): Promise<void> {
     const db = await getDb();
+    talks = await listTalks(db, activeId());
     peers = await listPeers(db, activeId());
     snaps = Object.fromEntries((await listSnapshots(db, activeId())).map((s) => [s.peerId, s]));
     codes = Object.fromEntries(
@@ -53,18 +70,41 @@
     );
   }
 
+  /** Takes in what waits on the relay; a quiet no-op when it is off or unreachable. */
+  async function pull(): Promise<void> {
+    if (!relayConfig.enabled) return;
+    try {
+      const got = await adapter().pullSnapshots(activeId());
+      if (got.some((r) => r.kind === 'snapshot' || r.kind === 'talk')) await load();
+    } catch {
+      // Offline or the server is down: the next round tries again.
+    }
+  }
+
   onMount(() => {
-    if (allowed) void load().catch(() => (status = t('people.failed')));
+    if (!allowed) return;
+    void (async () => {
+      await loadRelay();
+      await load();
+      await pull();
+      // Another profile's device on this browser may still need its push subscription.
+      await relayOrNull()?.enablePush(activeId(), false).catch(() => undefined);
+    })().catch(() => (status = t('people.failed')));
+    const timer = setInterval(() => void pull(), PULL_MS);
+    return () => clearInterval(timer);
   });
 
   /** Shows the frames of a delivery; one a server took needs no code, only a word. */
-  async function show(make: () => Promise<Delivery>, as: (frames: string[]) => Showing): Promise<void> {
+  async function show(make: () => Promise<Delivery>, as: (frames: string[]) => Showing, sent?: () => Promise<void>): Promise<void> {
     status = '';
     showing = null;
     try {
       const d = await make();
       if (d.via === 'frames') showing = as(d.frames);
-      else status = t('people.sent');
+      else {
+        await sent?.();
+        status = t('people.sent');
+      }
     } catch {
       status = t('people.failed');
     }
@@ -72,19 +112,45 @@
 
   const showMine = (): Promise<void> => {
     const p = session.profile;
-    return show(() => syncAdapter.pair(p.id, p.name, p.hue), (frames) => ({ kind: 'mine', frames }));
+    return show(() => adapter().pair(p.id, p.name, p.hue), (frames) => ({ kind: 'mine', frames }));
   };
 
   const send = (peer: Peer): Promise<void> =>
     show(
-      () => syncAdapter.pushSnapshot(activeId(), $state.snapshot(peer)),
+      () => adapter().pushSnapshot(activeId(), $state.snapshot(peer)),
       (frames) => ({ kind: 'send', peer, frames }),
+      async () => void (await adapter().notify(activeId(), $state.snapshot(peer), 'state')),
     );
+
+  /** Sends a talk request or answer through the relay and shows it in the list. */
+  async function talk(peer: Peer, body: Parameters<ReturnType<typeof adapter>['sendTalk']>[2], done: string): Promise<void> {
+    status = '';
+    try {
+      const sent = await adapter().sendTalk(activeId(), $state.snapshot(peer), body);
+      status = sent ? fill(done, { name: peer.name }) : t('people.failed');
+      asking = null;
+      topic = '';
+      await load();
+    } catch {
+      status = t('people.failed');
+    }
+  }
+
+  const answer = (peer: Peer, replyTo: string, a: TalkAnswer): Promise<void> => talk(peer, { type: 'answer', replyTo, answer: a }, t('people.sent'));
+  const askToTalk = (peer: Peer): Promise<void> =>
+    talk(peer, { type: 'ask', ...(topic.trim() ? { topic: topic.trim() } : {}) }, t('people.talkSent'));
+
+  async function callHelp(peer: Peer): Promise<void> {
+    status = '';
+    const ok = await adapter().callForHelp(activeId(), $state.snapshot(peer)).catch(() => false);
+    status = ok ? fill(t('people.helpSent'), { name: peer.name }) : t('people.failed');
+    await load();
+  }
 
   async function handle(got: Assembled): Promise<void> {
     showing = null;
     const db = await getDb();
-    const [r] = await syncAdapter.pullSnapshots(activeId(), [got]);
+    const [r] = await adapter().pullSnapshots(activeId(), [got]);
     if (!r) return;
     if (r.kind === 'card') {
       pending = r.card;
@@ -157,6 +223,14 @@
     }
   }
 </script>
+
+{#snippet answers(peer: Peer, replyTo: string)}
+  <div class="actions" role="group" data-testid="talk-answers">
+    {#each ANSWERS as a (a)}
+      <button type="button" class="btn" data-answer={a} onclick={() => void answer(peer, replyTo, a)}>{msg(`people.answer.${a}`)}</button>
+    {/each}
+  </div>
+{/snippet}
 
 {#if !allowed}
   <p class="muted">{t('people.denied')}</p>
@@ -262,6 +336,64 @@
               {/if}
             {:else}
               <p class="muted">{t('people.nothingYet')}</p>
+            {/if}
+            {#if reachable(peer)}
+              {@const history = mine(peer.peerId).slice(0, 6)}
+              {@const entryAsk = snap?.entries.find((e) => e.talk)}
+              <div class="talks" data-testid="peer-talks">
+                <h5>{t('people.talks')}</h5>
+                {#if entryAsk && !answerTo(peer.peerId, `entry:${entryAsk.time}`, 'out')}
+                  {@render answers(peer, `entry:${entryAsk.time}`)}
+                {/if}
+                {#each history as m (m.id)}
+                  <div class="msg" data-kind={m.type} data-dir={m.dir}>
+                    {#if m.type === 'ask'}
+                      <p>
+                        {#if m.dir === 'in'}
+                          {m.topic ? fill(t('people.talkWantsAbout'), { topic: m.topic }) : t('people.talkWants')}
+                        {:else}
+                          {m.topic ? fill(t('people.talkAskedAbout'), { topic: m.topic }) : t('people.talkAsked')}
+                        {/if}
+                        <span class="muted">{when(m.time)}</span>
+                      </p>
+                      {#if m.dir === 'in' && !answerTo(peer.peerId, m.msgId, 'out')}
+                        {@render answers(peer, m.msgId)}
+                      {:else if answerTo(peer.peerId, m.msgId, m.dir === 'in' ? 'out' : 'in')}
+                        {@const a = answerTo(peer.peerId, m.msgId, m.dir === 'in' ? 'out' : 'in')}
+                        <p class="muted">
+                          {fill(t(m.dir === 'in' ? 'people.youAnswered' : 'people.theyAnswered'), { answer: msg(`people.answer.${a}`) })}
+                        </p>
+                      {/if}
+                    {:else if m.type === 'help'}
+                      <p class="help-msg">
+                        {m.dir === 'in' ? t('people.helpIn') : t('people.helpOut')}
+                        <span class="muted">{when(m.time)}</span>
+                      </p>
+                    {/if}
+                  </div>
+                {/each}
+                {#if asking === peer.id}
+                  <form class="ask" onsubmit={(e) => (e.preventDefault(), void askToTalk(peer))}>
+                    <label class="field">
+                      {t('people.talkTopic')}
+                      <input bind:value={topic} maxlength={TOPIC_MAX} autocomplete="off" data-testid="talk-topic" />
+                    </label>
+                    <div class="actions">
+                      <button type="submit" class="btn" data-testid="talk-send">{t('people.talkSend')}</button>
+                      <button type="button" class="btn soft" onclick={() => (asking = null)}>{t('people.cancel')}</button>
+                    </div>
+                  </form>
+                {:else}
+                  <div class="actions">
+                    <button type="button" class="btn" data-testid="talk-ask" onclick={() => ((asking = peer.id), (topic = ''))}>
+                      {t('people.talkAsk')}
+                    </button>
+                    <button type="button" class="btn soft" data-testid="help-call" onclick={() => void callHelp(peer)}>
+                      {t('people.helpCall')}
+                    </button>
+                  </div>
+                {/if}
+              </div>
             {/if}
             {#if removing === peer.id}
               <div class="actions">
@@ -377,6 +509,19 @@
   .note {
     white-space: pre-wrap;
     overflow-wrap: anywhere;
+  }
+  .talks,
+  .msg,
+  .ask {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+  .talks {
+    padding-top: 0.3rem;
+  }
+  .help-msg {
+    color: var(--c-threat);
   }
   .advice {
     display: flex;

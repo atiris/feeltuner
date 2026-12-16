@@ -1,0 +1,108 @@
+import { envelopeSender, openFrom, sealFor, unb64url } from '../sync/crypto';
+import type { Db } from './db';
+import { getIdentity, type Peer } from './peers';
+
+export const TOPIC_MAX = 120;
+export const ANSWERS = ['now', 'later', 'not-now'] as const;
+export type TalkAnswer = (typeof ANSWERS)[number];
+
+/** What travels, sealed for one paired person. */
+export type TalkBody =
+  /** "Let's talk", with an optional topic. */
+  | { type: 'ask'; topic?: string }
+  /** The reply to an ask (`replyTo` is its id) or to a shared entry flagged "let's talk" (`entry:<time>`). */
+  | { type: 'answer'; replyTo: string; answer: TalkAnswer }
+  /** "I need you now." */
+  | { type: 'help' };
+
+/** A talk message as one profile stores it. */
+export type TalkMessage = TalkBody & {
+  /** `<profileId>:<msgId>`; the same message arriving twice is stored once. */
+  id: string;
+  /** Id of the message as the sender made it, what `replyTo` names. */
+  msgId: string;
+  profileId: string;
+  peerId: string;
+  /** `in` from the peer, `out` from this profile. */
+  dir: 'in' | 'out';
+  time: number;
+};
+
+export type TalkReceived =
+  | { kind: 'talk'; peer: Peer; message: TalkMessage; fresh: boolean }
+  | { kind: 'unknown' }
+  | { kind: 'invalid' };
+
+const ID_RE = /^[A-Za-z0-9:_-]{1,60}$/;
+
+const storeId = (profileId: string, msgId: string): string => `${profileId}:${msgId}`;
+
+/** A wire body from untrusted JSON, or null. */
+function readBody(raw: unknown): (TalkBody & { msgId: string; time: number }) | null {
+  if (typeof raw !== 'object' || raw === null) return null;
+  const r = raw as Record<string, unknown>;
+  if (typeof r.id !== 'string' || !ID_RE.test(r.id) || typeof r.time !== 'number' || !Number.isFinite(r.time)) return null;
+  const base = { msgId: r.id, time: r.time };
+  if (r.type === 'help') return { ...base, type: 'help' };
+  if (r.type === 'ask') {
+    const topic = typeof r.topic === 'string' ? r.topic.trim().slice(0, TOPIC_MAX) : '';
+    return { ...base, type: 'ask', ...(topic ? { topic } : {}) };
+  }
+  if (r.type === 'answer' && typeof r.replyTo === 'string' && ID_RE.test(r.replyTo) && ANSWERS.includes(r.answer as TalkAnswer)) {
+    return { ...base, type: 'answer', replyTo: r.replyTo, answer: r.answer as TalkAnswer };
+  }
+  return null;
+}
+
+/** A new message for one peer and its sealed bytes; store it with `saveTalk` once it is sent. */
+export async function sealTalk(
+  db: Db,
+  profileId: string,
+  peer: Peer,
+  body: TalkBody,
+  now = Date.now(),
+): Promise<{ message: TalkMessage; bytes: Uint8Array<ArrayBuffer> }> {
+  const msgId = crypto.randomUUID();
+  const message: TalkMessage = { ...body, id: storeId(profileId, msgId), msgId, profileId, peerId: peer.peerId, dir: 'out', time: now };
+  const plain = new TextEncoder().encode(JSON.stringify({ ...body, id: msgId, time: now }));
+  return { message, bytes: await sealFor(await getIdentity(db, profileId), unb64url(peer.publicKey), plain) };
+}
+
+export async function saveTalk(db: Db, message: TalkMessage): Promise<void> {
+  await db.put('talks', message);
+}
+
+/** Opens a sealed talk message from a paired person and stores it unless it is already there. */
+export async function receiveTalk(db: Db, profileId: string, bytes: Uint8Array<ArrayBuffer>, now = Date.now()): Promise<TalkReceived> {
+  const me = await getIdentity(db, profileId);
+  try {
+    const from = envelopeSender(me, bytes);
+    const peer = from ? await db.get('peers', `${profileId}:${from}`) : undefined;
+    if (!peer) return { kind: 'unknown' };
+    const body = readBody(JSON.parse(new TextDecoder().decode(await openFrom(me, unb64url(peer.publicKey), bytes))));
+    if (!body) return { kind: 'invalid' };
+    const { msgId, time, ...rest } = body;
+    const message: TalkMessage = {
+      ...rest,
+      id: storeId(profileId, msgId),
+      msgId,
+      profileId,
+      peerId: peer.peerId,
+      dir: 'in',
+      // The sender's clock may be wrong: never a time in the future.
+      time: Math.min(time, now),
+    };
+    const tx = db.transaction('talks', 'readwrite');
+    const fresh = !(await tx.store.get(message.id));
+    if (fresh) await tx.store.put(message);
+    await tx.done;
+    return { kind: 'talk', peer, message, fresh };
+  } catch {
+    return { kind: 'invalid' };
+  }
+}
+
+/** Every talk message of a profile, newest first. */
+export async function listTalks(db: Db, profileId: string): Promise<TalkMessage[]> {
+  return (await db.getAll('talks')).filter((m) => m.profileId === profileId).sort((a, b) => b.time - a.time);
+}

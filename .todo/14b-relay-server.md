@@ -44,15 +44,16 @@ only learned by pairing; quota + rate limits bound abuse); device expiry -> BACK
       tests for auth, expiry and the push trigger; CORS allows `https://feeltuner.com`
       and `http://localhost:*`.
 
-### Step 2 - Client RelayAdapter and notifications
-- [ ] `src/sync/relay.ts`: `RelayAdapter` implementing `SyncAdapter` over the HTTP
+### Step 2 - Client RelayAdapter and notifications (bullets 1-3 done, e2e open)
+Decisions: one relay device (ECDSA) per profile, so a profile's inbox never mixes with another's; the card carries `dev` + `relay`, a peer without them is reached by QR. Talk messages live in a new `talks` store (DB v7), sealed like snapshots; an answer may reply to a shared entry flagged "let's talk" (`entry:<time>`). The service worker is now `src/sw.ts` (injectManifest) and resolves the name and language locally. Inbox items from not yet paired people stay on the server. Not done: relay pairing codes (the pairing stays QR), the Playwright MCP check at 390x844 and the browser e2e.
+- [x] `src/sync/relay.ts`: `RelayAdapter` implementing `SyncAdapter` over the HTTP
       contract; settings toggle (liquid toggle) "Connect through a server" with a
       server URL field, off by default, explanation text EN + SK; pairing still by QR,
       the peer's relay address travels in the pairing payload.
-- [ ] Service worker push handler: notification "<name> wants to talk about ...",
+- [x] Service worker push handler: notification "<name> wants to talk about ...",
       "<name> asked for help", "<name> shared a new state" (texts from locales, name
       from the local peer list, not the payload); tap opens the peer view.
-- [ ] Talk request flow end to end: "let's talk about this" on an entry, or a topic
+- [x] Talk request flow end to end: "let's talk about this" on an entry, or a topic
       from the peer view -> the partner sees it in the peer view and can answer
       "now / later today / not now" which returns to the sender.
 - [ ] e2e: two browser contexts against the relay started from `../feeltuner-server`

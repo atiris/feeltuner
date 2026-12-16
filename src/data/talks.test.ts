@@ -1,0 +1,80 @@
+import 'fake-indexeddb/auto';
+import { describe, expect, it } from 'vitest';
+import { b64url, cleanRelayUrl, readCard } from '../sync/crypto';
+import { Assembler } from '../sync/qr';
+import { getRelayDevice } from '../sync/relay-client';
+import { openDb, type Db } from './db';
+import { deletePeer, getIdentity, listPeers, pairingFrames, receive, savePeer } from './peers';
+import { listTalks, receiveTalk, saveTalk, sealTalk } from './talks';
+
+const RELAY = 'https://relay.example';
+
+async function pair(a: Db, b: Db): Promise<void> {
+  for (const [from, to, name] of [[a, b, 'A'], [b, a, 'B']] as const) {
+    const device = (await getRelayDevice(from, 'p')).id;
+    const asm = new Assembler();
+    let out: ReturnType<Assembler['add']> = null;
+    for (const f of await pairingFrames(from, 'p', name, 100, { device, url: RELAY })) out = asm.add(f);
+    const got = out && 'kind' in out ? await receive(to, 'p', out) : null;
+    if (got?.kind !== 'card') throw new Error('no card');
+    await savePeer(to, 'p', got.card, got.card.name);
+  }
+}
+
+describe('relay address', () => {
+  it('accepts https and local http only', () => {
+    expect(cleanRelayUrl('https://relay.example/')).toBe(RELAY);
+    expect(cleanRelayUrl('http://localhost:8787')).toBe('http://localhost:8787');
+    for (const bad of ['http://relay.example', 'https://u:p@relay.example', 'https://relay.example/?a=1', 'ftp://x', 5]) {
+      expect(cleanRelayUrl(bad)).toBeNull();
+    }
+  });
+
+  it('travels in the pairing card and is kept on the peer', async () => {
+    const [a, b] = [await openDb('t-relay-a'), await openDb('t-relay-b')];
+    await pair(a, b);
+    const [peer] = await listPeers(b, 'p');
+    expect(peer?.relay).toEqual({ device: (await getRelayDevice(a, 'p')).id, url: RELAY });
+  });
+
+  it('drops a card address that is not a valid device and url', async () => {
+    const me = await getIdentity(await openDb('t-relay-card'), 'p');
+    const bytes = new TextEncoder().encode(JSON.stringify({ pub: b64url(me.publicKey), name: 'x', hue: 1, dev: 'short', relay: RELAY }));
+    expect((await readCard(bytes))?.relay).toBeUndefined();
+  });
+});
+
+describe('talk messages', () => {
+  it('seals a request that only the peer opens, once, and the answer returns', async () => {
+    const [a, b] = [await openDb('t-talk-a'), await openDb('t-talk-b')];
+    await pair(a, b);
+    const [toB] = await listPeers(a, 'p');
+    const [toA] = await listPeers(b, 'p');
+    if (!toB || !toA) throw new Error('not paired');
+
+    const ask = await sealTalk(a, 'p', toB, { type: 'ask', topic: '  the move  ' });
+    await saveTalk(a, ask.message);
+    const first = await receiveTalk(b, 'p', ask.bytes);
+    if (first.kind !== 'talk') throw new Error(first.kind);
+    expect(first.fresh).toBe(true);
+    expect(first.message).toMatchObject({ type: 'ask', topic: 'the move', dir: 'in', peerId: toA.peerId });
+    expect(first.message.time).toBeLessThanOrEqual(Date.now());
+    expect(await receiveTalk(b, 'p', ask.bytes)).toMatchObject({ kind: 'talk', fresh: false });
+
+    const reply = await sealTalk(b, 'p', toA, { type: 'answer', replyTo: first.message.msgId, answer: 'later' });
+    await saveTalk(b, reply.message);
+    const back = await receiveTalk(a, 'p', reply.bytes);
+    expect(back).toMatchObject({ kind: 'talk', message: { type: 'answer', answer: 'later', replyTo: ask.message.msgId, dir: 'in' } });
+    expect((await listTalks(a, 'p')).map((m) => `${m.dir}:${m.type}`).sort()).toEqual(['in:answer', 'out:ask']);
+
+    // A stranger's, and a changed message, are not taken in.
+    const c = await openDb('t-talk-c');
+    expect((await receiveTalk(c, 'p', ask.bytes)).kind).toBe('unknown');
+    const changed = ask.bytes.slice();
+    changed[changed.length - 1] = changed[changed.length - 1]! ^ 1;
+    expect((await receiveTalk(b, 'p', changed)).kind).toBe('invalid');
+
+    await deletePeer(a, toB.id);
+    expect(await listTalks(a, 'p')).toEqual([]);
+  });
+});

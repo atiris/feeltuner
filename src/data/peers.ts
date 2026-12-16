@@ -11,11 +11,13 @@ import {
   unb64url,
   type Identity,
   type PairingCard,
+  type RelayAddress,
 } from '../sync/crypto';
 import { deflate, inflate, toFrames, type Assembled } from '../sync/qr';
 import { getSetting, identityKey, setSetting, type Db } from './db';
 import { listEntries } from './entries';
 import { getNeedsStatus } from './share';
+import type { TalkReceived } from './talks';
 
 /** A person this profile paired with. */
 export interface Peer {
@@ -28,6 +30,8 @@ export interface Peer {
   /** Base64url raw public key. */
   publicKey: string;
   pairedAt: number;
+  /** Where this person is reached through a relay server, when their card said so. */
+  relay?: RelayAddress;
 }
 
 export interface ReceivedSnapshot {
@@ -65,8 +69,8 @@ export async function pairSafetyCode(db: Db, profileId: string, peerPublic: Uint
   return safetyCode((await getIdentity(db, profileId)).publicKey, peerPublic);
 }
 
-export async function pairingFrames(db: Db, profileId: string, name: string, hue: number): Promise<string[]> {
-  return toFrames('P', await deflate(encodeCard(await getIdentity(db, profileId), name, hue)));
+export async function pairingFrames(db: Db, profileId: string, name: string, hue: number, relay?: RelayAddress): Promise<string[]> {
+  return toFrames('P', await deflate(encodeCard(await getIdentity(db, profileId), name, hue, relay)));
 }
 
 export async function listPeers(db: Db, profileId: string): Promise<Peer[]> {
@@ -85,15 +89,19 @@ export async function savePeer(db: Db, profileId: string, card: PairingCard, nam
     hue: card.hue,
     publicKey: b64url(card.publicKey),
     pairedAt: before?.pairedAt ?? now,
+    ...(card.relay ? { relay: card.relay } : {}),
   };
   await db.put('peers', peer);
   return peer;
 }
 
 export async function deletePeer(db: Db, id: string): Promise<void> {
-  const tx = db.transaction(['peers', 'snapshots'], 'readwrite');
+  const tx = db.transaction(['peers', 'snapshots', 'talks'], 'readwrite');
   await tx.objectStore('peers').delete(id);
   await tx.objectStore('snapshots').delete(id);
+  for (const m of await tx.objectStore('talks').getAll()) {
+    if (`${m.profileId}:${m.peerId}` === id) await tx.objectStore('talks').delete(m.id);
+  }
   await tx.done;
 }
 
@@ -101,14 +109,20 @@ export async function listSnapshots(db: Db, profileId: string): Promise<Received
   return (await db.getAll('snapshots')).filter((s) => s.profileId === profileId);
 }
 
-/** The frames of what this profile shares right now, sealed for one peer. */
-export async function snapshotFrames(db: Db, profileId: string, peer: Peer, now = Date.now()): Promise<string[]> {
+/** What this profile shares right now, sealed for one peer. */
+export async function sealedSnapshot(db: Db, profileId: string, peer: Peer, now = Date.now()): Promise<Uint8Array<ArrayBuffer>> {
   const snapshot = buildSnapshot(await listEntries(db, profileId), await getNeedsStatus(db, profileId), now);
   const plain = await deflate(new TextEncoder().encode(JSON.stringify(snapshot)));
-  return toFrames('S', await sealFor(await getIdentity(db, profileId), unb64url(peer.publicKey), plain));
+  return sealFor(await getIdentity(db, profileId), unb64url(peer.publicKey), plain);
+}
+
+/** The frames of what this profile shares right now, sealed for one peer. */
+export async function snapshotFrames(db: Db, profileId: string, peer: Peer, now = Date.now()): Promise<string[]> {
+  return toFrames('S', await sealedSnapshot(db, profileId, peer, now));
 }
 
 export type Received =
+  | Extract<TalkReceived, { kind: 'talk' }>
   | { kind: 'card'; card: PairingCard }
   | { kind: 'self' }
   | { kind: 'snapshot'; peer: Peer; stale: boolean }

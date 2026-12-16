@@ -108,6 +108,14 @@ every feature. The adapter's `status()` reports `online`, `canNotify` and
 
 `GET /healthz` answers `200 { "ok": true }`.
 
+## Pairing card
+
+Pairing stays a QR code or file. With the relay on, the card also carries the sender's
+device id (`dev`) and the server URL (`relay`, https, or http on localhost); a peer
+without them is reached the local way. A profile has its own device (and so its own
+inbox), and the client sends a `state` notify after each snapshot. The relay pairing
+codes above are not used by the client.
+
 ## Adapter mapping
 
 | `SyncAdapter` | Call |

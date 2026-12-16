@@ -26,10 +26,12 @@ export class LocalAdapter implements SyncAdapter {
     return false;
   }
 
+  async sendTalk(): Promise<null> {
+    return null;
+  }
+
   async callForHelp(): Promise<boolean> {
     return false;
   }
 }
 
-/** The adapter the app uses; the opt-in relay replaces it here. */
-export const syncAdapter: SyncAdapter = new LocalAdapter();

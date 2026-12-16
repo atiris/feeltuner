@@ -28,6 +28,29 @@ export interface PairingCard {
   publicKey: Uint8Array<ArrayBuffer>;
   name: string;
   hue: number;
+  /** Where the sender can be reached through a relay server. */
+  relay?: RelayAddress;
+}
+
+/** A device on a relay server: its device id and the server URL. */
+export interface RelayAddress {
+  device: string;
+  url: string;
+}
+
+const RELAY_URL_MAX = 200;
+/** The URL without a trailing slash when it is https (or http on this machine, for development), else null. */
+export function cleanRelayUrl(raw: unknown): string | null {
+  if (typeof raw !== 'string' || raw.length > RELAY_URL_MAX) return null;
+  try {
+    const u = new URL(raw.trim());
+    const local = u.hostname === 'localhost' || u.hostname === '127.0.0.1';
+    if (u.protocol !== 'https:' && !(u.protocol === 'http:' && local)) return null;
+    if (u.username || u.password || u.search || u.hash) return null;
+    return u.origin + u.pathname.replace(/\/+$/, '');
+  } catch {
+    return null;
+  }
 }
 
 export const b64url = (bytes: Uint8Array): string => {
@@ -57,23 +80,28 @@ export async function createIdentity(): Promise<Identity> {
   return { id: await keyId(publicKey), publicKey, privateKey: pair.privateKey };
 }
 
-export const encodeCard = (me: Identity, name: string, hue: number): Uint8Array<ArrayBuffer> =>
-  new TextEncoder().encode(JSON.stringify({ pub: b64url(me.publicKey), name: name.slice(0, NAME_MAX), hue }));
+export const encodeCard = (me: Identity, name: string, hue: number, relay?: RelayAddress): Uint8Array<ArrayBuffer> =>
+  new TextEncoder().encode(
+    JSON.stringify({ pub: b64url(me.publicKey), name: name.slice(0, NAME_MAX), hue, ...(relay ? { dev: relay.device, relay: relay.url } : {}) }),
+  );
 
 /** A pairing card from scanned bytes, or null when it is not a valid one. */
 export async function readCard(bytes: Uint8Array<ArrayBuffer>): Promise<PairingCard | null> {
   try {
     const raw: unknown = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
     if (typeof raw !== 'object' || raw === null) return null;
-    const { pub, name, hue } = raw as Record<string, unknown>;
+    const { pub, name, hue, dev, relay } = raw as Record<string, unknown>;
     if (typeof pub !== 'string' || typeof name !== 'string' || typeof hue !== 'number' || !Number.isFinite(hue)) return null;
     const publicKey = unb64url(pub);
     await importPublic(publicKey);
+    const url = cleanRelayUrl(relay);
+    const address = url && typeof dev === 'string' && /^[A-Za-z0-9_-]{80,100}$/.test(dev) ? { device: dev, url } : undefined;
     return {
       id: await keyId(publicKey),
       publicKey,
       name: name.trim().slice(0, NAME_MAX),
       hue: ((Math.round(hue) % 360) + 360) % 360,
+      ...(address ? { relay: address } : {}),
     };
   } catch {
     return null;

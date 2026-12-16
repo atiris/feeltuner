@@ -10,6 +10,9 @@ export default defineConfig({
   plugins: [
     svelte(),
     VitePWA({
+      strategies: 'injectManifest',
+      srcDir: 'src',
+      filename: 'sw.ts',
       registerType: 'autoUpdate',
       includeAssets: ['icons/*.png', 'favicon.svg'],
       manifest: {
@@ -28,13 +31,9 @@ export default defineConfig({
           { src: 'icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
-      // The AI worker and its runtime are fetched only after the opt-in, never precached for everyone.
-      // Once fetched they stay in their own cache, so the model also works offline; deleting the model clears it.
-      workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2,json}'],
-        globIgnores: ['**/worker-*.js'],
-        runtimeCaching: [{ urlPattern: /\/assets\/(worker-|ort-wasm)/, handler: 'CacheFirst', options: { cacheName: 'feeltuner-ai' } }],
-      },
+      // The service worker (src/sw.ts) also handles relay pushes. The AI worker and its runtime are never
+      // precached for everyone: they are fetched only after the opt-in.
+      injectManifest: { globPatterns: ['**/*.{js,css,html,svg,png,woff2,json}'], globIgnores: ['**/worker-*.js'] },
     }),
   ],
   worker: { format: 'es' },

@@ -1,4 +1,5 @@
 import type { Peer, Received } from '../data/peers';
+import type { TalkBody, TalkMessage } from '../data/talks';
 import type { Assembled } from './qr';
 
 /** How a message leaves this device. */
@@ -35,6 +36,8 @@ export interface SyncAdapter {
   pullSnapshots(profileId: string, incoming?: Assembled[]): Promise<Received[]>;
   /** A readable-free push: "something new from me" or "I want to talk". False when unavailable. */
   notify(profileId: string, peer: Peer, event: 'state' | 'talk'): Promise<boolean>;
+  /** Sends a talk request or answer to one paired person and stores it; null when unavailable. */
+  sendTalk(profileId: string, peer: Peer, body: Extract<TalkBody, { type: 'ask' | 'answer' }>): Promise<TalkMessage | null>;
   /** Asks one paired person for help right now. False when unavailable. */
   callForHelp(profileId: string, peer: Peer): Promise<boolean>;
 }

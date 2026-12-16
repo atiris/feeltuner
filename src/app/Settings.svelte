@@ -7,6 +7,7 @@
   import { t } from './i18n.svelte';
   import LookSettings from './LookSettings.svelte';
   import Profiles from './Profiles.svelte';
+  import RelaySettings from './RelaySettings.svelte';
   import ShareSettings from './ShareSettings.svelte';
   import SoundSettings from './SoundSettings.svelte';
   import { routeHref } from './routes';
@@ -19,7 +20,10 @@
 {#if !isGuest()}
   <SoundSettings />
   <AiSettings />
-  {#if !dock.kids}<ShareSettings />{/if}
+  {#if !dock.kids}
+    <ShareSettings />
+    <RelaySettings />
+  {/if}
 {/if}
 <Profiles />
 {#if !isGuest() && !dock.kids}<DataSettings />{/if}
