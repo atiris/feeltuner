@@ -1,27 +1,21 @@
 <script lang="ts">
-  import { t, langSetting, type MessageKey } from './i18n.svelte';
+  import { t, type MessageKey } from './i18n.svelte';
   import { dock } from './dock-state.svelte';
   import { closeFirstRun } from './first-run.svelte';
-  import { chooseKids, chooseLanguage, chooseSide } from './profile-state.svelte';
+  import { chooseKids, chooseSide } from './profile-state.svelte';
   import DropDot from './DropDot.svelte';
+  import FaceDrop from './FaceDrop.svelte';
 
-  const STEPS = ['lang', 'hand', 'mode', 'city'] as const;
+  const STEPS = ['hand', 'mode', 'drop'] as const;
   let step = $state(0);
-  /** The metaphor shows as three short scenes. */
-  let scene = $state(0);
-  const SCENES: string[][] = [['joy', 'sadness', 'anger', 'calm'], ['sadness', 'worry', 'calm', 'joy'], ['calm']];
-
-  const last = $derived(step === STEPS.length - 1 && scene === SCENES.length - 1);
-  const cityKey = (n: number): MessageKey => `firstrun.city.${n}${dock.kids ? '.kid' : ''}` as MessageKey;
+  const last = $derived(step === STEPS.length - 1);
 
   function next(): void {
-    if (STEPS[step] === 'city' && scene < SCENES.length - 1) scene += 1;
-    else if (last) closeFirstRun();
+    if (last) closeFirstRun();
     else step += 1;
   }
   function back(): void {
-    if (STEPS[step] === 'city' && scene > 0) scene -= 1;
-    else if (step > 0) step -= 1;
+    if (step > 0) step -= 1;
   }
 
   function portal(node: HTMLElement): { destroy(): void } {
@@ -35,17 +29,7 @@
 <div use:portal>
   <div class="firstrun" role="dialog" aria-modal="true" aria-label={t('firstrun.label')} data-step={STEPS[step]}>
     <div class="body">
-      {#if STEPS[step] === 'lang'}
-        <h2>{t('firstrun.lang.title')}</h2>
-        <p class="hint">{t('firstrun.lang.hint')}</p>
-        <div class="choices">
-          {#each ['auto', 'en', 'sk'] as const as l (l)}
-            <button class="choice" aria-pressed={langSetting() === l} onclick={() => chooseLanguage(l)}>
-              {t(`settings.language.${l}` as MessageKey)}
-            </button>
-          {/each}
-        </div>
-      {:else if STEPS[step] === 'hand'}
+      {#if STEPS[step] === 'hand'}
         <h2>{t('firstrun.hand.title')}</h2>
         <p class="hint">{t('firstrun.hand.hint')}</p>
         <p class="side" data-testid="side">{t(`firstrun.hand.${dock.side}` as MessageKey)}</p>
@@ -60,13 +44,11 @@
           {/each}
         </div>
       {:else}
-        <h2>{t('firstrun.city.title')}</h2>
-        <div class="scene" aria-hidden="true" data-scene={scene}>
-          {#each SCENES[scene] ?? [] as c, i (c + i)}
-            <span class="blob" style:--i={i}><DropDot concepts={[c]} size={scene === 2 ? 96 : 56 + i * 8} /></span>
-          {/each}
-        </div>
-        <p class="story" data-testid="story">{t(cityKey(scene + 1))}</p>
+        <h2>{t('firstrun.drop.title')}</h2>
+        <p class="hint">{t(dock.kids ? 'firstrun.drop.hint.kid' : 'firstrun.drop.hint')}</p>
+        <button class="bigdrop" aria-label={t('firstrun.drop.title')} data-testid="firstrun-drop" onclick={closeFirstRun}>
+          {#if dock.kids}<FaceDrop concept="joy" size={128} />{:else}<DropDot concepts={['calm']} size={128} />{/if}
+        </button>
       {/if}
     </div>
 
@@ -114,14 +96,9 @@
     margin: 0;
     font-size: var(--fs-3);
   }
-  .hint,
-  .story {
+  .hint {
     margin: 0;
     color: var(--text-dim);
-  }
-  .story {
-    color: var(--text);
-    font-size: var(--fs-1);
   }
   .choices {
     display: flex;
@@ -179,28 +156,21 @@
   .corner[aria-pressed='true'] {
     border-color: var(--c-calm);
   }
-  .scene {
-    position: relative;
-    flex: 1;
-    min-height: 12rem;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    gap: 1.4rem;
-  }
-  .blob {
-    display: inline-flex;
+  .bigdrop {
+    align-self: center;
+    margin-top: 1.5rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
   }
   @media (prefers-reduced-motion: no-preference) {
-    .blob {
-      animation: rise var(--dur-slow) var(--ease-out) both;
-      animation-delay: calc(var(--i) * 120ms);
+    .bigdrop {
+      animation: pulse 2.4s ease-in-out infinite;
     }
-    @keyframes rise {
-      from {
-        opacity: 0;
-        transform: translateY(1.5rem) scale(0.6);
+    @keyframes pulse {
+      50% {
+        transform: scale(1.08);
       }
     }
   }

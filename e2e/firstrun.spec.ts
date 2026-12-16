@@ -9,18 +9,12 @@ test('first run on mobile sets the left hand and kid mode and stays closed after
   await page.goto('/');
   const welcome = page.getByRole('dialog', { name: 'Welcome' });
   await expect(welcome).toBeVisible();
-  await welcome.getByRole('button', { name: 'Slovak' }).click();
-  await expect(page.getByRole('dialog', { name: 'Vitaj' })).toBeVisible();
-  await page.getByRole('button', { name: 'Angličtina' }).click();
-  await welcome.getByRole('button', { name: 'Next' }).click();
   await welcome.getByRole('button', { name: 'Drop on the left' }).click();
   await expect(welcome.getByTestId('side')).toHaveText('Drop on the left');
   await welcome.getByRole('button', { name: 'Next' }).click();
   await welcome.getByRole('button', { name: /A kid/ }).click();
   await welcome.getByRole('button', { name: 'Next' }).click();
-  await expect(welcome.getByTestId('story')).toContainText('little drop');
-  await welcome.getByRole('button', { name: 'Next' }).click();
-  await welcome.getByRole('button', { name: 'Next' }).click();
+  await expect(welcome.getByTestId('firstrun-drop')).toBeVisible();
   await welcome.getByRole('button', { name: 'Let us begin' }).click();
   await expect(welcome).toBeHidden();
 

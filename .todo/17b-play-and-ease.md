@@ -26,8 +26,15 @@ the way. Nothing goes to `BACKLOG.md`; every finding is fixed here.
       (settings went to 5.5 screens). Tune family labels are 0.875rem map captions,
       capped at a third of the screen so neighbors never touch; quick-log names no
       longer break mid-word. The audit walk finds no other text < 16 px.
-- [ ] Decisions 3-6 (prose, first run, choices per screen, drop zone); EN + SK
-      written natively and shorter; contrast AA everywhere.
+- [x] Decision 4 (first run): hand, who, tap-the-drop (3 screens); the language step
+      is gone (auto-detected, in settings); the city story is the city empty state.
+      The drop screen is a pulsing drop inside the card (tap = start), not the live
+      dock behind a translucent backdrop - the overlay must stay modal. e2e follows.
+- [ ] Decision 3 (prose: one instruction line per screen, rest behind "?" help).
+- [ ] Decision 5 (choices per screen: sandbox, log "More", journal, people, help,
+      settings details, kids city tabs).
+- [ ] Decision 6 (tune answer row 2x2, dock zone reserved on bottom-fixed rows);
+      contrast AA everywhere; EN + SK written natively and shorter.
 - [ ] e2e and unit tests that name changed texts or flows follow the new ones.
 
 ### Step 3 - Playful liquid [opus]
