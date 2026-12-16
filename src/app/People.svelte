@@ -187,7 +187,7 @@
 
   async function addPending(): Promise<void> {
     if (!pending || !pendingName.trim()) return;
-    await savePeer(await getDb(), activeId(), pending, pendingName);
+    await savePeer(await getDb(), activeId(), $state.snapshot(pending), pendingName);
     pending = null;
     status = t('people.added');
     await load();

@@ -44,7 +44,7 @@ only learned by pairing; quota + rate limits bound abuse); device expiry -> BACK
       tests for auth, expiry and the push trigger; CORS allows `https://feeltuner.com`
       and `http://localhost:*`.
 
-### Step 2 - Client RelayAdapter and notifications (bullets 1-3 done, e2e open)
+### Step 2 - Client RelayAdapter and notifications - done
 Decisions: one relay device (ECDSA) per profile, so a profile's inbox never mixes with another's; the card carries `dev` + `relay`, a peer without them is reached by QR. Talk messages live in a new `talks` store (DB v7), sealed like snapshots; an answer may reply to a shared entry flagged "let's talk" (`entry:<time>`). The service worker is now `src/sw.ts` (injectManifest) and resolves the name and language locally. Inbox items from not yet paired people stay on the server. Not done: relay pairing codes (the pairing stays QR), the Playwright MCP check at 390x844 and the browser e2e.
 - [x] `src/sync/relay.ts`: `RelayAdapter` implementing `SyncAdapter` over the HTTP
       contract; settings toggle (liquid toggle) "Connect through a server" with a
@@ -56,10 +56,14 @@ Decisions: one relay device (ECDSA) per profile, so a profile's inbox never mixe
 - [x] Talk request flow end to end: "let's talk about this" on an entry, or a topic
       from the peer view -> the partner sees it in the peer view and can answer
       "now / later today / not now" which returns to the sender.
-- [ ] e2e: two browser contexts against the relay started from `../feeltuner-server`
+- [x] e2e (e2e/relay.spec.ts, skips without ../feeltuner-server/.env, starts the relay with node on 8791/8792, found and fixed a state proxy in savePeer): two browser contexts against the relay started from `../feeltuner-server`
       compose: pair, send a talk request, the other context receives it and replies.
 
 ## Finish
 `npm run check`, `npm test`, `npm run e2e`, `git diff --check` here; the private
 repository's tests green and pushed. Playwright MCP at 390x844: enable relay, pair,
 talk request arrives with a notification (grant permission in the browser context).
+
+## Done - 2026-12-16
+Shipped: relay in the private repository (step 1), client RelayAdapter, settings, push handler, talk flow and a two-context e2e (step 2). The e2e found a real bug (a state proxy in the pairing card broke saving a peer with a relay address), fixed.
+Left out (BACKLOG): real-browser push notification check with granted permission; relay pairing codes (pairing stays QR). Private repo tests were green at step 1.

@@ -7,7 +7,6 @@ listed here is never run. Lines whose plan has moved to `.todo/.done/` are
 skipped, and the session that finishes a plan removes its line. The order here
 is prose; the runner reads dependencies and slot eligibility from each plan's
 header (`Depends on:`, `Parallel: yes`, `Touches:`).
-- [P2] 14b-relay-server.md - opt-in relay and push on 14's SyncAdapter
 - [P2] 15-visual-polish.md - mobile-first polish pass over everything
 - [P3] 16-release.md - feeltuner.com via Pages, license, README, scenario
 - [P3] 17-hardening-tests.md - postponed test depth once features stand
