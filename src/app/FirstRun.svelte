@@ -3,31 +3,50 @@
   import { dock } from './dock-state.svelte';
   import { closeFirstRun } from './first-run.svelte';
   import { gfx } from './stage.svelte';
-  import { addProfile, chooseKids, switchProfile } from './profile-state.svelte';
+  import { addProfile, chooseKids, renameProfile, switchProfile } from './profile-state.svelte';
+  import { ai, enableAi, initAi } from './ai-state.svelte';
+  import { currentLang } from './i18n.svelte';
+  import { session } from './session.svelte';
+  import { MODEL_NAME } from '../ai/local-model';
   import DropDot from './DropDot.svelte';
   import FaceDrop from './FaceDrop.svelte';
   import MistyIntro from './MistyIntro.svelte';
   import Pond, { CLEAR_DROPS } from './Pond.svelte';
+  import { onMount } from 'svelte';
 
-  /** Misty arrives and is dragged home first; the cards follow while he sits in his corner. */
-  const STEPS = ['home', 'mode', 'drop'] as const;
+  /** Misty arrives and is dragged home first; the rest he asks from his corner. The AI question only when the device can run one. */
+  const STEPS = ['home', 'who', 'drop', 'ai'] as const;
   let step = $state(0);
-  const last = $derived(step === STEPS.length - 1);
-  /** The child's nickname; with one, finishing creates a child profile and leaves the owner an adult. */
-  let kidName = $state('');
+  onMount(() => void initAi());
+  const askAi = $derived(ai.ready && ai.runtime !== null && !ai.enabled);
+  const last = $derived(STEPS[step] === 'ai' || (STEPS[step] === 'drop' && !askAi));
+  /** What the person wants to be called; a child's nickname makes a child profile, an adult's renames the owner. */
+  let name = $state('');
+  const megabytes = $derived(new Intl.NumberFormat(currentLang()).format(Math.round((ai.size ?? 0) / 1e6)));
+  const aiBody = $derived(
+    ai.runtime === 'browser'
+      ? t('firstrun.ai.browser')
+      : t('firstrun.ai.local').replace('{name}', MODEL_NAME).replace('{mb}', megabytes),
+  );
 
-  async function finish(): Promise<void> {
-    const name = kidName.trim();
-    if (dock.kids && name) {
+  async function finish(download = false): Promise<void> {
+    const called = name.trim();
+    if (called) {
       try {
-        const side = dock.side;
-        await chooseKids(false);
-        const child = await addProfile(name, 'child', 120, { handedness: side });
-        await switchProfile(child.id);
+        if (dock.kids) {
+          const side = dock.side;
+          await chooseKids(false);
+          const child = await addProfile(called, 'child', 120, { handedness: side });
+          await switchProfile(child.id);
+        } else {
+          await renameProfile(session.profile.id, called);
+        }
       } catch {
-        // Not stored: the owner stays in kid mode.
+        // Not stored: the owner stays as is.
       }
     }
+    // The download goes on in the background; Misty tells when it is done.
+    if (download) void enableAi(true);
     closeFirstRun();
   }
 
@@ -59,8 +78,8 @@
 
       <div class="body">
         <div class="card">
-          {#if STEPS[step] === 'mode'}
-            <h2>{t('firstrun.mode.title')}</h2>
+          {#if STEPS[step] === 'who'}
+            <h2>{t('firstrun.who.title')}</h2>
             <div class="choices">
               {#each [false, true] as kid (kid)}
                 <button class="choice" aria-pressed={dock.kids === kid} onclick={() => chooseKids(kid)}>
@@ -70,13 +89,21 @@
                 </button>
               {/each}
             </div>
-            {#if dock.kids}
-              <label class="kidname">
-                {t('firstrun.kid.name')}
-                <input type="text" bind:value={kidName} maxlength="30" autocomplete="off" data-testid="firstrun-kid-name" />
-              </label>
-              <p class="hint">{t('firstrun.kid.hint')}</p>
-            {/if}
+            <label class="kidname">
+              {t(dock.kids ? 'firstrun.kid.name' : 'firstrun.who.name')}
+              <input type="text" bind:value={name} maxlength="30" autocomplete="off" data-testid="firstrun-name" />
+            </label>
+            {#if dock.kids}<p class="hint">{t('firstrun.kid.hint')}</p>{/if}
+          {:else if STEPS[step] === 'ai'}
+            <h2>{t('firstrun.ai.title')}</h2>
+            <p class="hint" data-testid="firstrun-ai-body">{aiBody}</p>
+            <p class="hint">{t('firstrun.ai.later')}</p>
+            <div class="actions">
+              <button class="btn" data-testid="firstrun-ai-yes" onclick={() => void finish(true)}>
+                {t(ai.runtime === 'browser' ? 'firstrun.ai.on' : 'firstrun.ai.download')}
+              </button>
+              <button class="btn soft" data-testid="firstrun-ai-no" onclick={() => void finish()}>{t('ai.cancel')}</button>
+            </div>
           {:else}
             <h2>{t('firstrun.drop.title')}</h2>
             <p class="hint">{t(dock.kids ? 'firstrun.drop.hint.kid' : 'firstrun.drop.hint')}</p>
@@ -86,7 +113,7 @@
               class:kid={dock.kids}
               aria-label={t('firstrun.drop.title')}
               data-testid="firstrun-drop"
-              onclick={() => void finish()}
+              onclick={next}
             >
               {#if dock.kids}
                 <span class="ring" aria-hidden="true"></span>
@@ -103,7 +130,9 @@
       <nav style:--misty="{gfx.params.radius * 2 + 16}px" data-side={dock.side}>
         <button class="btn soft" onclick={back}>{t('firstrun.back')}</button>
         <span class="spacer"></span>
-        <button class="btn" onclick={next}>{last ? t('firstrun.done') : t('firstrun.next')}</button>
+        {#if STEPS[step] !== 'ai'}
+          <button class="btn" onclick={next}>{last ? t('firstrun.done') : t('firstrun.next')}</button>
+        {/if}
       </nav>
     {/if}
   </div>
@@ -169,6 +198,11 @@
     border-radius: 999px;
     border: 1px solid rgb(255 255 255 / 0.2);
     background: rgb(255 255 255 / 0.06);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
   }
   .hint {
     margin: 0;

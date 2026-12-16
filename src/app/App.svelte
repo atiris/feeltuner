@@ -15,6 +15,7 @@
   import { scheduleReminders } from './reminder';
   import { loadSound } from './sound';
   import RewardMoment from './RewardMoment.svelte';
+  import MistyNotice from './MistyNotice.svelte';
   import Toast from './Toast.svelte';
 
   import DropDot from './DropDot.svelte';
@@ -127,6 +128,7 @@
 {#if currentRoute() !== 'lab' && !firstRun.open}
   <Dock />
 {/if}
+<MistyNotice />
 <Toast />
 <RewardMoment />
 {#if switcher.open && !isGuest()}

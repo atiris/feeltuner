@@ -69,3 +69,12 @@ words in aliases) bypass the model and show the fixed safety card.
   Prompt API docs (developer.chrome.com/docs/ai/prompt-api), npm
   `@huggingface/transformers` 4.3.2 (2026-11-25), Hugging Face model card
   `onnx-community/Qwen3-0.6B-ONNX`; checked 2026-12-15.
+
+## Offered in the welcome
+
+The last step of the first run, spoken by Misty, offers the opt-in when the device can
+run a model and it is not on yet: what it does, that it runs only on the device and
+nothing leaves it, the model's name and real download size (or, with the browser's
+own model, that nothing has to be downloaded), and two choices, download or not now.
+The download goes on after the welcome closes; Misty says once, in a short bubble at
+his corner, when it is ready, or calmly that it failed and where to retry (settings).

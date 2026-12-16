@@ -11,9 +11,13 @@ export const ai = $state<{
   installed: boolean;
   status: 'idle' | 'downloading' | 'error';
   progress: number;
-}>({ ready: false, enabled: false, runtime: null, size: null, installed: false, status: 'idle', progress: 0 });
+  /** What Misty tells once after a download the welcome started. */
+  notice: 'ready' | 'error' | null;
+}>({ ready: false, enabled: false, runtime: null, size: null, installed: false, status: 'idle', progress: 0, notice: null });
 
 const SETTING = 'smartSuggestions';
+/** Set while a download started from the welcome is unannounced; survives a reload. */
+const ANNOUNCE = 'aiAnnounce';
 let runtime: Runtime | null = null;
 let started: Promise<void> | null = null;
 
@@ -25,7 +29,13 @@ export function initAi(): Promise<void> {
       ai.runtime = runtime?.kind ?? null;
       ai.size = runtime?.size ?? null;
       ai.installed = (await runtime?.installed()) ?? false;
-      ai.enabled = ai.installed && ((await getSetting<boolean>(await getDb(), SETTING)) ?? false);
+      const db = await getDb();
+      ai.enabled = ai.installed && ((await getSetting<boolean>(db, SETTING)) ?? false);
+      // A download the welcome started finished while the page was closed.
+      if (await getSetting<boolean>(db, ANNOUNCE)) {
+        if (ai.enabled) ai.notice = 'ready';
+        await setSetting(db, ANNOUNCE, false);
+      }
     } catch {
       runtime = null;
       ai.runtime = null;
@@ -40,19 +50,23 @@ async function store(enabled: boolean): Promise<void> {
   await setSetting(await getDb(), SETTING, enabled);
 }
 
-/** The opt-in: downloads the model on first use, with progress, then turns suggestions on. */
-export async function enableAi(): Promise<void> {
+/** The opt-in: downloads the model on first use, with progress, then turns suggestions on. `announce`: Misty says when it is done. */
+export async function enableAi(announce = false): Promise<void> {
   if (!runtime || ai.status === 'downloading') return;
   ai.status = 'downloading';
   ai.progress = 0;
+  if (announce) await setSetting(await getDb(), ANNOUNCE, true);
   try {
     await runtime.prepare((f) => (ai.progress = Math.min(1, Math.max(0, f))));
     ai.installed = true;
     ai.status = 'idle';
     await store(true);
+    if (announce) ai.notice = 'ready';
   } catch {
     ai.status = 'error';
+    if (announce) ai.notice = 'error';
   }
+  if (announce) await setSetting(await getDb(), ANNOUNCE, false);
 }
 
 export const disableAi = (): Promise<void> => store(false);

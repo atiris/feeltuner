@@ -30,7 +30,10 @@ joy to touch: the whole experience is built from living liquid, not from buttons
    middle of the screen, says who he is in a speech bubble and asks to be dragged to
    the bottom-left or bottom-right corner, his home; letting him go in a corner is the
    choice (no button), anywhere else he floats back and asks again. Arrow keys and
-   Enter do the same, and a small Skip leaves the welcome at any time.
+   Enter do the same, and a small Skip leaves the welcome at any time. He then asks
+   who will use him, an adult or a child, each with an optional name (an adult's name
+   renames the owner profile, a child's name makes a child profile), shows the drop,
+   and offers the on-device AI (`ai-support.md`).
 2. **Tune** - progressive questions (yes / no / maybe / don't know) refine a vague
    feeling to a concrete one. Each answer pours, splits and blends colored liquid pools
    of the emotion families on screen, so the narrowing is *seen*. When a person cannot

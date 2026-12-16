@@ -1,7 +1,8 @@
 import type { ModelPrompt } from './prompt';
 
 /** Qwen3 0.6B (Apache-2.0), 4-bit weights with fp16 activations, pinned so the download never changes under us. */
-export const MODEL_ID = 'onnx-community/Qwen3-0.6B-ONNX';
+export const MODEL_NAME = 'Qwen3 0.6B';
+export const MODEL_ID ='onnx-community/Qwen3-0.6B-ONNX';
 export const MODEL_REVISION = '79346d370dfae34801d26993fda9ae2372900fd0';
 export const MODEL_DTYPE = 'q4f16';
 /** Model weights and tokenizer from the model host plus the runtime from this app, in bytes. */
