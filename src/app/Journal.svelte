@@ -22,7 +22,7 @@
 
 <div class="tablist" role="tablist" aria-label={t('nav.journal')}>
   {#each tabs as tab (tab.id)}
-    <a role="tab" href={journalHref(tab.id)} aria-selected={current === tab.id} data-tab={tab.id}>{t(tab.key)}</a>
+    <a class="chip" role="tab" href={journalHref(tab.id)} aria-selected={current === tab.id} data-tab={tab.id}>{t(tab.key)}</a>
   {/each}
 </div>
 
@@ -38,21 +38,5 @@
     display: flex;
     gap: 0.4rem;
     margin-bottom: 0.8rem;
-  }
-  a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 2.75rem;
-    padding: 0 1.1rem;
-    border-radius: 999px;
-    border: 1px solid rgb(255 255 255 / 0.25);
-    background: rgb(255 255 255 / 0.08);
-    color: var(--text);
-    text-decoration: none;
-  }
-  a[aria-selected='true'] {
-    border-color: var(--text);
-    background: rgb(255 255 255 / 0.25);
-    font-weight: 600;
   }
 </style>

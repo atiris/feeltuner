@@ -231,6 +231,7 @@ select:disabled {
 }
 .chip[aria-pressed='true'],
 .chip[aria-checked='true'],
+.chip[aria-selected='true'],
 .chip.on {
   border-color: transparent;
   background: var(--glass-strong);

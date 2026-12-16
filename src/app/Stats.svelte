@@ -272,8 +272,8 @@
 {:else}
   <div class="stats">
     <div class="range" role="group" aria-label={t('stats.range')}>
-      <button type="button" aria-pressed={bucket === 'week'} onclick={() => (bucket = 'week')}>{t('stats.week')}</button>
-      <button type="button" aria-pressed={bucket === 'month'} onclick={() => (bucket = 'month')}>{t('stats.month')}</button>
+      <button type="button" class="chip" aria-pressed={bucket === 'week'} onclick={() => (bucket = 'week')}>{t('stats.week')}</button>
+      <button type="button" class="chip" aria-pressed={bucket === 'month'} onclick={() => (bucket = 'month')}>{t('stats.month')}</button>
     </div>
 
     {#if sourceLines.length}
@@ -381,9 +381,9 @@
       <h3>{t('stats.body')}</h3>
       {#if heat.any}
         <div class="range" role="group" aria-label={t('stats.body.family')}>
-          <button type="button" aria-pressed={heat.chosen === 'all'} onclick={() => (bodyFamily = 'all')}>{t('stats.body.all')}</button>
+          <button type="button" class="chip" aria-pressed={heat.chosen === 'all'} onclick={() => (bodyFamily = 'all')}>{t('stats.body.all')}</button>
           {#each heat.families as f (f)}
-            <button type="button" aria-pressed={heat.chosen === f} onclick={() => (bodyFamily = f)}>{msg(`family.${f}.name`)}</button>
+            <button type="button" class="chip" aria-pressed={heat.chosen === f} onclick={() => (bodyFamily = f)}>{msg(`family.${f}.name`)}</button>
           {/each}
         </div>
         <span class="figures big">
@@ -492,20 +492,6 @@
   .invite + section {
     margin-top: 1.2rem;
   }
-  .chip,
-  .range button {
-    display: inline-flex;
-    align-items: center;
-    font: inherit;
-    color: var(--text);
-    min-height: 2.75rem;
-    padding: 0 1.1rem;
-    border-radius: 999px;
-    border: 1px solid rgb(255 255 255 / 0.25);
-    background: rgb(255 255 255 / 0.08);
-    text-decoration: none;
-    cursor: pointer;
-  }
   .range {
     display: flex;
     flex-wrap: wrap;
@@ -560,11 +546,6 @@
   .figures {
     display: flex;
     gap: 0.3rem;
-  }
-  .range button[aria-pressed='true'] {
-    border-color: var(--text);
-    background: rgb(255 255 255 / 0.25);
-    font-weight: 600;
   }
   svg {
     width: 100%;

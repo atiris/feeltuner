@@ -245,7 +245,7 @@
 </script>
 
 {#if restore}
-  <section class="relay" data-testid="relay-restore" aria-labelledby="relay-restore-title">
+  <section class="relay glass-card" data-testid="relay-restore" aria-labelledby="relay-restore-title">
     <h3 id="relay-restore-title">{t('relayBackup.restore')}</h3>
     {#if login}
       <fieldset class="versions">
@@ -289,7 +289,7 @@
     {#if note}<p role={failed ? 'alert' : 'status'} class:bad={failed} data-testid="relay-backup-message">{note}</p>{/if}
   </section>
 {:else}
-  <section class="relay" data-testid="relay-settings" aria-labelledby="relay-title">
+  <section class="relay glass-card" data-testid="relay-settings" aria-labelledby="relay-title">
     <div class="row">
       <h3 id="relay-title">{t('relay.title')}</h3>
       <LiquidToggle checked={relayConfig.enabled} label={t('relay.title')} disabled={busy} onchange={(on) => void change(on)} />
@@ -410,10 +410,6 @@
 <style>
   .relay {
     margin-top: 1rem;
-    padding: 1rem;
-    border-radius: 1.4rem;
-    border: 1px solid rgb(255 255 255 / 0.16);
-    background: rgb(255 255 255 / 0.05);
     display: flex;
     flex-direction: column;
     gap: 0.6rem;

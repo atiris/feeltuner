@@ -27,7 +27,7 @@
   }
 </script>
 
-<section class="ai" data-testid="ai-settings" aria-labelledby="ai-title">
+<section class="ai glass-card" data-testid="ai-settings" aria-labelledby="ai-title">
   <div class="row">
     <h3 id="ai-title">{t('ai.title')}</h3>
     <LiquidToggle
@@ -81,10 +81,6 @@
 <style>
   .ai {
     margin-top: 1rem;
-    padding: 1rem;
-    border-radius: 1.4rem;
-    border: 1px solid rgb(255 255 255 / 0.16);
-    background: rgb(255 255 255 / 0.05);
     display: flex;
     flex-direction: column;
     gap: 0.6rem;
