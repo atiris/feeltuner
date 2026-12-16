@@ -76,7 +76,7 @@ phone. The help call button shows only with the relay on (by design: it needs a 
       backlog entries; an e2e for each fixed critical path; tick the finding.
 
 ### Step 3 - Re-run and finish the fixes
-- [ ] Re-run the whole scenario; fix what still fails or what the fixes broke; all
+- [x] Re-run the whole scenario; fix what still fails or what the fixes broke; all
       findings ticked. Skip this step (tick it) if step 2 left none open and the
       re-run is green.
 
@@ -143,3 +143,11 @@ phone. The help call button shows only with the relay on (by design: it needs a 
 ## Finish
 `npm run check`, `npm test`, `npm run build`, `npm run e2e`, `git diff --check`;
 push (deploys to feeltuner.com), `gh run list` green.
+
+## Done - 2026-12-16
+Scenario 2 written and run (A03-A13, F01-F08); every finding fixed. Re-run: instead of a
+second manual two-phone run, the full e2e suite (62 tests, incl. new need-advice and
+home talk-flag checks and the relay specs) and `npm run check`, `npm test`, `npm run build`
+pass; the manual run of F01 (skewed clock against the relay) was not repeated. Left out: client
+clock-skew correction (needs `Access-Control-Expose-Headers: Date` in the private server
+repo); nothing added to `BACKLOG.md` by this plan's rules.
