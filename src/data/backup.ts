@@ -1,6 +1,6 @@
 import { cleanAreas, cleanOther } from '../domain/area';
 import { cleanMarks } from '../domain/body';
-import type { Entry, Feeling, KeyEvent } from '../domain/entry';
+import { cutText, type Entry, type Feeling, type KeyEvent } from '../domain/entry';
 import { GUEST_ID, OWNER_ID, type Profile } from '../domain/profile';
 import { cleanNeeds, isShareLevel, type NeedsStatus } from '../domain/share';
 import { b64, keyFromSecret, open, randomBytes, seal, unb64 } from './crypto';
@@ -159,7 +159,7 @@ function cleanEntry(raw: unknown): Entry | null {
     ...(areas ? { areas } : {}),
     ...(areaOther ? { areaOther } : {}),
     tag: str(raw.tag) ? raw.tag : '',
-    note: str(raw.note) ? raw.note : '',
+    note: str(raw.note) ? cutText(raw.note) : '',
     shareLevel: isShareLevel(raw.shareLevel) ? raw.shareLevel : 'private',
     ...(raw.talk === true ? { talk: true as const } : {}),
     ...(Array.isArray(raw.needs) ? { needs: strings(raw.needs) } : {}),
@@ -176,7 +176,7 @@ function cleanEvent(raw: unknown): KeyEvent | null {
     profileId: raw.profileId,
     time: raw.time,
     title: raw.title,
-    note: str(raw.note) ? raw.note : '',
+    note: str(raw.note) ? cutText(raw.note) : '',
     ...(str(raw.entryId) ? { entryId: raw.entryId } : {}),
     ...(num(raw.deletedAt) ? { deletedAt: raw.deletedAt } : {}),
   };

@@ -1,10 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { blendOf, clampIntensity, moodOf } from './entry';
+import { blendOf, clampIntensity, cutText, moodOf } from './entry';
 import { model } from './model';
 
 describe('entry helpers', () => {
   it('clamps and rounds intensity to 1..5', () => {
     expect([0, 1.4, 2.6, 9, -3].map(clampIntensity)).toEqual([1, 1, 3, 5, 1]);
+  });
+
+  it('cuts a text without splitting an emoji', () => {
+    expect(cutText('abc', 5)).toBe('abc');
+    expect(cutText('a😀😀', 3)).toBe('a😀');
+    expect(cutText('a😀😀', 4)).toBe('a😀');
+    expect(cutText('a😀😀', 2)).toBe('a');
   });
 
   it('has no mood without a known feeling and leans to the strongest', () => {

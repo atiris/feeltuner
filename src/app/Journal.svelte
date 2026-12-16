@@ -4,7 +4,7 @@
   import { activeId } from './session.svelte';
   import { listEntries, listEvents, saveEvent, setEntryDeleted, setEventDeleted, updateEntry } from '../data/entries';
   import { AREAS, type AreaId } from '../domain/area';
-  import { moodOf, type Entry, type KeyEvent } from '../domain/entry';
+  import { cutText, moodOf, type Entry, type KeyEvent } from '../domain/entry';
   import BodyFigure from './BodyFigure.svelte';
   import { markFills, sideFor } from './body-figure';
   import { filterEntries, groupByDay, type JournalFilter } from '../domain/journal';
@@ -120,7 +120,7 @@ import { conceptLabel } from './concept-label';
   /** The life areas said for an entry, the free text standing in for "other". */
   const areaNames = (e: Entry): string =>
     (e.areas ?? []).map((a) => (a === 'other' && e.areaOther ? e.areaOther : msg(`area.${a}`))).join(', ');
-  const preview = (note: string): string => (note.length > 90 ? `${note.slice(0, 90)}…` : note);
+  const preview = (note: string): string => (note.length > 90 ? `${cutText(note, 90)}…` : note);
 
   function clearFilters(): void {
     family = '';

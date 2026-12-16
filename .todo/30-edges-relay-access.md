@@ -46,6 +46,11 @@ Fix the findings F08-F13 of scenario 5 by root cause, then re-run the whole scen
       no word), while the same by file says "This code could not be read." Where: P04 A11,
       `pull` in `People.svelte`. Expected: a plain status that something from the server
       could not be read and was dropped.
+- [x] F14 P3 (re-run) - The journal preview cuts a note mid-emoji (a lone high surrogate
+      before "…"), and import did not cap notes as F05 promised. Where: P02 A07,
+      `preview` in `Journal.svelte`, `cleanEntry`/`cleanEvent` in `src/data/backup.ts`.
+      Fixed: `cutText` in `domain/entry.ts` (never ends in half a surrogate pair) for the
+      preview and every note cap (import, snapshot, talks, intimate).
 
 Checked fine (P04, P05): removed Peter gets nothing more (relay held nothing new for him,
 his view keeps the older state), Tomas and Zuzana get every share; a replayed older

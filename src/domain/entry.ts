@@ -9,6 +9,13 @@ export const INTENSITY_DEFAULT = 3;
 /** The longest note anywhere: entries, events, the intimate diary, imports and shared snapshots. */
 export const NOTE_MAX = 2000;
 
+/** The first `max` code units of a text, never ending in half of an emoji (a lone high surrogate). */
+export function cutText(text: string, max = NOTE_MAX): string {
+  if (text.length <= max) return text;
+  const code = text.charCodeAt(max - 1);
+  return text.slice(0, code >= 0xd800 && code <= 0xdbff ? max - 1 : max);
+}
+
 export interface Feeling {
   conceptId: string;
   /** 1..5 */

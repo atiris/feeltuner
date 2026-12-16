@@ -1,4 +1,4 @@
-import { NOTE_MAX } from '../domain/entry';
+import { cutText } from '../domain/entry';
 import { clampRating } from '../domain/intimate';
 import { envelopeSender, openFrom, sealFor, unb64url } from '../sync/crypto';
 import type { Db } from './db';
@@ -52,7 +52,7 @@ function readBody(raw: unknown): (TalkBody & { msgId: string; time: number }) | 
   const base = { msgId: r.id, time: r.time };
   if (r.type === 'help') return { ...base, type: 'help' };
   if (r.type === 'note' && typeof r.text === 'string' && typeof r.closeness === 'number' && typeof r.desire === 'number') {
-    return { ...base, type: 'note', text: r.text.slice(0, NOTE_MAX), closeness: clampRating(r.closeness), desire: clampRating(r.desire) };
+    return { ...base, type: 'note', text: cutText(r.text), closeness: clampRating(r.closeness), desire: clampRating(r.desire) };
   }
   if (r.type === 'ask') {
     const topic = typeof r.topic === 'string' ? r.topic.trim().slice(0, TOPIC_MAX) : '';

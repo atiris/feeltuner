@@ -1,6 +1,6 @@
 import { cleanAreas, type AreaId } from './area';
 import { currentDistrict } from './districts';
-import { NOTE_MAX, clampIntensity, type Entry, type Feeling } from './entry';
+import { clampIntensity, cutText, type Entry, type Feeling } from './entry';
 import { model as defaultModel, type Model } from './model';
 import { cleanNeeds, type Need, type NeedsStatus } from './share';
 
@@ -70,7 +70,7 @@ export function buildSnapshot(
       .slice(0, SNAPSHOT_ENTRIES)
       .map((e): SharedEntry => {
         const needs = cleanNeeds(e.needs ?? []);
-        const note = e.shareLevel === 'full' ? e.note.trim().slice(0, NOTE_MAX) : '';
+        const note = e.shareLevel === 'full' ? cutText(e.note.trim()) : '';
         const areas = cleanAreas(e.areas);
         return {
           time: e.time,
@@ -107,7 +107,7 @@ export function readSnapshot(raw: unknown, now: number, m: Model = defaultModel)
         : [];
     });
     if (!feelings.length) return [];
-    const note = typeof e.note === 'string' ? e.note.trim().slice(0, NOTE_MAX) : '';
+    const note = typeof e.note === 'string' ? cutText(e.note.trim()) : '';
     const needs = cleanNeeds(strings(e.needs));
     const areas = cleanAreas(e.areas);
     return [
