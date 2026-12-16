@@ -4,6 +4,7 @@ Everything found outside the current task, one line each, most important first:
 `- [P1|P2|P3] <title> - <one line: what is wrong and where>`.
 Search before adding; an entry is worked only when it is named.
 - [P2] e2e flaky under 4 workers — each full `npm run e2e` times out a different 2-3 tests (city, profiles, relay; field+sandbox+tune run as a set fail the first test of each worker), all pass alone; likely the per-worker software-GL stage load (plan 34)
+- [P2] Answers push as "wants to talk" - `src/sync/relay.ts` sends talk/help answers (and plan 61's boundary) over `POST /v1/talk`, so `src/sw.ts` shows `push.talk` "X wants to talk" for "on my way"; needs its own push event (client + relay)
 - [P3] Family hues defined twice - `src/app/theme.css` (`--hue-*`) and `src/gfx/color.ts` (`FAMILIES`) duplicate the family colors and ids now in `src/content/model.json`; derive both from the model
 - [P2] Relay push notification untested in a real browser — needs a manual check with granted notification permission (plan 14b finish)
 - [P3] Visual regression and coverage report missing - no screenshot snapshots of key views at 390x844 and no `@vitest/coverage-v8` for `src/domain` and `src/data`; left out of plan 17
