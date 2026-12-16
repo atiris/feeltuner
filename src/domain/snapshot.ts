@@ -44,10 +44,15 @@ export interface Snapshot {
 /** A status older than this is no longer "now" and stays out of a snapshot. */
 export const STATUS_HOURS = 24;
 
+const isCurrent = (time: number, now: number): boolean => time >= now - STATUS_HOURS * 3_600_000 && time <= now;
+
 function statusFields(status: NeedsStatus | null, now: number): { needs: Need[]; needsTime?: number } {
-  const needs = status && status.time >= now - STATUS_HOURS * 3_600_000 && status.time <= now ? cleanNeeds(status.needs) : [];
+  const needs = status && isCurrent(status.time, now) ? cleanNeeds(status.needs) : [];
   return needs.length && status ? { needs, needsTime: status.time } : { needs: [] };
 }
+
+/** The partner's needs that still count as "now" on this device's clock; a stored snapshot ages. */
+export const currentNeeds = (s: Snapshot, now: number): Need[] => (isCurrent(s.needsTime ?? s.time, now) ? s.needs : []);
 
 export function buildSnapshot(
   entries: readonly Entry[],

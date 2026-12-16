@@ -112,12 +112,16 @@ phone. The help call button shows only with the relay on (by design: it needs a 
       "túžba" / EN "longing" find nothing. Fixed: exact label, then exact alias rank first
       (`src/domain/journal.ts` `searchConcepts`), "longing, missing someone" / "túžba, chýbaš
       mi" added to loneliness aliases; unit test.
-- [ ] F06 P2 - The partner's needs status is shown as current after 24 h: on Dec 16 21:40
+- [x] F06 P2 - The partner's needs status is shown as current after 24 h: on Dec 16 21:40
       Marek still sees Lena's "To be heard, Reassurance" set Dec 15 19:12, as "since 19:12"
       without a date (P04, A09). The sender filters by age only when it builds a snapshot;
       the receiver (`src/app/People.svelte` `snap.needs`) never checks `needsTime` against
       its own clock. Expected: hide needs older than `STATUS_HOURS` on the receiving side,
       and show the day when the status is not from today.
+      Fixed: `currentNeeds` in `src/domain/snapshot.ts` ages the needs on the reader's clock
+      (`needsTime`, else the snapshot time), People shows only those and "since" with the
+      day when not today (own status too); unit test. Covered by the unit test, no own e2e
+      (it needs a 24 h clock jump; the people e2e still passes).
 - [x] F07 P3 - Stats "Where feelings live" line "stomach - heavy, 2x" reads as "heavy twice"
       while 2 counts all marks of the region (one heavy, one warm) (P08). Fixed: text
       `stats.body.place` "{region}: {n}x, most often {sensation}" (EN/SK).

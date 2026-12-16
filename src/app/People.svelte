@@ -12,7 +12,7 @@
   } from '../data/peers';
   import { ANSWERS, HELP_ANSWERS, listTalks, TOPIC_MAX, type TalkAnswer, type TalkMessage } from '../data/talks';
   import { isKidMode } from '../domain/profile';
-  import { closeAdvice, notAboutYou, type Snapshot } from '../domain/snapshot';
+  import { closeAdvice, currentNeeds, notAboutYou, type Snapshot } from '../domain/snapshot';
   import type { Delivery } from '../sync/adapter';
   import { unb64url, type PairingCard } from '../sync/crypto';
   import { Assembler, type Assembled } from '../sync/qr';
@@ -59,7 +59,9 @@
   const fill = (text: string, vars: Record<string, string>): string =>
     Object.entries(vars).reduce((s, [k, v]) => s.replace(`{${k}}`, v), text);
   const when = (time: number): string => new Date(time).toLocaleString(currentLang(), { dateStyle: 'medium', timeStyle: 'short' });
-  const clock = (time: number): string => new Date(time).toLocaleTimeString(currentLang(), { timeStyle: 'short' });
+  /** The time alone for today, with the day for an older one. */
+  const since = (time: number): string =>
+    new Date(time).toDateString() === new Date().toDateString() ? new Date(time).toLocaleTimeString(currentLang(), { timeStyle: 'short' }) : when(time);
   const dot = (hue: number): string => `oklch(0.75 0.13 ${hue})`;
 
 
@@ -327,7 +329,7 @@
         <h3 id="mine-title">{t('share.status.title')}</h3>
         <p class="muted">{t('people.myNeedsHint')}</p>
         <NeedChips bind:needs={myNeeds} onchange={() => void saveNeeds()} />
-        {#if myNeedsTime}<p class="muted" data-testid="my-needs-since">{fill(t('people.needsSince'), { time: clock(myNeedsTime) })}</p>{/if}
+        {#if myNeedsTime}<p class="muted" data-testid="my-needs-since">{fill(t('people.needsSince'), { time: since(myNeedsTime) })}</p>{/if}
         {#each cleanNeeds(myNeeds) as id (id)}
           <p class="alt" data-testid="my-need-alt"><strong>{msg(`need.${id}`)}</strong> {msg(`need.${id}.alt`)}</p>
         {/each}
@@ -359,6 +361,7 @@
         {#each peers as peer (peer.id)}
           {@const snap = snaps[peer.peerId]?.snapshot}
           {@const advice = snap && closeAdvice(snap)}
+          {@const needs = snap ? currentNeeds(snap, Date.now()) : []}
           <li class="peer" data-peer={peer.peerId}>
             <h4><span class="dot" style:background={dot(peer.hue)}></span>{peer.name}</h4>
             <p class="muted">{t('people.safety')} <span class="code">{codes[peer.peerId] ?? ''}</span></p>
@@ -368,13 +371,13 @@
               {#if snap.district}
                 <p><span class="muted">{t('people.district')}:</span> {msg(`district.${snap.district}.name`)}</p>
               {/if}
-              {#if snap.needs.length}
+              {#if needs.length}
                 <p>
                   <span class="muted">{t('people.needs')}:</span>
-                  {snap.needs.map((n) => msg(`need.${n}`)).join(', ')}
-                  {#if snap.needsTime}<span class="muted">{fill(t('people.needsSince'), { time: clock(snap.needsTime) })}</span>{/if}
+                  {needs.map((n) => msg(`need.${n}`)).join(', ')}
+                  {#if snap.needsTime}<span class="muted">{fill(t('people.needsSince'), { time: since(snap.needsTime) })}</span>{/if}
                 </p>
-                {#if snap.needs.includes('space')}<p class="muted" data-testid="space-note">{t('people.spaceNote')}</p>{/if}
+                {#if needs.includes('space')}<p class="muted" data-testid="space-note">{t('people.spaceNote')}</p>{/if}
               {/if}
               {#if snap.entries.length}
                 <ul class="entries">

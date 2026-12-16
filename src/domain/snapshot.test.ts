@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Entry } from './entry';
 import type { ShareLevel } from './share';
-import { buildSnapshot, closeAdvice, notAboutYou, readSnapshot } from './snapshot';
+import { buildSnapshot, closeAdvice, currentNeeds, notAboutYou, readSnapshot } from './snapshot';
 
 const NOW = 1_800_000_000_000;
 const H = 3_600_000;
@@ -82,6 +82,12 @@ describe('snapshot', () => {
     expect(fresh).toMatchObject({ needs: ['reassure'], needsTime: NOW - H });
     expect(readSnapshot(JSON.parse(JSON.stringify(fresh)), NOW)).toEqual(fresh);
     expect(buildSnapshot([], { needs: ['reassure'], time: NOW - 25 * H }, NOW)).toEqual({ time: NOW, district: null, entries: [], needs: [] });
+  });
+
+  it('lets a received needs status age out on the reader clock', () => {
+    const s = buildSnapshot([], { needs: ['heard'], time: NOW - H }, NOW);
+    expect(currentNeeds(s, NOW + 22 * H)).toEqual(['heard']);
+    expect(currentNeeds(s, NOW + 24 * H)).toEqual([]);
   });
 
   it('reads back a valid snapshot and drops what it does not know', () => {
