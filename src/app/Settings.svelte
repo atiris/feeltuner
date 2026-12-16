@@ -1,6 +1,7 @@
 <script lang="ts">
   import pkg from '../../package.json';
   import AiSettings from './AiSettings.svelte';
+  import DataSettings from './DataSettings.svelte';
   import { dock } from './dock-state.svelte';
   import { openFirstRun } from './first-run.svelte';
   import { t } from './i18n.svelte';
@@ -21,6 +22,7 @@
   {#if !dock.kids}<ShareSettings />{/if}
 {/if}
 <Profiles />
+{#if !isGuest() && !dock.kids}<DataSettings />{/if}
 
 {#if !isGuest()}
   <section class="block" data-testid="help-settings" aria-labelledby="help-title">

@@ -46,3 +46,14 @@ subagent.
   own confirmation, Web Share or download, import with password and summary; guest and kid
   sessions get none; after import call `initProfiles()`), its i18n keys (en + sk), `docs/server-api.md`,
   e2e `e2e/data.spec.ts` (export, delete the IndexedDB, import restores), Playwright MCP pass.
+
+## Done - 2026-12-16
+Shipped: `DataSettings.svelte` (encrypted export of all profiles for the owner, own profile for
+others, plain JSON of the active profile, diary toggle with its own confirmation, owner PIN gate
+when a PIN exists, Web Share with download fallback, import with password and summary, owner only,
+hidden for guest and kid sessions), en + sk keys, `docs/server-api.md`, `e2e/data.spec.ts`
+(export, wipe entries, wrong password refused, import restores). Checked at 390x844 with the
+Playwright MCP (renders, no console errors).
+Left out: screenshot judging by a subagent; the liquid feel of the toggles was not re-judged here;
+a dedicated unit test for the diary-in-export path beyond `backup.test.ts`. `drop` and `field`
+mobile e2e are flaky under a full parallel run (pass alone).
