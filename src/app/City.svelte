@@ -112,9 +112,15 @@
     return r ?? new DOMRect(0, 120, innerWidth, 300);
   };
   const baseRadius = (b: DOMRect): number => Math.max(34, Math.min(b.width * 0.2, b.height * 0.21));
+  /** The districts' map positions do not span 0..1 symmetrically; this shift centres the cluster in the field. */
+  const centring = (axis: 'x' | 'y'): number => {
+    const v = model.districts.map((d) => d.position[axis]);
+    return 0.5 - (Math.min(...v) + Math.max(...v)) / 2;
+  };
+  const shift = { x: centring('x'), y: centring('y') };
   const place = (b: DOMRect, x: number, y: number) => {
     const r = baseRadius(b);
-    return { x: b.left + r + x * (b.width - 2 * r), y: b.top + r + y * (b.height - 2 * r) };
+    return { x: b.left + r + (x + shift.x) * (b.width - 2 * r), y: b.top + r + (y + shift.y) * (b.height - 2 * r) };
   };
   const targetRadius = (id: string, base: number): number =>
     base * (0.7 + 0.45 * (peak ? (at?.weights.get(id) ?? 0) / peak : 0));
@@ -227,7 +233,8 @@
           <span class="note">{t('city.moved')} {nameOf(lastMove.from)} → {nameOf(lastMove.to)} · {dateLabel(lastMove.at)}</span>
         {/if}
       {:else}
-        <span class="note">{t('city.empty')} <a href={routeHref('log')}>{t('city.empty.cta')}</a></span>
+        <span class="note">{t('city.empty')}</span>
+        <a class="chip cta" href={routeHref('log')}>{t('city.empty.cta')}</a>
       {/if}
     </div>
 
@@ -343,7 +350,14 @@
   .head {
     display: flex;
     flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
     min-height: 2.8rem;
+  }
+  .cta {
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
   }
   .now {
     font-size: var(--fs-1);

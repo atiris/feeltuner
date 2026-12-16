@@ -135,6 +135,8 @@
     flex-direction: column;
     gap: 0.15rem;
     align-items: flex-start;
+    text-align: left;
+    text-wrap: balance;
     min-height: 3rem;
     padding: 0.7rem 1rem;
     border-radius: 1.1rem;

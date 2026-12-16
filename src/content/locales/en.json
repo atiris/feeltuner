@@ -1151,6 +1151,7 @@
   "sandbox.log": "Log this",
   "sandbox.logged": "Logged",
   "sandbox.clear": "Clear the pool",
+  "sandbox.empty": "The pool is empty. Tap a feeling below to pour it in.",
   "sound.title": "Tones",
   "sound.body": "A soft tone for each feeling, made on this device. Off by default; it is silent while the tab is hidden.",
   "sound.volume": "Volume",

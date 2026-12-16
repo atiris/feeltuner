@@ -127,8 +127,11 @@
     cursor: pointer;
     overflow-wrap: anywhere;
   }
+  /* Waiting for a body mark, still legible: a dashed outline says "not yet", not "gone". */
   .tile:disabled {
-    opacity: 0.45;
+    opacity: 0.72;
+    border-style: dashed;
+    background: transparent;
     cursor: default;
   }
 </style>

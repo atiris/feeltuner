@@ -372,7 +372,9 @@
     <p class="hint">{t('sandbox.hint')}</p>
   </div>
 
-  <div class="field" bind:this={fieldEl} data-testid="sandbox-field"></div>
+  <div class="field" class:empty={!labels.length} bind:this={fieldEl} data-testid="sandbox-field">
+    {#if !labels.length}<p>{t('sandbox.empty')}</p>{/if}
+  </div>
 
   <div class="labels" aria-hidden="true">
     {#each labels as l (l.key)}
@@ -420,7 +422,7 @@
     </div>
 
     <div class="chips">
-      <button class="chip soft" onclick={clearPool}>{t('sandbox.clear')}</button>
+      <button class="chip soft" disabled={!labels.length} onclick={clearPool}>{t('sandbox.clear')}</button>
     </div>
   </div>
 </section>
@@ -473,6 +475,26 @@
   .field {
     flex: 1;
     min-height: 9rem;
+    display: grid;
+    place-items: center;
+    margin: 0.8rem 0;
+    border-radius: 2.4rem;
+    border: 1px solid transparent;
+    transition: border-color var(--dur-slow) var(--ease-out);
+  }
+  /* An empty pool still reads as a place to pour into: a faint rim and one line of invitation. */
+  .field.empty {
+    border-color: rgb(255 255 255 / 0.14);
+    background: radial-gradient(closest-side, rgb(255 255 255 / 0.05), transparent);
+  }
+  .field p {
+    max-width: 15rem;
+    margin: 0;
+    padding: 0 1rem;
+    text-align: center;
+    text-wrap: balance;
+    color: var(--text-dim);
+    font-size: var(--fs-0);
   }
   .labels {
     position: fixed;
@@ -498,17 +520,22 @@
     gap: 0.6rem;
     max-height: 52dvh;
     overflow-y: auto;
+    margin: 0 calc(-1 * var(--space));
+    padding: 0.4rem var(--space) 0;
   }
   .chips {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
   }
+  /* Scrolling rows run to the screen edges and fade there; the padding keeps chip shadows unclipped. */
   .chips.scroll {
     flex-wrap: nowrap;
     overflow-x: auto;
-    padding-bottom: 0.25rem;
-    scrollbar-width: thin;
+    margin: -0.4rem calc(-1 * var(--space)) -0.9rem;
+    padding: 0.4rem var(--space) 0.9rem;
+    scrollbar-width: none;
+    mask-image: linear-gradient(to right, transparent, #000 var(--space), #000 calc(100% - 2.5rem), transparent);
   }
   .tray .chip {
     touch-action: pan-x;

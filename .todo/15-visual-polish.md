@@ -14,7 +14,7 @@ desktop, still pleasant on weak devices.
       Tune pools melting into chains and covering labels at 360, a new view keeping
       the previous view's scroll (header cut off), the unstyled English-only native
       file input in data settings.
-- [ ] Remaining audit findings, in order: City map off-centre and its "Log a feeling"
+- [x] Remaining audit findings, in order: City map off-centre and its "Log a feeling"
       link a tiny 20 px target; Sandbox chip rows clipped with a hard edge (fade the
       edges) and an empty-looking pool; Body Now disabled cards too dim (~40%);
       kids-choice card text alignment (left-align both, `text-wrap: balance`);
@@ -49,6 +49,16 @@ Progress / decisions (step 1):
   together on 360x740; labels show for every pool above the minimum size.
 - Owner's images: `public/icons/*` are wired in the manifest and `index.html`; the
   social preview and kids onboarding pictures do not exist yet, placeholders stay.
+- City: the district positions in `model.json` span x 0.10..0.80, so `place` shifts the
+  cluster by the centre of their bounding box (in code, the content stays as written);
+  the empty-city CTA is a full 44 px chip under the sentence, not an inline link.
+- Sandbox: the empty pool shows a faint rim and one line of invitation
+  (`sandbox.empty`), "Clear the pool" is disabled while empty; the scrolling chip rows
+  run to the screen edges with a mask fade and room for their shadows (the hard edge
+  was the shadow clipped by the scroller).
+- Body Now: disabled tiles at 72% with a dashed outline instead of 45%.
+- SK wraps: a non-breaking hyphen in "PIN‑om" and a no-break space before "JSON".
+- Lab: the fps line shows the translated tier name; selects are 44 px.
 - Not fixed, by design: the floating drop covering content mid-scroll is how a
   floating drop works (content clears it at the end, `main` has room below);
   an empty Home with a call to action is the P1 backlog entry (quick-add drops on

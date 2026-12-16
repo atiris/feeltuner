@@ -203,7 +203,7 @@
   <details open>
     <summary>
       <span>{t('lab.field')}</span>
-      <span class="fps" data-testid="fps">{gfx.tier ?? '…'} · {fps} {t('lab.fps')}</span>
+      <span class="fps" data-testid="fps">{gfx.tier ? t(`lab.tier.${gfx.tier}`) : '…'} · {fps} {t('lab.fps')}</span>
     </summary>
 
     <label class="row">
@@ -313,7 +313,7 @@
   }
   .row select {
     grid-column: 2 / 4;
-    min-height: 36px;
+    min-height: 44px;
     background: var(--ink-2);
     color: var(--text);
     border: 1px solid color-mix(in oklch, var(--text) 15%, transparent);
