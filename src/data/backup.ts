@@ -127,12 +127,22 @@ export async function readBackup(text: string, password = ''): Promise<ReadResul
   }
 }
 
+/** Non-empty base64, as PIN salts and hashes are; a broken one would make unlocking throw. */
+function isB64(v: unknown): v is string {
+  if (!str(v)) return false;
+  try {
+    return unb64(v).length > 0;
+  } catch {
+    return false;
+  }
+}
+
 function cleanProfile(raw: unknown): Profile | null {
   if (!isObject(raw) || !str(raw.id) || !str(raw.name) || !num(raw.hue) || !num(raw.createdAt) || raw.id === GUEST_ID) return null;
   const kind = (['owner', 'adult', 'child'] as const).find((k) => k === raw.kind);
   if (!kind || (kind === 'owner') !== (raw.id === OWNER_ID)) return null;
   const pin =
-    isObject(raw.pin) && str(raw.pin.salt) && str(raw.pin.hash) && str(raw.pin.keySalt)
+    isObject(raw.pin) && isB64(raw.pin.salt) && isB64(raw.pin.hash) && isB64(raw.pin.keySalt)
       ? { salt: raw.pin.salt, hash: raw.pin.hash, keySalt: raw.pin.keySalt }
       : undefined;
   return {
@@ -249,8 +259,8 @@ export interface ImportSummary {
 
 /**
  * Which profiles' private records the backup restores, and with which PIN. A profile's records
- * come along only when the device has none of its own and the PIN they need does not take
- * protection away: sealed records bring the PIN they were sealed with, plain ones only go
+ * come along only when the device has none of its own and the profile has no PIN here (or
+ * the very same one): sealed records bring the PIN they were sealed with, plain ones only go
  * to a profile without a PIN on either side.
  */
 async function restorablePrivate(db: Db, data: BackupData): Promise<{ records: PrivateRecord[]; adopt: Map<string, Profile> }> {
@@ -260,7 +270,9 @@ async function restorablePrivate(db: Db, data: BackupData): Promise<{ records: P
   for (const p of data.profiles) {
     const mine = (data.private ?? []).filter((r) => r.profileId === p.id && ('sealed' in r.box) === (p.pin !== undefined));
     if (!mine.length || local.some((r) => r.profileId === p.id)) continue;
-    if (!p.pin && (await db.get('profiles', p.id))?.pin) continue;
+    // A PIN set on this device is never replaced or removed by a file.
+    const localPin = (await db.get('profiles', p.id))?.pin;
+    if (localPin && localPin.keySalt !== p.pin?.keySalt) continue;
     records.push(...mine);
     adopt.set(p.id, p);
   }

@@ -25,14 +25,22 @@ export interface PrivateRecord {
 
 const ROUNDS = 210_000;
 
+/** A profile key and the salt of the PIN record it came from, so a stale key is noticed. */
+export interface ProfileKey {
+  key: CryptoKey;
+  keySalt: string;
+}
+
 /** The private key of a PIN (the PIN must have been checked against the record's hash). */
-export const deriveKey = (pin: string, record: PinRecord): Promise<CryptoKey> =>
-  keyFromSecret(pin, unb64(record.keySalt), ROUNDS);
+export const deriveKey = async (pin: string, record: PinRecord): Promise<ProfileKey> => ({
+  key: await keyFromSecret(pin, unb64(record.keySalt), ROUNDS),
+  keySalt: record.keySalt,
+});
 
 /** The one key in memory: the active, unlocked profile's. */
-let held: { profileId: string; key: CryptoKey } | null = null;
+let held: { profileId: string; key: ProfileKey } | null = null;
 
-export const holdKey = (profileId: string, key: CryptoKey): void => {
+export const holdKey = (profileId: string, key: ProfileKey): void => {
   held = { profileId, key };
 };
 
@@ -63,16 +71,26 @@ async function openWith(key: CryptoKey | null, box: Box): Promise<unknown> {
   return decode(await openBytes(key, box.sealed));
 }
 
-/** Boxes data for a profile: sealed with its held key, plain without a PIN; throws while locked. */
-export async function seal(db: Db, profileId: string, data: unknown): Promise<Box> {
-  if (hasKey(profileId)) return sealWith(held!.key, data);
-  if ((await db.get('profiles', profileId))?.pin) throw new LockedError();
-  return sealWith(null, data);
+/**
+ * The key private data of a profile is boxed with now: null without a PIN. Throws while
+ * locked; a held key of an older PIN (changed in another tab, a restore) is dropped first.
+ */
+async function currentKey(db: Db, profileId: string): Promise<CryptoKey | null> {
+  const pin = (await db.get('profiles', profileId))?.pin;
+  const mine = held?.profileId === profileId ? held.key : null;
+  if (mine && mine.keySalt === pin?.keySalt) return mine.key;
+  if (mine) dropKey();
+  if (pin) throw new LockedError();
+  return null;
 }
+
+/** Boxes data for a profile: sealed with its held key, plain without a PIN; throws while locked. */
+export const seal = async (db: Db, profileId: string, data: unknown): Promise<Box> =>
+  sealWith(await currentKey(db, profileId), data);
 
 /** The data in a box of a profile; throws while locked, on a wrong key and on changed data. */
 export const open = (profileId: string, box: Box): Promise<unknown> =>
-  openWith(hasKey(profileId) ? held!.key : null, box);
+  openWith(hasKey(profileId) ? held!.key.key : null, box);
 
 export async function putPrivate(db: Db, rec: Omit<PrivateRecord, 'box'>, data: unknown): Promise<void> {
   await db.put('private', { ...rec, box: await seal(db, rec.profileId, data) });
@@ -83,12 +101,12 @@ const recordsOf = async (db: Db, profileId: string): Promise<PrivateRecord[]> =>
 
 /** The readable data of one kind; records the key cannot open are skipped. */
 export async function listPrivate(db: Db, profileId: string, kind: PrivateKind): Promise<{ id: string; data: unknown }[]> {
-  if (!hasKey(profileId) && (await db.get('profiles', profileId))?.pin) throw new LockedError();
+  const key = await currentKey(db, profileId);
   const out: { id: string; data: unknown }[] = [];
   for (const rec of await recordsOf(db, profileId)) {
     if (rec.kind !== kind) continue;
     try {
-      out.push({ id: rec.id, data: await open(profileId, rec.box) });
+      out.push({ id: rec.id, data: await openWith(key, rec.box) });
     } catch {
       // Changed or sealed with another key: unreadable for good.
     }
@@ -115,14 +133,14 @@ export async function exportPrivate(db: Db, profileIds: ReadonlySet<string>): Pr
 export async function reboxed(
   db: Db,
   profileId: string,
-  from: CryptoKey | null,
-  to: CryptoKey | null,
+  from: ProfileKey | null,
+  to: ProfileKey | null,
 ): Promise<{ put: PrivateRecord[]; drop: string[] }> {
   const put: PrivateRecord[] = [];
   const drop: string[] = [];
   for (const rec of await recordsOf(db, profileId)) {
     try {
-      put.push({ ...rec, box: await sealWith(to, await openWith(from, rec.box)) });
+      put.push({ ...rec, box: await sealWith(to?.key ?? null, await openWith(from?.key ?? null, rec.box)) });
     } catch {
       drop.push(rec.id);
     }

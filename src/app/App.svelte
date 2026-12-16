@@ -68,6 +68,7 @@
 
   /** Desktop letter shortcuts; never while typing or while a modal sheet is open (Esc closes those). */
   function shortcut(e: KeyboardEvent): void {
+    if (lock.locked) return;
     const plain = !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey;
     const compose = plain && e.key.toLowerCase() === 'n' && currentRoute() !== 'lab' && !firstRun.open;
     const to = e.repeat ? null : shortcutRoute(e);

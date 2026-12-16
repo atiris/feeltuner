@@ -9,7 +9,7 @@ import {
   type Profile,
 } from '../domain/profile';
 import { b64, randomBytes, unb64 } from './crypto';
-import { deriveKey, dropKey, hasKey, holdKey, reboxed } from './private-store';
+import { deriveKey, dropKey, hasKey, holdKey, reboxed, type ProfileKey } from './private-store';
 import { deleteSetting, getSetting, identityKey, moodKey, relayDeviceKey, reminderKey, setSetting, statusKey, type Db } from './db';
 
 const ACTIVE = 'activeProfile';
@@ -82,7 +82,7 @@ interface LockState {
  * the old key to the new one, in one transaction, so key and data never disagree. A key held
  * for the profile follows to the new one.
  */
-async function changePin(db: Db, profile: Profile, from: CryptoKey | null, next: PinRecord | null, to: CryptoKey | null): Promise<void> {
+async function changePin(db: Db, profile: Profile, from: ProfileKey | null, next: PinRecord | null, to: ProfileKey | null): Promise<void> {
   const { put, drop } = await reboxed(db, profile.id, from, to);
   const { pin: _pin, ...rest } = profile;
   const tx = db.transaction(['profiles', 'settings', 'private'], 'readwrite');
@@ -101,7 +101,7 @@ async function changePin(db: Db, profile: Profile, from: CryptoKey | null, next:
  * Sets a PIN; a profile that has one must pass it as `oldPin`. Returns the new private key
  * (the caller holds it when the profile is in use), or null when refused.
  */
-export async function setPin(db: Db, id: string, pin: string, oldPin?: string): Promise<CryptoKey | null> {
+export async function setPin(db: Db, id: string, pin: string, oldPin?: string): Promise<ProfileKey | null> {
   const profile = await getProfile(db, id);
   if (!profile || !isValidPin(pin)) return null;
   if (profile.pin && (oldPin === undefined || !(await pinMatches(profile.pin, oldPin)))) return null;

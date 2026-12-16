@@ -146,6 +146,15 @@ describe('backup', () => {
 
     const without = await collectBackup(from);
     expect(without.private).toBeUndefined();
+
+    // A device whose owner has its own PIN keeps it: the file's PIN and records stay out.
+    const guarded = await fresh();
+    await addTestProfile(guarded, OWNER_ID, 'owner');
+    await setPin(guarded, OWNER_ID, '5678');
+    expect(await mergeBackup(guarded, withDiary)).toMatchObject({ diary: 'skipped' });
+    expect((await unlockProfile(guarded, OWNER_ID, '1234')).ok).toBe(false);
+    expect((await unlockProfile(guarded, OWNER_ID, '5678')).ok).toBe(true);
+    dropKey();
   });
 
   it('carries the kinds, body and day data, and the day areas through an export', async () => {

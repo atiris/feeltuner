@@ -36,14 +36,17 @@ export function settleLock(): void {
 /** Unlocks the profile in use with its PIN (with the PIN lockout). */
 export async function unlock(pin: string): Promise<PinCheck> {
   const started = epoch;
-  const check = await unlockProfile(await getDb(), session.profile.id, pin);
-  if (check.ok && started === epoch) settleLock();
+  const id = session.profile.id;
+  const check = await unlockProfile(await getDb(), id, pin);
+  if (check.ok && started === epoch && id === session.profile.id) settleLock();
   else if (check.ok) dropKey();
   return check;
 }
 
 function idle(): void {
-  if (!lock.locked && session.profile.pin && Date.now() - lastInput >= delayMs()) lockNow();
+  const since = Date.now() - lastInput;
+  // A clock set back counts as time gone by.
+  if (!lock.locked && session.profile.pin && (since >= delayMs() || since < 0)) lockNow();
 }
 
 /** Watches input and visibility; returns the cleanup. */

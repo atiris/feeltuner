@@ -38,7 +38,18 @@ routes, tests, specs.
       uses the profile key until step 2 removes it. Restore: a profile's private records
       come along only when the device has none of its own; sealed ones bring their PIN.
       The readable export never carries private records.
-- [ ] Review subagent on the diff; fix confirmed findings; crypto round-trip tests.
+- [x] Review subagent on the diff; fix confirmed findings; crypto round-trip tests.
+      Done (Sonnet review, no critical findings). Fixed: a backup never replaces or
+      removes a PIN set on the device (only none or the identical one; it could hand an
+      attacker-known PIN to the owner); a held key carries its PIN's `keySalt`
+      (`ProfileKey`) and `seal`/`listPrivate` drop a stale one (PIN changed in another
+      tab) instead of sealing with it; an unlock that lands after a profile switch is not
+      applied; shortcuts are off while locked; a clock set back locks; PIN salts from a
+      file must be base64. Tests: `private-store.test.ts` (fresh nonce, per-profile key,
+      stale key), backup keeps a local PIN. Left for the backlog: AES-GCM additional data
+      binding a box to its record, the `private` store keyed by id alone, the lockout
+      counter inside `setPin`/`clearPin` (the UI checks with `checkPin` first). Accepted:
+      a 4-digit PIN guards against a casual look, not an offline attack on a DB copy.
 
 ### Step 2 - Relationship needs, the partner and intimate types
 - [ ] "Love languages" become **Relationship needs** (sk "Vzťahové potreby") in code,
