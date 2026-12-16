@@ -1,0 +1,47 @@
+{
+  "id": "rest_or_doctor",
+  "goal": "body",
+  "for": "self",
+  "intent": {},
+  "triggers": {
+    "areas": [
+      "health"
+    ],
+    "areasOften": {
+      "areas": [
+        "health"
+      ],
+      "min": 3
+    }
+  },
+  "steps": [
+    "1",
+    "2",
+    "3"
+  ],
+  "variants": [
+    "gentle"
+  ],
+  "sources": [],
+  "fixtures": {
+    "must": [
+      {
+        "name": "worry about health",
+        "feelings": {
+          "worry": 2
+        },
+        "areas": [
+          "health"
+        ]
+      }
+    ],
+    "mustNot": [
+      {
+        "name": "worry, no area",
+        "feelings": {
+          "worry": 2
+        }
+      }
+    ]
+  }
+}

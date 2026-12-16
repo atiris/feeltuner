@@ -1,0 +1,42 @@
+{
+  "id": "save_what_worked",
+  "goal": "anchor",
+  "for": "self",
+  "intent": {
+    "lowDays": true
+  },
+  "triggers": {
+    "concepts": [
+      "relief",
+      "confidence",
+      "pride"
+    ]
+  },
+  "steps": [
+    "1",
+    "2",
+    "3"
+  ],
+  "variants": [
+    "gentle"
+  ],
+  "sources": [],
+  "fixtures": {
+    "must": [
+      {
+        "name": "relief",
+        "feelings": {
+          "relief": 3
+        }
+      }
+    ],
+    "mustNot": [
+      {
+        "name": "fear",
+        "feelings": {
+          "fear": 3
+        }
+      }
+    ]
+  }
+}

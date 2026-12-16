@@ -1,0 +1,41 @@
+{
+  "id": "kids_calm_first",
+  "goal": "body",
+  "for": "self",
+  "intent": {},
+  "triggers": {
+    "areas": [
+      "kids"
+    ]
+  },
+  "steps": [
+    "1",
+    "2",
+    "3"
+  ],
+  "variants": [
+    "gentle"
+  ],
+  "sources": [],
+  "fixtures": {
+    "must": [
+      {
+        "name": "anger with the kids",
+        "feelings": {
+          "anger": 3
+        },
+        "areas": [
+          "kids"
+        ]
+      }
+    ],
+    "mustNot": [
+      {
+        "name": "anger, no area",
+        "feelings": {
+          "anger": 3
+        }
+      }
+    ]
+  }
+}

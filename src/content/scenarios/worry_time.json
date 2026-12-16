@@ -1,0 +1,52 @@
+{
+  "id": "worry_time",
+  "goal": "understand",
+  "for": "self",
+  "intent": {
+    "calmLow": true,
+    "openThoughts": true
+  },
+  "triggers": {
+    "concepts": [
+      "worry",
+      "anxiety"
+    ],
+    "intensity": [
+      1,
+      3
+    ]
+  },
+  "avoid_when": {
+    "concepts": [
+      "panic"
+    ]
+  },
+  "steps": [
+    "1",
+    "2",
+    "3"
+  ],
+  "variants": [
+    "gentle"
+  ],
+  "sources": [],
+  "fixtures": {
+    "must": [
+      {
+        "name": "mild worry",
+        "feelings": {
+          "worry": 2
+        }
+      }
+    ],
+    "mustNot": [
+      {
+        "name": "worry with panic",
+        "feelings": {
+          "worry": 2,
+          "panic": 2
+        }
+      }
+    ]
+  }
+}

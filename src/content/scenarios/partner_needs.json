@@ -1,0 +1,54 @@
+{
+  "id": "partner_needs",
+  "goal": "understand",
+  "for": "self",
+  "intent": {
+    "relNeedMissed": true
+  },
+  "triggers": {
+    "areas": [
+      "partner"
+    ]
+  },
+  "avoid_when": {
+    "concepts": [
+      "panic"
+    ]
+  },
+  "steps": [
+    "1",
+    "2",
+    "3"
+  ],
+  "variants": [
+    "gentle"
+  ],
+  "sources": [],
+  "fixtures": {
+    "must": [
+      {
+        "name": "partner, missed closeness",
+        "feelings": {
+          "sadness": 3
+        },
+        "areas": [
+          "partner"
+        ],
+        "partnerNeeds": [
+          "closeness"
+        ]
+      }
+    ],
+    "mustNot": [
+      {
+        "name": "partner with panic",
+        "feelings": {
+          "panic": 3
+        },
+        "areas": [
+          "partner"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "id": "reach_out",
+  "goal": "reconnect",
+  "for": "self",
+  "intent": {
+    "sources": [
+      {
+        "tag": "people_close",
+        "sign": "+"
+      }
+    ]
+  },
+  "triggers": {
+    "concepts": [
+      "hopelessness",
+      "loneliness",
+      "felt_overlooked",
+      "grief",
+      "felt_rejected"
+    ]
+  },
+  "steps": [
+    "1",
+    "2",
+    "3"
+  ],
+  "variants": [
+    "gentle"
+  ],
+  "sources": [],
+  "fixtures": {
+    "must": [
+      {
+        "name": "lonely",
+        "feelings": {
+          "loneliness": 3
+        }
+      }
+    ],
+    "mustNot": [
+      {
+        "name": "quiet joy",
+        "feelings": {
+          "joy": 3
+        }
+      }
+    ]
+  }
+}

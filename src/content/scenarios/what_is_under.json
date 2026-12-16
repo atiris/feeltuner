@@ -1,0 +1,46 @@
+{
+  "id": "what_is_under",
+  "goal": "understand",
+  "for": "self",
+  "intent": {},
+  "triggers": {
+    "concepts": [
+      "anger",
+      "irritation",
+      "resentment"
+    ]
+  },
+  "avoid_when": {
+    "concepts": [
+      "panic"
+    ]
+  },
+  "steps": [
+    "1",
+    "2",
+    "3"
+  ],
+  "variants": [
+    "gentle"
+  ],
+  "sources": [],
+  "fixtures": {
+    "must": [
+      {
+        "name": "mild irritation",
+        "feelings": {
+          "irritation": 2
+        }
+      }
+    ],
+    "mustNot": [
+      {
+        "name": "irritation with panic",
+        "feelings": {
+          "irritation": 2,
+          "panic": 2
+        }
+      }
+    ]
+  }
+}

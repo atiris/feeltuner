@@ -1,0 +1,51 @@
+{
+  "id": "say_boundary",
+  "goal": "express",
+  "for": "self",
+  "intent": {},
+  "triggers": {
+    "concepts": [
+      "resentment",
+      "irritation",
+      "disapproval",
+      "contempt"
+    ]
+  },
+  "avoid_when": {
+    "concepts": [
+      "panic",
+      "fear"
+    ],
+    "families": [
+      "threat"
+    ]
+  },
+  "steps": [
+    "1",
+    "2",
+    "3"
+  ],
+  "variants": [
+    "gentle"
+  ],
+  "sources": [],
+  "fixtures": {
+    "must": [
+      {
+        "name": "disapproval",
+        "feelings": {
+          "disapproval": 3
+        }
+      }
+    ],
+    "mustNot": [
+      {
+        "name": "resentment with fear",
+        "feelings": {
+          "resentment": 3,
+          "fear": 3
+        }
+      }
+    ]
+  }
+}

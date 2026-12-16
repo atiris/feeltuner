@@ -1,0 +1,55 @@
+{
+  "id": "knot_grounding",
+  "goal": "body",
+  "for": "self",
+  "intent": {},
+  "triggers": {
+    "body": [
+      {
+        "regions": [
+          "stomach",
+          "belly"
+        ],
+        "sensations": [
+          "tight",
+          "butterflies",
+          "ache",
+          "heavy"
+        ]
+      }
+    ]
+  },
+  "steps": [
+    "1",
+    "2",
+    "3"
+  ],
+  "variants": [
+    "gentle"
+  ],
+  "sources": [],
+  "fixtures": {
+    "must": [
+      {
+        "name": "worry, butterflies",
+        "feelings": {
+          "worry": 3
+        },
+        "body": [
+          {
+            "region": "stomach",
+            "sensation": "butterflies"
+          }
+        ]
+      }
+    ],
+    "mustNot": [
+      {
+        "name": "worry, no body mark",
+        "feelings": {
+          "worry": 3
+        }
+      }
+    ]
+  }
+}

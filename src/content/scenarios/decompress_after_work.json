@@ -1,0 +1,54 @@
+{
+  "id": "decompress_after_work",
+  "goal": "redirect",
+  "for": "self",
+  "intent": {
+    "tension": [
+      "around"
+    ]
+  },
+  "triggers": {
+    "areas": [
+      "work"
+    ],
+    "intensity": [
+      1,
+      4
+    ]
+  },
+  "avoid_when": {
+    "concepts": [
+      "panic"
+    ]
+  },
+  "steps": [
+    "1",
+    "2",
+    "3"
+  ],
+  "variants": [
+    "gentle"
+  ],
+  "sources": [],
+  "fixtures": {
+    "must": [
+      {
+        "name": "stress from work",
+        "feelings": {
+          "stress": 2
+        },
+        "areas": [
+          "work"
+        ]
+      }
+    ],
+    "mustNot": [
+      {
+        "name": "stress, no area",
+        "feelings": {
+          "stress": 2
+        }
+      }
+    ]
+  }
+}

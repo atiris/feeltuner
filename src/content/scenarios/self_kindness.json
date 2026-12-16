@@ -1,0 +1,50 @@
+{
+  "id": "self_kindness",
+  "goal": "understand",
+  "for": "self",
+  "intent": {},
+  "triggers": {
+    "concepts": [
+      "shame",
+      "inadequacy",
+      "felt_rejected",
+      "guilt"
+    ],
+    "districts": [
+      "mirror"
+    ]
+  },
+  "avoid_when": {
+    "concepts": [
+      "panic"
+    ]
+  },
+  "steps": [
+    "1",
+    "2",
+    "3"
+  ],
+  "variants": [
+    "gentle"
+  ],
+  "sources": [],
+  "fixtures": {
+    "must": [
+      {
+        "name": "shame",
+        "feelings": {
+          "shame": 3
+        }
+      }
+    ],
+    "mustNot": [
+      {
+        "name": "shame with panic",
+        "feelings": {
+          "shame": 3,
+          "panic": 2
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "id": "child_name_feeling",
+  "goal": "understand",
+  "for": "child",
+  "intent": {},
+  "triggers": {},
+  "steps": [
+    "1",
+    "2",
+    "3"
+  ],
+  "variants": [
+    "gentle"
+  ],
+  "sources": [],
+  "fixtures": {
+    "must": [
+      {
+        "name": "surprised child",
+        "feelings": {
+          "surprise": 3
+        }
+      }
+    ],
+    "mustNot": [
+      {
+        "name": "own surprise",
+        "feelings": {
+          "surprise": 3
+        },
+        "audience": "self"
+      }
+    ]
+  }
+}

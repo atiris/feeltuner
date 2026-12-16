@@ -1,0 +1,55 @@
+{
+  "id": "shoulders_release",
+  "goal": "body",
+  "for": "self",
+  "intent": {},
+  "triggers": {
+    "body": [
+      {
+        "regions": [
+          "shoulders",
+          "back",
+          "head"
+        ],
+        "sensations": [
+          "heavy",
+          "tight",
+          "ache"
+        ]
+      }
+    ]
+  },
+  "steps": [
+    "1",
+    "2",
+    "3"
+  ],
+  "variants": [
+    "gentle"
+  ],
+  "sources": [],
+  "fixtures": {
+    "must": [
+      {
+        "name": "stress, heavy shoulders",
+        "feelings": {
+          "stress": 3
+        },
+        "body": [
+          {
+            "region": "shoulders",
+            "sensation": "heavy"
+          }
+        ]
+      }
+    ],
+    "mustNot": [
+      {
+        "name": "stress, no body mark",
+        "feelings": {
+          "stress": 3
+        }
+      }
+    ]
+  }
+}

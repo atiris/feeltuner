@@ -1,0 +1,45 @@
+{
+  "id": "gentle_apology",
+  "goal": "express",
+  "for": "self",
+  "intent": {},
+  "triggers": {
+    "concepts": [
+      "guilt",
+      "embarrassment"
+    ]
+  },
+  "avoid_when": {
+    "concepts": [
+      "panic"
+    ]
+  },
+  "steps": [
+    "1",
+    "2",
+    "3"
+  ],
+  "variants": [
+    "gentle"
+  ],
+  "sources": [],
+  "fixtures": {
+    "must": [
+      {
+        "name": "embarrassed",
+        "feelings": {
+          "embarrassment": 3
+        }
+      }
+    ],
+    "mustNot": [
+      {
+        "name": "embarrassed with panic",
+        "feelings": {
+          "embarrassment": 3,
+          "panic": 2
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "id": "talk_to_colleague",
+  "goal": "express",
+  "for": "self",
+  "intent": {
+    "tension": [
+      "around"
+    ]
+  },
+  "triggers": {
+    "areas": [
+      "work"
+    ]
+  },
+  "avoid_when": {
+    "concepts": [
+      "panic",
+      "fear"
+    ]
+  },
+  "steps": [
+    "1",
+    "2",
+    "3"
+  ],
+  "variants": [
+    "gentle"
+  ],
+  "sources": [],
+  "fixtures": {
+    "must": [
+      {
+        "name": "irritation at work, tension around",
+        "feelings": {
+          "irritation": 2
+        },
+        "areas": [
+          "work"
+        ],
+        "tension": [
+          "around"
+        ]
+      }
+    ],
+    "mustNot": [
+      {
+        "name": "work with fear",
+        "feelings": {
+          "fear": 2
+        },
+        "areas": [
+          "work"
+        ]
+      }
+    ]
+  }
+}

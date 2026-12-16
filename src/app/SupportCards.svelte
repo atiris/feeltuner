@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { model } from '../domain/model';
+  import { model, scenarioStepKey, scenarioTitleKey, type Variant } from '../domain/model';
   import type { Suggestion } from '../ai/suggest';
   import { t, type MessageKey } from './i18n.svelte';
 
@@ -18,6 +18,9 @@
   let step = $state(1);
 
   const scenario = $derived(model.scenarios.find((s) => s.id === openId));
+  /** The picked shade of a scenario's advice; the first listed when the answer named none. */
+  const variantOf = (id: string): Variant =>
+    result.variants?.[result.scenarioIds.indexOf(id)] ?? model.scenarios.find((s) => s.id === id)!.variants[0]!;
 
   function open(id: string): void {
     openId = id;
@@ -32,17 +35,17 @@
     {#if scenario}
       <div class="card" data-testid="support-card" data-scenario={scenario.id}>
         <span class="goal">{msg(`whatnow.goal.${scenario.goal}`)}</span>
-        <strong>{msg(`support.${scenario.id}.name`)}</strong>
+        <strong>{msg(scenarioTitleKey(scenario.id, variantOf(scenario.id)))}</strong>
         {#if scenario.pacer}
           <div class="pacer" role="img" aria-label={t('support.pacer')}><span class="drop"></span></div>
         {/if}
-        <p class="muted">{t('support.step')} {step} / {scenario.steps}</p>
-        <p data-testid="support-step">{msg(`support.${scenario.id}.step.${step}`)}</p>
+        <p class="muted">{t('support.step')} {step} / {scenario.steps.length}</p>
+        <p data-testid="support-step">{msg(scenarioStepKey(scenario.id, variantOf(scenario.id), scenario.steps[step - 1]!))}</p>
         <div class="actions">
           <button type="button" class="btn soft" disabled={step === 1} onclick={() => (step -= 1)}>
             {t('support.back')}
           </button>
-          {#if step < scenario.steps}
+          {#if step < scenario.steps.length}
             <button type="button" class="btn" onclick={() => (step += 1)}>{t('support.next')}</button>
           {:else}
             <button type="button" class="btn" onclick={() => (openId = null)}>{t('support.done')}</button>
@@ -53,7 +56,7 @@
       <ul class="list">
         {#each result.scenarioIds as id, i (id)}
           <li class="card">
-            <strong>{msg(`support.${id}.name`)}</strong>
+            <strong>{msg(scenarioTitleKey(id, variantOf(id)))}</strong>
             <p class="muted">{reason(result.reasonCodes[i]!)}</p>
             <button type="button" class="btn soft small" onclick={() => open(id)} data-scenario={id}>
               {t('support.start')}

@@ -1,0 +1,39 @@
+{
+  "id": "stay_near",
+  "goal": "body",
+  "for": "close",
+  "intent": {},
+  "triggers": {
+    "intensity": [
+      4,
+      5
+    ]
+  },
+  "steps": [
+    "1",
+    "2",
+    "3"
+  ],
+  "variants": [
+    "gentle"
+  ],
+  "sources": [],
+  "fixtures": {
+    "must": [
+      {
+        "name": "someone close in strong fear",
+        "feelings": {
+          "fear": 4
+        }
+      }
+    ],
+    "mustNot": [
+      {
+        "name": "someone close a little afraid",
+        "feelings": {
+          "fear": 2
+        }
+      }
+    ]
+  }
+}

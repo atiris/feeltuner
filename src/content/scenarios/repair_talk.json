@@ -1,0 +1,47 @@
+{
+  "id": "repair_talk",
+  "goal": "reconnect",
+  "for": "self",
+  "intent": {},
+  "triggers": {
+    "concepts": [
+      "betrayed",
+      "felt_misunderstood",
+      "resentment"
+    ]
+  },
+  "avoid_when": {
+    "concepts": [
+      "panic",
+      "fear"
+    ]
+  },
+  "steps": [
+    "1",
+    "2",
+    "3"
+  ],
+  "variants": [
+    "gentle"
+  ],
+  "sources": [],
+  "fixtures": {
+    "must": [
+      {
+        "name": "betrayed",
+        "feelings": {
+          "betrayed": 3
+        }
+      }
+    ],
+    "mustNot": [
+      {
+        "name": "betrayed with fear",
+        "feelings": {
+          "betrayed": 3,
+          "fear": 3
+        }
+      }
+    ]
+  }
+}

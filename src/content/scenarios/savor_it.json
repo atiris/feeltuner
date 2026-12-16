@@ -1,0 +1,47 @@
+{
+  "id": "savor_it",
+  "goal": "anchor",
+  "for": "self",
+  "intent": {
+    "lowDays": true
+  },
+  "triggers": {
+    "concepts": [
+      "joy",
+      "contentment",
+      "relief",
+      "pride"
+    ],
+    "districts": [
+      "bright",
+      "harbor"
+    ]
+  },
+  "steps": [
+    "1",
+    "2",
+    "3"
+  ],
+  "variants": [
+    "gentle"
+  ],
+  "sources": [],
+  "fixtures": {
+    "must": [
+      {
+        "name": "joy",
+        "feelings": {
+          "joy": 3
+        }
+      }
+    ],
+    "mustNot": [
+      {
+        "name": "sadness",
+        "feelings": {
+          "sadness": 3
+        }
+      }
+    ]
+  }
+}

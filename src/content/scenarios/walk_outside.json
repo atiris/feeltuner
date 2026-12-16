@@ -1,0 +1,80 @@
+{
+  "id": "walk_outside",
+  "goal": "redirect",
+  "for": "self",
+  "intent": {
+    "sources": [
+      {
+        "tag": "nature",
+        "sign": "+"
+      }
+    ],
+    "env": [
+      "outside",
+      "nature"
+    ]
+  },
+  "triggers": {
+    "concepts": [
+      "sadness",
+      "boredom",
+      "stress",
+      "frustration"
+    ],
+    "intensity": [
+      1,
+      4
+    ]
+  },
+  "avoid_when": {
+    "concepts": [
+      "panic"
+    ]
+  },
+  "steps": [
+    "1",
+    "2",
+    "3"
+  ],
+  "variants": [
+    "gentle"
+  ],
+  "sources": [],
+  "fixtures": {
+    "must": [
+      {
+        "name": "mild sadness",
+        "feelings": {
+          "sadness": 2
+        }
+      },
+      {
+        "name": "joy after days indoors",
+        "feelings": {
+          "joy": 3
+        },
+        "env": [
+          "screens",
+          "daylight"
+        ]
+      }
+    ],
+    "mustNot": [
+      {
+        "name": "heavy sadness",
+        "feelings": {
+          "sadness": 5
+        }
+      },
+      {
+        "name": "joy after a day outside",
+        "feelings": {
+          "joy": 3
+        },
+        "env": [
+          "nature"
+        ]
+      }
+    ]
+  }
+}

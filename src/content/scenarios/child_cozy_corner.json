@@ -1,0 +1,40 @@
+{
+  "id": "child_cozy_corner",
+  "goal": "redirect",
+  "for": "child",
+  "intent": {},
+  "triggers": {
+    "concepts": [
+      "sadness",
+      "boredom",
+      "loneliness"
+    ]
+  },
+  "steps": [
+    "1",
+    "2",
+    "3"
+  ],
+  "variants": [
+    "gentle"
+  ],
+  "sources": [],
+  "fixtures": {
+    "must": [
+      {
+        "name": "sad child",
+        "feelings": {
+          "sadness": 3
+        }
+      }
+    ],
+    "mustNot": [
+      {
+        "name": "afraid child",
+        "feelings": {
+          "fear": 3
+        }
+      }
+    ]
+  }
+}

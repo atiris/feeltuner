@@ -1,0 +1,57 @@
+{
+  "id": "self_care_pause",
+  "goal": "redirect",
+  "for": "self",
+  "intent": {
+    "sources": [
+      {
+        "tag": "music",
+        "sign": "+"
+      }
+    ]
+  },
+  "triggers": {
+    "areas": [
+      "self"
+    ],
+    "intensity": [
+      1,
+      4
+    ]
+  },
+  "avoid_when": {
+    "concepts": [
+      "panic"
+    ]
+  },
+  "steps": [
+    "1",
+    "2",
+    "3"
+  ],
+  "variants": [
+    "gentle"
+  ],
+  "sources": [],
+  "fixtures": {
+    "must": [
+      {
+        "name": "sad about oneself",
+        "feelings": {
+          "sadness": 2
+        },
+        "areas": [
+          "self"
+        ]
+      }
+    ],
+    "mustNot": [
+      {
+        "name": "sadness, no area",
+        "feelings": {
+          "sadness": 2
+        }
+      }
+    ]
+  }
+}

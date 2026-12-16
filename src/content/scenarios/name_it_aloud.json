@@ -1,0 +1,42 @@
+{
+  "id": "name_it_aloud",
+  "goal": "understand",
+  "for": "self",
+  "intent": {},
+  "triggers": {
+    "families": [
+      "mixed"
+    ],
+    "concepts": [
+      "surprise",
+      "emptiness"
+    ]
+  },
+  "steps": [
+    "1",
+    "2",
+    "3"
+  ],
+  "variants": [
+    "gentle"
+  ],
+  "sources": [],
+  "fixtures": {
+    "must": [
+      {
+        "name": "surprise",
+        "feelings": {
+          "surprise": 3
+        }
+      }
+    ],
+    "mustNot": [
+      {
+        "name": "quiet joy",
+        "feelings": {
+          "joy": 3
+        }
+      }
+    ]
+  }
+}

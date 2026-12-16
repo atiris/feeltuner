@@ -8,10 +8,22 @@ processing of anyone's data elsewhere. The app must stay fully useful without it
 
 ## Support scenarios (playbooks)
 
-Language-neutral in `src/content/model.json`, texts per locale:
+One language-neutral file per scenario, `src/content/scenarios/<id>.json` (the schema is
+`Scenario` in `src/domain/model.ts`, checked against every file by
+`src/domain/scenario-fixtures.test.ts`), texts per locale under
+`scenario.<id>.<variant>.title|step.<stepId>`:
 
 - `id`, `goal` (calm the body, understand, express / set a boundary, redirect,
   reconnect, anchor), `for` (self / someone close / child)
+- `intent`: the pattern it is meant for as signals beyond the triggers (rising tension
+  in a circle, a relationship need missed, energy sources with sign, environment chips
+  missing, low calm, many open thoughts, a low value, low days without anchors); one
+  weight table in `src/domain/support.ts`
+- `variants`: shades of the advice (`short`, `gentle`, `practical`), at least one; the
+  rules pick the first listed
+- `sources`: the research basis, each with the day it was checked
+- `fixtures`: fictional compact histories that must / must not put the scenario in the
+  rule engine's top 3; the fixture test runs every one
 - `triggers`: concepts, families, blends, districts, intensity range, duration
   (e.g. same district 5+ days), body states, body map marks (region + sensation,
   e.g. chest + tight), life areas (e.g. work 4+ entries this week), share flags
@@ -36,7 +48,7 @@ solves languages and keeps advice within reviewed content.
    feelings with English labels and intensity, body map marks and life areas of the
    current entry, 14-day district and trend, frequent concepts, frequent areas and
    body regions, what helped before) plus the eligible scenarios as `id: one-line English
-   summary`. Output: JSON per the schema above, parsed and validated; anything invalid
+   summary` with their variant ids. Output: JSON per the schema above, parsed and validated; anything invalid
    falls back to the rule engine. Notes and free text are never sent to the model.
    The settings name exactly this list (what is read, what never is, nothing leaves
    the device), because people hesitate with AI over what it sees.

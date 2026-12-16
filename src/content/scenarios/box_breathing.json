@@ -1,0 +1,49 @@
+{
+  "id": "box_breathing",
+  "goal": "body",
+  "for": "self",
+  "intent": {
+    "calmLow": true,
+    "openThoughts": true
+  },
+  "triggers": {
+    "concepts": [
+      "panic",
+      "anxiety",
+      "stress",
+      "fear"
+    ],
+    "intensity": [
+      3,
+      5
+    ]
+  },
+  "steps": [
+    "1",
+    "2",
+    "3"
+  ],
+  "pacer": true,
+  "variants": [
+    "gentle"
+  ],
+  "sources": [],
+  "fixtures": {
+    "must": [
+      {
+        "name": "strong stress",
+        "feelings": {
+          "stress": 4
+        }
+      }
+    ],
+    "mustNot": [
+      {
+        "name": "mild stress",
+        "feelings": {
+          "stress": 2
+        }
+      }
+    ]
+  }
+}

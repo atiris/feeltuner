@@ -1,0 +1,43 @@
+{
+  "id": "child_calm_breath",
+  "goal": "body",
+  "for": "child",
+  "intent": {},
+  "triggers": {
+    "concepts": [
+      "fear",
+      "anxiety",
+      "anger",
+      "worry"
+    ]
+  },
+  "steps": [
+    "1",
+    "2",
+    "3"
+  ],
+  "pacer": true,
+  "variants": [
+    "gentle"
+  ],
+  "sources": [],
+  "fixtures": {
+    "must": [
+      {
+        "name": "afraid child",
+        "feelings": {
+          "fear": 3
+        }
+      }
+    ],
+    "mustNot": [
+      {
+        "name": "own fear",
+        "feelings": {
+          "fear": 3
+        },
+        "audience": "self"
+      }
+    ]
+  }
+}

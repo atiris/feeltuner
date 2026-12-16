@@ -1,6 +1,11 @@
 import raw from '../content/model.json';
 import { isArea } from './area';
-import { isRegion, isSensation, type BodyTrigger } from './body';
+import { isRegion, isSensation, type BodyMark, type BodyTrigger } from './body';
+import { scenarioFiles } from '../content/scenarios';
+import type { Circle } from './people';
+import type { RelationshipNeed } from './share';
+import type { Source } from './sources';
+import type { EnvChip, ValueId } from './compass';
 
 /**
  * The language-neutral emotion model (.specify/emotion-model.md). Every text lives in
@@ -150,11 +155,76 @@ export const SUPPORT_GOALS = [...GOALS, 'reconnect'] as const;
 export type SupportGoal = (typeof SUPPORT_GOALS)[number];
 export type SupportFor = 'self' | 'close' | 'child';
 
-/** A support playbook (.specify/ai-support.md); its texts live under `support.<id>.*`. */
+/** Shades of one scenario's advice; each has its own texts, the rules pick the first listed. */
+export const VARIANTS = ['short', 'gentle', 'practical'] as const;
+export type Variant = (typeof VARIANTS)[number];
+
+/**
+ * The patterns beyond `triggers` a scenario is meant for, read from the signals plans
+ * 54-63 added to `SupportInput`; the weight of each lives in one table in `support.ts`.
+ */
+export interface ScenarioIntent {
+  /** Circles whose rising tension it answers. */
+  tension?: Circle[];
+  /** A relationship need missed again and again lately. */
+  relNeedMissed?: boolean;
+  /** Energy source tags with the sign they were recorded with. */
+  sources?: Source[];
+  /** Environment chips whose absence over the recorded days it answers. */
+  env?: EnvChip[];
+  /** Calm of 3 or less on 2 of the last 3 days. */
+  calmLow?: boolean;
+  /** Many open parked thoughts. */
+  openThoughts?: boolean;
+  /** A value of the latest compass at 3 or below. */
+  valueLow?: boolean;
+  /** Low days lately without an anchor or a win. */
+  lowDays?: boolean;
+}
+
+/**
+ * A fictional compact history for the fixture test (and the dev model eval): the state of
+ * the moment plus the signals, which `fixtureInput` in `support.ts` turns into a `SupportInput`.
+ */
+export interface ScenarioFixture {
+  name: string;
+  /** Concept id -> intensity 1..5. */
+  feelings?: Record<string, number>;
+  bodyStates?: string[];
+  body?: BodyMark[];
+  areas?: string[];
+  district?: string;
+  /** Defaults to the scenario's own audience. */
+  audience?: SupportFor;
+  /** Past entries of the last 7 days per area: `{ "work": 4 }`. */
+  areasWeek?: Record<string, number>;
+  tension?: Circle[];
+  partnerNeeds?: RelationshipNeed[];
+  anchorDays?: number;
+  /** Calm digits of the day records, today first. */
+  calm?: number[];
+  parked?: number;
+  /** Source tags of the last 3 days. */
+  sources?: Source[];
+  /** The profile's top `+` tags with the district they went with. */
+  plus?: { tag: string; district: string }[];
+  env?: EnvChip[];
+  valueLow?: ValueId;
+}
+
+const STEP_ID = /^[a-z0-9_]+$/;
+export const scenarioTitleKey = (id: string, variant: Variant): string => `scenario.${id}.${variant}.title`;
+export const scenarioStepKey = (id: string, variant: Variant, step: string): string => `scenario.${id}.${variant}.step.${step}`;
+
+/**
+ * A support playbook (.specify/ai-support.md), one file per scenario in `src/content/scenarios/`;
+ * its texts live under `scenario.<id>.<variant>.title|step.<stepId>`.
+ */
 export interface Scenario {
   id: string;
   goal: SupportGoal;
   for: SupportFor;
+  intent: ScenarioIntent;
   triggers: {
     concepts?: string[];
     families?: FamilyId[];
@@ -169,11 +239,17 @@ export interface Scenario {
     /** Inclusive [min, max] of the strongest current feeling, 1..5. */
     intensity?: [number, number];
   };
-  /** Number of guided steps; each has a locale text. */
-  steps: number;
+  /** Ordered ids of the guided steps; every variant has a text for each. */
+  steps: string[];
   /** Draw the breathing pacer beside the steps. */
   pacer?: boolean;
   avoid_when?: { concepts?: string[]; families?: FamilyId[] };
+  /** At least one; the first is the rules' pick. */
+  variants: Variant[];
+  /** The research basis, each source with the day it was last checked (YYYY-MM-DD). */
+  sources: { title: string; url: string; checked: string }[];
+  /** Histories that must and must not put the scenario in the rule engine's top 3. */
+  fixtures: { must: ScenarioFixture[]; mustNot: ScenarioFixture[] };
 }
 
 export interface Model {
@@ -294,10 +370,8 @@ export const textKeys = {
     ...a.steps.map((g) => `advice.${a.kind}.${a.id}.step.${g}`),
     `advice.${a.kind}.${a.id}.for_close`,
   ],
-  scenario: (s: Scenario) => [
-    `support.${s.id}.name`,
-    ...Array.from({ length: s.steps }, (_, i) => `support.${s.id}.step.${i + 1}`),
-  ],
+  scenario: (s: Scenario): string[] =>
+    s.variants.flatMap((v) => [scenarioTitleKey(s.id, v), ...s.steps.map((step) => scenarioStepKey(s.id, v, step))]),
 };
 
 /** Every locale key the model needs. */
@@ -455,7 +529,10 @@ export function modelErrors(m: Model): string[] {
     const at = `scenario "${s.id}"`;
     if (!SUPPORT_GOALS.includes(s.goal)) err(`${at}: unknown goal "${s.goal}"`);
     if (!['self', 'close', 'child'].includes(s.for)) err(`${at}: unknown audience`);
-    if (!Number.isInteger(s.steps) || s.steps < 2 || s.steps > 5) err(`${at}: needs 2-5 steps`);
+    if (s.steps.length < 2 || s.steps.length > 5) err(`${at}: needs 2-5 steps`);
+    if (new Set(s.steps).size !== s.steps.length || !s.steps.every((id) => STEP_ID.test(id))) err(`${at}: bad step ids`);
+    if (!s.variants.length || new Set(s.variants).size !== s.variants.length || !s.variants.every((v) => VARIANTS.includes(v)))
+      err(`${at}: bad variants`);
     for (const id of [...(s.triggers.concepts ?? []), ...(s.avoid_when?.concepts ?? [])])
       if (!concepts.has(id)) err(`${at}: unknown concept "${id}"`);
     for (const id of [...(s.triggers.families ?? []), ...(s.avoid_when?.families ?? [])])
@@ -485,4 +562,5 @@ export function validateModel(data: unknown): Model {
 }
 
 /** The app's model; validated in dev and tests, trusted in production builds. */
-export const model: Model = import.meta.env.DEV ? validateModel(raw) : (raw as unknown as Model);
+const loaded = { ...raw, scenarios: scenarioFiles };
+export const model: Model = import.meta.env.DEV ? validateModel(loaded) : (loaded as unknown as Model);

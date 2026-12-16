@@ -1,0 +1,47 @@
+{
+  "id": "evidence_check",
+  "goal": "understand",
+  "for": "self",
+  "intent": {},
+  "triggers": {
+    "concepts": [
+      "inadequacy",
+      "shame",
+      "guilt"
+    ]
+  },
+  "avoid_when": {
+    "concepts": [
+      "panic",
+      "hopelessness"
+    ]
+  },
+  "steps": [
+    "1",
+    "2",
+    "3"
+  ],
+  "variants": [
+    "gentle"
+  ],
+  "sources": [],
+  "fixtures": {
+    "must": [
+      {
+        "name": "inadequacy",
+        "feelings": {
+          "inadequacy": 3
+        }
+      }
+    ],
+    "mustNot": [
+      {
+        "name": "inadequacy with hopelessness",
+        "feelings": {
+          "inadequacy": 3,
+          "hopelessness": 3
+        }
+      }
+    ]
+  }
+}

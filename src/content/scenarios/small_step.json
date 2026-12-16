@@ -1,0 +1,48 @@
+{
+  "id": "small_step",
+  "goal": "redirect",
+  "for": "self",
+  "intent": {},
+  "triggers": {
+    "concepts": [
+      "boredom",
+      "emptiness",
+      "helplessness",
+      "sadness"
+    ],
+    "districts": [
+      "lowlands"
+    ],
+    "intensity": [
+      1,
+      3
+    ]
+  },
+  "steps": [
+    "1",
+    "2",
+    "3"
+  ],
+  "variants": [
+    "gentle"
+  ],
+  "sources": [],
+  "fixtures": {
+    "must": [
+      {
+        "name": "mild boredom",
+        "feelings": {
+          "boredom": 2
+        }
+      }
+    ],
+    "mustNot": [
+      {
+        "name": "heavy boredom",
+        "feelings": {
+          "boredom": 5
+        }
+      }
+    ]
+  }
+}

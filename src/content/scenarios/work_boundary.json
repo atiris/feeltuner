@@ -1,0 +1,60 @@
+{
+  "id": "work_boundary",
+  "goal": "express",
+  "for": "self",
+  "intent": {
+    "tension": [
+      "around"
+    ]
+  },
+  "triggers": {
+    "areas": [
+      "work"
+    ],
+    "areasOften": {
+      "areas": [
+        "work"
+      ],
+      "min": 4
+    }
+  },
+  "avoid_when": {
+    "concepts": [
+      "panic",
+      "fear"
+    ]
+  },
+  "steps": [
+    "1",
+    "2",
+    "3"
+  ],
+  "variants": [
+    "gentle"
+  ],
+  "sources": [],
+  "fixtures": {
+    "must": [
+      {
+        "name": "work again and again",
+        "feelings": {
+          "stress": 3
+        },
+        "areas": [
+          "work"
+        ],
+        "areasWeek": {
+          "work": 4
+        }
+      }
+    ],
+    "mustNot": [
+      {
+        "name": "quiet joy",
+        "feelings": {
+          "joy": 3
+        }
+      }
+    ]
+  }
+}

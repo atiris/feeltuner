@@ -1,17 +1,24 @@
 import { marksMatch, type BodyMark } from './body';
 import type { Entry, Feeling } from './entry';
-import { model as defaultModel, type Goal, type Model, type Scenario, type SupportFor } from './model';
+import {
+  model as defaultModel,
+  type Goal,
+  type Model,
+  type Scenario,
+  type ScenarioFixture,
+  type ScenarioIntent,
+  type SupportFor,
+  type Variant,
+} from './model';
 import { needsSafetyCard, usuallyHelps } from './whatnow';
 
 import { cleanAreas, type AreaId } from './area';
+import { dayKeyOf, shiftDay } from './day';
 import type { Circle } from './people';
 import { loadHigh, type LoadSignal } from './parking';
 import type { RelationshipNeed } from './share';
 import type { Source } from './sources';
 import type { EnvChip, ValueId, ValueScore } from './compass';
-
-/** The life areas a circle's tension speaks for. */
-const CIRCLE_AREAS: Record<Circle, readonly AreaId[]> = { family: ['family'], around: ['work', 'friends'] };
 
 export type ReasonCode = 'helped' | 'strong' | 'feeling' | 'body' | 'area' | 'partner' | 'family' | 'district' | 'general';
 export type Urgency = 'none' | 'gentle' | 'safety';
@@ -60,23 +67,36 @@ export interface SupportResult {
   scenarioIds: string[];
   /** One per scenario id, in the same order: why it was picked. */
   reasonCodes: ReasonCode[];
+  /**
+   * One per scenario id, in the same order: the shade of its advice. The rules pick the
+   * first listed; absent from a model answer, which then gets the first listed too.
+   */
+  variants?: Variant[];
   urgency: Urgency;
 }
 
 export const MAX_SCENARIOS = 3;
-/** Fewer anchor or win days than this in 14 days nudge the scenarios that build anchors. */
+/** Fewer anchor or win days than this in 14 days count as low days without anchors. */
 const ANCHOR_DAYS_ENOUGH = 2;
-const ANCHOR_SCENARIOS: readonly string[] = ['savor_it', 'gratitude_three', 'save_what_worked'];
-/** The scenarios a high mental load points to. */
-const LOAD_SCENARIOS: readonly string[] = ['box_breathing', 'grounding_five_senses', 'worry_time'];
 const STRONG = 4;
-/** The scenario a `+` source points to; a tag without one only shapes the pattern texts. */
-export const SOURCE_SCENARIOS: Readonly<Record<string, string>> = {
-  nature: 'walk_outside',
-  movement: 'shake_it_out',
-  music: 'self_care_pause',
-  people_close: 'reach_out',
-};
+
+/**
+ * What a matched `intent` adds to a scenario's score, and the reason it names. Every
+ * intent may offer a scenario on its own except `lowDays`, which only raises one the
+ * triggers or another intent already offer.
+ */
+const INTENT_WEIGHTS = {
+  tension: [2, 'area'],
+  relNeedMissed: [2.5, 'partner'],
+  sources: [1.5, 'general'],
+  /** A `+` tag that went with a lighter district than today's. */
+  sourcesHelped: [2, 'helped'],
+  env: [1.5, 'general'],
+  calmLow: [2, 'body'],
+  openThoughts: [2, 'body'],
+  valueLow: [2, 'general'],
+  lowDays: [1, 'general'],
+} as const satisfies Record<keyof ScenarioIntent | 'sourcesHelped', readonly [number, ReasonCode]>;
 /** Districts from the hardest to the lightest; a tag that went with a lighter one than today's helped before. */
 const DISTRICT_RANK = ['storm', 'lowlands', 'mirror', 'crossroads', 'bright', 'harbor'];
 /** Safety states offer only these goals: the body first, then people. */
@@ -120,6 +140,27 @@ function areaCountThisWeek(input: SupportInput, areas: readonly string[]): numbe
   ).length;
 }
 
+/** The intents (all but `lowDays`) the signals of the moment match, weighted by `INTENT_WEIGHTS`. */
+function intentHits(intent: ScenarioIntent, input: SupportInput): [number, ReasonCode][] {
+  const hits: [number, ReasonCode][] = [];
+  const hit = (key: Exclude<keyof typeof INTENT_WEIGHTS, 'lowDays'>) => hits.push([...INTENT_WEIGHTS[key]]);
+  const now = input.now ?? Date.now();
+  if (intent.tension?.some((c) => input.risingTension?.includes(c))) hit('tension');
+  if (intent.relNeedMissed && input.partnerNeeds?.length) hit('relNeedMissed');
+  if (intent.sources?.length && input.sources) {
+    const plus = input.sources.plus.find((p) => intent.sources!.some((s) => s.sign === '+' && s.tag === p.tag));
+    const recent = input.sources.recent.some((r) => intent.sources!.some((s) => s.sign === r.sign && s.tag === r.tag));
+    const lighter = !!plus && !!input.districtId && DISTRICT_RANK.indexOf(plus.district) > DISTRICT_RANK.indexOf(input.districtId);
+    if (lighter) hit('sourcesHelped');
+    else if (plus || recent) hit('sources');
+  }
+  if (intent.env?.length && input.env && !input.env.some((c) => intent.env!.includes(c))) hit('env');
+  if (intent.calmLow && input.load && loadHigh({ ...input.load, parked: 0 }, now)) hit('calmLow');
+  if (intent.openThoughts && input.load && loadHigh({ calm: [], focus: [], parked: input.load.parked }, now)) hit('openThoughts');
+  if (intent.valueLow && input.valueLow) hit('valueLow');
+  return hits;
+}
+
 /** The reasons the person's own data backs for a scenario, each with its score weight; empty when no trigger fits. */
 export function reasonHits(s: Scenario, input: SupportInput, m: Model = defaultModel): [number, ReasonCode][] {
   const concepts = input.feelings.map((f) => f.conceptId);
@@ -133,29 +174,16 @@ export function reasonHits(s: Scenario, input: SupportInput, m: Model = defaultM
   if (t.bodyStates?.some((id) => input.bodyStates.includes(id))) hits.push([1.5, 'body']);
   if (t.body?.some((b) => marksMatch(input.body, b))) hits.push([3.5, 'body']);
   if (t.areas?.some((id) => input.areas.includes(id))) hits.push([3, 'area']);
-  const tense: readonly string[] = (input.risingTension ?? []).flatMap((c) => CIRCLE_AREAS[c]);
-  if (t.areas?.some((id) => tense.includes(id))) hits.push([2, 'area']);
-  if (t.areas?.includes('partner') && input.partnerNeeds?.length) hits.push([2.5, 'partner']);
   if (t.areasOften && areaCountThisWeek(input, t.areasOften.areas) >= t.areasOften.min) hits.push([2.5, 'area']);
   if (input.districtId && t.districts?.includes(input.districtId)) hits.push([1.5, 'district']);
-
-  const plus = input.sources?.plus.find((p) => SOURCE_SCENARIOS[p.tag] === s.id);
-  const recentPlus = input.sources?.recent.some((r) => r.sign === '+' && SOURCE_SCENARIOS[r.tag] === s.id);
-  if (plus || recentPlus) {
-    const better = !!plus && !!input.districtId && DISTRICT_RANK.indexOf(plus.district) > DISTRICT_RANK.indexOf(input.districtId);
-    hits.push(better ? [2, 'helped'] : [1.5, 'general']);
-  }
-
-  if (input.load && LOAD_SCENARIOS.includes(s.id) && loadHigh(input.load, input.now ?? Date.now())) hits.push([2, 'body']);
-
-  if (s.id === 'walk_outside' && input.env && !input.env.some((c) => c === 'outside' || c === 'nature')) hits.push([1.5, 'general']);
+  hits.push(...intentHits(s.intent, input));
 
   const hasTriggers = Object.keys(t).some((k) => k !== 'intensity');
   if (hasTriggers && !hits.length) return [];
   if (!hasTriggers && !t.intensity) hits.push([0.1, 'general']);
   if (!hasTriggers && t.intensity) hits.push([1, 'feeling']);
 
-  if (input.anchorDays !== undefined && input.anchorDays < ANCHOR_DAYS_ENOUGH && ANCHOR_SCENARIOS.includes(s.id)) hits.push([1, 'general']);
+  if (s.intent.lowDays && input.anchorDays !== undefined && input.anchorDays < ANCHOR_DAYS_ENOUGH) hits.push([...INTENT_WEIGHTS.lowDays]);
   if (strongestOf(input) >= STRONG && s.goal === 'body') hits.push([1.5, 'strong']);
   if ((SUPPORT_HELP_GOALS as readonly string[]).includes(s.goal) && helpedGoals.has(s.goal as Goal)) hits.push([2, 'helped']);
   return hits;
@@ -182,6 +210,48 @@ export function suggestScenarios(input: SupportInput, m: Model = defaultModel): 
   return {
     scenarioIds: picked.map((p) => p.scenario.id),
     reasonCodes: picked.map((p) => p.reason),
+    variants: picked.map((p) => p.scenario.variants[0]!),
     urgency: urgencyOf(input),
+  };
+}
+
+/** A fixture's compact history as the input of the moment `now`, for the given audience unless it names one. */
+export function fixtureInput(fx: ScenarioFixture, audience: SupportFor, now: number): SupportInput {
+  const today = dayKeyOf(now);
+  const history = Object.entries(fx.areasWeek ?? {}).flatMap(([area, count]) =>
+    Array.from(
+      { length: count },
+      (_, i): Entry => ({
+        id: `${area}${i}`,
+        profileId: 'fixture',
+        kind: 'mind',
+        time: now - i * 86_400_000,
+        feelings: [],
+        bodyStates: [],
+        body: [],
+        areas: [area as AreaId],
+        tag: '',
+        note: '',
+        shareLevel: 'private',
+      }),
+    ),
+  );
+  const load = fx.calm || fx.parked !== undefined;
+  return {
+    feelings: Object.entries(fx.feelings ?? {}).map(([conceptId, intensity]) => ({ conceptId, intensity })),
+    bodyStates: fx.bodyStates ?? [],
+    body: fx.body ?? [],
+    areas: fx.areas ?? [],
+    districtId: fx.district ?? null,
+    now,
+    history,
+    audience: fx.audience ?? audience,
+    ...(fx.tension ? { risingTension: fx.tension } : {}),
+    ...(fx.partnerNeeds ? { partnerNeeds: fx.partnerNeeds } : {}),
+    ...(fx.anchorDays !== undefined ? { anchorDays: fx.anchorDays } : {}),
+    ...(load ? { load: { calm: (fx.calm ?? []).map((value, i) => ({ day: shiftDay(today, -i), value })), focus: [], parked: fx.parked ?? 0 } } : {}),
+    ...(fx.sources || fx.plus ? { sources: { recent: fx.sources ?? [], plus: fx.plus ?? [] } } : {}),
+    ...(fx.env ? { env: fx.env } : {}),
+    ...(fx.valueLow ? { valueLow: fx.valueLow, lowestValue: { value: fx.valueLow, score: 2 } } : {}),
   };
 }

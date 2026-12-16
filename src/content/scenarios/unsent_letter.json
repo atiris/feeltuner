@@ -1,0 +1,45 @@
+{
+  "id": "unsent_letter",
+  "goal": "express",
+  "for": "self",
+  "intent": {},
+  "triggers": {
+    "concepts": [
+      "anger",
+      "resentment",
+      "grief"
+    ]
+  },
+  "avoid_when": {
+    "concepts": [
+      "panic"
+    ]
+  },
+  "steps": [
+    "1",
+    "2",
+    "3"
+  ],
+  "variants": [
+    "gentle"
+  ],
+  "sources": [],
+  "fixtures": {
+    "must": [
+      {
+        "name": "grief",
+        "feelings": {
+          "grief": 3
+        }
+      }
+    ],
+    "mustNot": [
+      {
+        "name": "quiet joy",
+        "feelings": {
+          "joy": 3
+        }
+      }
+    ]
+  }
+}

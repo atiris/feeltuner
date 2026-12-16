@@ -1,0 +1,62 @@
+{
+  "id": "chest_slow_breath",
+  "goal": "body",
+  "for": "self",
+  "intent": {},
+  "triggers": {
+    "body": [
+      {
+        "regions": [
+          "chest",
+          "heart",
+          "throat"
+        ],
+        "sensations": [
+          "tight",
+          "heavy",
+          "trembling"
+        ]
+      }
+    ]
+  },
+  "steps": [
+    "1",
+    "2",
+    "3"
+  ],
+  "pacer": true,
+  "variants": [
+    "gentle"
+  ],
+  "sources": [],
+  "fixtures": {
+    "must": [
+      {
+        "name": "anxiety, tight chest",
+        "feelings": {
+          "anxiety": 3
+        },
+        "body": [
+          {
+            "region": "chest",
+            "sensation": "tight"
+          }
+        ]
+      }
+    ],
+    "mustNot": [
+      {
+        "name": "anxiety, warm chest",
+        "feelings": {
+          "anxiety": 3
+        },
+        "body": [
+          {
+            "region": "chest",
+            "sensation": "warm"
+          }
+        ]
+      }
+    ]
+  }
+}

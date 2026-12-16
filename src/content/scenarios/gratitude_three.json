@@ -1,0 +1,42 @@
+{
+  "id": "gratitude_three",
+  "goal": "anchor",
+  "for": "self",
+  "intent": {
+    "lowDays": true
+  },
+  "triggers": {
+    "concepts": [
+      "gratitude",
+      "hope",
+      "acceptance"
+    ]
+  },
+  "steps": [
+    "1",
+    "2",
+    "3"
+  ],
+  "variants": [
+    "gentle"
+  ],
+  "sources": [],
+  "fixtures": {
+    "must": [
+      {
+        "name": "gratitude",
+        "feelings": {
+          "gratitude": 3
+        }
+      }
+    ],
+    "mustNot": [
+      {
+        "name": "anger",
+        "feelings": {
+          "anger": 3
+        }
+      }
+    ]
+  }
+}

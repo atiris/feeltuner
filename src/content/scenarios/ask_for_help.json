@@ -1,0 +1,43 @@
+{
+  "id": "ask_for_help",
+  "goal": "express",
+  "for": "self",
+  "intent": {},
+  "triggers": {
+    "concepts": [
+      "loneliness",
+      "helplessness",
+      "stress"
+    ],
+    "districts": [
+      "lowlands"
+    ]
+  },
+  "steps": [
+    "1",
+    "2",
+    "3"
+  ],
+  "variants": [
+    "gentle"
+  ],
+  "sources": [],
+  "fixtures": {
+    "must": [
+      {
+        "name": "helpless",
+        "feelings": {
+          "helplessness": 3
+        }
+      }
+    ],
+    "mustNot": [
+      {
+        "name": "quiet joy",
+        "feelings": {
+          "joy": 3
+        }
+      }
+    ]
+  }
+}

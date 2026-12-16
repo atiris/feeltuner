@@ -1,0 +1,56 @@
+{
+  "id": "child_tummy_hand",
+  "goal": "body",
+  "for": "child",
+  "intent": {},
+  "triggers": {
+    "body": [
+      {
+        "regions": [
+          "stomach",
+          "belly",
+          "chest",
+          "heart"
+        ],
+        "sensations": [
+          "butterflies",
+          "tight",
+          "ache"
+        ]
+      }
+    ]
+  },
+  "steps": [
+    "1",
+    "2",
+    "3"
+  ],
+  "variants": [
+    "gentle"
+  ],
+  "sources": [],
+  "fixtures": {
+    "must": [
+      {
+        "name": "afraid child, butterflies",
+        "feelings": {
+          "fear": 3
+        },
+        "body": [
+          {
+            "region": "stomach",
+            "sensation": "butterflies"
+          }
+        ]
+      }
+    ],
+    "mustNot": [
+      {
+        "name": "afraid child, no body mark",
+        "feelings": {
+          "fear": 3
+        }
+      }
+    ]
+  }
+}

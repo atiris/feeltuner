@@ -1,7 +1,7 @@
 import en from '../content/locales/en.json';
 import { cleanAreas, type AreaId } from '../domain/area';
 import { currentDistrict, districtHistory } from '../domain/districts';
-import { model as defaultModel, type Model, type Scenario } from '../domain/model';
+import { model as defaultModel, scenarioTitleKey, type Model, type Scenario } from '../domain/model';
 import { PHRASE_MAX, phraseKey, type PhraseRef } from '../domain/phrase-match';
 import type { ReasonCode, SupportInput } from '../domain/support';
 import { usuallyHelps } from '../domain/whatnow';
@@ -57,7 +57,9 @@ const AUDIENCE: Record<SupportInput['audience'], string> = {
   child: 'a child the person cares for',
 };
 
-const summary = (s: Scenario): string => `- ${s.id}: ${label(`support.${s.id}.name`)} (${lower(`whatnow.goal.${s.goal}`)})`;
+/** One line per eligible scenario: its English title, goal and variant ids (plan 67 lets the model pick one). */
+const summary = (s: Scenario): string =>
+  `- ${s.id}: ${label(scenarioTitleKey(s.id, s.variants[0]!))} (${lower(`whatnow.goal.${s.goal}`)}; variants: ${s.variants.join(', ')})`;
 
 /** The last two weeks from ids and times alone: where the person has lived, moves, frequent feelings. */
 function recent(input: SupportInput, now: number, m: Model): string[] {

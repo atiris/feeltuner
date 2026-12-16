@@ -24,7 +24,10 @@ Touch notes: new `src/domain/reco-log.ts` (+ test), new `src/data/reco-log.ts` (
       rules list first. One table in `reco-log.ts`, unit-tested.
 - [ ] Model input: per eligible scenario only `offered N, helped M` (never times,
       reasons or districts per event); the model chooses ids and a variant from the
-      listed ones (validated, else the rules' choice); it never writes text.
+      listed ones (validated, else the rules' choice); it never writes text. Plan 64
+      left this part open: the prompt already lists `variants: ...` per scenario and
+      `SupportResult.variants` is optional (absent = first listed); add `variants` to
+      `RESULT_SCHEMA`, `parseModelResult` and `suggestSupport`.
       `ai-support.md` input list updated.
 - [ ] Patterns: "What helped you" list (scenario, helped / offered) on the patterns page,
       3+ events.
