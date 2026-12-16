@@ -125,10 +125,10 @@
     <p class="hint">{t('composer.search.phrase.hint')}</p>
   {/if}
   <div class="tabs" role="tablist">
-    <button type="button" role="tab" aria-selected={tab === 'questions'} onclick={() => (tab = 'questions')}>
+    <button type="button" role="tab" class="chip" aria-selected={tab === 'questions'} onclick={() => (tab = 'questions')}>
       {t('composer.search.questions')}
     </button>
-    <button type="button" role="tab" aria-selected={tab === 'filter'} onclick={() => (tab = 'filter')}>
+    <button type="button" role="tab" class="chip" aria-selected={tab === 'filter'} onclick={() => (tab = 'filter')}>
       {t('composer.search.filter')}
     </button>
     <button type="button" class="close" data-role="panel-done" aria-label={t('composer.body.done')} onclick={onclose}>
@@ -240,20 +240,6 @@
     display: flex;
     align-items: center;
     gap: 0.4rem;
-  }
-  .tabs [role='tab'] {
-    min-height: 2.5rem;
-    padding: 0 1rem;
-    font: inherit;
-    color: var(--text);
-    border: 1px solid rgb(255 255 255 / 0.25);
-    border-radius: 999px;
-    background: transparent;
-    cursor: pointer;
-  }
-  .tabs [role='tab'][aria-selected='true'] {
-    color: var(--ink-0);
-    background: var(--text);
   }
   .close {
     margin-left: auto;

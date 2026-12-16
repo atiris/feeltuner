@@ -103,8 +103,8 @@
     cursor: pointer;
   }
   li button[aria-pressed='true'] {
-    background: color-mix(in oklab, var(--c-calm) 38%, transparent);
-    border-color: color-mix(in oklab, var(--c-calm) 70%, white 10%);
+    color: var(--glass-ink);
+    background: var(--glass-strong);
   }
   .row:focus-visible,
   li button:focus-visible {

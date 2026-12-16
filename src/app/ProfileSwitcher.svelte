@@ -82,7 +82,9 @@
     cursor: pointer;
   }
   .who[aria-pressed='true'] {
-    border-color: rgb(255 255 255 / 0.6);
+    color: var(--glass-ink);
+    border-color: transparent;
+    background: var(--glass-strong);
   }
   .drop {
     width: 2.6rem;
