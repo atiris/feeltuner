@@ -9,7 +9,6 @@ is prose; the runner reads dependencies and slot eligibility from each plan's
 header (`Depends on:`, `Parallel: yes`, `Touches:`). A plan whose Touches overlap
 an earlier open plan waits, so independent plans sit early.
 
-- [P3] 68-scenario-evaluation.md - after 64, dev-only model eval of the fixtures
 - [P2] 69-desired-state.md - after 60-63, 66 and 67, advice from the person's own history
 - [P2] 72-cloud-backup.md - after 71, automatic encrypted backup to own storage and restore
 - [P2] 73-pairings-in-backup.md - after 72, pairing keys and peers travel in the encrypted backup

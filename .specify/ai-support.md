@@ -72,6 +72,17 @@ The local model runs in a Web Worker; the Prompt API already runs outside the pa
 Urgency always comes from the rules. Safety concepts (hopelessness, panic, self-harm
 words in aliases) bypass the model and show the fixed safety card.
 
+Tuning scenarios: the fixtures drive both engines. The rule engine is held to them by
+the fixture test in `npm test`; the model is measured by the dev-only
+`npm run eval:scenarios`, which runs every fixture through the app's own path (same
+options, prompt and validation, invalid answers count as misses) on the pinned local
+model on CPU and writes `.eval/scenario-report.md` and `.json`: top-1 / top-3 hit rate
+per scenario and engine, false picks of must-not fixtures, what was picked instead and
+the invalid outputs. `EVAL_ONLY=<ids>` and `EVAL_MAX=<n>` narrow a run. It never runs
+in the app, in `npm test` or in the checkpoint, and it is offline after the one model
+download into `.eval/models/` (git-ignored). A scenario the model keeps missing gets a
+sharper title, intent or fixtures, not a special case in the prompt.
+
 ## Finding words by a phrase (the one free-text exception)
 
 The composer's search takes a short phrase in the person's own words ("I need my

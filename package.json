@@ -11,7 +11,8 @@
     "check": "svelte-check --tsconfig ./tsconfig.json",
     "test": "vitest run",
     "e2e": "playwright test",
-    "icons": "node scripts/make-icons.mjs"
+    "icons": "node scripts/make-icons.mjs",
+    "eval:scenarios": "vitest run --config vitest.eval.config.ts"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

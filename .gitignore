@@ -10,3 +10,4 @@ coverage/
 *.protect.*
 .env*
 *.log
+.eval/
