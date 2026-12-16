@@ -65,8 +65,6 @@ Touches: `src/gfx/shaders/backdrop.frag.glsl`, `src/gfx/shaders/drop.frag.glsl`,
       phone, `low` half the drops, idle still sleeps. Measured before the fix: 390x844
       with 4x CPU throttle, median frame 6.1 ms, no long tasks (GPU browser).
 - [x] Spec: rain-on-glass line in `.specify/liquid-interaction.md` updated.
-- [ ] Spec: update the rain-on-glass line in `.specify/liquid-interaction.md` (gentle
-      gravity, bright, aperiodic; tap drops playable).
 - [ ] Checks: `npm run check`, `src/gfx` unit tests, Playwright MCP both viewports,
       a performance trace on 390x844 with 4x CPU throttle (no long tasks from the field).
 
