@@ -1,0 +1,2 @@
+# Plans run side by side: locale catalogs merge key by key (scripts/merge-locale.mjs)
+src/content/locales/*.json merge=locale-json
