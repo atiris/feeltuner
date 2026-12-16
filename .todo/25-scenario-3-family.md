@@ -62,6 +62,9 @@ kids logged on Thu; what-now and the city read from the kids' profiles. A13 part
 ### Step 2 - Fix the findings
 - [ ] Fix every open finding by root cause, highest severity first, plus the touched
       backlog entries; an e2e for each fixed critical path; tick the finding.
+      Progress 2026-12-16 session 2: F04 (demo entries use areas, event title from the
+      `guest.demoEvent` key passed into `startGuest`), F06 (reward and body question name
+      the child) done. Open: F01, F02, F03, F07, F08, F10, F11, F12 and the touched backlog.
 
 ### Step 3 - Re-run and finish the fixes
 - [ ] Re-run the whole scenario; fix what still fails or what the fixes broke; all
