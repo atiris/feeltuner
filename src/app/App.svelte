@@ -149,4 +149,17 @@
     /* Room for the docked drop below the content. */
     padding-bottom: 9rem;
   }
+  /* Desktop: flows sit in a centred column, the city map uses the full width. */
+  @media (min-width: 900px) {
+    header,
+    main {
+      width: 100%;
+      max-width: 48rem;
+      margin-inline: auto;
+    }
+    .ui:has(main[data-route='city']) header,
+    main[data-route='city'] {
+      max-width: 80rem;
+    }
+  }
 </style>
