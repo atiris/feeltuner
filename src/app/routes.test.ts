@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { helpTopic, journalHref, journalTab, parseHash, settingsHref, settingsSection, shortcutRoute } from './routes';
+import { helpTopic, journalHref, journalTab, parkDue, parseHash, settingsHref, settingsSection, shortcutRoute } from './routes';
+
+describe('park route', () => {
+  it('is a route and tells the due filter apart', () => {
+    expect(parseHash('#/park')).toBe('park');
+    expect(parseHash('#/park/due')).toBe('park');
+    expect(parkDue('#/park/due')).toBe(true);
+    expect(parkDue('#/park')).toBe(false);
+    expect(parkDue('#/journal/due')).toBe(false);
+  });
+});
 
 describe('shortcutRoute', () => {
   const key = (k: string, mod: Partial<KeyboardEvent> = {}) => ({ key: k, ctrlKey: false, metaKey: false, altKey: false, ...mod });

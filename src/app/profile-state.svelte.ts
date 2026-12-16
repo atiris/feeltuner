@@ -1,7 +1,7 @@
 import { getDb } from '../data/db';
 import { latestMood } from '../data/entries';
 import * as store from '../data/profiles';
-import { dayAreasOf, type DayArea } from '../domain/day';
+import { LOAD_AREAS, dayAreasOf, type DayArea } from '../domain/day';
 import { GUEST_ID, OPT_IN_FEATURES, OWNER_ID, hasFeature, cleanNeedLines, isKidMode, type Feature, type LockMinutes, type NeedCircle, type Profile } from '../domain/profile';
 import type { ShareLevel } from '../domain/share';
 import { cleanOwnTags } from '../domain/sources';
@@ -69,7 +69,12 @@ export const featureOn = (feature: Feature): boolean => hasFeature(session.profi
 export const chooseFeature = (feature: Feature, on: boolean): Promise<void> => {
   const key = OPT_IN_FEATURES.includes(feature) ? 'on' : 'off';
   const rest = (session.profile[key] ?? []).filter((f) => f !== feature);
-  return patchActive({ [key]: on === (key === 'on') ? [...rest, feature] : rest });
+  const features = { [key]: on === (key === 'on') ? [...rest, feature] : rest };
+  // Mental load comes with its two day areas, and goes with them.
+  if (feature !== 'parking') return patchActive(features);
+  const sex = featureOn('sex');
+  const others = dayAreasOf(session.profile.dayAreas, sex).filter((a) => !LOAD_AREAS.includes(a));
+  return patchActive({ ...features, dayAreas: dayAreasOf(on ? [...others, ...LOAD_AREAS] : others, sex) });
 };
 
 /** Saves the lasting "what I need" lines of one circle (`cleanNeedLines`). */

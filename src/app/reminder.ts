@@ -1,7 +1,8 @@
 import { getDb } from '../data/db';
 import { claimDue, listReminders, setReminder } from '../data/reminder';
 import { msUntil } from '../domain/reminder';
-import { REMINDER_SYNC, showReminder } from './notice';
+import { getParkNotified, setParkNotified } from '../data/parking';
+import { noticeTexts, REMINDER_SYNC, showReminder } from './notice';
 
 /**
  * The gentle reminder (.specify/product.md): off by default, one local notification a day
@@ -31,6 +32,29 @@ async function remindNow(): Promise<void> {
   if (!languages.length || document.visibilityState === 'visible') return;
   const reg = await registration();
   if (reg) for (const language of languages) await showReminder(reg, language);
+}
+
+/**
+ * One local notification per new return time of a parked thought, only while the person's
+ * reminder is on, permission is given and the page is in the background. It carries no text
+ * of the thought. Called by the page timer that also shows the return bead.
+ */
+export async function notifyDueThoughts(profileId: string, due: readonly { returnAt?: number }[]): Promise<void> {
+  const latest = Math.max(0, ...due.map((p) => p.returnAt ?? 0));
+  const db = await getDb();
+  if (!latest || latest <= (await getParkNotified(db, profileId))) return;
+  const own = (await listReminders(db)).find((r) => r.profileId === profileId);
+  if (!own || !notificationsSupported() || Notification.permission !== 'granted' || document.visibilityState === 'visible') return;
+  const reg = await registration();
+  if (!reg) return;
+  await setParkNotified(db, profileId, latest);
+  const texts = noticeTexts(own.language);
+  await reg.showNotification(texts['park.notice.title'] ?? 'FeelTuner', {
+    body: texts['park.notice.body'] ?? '',
+    icon: new URL('icons/icon-192.png', reg.scope).href,
+    tag: 'feeltuner-park',
+    data: { route: 'park/due' },
+  });
 }
 
 /** Arms the page timer for the next reminder of any profile on this device. */

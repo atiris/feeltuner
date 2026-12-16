@@ -13,6 +13,9 @@
   import { anchorCard, anchorDaysCount, areaStepOf, helpedKey, ledHere, needsSafetyCard, usuallyHelps, withHelped, type AnchorPick } from '../domain/whatnow';
   import { dayKeyOf } from '../domain/day';
   import { getAnchorsShown, markAnchorShown } from '../data/anchors';
+  import { listParked } from '../data/parking';
+  import { loadHigh, loadPoints, openThoughts, type LoadSignal } from '../domain/parking';
+  import { parkHref } from './routes';
   import { featureOn } from './profile-state.svelte';
   import { suggestScenarios, type SupportInput } from '../domain/support';
   import { suggestSupport, type Suggestion } from '../ai/suggest';
@@ -47,6 +50,9 @@
   let anchorDays = $state<number>();
   /** The own anchor or win shown above the scenarios after low days; chosen by the rules only. */
   let anchorPick = $state<AnchorPick | null>(null);
+  /** Mental load for the rules: day digits and the count of open parked thoughts, never a text. */
+  let load = $state<LoadSignal>();
+  const loadSeen = $derived(!!load && loadHigh(load, Date.now()));
   let historyLoaded = $state(false);
   let active = $state(untrack(() => district ?? concepts[0] ?? ''));
   let tab = $state<'me' | 'close'>(untrack(() => (aboutChild ? 'close' : 'me')));
@@ -75,6 +81,7 @@
     areas: cleanAreas(current?.areas) ?? [],
     districtId: kind === 'district' ? active : null,
     ...(anchorDays !== undefined ? { anchorDays } : {}),
+    ...(load ? { load } : {}),
     history: merged,
     risingTension: rising,
     partnerNeeds: tab === 'me' ? gaps : [],
@@ -116,6 +123,12 @@
             anchorPick = pick;
             await markAnchorShown(db, profile, today, pick.id).catch(() => undefined);
           }
+        }
+        if (featureOn('parking')) {
+          const now = Date.now();
+          // Parked thoughts are sealed: while the profile is locked only the day digits count.
+          const parked = openThoughts(await listParked(db, profile).catch(() => [])).length;
+          load = { calm: loadPoints(records, 'calm', now), focus: loadPoints(records, 'focus', now), parked };
         }
         // Partner records are sealed: while the profile is locked there is nothing to read.
         gaps = partnerGaps(await listPartner(db, profile).catch(() => []), Date.now());
@@ -207,6 +220,13 @@
     {/if}
     <h4>{t('whatnow.steps')}</h4>
     <ul class="steps">
+      {#if loadSeen}
+        <li class="step" data-testid="whatnow-park">
+          <span class="goal">{t('nav.park')}</span>
+          <p>{t('whatnow.park')}</p>
+          <a class="btn soft small" href={parkHref()} onclick={onclose}>{t('nav.park')}</a>
+        </li>
+      {/if}
       {#if areaStep}
         <li class="step" data-area-step={areaStep}>
           <span class="goal">{msg(`area.${areaStep}`)}</span>

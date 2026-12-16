@@ -10,7 +10,7 @@
   import { boundaryUi } from './boundary-state.svelte';
   import { enterGuest, featureOn, ownerHasPin, roster, switcher } from './profile-state.svelte';
   import { currentRoute, openRoute } from './router.svelte';
-  import { helpHref, journalHref, routeHref, settingsHref, type SettingsSection } from './routes';
+  import { helpHref, journalHref, parkHref, routeHref, settingsHref, type SettingsSection } from './routes';
   import { openComposer, openSearch } from './composer-state.svelte';
   import { isGuest, session } from './session.svelte';
 
@@ -93,6 +93,7 @@
           ? [
               { id: 'find', label: t('composer.search.label'), run: () => openSearch('questions') },
               { id: 'what-now', label: t('whatnow.title'), run: onwhatnow },
+              ...(!guest && featureOn('parking') ? [{ id: 'park', label: t('nav.park'), href: parkHref(), current: currentRoute() === 'park' }] : []),
               { id: 'sandbox', label: t('nav.sandbox'), href: routeHref('sandbox'), current: currentRoute() === 'sandbox' },
             ]
           : [],

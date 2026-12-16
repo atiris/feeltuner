@@ -1,11 +1,14 @@
 import { cutText, type Entry } from './entry';
 
 /** The areas a day can be rated in; `overall` is always rated. */
-export const DAY_AREAS = ['overall', 'partner', 'kids', 'family', 'work', 'around', 'health', 'me', 'sex'] as const;
+export const DAY_AREAS = ['overall', 'partner', 'kids', 'family', 'work', 'around', 'health', 'me', 'calm', 'focus', 'sex'] as const;
 export type DayArea = (typeof DAY_AREAS)[number];
 
 /** What a profile rates when it has not chosen in Fine-tuning. */
 export const DEFAULT_DAY_AREAS: readonly DayArea[] = ['overall', 'partner', 'kids', 'work', 'around'];
+
+/** The areas of mental load, turned on with the feature `parking`: inner calm and focus, higher is better. */
+export const LOAD_AREAS: readonly DayArea[] = ['calm', 'focus'];
 
 /** The area that exists only with "record sex" on; its rating is private. */
 export const SEX_AREA: DayArea = 'sex';

@@ -5,6 +5,7 @@ import { needsSafetyCard, usuallyHelps } from './whatnow';
 
 import { cleanAreas, type AreaId } from './area';
 import type { Circle } from './people';
+import { loadHigh, type LoadSignal } from './parking';
 import type { RelationshipNeed } from './share';
 import type { Source } from './sources';
 
@@ -34,6 +35,8 @@ export interface SupportInput {
   partnerNeeds?: readonly RelationshipNeed[];
   /** Days with an anchor or a win in the last 14 days (`anchorDaysCount`); a rule signal only, never a text. */
   anchorDays?: number;
+  /** Mental load: calm and focus digits of the last 7 days and the count of open parked thoughts, never a text. */
+  load?: LoadSignal;
   /**
    * Energy sources: the tags of the last 3 days with their sign, and the profile's top `+`
    * tags with the district they went with (`topPlusSources`). Built-in tag ids only.
@@ -57,6 +60,8 @@ export const MAX_SCENARIOS = 3;
 /** Fewer anchor or win days than this in 14 days nudge the scenarios that build anchors. */
 const ANCHOR_DAYS_ENOUGH = 2;
 const ANCHOR_SCENARIOS: readonly string[] = ['savor_it', 'gratitude_three', 'save_what_worked'];
+/** The scenarios a high mental load points to. */
+const LOAD_SCENARIOS: readonly string[] = ['box_breathing', 'grounding_five_senses', 'worry_time'];
 const STRONG = 4;
 /** The scenario a `+` source points to; a tag without one only shapes the pattern texts. */
 export const SOURCE_SCENARIOS: Readonly<Record<string, string>> = {
@@ -133,6 +138,8 @@ export function reasonHits(s: Scenario, input: SupportInput, m: Model = defaultM
     const better = !!plus && !!input.districtId && DISTRICT_RANK.indexOf(plus.district) > DISTRICT_RANK.indexOf(input.districtId);
     hits.push(better ? [2, 'helped'] : [1.5, 'general']);
   }
+
+  if (input.load && LOAD_SCENARIOS.includes(s.id) && loadHigh(input.load, input.now ?? Date.now())) hits.push([2, 'body']);
 
   const hasTriggers = Object.keys(t).some((k) => k !== 'intensity');
   if (hasTriggers && !hits.length) return [];

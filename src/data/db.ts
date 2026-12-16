@@ -81,6 +81,9 @@ export const anchorSkipKey = (profileId: string): string => `anchorSkips:${profi
 /** Settings key of the anchors and wins what-now already showed a profile today. */
 export const anchorShownKey = (profileId: string): string => `anchorShown:${profileId}`;
 
+/** Settings key of the latest parked-thought return time a profile was notified about. */
+export const parkNotifiedKey = (profileId: string): string => `parkNotified:${profileId}`;
+
 export function openDb(name: string = DB_NAME): Promise<Db> {
   return openDB<FeelTunerDB>(name, DB_VERSION, {
     upgrade(db, _old, _new, tx) {

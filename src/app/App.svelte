@@ -36,6 +36,7 @@
     me: () => import('./Me.svelte'),
     collection: () => import('./Collection.svelte'),
     settings: () => import('./Settings.svelte'),
+    park: () => import('./ParkThoughts.svelte'),
   };
 
   /** A view change moves focus to the new view's heading and names the document after it. */
@@ -89,6 +90,7 @@
     lab: 'lab.title',
     people: 'people.title',
     collection: 'nav.collection',
+    park: 'park.title',
   };
 </script>
 

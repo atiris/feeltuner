@@ -1,4 +1,4 @@
-export const ROUTES = ['', 'journal', 'me', 'sandbox', 'settings', 'help', 'lab', 'people', 'collection'] as const;
+export const ROUTES = ['', 'journal', 'me', 'sandbox', 'settings', 'help', 'lab', 'people', 'collection', 'park'] as const;
 export type Route = (typeof ROUTES)[number];
 
 /** Maps a location hash to a known route; anything else is home. */
@@ -25,6 +25,14 @@ export const journalTab = (hash: string): JournalTab => {
 };
 
 export const journalHref = (tab: JournalTab): string => (tab === 'entries' ? '#/journal' : `#/journal/${tab}`);
+
+/** `#/park/due` lists only the thoughts whose time to come back has come. */
+export const parkDue = (hash: string): boolean => {
+  const [route, part] = hash.replace(/^#\/?/, '').split(/[/?]/);
+  return route === 'park' && part === 'due';
+};
+
+export const parkHref = (due = false): string => (due ? '#/park/due' : '#/park');
 
 export const helpHref = (topic: string): string => `#/help/${topic}`;
 

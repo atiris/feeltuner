@@ -31,6 +31,20 @@ describe('suggestScenarios', () => {
     expect(hits(undefined)).toHaveLength(0);
   });
 
+  it('adds the body reason to the calming scenarios when the mental load is high', () => {
+    const now = new Date(2026, 11, 16, 14).getTime();
+    const worry = model.scenarios.find((s) => s.id === 'worry_time')!;
+    const rest = model.scenarios.find((s) => s.id === 'gratitude_three')!;
+    const body = (load: SupportInput['load']) =>
+      reasonHits(worry, input('worry', 2, { now, load }), model).filter(([, code]) => code === 'body');
+    const heavy = { calm: [{ day: '2026-12-16', value: 2 }, { day: '2026-12-15', value: 3 }], focus: [], parked: 0 };
+    expect(body(heavy)).toHaveLength(1);
+    expect(body({ ...heavy, calm: [], parked: 7 })).toHaveLength(1);
+    expect(body({ calm: [], focus: [], parked: 6 })).toHaveLength(0);
+    expect(body(undefined)).toHaveLength(0);
+    expect(reasonHits(rest, input('worry', 2, { now, load: heavy }), model).filter(([, c]) => c === 'body')).toHaveLength(0);
+  });
+
   it('skips a scenario whose avoid_when holds', () => {
     const scenarios = model.scenarios.filter((s) => s.id === 'worry_time');
     const m = { ...model, scenarios };

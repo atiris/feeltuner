@@ -11,7 +11,11 @@
   import PeopleNews from './PeopleNews.svelte';
   import KidLog from './KidLog.svelte';
   import WhatNow from './WhatNow.svelte';
-  import { roster, switcher } from './profile-state.svelte';
+  import { listParked } from '../data/parking';
+  import { dueThoughts } from '../domain/parking';
+  import { featureOn, roster, switcher } from './profile-state.svelte';
+  import { notifyDueThoughts } from './reminder';
+  import { parkHref } from './routes';
   import { activeId, isGuest, session } from './session.svelte';
   import { OWNER_ID, type Profile } from '../domain/profile';
 
@@ -57,10 +61,29 @@
       });
   }
 
+  /** Parked thoughts whose time to come back has come; read again every 20 s (sealed: none while locked). */
+  let waiting = $state(0);
+
+  async function checkParked(): Promise<void> {
+    if (dock.kids || isGuest() || !featureOn('parking')) return;
+    try {
+      const id = activeId();
+      const due = dueThoughts(await listParked(await getDb(), id), Date.now());
+      if (!alive) return;
+      waiting = due.length;
+      await notifyDueThoughts(id, due);
+    } catch {
+      waiting = 0;
+    }
+  }
+
   onMount(() => {
     load();
+    void checkParked();
+    const timer = setInterval(() => void checkParked(), 20_000);
     return () => {
       alive = false;
+      clearInterval(timer);
     };
   });
 </script>
@@ -95,6 +118,9 @@
     </div>
   {/if}
 {/if}
+{#if waiting}
+  <a class="bead" data-testid="park-bead" href={parkHref(true)}>{t('park.bead')}</a>
+{/if}
 <PeopleNews />
 <HomeDrops onchange={() => load()} />
 {#if logFor}<KidLog child={logFor} onclose={() => ((logFor = null), load())} />{/if}
@@ -111,6 +137,21 @@
     margin: 0.2rem 0 0;
     font-size: var(--fs-0);
     color: var(--text-dim);
+  }
+  .bead {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    margin-top: 0.5rem;
+    padding: 0 1.1rem;
+    font-size: var(--fs-0);
+    color: var(--text);
+    text-decoration: none;
+    border-radius: 999px;
+    border: 1px solid var(--c-calm);
+    background:
+      radial-gradient(circle at 20% 26%, rgb(255 255 255 / 0.3) 0 9%, transparent 30%),
+      color-mix(in oklab, var(--ink-0) 55%, transparent);
   }
   .who-row {
     display: flex;

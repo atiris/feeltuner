@@ -8,7 +8,9 @@
     "push.boundary": "{name} needs some space",
     "push.help": "{name} asked for help",
     "push.state": "{name} shared a new state",
-    "push.unknown": "Someone you paired with sent something"
+    "push.unknown": "Someone you paired with sent something",
+    "park.notice.title": "A thought is waiting",
+    "park.notice.body": "There is something you wanted to come back to."
   },
   "sk": {
     "reminder.notice.title": "Chvíľka pre teba",
@@ -19,6 +21,8 @@
     "push.boundary": "{name} potrebuje priestor",
     "push.help": "{name} potrebuje pomoc",
     "push.state": "{name} zdieľa nový stav",
-    "push.unknown": "Niekto, s kým si sa spároval, niečo poslal"
+    "push.unknown": "Niekto, s kým si sa spároval, niečo poslal",
+    "park.notice.title": "Čaká na teba myšlienka",
+    "park.notice.body": "Je tu niečo, k čomu sa chceš vrátiť."
   }
 }
