@@ -28,10 +28,11 @@ Story:
       response, EN/SK texts), budgets (quick log <= 10 s, taps). Simulated days use
       the Playwright clock (`page.clock`) or the app's own date seam; the relay runs
       from `../feeltuner-server` compose where the story needs it.
-- [ ] Run it per the `scenario-run` skill with the Playwright MCP at 390x844 (desktop
+- [x] Run it per the `scenario-run` skill with the Playwright MCP at 390x844 (desktop
       where the story says), but triage differs: every defect, gap or awkward moment
       goes into `## Findings` below (symptom, where, severity), nothing elsewhere.
-- [ ] Fix right away what is trivial; commit the scenario and findings.
+- [x] Fix right away what is trivial; commit the scenario and findings. (F05, F09 fixed;
+      F07 needs a lock-state read threaded into every PIN pad, left for step 2.)
 
 Progress (2026-12-16, session 1): scenario written and committed (no relay: one device).
 Run done P01-P05 and P06 started, all inline with `browser_run_code_unsafe` on a second
@@ -50,6 +51,13 @@ Next session: redo the state fast (the MCP browser is probably gone), finish P06
 (switch Tomáš to EN, log once, back to SK, read all three journals), then P07.
 Drive tips: the hands region is two circles, click at its bbox left circle with the mouse;
 the parent's child log is a dialog ("Ako sa cíti Ema?").
+
+Progress (2026-12-16, session 2): state rebuilt fast (settings: PIN, rename, two kids,
+parent logs from the profiles list; the child log ends in an area sheet with "Hotovo").
+P06: Tomáš switched to EN, logged Anger (head warm, Play) in kid mode, back to SK: all
+three entries read in SK ("Hnev · Hra", "hlava: teplé"), nothing lost - A12 ok. P07: both
+kids logged on Thu; what-now and the city read from the kids' profiles. A13 partly fails
+(F10, F11), A14 fails (F12). No console errors. Close-out: A01-A12 ok, A13/A14 open.
 
 ### Step 2 - Fix the findings
 - [ ] Fix every open finding by root cause, highest severity first, plus the touched
@@ -79,7 +87,7 @@ the parent's child log is a dialog ("Ako sa cíti Ema?").
 - [ ] F04 P2 - Guest demo entries show raw English tags in a Slovak UI ("18:00 · family",
       "· home") and an English key event "Demo". Where: `demoData` in
       `src/domain/profile.ts` (tags instead of areas, literal title).
-- [ ] F05 P2 - Leaving guest mode after switching the language: the PIN pad title stays in
+- [x] F05 P2 - Leaving guest mode after switching the language: the PIN pad title stays in
       the old language ("Enter your PIN to leave" with Slovak buttons). Where:
       `leaveGuest` in `src/app/Profiles.svelte` computes its title once.
 - [ ] F06 P3 - Logging for a child from the owner's home speaks to the parent as the child:
@@ -88,6 +96,24 @@ the parent's child log is a dialog ("Ako sa cíti Ema?").
       until 4 digits are typed; it should say "wait N s" at once.
 - [ ] F08 P3 - The saved screen's sticker toast covers the breadcrumb and the "Uložené"
       heading at 390x844.
+- [x] F09 P3 - Kid home's "Today:" line names the adult family while the drop and the
+      journal use the child's word: Tomáš taps "Starosti", home says "Dnes: Obavy"
+      (journal says "Starosti"). Where: the day line on `Home.svelte`.
+- [ ] F10 P2 - What-now inside a child profile is the adult sheet: "Niekto prekročil
+      niečo...", "Neposlaný list", "Čo je pod tým", the "Pre blízkeho" tab, helped/not
+      buttons. Expected: in kid mode a child's words (what the feeling says, 2 small steps
+      a child can do: breathe, tell an adult, move), no "for someone close" tab.
+- [ ] F11 P2 - From the owner's profile the parent cannot see a child's latest feeling nor
+      open what-now for it; the only way is switching into the child's profile, where it
+      speaks to the child (F10), and the parent variant hides behind the "Pre blízkeho"
+      tab and the "Je to dieťa" checkbox. Expected: home's child chips show the child's
+      feeling of today and open what-now for it with the child audience set (spec 6:
+      "what can I do when the feeling belongs to someone close").
+- [ ] F12 P2 - Kid mode city has no story (spec 5: "kids get it as the main story"): a
+      child sees the adult map with adult names ("Nížiny", "Zrkadlová ulica",
+      "Križovatka", "Prístav") and "Tvoje mesto sa len začína...". Expected: a short
+      child's-words story of the week (where the feelings wandered, from the child's own
+      entries) over the map, district names a child reads.
 
 ## Finish
 `npm run check`, `npm test`, `npm run build`, `npm run e2e`, `git diff --check`;

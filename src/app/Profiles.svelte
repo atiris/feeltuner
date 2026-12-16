@@ -86,14 +86,14 @@
     });
   const removePin = (p: Profile): Pad => askCurrent(p, async () => void (await clearPin(p.id)));
 
-  const leaveGuest: Pad = { title: t('guest.exitPin'), submit: exitGuest };
+  const leaveGuest = (): Pad => ({ title: t('guest.exitPin'), submit: exitGuest });
 </script>
 
 {#if isGuest()}
   <section class="block" data-testid="guest-exit">
     <h3>{t('guest.title')}</h3>
     <p class="muted">{t('guest.banner')}</p>
-    <button type="button" class="btn" onclick={() => (pad = leaveGuest)}>{t('guest.exit')}</button>
+    <button type="button" class="btn" onclick={() => (pad = leaveGuest())}>{t('guest.exit')}</button>
   </section>
 {:else}
   <section class="block" data-testid="profiles" aria-labelledby="profiles-title">

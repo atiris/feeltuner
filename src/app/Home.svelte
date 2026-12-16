@@ -6,7 +6,8 @@
   import { countConcepts } from '../domain/journal';
   import { dock } from './dock-state.svelte';
   import HomeDrops from './HomeDrops.svelte';
-  import { t, type MessageKey } from './i18n.svelte';
+  import { conceptLabel } from './concept-label';
+  import { t } from './i18n.svelte';
   import PeopleNews from './PeopleNews.svelte';
   import Pond, { CLEAR_DROPS, type PondPool } from './Pond.svelte';
   import KidLog from './KidLog.svelte';
@@ -41,7 +42,7 @@
       .then((entries) => {
         if (!alive) return;
         today = countConcepts(entries.map(lead)).map(
-          ({ id, count }) => t(`concept.${id}.label` as MessageKey) + (count > 1 ? ` ×${count}` : ''),
+          ({ id, count }) => conceptLabel(id) + (count > 1 ? ` ×${count}` : ''),
         );
         pools = entries.length
           ? entries.slice(0, MAX_POOLS).map((e) => {
