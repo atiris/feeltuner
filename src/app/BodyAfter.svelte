@@ -12,11 +12,13 @@
     entry: Entry;
     hue: number;
     kid?: boolean;
+    /** Someone else's feeling (a parent logging for a child): the question names them. */
+    about?: string;
     /** Reports the entry as saved, so the next step builds on it. */
     onsaved: (entry: Entry) => void;
     ondone: () => void;
   }
-  let { entry, hue, kid = false, onsaved, ondone }: Props = $props();
+  let { entry, hue, kid = false, about, onsaved, ondone }: Props = $props();
 
   let marks = $state<BodyMark[]>([]);
   let error = $state(false);
@@ -38,7 +40,7 @@
 </script>
 
 <section class="after" data-testid="body-after">
-  <h3>{t('bodymap.after')}</h3>
+  <h3>{about ? t('bodymap.after.for').replace('{name}', about) : t('bodymap.after')}</h3>
   {#if error}<p class="error" role="alert">{t('log.error')}</p>{/if}
   <BodyMap {marks} {hue} {kid} onchange={(m) => void change(m)} />
   <button type="button" class="chip" onclick={ondone}>{t(marks.length ? 'bodymap.done' : 'bodymap.skip')}</button>

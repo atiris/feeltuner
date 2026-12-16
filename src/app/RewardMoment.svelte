@@ -22,7 +22,7 @@
         <span class="drop"><DayDrop day={m.day} size={44} sticker={m.sticker} /></span>
       {/if}
       <span class="lines">
-        {#if m.day}<span>{t(m.sticker ? 'reward.sticker' : 'reward.day')}</span>{/if}
+        {#if m.day}<span>{m.for ? t(m.sticker ? 'reward.sticker.for' : 'reward.day.for').replace('{name}', m.for) : t(m.sticker ? 'reward.sticker' : 'reward.day')}</span>{/if}
         {#each m.blends as b (b.blendId)}
           <span class="blend">{t('reward.blend').replace('{name}', msg(`blend.${b.blendId}.name`))}</span>
         {/each}

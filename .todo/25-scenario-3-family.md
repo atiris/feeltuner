@@ -90,7 +90,7 @@ kids logged on Thu; what-now and the city read from the kids' profiles. A13 part
 - [x] F05 P2 - Leaving guest mode after switching the language: the PIN pad title stays in
       the old language ("Enter your PIN to leave" with Slovak buttons). Where:
       `leaveGuest` in `src/app/Profiles.svelte` computes its title once.
-- [ ] F06 P3 - Logging for a child from the owner's home speaks to the parent as the child:
+- [x] F06 P3 - Logging for a child from the owner's home speaks to the parent as the child:
       "Cítiš to niekde v tele?" and the toast "Máš novú nálepku na dnes" (it is Ema's sticker).
 - [ ] F07 P3 - The PIN pad opened during a lockout (e.g. after a reload) shows no lockout
       until 4 digits are typed; it should say "wait N s" at once.

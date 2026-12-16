@@ -13,6 +13,8 @@ export interface RewardMoment {
   blends: BlendFind[];
   /** The entry belongs to a kids profile: the day reads as a sticker. */
   sticker: boolean;
+  /** Logged by someone else for this profile (a parent for a child): whose reward it is. */
+  for?: string;
 }
 
 export const reward = $state<{ current: RewardMoment | null }>({ current: null });
@@ -39,6 +41,7 @@ export async function saveRewarded(db: Db, entry: Entry, mood: Mood): Promise<vo
   if (!got.day && !got.blends.length) return;
   const owner = roster.profiles.find((p) => p.id === entry.profileId) ?? session.profile;
   clearTimeout(timer);
-  reward.current = { ...got, sticker: isKidMode(owner) };
+  const other = entry.profileId !== session.profile.id;
+  reward.current = { ...got, sticker: isKidMode(owner), ...(other ? { for: owner.name } : {}) };
   timer = window.setTimeout(dismissReward, MOMENT_MS);
 }
