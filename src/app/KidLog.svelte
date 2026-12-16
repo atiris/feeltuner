@@ -10,6 +10,7 @@
   import { t, type MessageKey } from './i18n.svelte';
   import { session } from './session.svelte';
   import Sheet from './Sheet.svelte';
+  import { pourIntoDrop } from './stage.svelte';
   import { showToast } from './toast-state.svelte';
 
   interface Props {
@@ -28,7 +29,8 @@
   let step = $state<'body' | 'area'>('body');
 
   /** One tap writes a feeling into the child's profile, marked as logged by the active profile. */
-  async function log(conceptId: string): Promise<void> {
+  async function log(conceptId: string, from: Element): Promise<void> {
+    const at = from.getBoundingClientRect();
     const entry: Entry = {
       id: crypto.randomUUID(),
       profileId: child.id,
@@ -45,6 +47,7 @@
     try {
       const db = await getDb();
       await saveEntry(db, entry, moodOf(entry.feelings)!);
+      pourIntoDrop(at, conceptId);
       showToast({
         message: `${t('kidlog.saved').replace('{name}', child.name)}: ${msg(`concept.${conceptId}.label`)}`,
         undo: {
@@ -78,7 +81,7 @@
     <ul class="faces">
       {#each faces as c (c.id)}
         <li>
-          <button type="button" class="face" data-concept={c.id} onclick={() => log(c.id)}>
+          <button type="button" class="face" data-concept={c.id} onclick={(e) => log(c.id, e.currentTarget)}>
             <FaceDrop concept={c.id} size={64} />
             <span>{msg(`concept.${c.id}.label`)}</span>
           </button>

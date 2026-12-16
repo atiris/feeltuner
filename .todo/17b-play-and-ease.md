@@ -51,12 +51,15 @@ the way. Nothing goes to `BACKLOG.md`; every finding is fixed here.
       changes an entry. The drop pulse is a CSS ring on the dock button until the
       first open or long press (`markOpened`, sessionStorage flag, per tab). Fixed on
       the way: the dock's 0x0 `<svg class="defs">` added a 24 px scroll on every view.
-- [ ] Decision 8 (save spill). Plan: a pure `Field.pour(x0, y0, x1, y1, lab, n)`
-      (droplets fly from the tapped tile to the drop and evaporate; unit test), a
-      `Stage.pour(x, y, lab)` that pours to `place` and starts the swirl at the drop
-      when they arrive (~0.35 s; `low` ripples, static `cssRipple` fades), and a
-      `pourIntoDrop(from, conceptId)` helper in `stage.svelte.ts` called by QuickLog
-      `log`, BodyNow `log`, KidLog `log` and Journal `saveEdited` (from the button).
+- [x] Decision 8 (save spill): `Field.pour` (6 droplets, a sideways kick for the arc,
+      `POUR_LIFE` 0.7 s, near the drop at ~0.3 s; unit tests), `Stage.pour` swirls at
+      the drop 350 ms later (`low` ripples there, static rings the drop; a hidden drop
+      gets a plain spill at the tile). `pourIntoDrop(rect, conceptId)` and
+      `conceptLab` live in `stage.svelte.ts` (Home uses `conceptLab` too). Callers
+      read the tile's rect before the save awaits, because the tile is gone after it;
+      the entry sheet passes `e.submitter`'s rect with `onsave`. Seen at 390x844: the
+      droplets leave the tile in its color and reach the drop at ~220 ms. The dock e2e
+      flakes under the parallel run with and without this change (passes alone).
 - [ ] Decisions 9-11 (touchable city, kids faces, gloss and dock icons).
 - [ ] Re-run the audit into `.e2e/play/after/`; every view scores >= 4 on V and P,
       or the reason it cannot yet goes under `## Decisions`.

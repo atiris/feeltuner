@@ -15,7 +15,8 @@
   interface Props {
     entry: Entry;
     pinned: boolean;
-    onsave: (next: Entry) => void;
+    /** `from` is the rect of the control that saved, where the save pours from. */
+    onsave: (next: Entry, from: DOMRect | undefined) => void;
     ondelete: () => void;
     onpin: () => void;
     onwhatnow: () => void;
@@ -54,18 +55,21 @@
     query = '';
   }
 
-  function save(): void {
+  function save(from: DOMRect | undefined): void {
     const [a, b] = feelings;
     const blendId = feelings.length === 2 && a && b ? blendOf(a.conceptId, b.conceptId)?.id : undefined;
     const { blendId: _old, talk: _talk, needs: _needs, ...rest } = $state.snapshot(entry);
-    onsave({
-      ...rest,
-      ...(canShare ? shareFields(shareLevel, talk, $state.snapshot(needs)) : {}),
-      ...(blendId ? { blendId } : {}),
-      feelings: feelings.map((f) => ({ conceptId: f.conceptId, intensity: clampIntensity(f.intensity) })),
-      tag: tag.trim(),
-      note: note.trim(),
-    });
+    onsave(
+      {
+        ...rest,
+        ...(canShare ? shareFields(shareLevel, talk, $state.snapshot(needs)) : {}),
+        ...(blendId ? { blendId } : {}),
+        feelings: feelings.map((f) => ({ conceptId: f.conceptId, intensity: clampIntensity(f.intensity) })),
+        tag: tag.trim(),
+        note: note.trim(),
+      },
+      from,
+    );
   }
 </script>
 
@@ -73,7 +77,7 @@
   <form
     onsubmit={(e) => {
       e.preventDefault();
-      save();
+      save(e.submitter?.getBoundingClientRect());
     }}
   >
     <h3>{when}</h3>

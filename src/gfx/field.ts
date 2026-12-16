@@ -47,6 +47,8 @@ export const MAX_BALLS = 64;
 export const MAX_RIPPLES = 8;
 export const RIPPLE_LIFE = 1.1;
 export const DROPLET_LIFE = 1.3;
+/** A poured droplet's life: it reaches its target at about half of it. */
+export const POUR_LIFE = 0.7;
 /** Smooth-min blend radius in CSS px: pools closer than half of it bridge. */
 export const BLEND = 36;
 /** Speed (px/s) at which a ball is stretched by 1/3 along its motion. */
@@ -246,6 +248,28 @@ export class Field {
       b.vx = Math.cos(ang) * speed;
       b.vy = Math.sin(ang) * speed;
       b.life = DROPLET_LIFE * (0.85 + this.random() * 0.3);
+      b.r0 = r;
+    }
+  }
+
+  /**
+   * A save pouring into the drop: `n` droplets in one color leave (x0, y0) with a small
+   * sideways kick, fly to (x1, y1) and evaporate there, about POUR_LIFE seconds later.
+   */
+  pour(x0: number, y0: number, x1: number, y1: number, lab: Lab, n = 6): void {
+    const free = Math.min(n, this.capacity - this.balls.length);
+    const len = Math.hypot(x1 - x0, y1 - y0) || 1;
+    // Unit normal to the flight, for the arc.
+    const nx = -(y1 - y0) / len;
+    const ny = (x1 - x0) / len;
+    for (let i = 0; i < free; i++) {
+      const r = 5 + this.random() * 5;
+      const off = (this.random() - 0.5) * 16;
+      const b = this.push({ x: x0 + nx * off, y: y0 + ny * off, r, lab: [...lab], tx: x1, ty: y1 });
+      const kick = (this.random() - 0.5) * 2 * Math.min(len, 400);
+      b.vx = nx * kick;
+      b.vy = ny * kick;
+      b.life = POUR_LIFE * (0.9 + this.random() * 0.2);
       b.r0 = r;
     }
   }

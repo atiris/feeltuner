@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { mixLab, oklchToOklab, type Lab } from './color';
-import { BLEND, Field, MAX_BALLS, RIPPLE_LIFE, sampleField } from './field';
+import { BLEND, Field, MAX_BALLS, POUR_LIFE, RIPPLE_LIFE, sampleField } from './field';
 
 const FRAME = 1 / 60;
 const RED: Lab = oklchToOklab(0.68, 0.15, 25);
@@ -111,6 +111,27 @@ describe('Field', () => {
     expect(f.ripples).toHaveLength(0);
     run(f, 2);
     expect(f.moving).toBe(false);
+  });
+
+  it('pours droplets that fly to the target and evaporate there', () => {
+    const f = new Field();
+    const pool = f.add(300, 0, 30, BLUE)!;
+    f.pour(0, 0, 0, 600, RED, 6);
+    const drops = f.balls.filter((b) => b.life > 0);
+    expect(drops).toHaveLength(6);
+    expect(drops.every((b) => b.lab.join() === RED.join())).toBe(true);
+    run(f, 0.32);
+    for (const b of drops) expect(Math.hypot(b.x, b.y - 600)).toBeLessThan(600 * 0.3);
+    run(f, POUR_LIFE);
+    expect(f.balls.map((b) => b.id)).toEqual([pool]);
+    expect(f.get(pool)!.lab).toEqual(BLUE);
+  });
+
+  it('pours no more droplets than the field holds', () => {
+    const f = new Field();
+    f.capacity = 3;
+    f.pour(0, 0, 100, 100, RED, 6);
+    expect(f.balls).toHaveLength(3);
   });
 
   it('settles at once for the static tier', () => {

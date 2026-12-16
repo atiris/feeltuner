@@ -14,6 +14,7 @@
   import { dotSize } from './drop-style';
   import DropDot from './DropDot.svelte';
   import { t, type MessageKey } from './i18n.svelte';
+  import { pourIntoDrop } from './stage.svelte';
   import { showToast } from './toast-state.svelte';
 
   /** Vertical finger travel per intensity step, and the travel before a press becomes a drag. */
@@ -53,7 +54,8 @@
     })();
   });
 
-  async function log(conceptId: string, intensity: number): Promise<void> {
+  async function log(conceptId: string, intensity: number, from: Element): Promise<void> {
+    const at = from.getBoundingClientRect();
     const entry: Entry = {
       id: crypto.randomUUID(),
       profileId: activeId(),
@@ -71,6 +73,7 @@
       const db = await getDb();
       await saveEntry(db, entry, mood);
       dock.mood = mood;
+      pourIntoDrop(at, conceptId);
       saved += 1;
       step = 'body';
       after = { entry, hue: mood.hue };
@@ -111,12 +114,12 @@
     press = null;
     drag = null;
     // A finger lifted off the tile (a cancelled gesture) logs nothing.
-    if (e.type === 'pointerup') void log(id, intensity);
+    if (e.type === 'pointerup') void log(id, intensity, e.currentTarget as Element);
   }
 
   /** Keyboard activation; a pointer press is handled on release. */
   function key(e: MouseEvent, id: string): void {
-    if (e.detail === 0) void log(id, INTENSITY_DEFAULT);
+    if (e.detail === 0) void log(id, INTENSITY_DEFAULT, e.currentTarget as Element);
   }
 </script>
 
@@ -135,7 +138,7 @@
     <ul class="faces" data-testid="kid-faces">
       {#each faces as c (c.id)}
         <li>
-          <button type="button" class="face" data-concept={c.id} onclick={() => log(c.id, INTENSITY_DEFAULT)}>
+          <button type="button" class="face" data-concept={c.id} onclick={(e) => log(c.id, INTENSITY_DEFAULT, e.currentTarget)}>
             <FaceDrop concept={c.id} size={72} />
             <span class="name">{msg(`concept.${c.id}.label`)}</span>
           </button>

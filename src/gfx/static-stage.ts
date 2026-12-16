@@ -77,6 +77,7 @@ export function createStaticStage(
     },
     touchField: redraw,
     spill: (x, y) => cssRipple(canvas, x, y),
+    pour: (x, y) => (place.visible ? cssRipple(canvas, place.x, place.y) : cssRipple(canvas, x, y)),
     swirl: (x, y) => cssRipple(canvas, x, y),
     fps: () => 0,
     retier: () => false,

@@ -3,13 +3,11 @@
   import { getDb } from '../data/db';
   import { listEntries } from '../data/entries';
   import type { Entry } from '../domain/entry';
-  import { conceptColor, model } from '../domain/model';
-  import { oklchToOklab } from '../gfx/color';
   import { WATER } from '../gfx/field';
   import { dock } from './dock-state.svelte';
   import { t, type MessageKey } from './i18n.svelte';
   import { activeId } from './session.svelte';
-  import { currentStage, field } from './stage.svelte';
+  import { conceptLab, currentStage, field } from './stage.svelte';
 
   /**
    * Home is a small playground: today's entries float as pools in their feelings' colors
@@ -22,7 +20,6 @@
   const FLICK_S = 0.22;
   const MAX_POOLS = 12;
 
-  const concepts = new Map(model.concepts.map((c) => [c.id, c]));
   let pond: HTMLElement | undefined = $state();
   let today = $state<string[]>([]);
   const ids: number[] = [];
@@ -48,10 +45,8 @@
     const r = bounds();
     const pools = entries.length
       ? entries.slice(0, MAX_POOLS).map((e) => {
-          const c = concepts.get(lead(e));
-          const o = c ? conceptColor(model, c) : null;
           const strength = Math.max(...e.feelings.map((f) => f.intensity));
-          return { lab: o ? oklchToOklab(o.l, o.c, o.h) : WATER, r: 18 + strength * 4 };
+          return { lab: conceptLab(lead(e)), r: 18 + strength * 4 };
         })
       : [22, 16, 19].map((size) => ({ lab: WATER, r: size }));
     pools.forEach((p, i) => {

@@ -1,6 +1,8 @@
 import { getDb, getSetting, setSetting } from '../data/db';
 import { DROP_DEFAULTS, type DropParams, type DropPlacement } from '../gfx/drop-params';
-import { Field } from '../gfx/field';
+import { conceptColor, model } from '../domain/model';
+import { oklchToOklab, type Lab } from '../gfx/color';
+import { Field, WATER } from '../gfx/field';
 import { createGlStage, type Stage } from '../gfx/stage';
 import { createStaticStage } from '../gfx/static-stage';
 import {
@@ -34,6 +36,20 @@ let stage: Stage | null = null;
 let probePending = false;
 
 export const currentStage = (): Stage | null => stage;
+
+/** A feeling's pool color in OKLab (clear water for an unknown id). */
+export function conceptLab(conceptId: string): Lab {
+  const c = model.concepts.find((k) => k.id === conceptId);
+  if (!c) return WATER;
+  const o = conceptColor(model, c);
+  return oklchToOklab(o.l, o.c, o.h);
+}
+
+/** A saved feeling pours from the control that saved it (its rect) into the drop. */
+export function pourIntoDrop(from: DOMRect | null | undefined, conceptId: string): void {
+  if (!from) return;
+  currentStage()?.pour(from.left + from.width / 2, from.top + from.height / 2, conceptLab(conceptId));
+}
 
 function applyTier(tier: Tier): void {
   stage?.retier(tier);

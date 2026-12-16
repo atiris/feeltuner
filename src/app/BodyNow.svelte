@@ -10,6 +10,7 @@
   import DropDot from './DropDot.svelte';
   import { t, type MessageKey } from './i18n.svelte';
   import { activeId, defaultShare } from './session.svelte';
+  import { pourIntoDrop } from './stage.svelte';
   import { showToast } from './toast-state.svelte';
 
   /** The body first: mark where something sits, then one tap on the feeling saves the entry. */
@@ -32,7 +33,8 @@
     })();
   });
 
-  async function log(conceptId: string): Promise<void> {
+  async function log(conceptId: string, from: Element): Promise<void> {
+    const at = from.getBoundingClientRect();
     if (!marks.length) return;
     const entry: Entry = {
       id: crypto.randomUUID(),
@@ -51,6 +53,7 @@
       const db = await getDb();
       await saveEntry(db, entry, mood);
       dock.mood = mood;
+      pourIntoDrop(at, conceptId);
       marks = [];
       showToast({
         message: `${t('log.logged')}: ${msg(`concept.${conceptId}.label`)}`,
@@ -71,7 +74,7 @@
   <ul class="tiles">
     {#each usual as id (id)}
       <li>
-        <button type="button" class="tile" data-concept={id} disabled={!marks.length} onclick={() => log(id)}>
+        <button type="button" class="tile" data-concept={id} disabled={!marks.length} onclick={(e) => log(id, e.currentTarget)}>
           <DropDot concepts={[id]} size={40} />
           <span>{msg(`concept.${id}.label`)}</span>
         </button>

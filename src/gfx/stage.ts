@@ -44,6 +44,8 @@ export interface Stage {
   touchField(): void;
   /** Tap on empty space at (x, y): a ripple and droplets (a CSS ripple on `static`). */
   spill(x: number, y: number): void;
+  /** A save at (x, y) pours into the drop, which swirls when the droplets arrive. */
+  pour(x: number, y: number, lab: Lab): void;
   /** A big moment at (x, y): a fluid swirl on `high`, a ripple on the other tiers. */
   swirl(x: number, y: number, lab?: Lab): void;
   /** Frames drawn per second, 0 when nothing animates. */
@@ -54,6 +56,9 @@ export interface Stage {
   probe(frames: number): Promise<number[]>;
   destroy(): void;
 }
+
+/** How long a pour takes to reach the drop (see `POUR_LIFE`). */
+const POUR_ARRIVE_MS = 350;
 
 /** After this long without input the ambient drift and breathing pause to save power. */
 const IDLE_AFTER_MS = 45_000;
@@ -88,6 +93,7 @@ export function createGlStage(
   let fieldPass: FieldPass;
   let swirl: Swirl;
   let scene: Target | null = null;
+  let pourTimer = 0;
 
   const build = (): void => {
     scene = null;
@@ -203,6 +209,20 @@ export function createGlStage(
       field.spill(x, y);
       touched();
     },
+    pour(x, y, lab) {
+      if (!place.visible) {
+        field.spill(x, y);
+        touched();
+        return;
+      }
+      field.pour(x, y, place.x, place.y, lab);
+      clearTimeout(pourTimer);
+      pourTimer = window.setTimeout(() => {
+        bigMoment(place.x, place.y, params.radius, lab);
+        touched();
+      }, POUR_ARRIVE_MS);
+      touched();
+    },
     swirl(x, y, lab) {
       const near = field.nearest(x, y, 200);
       bigMoment(x, y, near?.r ?? 60, lab ?? near?.lab ?? WATER);
@@ -224,6 +244,7 @@ export function createGlStage(
       return new Promise((resolve) => (probeDone = resolve));
     },
     destroy() {
+      clearTimeout(pourTimer);
       loop.destroy();
       observer.disconnect();
       canvas.removeEventListener('webglcontextlost', onLost);

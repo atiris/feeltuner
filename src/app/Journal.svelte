@@ -16,6 +16,7 @@
   import EventSheet from './EventSheet.svelte';
   import WhatNow from './WhatNow.svelte';
   import { currentLang, t, type MessageKey } from './i18n.svelte';
+  import { pourIntoDrop } from './stage.svelte';
   import { showToast } from './toast-state.svelte';
 
   const DAY_MS = 86_400_000;
@@ -97,8 +98,10 @@
     range = 'all';
   }
 
-  async function saveEdited(next: Entry): Promise<void> {
+  async function saveEdited(next: Entry, from: DOMRect | undefined): Promise<void> {
     dock.mood = await updateEntry(await getDb(), next);
+    const lead = next.feelings.reduce((a, b) => (b.intensity > a.intensity ? b : a));
+    pourIntoDrop(from, lead.conceptId);
     openEntry = null;
     await load();
   }
