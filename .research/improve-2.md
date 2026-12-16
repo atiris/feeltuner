@@ -117,7 +117,7 @@ Pairing and connection
    intro tells the truth with the relay on; diary privacy says exports need a separate
    yes. WHY: Slovak written natively for any reader and partner; privacy wording.
    Files: `sk.json`, `en.json`. Check: grep for "ho |mu |pokojný" in `for_close`.
-7. [ ] **A liquid, editable intimate diary, one note to one partner** - WHAT: five-drop
+7. [x] **A liquid, editable intimate diary, one note to one partner** - WHAT: five-drop
    scales (tap a drop, size is the value) grouped as before/after pairs; edit an entry,
    delete with confirm; the list shows each entry as a small closeness/desire drop;
    on desktop two columns with the save button in view; "share with ..." sends one
@@ -126,7 +126,7 @@ Pairing and connection
    card behind the diary PIN-free label "for you only". WHY: diary requirement, backlog
    P3 "diary entry shared to one partner", voice "share one note with the partner".
    Keeps: diary stays encrypted, never in stats/city/journal/child views; sharing is
-   per entry and explicit. Files: `Intimate.svelte`, `domain/intimate.ts`,
+   per entry and explicit. Built: relay only (a file/QR hand-over of one note is left out, the relay carries sealed talk blobs); drop scales are `DropScale.svelte`. Files: `Intimate.svelte`, `domain/intimate.ts`,
    `data/talks.ts`, `sync/*`, `People.svelte`, locales. Check: e2e diary share.
 8. [ ] **Focus backlog** - relay push in a real browser (P2), relay devices never
    expire (P3, `feeltuner-server` migration), diary to one partner (in 7).

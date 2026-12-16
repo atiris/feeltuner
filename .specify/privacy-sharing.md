@@ -17,7 +17,9 @@
 Per entry, with a per-profile default: `private` (default), `district` (only the city
 district and its changes), `feeling` (feelings + intensity, no note), `full` (also the
 note, and an optional "let's talk about this" flag). Intimate diary entries are
-always private unless shared explicitly to one partner, and never appear in stats,
+always private unless one entry's note, closeness and desire are sent, explicitly and sealed,
+to one partner through the relay (the sender keeps no copy of the content among the
+people, the receiver sees it as "a note just for you"), and never appear in stats,
 the city, child views or exports without a separate confirmation.
 
 The quick log offers the share chips in its last step once someone is paired (the

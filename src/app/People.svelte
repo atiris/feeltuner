@@ -416,6 +416,15 @@
                           {fill(t(m.dir === 'in' ? 'people.youAnswered' : 'people.theyAnswered'), { answer: msg(`people.answer.${a}`) })}
                         </p>
                       {/if}
+                    {:else if m.type === 'note'}
+                      <p class="note-msg" data-testid="note-msg">
+                        {m.dir === 'in' ? t('people.noteIn') : t('people.noteOut')}
+                        <span class="muted">{when(m.time)}</span>
+                      </p>
+                      {#if m.dir === 'in'}
+                        <p class="note">{m.text}</p>
+                        <p class="muted">{fill(t('people.noteCloseness'), { closeness: String(m.closeness), desire: String(m.desire) })}</p>
+                      {/if}
                     {:else if m.type === 'help'}
                       <p class="help-msg">
                         {m.dir === 'in' ? t('people.helpIn') : t('people.helpOut')}

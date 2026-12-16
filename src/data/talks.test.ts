@@ -93,4 +93,16 @@ describe('talk messages', () => {
     expect(unanswered(await listTalks(b, 'p'))).toEqual([]);
     expect(await receiveTalk(a, 'p', reply.bytes)).toMatchObject({ kind: 'talk', message: { answer: 'coming' } });
   });
+
+  it('delivers a diary note and keeps none of its content on the sender', async () => {
+    const [a, b] = [await openDb('t-talk-f'), await openDb('t-talk-g')];
+    await pair(a, b);
+    const [toB] = await listPeers(a, 'p');
+    if (!toB) throw new Error('not paired');
+    const sent = await sealTalk(a, 'p', toB, { type: 'note', text: 'thank you', closeness: 9, desire: 4 });
+    expect(sent.message).toMatchObject({ type: 'note', text: '', dir: 'out' });
+    const got = await receiveTalk(b, 'p', sent.bytes);
+    expect(got).toMatchObject({ kind: 'talk', message: { type: 'note', text: 'thank you', closeness: 5, desire: 4, dir: 'in' } });
+    expect(unanswered(await listTalks(b, 'p'))).toEqual([]);
+  });
 });

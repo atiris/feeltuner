@@ -1,8 +1,10 @@
+import { clampRating } from '../domain/intimate';
 import { envelopeSender, openFrom, sealFor, unb64url } from '../sync/crypto';
 import type { Db } from './db';
 import { getIdentity, type Peer } from './peers';
 
 export const TOPIC_MAX = 120;
+export const NOTE_MAX = 2000;
 export const ANSWERS = ['now', 'later', 'not-now'] as const;
 /** The answers to a help call: on my way, I will call, not now. */
 export const HELP_ANSWERS = ['coming', 'call', 'cant'] as const;
@@ -16,7 +18,9 @@ export type TalkBody =
   /** The reply to an ask (`replyTo` is its id) or to a shared entry flagged "let's talk" (`entry:<time>`). */
   | { type: 'answer'; replyTo: string; answer: TalkAnswer }
   /** "I need you now." */
-  | { type: 'help' };
+  | { type: 'help' }
+  /** One diary note for this person only; the sender keeps no copy of its content. */
+  | { type: 'note'; text: string; closeness: number; desire: number };
 
 /** A talk message as one profile stores it. */
 export type TalkMessage = TalkBody & {
@@ -47,6 +51,9 @@ function readBody(raw: unknown): (TalkBody & { msgId: string; time: number }) | 
   if (typeof r.id !== 'string' || !ID_RE.test(r.id) || typeof r.time !== 'number' || !Number.isFinite(r.time)) return null;
   const base = { msgId: r.id, time: r.time };
   if (r.type === 'help') return { ...base, type: 'help' };
+  if (r.type === 'note' && typeof r.text === 'string' && typeof r.closeness === 'number' && typeof r.desire === 'number') {
+    return { ...base, type: 'note', text: r.text.slice(0, NOTE_MAX), closeness: clampRating(r.closeness), desire: clampRating(r.desire) };
+  }
   if (r.type === 'ask') {
     const topic = typeof r.topic === 'string' ? r.topic.trim().slice(0, TOPIC_MAX) : '';
     return { ...base, type: 'ask', ...(topic ? { topic } : {}) };
@@ -66,7 +73,8 @@ export async function sealTalk(
   now = Date.now(),
 ): Promise<{ message: TalkMessage; bytes: Uint8Array<ArrayBuffer> }> {
   const msgId = crypto.randomUUID();
-  const message: TalkMessage = { ...body, id: storeId(profileId, msgId), msgId, profileId, peerId: peer.peerId, dir: 'out', time: now };
+  const kept: TalkBody = body.type === 'note' ? { type: 'note', text: '', closeness: 1, desire: 1 } : body;
+  const message: TalkMessage = { ...kept, id: storeId(profileId, msgId), msgId, profileId, peerId: peer.peerId, dir: 'out', time: now };
   const plain = new TextEncoder().encode(JSON.stringify({ ...body, id: msgId, time: now }));
   return { message, bytes: await sealFor(await getIdentity(db, profileId), unb64url(peer.publicKey), plain) };
 }

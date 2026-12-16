@@ -117,3 +117,52 @@ test('a help call shows on the other home and is answered from there', async ({ 
   });
   await context.close();
 });
+
+test('a flagged entry and one diary note reach the partner without a send tap', async ({ page: a, browser }, info) => {
+  test.skip(!ready, 'needs ../feeltuner-server with a .env');
+  const url = await startRelay(info.project.name === 'mobile' ? 8795 : 8796);
+  const context = await browser.newContext({ baseURL: info.project.use.baseURL, viewport: a.viewportSize() });
+  const b = await context.newPage();
+  await b.addLocatorHandler(b.getByTestId('firstrun-skip'), (skip) => skip.click());
+  for (const p of [a, b]) await p.emulateMedia({ reducedMotion: 'reduce' });
+
+  await enableRelay(a, url);
+  await enableRelay(b, url);
+  for (const p of [a, b]) await p.goto('/#/people');
+  await a.getByTestId('people-mine').click();
+  await addPeer(b, await saveCode(a), 'Alex');
+  await b.getByTestId('people-mine').click();
+  await addPeer(a, await saveCode(b), 'Bea');
+
+  // Alex logs a feeling, shares it in full with "let's talk"; Bea sees the ask without any send tap.
+  await gotoSettings(a);
+  await a.getByTestId('share-settings').locator('[data-level="full"]').click();
+  await a.goto('/#/log');
+  await a.getByLabel('Search a feeling').fill('calm');
+  await a.locator('.tile[data-concept="calm"]').click();
+  await a.goto('/#/journal');
+  await a.locator('.row[data-entry]').first().click();
+  await a.getByLabel("Let's talk about this").check();
+  await a.getByRole('button', { name: 'Save changes' }).click();
+  await b.goto('/#/people');
+  await b.reload();
+  await expect(b.locator('.peer').filter({ hasText: 'Alex' }).locator('.talk')).toBeVisible({ timeout: 15_000 });
+
+  // One diary note goes to Bea only; it arrives with its text.
+  await gotoSettings(a);
+  await a.locator('[data-profile="default"]').getByRole('button', { name: 'Set a PIN' }).click();
+  for (const d of '24682468') await a.getByTestId('pin-pad').getByRole('button', { name: d, exact: true }).click();
+  await a.getByTestId('open-intimate').click();
+  for (const d of '2468') await a.getByTestId('pin-pad').getByRole('button', { name: d, exact: true }).click();
+  await a.getByTestId('intimate-new').click();
+  await a.locator('textarea').fill('thank you for tonight');
+  await a.getByRole('button', { name: 'Save changes' }).click();
+  await a.getByTestId('intimate-share').click();
+  await a.getByTestId('intimate-share-to').getByRole('button', { name: 'Bea' }).click();
+  await expect(a.getByText('Sent to Bea.')).toBeVisible();
+
+  await b.reload();
+  await expect(b.getByTestId('note-msg')).toBeVisible({ timeout: 15_000 });
+  await expect(b.locator('.peer').filter({ hasText: 'Alex' })).toContainText('thank you for tonight');
+  await context.close();
+});

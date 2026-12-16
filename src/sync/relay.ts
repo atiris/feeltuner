@@ -98,7 +98,7 @@ export class RelayAdapter implements SyncAdapter {
     }
   }
 
-  async sendTalk(profileId: string, peer: Peer, body: Extract<TalkBody, { type: 'ask' | 'answer' }>): Promise<TalkMessage | null> {
+  async sendTalk(profileId: string, peer: Peer, body: Extract<TalkBody, { type: 'ask' | 'answer' | 'note' }>): Promise<TalkMessage | null> {
     return this.sendSealed(profileId, peer, body, 'talk');
   }
 
