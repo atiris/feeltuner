@@ -9,6 +9,7 @@ const entry = (i: number, over: Partial<Entry> = {}): Entry => ({
   id: `e${i}`,
   profileId: 'default',
   time: NOW - i * DAY,
+  kind: 'mind',
   feelings: [{ conceptId: 'anger', intensity: 3 }],
   bodyStates: [],
   body: [],

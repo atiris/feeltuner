@@ -9,6 +9,7 @@ const entry = (id: string, concept: string, tag = '', helped?: Record<string, bo
   id,
   profileId: 'default',
   time: 1,
+  kind: 'mind',
   feelings: [{ conceptId: concept, intensity: 3 }],
   bodyStates: [],
   body: [],

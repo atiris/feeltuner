@@ -4,7 +4,8 @@ import type { Entry } from '../domain/entry';
 import { OWNER_ID } from '../domain/profile';
 import { collectBackup, encryptBackup, isEncryptedBackup, mergeBackup, plainExport, readBackup } from './backup';
 import { openDb, type Db } from './db';
-import { saveEntry, setEntryDeleted } from './entries';
+import { saveEntry, saveRecord, setEntryDeleted } from './entries';
+import { dayRecord } from '../domain/day';
 import { listIntimate, saveIntimate, unlockIntimate } from './intimate';
 import { setNeedsStatus } from './share';
 import { blankIntimate } from '../domain/intimate';
@@ -20,6 +21,7 @@ const entry = (id: string, profileId: string, time: number, note = ''): Entry =>
   id,
   profileId,
   time,
+  kind: 'mind',
   feelings: [{ conceptId: 'calm', intensity: 3 }],
   bodyStates: [],
   body: [],
@@ -130,5 +132,37 @@ describe('backup', () => {
 
     const without = await collectBackup(from);
     expect(without.intimate).toBeUndefined();
+  });
+
+  it('carries the kinds, body and day data, and the day areas through an export', async () => {
+    const from = await fresh();
+    await saveProfile(from, { id: OWNER_ID, name: 'me', kind: 'owner', hue: 1, level: 'full', dayAreas: ['overall', 'me'], createdAt: 1 });
+    const body: Entry = {
+      ...entry('body', OWNER_ID, 3000),
+      kind: 'body',
+      feelings: [],
+      body: [{ region: 'back', sensation: 'ache', pain: 4 }],
+      sleepHours: 6.5,
+      sleepQuality: 2,
+      energy: 3,
+    };
+    const day = dayRecord(OWNER_ID, '2026-12-16', [{ area: 'overall', value: 7, note: 'good' }, { area: 'me', value: 5 }], 4000);
+    await saveRecord(from, body);
+    await saveRecord(from, day);
+    const read = await readBackup(plainExport(await collectBackup(from)));
+    if (!read.ok) throw new Error('unreadable');
+    expect(read.data.entries).toEqual(expect.arrayContaining([body, day]));
+    expect(read.data.profiles[0]?.dayAreas).toEqual(['overall', 'me']);
+
+    // A day under another id still lands on its date; a mind without a feeling is dropped.
+    const raw = JSON.parse(plainExport(read.data)) as { entries: Record<string, unknown>[] };
+    raw.entries.push({ ...day, id: 'forged', ratings: [{ area: 'overall', value: 1 }] }, { ...entry('x', OWNER_ID, 1), feelings: [] });
+    const again = await readBackup(JSON.stringify(raw));
+    if (!again.ok) throw new Error('unreadable');
+    expect(again.data.entries.filter((e) => e.kind === 'day').map((e) => e.id)).toEqual([day.id, day.id]);
+    expect(again.data.entries.some((e) => e.id === 'x')).toBe(false);
+    const to = await fresh();
+    await mergeBackup(to, again.data);
+    expect((await to.get('entries', day.id))?.ratings).toEqual([{ area: 'overall', value: 1 }]);
   });
 });

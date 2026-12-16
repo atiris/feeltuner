@@ -1,4 +1,5 @@
-import { moodOf, type Entry, type KeyEvent, type Mood } from '../domain/entry';
+import { dayEntryId } from '../domain/day';
+import { hasFeelings, moodOf, type Entry, type KeyEvent, type Mood } from '../domain/entry';
 import { deleteSetting, moodKey, setSetting, type Db } from './db';
 
 export interface Range {
@@ -25,13 +26,29 @@ export async function saveEntry(db: Db, entry: Entry, mood: Mood): Promise<void>
   await storeMood(db, entry.profileId, mood);
 }
 
-/** Live entries of a profile, newest first. */
-export async function listEntries(db: Db, profileId: string, range: Range = {}): Promise<Entry[]> {
+/** Stores a record without a feeling (body, day); the drop's mood stays as it is. */
+export async function saveRecord(db: Db, entry: Entry): Promise<void> {
+  await db.put('entries', { ...entry });
+}
+
+/** Live records of every kind of a profile, newest first: the journal, patterns and reminders. */
+export async function listRecords(db: Db, profileId: string, range: Range = {}): Promise<Entry[]> {
   const all = await db.getAllFromIndex('entries', 'byTime', bound(range));
   return all.filter((e) => e.profileId === profileId && e.deletedAt === undefined).reverse();
 }
 
-/** The mood of the profile's latest live entry, or null when it has none. */
+/** Live entries with feelings of a profile, newest first: what the city, the drops and the feeling stats read. */
+export async function listEntries(db: Db, profileId: string, range: Range = {}): Promise<Entry[]> {
+  return (await listRecords(db, profileId, range)).filter(hasFeelings);
+}
+
+/** The profile's live record of the date, when it has one. */
+export async function getDay(db: Db, profileId: string, day: string): Promise<Entry | undefined> {
+  const rec = await db.get('entries', dayEntryId(profileId, day));
+  return rec && rec.deletedAt === undefined ? rec : undefined;
+}
+
+/** The mood of the profile's latest live entry with feelings, or null when it has none. */
 export async function latestMood(db: Db, profileId: string): Promise<Mood | null> {
   const [latest] = await listEntries(db, profileId);
   return latest ? moodOf(latest.feelings) : null;

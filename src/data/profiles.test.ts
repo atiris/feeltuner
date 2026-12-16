@@ -23,6 +23,7 @@ const entry = (id: string, profileId: string, time = 100): Entry => ({
   id,
   profileId,
   time,
+  kind: 'mind',
   feelings: [{ conceptId: 'worry', intensity: 3 }],
   bodyStates: [],
   body: [],

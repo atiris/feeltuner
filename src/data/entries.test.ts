@@ -2,18 +2,46 @@ import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
 import type { Entry, KeyEvent } from '../domain/entry';
 import { getSetting, openDb } from './db';
-import { listEntries, listEvents, saveEntry, saveEvent, setEntryDeleted, setEventDeleted, updateEntry } from './entries';
+import { dayRecord } from '../domain/day';
+import {
+  getDay,
+  latestMood,
+  listEntries,
+  listEvents,
+  listRecords,
+  saveEntry,
+  saveEvent,
+  saveRecord,
+  setEntryDeleted,
+  setEventDeleted,
+  updateEntry,
+} from './entries';
 
 const entry = (id: string, time: number, conceptId = 'worry', profileId = 'default'): Entry => ({
   id,
   profileId,
   time,
+  kind: 'mind',
   feelings: [{ conceptId, intensity: 3 }],
   bodyStates: [],
   body: [],
   tag: '',
   note: '',
   shareLevel: 'private',
+});
+
+describe('records of other kinds', () => {
+  it('keeps one day per date and leaves the feelings lists and the mood alone', async () => {
+    const db = await openDb('t-kinds');
+    await saveEntry(db, entry('a', 100), { hue: 1, valence: 0 });
+    await saveRecord(db, dayRecord('default', '2026-12-16', [{ area: 'overall', value: 3 }], 200));
+    await saveRecord(db, dayRecord('default', '2026-12-16', [{ area: 'overall', value: 8 }], 300));
+    expect((await listRecords(db, 'default')).map((e) => e.kind)).toEqual(['day', 'mind']);
+    expect((await listEntries(db, 'default')).map((e) => e.id)).toEqual(['a']);
+    expect((await getDay(db, 'default', '2026-12-16'))?.ratings).toEqual([{ area: 'overall', value: 8 }]);
+    expect(await latestMood(db, 'default')).not.toBeNull();
+    db.close();
+  });
 });
 
 describe('entries', () => {

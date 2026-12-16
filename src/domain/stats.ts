@@ -1,5 +1,5 @@
 import { cleanAreas, otherKey, ownAreas, type AreaId } from './area';
-import { moodOf, type Entry } from './entry';
+import { hasFeelings, moodOf, type Entry } from './entry';
 import { FAMILY_IDS, model as defaultModel, type FamilyId, type Model } from './model';
 
 export type Bucket = 'week' | 'month';
@@ -18,7 +18,8 @@ const nextBucket = (start: number, bucket: Bucket): number => {
     : new Date(d.getFullYear(), d.getMonth(), d.getDate() + 7).getTime();
 };
 
-const live = (entries: readonly Entry[]): Entry[] => entries.filter((e) => e.deletedAt === undefined);
+/** Live entries with feelings: body and day records never count in the feeling stats. */
+const live = (entries: readonly Entry[]): Entry[] => entries.filter((e) => e.deletedAt === undefined && hasFeelings(e));
 
 export interface FamilyShares {
   start: number;

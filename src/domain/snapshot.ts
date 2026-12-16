@@ -1,6 +1,6 @@
 import { cleanAreas, type AreaId } from './area';
 import { currentDistrict } from './districts';
-import { clampIntensity, cutText, type Entry, type Feeling } from './entry';
+import { clampIntensity, cutText, hasFeelings, type Entry, type Feeling } from './entry';
 import { model as defaultModel, type Model } from './model';
 import { cleanNeeds, type Need, type NeedsStatus } from './share';
 
@@ -59,7 +59,8 @@ export function buildSnapshot(
   now: number,
   m: Model = defaultModel,
 ): Snapshot {
-  const shared = entries.filter((e) => e.deletedAt === undefined && e.time <= now && e.shareLevel !== 'private');
+  // Only feelings travel: body and day records never leave the device.
+  const shared = entries.filter((e) => e.deletedAt === undefined && e.time <= now && e.shareLevel !== 'private' && hasFeelings(e));
   const recent = shared.filter((e) => e.time >= now - DISTRICT_DAYS * DAY_MS);
   return {
     time: now,

@@ -10,6 +10,7 @@ const entry = (id: string, level: ShareLevel, ago: number, more: Partial<Entry> 
   id,
   profileId: 'p',
   time: NOW - ago,
+  kind: 'mind',
   feelings: [{ conceptId: 'worry', intensity: 3 }],
   bodyStates: ['tense'],
   body: [],

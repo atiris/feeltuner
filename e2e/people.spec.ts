@@ -101,6 +101,7 @@ test('an area on a quick log shows in stats and as "about work" for the partner'
         id: `seed-${i}`,
         profileId: 'default',
         time: Date.now() - i * 86_400_000,
+        kind: 'mind',
         feelings: [{ conceptId: 'calm', intensity: 2 }],
         bodyStates: [],
         body: [],

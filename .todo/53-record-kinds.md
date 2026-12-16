@@ -10,7 +10,7 @@ Touches: `src/domain/entry.ts`, `src/domain/journal.ts`, `src/domain/stats.ts`,
 new `src/app/kinds/DayRecord.svelte`, `src/app/JournalEntries.svelte`, tests.
 
 ### Step 1 - The kind field and three types [opus]
-- [ ] `Entry.kind: 'mind' | 'body' | 'partner' | 'family' | 'around' | 'day'`, default
+- [x] `Entry.kind: 'mind' | 'body' | 'partner' | 'family' | 'around' | 'day'`, default
       `mind` (plan 55 adds `intimate`, plan 59 `diary`: keep the union and the type
       row data-driven so a kind is one list entry); feelings required only for `mind`. `body` data: body map marks
       (existing), pain 0-5 per mark, body/need states (existing set), sleep hours (0-14,
@@ -22,6 +22,16 @@ new `src/app/kinds/DayRecord.svelte`, `src/app/JournalEntries.svelte`, tests.
       `sex` is offered in Fine-tuning only once plan 55 adds "record sex"). Alpha: bump
       the DB version, no migration; backup export / import carry `kind` and the new data
       (round-trip test).
+      Done: `ENTRY_KINDS`/`isComplete`/`cleanBodyLog` in `domain/entry.ts`, `BodyMark.pain`
+      + `withPain` in `body.ts`, new `domain/day.ts` (areas, `dayRecord`, `dayLines`,
+      `dayAreasOf`). Decisions: day areas and kinds live in TS like `AREAS`, labels in the
+      locales (not `model.json`); a day record's id is `<profile>:day:<date>`, so a re-save
+      and an import replace it (import rewrites a day's id to its date); a day sits at now
+      when rated today, at 20:00 of a past day. `listEntries` now returns only entries with
+      feelings (city, drops, rewards, snapshot keep working unchanged), `listRecords` every
+      kind (reminder uses it; the journal and Patterns must switch to it), `saveRecord`
+      stores a record without touching the mood, `getDay` reads a date. Stats, districts
+      and `buildSnapshot` skip entries without feelings. DB version 10.
 - [ ] Composer: the type row under Misty lists mind, body, day (partner, family,
       around come in 54/55; keep the list data-driven). `body` and `day` hide the feeling
       picker and show their own compact controls above Misty (drop scales via

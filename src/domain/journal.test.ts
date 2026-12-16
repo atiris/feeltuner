@@ -9,6 +9,7 @@ const entry = (id: string, time: number, conceptIds: string[], tag = ''): Entry 
   id,
   profileId: 'default',
   time,
+  kind: 'mind',
   feelings: conceptIds.map((conceptId) => ({ conceptId, intensity: 3 })),
   bodyStates: [],
   body: [],

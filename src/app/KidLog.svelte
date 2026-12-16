@@ -37,6 +37,7 @@ import { conceptLabel } from './concept-label';
       id: crypto.randomUUID(),
       profileId: child.id,
       loggedBy: session.profile.id,
+      kind: 'mind',
       time: Date.now(),
       feelings: [{ conceptId, intensity: INTENSITY_DEFAULT }],
       bodyStates: [],

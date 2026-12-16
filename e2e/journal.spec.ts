@@ -74,6 +74,7 @@ test('a long journal opens on its newest days and pages back to an old entry', a
     id: `long-${String(i).padStart(4, '0')}-0000-4000-8000-000000000000`,
     profileId: 'default',
     time: start + i * DAY,
+    kind: 'mind',
     feelings: [{ conceptId: i % 2 ? 'calm' : 'joy', intensity: 1 + (i % 5) }],
     bodyStates: [],
     body: [],

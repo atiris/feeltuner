@@ -9,6 +9,7 @@ const entry = (time: number, feelings: [string, number][], extra: Partial<Entry>
   id: `e${n++}`,
   profileId: 'default',
   time,
+  kind: 'mind',
   feelings: feelings.map(([conceptId, intensity]) => ({ conceptId, intensity })),
   bodyStates: [],
   body: [],

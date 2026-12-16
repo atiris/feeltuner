@@ -1,4 +1,5 @@
 import type { AreaId } from './area';
+import type { DayArea } from './day';
 import type { Entry, KeyEvent } from './entry';
 import type { ShareLevel } from './share';
 
@@ -29,6 +30,8 @@ export interface Profile {
   shareDefault?: ShareLevel;
   /** Features the profile switched off; everything is on when unset. */
   off?: Feature[];
+  /** The areas the day record rates (`dayAreasOf`); the defaults when unset. */
+  dayAreas?: DayArea[];
   createdAt: number;
 }
 
@@ -69,6 +72,7 @@ export function demoData(profileId: string, now: number, eventTitle: string): { 
   const entries = DEMO.map(([day, conceptId, intensity, area], i): Entry => ({
     id: `${profileId}-demo-${i}`,
     profileId,
+    kind: 'mind',
     time: now - day * DAY_MS - 3_600_000,
     feelings: [{ conceptId, intensity }],
     bodyStates: [],

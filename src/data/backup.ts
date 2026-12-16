@@ -1,6 +1,7 @@
 import { cleanAreas, cleanOther, isPlace } from '../domain/area';
 import { cleanMarks } from '../domain/body';
-import { cutText, type Entry, type Feeling, type KeyEvent } from '../domain/entry';
+import { cleanRatings, dayEntryId, isDayArea, isDayKey } from '../domain/day';
+import { cleanBodyLog, cutText, isComplete, isEntryKind, type Entry, type Feeling, type KeyEvent } from '../domain/entry';
 import { GUEST_ID, OWNER_ID, type Profile } from '../domain/profile';
 import { cleanNeeds, isShareLevel, type NeedsStatus } from '../domain/share';
 import { b64, keyFromSecret, open, randomBytes, seal, unb64 } from './crypto';
@@ -133,6 +134,7 @@ function cleanProfile(raw: unknown): Profile | null {
     ...(raw.language === 'auto' || raw.language === 'en' || raw.language === 'sk' ? { language: raw.language } : {}),
     ...(pin ? { pin } : {}),
     ...(isShareLevel(raw.shareDefault) ? { shareDefault: raw.shareDefault } : {}),
+    ...(Array.isArray(raw.dayAreas) ? { dayAreas: [...new Set(raw.dayAreas.filter(isDayArea))] } : {}),
     createdAt: raw.createdAt,
   };
 }
@@ -147,9 +149,12 @@ function cleanEntry(raw: unknown): Entry | null {
   const helped = isObject(raw.helped)
     ? Object.fromEntries(Object.entries(raw.helped).filter((kv): kv is [string, boolean] => typeof kv[1] === 'boolean'))
     : {};
-  return {
+  const kind = isEntryKind(raw.kind) ? raw.kind : 'mind';
+  const ratings = kind === 'day' ? cleanRatings(raw.ratings) : [];
+  const entry: Entry = {
     id: raw.id,
     profileId: raw.profileId,
+    kind,
     time: raw.time,
     feelings,
     ...(str(raw.blendId) ? { blendId: raw.blendId } : {}),
@@ -165,8 +170,14 @@ function cleanEntry(raw: unknown): Entry | null {
     ...(Array.isArray(raw.needs) ? { needs: strings(raw.needs) } : {}),
     ...(str(raw.loggedBy) ? { loggedBy: raw.loggedBy } : {}),
     ...(Object.keys(helped).length ? { helped } : {}),
+    ...(kind === 'body' ? cleanBodyLog(raw) : {}),
+    ...(kind === 'day' && isDayKey(raw.day) ? { day: raw.day } : {}),
+    ...(ratings.length ? { ratings } : {}),
     ...(num(raw.deletedAt) ? { deletedAt: raw.deletedAt } : {}),
   };
+  if (!isComplete(entry)) return null;
+  // One record per date: a day always carries the id of its date.
+  return entry.day ? { ...entry, id: dayEntryId(entry.profileId, entry.day) } : entry;
 }
 
 function cleanEvent(raw: unknown): KeyEvent | null {

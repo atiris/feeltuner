@@ -37,6 +37,7 @@ describe('peers', () => {
         id: 'e1',
         profileId: 'p',
         time: Date.now() - 1000,
+        kind: 'mind',
         feelings: [{ conceptId: 'calm', intensity: 4 }],
         bodyStates: [],
         body: [],

@@ -10,6 +10,7 @@ const entry = (conceptId: string, daysAgo: number): Entry => ({
   id: `e${daysAgo}`,
   profileId: 'default',
   time: NOW - daysAgo * 86_400_000,
+  kind: 'mind',
   feelings: [{ conceptId, intensity: 3 }],
   bodyStates: [],
   body: [],

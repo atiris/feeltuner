@@ -7,6 +7,7 @@ const entry = (time: number, conceptId: string, body: Entry['body'], deletedAt?:
   id: `e${time}`,
   profileId: 'p',
   time,
+  kind: 'mind',
   feelings: [{ conceptId, intensity: 3 }],
   bodyStates: [],
   body,

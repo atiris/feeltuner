@@ -70,6 +70,7 @@ describe('suggestScenarios', () => {
       id: `e${daysAgo}${areas?.[0]}`,
       profileId: 'p',
       time: now - daysAgo * 86_400_000,
+      kind: 'mind',
       feelings: [{ conceptId: 'stress', intensity: 3 }],
       bodyStates: [],
       body: [],

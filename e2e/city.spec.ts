@@ -20,6 +20,7 @@ async function seed(page: Page): Promise<void> {
           id: `seed-${n}`,
           profileId: 'default',
           time: start + n * day + 9 * 3_600_000,
+          kind: 'mind',
           feelings: [{ conceptId: concepts[n % concepts.length]!, intensity: 2 + (n % 4) }],
           bodyStates: [],
           body: [],

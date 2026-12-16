@@ -42,6 +42,7 @@ export async function logEntry(
   const entry: Entry = {
     id: crypto.randomUUID(),
     profileId: activeId(),
+    kind: 'mind',
     time: Date.now(),
     feelings,
     bodyStates,

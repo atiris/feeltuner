@@ -1,6 +1,7 @@
 import { conceptColor, model as defaultModel, type Blend, type Model } from './model';
 import type { AreaId, PlaceId } from './area';
 import type { BodyMark } from './body';
+import { hasOverall, isDayKey, type DayRating } from './day';
 import type { ShareLevel } from './share';
 
 export const INTENSITY_MIN = 1;
@@ -22,12 +23,26 @@ export interface Feeling {
   intensity: number;
 }
 
+/**
+ * What a record is about (`.specify/home-and-records.md`, Record types). Only `mind`
+ * needs a feeling; a new type is one more id here and one more row in the composer.
+ */
+export const ENTRY_KINDS = ['mind', 'body', 'partner', 'family', 'around', 'day'] as const;
+export type EntryKind = (typeof ENTRY_KINDS)[number];
+export const isEntryKind = (v: unknown): v is EntryKind => (ENTRY_KINDS as readonly unknown[]).includes(v);
+
+/** Sleep hours 0-14 in half hours; sleep quality and energy 1-5. */
+export const SLEEP_HOURS_MAX = 14;
+export const BODY_SCALE_MAX = 5;
+
 /** One saved moment; concept ids only, so a language switch never breaks history. */
 export interface Entry {
   id: string;
   profileId: string;
+  kind: EntryKind;
   /** Epoch milliseconds. */
   time: number;
+  /** At least one for `mind`; none for `body` and `day`. */
   feelings: Feeling[];
   /** Curated blend of the two feelings, when they were blended and the pair is known. */
   blendId?: string;
@@ -51,8 +66,43 @@ export interface Entry {
   loggedBy?: string;
   /** "Did it help?" taps of the what-now steps, by `helpedKey`; local only. */
   helped?: Record<string, boolean>;
+  /** `body`: hours slept, 0-14 in half hours. */
+  sleepHours?: number;
+  /** `body`: how well, 1-5. */
+  sleepQuality?: number;
+  /** `body`: energy, 1-5. */
+  energy?: number;
+  /** `day`: the local date rated, `YYYY-MM-DD`; one record per date and profile. */
+  day?: string;
+  /** `day`: a digit per area, `overall` always there. */
+  ratings?: DayRating[];
   /** Epoch milliseconds of a soft delete; the record stays until it is purged. */
   deletedAt?: number;
+}
+
+/** Whether the entry carries a feeling: only these move the city, the districts and the feeling stats. */
+export const hasFeelings = (e: Pick<Entry, 'feelings'>): boolean => e.feelings.length > 0;
+
+/** Whether the entry is complete for its kind: `mind` needs a feeling, `day` a date and an overall digit. */
+export function isComplete(e: Entry): boolean {
+  if (e.kind === 'mind') return hasFeelings(e);
+  if (e.kind === 'day') return isDayKey(e.day) && hasOverall(e.ratings ?? []);
+  return true;
+}
+
+const inScale = (v: unknown, min: number, max: number, step = 1): number | undefined =>
+  typeof v === 'number' && Number.isFinite(v) && v >= min && v <= max && Number.isInteger(v / step) ? v : undefined;
+
+/** The body record's sleep and energy, only the valid ones. */
+export function cleanBodyLog(raw: Record<string, unknown>): Pick<Entry, 'sleepHours' | 'sleepQuality' | 'energy'> {
+  const sleepHours = inScale(raw.sleepHours, 0, SLEEP_HOURS_MAX, 0.5);
+  const sleepQuality = inScale(raw.sleepQuality, 1, BODY_SCALE_MAX);
+  const energy = inScale(raw.energy, 1, BODY_SCALE_MAX);
+  return {
+    ...(sleepHours !== undefined ? { sleepHours } : {}),
+    ...(sleepQuality !== undefined ? { sleepQuality } : {}),
+    ...(energy !== undefined ? { energy } : {}),
+  };
 }
 
 /** A key event on the timeline: pinned to an entry, or standing alone. */

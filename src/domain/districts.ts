@@ -1,4 +1,4 @@
-import type { Entry } from './entry';
+import { hasFeelings, type Entry } from './entry';
 import { districtOf, model as defaultModel, type FamilyId, type Model } from './model';
 
 const DAY_MS = 86_400_000;
@@ -132,7 +132,7 @@ export interface DistrictHistory {
 
 /** Daily districts from the first entry to today, and the recorded moves between them. */
 export function districtHistory(entries: readonly Entry[], now: number, m: Model = defaultModel): DistrictHistory {
-  const live = entries.filter((e) => e.deletedAt === undefined && e.time <= now);
+  const live = entries.filter((e) => e.deletedAt === undefined && e.time <= now && hasFeelings(e));
   if (!live.length) return { days: [], moves: [] };
   const days: DayDistrict[] = [];
   const moves: DistrictMove[] = [];

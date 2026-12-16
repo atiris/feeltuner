@@ -1,7 +1,7 @@
 import { dayKey } from '../domain/journal';
 import { reminderDue } from '../domain/reminder';
 import { deleteSetting, getSetting, reminderKey, setSetting, type Db } from './db';
-import { listEntries } from './entries';
+import { listRecords } from './entries';
 
 /** A profile's gentle reminder: the local time it may come, and the day it last came. */
 export interface Reminder {
@@ -35,7 +35,7 @@ export async function claimDue(db: Db, now: number): Promise<(string | undefined
   const midnight = new Date(now).setHours(0, 0, 0, 0);
   const due = [];
   for (const { profileId, language, reminder } of await listReminders(db)) {
-    const logged = (await listEntries(db, profileId, { from: midnight })).length > 0;
+    const logged = (await listRecords(db, profileId, { from: midnight })).length > 0;
     if (!reminderDue(reminder.time, now, reminder.shown, logged)) continue;
     await setSetting(db, reminderKey(profileId), { ...reminder, shown: dayKey(now) });
     due.push(language);

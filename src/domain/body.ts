@@ -41,7 +41,11 @@ export interface BodyMark {
   sensation: BodySensation;
   /** 1..5, when given. */
   intensity?: number;
+  /** Pain there, 0..5, when given (body records). */
+  pain?: number;
 }
+
+export const PAIN_MAX = 5;
 
 /** More marks than this on one entry stop being a signal. */
 export const BODY_MARKS_MAX = 8;
@@ -56,16 +60,26 @@ export function cleanMarks(raw: unknown): BodyMark[] {
   const out: BodyMark[] = [];
   for (const x of raw) {
     if (typeof x !== 'object' || x === null) continue;
-    const { region, sensation, intensity } = x as Record<string, unknown>;
+    const { region, sensation, intensity, pain } = x as Record<string, unknown>;
     if (!isRegion(region) || !isSensation(sensation) || seen.has(region)) continue;
     seen.add(region);
     const strength =
       typeof intensity === 'number' && Number.isFinite(intensity) ? Math.min(5, Math.max(1, Math.round(intensity))) : undefined;
-    out.push(strength === undefined ? { region, sensation } : { region, sensation, intensity: strength });
+    const hurt = typeof pain === 'number' && Number.isFinite(pain) ? Math.min(PAIN_MAX, Math.max(0, Math.round(pain))) : undefined;
+    out.push({
+      region,
+      sensation,
+      ...(strength !== undefined ? { intensity: strength } : {}),
+      ...(hurt !== undefined ? { pain: hurt } : {}),
+    });
     if (out.length === BODY_MARKS_MAX) break;
   }
   return out;
 }
+
+/** The marks with the pain of `region` set (0..5), when that region is marked. */
+export const withPain = (marks: readonly BodyMark[], region: BodyRegion, pain: number): BodyMark[] =>
+  cleanMarks(marks.map((m) => (m.region === region ? { ...m, pain } : m)));
 
 /** The marks with this region set to `sensation`, replacing what was there. */
 export function withMark(marks: readonly BodyMark[], region: BodyRegion, sensation: BodySensation): BodyMark[] {
