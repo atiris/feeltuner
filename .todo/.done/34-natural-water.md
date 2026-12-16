@@ -85,3 +85,14 @@ Touches: `src/gfx/shaders/backdrop.frag.glsl`, `src/gfx/shaders/drop.frag.glsl`,
 
 ## Finish
 `npm run check`, `npm test`, `npm run build`, `npm run e2e`, `git diff --check`; push.
+
+## Done - 2026-12-16
+Shipped: the bokeh sparkle removed and Misty's highlight kept off his eyes; the `Glass`
+engine (water on glass, own timers, slides, swallows, condenses) drawn through a
+cached glass map pass; tap drops that stay, dry by wall-clock over a minute and join
+only other tap drops; faint tap and clear pond water; clear drops drift downward on
+their own timers; drops join at first real contact (owner feedback). Verified: check,
+237 unit tests, build, full e2e 74/74 (one run), 4x throttled frames 6.1 ms median.
+Skipped tests for plan 17: no unit test for `GlassPass` change detection (GL only),
+no e2e for dragging and merging tap drops. Found: e2e is flaky under 4 workers (a
+different 2-3 tests time out per full run, each passes alone) - in BACKLOG.md.
