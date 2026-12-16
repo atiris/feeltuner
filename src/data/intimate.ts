@@ -70,6 +70,28 @@ export async function hasIntimate(db: Db): Promise<boolean> {
   return (await db.count('intimate')) > 0 || (await getSetting(db, KEY_SETTING)) !== undefined;
 }
 
+/** The diary as stored: sealed records and the PIN-wrapped key, readable only with the owner's PIN. */
+export interface IntimateBundle {
+  records: (Sealed & { id: string })[];
+  key: WrappedKey;
+}
+
+/** The sealed diary for a backup, or null when there is none. */
+export async function exportIntimate(db: Db): Promise<IntimateBundle | null> {
+  const key = await getSetting<WrappedKey>(db, KEY_SETTING);
+  return key ? { key, records: await db.getAll('intimate') } : null;
+}
+
+/** Stores a backed-up diary on a device that has none yet; false when this device already has one. */
+export async function importIntimate(db: Db, bundle: IntimateBundle): Promise<boolean> {
+  if (await hasIntimate(db)) return false;
+  const tx = db.transaction(['intimate', 'settings'], 'readwrite');
+  for (const rec of bundle.records) await tx.objectStore('intimate').put(rec);
+  await tx.objectStore('settings').put({ key: KEY_SETTING, value: bundle.key });
+  await tx.done;
+  return true;
+}
+
 /** Erases the diary and its key; used before the owner PIN is removed. */
 export async function wipeIntimate(db: Db): Promise<void> {
   const tx = db.transaction(['intimate', 'settings'], 'readwrite');

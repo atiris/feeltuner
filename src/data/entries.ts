@@ -15,7 +15,7 @@ const bound = (r: Range): IDBKeyRange | undefined => {
 };
 
 /** Writes the latest mood setting, or clears it when there is none. */
-async function storeMood(db: Db, profileId: string, mood: Mood | null): Promise<void> {
+export async function storeMood(db: Db, profileId: string, mood: Mood | null): Promise<void> {
   if (mood) await setSetting(db, moodKey(profileId), mood);
   else await deleteSetting(db, moodKey(profileId));
 }

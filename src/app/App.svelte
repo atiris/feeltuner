@@ -1,28 +1,24 @@
 <script lang="ts">
   import { currentRoute } from './router.svelte';
-  import { routeHref, type Route } from './routes';
+  import type { Route } from './routes';
   import { t, type MessageKey } from './i18n.svelte';
-  import AiSettings from './AiSettings.svelte';
   import CanvasLayer from './CanvasLayer.svelte';
   import City from './City.svelte';
   import BodyNow from './BodyNow.svelte';
   import Dock from './Dock.svelte';
   import FirstRun from './FirstRun.svelte';
-  import { firstRun, openFirstRun } from './first-run.svelte';
+  import { firstRun } from './first-run.svelte';
   import Help from './Help.svelte';
-  import { dock } from './dock-state.svelte';
   import Intimate from './Intimate.svelte';
   import Journal from './Journal.svelte';
   import Lab from './Lab.svelte';
   import People from './People.svelte';
   import ProfileSwitcher from './ProfileSwitcher.svelte';
-  import Profiles from './Profiles.svelte';
   import { switcher } from './profile-state.svelte';
   import { isGuest, session } from './session.svelte';
   import QuickLog from './QuickLog.svelte';
+  import Settings from './Settings.svelte';
   import Sandbox from './Sandbox.svelte';
-  import ShareSettings from './ShareSettings.svelte';
-  import SoundSettings from './SoundSettings.svelte';
   import { loadSound } from './sound';
   import Toast from './Toast.svelte';
   import Tune from './Tune.svelte';
@@ -82,12 +78,7 @@
       {:else if currentRoute() === 'city'}
         <City />
       {:else if currentRoute() === 'settings'}
-        <p><a href={routeHref('help')}>{t('nav.help')}</a></p>
-        <p><button class="link" onclick={openFirstRun}>{t('settings.welcome')}</button></p>
-        {#if !isGuest()}<AiSettings />{/if}
-        <SoundSettings />
-        {#if !isGuest() && !dock.kids}<ShareSettings />{/if}
-        <Profiles />
+        <Settings />
       {:else}
         <p class="empty">{t('shell.comingSoon')}</p>
       {/if}
@@ -130,16 +121,6 @@
     margin: 0 0 0.25rem;
     font-size: var(--fs-2);
     font-weight: 600;
-  }
-  .link {
-    font: inherit;
-    color: var(--text);
-    min-height: 2.75rem;
-    padding: 0;
-    background: none;
-    border: 0;
-    text-decoration: underline;
-    cursor: pointer;
   }
   .guest {
     margin: 0.4rem 0 0;

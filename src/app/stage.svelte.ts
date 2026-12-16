@@ -1,4 +1,4 @@
-import { getDb, getSetting } from '../data/db';
+import { getDb, getSetting, setSetting } from '../data/db';
 import { DROP_DEFAULTS, type DropParams, type DropPlacement } from '../gfx/drop-params';
 import { Field } from '../gfx/field';
 import { createGlStage, type Stage } from '../gfx/stage';
@@ -56,7 +56,7 @@ function runProbe(s: Stage): void {
   });
 }
 
-/** Reads the stored override (settings UI arrives in plan 14) and resolves the tier. */
+/** Reads the stored override and resolves the tier. */
 export async function initTier(): Promise<void> {
   try {
     gfx.setting = (await getSetting<TierSetting>(await getDb(), 'tier')) ?? 'auto';
@@ -73,6 +73,16 @@ export async function initTier(): Promise<void> {
 export function setTierSetting(setting: TierSetting): void {
   gfx.setting = setting;
   resolveTier();
+}
+
+/** The setting chosen in settings: applied now and kept for the next start. */
+export async function chooseTier(setting: TierSetting): Promise<void> {
+  setTierSetting(setting);
+  try {
+    await setSetting(await getDb(), 'tier', setting);
+  } catch {
+    // Not stored: the choice holds until the page closes.
+  }
 }
 
 /** Builds the stage for the current tier on a fresh canvas; WebGL failure falls to static. */

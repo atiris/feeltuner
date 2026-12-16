@@ -1,0 +1,128 @@
+import 'fake-indexeddb/auto';
+import { describe, expect, it } from 'vitest';
+import type { Entry } from '../domain/entry';
+import { OWNER_ID } from '../domain/profile';
+import { collectBackup, encryptBackup, isEncryptedBackup, mergeBackup, plainExport, readBackup } from './backup';
+import { openDb, type Db } from './db';
+import { saveEntry, setEntryDeleted } from './entries';
+import { listIntimate, saveIntimate, unlockIntimate } from './intimate';
+import { setNeedsStatus } from './share';
+import { blankIntimate } from '../domain/intimate';
+import { saveProfile, setPin } from './profiles';
+
+let n = 0;
+const fresh = (): Promise<Db> => openDb(`t-backup-${n++}`);
+
+const addTestProfile = (db: Db, id: string, kind: 'owner' | 'child'): Promise<void> =>
+  saveProfile(db, { id, name: id, kind, hue: 100, level: kind === 'child' ? 'core' : 'full', createdAt: 1 });
+
+const entry = (id: string, profileId: string, time: number, note = ''): Entry => ({
+  id,
+  profileId,
+  time,
+  feelings: [{ conceptId: 'calm', intensity: 3 }],
+  bodyStates: [],
+  body: [],
+  tag: '',
+  note,
+  shareLevel: 'private',
+});
+
+async function seeded(): Promise<Db> {
+  const db = await fresh();
+  await addTestProfile(db, OWNER_ID, 'owner');
+  await addTestProfile(db, 'kid', 'child');
+  await saveEntry(db, entry('a', OWNER_ID, 1000, 'first'), { hue: 100, valence: 0.5 });
+  await saveEntry(db, entry('b', 'kid', 2000), { hue: 100, valence: 0.5 });
+  await db.put('events', { id: 'ev', profileId: OWNER_ID, time: 1500, title: 'Trip', note: '' });
+  await setNeedsStatus(db, OWNER_ID, ['words'], 5000);
+  return db;
+}
+
+describe('backup', () => {
+  it('round-trips every profile through an encrypted file into an empty device', async () => {
+    const from = await seeded();
+    const text = await encryptBackup(await collectBackup(from), 'long enough password');
+    expect(isEncryptedBackup(text)).toBe(true);
+    expect(text).not.toContain('first');
+
+    const read = await readBackup(text, 'long enough password');
+    if (!read.ok) throw new Error('unreadable');
+    const to = await fresh();
+    const sum = await mergeBackup(to, read.data);
+    expect(sum).toMatchObject({ added: 4, updated: 0, skipped: 1, diary: 'none' });
+    expect(await to.getAll('entries')).toHaveLength(2);
+    expect((await to.get('entries', 'a'))?.note).toBe('first');
+    expect(await to.get('events', 'ev')).toBeTruthy();
+    expect((await to.get('profiles', 'kid'))?.kind).toBe('child');
+    expect(await to.get('settings', 'needsNow:default')).toBeTruthy();
+    expect(await to.get('settings', 'latestMood:default')).toBeTruthy();
+  });
+
+  it('refuses a wrong password and a damaged file', async () => {
+    const text = await encryptBackup(await collectBackup(await seeded()), 'long enough password');
+    expect(await readBackup(text, 'another password!')).toEqual({ ok: false, reason: 'password' });
+    expect(await readBackup('{"nope":1}')).toEqual({ ok: false, reason: 'invalid' });
+    expect(await readBackup('not json')).toEqual({ ok: false, reason: 'invalid' });
+    const cheap = JSON.stringify({ ...JSON.parse(text), rounds: 1 });
+    expect(await readBackup(cheap, 'long enough password')).toEqual({ ok: false, reason: 'invalid' });
+  });
+
+  it('merges by id: equal skipped, changed updated, a local delete stays', async () => {
+    const from = await seeded();
+    const data = await collectBackup(from);
+    const to = await seeded();
+    await to.put('entries', { ...entry('a', OWNER_ID, 1000, 'edited here') });
+    await setEntryDeleted(to, 'b', true, 9000);
+    await to.put('entries', entry('c', OWNER_ID, 3000));
+    const sum = await mergeBackup(to, data);
+    expect(sum).toMatchObject({ added: 0, updated: 1, skipped: 4 });
+    expect((await to.get('entries', 'a'))?.note).toBe('first');
+    expect((await to.get('entries', 'b'))?.deletedAt).toBe(9000);
+    expect(await to.get('entries', 'c')).toBeTruthy();
+  });
+
+  it('plain export of one profile has no other profile and never the diary', async () => {
+    const db = await seeded();
+    const data = await collectBackup(db, { profileId: 'kid', intimate: true });
+    expect(data.profiles.map((p) => p.id)).toEqual(['kid']);
+    expect(data.entries.map((e) => e.id)).toEqual(['b']);
+    expect(data.intimate).toBeUndefined();
+    const read = await readBackup(plainExport(data));
+    expect(read).toMatchObject({ ok: true });
+  });
+
+  it('drops unknown shapes while reading', async () => {
+    const text = JSON.stringify({
+      format: 'feeltuner-export',
+      v: 1,
+      profiles: [{ id: 'guest', name: 'x', kind: 'guest', hue: 1, createdAt: 1 }, 42],
+      entries: [{ id: 'x' }, { ...entry('ok', 'p', 1), shareLevel: 'bogus', body: 'no' }],
+      events: 'no',
+    });
+    const read = await readBackup(text);
+    if (!read.ok) throw new Error('unreadable');
+    expect(read.data.profiles).toEqual([]);
+    expect(read.data.entries).toHaveLength(1);
+    expect(read.data.entries[0]).toMatchObject({ shareLevel: 'private', body: [] });
+  });
+
+  it('carries the sealed diary and the owner PIN to a device without one, and never twice', async () => {
+    const from = await seeded();
+    await setPin(from, OWNER_ID, '1234');
+    const key = await unlockIntimate(from, '1234');
+    await saveIntimate(from, key, blankIntimate('d1', 10));
+    const withDiary = await collectBackup(from, { intimate: true });
+    expect(withDiary.intimate?.records).toHaveLength(1);
+    expect(JSON.stringify(withDiary.intimate)).not.toContain('"note"');
+
+    const to = await fresh();
+    await addTestProfile(to, OWNER_ID, 'owner');
+    expect(await mergeBackup(to, withDiary)).toMatchObject({ diary: 'imported' });
+    expect(await listIntimate(to, await unlockIntimate(to, '1234'))).toHaveLength(1);
+    expect(await mergeBackup(to, withDiary)).toMatchObject({ diary: 'skipped' });
+
+    const without = await collectBackup(from);
+    expect(without.intimate).toBeUndefined();
+  });
+});

@@ -1406,5 +1406,19 @@
   "stats.areas.row": "záznamov: {n}, {share} % z tých s oblasťou",
   "stats.areas.mood": "Priemerná nálada: nepríjemná vľavo, príjemná vpravo",
   "stats.areas.note": "Za posledných {n} dní. Pruh ukazuje priemernú náladu záznamov, riadok pod ním pocity, ktoré sa objavili najčastejšie.",
-  "stats.areas.empty": "Keď pri pocite povieš, odkiaľ prichádza, uvidíš tu, ktoré časti života nesú ktoré pocity."
+  "stats.areas.empty": "Keď pri pocite povieš, odkiaľ prichádza, uvidíš tu, ktoré časti života nesú ktoré pocity.",
+  "people.sent": "Odoslané.",
+  "settings.look": "Vzhľad a ovládanie",
+  "settings.mode": "Jednoduchý režim",
+  "settings.mode.hint": "Menej pocitov, jednoduché slová, kvapka s tváričkou.",
+  "settings.hand": "V ktorej ruke držíš telefón?",
+  "settings.tier": "Kvalita tekutiny",
+  "settings.tier.hint": "Automatická ju prispôsobí tvojmu telefónu. Nižšia šetrí batériu.",
+  "settings.motion": "Pokojný pohyb",
+  "settings.motion.hint": "Pokojný obraz namiesto pohybujúcej sa tekutiny.",
+  "settings.about": "O aplikácii",
+  "settings.about.version": "Verzia",
+  "settings.about.license": "Licencia",
+  "settings.about.licenseText": "Kód MIT, texty CC BY 4.0",
+  "settings.about.issues": "Nahlásiť problém alebo nápad na GitHube"
 }

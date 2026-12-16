@@ -1,0 +1,80 @@
+<script lang="ts">
+  import pkg from '../../package.json';
+  import AiSettings from './AiSettings.svelte';
+  import { dock } from './dock-state.svelte';
+  import { openFirstRun } from './first-run.svelte';
+  import { t } from './i18n.svelte';
+  import LookSettings from './LookSettings.svelte';
+  import Profiles from './Profiles.svelte';
+  import ShareSettings from './ShareSettings.svelte';
+  import SoundSettings from './SoundSettings.svelte';
+  import { routeHref } from './routes';
+  import { isGuest } from './session.svelte';
+
+  const ISSUES = 'https://github.com/atiris/feeltuner/issues';
+</script>
+
+<LookSettings />
+{#if !isGuest()}
+  <SoundSettings />
+  <AiSettings />
+  {#if !dock.kids}<ShareSettings />{/if}
+{/if}
+<Profiles />
+
+{#if !isGuest()}
+  <section class="block" data-testid="help-settings" aria-labelledby="help-title">
+    <h3 id="help-title">{t('nav.help')}</h3>
+    <p><a href={routeHref('help')}>{t('nav.help')}</a></p>
+    <p><button type="button" class="link" onclick={openFirstRun}>{t('settings.welcome')}</button></p>
+  </section>
+{/if}
+
+<section class="block" data-testid="about" aria-labelledby="about-title">
+  <h3 id="about-title">{t('settings.about')}</h3>
+  <dl>
+    <dt>{t('settings.about.version')}</dt>
+    <dd>{pkg.version}</dd>
+    <dt>{t('settings.about.license')}</dt>
+    <dd>{t('settings.about.licenseText')}</dd>
+  </dl>
+  <p><a href={ISSUES} target="_blank" rel="noopener noreferrer">{t('settings.about.issues')}</a></p>
+</section>
+
+<style>
+  .block {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-top: 1.4rem;
+  }
+  h3 {
+    margin: 0;
+    font-size: var(--fs-1);
+    font-weight: 600;
+  }
+  p,
+  dd {
+    margin: 0;
+  }
+  dl {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.2rem 1rem;
+    margin: 0;
+    font-size: var(--fs-0);
+  }
+  dt {
+    color: var(--text-dim);
+  }
+  .link {
+    font: inherit;
+    color: var(--text);
+    min-height: 2.75rem;
+    padding: 0;
+    background: none;
+    border: 0;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+</style>

@@ -6,16 +6,15 @@
     listPeers,
     listSnapshots,
     pairSafetyCode,
-    pairingFrames,
-    receive,
     savePeer,
-    snapshotFrames,
     type Peer,
     type ReceivedSnapshot,
   } from '../data/peers';
   import { isKidMode } from '../domain/profile';
   import { closeAdvice, notAboutYou } from '../domain/snapshot';
+  import type { Delivery } from '../sync/adapter';
   import { unb64url, type PairingCard } from '../sync/crypto';
+  import { syncAdapter } from '../sync/local-adapter';
   import { Assembler, type Assembled } from '../sync/qr';
   import { currentLang, t, type MessageKey } from './i18n.svelte';
   import QrCode from './QrCode.svelte';
@@ -58,29 +57,35 @@
     if (allowed) void load().catch(() => (status = t('people.failed')));
   });
 
-  async function show(make: () => Promise<Showing>): Promise<void> {
+  /** Shows the frames of a delivery; one a server took needs no code, only a word. */
+  async function show(make: () => Promise<Delivery>, as: (frames: string[]) => Showing): Promise<void> {
     status = '';
+    showing = null;
     try {
-      showing = await make();
+      const d = await make();
+      if (d.via === 'frames') showing = as(d.frames);
+      else status = t('people.sent');
     } catch {
-      showing = null;
       status = t('people.failed');
     }
   }
 
-  const showMine = (): Promise<void> =>
-    show(async () => {
-      const p = session.profile;
-      return { kind: 'mine', frames: await pairingFrames(await getDb(), p.id, p.name, p.hue) };
-    });
+  const showMine = (): Promise<void> => {
+    const p = session.profile;
+    return show(() => syncAdapter.pair(p.id, p.name, p.hue), (frames) => ({ kind: 'mine', frames }));
+  };
 
   const send = (peer: Peer): Promise<void> =>
-    show(async () => ({ kind: 'send', peer, frames: await snapshotFrames(await getDb(), activeId(), $state.snapshot(peer)) }));
+    show(
+      () => syncAdapter.pushSnapshot(activeId(), $state.snapshot(peer)),
+      (frames) => ({ kind: 'send', peer, frames }),
+    );
 
   async function handle(got: Assembled): Promise<void> {
     showing = null;
     const db = await getDb();
-    const r = await receive(db, activeId(), got);
+    const [r] = await syncAdapter.pullSnapshots(activeId(), [got]);
+    if (!r) return;
     if (r.kind === 'card') {
       pending = r.card;
       pendingCode = await pairSafetyCode(db, activeId(), r.card.publicKey);

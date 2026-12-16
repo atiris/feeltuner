@@ -1406,5 +1406,19 @@
   "stats.areas.row": "{n} entries, {share}% of those with an area",
   "stats.areas.mood": "Mean mood: unpleasant on the left, pleasant on the right",
   "stats.areas.note": "Over the last {n} days. The bar shows the mean mood of the entries, the line below the feelings that came most often.",
-  "stats.areas.empty": "When you say where a feeling comes from, this shows which parts of life carry which feelings."
+  "stats.areas.empty": "When you say where a feeling comes from, this shows which parts of life carry which feelings.",
+  "people.sent": "Sent.",
+  "settings.look": "Look and feel",
+  "settings.mode": "Simple mode",
+  "settings.mode.hint": "Fewer feelings, simple words, a drop with a face.",
+  "settings.hand": "Which hand holds your phone?",
+  "settings.tier": "Liquid quality",
+  "settings.tier.hint": "Automatic fits the liquid to your phone. Lower is lighter on the battery.",
+  "settings.motion": "Calm motion",
+  "settings.motion.hint": "A still picture instead of the moving liquid.",
+  "settings.about": "About",
+  "settings.about.version": "Version",
+  "settings.about.license": "License",
+  "settings.about.licenseText": "Code MIT, texts CC BY 4.0",
+  "settings.about.issues": "Report a problem or an idea on GitHub"
 }
