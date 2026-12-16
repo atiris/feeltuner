@@ -43,3 +43,13 @@ Touches: `src/app/FirstRun.svelte`, `src/app/Dock.svelte`, `src/app/dock-state.s
 
 ## Finish
 `npm run check`, `npm test`, `npm run build`, `npm run e2e`, `git diff --check`; push.
+
+## Done - 2026-12-16
+Shipped: Misty's arrival from clear droplets (still tier / reduced motion: he appears),
+his introduction in a speech bubble, home by dragging to a glowing corner (arrow keys +
+Enter too), floating back when let go elsewhere, small Skip for the whole welcome, specs
+in `product.md` and `liquid-interaction.md`. Tests kept to the essentials: the arrival
+engine and the home zone (unit), the first-run e2e (miss, then drag to the left corner).
+Skipped for plan 17: an e2e for the keyboard path and the arrival on the GL tiers
+(checked by hand in the Playwright MCP at 390x844 and 1440x900). Full e2e: one relay
+test timed out under the parallel run and passed alone, the known flake in BACKLOG.md.
