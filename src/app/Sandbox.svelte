@@ -16,9 +16,8 @@
   import Sheet from './Sheet.svelte';
   import { playCadence, playTone } from './sound';
   import { currentStage, field } from './stage.svelte';
-  import { edgeTarget } from './tune-math';
   import { showToast } from './toast-state.svelte';
-  import { useHintView } from './concept-hint.svelte';
+  import { offerHintTip, useHintView } from './concept-hint.svelte';
 
   const msg = (key: string): string => t(key as MessageKey);
   const audience = dock.kids ? 'kid' : 'adult';
@@ -137,8 +136,9 @@
   function drain(id: number): void {
     const b = field.get(id);
     if (!b) return;
-    const e = edgeTarget({ x: b.x, y: b.y }, innerWidth);
-    field.setTarget(id, e.x, e.y);
+    // A drained drop flows off the nearest side edge.
+    const e = { x: b.x < innerWidth / 2 ? -80 : innerWidth + 80 };
+    field.setTarget(id, e.x, b.y);
     radii.set(id, { r: 0, drain: true });
   }
 
@@ -347,6 +347,7 @@
   }
 
   onMount(() => {
+    void offerHintTip();
     // Misty explains a single drop in the pool too; choosing a feeling pours it in, like a tap on the tray.
     const dropHint = useHintView({
       at: (x, y) => {

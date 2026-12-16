@@ -28,7 +28,7 @@ src/
   data/       IndexedDB repository, export/import, crypto
   sync/       SyncAdapter, LocalAdapter, QR codec
   ai/         on-device model worker and adapter (opt-in)
-  features/   tune, quick-log, journal, city, sandbox, what-now, help, profiles,
+  features/   composer, quick-log, journal, city, sandbox, what-now, help, profiles,
               partner, intimate, settings, onboarding
   ui/         shared Svelte components (liquid toggle, sheet, chips)
 ```

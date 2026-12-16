@@ -42,18 +42,18 @@ joy to touch: the whole experience is built from living liquid, not from buttons
    renames the owner profile, a child's name makes a child profile; a drop beside the
    name confirms it without closing the keyboard) and offers the on-device AI
    (`ai-support.md`).
-   Misty is also the hint: dragged onto any feeling (a drop in Tune or the sandbox, a
+   Misty is also the hint: dragged onto any feeling (a drop in the sandbox, a
    home drop, a quick-log tile, a journal name) he opens its card - meaning, an
    example, how it differs from its neighbor, what it tells you - and floats home; a
    tap still selects the feeling, and the card offers to choose it where the view can.
-   A focused feeling and `?` open the same card. The first time Tune opens he says so
+   A focused feeling and `?` open the same card. The first time the sandbox opens he says so
    once in his bubble.
-2. **Tune** - progressive questions (yes / no / maybe / don't know) refine a vague
-   feeling to a concrete one. Each answer pours, splits and blends colored liquid pools
-   of the emotion families on screen, so the narrowing is *seen*. When a person cannot
-   tell shades apart they get short explaining texts and contrasting examples.
-   Two drops can be merged into a mixed feeling (a "crossroad") with its own meaning.
-   Intensity is the size of the drop. Saving makes the liquid spill into the journal.
+2. **Search in the composer** - when a person cannot name a feeling, the lupa drop opens
+   a panel: progressive questions (yes / no / maybe / don't know) refine a vague feeling
+   to a concrete one, with short explaining texts when shades are hard to tell apart; or
+   plain-word filter chips (pleasant, calm, about me, past, alone ...) narrow the drops
+   live. The found feeling is marked in the composer, ready to pour. The sandbox keeps
+   merging two drops into a mixed feeling (a "crossroad") with its own meaning.
 3. **Composer** - the one way to log, on one screen over the faded view: a tap on Misty
    glides him a little toward the middle and shrinks him, and feeling drops bud off
    him on arcs toward the centre. The layers unfold from wide to precise: the ring of
@@ -66,12 +66,12 @@ joy to touch: the whole experience is built from living liquid, not from buttons
    feelings in the order they were poured, swirling inside him. Confirm saves the
    entry, cancel drops it. Why: people who know the word log in 2-3 taps, people who
    do not narrow it down by seeing the shades, in the same gesture; whom, where, body
-   and a note join in plan 45, questions and a filter (Tune's questions) in plan 46.
+   and a note join, and the lupa finds a feeling by questions or filter.
 4. **Journal** - entries (one or more feelings with intensity, optional event tag, note,
    share level), pinned key events, timeline, edit and undo. Edit reaches everything
    an entry holds, the time included (never in the future), because people log late
    and fix details afterwards; a pinned entry shows its pin in the timeline.
-   The Tune result shows the chosen feeling's short meaning before it is saved, so a
+   The composer shows a found feeling's short meaning in its card, so a
    person confirms a word they understand.
 5. **My city** - "the city is me": long-term districts (zones of experience) computed
    from recent entries; moves between districts are events; stats over long time.

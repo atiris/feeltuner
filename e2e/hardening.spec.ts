@@ -22,7 +22,7 @@ test('language switch keeps the history and translates the views', async ({ page
 });
 
 // Views that render without a second profile or a permission; the lab is a developer view.
-const VIEWS = ['', 'tune', 'log', 'body', 'journal', 'city', 'sandbox', 'settings', 'help', 'people'];
+const VIEWS = ['', 'log', 'body', 'journal', 'city', 'sandbox', 'settings', 'help', 'people'];
 
 test('no view has a serious accessibility violation', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });

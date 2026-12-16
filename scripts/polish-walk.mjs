@@ -6,7 +6,7 @@ import { chromium } from '@playwright/test';
 const [base = 'http://127.0.0.1:5173', out = '.e2e/polish'] = process.argv.slice(2);
 mkdirSync(out, { recursive: true });
 
-const ROUTES = ['', 'tune', 'log', 'body', 'journal', 'city', 'sandbox', 'settings', 'help', 'lab', 'intimate', 'people'];
+const ROUTES = ['', 'log', 'body', 'journal', 'city', 'sandbox', 'settings', 'help', 'lab', 'intimate', 'people'];
 const SIZES = [
   [390, 844],
   [360, 740],

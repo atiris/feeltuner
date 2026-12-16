@@ -26,7 +26,6 @@
   /** Views load on first visit, so the initial bundle only holds the shell. */
   const views: Record<Route, () => Promise<{ default: Component }>> = {
     '': () => import('./Home.svelte'),
-    tune: () => import('./Tune.svelte'),
     sandbox: () => import('./Sandbox.svelte'),
     lab: () => import('./Lab.svelte'),
     log: () => import('./QuickLog.svelte'),
@@ -77,7 +76,6 @@
 
   const titleKey: Record<Route, MessageKey> = {
     '': 'nav.home',
-    tune: 'nav.tune',
     log: 'nav.log',
     body: 'nav.body',
     journal: 'nav.journal',
@@ -113,7 +111,7 @@
        and the shell is veiled. -->
   {#if !firstRun.open}
   {#key `${session.profile.id}:${currentVisit()}`}
-  {#if currentRoute() === 'tune' || currentRoute() === 'sandbox'}
+  {#if currentRoute() === 'sandbox'}
     <main class="bare" data-route={currentRoute()}>
       {#await views[currentRoute()]() then { default: View }}
         <View />

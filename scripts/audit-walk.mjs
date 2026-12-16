@@ -8,7 +8,7 @@ import { chromium } from '@playwright/test';
 const [base = 'http://127.0.0.1:5173', out = '.e2e/play/before'] = process.argv.slice(2);
 mkdirSync(out, { recursive: true });
 
-const ROUTES = ['', 'tune', 'log', 'body', 'journal', 'city', 'sandbox', 'settings', 'help', 'people'];
+const ROUTES = ['', 'log', 'body', 'journal', 'city', 'sandbox', 'settings', 'help', 'people'];
 const KID_ROUTES = ['', 'log', 'body', 'city'];
 const LOCALES = { en: 'en-US', sk: 'sk-SK' };
 const metrics = {};
