@@ -230,13 +230,14 @@
     overflow: visible;
   }
   .outline {
-    fill: rgb(255 255 255 / 0.05);
-    stroke: rgb(255 255 255 / 0.2);
+    fill: rgb(255 255 255 / 0.07);
+    stroke: rgb(255 255 255 / 0.4);
     stroke-width: 2;
+    filter: drop-shadow(0 0 8px rgb(170 210 255 / 0.4));
   }
   .part {
-    fill: rgb(255 255 255 / 0.07);
-    stroke: rgb(255 255 255 / 0.24);
+    fill: rgb(255 255 255 / 0.09);
+    stroke: rgb(255 255 255 / 0.4);
     stroke-width: 1.5;
     cursor: pointer;
     transition:

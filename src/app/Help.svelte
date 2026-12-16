@@ -3,7 +3,11 @@
   import { helpHref, routeHref } from './routes';
   import { t, type MessageKey } from './i18n.svelte';
   import { currentTopic } from './router.svelte';
+  import DropDot from './DropDot.svelte';
   import Markdown from './Markdown.svelte';
+
+  /** One family-colored drop per topic, in turn. */
+  const DOTS = ['calm', 'joy', 'curiosity', 'affection', 'sadness', 'worry', 'pride', 'relief', 'awe'];
 
   const pageOf = (topic: HelpTopic): string => t(`help.${topic}` as MessageKey);
 
@@ -47,8 +51,8 @@
     {:else}
       <h3>{t('helpcenter.toc')}</h3>
       <ul class="list" data-testid="help-toc">
-        {#each moreTopics ? HELP_TOPICS : HELP_TOPICS.slice(0, CORE_TOPICS) as k (k)}
-          <li><a href={helpHref(k)}><strong>{titleOf(pageOf(k))}</strong></a></li>
+        {#each moreTopics ? HELP_TOPICS : HELP_TOPICS.slice(0, CORE_TOPICS) as k, i (k)}
+          <li><a class="topic" href={helpHref(k)}><DropDot concepts={[DOTS[i % DOTS.length]!]} size={20} /><strong>{titleOf(pageOf(k))}</strong></a></li>
         {/each}
       </ul>
       {#if !moreTopics}
@@ -106,6 +110,11 @@
     background: rgb(255 255 255 / 0.05);
     color: var(--text);
     text-decoration: none;
+  }
+  .list a.topic {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.7rem;
   }
   .list span {
     color: var(--text-dim);

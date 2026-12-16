@@ -7,8 +7,8 @@
     r: number;
   }
 
-  /** The empty-day pond: a few drops of clear water. */
-  export const CLEAR_DROPS: PondPool[] = [22, 16, 19].map((r) => ({ lab: WATER, r }));
+  /** The empty-day pond: a few drops of clear water that slowly drift. */
+  export const CLEAR_DROPS: PondPool[] = [22, 16, 19, 14, 18].map((r) => ({ lab: WATER, r }));
 </script>
 
 <script lang="ts">
@@ -66,6 +66,22 @@
       drain();
       currentStage()?.touchField();
     };
+  });
+
+  /** Clear water never rests: every few seconds each drop is nudged to a new nearby spot. */
+  $effect(() => {
+    if (pools !== CLEAR_DROPS || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const timer = setInterval(() => {
+      if (!pond || grabbed) return;
+      for (const id of ids) {
+        const b = field.get(id);
+        if (!b) continue;
+        const to = clampTo(b.x + (Math.random() - 0.5) * 160, b.y + (Math.random() - 0.5) * 160, b.r);
+        field.setTarget(id, to.x, to.y);
+      }
+      currentStage()?.touchField();
+    }, 2600);
+    return () => clearInterval(timer);
   });
 
   /** Keeps a point inside the pond, a radius from its rim. */

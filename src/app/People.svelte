@@ -18,6 +18,7 @@
   import { Assembler, type Assembled } from '../sync/qr';
   import { currentLang, t, type MessageKey } from './i18n.svelte';
   import { adapter, loadRelay, relayConfig, relayOrNull } from './relay-state.svelte';
+  import DropDot from './DropDot.svelte';
   import QrCode from './QrCode.svelte';
   import QrScan from './QrScan.svelte';
   import { activeId, isGuest, session } from './session.svelte';
@@ -242,8 +243,8 @@
       <h3 id="pair-title">{t('people.pair.title')}</h3>
       <p class="muted">{t('people.pair.hint')}</p>
       <div class="actions">
-        <button type="button" class="btn" data-testid="people-mine" onclick={() => void showMine()}>{t('people.myCode')}</button>
-        <button type="button" class="btn" onclick={() => ((showing = { kind: 'scan' }), (status = ''))}>{t('people.scan')}</button>
+        <button type="button" class="btn" data-testid="people-mine" onclick={() => void showMine()}><DropDot concepts={['affection']} size={16} />{t('people.myCode')}</button>
+        <button type="button" class="btn" onclick={() => ((showing = { kind: 'scan' }), (status = ''))}><DropDot concepts={['curiosity']} size={16} />{t('people.scan')}</button>
       </div>
       <label class="file">
         {t('people.openFile')}
@@ -402,10 +403,10 @@
                 {:else}
                   <div class="actions">
                     <button type="button" class="btn" data-testid="talk-ask" onclick={() => ((asking = peer.id), (topic = ''))}>
-                      {t('people.talkAsk')}
+                      <DropDot concepts={['curiosity']} size={16} />{t('people.talkAsk')}
                     </button>
                     <button type="button" class="btn soft" data-testid="help-call" onclick={() => void callHelp(peer)}>
-                      {t('people.helpCall')}
+                      <DropDot concepts={['worry']} size={16} />{t('people.helpCall')}
                     </button>
                   </div>
                 {/if}
@@ -419,7 +420,7 @@
               </div>
             {:else}
               <div class="actions">
-                <button type="button" class="btn" data-testid="people-send" onclick={() => void send(peer)}>{t('people.send')}</button>
+                <button type="button" class="btn" data-testid="people-send" onclick={() => void send(peer)}><DropDot concepts={['affection']} size={16} />{t('people.send')}</button>
                 <button type="button" class="btn soft" onclick={() => (removing = peer.id)}>{t('people.remove')}</button>
               </div>
             {/if}
@@ -608,6 +609,7 @@
   .btn {
     display: inline-flex;
     align-items: center;
+    gap: 0.5rem;
     min-height: 2.75rem;
     padding: 0 1rem;
     font: inherit;

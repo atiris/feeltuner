@@ -501,8 +501,26 @@
   }
   /* An empty pool still reads as a place to pour into: a faint rim and one line of invitation. */
   .field.empty {
-    border-color: rgb(255 255 255 / 0.14);
-    background: radial-gradient(closest-side, rgb(255 255 255 / 0.05), transparent);
+    border-color: rgb(255 255 255 / 0.18);
+    background:
+      linear-gradient(180deg, rgb(120 190 230 / 0.16), rgb(60 110 190 / 0.06) 70%),
+      radial-gradient(closest-side, rgb(255 255 255 / 0.05), transparent);
+    box-shadow:
+      inset 0 2px 0 rgb(255 255 255 / 0.16),
+      inset 0 -14px 28px -10px rgb(80 140 220 / 0.28);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .field.empty {
+      animation: pool-wave 9s ease-in-out infinite alternate;
+    }
+    @keyframes pool-wave {
+      from {
+        border-radius: 2.4rem 2.8rem 2.2rem 2.6rem / 2.6rem 2.2rem 2.8rem 2.4rem;
+      }
+      to {
+        border-radius: 2.8rem 2.2rem 2.6rem 2.2rem / 2.2rem 2.6rem 2.2rem 2.8rem;
+      }
+    }
   }
   .field p {
     max-width: 15rem;

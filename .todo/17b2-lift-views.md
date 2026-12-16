@@ -42,14 +42,20 @@ Decisions:
 - [x] e2e for first run and journal empty follow; check 390x844 then 1440x900.
 
 ### Step 2 - Gloss on the utility screens and the toys
-- [ ] Help topics and people actions get a small family-colored DropDot at the left;
+- [x] Help topics and people actions get a small family-colored DropDot at the left;
       settings sections become glass cards with a chevron on each fold and a small
       drop by its heading.
-- [ ] Sandbox: the empty pool frame shows a shallow tinted surface with a slow CSS
+- [x] Sandbox: the empty pool frame shows a shallow tinted surface with a slow CSS
       wave (reduced motion: still); tune pools are one size per level so labels sit
       in an even grid; the body figure outline gets more opacity and a soft glow.
-- [ ] Home P: the empty-day drops drift slowly (CSS-free, a weak random force in
+- [x] Home P: the empty-day drops drift slowly (CSS-free, a weak random force in
       `field`), 3 -> 5 drops.
+      Decisions: drift is a 2.6 s timer in `Pond` that re-targets the clear drops (no
+      physics change; off for reduced motion). The glass card is a global `.glass-card`
+      in `theme.css`. Tune concept drops share one `DROP_R` (intensity default) in ask,
+      compare and result; family pools still size by likelihood (the mechanic). The
+      outline glow is in `BodyMap` (the body view). Looks are unchecked in the browser
+      until the step 3 walk.
 
 ### Step 3 - Re-audit [opus]
 - [ ] `node scripts/audit-walk.mjs <baseUrl> .e2e/play/after2`, Sonnet scores

@@ -1,6 +1,7 @@
 <script lang="ts">
   import pkg from '../../package.json';
   import AiSettings from './AiSettings.svelte';
+  import DropDot from './DropDot.svelte';
   import DataSettings from './DataSettings.svelte';
   import { dock } from './dock-state.svelte';
   import { openFirstRun } from './first-run.svelte';
@@ -18,25 +19,25 @@
 
 <LookSettings />
 {#if !isGuest()}
-  <details class="fold" data-testid="fold-sound">
-    <summary>{t('settings.fold.sound')}</summary>
+  <details class="fold glass-card" data-testid="fold-sound">
+    <summary><DropDot concepts={['calm']} size={16} />{t('settings.fold.sound')}</summary>
     <SoundSettings />
     <AiSettings />
   </details>
   {#if !dock.kids}
-    <details class="fold" data-testid="fold-share">
-      <summary>{t('settings.fold.share')}</summary>
+    <details class="fold glass-card" data-testid="fold-share">
+      <summary><DropDot concepts={['affection']} size={16} />{t('settings.fold.share')}</summary>
       <ShareSettings />
       <RelaySettings />
     </details>
   {/if}
-  <details class="fold" data-testid="fold-people">
-    <summary>{t('settings.fold.people')}</summary>
+  <details class="fold glass-card" data-testid="fold-people">
+    <summary><DropDot concepts={['curiosity']} size={16} />{t('settings.fold.people')}</summary>
     <Profiles />
   </details>
   {#if !dock.kids}
-    <details class="fold" data-testid="fold-data">
-      <summary>{t('settings.fold.data')}</summary>
+    <details class="fold glass-card" data-testid="fold-data">
+      <summary><DropDot concepts={['relief']} size={16} />{t('settings.fold.data')}</summary>
       <DataSettings />
     </details>
   {/if}
@@ -45,15 +46,15 @@
 {/if}
 
 {#if !isGuest()}
-  <section class="block" data-testid="help-settings" aria-labelledby="help-title">
-    <h3 id="help-title">{t('nav.help')}</h3>
+  <section class="block glass-card" data-testid="help-settings" aria-labelledby="help-title">
+    <h3 id="help-title"><DropDot concepts={['hope']} size={16} />{t('nav.help')}</h3>
     <p><a href={routeHref('help')}>{t('nav.help')}</a></p>
     <p><button type="button" class="link" onclick={openFirstRun}>{t('settings.welcome')}</button></p>
   </section>
 {/if}
 
-<section class="block" data-testid="about" aria-labelledby="about-title">
-  <h3 id="about-title">{t('settings.about')}</h3>
+<section class="block glass-card" data-testid="about" aria-labelledby="about-title">
+  <h3 id="about-title"><DropDot concepts={['acceptance']} size={16} />{t('settings.about')}</h3>
   <dl>
     <dt>{t('settings.about.version')}</dt>
     <dd>{pkg.version}</dd>
@@ -66,15 +67,35 @@
 <style>
   .fold {
     margin-top: 1.2rem;
-    border-top: 1px solid rgb(255 255 255 / 0.14);
+  }
+  .fold[open] {
+    padding-bottom: 1rem;
   }
   .fold summary {
     min-height: 2.75rem;
     display: flex;
     align-items: center;
+    gap: 0.5rem;
     font-size: var(--fs-2);
     font-weight: 600;
     cursor: pointer;
+    list-style: none;
+  }
+  .fold summary::-webkit-details-marker {
+    display: none;
+  }
+  .fold summary::after {
+    content: '';
+    margin-left: auto;
+    width: 0.55rem;
+    height: 0.55rem;
+    border-right: 2px solid var(--text-dim);
+    border-bottom: 2px solid var(--text-dim);
+    transform: rotate(45deg);
+    transition: transform var(--dur-fast) var(--ease-spring);
+  }
+  .fold[open] summary::after {
+    transform: rotate(225deg);
   }
   .block {
     display: flex;
@@ -83,7 +104,11 @@
     margin-top: 1.4rem;
   }
   h3 {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
     margin: 0;
+    padding-top: 0.8rem;
     font-size: var(--fs-1);
     font-weight: 600;
   }

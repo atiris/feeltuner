@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { TierSetting } from '../gfx/tiers';
   import { dock } from './dock-state.svelte';
+  import DropDot from './DropDot.svelte';
   import { langSetting, t, type LangSetting, type MessageKey } from './i18n.svelte';
   import LiquidToggle from './LiquidToggle.svelte';
   import { chooseKids, chooseLanguage, chooseSide } from './profile-state.svelte';
@@ -14,8 +15,8 @@
   const TIERS: TierSetting[] = ['auto', 'high', 'low'];
 </script>
 
-<section class="block" data-testid="look-settings" aria-labelledby="look-title">
-  <h3 id="look-title">{t('settings.look')}</h3>
+<section class="block glass-card" data-testid="look-settings" aria-labelledby="look-title">
+  <h3 id="look-title"><DropDot concepts={['joy']} size={16} />{t('settings.look')}</h3>
 
   <div class="group" role="group" aria-label={t('settings.language')}>
     <h4>{t('settings.language')}</h4>
@@ -91,6 +92,10 @@
     font-weight: 600;
   }
   h3 {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-top: 0.8rem;
     font-size: var(--fs-1);
   }
   h4 {

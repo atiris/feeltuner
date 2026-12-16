@@ -54,7 +54,9 @@
 
   const audience = dock.kids ? 'kid' : 'adult';
   const tune = new Tune(audience);
-  const familyOrder = [...new Set(model.concepts.filter((c) => audience === 'adult' || c.level === 'core').map((c) => c.family))];
+  /** Every concept drop at rest has this one size, so the labels sit in an even row. */
+  const DROP_R = intensityRadius(INTENSITY_DEFAULT);
+  const familyOrder =[...new Set(model.concepts.filter((c) => audience === 'adult' || c.level === 'core').map((c) => c.family))];
 
   let phase = $state<Phase>('ask');
   let question = $state<Question | null>(tune.next());
@@ -242,7 +244,7 @@
       fromCompare = false;
       phase = 'compare';
       drainFamilies();
-      showConcepts(dk.candidates, () => 34);
+      showConcepts(dk.candidates, () => DROP_R);
       return;
     }
     if (tune.done) enterResult(tune.result().map((r) => r.concept), false);
@@ -265,12 +267,12 @@
     if (reuse) {
       for (const c of list) {
         const id = con.get(c.id);
-        if (id !== undefined) radii.set(id, { r: intensityRadius(INTENSITY_DEFAULT), drain: false });
+        if (id !== undefined) radii.set(id, { r: DROP_R, drain: false });
       }
       restyle();
       relayout();
     } else {
-      showConcepts(list, () => intensityRadius(INTENSITY_DEFAULT));
+      showConcepts(list, () => DROP_R);
     }
   }
 
@@ -293,7 +295,7 @@
       restyle();
       for (const c of compare.candidates) {
         const id = con.get(c.id);
-        if (id !== undefined) radii.set(id, { r: 34, drain: false });
+        if (id !== undefined) radii.set(id, { r: DROP_R, drain: false });
       }
     } else if (phase === 'result' || (phase === 'ask' && tune.asked > 0)) {
       if (phase === 'result') {
