@@ -8,7 +8,7 @@ describe('db', () => {
     const db = await openDb('t-stores');
     expect(db.version).toBe(DB_VERSION);
     expect([...db.objectStoreNames].sort()).toEqual(
-      ['entries', 'events', 'intimate', 'peers', 'profiles', 'settings', 'snapshots', 'talks'],
+      ['entries', 'events', 'intimate', 'peers', 'people', 'profiles', 'settings', 'snapshots', 'talks'],
     );
     db.close();
   });

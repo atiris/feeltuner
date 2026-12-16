@@ -2,11 +2,12 @@ import { openDB, type DBSchema, type IDBPDatabase, type IDBPTransaction, type St
 import type { Entry, KeyEvent } from '../domain/entry';
 import { OWNER_ID, type Profile } from '../domain/profile';
 import type { Sealed } from './crypto';
+import type { Person } from '../domain/people';
 import type { Peer, ReceivedSnapshot } from './peers';
 import type { TalkMessage } from './talks';
 
 export const DB_NAME = 'feeltuner';
-export const DB_VERSION = 10;
+export const DB_VERSION = 11;
 
 export interface SettingRecord {
   key: string;
@@ -30,6 +31,8 @@ export interface FeelTunerDB extends DBSchema {
   snapshots: { key: string; value: ReceivedSnapshot };
   /** Talk requests, answers and help calls with paired people, both directions. */
   talks: { key: string; value: TalkMessage };
+  /** People and groups a profile defined for its family and around records; local only. */
+  people: { key: string; value: Person };
 }
 
 export type Db = IDBPDatabase<FeelTunerDB>;
@@ -48,6 +51,7 @@ function recreate(db: Db, tx: Upgrade): void {
   db.createObjectStore('peers', { keyPath: 'id' });
   db.createObjectStore('snapshots', { keyPath: 'id' });
   db.createObjectStore('talks', { keyPath: 'id' });
+  db.createObjectStore('people', { keyPath: 'id' });
   void tx.objectStore('profiles').put({ id: OWNER_ID, name: '', kind: 'owner', hue: 200, level: 'full', createdAt: Date.now() });
 }
 

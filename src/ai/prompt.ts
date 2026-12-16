@@ -82,6 +82,7 @@ function recent(input: SupportInput, now: number, m: Model): string[] {
     .slice(0, FREQUENT)
     .map(([id]) => lower(`area.${id}`));
   if (areas.length) lines.push(`Frequent life areas in the last 14 days: ${areas.join(', ')}.`);
+  if (input.risingTension?.length) lines.push(`Tension rising in: ${input.risingTension.join(', ')}.`);
   return lines;
 }
 

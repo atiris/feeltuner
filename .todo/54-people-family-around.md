@@ -11,12 +11,12 @@ Touches: new `src/domain/people.ts` (+ test), `src/data/` (people store, backup)
 `src/ai/prompt.ts`, tests.
 
 ### Step 1 - People and the two types
-- [ ] `Person { id, profileId, name (max 40), circle: 'family' | 'around', role }`;
+- [x] `Person { id, profileId, name (max 40), circle: 'family' | 'around', role }`;
       family roles: mother, father, sibling, child, grandparent, partner's family, other;
       around roles: boss, colleague, friend, neighbour, teacher, classmate, group, other.
       Stored per profile; in backup; never in snapshots, never sent to a model.
       Alpha: bump the DB version.
-- [ ] Needs: extend `NEEDS` with `appreciation`, `fairness`, `fun` (texts sk + en,
+- [x] Needs: extend `NEEDS` with `appreciation`, `fairness`, `fun` (texts sk + en,
       kid mode keeps the old set). Partner needs (romance, closeness, ...) are not
       added here: plan 55 brings them as the separate Relationship needs set
       (`.specify/wellbeing.md`).
@@ -28,7 +28,7 @@ Touches: new `src/domain/people.ts` (+ test), `src/data/` (people store, backup)
       deleted person").
 - [ ] Patterns: per person the average warmth and tension over the last 30 days, only
       with 3+ entries for that person.
-- [ ] Advice (`wellbeing.md` rule 1): the rule engine input (`src/domain/support.ts`)
+- [x] Advice (`wellbeing.md` rule 1): the rule engine input (`src/domain/support.ts`)
       gets per circle the tension trend of the last 14 days (rising = the last 3
       entries of one person or group above their 30-day mean); rising tension adds the
       `area` reason to scenarios triggered by `family` or `work`/`friends` areas
@@ -41,3 +41,15 @@ Touches: new `src/domain/people.ts` (+ test), `src/data/` (people store, backup)
 ## Finish
 `npm run check`, `npm test`, `npm run e2e` for touched specs, `git diff --check`; move
 to `.todo/.done/`.
+
+## Progress
+- 2026-12-16: domain `people.ts` (+ test), `people` store (DB v11), backup, wipe, 3 new needs
+  (kid mode keeps `KID_NEEDS`), `risingTension` into `SupportInput`/prompt/WhatNow done.
+  Entry has `personId` and `atmosphere`. Decision: the rising rule adds a weight-2 `area`
+  hit to scenarios whose `areas` trigger names family (circle family) or work/friends
+  (circle around). `app/people-list.svelte.ts` holds the reactive people list for the
+  composer, Me and Patterns; `composer.circle` state exists but `RECORD_KINDS` still lacks
+  `family`/`around` until the PeopleRecord UI lands (the kind row would not type-check).
+  Left: composer UI (feelings via a `composer.circle.picking` toggle that shows the picker
+  in place of the panel; `logCircle` in `record-log.ts`, saved private, with feelings
+  through `saveRewarded`), Me people list, Patterns per person, locales, e2e + MCP check.

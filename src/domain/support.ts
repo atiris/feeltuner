@@ -3,7 +3,11 @@ import type { Entry, Feeling } from './entry';
 import { model as defaultModel, type Goal, type Model, type Scenario, type SupportFor } from './model';
 import { needsSafetyCard, usuallyHelps } from './whatnow';
 
-import { cleanAreas } from './area';
+import { cleanAreas, type AreaId } from './area';
+import type { Circle } from './people';
+
+/** The life areas a circle's tension speaks for. */
+const CIRCLE_AREAS: Record<Circle, readonly AreaId[]> = { family: ['family'], around: ['work', 'friends'] };
 
 export type ReasonCode = 'helped' | 'strong' | 'feeling' | 'body' | 'area' | 'family' | 'district' | 'general';
 export type Urgency = 'none' | 'gentle' | 'safety';
@@ -19,6 +23,8 @@ export interface SupportInput {
   now?: number;
   /** The district the person has been living in lately, when known. */
   districtId: string | null;
+  /** Circles whose tension has been rising lately (`risingTension`); never a name. */
+  risingTension?: readonly Circle[];
   /** Past entries carrying "did it help?" taps. */
   history: readonly Entry[];
   audience: SupportFor;
@@ -89,6 +95,8 @@ export function reasonHits(s: Scenario, input: SupportInput, m: Model = defaultM
   if (t.bodyStates?.some((id) => input.bodyStates.includes(id))) hits.push([1.5, 'body']);
   if (t.body?.some((b) => marksMatch(input.body, b))) hits.push([3.5, 'body']);
   if (t.areas?.some((id) => input.areas.includes(id))) hits.push([3, 'area']);
+  const tense: readonly string[] = (input.risingTension ?? []).flatMap((c) => CIRCLE_AREAS[c]);
+  if (t.areas?.some((id) => tense.includes(id))) hits.push([2, 'area']);
   if (t.areasOften && areaCountThisWeek(input, t.areasOften.areas) >= t.areasOften.min) hits.push([2.5, 'area']);
   if (input.districtId && t.districts?.includes(input.districtId)) hits.push([1.5, 'district']);
 

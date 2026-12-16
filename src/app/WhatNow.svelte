@@ -2,7 +2,8 @@
   import { onMount, untrack } from 'svelte';
   import { getDb } from '../data/db';
   import { activeId } from './session.svelte';
-  import { listEntries, updateEntry } from '../data/entries';
+  import { listEntries, listRecords, updateEntry } from '../data/entries';
+  import { risingTension, type Circle } from '../domain/people';
   import { cleanAreas } from '../domain/area';
   import { blendOf, type Entry } from '../domain/entry';
   import { model, type Goal } from '../domain/model';
@@ -35,6 +36,7 @@
 
   let current = $state<Entry | undefined>(untrack(() => entry));
   let all = $state<Entry[]>([]);
+  let rising = $state<Circle[]>([]);
   let historyLoaded = $state(false);
   let active = $state(untrack(() => district ?? concepts[0] ?? ''));
   let tab = $state<'me' | 'close'>(untrack(() => (aboutChild ? 'close' : 'me')));
@@ -63,6 +65,7 @@
     areas: cleanAreas(current?.areas) ?? [],
     districtId: kind === 'district' ? active : null,
     history: merged,
+    risingTension: rising,
     audience: tab === 'me' ? 'self' : child ? 'child' : 'close',
   });
   // The rules answer at once; a valid model answer for the same input replaces them when it arrives.
@@ -88,7 +91,10 @@
     void initAi();
     void (async () => {
       try {
-        all = await listEntries(await getDb(), current?.profileId ?? activeId());
+        const db = await getDb();
+        const profile = current?.profileId ?? activeId();
+        all = await listEntries(db, profile);
+        rising = risingTension(await listRecords(db, profile), Date.now());
       } catch {
         all = [];
       }

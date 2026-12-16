@@ -2,6 +2,7 @@ import { conceptColor, model as defaultModel, type Blend, type Model } from './m
 import type { AreaId, PlaceId } from './area';
 import type { BodyMark } from './body';
 import { hasOverall, isDayKey, type DayRating } from './day';
+import type { Atmosphere } from './people';
 import type { ShareLevel } from './share';
 
 export const INTENSITY_MIN = 1;
@@ -42,7 +43,7 @@ export interface Entry {
   kind: EntryKind;
   /** Epoch milliseconds. */
   time: number;
-  /** At least one for `mind`; none for `body` and `day`. */
+  /** At least one for `mind`; optional for `family` and `around`; none for `body` and `day`. */
   feelings: Feeling[];
   /** Curated blend of the two feelings, when they were blended and the pair is known. */
   blendId?: string;
@@ -76,6 +77,10 @@ export interface Entry {
   day?: string;
   /** `day`: a digit per area, `overall` always there. */
   ratings?: DayRating[];
+  /** `family` and `around`: the person or group it is about; absent for the whole circle. */
+  personId?: string;
+  /** `family` and `around`: warmth, tension, being heard and fairness, 1-5 each. */
+  atmosphere?: Atmosphere;
   /** Epoch milliseconds of a soft delete; the record stays until it is purged. */
   deletedAt?: number;
 }

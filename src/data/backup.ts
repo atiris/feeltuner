@@ -2,6 +2,7 @@ import { cleanAreas, cleanOther, isPlace } from '../domain/area';
 import { cleanMarks } from '../domain/body';
 import { cleanRatings, dayEntryId, isDayArea, isDayKey } from '../domain/day';
 import { cleanBodyLog, cutText, isComplete, isEntryKind, type Entry, type Feeling, type KeyEvent } from '../domain/entry';
+import { cleanAtmosphere, cleanPerson, isCircle, type Person } from '../domain/people';
 import { GUEST_ID, OWNER_ID, type Profile } from '../domain/profile';
 import { cleanNeeds, isShareLevel, type NeedsStatus } from '../domain/share';
 import { b64, keyFromSecret, open, randomBytes, seal, unb64 } from './crypto';
@@ -21,6 +22,8 @@ export interface BackupData {
   profiles: Profile[];
   entries: Entry[];
   events: KeyEvent[];
+  /** The people and groups of the profiles' family and around records. */
+  people: Person[];
   needs: Record<string, NeedsStatus>;
   /** Present only when the owner asked for the diary; it stays sealed with the owner's PIN. */
   intimate?: IntimateBundle;
@@ -48,13 +51,14 @@ export async function collectBackup(db: Db, scope: BackupScope = {}): Promise<Ba
   // Soft-deleted records travel too, so a delete is not undone by a later import.
   const entries = (await db.getAll('entries')).filter((e) => ids.has(e.profileId));
   const events = (await db.getAll('events')).filter((e) => ids.has(e.profileId));
+  const people = (await db.getAll('people')).filter((p) => ids.has(p.profileId));
   const needs: Record<string, NeedsStatus> = {};
   for (const p of profiles) {
     const status = await getNeedsStatus(db, p.id);
     if (status) needs[p.id] = status;
   }
   const intimate = scope.intimate && !scope.profileId ? await exportIntimate(db) : null;
-  return { profiles, entries, events, needs, ...(intimate ? { intimate } : {}) };
+  return { profiles, entries, events, people, needs, ...(intimate ? { intimate } : {}) };
 }
 
 export async function encryptBackup(data: BackupData, password: string): Promise<string> {
@@ -151,6 +155,7 @@ function cleanEntry(raw: unknown): Entry | null {
     : {};
   const kind = isEntryKind(raw.kind) ? raw.kind : 'mind';
   const ratings = kind === 'day' ? cleanRatings(raw.ratings) : [];
+  const atmosphere = cleanAtmosphere(raw.atmosphere);
   const entry: Entry = {
     id: raw.id,
     profileId: raw.profileId,
@@ -173,6 +178,8 @@ function cleanEntry(raw: unknown): Entry | null {
     ...(kind === 'body' ? cleanBodyLog(raw) : {}),
     ...(kind === 'day' && isDayKey(raw.day) ? { day: raw.day } : {}),
     ...(ratings.length ? { ratings } : {}),
+    ...(isCircle(kind) && str(raw.personId) ? { personId: raw.personId } : {}),
+    ...(isCircle(kind) && Object.keys(atmosphere).length ? { atmosphere } : {}),
     ...(num(raw.deletedAt) ? { deletedAt: raw.deletedAt } : {}),
   };
   if (!isComplete(entry)) return null;
@@ -216,6 +223,7 @@ function cleanBackup(raw: Record<string, unknown>): BackupData {
     profiles: list(raw.profiles).flatMap((p) => cleanProfile(p) ?? []),
     entries: list(raw.entries).flatMap((e) => cleanEntry(e) ?? []),
     events: list(raw.events).flatMap((e) => cleanEvent(e) ?? []),
+    people: list(raw.people).flatMap((p) => cleanPerson(p) ?? []),
     needs,
     ...(intimate ? { intimate } : {}),
   };
@@ -248,7 +256,7 @@ export async function mergeBackup(db: Db, data: BackupData): Promise<ImportSumma
     if (stored) sum.added += data.intimate.records.length;
   }
 
-  const tx = db.transaction(['profiles', 'entries', 'events', 'settings'], 'readwrite');
+  const tx = db.transaction(['profiles', 'entries', 'events', 'people', 'settings'], 'readwrite');
   for (const p of data.profiles) {
     const before = await tx.objectStore('profiles').get(p.id);
     // A restored diary opens only with the PIN it was sealed with: the owner's PIN comes along.
@@ -260,6 +268,13 @@ export async function mergeBackup(db: Db, data: BackupData): Promise<ImportSumma
     await tx.objectStore('profiles').put(before && p.pin ? { ...before, pin: p.pin } : p);
     if (before) sum.updated++;
     else sum.added++;
+  }
+  for (const p of data.people) {
+    const before = await tx.objectStore('people').get(p.id);
+    if (!before) sum.added++;
+    else if (stable(before) === stable(p)) sum.skipped++;
+    else sum.updated++;
+    if (!before || stable(before) !== stable(p)) await tx.objectStore('people').put(p);
   }
   for (const store of ['entries', 'events'] as const) {
     for (const rec of data[store]) {

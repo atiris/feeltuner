@@ -18,6 +18,7 @@ import {
   type SourceId,
 } from '../domain/composer';
 import { dayKeyOf, type DayArea, type DayRating } from '../domain/day';
+import { emptyCircleLog, type CircleLog } from '../domain/people';
 import type { AreaId, PlaceId } from '../domain/area';
 import type { FilterId } from '../domain/filter';
 import { getDb } from '../data/db';
@@ -62,6 +63,8 @@ export const composer = $state<{
   bodyStep: BodyStep;
   /** The day being rated: its date, its digits so far, the area whose note is open. */
   day: { key: string; ratings: DayRating[]; note: DayArea | null };
+  /** The family or around record being written; `picking` shows the feeling picker in its place. */
+  circle: CircleLog & { picking: boolean };
   /** The screen Misty lives on, as the dock measures it. */
   screen: { vw: number; vh: number; safe: Insets };
 }>({
@@ -80,6 +83,7 @@ export const composer = $state<{
   body: emptyBodyLog(),
   bodyStep: 'energy',
   day: { key: '', ratings: [], note: null },
+  circle: { ...emptyCircleLog(), picking: false },
   screen: { vw: 0, vh: 0, safe: { top: 0, right: 0, bottom: 0, left: 0 } },
 });
 
@@ -110,6 +114,7 @@ const fresh = () => ({
   body: emptyBodyLog(),
   bodyStep: 'energy' as BodyStep,
   day: { key: dayKeyOf(Date.now()), ratings: [], note: null },
+  circle: { ...emptyCircleLog(), picking: false },
 });
 
 /** Opens the composer over the current view; the view's pools are veiled until it closes. */
@@ -188,7 +193,7 @@ export function pourMarked(): boolean {
   composer.poured = pour(composer.poured, ref, composer.intensity);
   currentStage()?.pour(layout.marked.x, layout.marked.y, dropLab(ref));
   // After the first feeling Misty asks where it comes from; the sandbox has no context.
-  const ask = first && canConfirm(composer.poured) && !composer.sandbox && !composer.context.source;
+  const ask = first && canConfirm(composer.poured) && !composer.sandbox && !composer.context.source && composer.kind === 'mind';
   mark(ask ? { kind: 'context', id: 'source' } : null);
   return true;
 }
