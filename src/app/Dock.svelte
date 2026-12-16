@@ -204,6 +204,8 @@
       clearTimeout(press.timer);
       dragging = true;
       closeMenu();
+      // A drag is no press: Misty springs back round and only leans and wobbles as he moves.
+      currentStage()?.release();
     }
     if (dragging) follow(clampToScreen({ x: e.clientX - grab.x, y: e.clientY - grab.y }, vw, vh, radius));
   }
