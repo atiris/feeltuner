@@ -5,7 +5,7 @@
   import { t, type MessageKey } from './i18n.svelte';
   import LanguagePicker from './LanguagePicker.svelte';
   import LiquidToggle from './LiquidToggle.svelte';
-  import { chooseKids, chooseSide } from './profile-state.svelte';
+  import { chooseKids } from './profile-state.svelte';
   import { session } from './session.svelte';
   import { chooseTier, gfx } from './stage.svelte';
 
@@ -30,17 +30,6 @@
         <LiquidToggle checked={dock.kids} label={t('settings.mode')} onchange={(on) => void chooseKids(on)} />
       </div>
     {/if}
-
-    <div class="group" role="group" aria-label={t('settings.hand')}>
-      <h4>{t('settings.hand')}</h4>
-      <div class="choices">
-        {#each ['left', 'right'] as const as side (side)}
-          <button type="button" class="choice" aria-pressed={dock.side === side} onclick={() => void chooseSide(side)}>
-            {t(`firstrun.hand.${side}` as MessageKey)}
-          </button>
-        {/each}
-      </div>
-    </div>
 
     <div class="group" role="group" aria-label={t('settings.tier')}>
       <h4>{t('settings.tier')}</h4>

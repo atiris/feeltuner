@@ -1,14 +1,13 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { ai, initAi } from './ai-state.svelte';
-  import { dock } from './dock-state.svelte';
   import { firstRun } from './first-run.svelte';
   import { gfx } from './stage.svelte';
   import { t, type MessageKey } from './i18n.svelte';
   import { hint } from './concept-hint.svelte';
 
   /**
-   * Misty's one short bubble at his corner: the AI the welcome asked for is ready (or
+   * Misty's one short bubble above him: the AI the welcome asked for is ready (or
    * failed), or, the first time Tune opens, that he explains a feeling he is dragged onto.
    */
   const SHOW_MS = 9000;
@@ -38,7 +37,6 @@
   <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
   <div
     class="notice"
-    data-side={dock.side}
     style:--r="{gfx.params.radius * 2 + 28}px"
     role="status"
     data-testid="misty-notice"
@@ -53,6 +51,8 @@
   .notice {
     position: fixed;
     bottom: calc(var(--safe-bottom) + var(--r));
+    left: 50%;
+    translate: -50% 0;
     z-index: 60;
     display: flex;
     align-items: flex-start;
@@ -68,12 +68,6 @@
     backdrop-filter: blur(14px);
     animation: show var(--dur-base) ease both;
     cursor: pointer;
-  }
-  .notice[data-side='left'] {
-    left: max(1rem, var(--safe-left));
-  }
-  .notice[data-side='right'] {
-    right: max(1rem, var(--safe-right));
   }
   p {
     margin: 0;

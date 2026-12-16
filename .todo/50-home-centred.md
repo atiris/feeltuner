@@ -10,14 +10,23 @@ Touches: `src/app/dock-math.ts` (+ test), `src/app/Dock.svelte`, `src/app/dock-s
 `src/domain/profile.ts` (`handedness` field), locales, `e2e/dock.spec.ts`, specs.
 
 ### Step 1 - Centre, city, access beads [opus]
-- [ ] `dockPoint(vw, vh, radius, safe)` = bottom centre; drop `Side`, `homeZone`,
+- [x] `dockPoint(vw, vh, radius, safe)` = bottom centre; drop `Side`, `homeZone`,
       `sideAfterRelease`; a released drag springs back to the dock point. Remove the
       handedness setting, the profile field (alpha: bump DB version, no migration) and
       every `data-side` style. `composerLayout` keeps working with Misty centred until
       plan 52 replaces it: aim straight up, controls in a row below the arc.
-- [ ] First run: Misty gathers in the middle, introduces himself, then glides to the
+      Done: DB 8 -> 9; `addProfile` lost its `extra` arg (only handedness used it);
+      controls row = back/cancel/confirm 64 px apart, `ring` below Misty (clamped to the
+      screen); MistyNotice and the "+" bead centred / on his right shoulder.
+- [x] First run: Misty gathers in the middle, introduces himself, then glides to the
       bottom centre by himself; the corner step, its glow and its texts go (sk + en).
-- [ ] Menu button top right always.
+      Done: hello stays 4.2 s, a tap or Enter on him sends him at once (keyboard path,
+      e2e `sendHome`); the nav's middle spacer keeps Misty's width free.
+- [x] Menu button top right always.
+- `beadPoints()` is already in `dock-math.ts` (+ tests at 360/390/1440): filter nearest
+  Misty with 20 px clear room from his edge, search 64 px further left, help mirrored;
+  on a narrow screen the left pair slides in rather than off the edge. Use it for the
+  beads below.
 - [ ] `HomeCity.svelte`: the current district scene (reuse City's drawing of one
       district and its lit windows; extract a shared component, no copy), its name and
       one-line meaning, tap opens `#/journal/city`; empty history: quiet city + "nothing

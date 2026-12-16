@@ -5,7 +5,7 @@ import type { FilterId } from '../domain/filter';
 import { composerLayout, type ComposerLayout } from './composer-math';
 import type { Insets } from './dock-math';
 import { currentRoute, openRoute } from './router.svelte';
-import { dock, markOpened } from './dock-state.svelte';
+import { markOpened } from './dock-state.svelte';
 import { conceptLab, currentStage, field, gfx } from './stage.svelte';
 import { familyLab, type Lab } from '../gfx/color';
 
@@ -49,7 +49,7 @@ export const composer = $state<{
 });
 
 const layout = $derived(
-  composerLayout(dock.side, composer.screen.vw, composer.screen.vh, gfx.params.radius, composer.screen.safe),
+  composerLayout(composer.screen.vw, composer.screen.vh, gfx.params.radius, composer.screen.safe),
 );
 
 /** Where Misty, the controls and the marked drop sit while the composer is open. */

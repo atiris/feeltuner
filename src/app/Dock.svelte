@@ -5,10 +5,9 @@
   import { routeHref, shortcutKey, type Route } from './routes';
   import { currentStage, gfx } from './stage.svelte';
   import { dock, readSafeInsets } from './dock-state.svelte';
-  import { chooseSide } from './profile-state.svelte';
   import { OWNER_ID } from '../domain/profile';
   import { session } from './session.svelte';
-  import { clampToScreen, dockPoint, eyeOffset, mouthPath, rubberBand, sideAfterRelease, type Insets } from './dock-math';
+  import { clampToScreen, dockPoint, eyeOffset, mouthPath, rubberBand, type Insets } from './dock-math';
   import { stepSpring, type SpringState } from '../gfx/spring';
   import { MISTY_SCALE } from './composer-math';
   import { composer, composerGeometry, composing, openComposer, pourMarked } from './composer-state.svelte';
@@ -84,7 +83,7 @@
   const radius = $derived(gfx.params.radius);
   const hit = $derived(Math.max(radius * 2.2 * (composing() ? MISTY_SCALE : 1), 48));
   /** While the composer is open Misty glides toward the centre. */
-  const home = $derived(composing() ? composerGeometry().misty : dockPoint(dock.side, vw, vh, radius, safe));
+  const home = $derived(composing() ? composerGeometry().misty : dockPoint(vw, vh, radius, safe));
   const eyes = $derived(eyeOffset(pointer.x - x, pointer.y - y, radius * 0.1));
   /** Misty asks to be filled while a pourable drop is marked. */
   const fill = $derived(composing() && pourable(composer.marked));
@@ -143,7 +142,7 @@
     }
   }
 
-  // Resizes and a change of hand send the drop home; the springs carry it there.
+  // Resizes send the drop home; the springs carry it there.
   $effect(() => {
     if (!dragging) follow(home);
   });
@@ -198,18 +197,9 @@
     dragging = false;
     const target = over;
     hover(null);
-    // Dropped on a feeling he tells about it and goes back home; no side switch.
-    if (target) {
-      openCard(target, true);
-      follow(home);
-      return;
-    }
-    const side = sideAfterRelease(sx.x, sx.v, vw);
-    if (side !== dock.side) {
-      void chooseSide(side);
-      navigator.vibrate?.(10);
-    }
-    follow(dockPoint(side, vw, vh, radius, safe));
+    // Dropped on a feeling he tells about it; either way he springs back home.
+    if (target) openCard(target, true);
+    follow(home);
   }
 
   /** A tap on Misty opens the composer; while it is open, it pours the marked feeling into him. */
@@ -312,7 +302,7 @@
       safe = readSafeInsets();
     };
     resize();
-    const home0 = dockPoint(dock.side, vw, vh, radius, safe);
+    const home0 = dockPoint(vw, vh, radius, safe);
     sx.x = home0.x;
     sy.x = home0.y;
     target = home0;
@@ -357,7 +347,7 @@
 
 <div class="probe" bind:this={probe} aria-hidden="true"></div>
 
-<div class="dock" data-side={dock.side} class:open={dock.open}>
+<div class="dock" class:open={dock.open}>
   {#if dock.open}
     <div class="scrim" onpointerdown={() => closeMenu()} aria-hidden="true"></div>
   {/if}
@@ -366,10 +356,8 @@
   {#if !composer.open}
   <div
     class="corner"
-    data-side={dock.side}
     style:top="{safe.top + MENU_INSET}px"
-    style:left={dock.side === 'left' ? `${safe.left + MENU_INSET}px` : undefined}
-    style:right={dock.side === 'right' ? `${safe.right + MENU_INSET}px` : undefined}
+    style:right="{safe.right + MENU_INSET}px"
   >
     <button
       class="burger"
@@ -418,7 +406,6 @@
     type="button"
     bind:this={dropButton}
     aria-label={fill ? t('composer.pour') : t('dock.label')}
-    data-side={dock.side}
     data-fill={fill}
     class:pulse={!dock.opened}
     style:width="{hit}px"
@@ -510,10 +497,11 @@
       }
     }
   }
-  /* "Pour it into me": a glass bead on Misty's shoulder, toward the centre. */
+  /* "Pour it into me": a glass bead on Misty's right shoulder. */
   .plus {
     position: absolute;
     top: -2px;
+    right: -2px;
     display: grid;
     place-items: center;
     width: 26px;
@@ -527,12 +515,6 @@
     background: color-mix(in oklab, var(--ink-0) 45%, transparent);
     box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.55);
     pointer-events: none;
-  }
-  .drop[data-side='right'] .plus {
-    left: -2px;
-  }
-  .drop[data-side='left'] .plus {
-    right: -2px;
   }
   .face {
     width: 100%;
@@ -578,15 +560,13 @@
     background: oklch(0.1 0.02 265 / 0.25);
   }
 
-  /* The menu button sits in the top corner on Misty's side; the cascade opens below it. */
+  /* The menu button sits top right; the cascade opens below it. */
   .corner {
     position: absolute;
     display: flex;
     flex-direction: column;
-    gap: 0.6rem;
-  }
-  .corner[data-side='right'] {
     align-items: flex-end;
+    gap: 0.6rem;
   }
   .burger {
     width: 44px;
@@ -625,6 +605,7 @@
   }
   .item {
     display: flex;
+    flex-direction: row-reverse;
     align-items: center;
     gap: 0.6rem;
     min-height: 44px;
@@ -637,9 +618,6 @@
     transition:
       transform var(--dur-base) var(--ease-spring) calc((2 - var(--i)) * 40ms),
       opacity var(--dur-fast) linear calc((2 - var(--i)) * 40ms);
-  }
-  .corner[data-side='right'] .item {
-    flex-direction: row-reverse;
   }
   .open .item {
     opacity: 1;

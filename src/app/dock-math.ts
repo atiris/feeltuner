@@ -1,6 +1,4 @@
-/** Pure geometry of the dock: where the drop rests, the kids face. */
-
-export type Side = 'left' | 'right';
+/** Pure geometry of the dock: where the drop rests, the beads beside him, the kids face. */
 
 export interface Insets {
   top: number;
@@ -14,34 +12,48 @@ export interface Point {
   y: number;
 }
 
-/** Gap between the docked drop and the screen edge, CSS px. */
+/** Gap between the docked drop and the screen bottom, CSS px. */
 export const DOCK_MARGIN = 16;
-/** A release this many seconds ahead along its velocity decides the side (a flick). */
-export const FLICK_SECONDS = 0.15;
 
-/** Resting center of the drop: the bottom corner of the hand's side, above the safe area. */
-export function dockPoint(side: Side, vw: number, vh: number, radius: number, safe: Insets): Point {
+/** Resting center of the drop: horizontally centred at the bottom, above the safe area. */
+export function dockPoint(vw: number, vh: number, radius: number, safe: Insets): Point {
   return {
-    x: side === 'right' ? vw - safe.right - DOCK_MARGIN - radius : safe.left + DOCK_MARGIN + radius,
+    x: (safe.left + vw - safe.right) / 2,
     y: vh - safe.bottom - DOCK_MARGIN - radius,
   };
 }
 
-/**
- * The home corner a drop released at (x, y) on a vw x vh screen settles in: about the
- * outer quarter of the width and the lower third, generous by the drop's radius; null
- * anywhere else.
- */
-export function homeZone(x: number, y: number, vw: number, vh: number, radius: number): Side | null {
-  if (y + radius < (vh * 2) / 3) return null;
-  if (x - radius < vw / 4) return 'left';
-  if (x + radius > (vw * 3) / 4) return 'right';
-  return null;
+/** A bead's touch target, CSS px. */
+export const BEAD = 44;
+/** Least distance between two bead centres. */
+export const BEAD_GAP = 64;
+/** Clear room between Misty's edge and the nearest bead's edge. */
+const BEAD_ROOM = 20;
+/** Least room between a bead's edge and the screen edge. */
+const BEAD_EDGE = 12;
+
+export interface Beads {
+  search: Point;
+  filter: Point;
+  help: Point;
 }
 
-/** Which side a released drop docks on: past the middle, flick velocity (px/s) included. */
-export function sideAfterRelease(x: number, vx: number, vw: number): Side {
-  return x + vx * FLICK_SECONDS > vw / 2 ? 'right' : 'left';
+/**
+ * The three glass beads in Misty's row: search and filter left of him (filter nearest),
+ * help right. On a narrow screen the left pair slides in toward him rather than off the
+ * edge; it never comes closer to him than his radius.
+ */
+export function beadPoints(dock: Point, radius: number, vw: number, safe: Insets): Beads {
+  const near = radius + BEAD_ROOM + BEAD / 2;
+  const least = safe.left + BEAD_EDGE + BEAD / 2;
+  const search = Math.max(dock.x - near - BEAD_GAP, least);
+  const filter = Math.max(dock.x - near, search + BEAD_GAP);
+  const help = Math.min(dock.x + near, vw - safe.right - BEAD_EDGE - BEAD / 2);
+  return {
+    search: { x: search, y: dock.y },
+    filter: { x: Math.min(filter, dock.x - radius - BEAD / 2), y: dock.y },
+    help: { x: help, y: dock.y },
+  };
 }
 
 /** Keeps a dragged drop fully on screen. */

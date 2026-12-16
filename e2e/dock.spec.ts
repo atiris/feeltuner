@@ -1,6 +1,6 @@
 import { expect, test } from './fixtures';
 
-test('the menu button cascades the three places; Misty opens the composer and switches hands by drag', async ({ page }) => {
+test('Misty rests centred, the menu button top right cascades the three places, a drag springs back', async ({ page }) => {
   const errors: string[] = [];
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   page.on('pageerror', (e) => errors.push(e.message));
@@ -8,7 +8,10 @@ test('the menu button cascades the three places; Misty opens the composer and sw
   await page.goto('/');
   const misty = page.getByRole('button', { name: 'Misty' });
   const menu = page.getByRole('button', { name: 'Menu' });
-  await expect(misty).toHaveAttribute('data-side', 'right');
+  const { width } = page.viewportSize()!;
+  const at = (await misty.boundingBox())!;
+  expect(Math.abs(at.x + at.width / 2 - width / 2)).toBeLessThan(2);
+  expect((await menu.boundingBox())!.x).toBeGreaterThan(width / 2);
   await expect(menu).toHaveAttribute('aria-expanded', 'false');
 
   // The button opens the cascade, tapping outside closes it.
@@ -42,7 +45,7 @@ test('the menu button cascades the three places; Misty opens the composer and sw
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog', { name: 'New entry' })).toHaveCount(0);
 
-  // Dragging past the middle docks Misty and the menu button on the other side and remembers it.
+  // A drag only wobbles him: let go anywhere, he springs back to the bottom centre.
   const box = (await misty.boundingBox())!;
   const from = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
   await page.mouse.move(from.x, from.y);
@@ -50,11 +53,12 @@ test('the menu button cascades the three places; Misty opens the composer and sw
   await page.mouse.move(from.x - 120, from.y - 60, { steps: 6 });
   await page.mouse.move(60, from.y - 120, { steps: 8 });
   await page.mouse.up();
-  await expect(misty).toHaveAttribute('data-side', 'left');
-  expect((await menu.boundingBox())!.x).toBeLessThan(100);
-
-  await page.reload();
-  await expect(page.getByRole('button', { name: 'Misty' })).toHaveAttribute('data-side', 'left');
+  await expect
+    .poll(async () => {
+      const b = (await misty.boundingBox())!;
+      return Math.abs(Math.round(b.x + b.width / 2 - at.x - at.width / 2)) + Math.abs(Math.round(b.y + b.height / 2 - at.y - at.height / 2));
+    })
+    .toBe(0);
   expect(errors).toEqual([]);
 });
 

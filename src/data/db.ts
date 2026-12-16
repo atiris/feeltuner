@@ -6,7 +6,7 @@ import type { Peer, ReceivedSnapshot } from './peers';
 import type { TalkMessage } from './talks';
 
 export const DB_NAME = 'feeltuner';
-export const DB_VERSION = 8;
+export const DB_VERSION = 9;
 
 export interface SettingRecord {
   key: string;

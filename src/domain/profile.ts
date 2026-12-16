@@ -23,7 +23,6 @@ export interface Profile {
   /** Hue (0..360) of the profile's drop in the switcher. */
   hue: number;
   level: ProfileLevel;
-  handedness?: 'left' | 'right';
   language?: 'auto' | 'en' | 'sk';
   pin?: PinRecord;
   /** Share level new entries start with; private when unset. */

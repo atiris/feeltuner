@@ -1,5 +1,5 @@
 import type { Mood } from '../domain/entry';
-import type { Insets, Side } from './dock-math';
+import type { Insets } from './dock-math';
 
 /** The screen's safe-area insets in CSS px, as the theme's `--safe-*` variables resolve them. */
 export function readSafeInsets(): Insets {
@@ -28,16 +28,15 @@ const openedBefore = (): boolean => {
   }
 };
 
-/** State of the drop as navigation; the active profile decides hand, face and mood (see profile-state). */
+/** State of the drop as navigation; the active profile decides face and mood (see profile-state). */
 export const dock = $state<{
-  side: Side;
   open: boolean;
   /** Kid mode of the active profile: the drop gets a face. */
   kids: boolean;
   mood: Mood | null;
   /** The drop was opened in this browser session; until then it pulses gently. */
   opened: boolean;
-}>({ side: 'right', open: false, kids: false, mood: null, opened: openedBefore() });
+}>({ open: false, kids: false, mood: null, opened: openedBefore() });
 
 export function markOpened(): void {
   if (dock.opened) return;

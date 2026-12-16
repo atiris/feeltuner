@@ -1,13 +1,12 @@
 import { expect, test, type Page } from '@playwright/test';
 
-/** Misty arrives at once on a still screen; the keys settle him in his left corner. */
+/** Misty arrives at once on a still screen; Enter on him sends him home before his hello ends. */
 async function sendHome(page: Page) {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   const welcome = page.getByRole('dialog', { name: 'Welcome' });
   await expect(welcome.getByTestId('misty')).toBeVisible();
   await welcome.getByTestId('misty').focus();
-  await page.keyboard.press('ArrowLeft');
   await page.keyboard.press('Enter');
   await expect(welcome).toHaveAttribute('data-step', 'who');
   return welcome;
@@ -83,7 +82,7 @@ test('the AI downloads after the welcome and Misty says it is ready', async ({ p
   await expect(page.getByTestId('misty-notice')).toContainText('ready');
 });
 
-test('first run on mobile sets the left hand and kid mode and stays closed afterwards', async ({ page }) => {
+test('first run on mobile settles Misty at the bottom centre, sets kid mode and stays closed afterwards', async ({ page }) => {
   const errors: string[] = [];
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   page.on('pageerror', (e) => errors.push(e.message));
@@ -98,21 +97,11 @@ test('first run on mobile sets the left hand and kid mode and stays closed after
   await expect(welcome.getByTestId('misty-bubble')).toContainText('I am Misty');
   await expect(page.getByTestId('home-pond')).toHaveCount(0);
   await expect(page.locator('button.drop')).toHaveCount(0);
-  const dragTo = async (x: number, y: number): Promise<void> => {
-    const b = (await misty.boundingBox())!;
-    await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
-    await page.mouse.down();
-    await page.mouse.move(x, y, { steps: 10 });
-    await page.mouse.up();
-  };
-  // Let go in the middle of the bottom, he floats back and asks again.
+  // After his hello he goes to the bottom centre by himself, and the welcome goes on.
   const { width, height } = page.viewportSize()!;
-  await dragTo(width / 2, height - 60);
   await expect(misty).toHaveCSS('top', `${height / 2}px`);
-  await expect(welcome).toHaveAttribute('data-step', 'home');
-  // Let go in the bottom-left corner: that is his home, and the welcome goes on.
-  await dragTo(50, height - 50);
-  await expect(welcome).toHaveAttribute('data-step', 'who');
+  await expect(welcome).toHaveAttribute('data-step', 'who', { timeout: 8000 });
+  await expect(misty).toHaveCSS('left', `${width / 2}px`);
   await expect(welcome.getByTestId('firstrun-pond')).toBeVisible();
   await welcome.getByRole('button', { name: /Child/ }).click();
   await welcome.getByRole('button', { name: 'Let us begin' }).click();
@@ -139,7 +128,7 @@ test('first run on mobile sets the left hand and kid mode and stays closed after
   await expect(welcome).toBeHidden();
   const box = await page.locator('button.drop').boundingBox();
   expect(box).not.toBeNull();
-  expect(box!.x + box!.width / 2).toBeLessThan(200);
+  expect(Math.abs(box!.x + box!.width / 2 - width / 2)).toBeLessThan(2);
 
   await page.goto('/#/me');
   await page.getByRole('button', { name: 'Show the welcome again' }).click();

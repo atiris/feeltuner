@@ -5,22 +5,33 @@ import {
   eyeOffset,
   mouthPath,
   rubberBand,
-  sideAfterRelease,
+  beadPoints,
+  BEAD,
+  BEAD_GAP,
 } from './dock-math';
 
 const NO_INSETS = { top: 0, right: 0, bottom: 0, left: 0 };
 
 describe('dock', () => {
-  it('rests in the bottom corner of the hand side above the safe area', () => {
-    expect(dockPoint('right', 390, 844, 32, NO_INSETS)).toEqual({ x: 342, y: 796 });
-    expect(dockPoint('left', 390, 844, 32, { ...NO_INSETS, bottom: 20, left: 10 })).toEqual({ x: 58, y: 776 });
+  it('rests centred at the bottom above the safe area', () => {
+    expect(dockPoint(390, 844, 32, NO_INSETS)).toEqual({ x: 195, y: 796 });
+    expect(dockPoint(390, 844, 32, { ...NO_INSETS, bottom: 20, left: 10, right: 30 })).toEqual({ x: 185, y: 776 });
   });
 
-  it('docks on the side past the middle, a flick can carry it over', () => {
-    expect(sideAfterRelease(300, 0, 390)).toBe('right');
-    expect(sideAfterRelease(100, 0, 390)).toBe('left');
-    expect(sideAfterRelease(150, 900, 390)).toBe('right');
-    expect(sideAfterRelease(250, -900, 390)).toBe('left');
+  it.each([360, 390, 1440])('keeps the beads in his row, on screen, clear of him and of each other at %i px', (vw) => {
+    const radius = 50;
+    const dock = dockPoint(vw, 844, radius, NO_INSETS);
+    const { search, filter, help } = beadPoints(dock, radius, vw, NO_INSETS);
+    expect(search.x).toBeLessThan(filter.x);
+    expect(filter.x).toBeLessThan(dock.x);
+    expect(help.x).toBeGreaterThan(dock.x);
+    for (const b of [search, filter, help]) {
+      expect(b.y).toBe(dock.y);
+      expect(b.x - BEAD / 2).toBeGreaterThanOrEqual(0);
+      expect(b.x + BEAD / 2).toBeLessThanOrEqual(vw);
+      expect(Math.abs(b.x - dock.x)).toBeGreaterThanOrEqual(radius + BEAD / 2);
+    }
+    expect(filter.x - search.x).toBeGreaterThanOrEqual(BEAD_GAP);
   });
 
   it('keeps a dragged drop on screen', () => {

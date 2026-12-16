@@ -3,7 +3,6 @@ import { latestMood } from '../data/entries';
 import * as store from '../data/profiles';
 import { GUEST_ID, OWNER_ID, isKidMode, type Feature, type Profile } from '../domain/profile';
 import type { ShareLevel } from '../domain/share';
-import type { Side } from './dock-math';
 import { dock } from './dock-state.svelte';
 import { applyLangSetting, t, type LangSetting } from './i18n.svelte';
 import { lockDiary } from './intimate-state.svelte';
@@ -16,12 +15,11 @@ async function refresh(): Promise<void> {
   roster.profiles = (await store.listProfiles(await getDb())).filter((p) => p.kind !== 'guest');
 }
 
-/** Makes a profile the one in use: its hand, language, level and drop mood take over the screen. */
+/** Makes a profile the one in use: its language, level and drop mood take over the screen. */
 async function activate(profile: Profile): Promise<void> {
   lockDiary();
   session.profile = profile;
   dock.kids = isKidMode(profile);
-  dock.side = profile.handedness ?? 'right';
   await applyLangSetting(profile.language ?? 'auto');
   dock.mood = await latestMood(await getDb(), profile.id);
 }
@@ -50,11 +48,6 @@ async function patchActive(patch: Partial<Profile>): Promise<void> {
     // Not stored: the choice holds until the page closes.
   }
 }
-
-export const chooseSide = (side: Side): Promise<void> => {
-  dock.side = side;
-  return patchActive({ handedness: side });
-};
 
 export const chooseKids = (kids: boolean): Promise<void> => {
   dock.kids = kids;
@@ -103,12 +96,7 @@ export async function switchProfile(id: string, pin = ''): Promise<store.PinChec
   return check;
 }
 
-export async function addProfile(
-  name: string,
-  kind: 'adult' | 'child',
-  hue: number,
-  extra: Partial<Profile> = {},
-): Promise<Profile> {
+export async function addProfile(name: string, kind: 'adult' | 'child', hue: number): Promise<Profile> {
   const profile: Profile = {
     id: crypto.randomUUID(),
     name: name.trim(),
@@ -116,7 +104,6 @@ export async function addProfile(
     hue,
     level: kind === 'child' ? 'core' : 'full',
     createdAt: Date.now(),
-    ...extra,
   };
   await store.saveProfile(await getDb(), profile);
   await refresh();

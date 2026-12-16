@@ -1,4 +1,4 @@
-import { dockPoint, type Insets, type Point, type Side } from './dock-math';
+import { dockPoint, type Insets, type Point } from './dock-math';
 
 /** Pure geometry of the composer (plan 44): where Misty, the control drops and the arc of choices sit. */
 
@@ -8,7 +8,7 @@ export const TARGET = 44;
 export const GAP = 64;
 /** Room between two choices on one arc, and between two arcs: a drop and its label. */
 export const CHOICE_GAP = 84;
-/** How far Misty glides from his corner toward the centre, and how much he shrinks. */
+/** How far Misty glides up from his dock toward the centre, and how much he shrinks. */
 export const MISTY_PULL = 0.3;
 export const MISTY_SCALE = 0.75;
 /** Room kept below a choice for its label (two lines), and the label's width. */
@@ -23,15 +23,15 @@ const DEG = Math.PI / 180;
 export interface ComposerLayout {
   misty: Point;
   mistyR: number;
-  /** On an arc between Misty and his corner. */
+  /** In a row below Misty. */
   back: Point;
   cancel: Point;
   confirm: Point;
   /** On the free side, opposite the controls. */
   search: Point;
-  /** The marked drop beside Misty, toward the centre. */
+  /** The marked drop straight above Misty. */
   marked: Point;
-  /** Direction from Misty to the screen centre, radians. */
+  /** Direction from Misty to the choices: straight up, radians. */
   aim: number;
 }
 
@@ -56,36 +56,21 @@ const screenRect = (vw: number, vh: number, safe: Insets, below = 0): Rect => ({
 });
 
 /**
- * `n` points on a circle around `c`, `step` radians apart, centred on `aim` or turned
- * the least it takes to keep them all inside `rect`.
+ * Misty glides up from his dock toward the centre; the choices arc above him, the
+ * controls sit in a row below him. Plan 52 replaces this with the talk position.
  */
-function fitArc(c: Point, radius: number, n: number, aim: number, rect: Rect): Point[] {
-  const step = 2 * Math.asin(Math.min(1, GAP / 2 / radius));
-  const place = (turn: number): Point[] =>
-    Array.from({ length: n }, (_, i) => at(c, radius, aim + turn + (i - (n - 1) / 2) * step));
-  for (let d = 0; d <= 180; d++) {
-    for (const turn of d ? [d * DEG, -d * DEG] : [0]) {
-      const pts = place(turn);
-      if (pts.every((p) => inside(p, rect))) return pts;
-    }
-  }
-  return place(0);
-}
-
-export function composerLayout(side: Side, vw: number, vh: number, radius: number, safe: Insets): ComposerLayout {
-  const home = dockPoint(side, vw, vh, radius, safe);
+export function composerLayout(vw: number, vh: number, radius: number, safe: Insets): ComposerLayout {
+  const home = dockPoint(vw, vh, radius, safe);
   const centre = { x: (safe.left + vw - safe.right) / 2, y: (safe.top + vh - safe.bottom) / 2 };
-  const misty = { x: home.x + (centre.x - home.x) * MISTY_PULL, y: home.y + (centre.y - home.y) * MISTY_PULL };
+  const misty = { x: home.x, y: home.y + (centre.y - home.y) * MISTY_PULL };
   const mistyR = radius * MISTY_SCALE;
   const ring = Math.max(mistyR + TARGET / 2 + 20, GAP);
   const rect = screenRect(vw, vh, safe);
-  const corner = { x: side === 'right' ? vw : 0, y: vh };
-  const [back, cancel, confirm] = fitArc(misty, ring, 3, Math.atan2(corner.y - misty.y, corner.x - misty.x), rect) as [
-    Point,
-    Point,
-    Point,
-  ];
-  const aim = Math.atan2(centre.y - misty.y, centre.x - misty.x);
+  const row = Math.min(misty.y + ring, rect.bottom);
+  const back = { x: misty.x - GAP, y: row };
+  const cancel = { x: misty.x, y: row };
+  const confirm = { x: misty.x + GAP, y: row };
+  const aim = -Math.PI / 2;
   const marked = at(misty, ring, aim);
   // The free side: the spot on the ring farthest from the controls and the marked drop.
   const taken = [back, cancel, confirm, marked];

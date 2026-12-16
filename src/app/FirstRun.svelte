@@ -14,7 +14,7 @@
   import Pond, { CLEAR_DROPS } from './Pond.svelte';
   import { onMount } from 'svelte';
 
-  /** Misty arrives and is dragged home first; the rest he asks from his corner. The AI question only when the device can run one. */
+  /** Misty arrives, says hello and goes home first; the rest he asks from there. The AI question only when the device can run one. */
   const STEPS = ['home', 'who', 'ai'] as const;
   let step = $state(0);
   onMount(() => void initAi());
@@ -47,9 +47,8 @@
     if (called) {
       try {
         if (dock.kids) {
-          const side = dock.side;
           await chooseKids(false);
-          const child = await addProfile(called, 'child', 120, { handedness: side });
+          const child = await addProfile(called, 'child', 120);
           await switchProfile(child.id);
         } else {
           await renameProfile(session.profile.id, called);
@@ -143,8 +142,8 @@
         </div>
       </div>
 
-      <!-- The buttons keep clear of Misty in his corner. -->
-      <nav style:--misty="{gfx.params.radius * 2 + 16}px" data-side={dock.side}>
+      <!-- The buttons keep clear of Misty at the bottom centre. -->
+      <nav style:--misty="{gfx.params.radius * 2 + 16}px">
         <button class="btn soft" onclick={back}>{t('firstrun.back')}</button>
         <span class="spacer"></span>
         {#if STEPS[step] !== 'ai'}
@@ -387,14 +386,9 @@
     width: 100%;
     margin: 0 auto;
   }
-  nav[data-side='left'] {
-    padding-left: var(--misty);
-  }
-  nav[data-side='right'] {
-    padding-right: var(--misty);
-  }
   .spacer {
     flex: 1;
+    min-width: var(--misty);
   }
   .btn {
     font: inherit;

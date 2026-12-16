@@ -130,7 +130,6 @@ function cleanProfile(raw: unknown): Profile | null {
     kind,
     hue: raw.hue,
     level: raw.level === 'core' ? 'core' : 'full',
-    ...(raw.handedness === 'left' || raw.handedness === 'right' ? { handedness: raw.handedness } : {}),
     ...(raw.language === 'auto' || raw.language === 'en' || raw.language === 'sk' ? { language: raw.language } : {}),
     ...(pin ? { pin } : {}),
     ...(isShareLevel(raw.shareDefault) ? { shareDefault: raw.shareDefault } : {}),
