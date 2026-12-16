@@ -4,6 +4,8 @@
   import DropDot from './DropDot.svelte';
   import DataSettings from './DataSettings.svelte';
   import { dock } from './dock-state.svelte';
+  import { OWNER_ID } from '../domain/profile';
+  import StorageSettings from './StorageSettings.svelte';
   import InstallSettings from './InstallSettings.svelte';
   import { t } from './i18n.svelte';
   import LookSettings from './LookSettings.svelte';
@@ -67,6 +69,7 @@
     <details class="fold glass-card" data-testid="fold-data">
       <summary><DropDot concepts={['relief']} size={16} />{t('settings.fold.data')}</summary>
       <DataSettings />
+      {#if session.profile.id === OWNER_ID}<StorageSettings />{/if}
     </details>
   {/if}
 {/if}

@@ -27,6 +27,8 @@ src/
   content/    model.json, locales/en.json, locales/sk.json
   data/       IndexedDB repository, export/import, crypto
   sync/       SyncAdapter, LocalAdapter, QR codec
+  storage/    own cloud storage providers (Google Drive, Dropbox, OneDrive), OAuth in the
+              same window, opt-in backup target
   ai/         on-device model worker and adapter (opt-in)
   features/   composer, quick-log, journal, city, sandbox, what-now, help, profiles,
               partner, intimate, settings, onboarding

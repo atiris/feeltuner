@@ -14,7 +14,8 @@ form is `.specify/` - read `.specify/index.md` and the files your plan names.
   feel worse is a regression.
 - Fictional data only. No telemetry, no external calls at runtime; the only exceptions
   are the opt-in one-time download of the on-device AI model (`.specify/ai-support.md`)
-  and the opt-in relay server (`.specify/privacy-sharing.md`).
+  the opt-in relay server and the opt-in own cloud storage for the encrypted backup
+  (`.specify/privacy-sharing.md`).
 - Testing until `17-hardening-tests.md`: only essential tests - pure engines (domain,
   crypto, data round trips) and one e2e per plan for its critical path. Skip the
   rest of a plan's test list, name what was skipped in its `## Done` for plan 17.

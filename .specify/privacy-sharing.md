@@ -89,6 +89,24 @@ A partner or intimate record can be shared on purpose with one paired partner fr
 private list at the top of the journal: its needs or ratings travel sealed for that person only (relay or file/QR), never inside a
 snapshot.
 
+## Own storage (opt-in)
+
+The owner can connect one cloud storage account (Google Drive, Dropbox or OneDrive) in
+Settings, "My storage". It serves backup and restore of the owner's own data only; an
+exchange between people never goes through it (that stays on the relay or QR/file). Off
+by default; a child or guest profile never sees it, and the connection belongs to the
+device owner, not to a profile.
+Why: a phone is lost or replaced and the journal is the only copy; people already have a
+storage account they trust, so no FeelTuner account or payment is needed.
+
+The backup is encrypted on this device with the person's password before it leaves; the
+provider sees only that a file exists in FeelTuner's private app folder, its size and when
+it changes, never content, and FeelTuner sees nothing else in the account. Before
+connecting, the page says this plainly, including that Google asks to confirm the
+connection again after about an hour, and that a connection needing a tap shows one quiet
+line, never a modal. Disconnecting forgets the access on this device; the file stays in
+the account.
+
 ## Backend seam
 
 `src/sync/` defines a `SyncAdapter` interface (push snapshot, pull snapshots, pair,

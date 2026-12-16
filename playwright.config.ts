@@ -13,6 +13,8 @@ export default defineConfig({
   webServer: {
     command: `npm run build && npm run preview -- --port ${PORT} --strictPort`,
     url: `http://127.0.0.1:${PORT}`,
+    // Every storage provider is the in-memory fake, so no consent page is ever opened.
+    env: { VITE_STORAGE_FAKE: '1' },
     reuseExistingServer: false,
     timeout: 120_000,
   },

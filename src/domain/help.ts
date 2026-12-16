@@ -17,6 +17,7 @@ export const HELP_TOPICS = [
   'profiles',
   'sharing',
   'data',
+  'storage',
   'install',
   'language',
 ] as const;
