@@ -14,6 +14,7 @@
   import { pourable } from '../domain/composer';
   import { chooserOf, conceptAt, conceptOfFocus, hint, type HintTarget } from './concept-hint.svelte';
   import ConceptCard from './ConceptCard.svelte';
+  import MenuDrop from './MenuDrop.svelte';
 
   /** The menu: the profile, the journal, the sandbox, top to bottom. */
   const ITEMS: { route: Route; key: MessageKey | null; color: string; icon: string }[] = [
@@ -374,18 +375,7 @@
     style:top="{safe.top + MENU_INSET}px"
     style:right="{safe.right + MENU_INSET}px"
   >
-    <button
-      class="burger"
-      type="button"
-      bind:this={menuButton}
-      aria-label={t('menu.label')}
-      aria-haspopup="menu"
-      aria-expanded={dock.open}
-      aria-controls="dock-menu"
-      onclick={() => void toggleMenu()}
-    >
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
-    </button>
+    <MenuDrop bind:el={menuButton} expanded={dock.open} controls="dock-menu" onclick={() => void toggleMenu()} />
 
     <div
       class="menu"
@@ -611,20 +601,6 @@
     background: color-mix(in oklab, var(--ink-0) 35%, transparent);
     box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25);
     backdrop-filter: blur(6px);
-    color: var(--text);
-    pointer-events: auto;
-    cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
-  }
-  .burger {
-    width: 44px;
-    height: 44px;
-    padding: 0;
-    display: grid;
-    place-items: center;
-    border: 1px solid rgb(255 255 255 / 0.3);
-    border-radius: 50%;
-    background: color-mix(in oklab, var(--ink-0) 60%, transparent);
     color: var(--text);
     pointer-events: auto;
     cursor: pointer;

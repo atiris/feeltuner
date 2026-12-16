@@ -11,10 +11,13 @@ new `src/app/MenuDrawer.svelte`, `src/app/dock-math.ts` (`menuLayout` removed),
 locales, `e2e/` menu spec, `.specify/product.md` 1., `.specify/liquid-interaction.md`.
 
 ### Step 1 - Drop button and drawer [opus]
-- [ ] `MenuDrop`: a 44 px refractive glass droplet top right (same look as Misty's
+- [x] `MenuDrop`: a 44 px refractive glass droplet top right (same look as Misty's
       highlight and rim, CSS/SVG on the static tier), three soft lines inside it; it
-      wobbles on press. Opening: the drop stretches into the drawer (one liquid motion,
-      ~300 ms, opacity only with reduced motion).
+      wobbles on press.
+      Done: CSS only on every tier (backdrop blur + rim gradients + highlight), a
+      squash keyframe on pointerdown; for now it still opens the old cascade in Dock.
+- [ ] Opening: the drop stretches into the drawer (one liquid motion, ~300 ms, opacity
+      only with reduced motion) - with the drawer below.
 - [ ] `MenuDrawer`: frosted glass panel from the right, 86% width on a phone, 360 px on
       desktop, full height, scrolls, closes on the scrim, Escape, a swipe right, or a
       chosen item; focus trapped, focus returns to the drop. Groups, in this order:
