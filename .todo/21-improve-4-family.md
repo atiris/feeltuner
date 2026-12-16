@@ -20,10 +20,17 @@ read first so no improvement is repeated or undone.
       app with the Playwright MCP at 390x844 (then 1440x900) as a real user and rate
       it: met / met poorly / missing, with the concrete reason (taps, time, clarity,
       liquid feel, SK wording, privacy).
-- [ ] User voices: WebSearch (several queries in one turn) and read reviews, Reddit
+      Progress: 390x844 rows for first run, kid mode, kid Tune, kid log, child profile,
+      help and Slovak are in `.research/improve-4.md`. Still open: drive guest mode and
+      the PIN pad (set, wrong PIN, lockout, change) at 390x844, then first run, kid log
+      and profiles at 1440x900; add their rows. Dev server on this machine runs at
+      127.0.0.1:5180 (another vite holds the lock; reuse it).
+- [x] User voices: WebSearch (several queries in one turn) and read reviews, Reddit
       and forum threads, app store review summaries and articles about children emotion apps and family tools (Mightier, Breathe Think Do, Mood Meter, Moshi, Kiddo and similar);
       collect at least 15 distinct wishes / complaints with dated source links.
       New competitor facts go to `.specify/competitors.md` with dated sources.
+      Done 2026-12-16: 21 voices grouped by theme; Reddit returned nothing and no
+      separate "Kiddo" app exists (HeyKiddo used).
 - [ ] Write `.research/improve-4.md` (create `.research/index.md` if missing,
       structured like `.specify/`): audit table, user voices grouped by theme, and
       a ranked decision list of 4-8 improvements, each with WHAT, WHY (requirement or

@@ -69,6 +69,24 @@ definitions; never copy a competitor's curated content.
   causes a mood, sensations linked to feelings, advice that is not always meditation,
   "what leaves the device" said plainly (`.research/improve-3.md`).
 
+## Kids emotion apps (round 4, accessed 16 December 2026)
+
+- Feely emotion tracker for kids: iPhone only, free with purchases USD 1.99-11.99, several
+  child profiles, audio entries; EN, FR, DE, IT, ES
+  ([App Store](https://apps.apple.com/us/app/feely-emotion-tracker-for-kids/id6478607762)).
+- Mightier: paid membership plus a heart-rate sensor; a reviewer reports USD 350 with
+  equipment after a trial ([App Store](https://apps.apple.com/us/app/mightier/id1333675573),
+  [Trustpilot, 2026-02-27](https://www.trustpilot.com/review/mightier.com)).
+- HeyKiddo: parenting coach for ages 5-12 with an AI assistant, USD 4.99-14.99/month,
+  English only ([App Store](https://apps.apple.com/us/app/heykiddo/id1597150543)).
+- Piku Calm Kids: ages 3-12, USD 39.99/year, English only, last update 2020-11-04
+  ([App Store](https://apps.apple.com/us/app/piku-calm-kids/id1515706450)).
+- Mood Meter (Yale): paid, ages 12+, optional account; kids can share 48 hours of mood
+  history with friends ([Common Sense Media](https://www.commonsensemedia.org/app-reviews/the-mood-meter)).
+- Common asks: audio or pictures for kids who cannot read, a parent who sees the child's
+  logs, several children without paying per child, no account with a child's real data,
+  no Slovak or Czech anywhere (`.research/improve-4.md`).
+
 ## FeelTuner's edge
 
 Progressive narrowing made visible as liquid, mixed feelings as first-class blends,
