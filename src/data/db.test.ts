@@ -13,37 +13,17 @@ describe('db', () => {
     db.close();
   });
 
-  it('upgrades version 4 entries to carry body marks, and round-trips them', async () => {
-    const old = await openDB('t-body', 4, {
+  it('drops an older database and starts afresh with the owner profile', async () => {
+    const old = await openDB('t-old', 7, {
       upgrade(db) {
         db.createObjectStore('entries', { keyPath: 'id' });
       },
     });
-    await old.put('entries', { id: 'a', profileId: 'p', time: 1, feelings: [], bodyStates: [] });
+    await old.put('entries', { id: 'a' });
     old.close();
-    const db = await openDb('t-body');
-    expect((await db.get('entries', 'a'))?.body).toEqual([]);
-    const body = [{ region: 'chest' as const, sensation: 'tight' as const, intensity: 4 }];
-    await db.put('entries', { ...(await db.get('entries', 'a'))!, body });
-    expect((await db.get('entries', 'a'))?.body).toEqual(body);
-    db.close();
-  });
-
-  it('upgrades version 5 entries without inventing areas, and round-trips them', async () => {
-    const old = await openDB('t-area', 5, {
-      upgrade(db) {
-        db.createObjectStore('entries', { keyPath: 'id' });
-      },
-    });
-    await old.put('entries', { id: 'a', profileId: 'p', time: 1, feelings: [], bodyStates: [], body: [] });
-    await old.put('entries', { id: 'b', profileId: 'p', time: 2, feelings: [], bodyStates: [], body: [], areas: ['work', 'nope', 'work'] });
-    old.close();
-    const db = await openDb('t-area');
-    const a = (await db.get('entries', 'a'))!;
-    expect('areas' in a).toBe(false);
-    expect((await db.get('entries', 'b'))?.areas).toEqual(['work']);
-    await db.put('entries', { ...a, areas: ['other'], areaOther: 'neighbour' });
-    expect(await db.get('entries', 'a')).toMatchObject({ areas: ['other'], areaOther: 'neighbour' });
+    const db = await openDb('t-old');
+    expect(await db.getAll('entries')).toEqual([]);
+    expect((await db.getAll('profiles')).map((x) => x.id)).toEqual(['default']);
     db.close();
   });
 

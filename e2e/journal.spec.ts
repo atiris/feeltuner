@@ -28,8 +28,6 @@ test('quick log, edit, undo a delete and pin an event', async ({ page }) => {
   await dialog.locator('[data-drop="concept:worry"]').click();
   await page.getByRole('button', { name: 'Pour into Misty' }).click();
   await dialog.locator('[data-role="confirm"]').click();
-  await expect(dialog.getByTestId('body-after')).toBeVisible();
-  await page.keyboard.press('Escape');
   await expect(dialog).toHaveCount(0);
 
   // Journal: the entry is there; open it and edit the note.
@@ -85,7 +83,7 @@ test('a long journal opens on its newest days and pages back to an old entry', a
     note: i === 0 ? 'the very first entry' : '',
     shareLevel: 'private',
   }));
-  const data = { format: 'feeltuner-export', v: 1, profiles: [], entries };
+  const data = { format: 'feeltuner-export', v: 2, profiles: [], entries };
 
   await gotoSettings(page);
   await page.getByTestId('import-file').setInputFiles({ name: 'long.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(data)) });

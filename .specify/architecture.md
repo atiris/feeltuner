@@ -9,8 +9,9 @@
 - Rendering: raw WebGL2 with own small helpers (no three.js) in `src/gfx/`; Canvas2D
   fallback for the `static` tier.
 - Storage: IndexedDB through `idb`; one database per device, stores `profiles`,
-  `entries`, `events`, `settings`, `peers`, `snapshots`. A schema version with
-  explicit upgrade functions (a migration per version).
+  `entries`, `events`, `settings`, `peers`, `snapshots`. Alpha: no migrations; a
+  schema change bumps the version and recreates the stores (old local data is
+  dropped) and an older backup format is rejected. Migrations return at release.
 - Crypto: WebCrypto only. QR: a small generator library and `BarcodeDetector` with a
   JS decoder fallback.
 - Markdown for help: a tiny renderer limited to headings, bold, italics, lists and

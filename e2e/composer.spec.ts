@@ -39,15 +39,39 @@ test('the composer unfolds a family, pours a feeling into Misty and saves the en
   await expect(dialog.locator('[data-drop="section:loss"]')).toBeVisible();
   await expect(confirm).toBeEnabled();
 
-  // Confirm saves through the shared path and shows the after-log.
+  // The context drops join the ring after the pour; whom defaults to "Myself".
+  const chips = dialog.locator('[data-role="chips"]');
+  await expect(chips).toContainText('Myself');
+  await dialog.locator('[data-drop="context:relation"]').click();
+  await dialog.locator('[data-drop="area:work"]').click();
+  await expect(dialog.locator('[data-drop="area:work"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(chips).toContainText('Work or school');
+  await dialog.locator('[data-role="back"]').click();
+  await dialog.locator('[data-drop="context:place"]').click();
+  await dialog.locator('[data-drop="place:home"]').click();
+  await expect(chips).toContainText('At home');
+  await dialog.locator('[data-role="back"]').click();
+
+  // Body: a region then a sensation, in the overlay.
+  await dialog.locator('[data-drop="context:body"]').click();
+  await dialog.locator('[data-region="chest"]').click();
+  await dialog.locator('[data-sensation="tight"]').click();
+  await dialog.locator('[data-role="panel-done"]').click();
+  await expect(chips).toContainText('Body: 1');
+
+  // Note: one line with an inline confirm.
+  await dialog.locator('[data-drop="context:note"]').click();
+  await dialog.locator('[data-role="note-input"]').fill('long day');
+  await dialog.locator('[data-role="note-done"]').click();
+
+  // Confirm saves through the shared path and closes the composer.
   await confirm.click();
-  await expect(dialog.getByTestId('body-after')).toBeVisible();
-  await page.keyboard.press('Escape');
   await expect(dialog).toHaveCount(0);
 
   await page.goto('/#/journal');
   const row = page.locator('.row[data-entry]');
   await expect(row).toHaveCount(1);
   await expect(row).toContainText('Grief');
+  await expect(row).toContainText('Work or school');
   expect(errors).toEqual([]);
 });

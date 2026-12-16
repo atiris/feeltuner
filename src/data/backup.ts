@@ -1,4 +1,4 @@
-import { cleanAreas, cleanOther } from '../domain/area';
+import { cleanAreas, cleanOther, isPlace } from '../domain/area';
 import { cleanMarks } from '../domain/body';
 import { cutText, type Entry, type Feeling, type KeyEvent } from '../domain/entry';
 import { GUEST_ID, OWNER_ID, type Profile } from '../domain/profile';
@@ -27,7 +27,7 @@ export interface BackupData {
 
 const ENCRYPTED = 'feeltuner-backup';
 const PLAIN = 'feeltuner-export';
-const VERSION = 1;
+const VERSION = 2;
 export const BACKUP_ROUNDS = 210_000;
 export const MIN_PASSWORD = 8;
 /** Bounds for the cost a file may ask for, so a hostile file cannot stall the device. */
@@ -158,6 +158,7 @@ function cleanEntry(raw: unknown): Entry | null {
     body: cleanMarks(raw.body),
     ...(areas ? { areas } : {}),
     ...(areaOther ? { areaOther } : {}),
+    ...(isPlace(raw.place) ? { place: raw.place } : {}),
     tag: str(raw.tag) ? raw.tag : '',
     note: str(raw.note) ? cutText(raw.note) : '',
     shareLevel: isShareLevel(raw.shareLevel) ? raw.shareLevel : 'private',

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canConfirm, entryParts, layerOf, parentDrop, pour, startDrops, type DropRef } from './composer';
+import { canConfirm, emptyContext, entryParts, layerOf, parentDrop, pour, startDrops, toggleArea, type DropRef } from './composer';
 import { model } from './model';
 
 const c = (id: string): DropRef => ({ kind: 'concept', id });
@@ -69,6 +69,36 @@ describe('composer pour', () => {
       ],
       bodyStates: ['tired'],
     });
+  });
+
+  it('adds the context drops to the ring only once a feeling is poured', () => {
+    const bare = ids(layerOf(null, 'adult').choices);
+    const withContext = ids(layerOf(null, 'adult', model, { context: true }).choices);
+    expect(withContext).toEqual([...bare, 'relation', 'place', 'body', 'note']);
+  });
+
+  it('opens the relation drop into the top areas, then all of them behind more', () => {
+    const relation: DropRef = { kind: 'context', id: 'relation' };
+    const top = layerOf(relation, 'adult').choices;
+    expect(ids(top)).toEqual(['self', 'partner', 'work', 'family', 'friends', 'pets', 'nature', 'more']);
+    const all = ids(layerOf(relation, 'adult', model, { moreAreas: true }).choices);
+    expect(all.slice(0, 7)).toEqual(['self', 'partner', 'work', 'family', 'friends', 'pets', 'nature']);
+    expect(all).toContain('money');
+    expect(all).not.toContain('more');
+    expect(ids(layerOf(relation, 'kid').choices)).toContain('school');
+    expect(parentDrop({ kind: 'area', id: 'work' }, 'adult')).toEqual(relation);
+  });
+
+  it('keeps self as the default area until another one is chosen', () => {
+    expect(emptyContext().areas).toEqual(['self']);
+    expect(toggleArea(['self'], 'partner')).toEqual(['partner']);
+    expect(toggleArea(['partner'], 'work')).toEqual(['partner', 'work']);
+    expect(toggleArea(['partner'], 'partner')).toEqual(['self']);
+  });
+
+  it('pours only feelings and body states', () => {
+    expect(pour([], { kind: 'context', id: 'note' })).toEqual([]);
+    expect(pour([], { kind: 'place', id: 'home' })).toEqual([]);
   });
 
   it('confirms only with a feeling poured', () => {

@@ -28,6 +28,9 @@ to one partner through the relay (the sender keeps no copy of the content among 
 people, the receiver sees it as "a note just for you"), and never appear in stats,
 the city, child views or exports without a separate confirmation.
 
+An entry's `place` (where the person was) never leaves the device at any level: not in
+snapshots, not to the AI, not in the aggregate; only the person's own backup carries it.
+
 The quick log offers the share chips in its last step once someone is paired (the
 brief's "check-in + optional share switch"); a person who never paired sees none of it.
 

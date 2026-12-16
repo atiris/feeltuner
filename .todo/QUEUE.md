@@ -8,7 +8,6 @@ skipped, and the session that finishes a plan removes its line. The order here
 is prose; the runner reads dependencies and slot eligibility from each plan's
 header (`Depends on:`, `Parallel: yes`, `Touches:`).
 
-- [P1] 45-composer-context.md - after 44, 48; whom, where, body, note
 - [P2] 46-composer-search.md - after 44; questions and filter
 - [P2] 47-sandbox-composer.md - after 45, 46; sandbox on the composer, old views removed
 - [P3] 40-language-picker.md - independent; many languages later

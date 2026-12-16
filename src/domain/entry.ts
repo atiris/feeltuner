@@ -1,5 +1,5 @@
 import { conceptColor, model as defaultModel, type Blend, type Model } from './model';
-import type { AreaId } from './area';
+import type { AreaId, PlaceId } from './area';
 import type { BodyMark } from './body';
 import type { ShareLevel } from './share';
 
@@ -38,6 +38,8 @@ export interface Entry {
   areas?: AreaId[];
   /** The short free text behind the area `other`. */
   areaOther?: string;
+  /** Where the person was; private, never shared or sent to a model. */
+  place?: PlaceId;
   tag: string;
   note: string;
   shareLevel: ShareLevel;

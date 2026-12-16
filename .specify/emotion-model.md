@@ -87,6 +87,17 @@ knows it is not about them. Stats show feelings per area over time, what-now
 picks steps by area (work: recovery after work, boundary; partner: talk; self:
 self-care; the first step names the entry's first area), and a shared snapshot carries the area at level `feeling` and above.
 
+### Context in the composer
+
+Why: the same feeling means something else with a partner than at work, in the garden
+than on the tram. Once a feeling is poured, four context drops join the ring: "with
+whom or what" (the life areas, default `self`; the top choices are self, partner,
+work, family, friends, pets and the new area `nature`, the rest behind "more"),
+"where" (`place`), "body" (the body figure as an overlay) and "note" (one line).
+`place` is one of home, outside, school, work, community, on the way, other; it is
+**private**: never in a shared snapshot, never sent to a model, never in the
+aggregate. Chosen context shows as small chips under Misty. Everything is optional.
+
 ## Question graph
 
 A directed graph of questions in `model.json`; answers are `yes`, `no`, `maybe`,

@@ -1,17 +1,35 @@
 <script lang="ts">
   import { onMount, tick, untrack } from 'svelte';
-  import { clampIntensity } from '../domain/entry';
-  import { canConfirm, entryParts, layerOf, parentDrop, type DropRef } from '../domain/composer';
+  import { clampIntensity, moodOf, NOTE_MAX, type Entry } from '../domain/entry';
+  import {
+    canConfirm,
+    entryParts,
+    layerOf,
+    parentDrop,
+    pourable,
+    type DropRef,
+  } from '../domain/composer';
   import { arcSlots, LABEL_W } from './composer-math';
   import type { Point } from './dock-math';
-  import { closeComposer, composer, composerGeometry, dropLab, mark, pourMarked } from './composer-state.svelte';
+  import {
+    chooseArea,
+    choosePlace,
+    closeComposer,
+    composer,
+    composerGeometry,
+    dropLab,
+    mark,
+    pourMarked,
+  } from './composer-state.svelte';
   import { dock } from './dock-state.svelte';
   import { currentStage, field, gfx } from './stage.svelte';
   import { t, type MessageKey } from './i18n.svelte';
   import { conceptLabel } from './concept-label';
   import { dotSize } from './drop-style';
   import { logEntry, type Logged } from './quick-log';
-  import AfterLog from './AfterLog.svelte';
+  import BodyMap from './BodyMap.svelte';
+  import ShareAfter from './ShareAfter.svelte';
+  import { news } from './people-news.svelte';
   import { REDUCED_MOTION } from '../gfx/tiers';
 
   /** Pool radii, CSS px: a family, a feeling, a faint correction; the marked one grows with its strength. */
@@ -26,7 +44,11 @@
 
   const audience = $derived(dock.kids ? 'kid' : 'adult');
   const geo = $derived(composerGeometry());
-  const layer = $derived(layerOf(composer.marked, audience));
+  /** Once a feeling is poured, the context drops join the ring. */
+  const hasFeeling = $derived(canConfirm(composer.poured));
+  const layer = $derived(
+    layerOf(composer.marked, audience, undefined, { context: hasFeeling, moreAreas: composer.moreAreas }),
+  );
 
   interface Shown {
     ref: DropRef;
@@ -55,12 +77,44 @@
 
   const keyOf = (ref: DropRef): string => `${ref.kind}:${ref.id}`;
   const msg = (key: string): string => t(key as MessageKey);
-  const nameOf = (ref: DropRef): string =>
-    ref.kind === 'concept'
-      ? conceptLabel(ref.id)
-      : ref.kind === 'body'
-        ? msg(`body.${ref.id}.label`)
-        : msg(ref.id === 'body' ? 'ring.body.name' : `family.${ref.id}.name`);
+  const nameOf = (ref: DropRef): string => {
+    switch (ref.kind) {
+      case 'concept':
+        return conceptLabel(ref.id);
+      case 'body':
+        return msg(`body.${ref.id}.label`);
+      case 'context':
+        return msg(`composer.ctx.${ref.id}`);
+      case 'area':
+        return msg(`area.${ref.id}`);
+      case 'place':
+        return msg(`composer.place.${ref.id}`);
+      default:
+        return msg(ref.id === 'body' ? 'ring.body.name' : `family.${ref.id}.name`);
+    }
+  };
+
+  /** Whether a context drop already holds a choice: it is drawn with a ring. */
+  function chosen(ref: DropRef): boolean {
+    const c = composer.context;
+    if (ref.kind === 'area') return c.areas.includes(ref.id);
+    if (ref.kind === 'place') return c.place === ref.id;
+    if (ref.kind === 'context') return (ref.id === 'body' && c.body.length > 0) || (ref.id === 'note' && !!c.note);
+    return false;
+  }
+
+  /** The small chips under Misty: every choice made so far. */
+  const chips = $derived.by((): string[] => {
+    if (!hasFeeling || composer.after) return [];
+    const c = composer.context;
+    return [
+      ...c.areas.map((a) => msg(`area.${a}`)),
+      ...(c.place ? [msg(`composer.place.${c.place}`)] : []),
+      ...(c.body.length ? [msg('composer.ctx.bodyCount').replace('{n}', String(c.body.length))] : []),
+      ...(c.note ? [msg('composer.ctx.note')] : []),
+    ];
+  });
+  const bodyHue = $derived(moodOf(entryParts(composer.poured).feelings)?.hue ?? 200);
 
   /** Sideways shift that keeps the label of a choice at `x` on the screen. */
   function labelShift(x: number): number {
@@ -187,7 +241,9 @@
 
   onMount(() => {
     void focusFirst();
+    window.visualViewport?.addEventListener('resize', trackKeyboard);
     return () => {
+      window.visualViewport?.removeEventListener('resize', trackKeyboard);
       cancelAnimationFrame(raf);
       for (const id of [...balls.values(), ...streams.values(), ...radii.keys()]) field.remove(id);
       currentStage()?.touchField();
@@ -212,10 +268,11 @@
   function keys(e: KeyboardEvent): void {
     if (e.key === 'Escape') {
       e.preventDefault();
-      closeComposer();
+      if (composer.panel) closePanel();
+      else closeComposer();
       return;
     }
-    if (composer.after || !e.key.startsWith('Arrow')) return;
+    if (composer.after || composer.panel || !e.key.startsWith('Arrow')) return;
     const el = document.activeElement as HTMLElement | null;
     if (el?.dataset.role === 'marked' && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
       e.preventDefault();
@@ -232,8 +289,27 @@
   // ---- Taps.
 
   function pick(ref: DropRef): void {
-    mark(ref);
+    if (ref.kind === 'area') chooseArea(ref.id);
+    else if (ref.kind === 'place') choosePlace(ref.id);
+    else if (ref.kind === 'context' && ref.id === 'more') composer.moreAreas = true;
+    else if (ref.kind === 'context' && (ref.id === 'body' || ref.id === 'note')) {
+      composer.panel = ref.id;
+      void tick().then(() => root?.querySelector<HTMLElement>('.panel input, .panel button')?.focus());
+      return;
+    } else mark(ref);
     void focusFirst();
+  }
+
+  function closePanel(): void {
+    composer.panel = null;
+    void focusFirst();
+  }
+
+  /** Keeps the note bar above the on-screen keyboard. */
+  let keyboard = $state(0);
+  function trackKeyboard(): void {
+    const vv = window.visualViewport;
+    keyboard = vv ? Math.max(0, window.innerHeight - vv.height - vv.offsetTop) : 0;
   }
 
   function back(): void {
@@ -248,7 +324,7 @@
   let dragging = $state(false);
 
   function down(e: PointerEvent): void {
-    if (e.button !== 0) return;
+    if (e.button !== 0 || !pourable(composer.marked)) return;
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
     press = { y: e.clientY, from: composer.intensity, moved: false };
     dragged = false;
@@ -293,12 +369,25 @@
     saving = true;
     error = false;
     const { feelings, bodyStates } = entryParts(composer.poured);
+    const c = $state.snapshot(composer.context);
+    const note = c.note.trim();
     try {
-      logged = await logEntry(feelings, bodyStates, confirmEl, {
-        undoing: (entry) => {
-          if (logged?.entry.id === entry.id) closeComposer();
+      logged = await logEntry(
+        feelings,
+        bodyStates,
+        confirmEl,
+        {
+          undoing: (entry) => {
+            if (logged?.entry.id === entry.id) closeComposer();
+          },
         },
-      });
+        { areas: c.areas, ...(c.place ? { place: c.place } : {}), body: c.body, ...(note ? { note } : {}) },
+      );
+      // Someone to share with: one last step; otherwise the entry is done.
+      if (news.peers === 0 || dock.kids) {
+        closeComposer();
+        return;
+      }
       composer.after = true;
       composer.marked = null;
       // The confirm button is gone: keep focus in the dialog so Escape still closes it.
@@ -331,7 +420,7 @@
   {#if logged && composer.after}
     <div class="after">
       {#key logged.entry.id}
-        <AfterLog entry={logged.entry} hue={logged.hue} kid={dock.kids} ondone={closeComposer} />
+        <ShareAfter entry={logged.entry} onsaved={(e: Entry) => logged && (logged = { ...logged, entry: e })} ondone={closeComposer} />
       {/key}
     </div>
   {:else}
@@ -340,6 +429,8 @@
         type="button"
         class="drop"
         class:faint={s.faint}
+        class:chosen={chosen(s.ref)}
+        aria-pressed={s.ref.kind === 'area' || s.ref.kind === 'place' ? chosen(s.ref) : undefined}
         data-role={s.faint ? 'correction' : 'choice'}
         data-drop={keyOf(s.ref)}
         style:--x="{s.at.x}px"
@@ -358,7 +449,9 @@
         class:dragging
         data-role="marked"
         data-drop={keyOf(composer.marked)}
-        aria-label="{nameOf(composer.marked)}, {t('composer.strength').replace('{n}', String(composer.intensity))}"
+        aria-label={pourable(composer.marked)
+          ? `${nameOf(composer.marked)}, ${t('composer.strength').replace('{n}', String(composer.intensity))}`
+          : nameOf(composer.marked)}
         style:--x="{geo.marked.x}px"
         style:--y="{geo.marked.y}px"
         style:--r="{markedR}px"
@@ -408,6 +501,50 @@
     >
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
     </button>
+
+    {#if chips.length}
+      <ul
+        class="chips"
+        data-role="chips"
+        style:--x="{Math.min(Math.max(geo.misty.x, composer.screen.safe.left + 80), composer.screen.vw - composer.screen.safe.right - 80)}px"
+        style:--y="{geo.misty.y - geo.mistyR - 8}px"
+      >
+        {#each chips as chip (chip)}<li>{chip}</li>{/each}
+      </ul>
+    {/if}
+
+    {#if composer.panel === 'body'}
+      <div class="panel body" role="group" aria-label={t('composer.body.label')}>
+        <BodyMap
+          marks={composer.context.body}
+          hue={bodyHue}
+          kid={dock.kids}
+          onchange={(m) => (composer.context.body = m)}
+        />
+        <button type="button" class="done" data-role="panel-done" onclick={closePanel}>{t('composer.body.done')}</button>
+      </div>
+    {:else if composer.panel === 'note'}
+      <form
+        class="panel note"
+        style:--kb="{keyboard}px"
+        onsubmit={(e) => {
+          e.preventDefault();
+          closePanel();
+        }}
+      >
+        <input
+          type="text"
+          data-role="note-input"
+          maxlength={NOTE_MAX}
+          placeholder={t('composer.note.placeholder')}
+          aria-label={t('composer.note.label')}
+          bind:value={composer.context.note}
+        />
+        <button type="submit" class="control inline" data-role="note-done" aria-label={t('composer.note.done')}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+        </button>
+      </form>
+    {/if}
 
     {#if error}<p class="error" role="alert">{t('log.error')}</p>{/if}
     <p class="sr-only" aria-live="polite">{poured ? `${t('composer.poured')}: ${poured}` : ''}</p>
@@ -508,6 +645,89 @@
   .control:disabled {
     opacity: 0.35;
     cursor: default;
+  }
+  /* A chosen choice keeps a ring, so a toggled area or place can be told from the rest. */
+  .chosen::before {
+    content: '';
+    position: absolute;
+    inset: 3px;
+    border-radius: 50%;
+    border: 2px solid var(--text);
+  }
+  .chips {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.25rem;
+    width: 160px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    transform: translate(calc(var(--x) - 80px), calc(var(--y) - 100%));
+    pointer-events: none;
+  }
+  .chips li {
+    padding: 0.1rem 0.5rem;
+    font-size: 0.72rem;
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--ink-0) 70%, transparent);
+    border: 1px solid rgb(255 255 255 / 0.25);
+  }
+  .panel {
+    position: absolute;
+    z-index: 2;
+    display: flex;
+    touch-action: auto;
+    background: color-mix(in oklab, var(--ink-0) 88%, transparent);
+  }
+  .panel.body {
+    inset: 0;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: calc(var(--safe-top) + var(--space)) calc(var(--safe-right) + var(--space)) calc(var(--safe-bottom) + var(--space))
+      calc(var(--safe-left) + var(--space));
+    overflow-y: auto;
+  }
+  .done {
+    align-self: center;
+    min-height: 2.75rem;
+    padding: 0 1.4rem;
+    font: inherit;
+    color: var(--ink-0);
+    border: 0;
+    border-radius: 999px;
+    background: var(--text);
+    cursor: pointer;
+  }
+  .panel.note {
+    left: 0;
+    right: 0;
+    bottom: var(--kb, 0px);
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem calc(var(--safe-right) + var(--space)) calc(var(--safe-bottom) + 0.75rem) calc(var(--safe-left) + var(--space));
+  }
+  .panel input {
+    flex: 1;
+    min-width: 0;
+    min-height: 2.75rem;
+    padding: 0 0.9rem;
+    font: inherit;
+    color: var(--text);
+    border: 1px solid rgb(255 255 255 / 0.3);
+    border-radius: 999px;
+    background: transparent;
+  }
+  .control.inline {
+    position: static;
+    flex: none;
+    transform: none;
+    color: var(--c-calm);
+    border-color: var(--c-calm);
   }
   .confirm:not(:disabled) {
     border-color: var(--c-calm);

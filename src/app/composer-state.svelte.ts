@@ -1,5 +1,6 @@
 import { INTENSITY_DEFAULT } from '../domain/entry';
-import { pour, pourable, type DropRef, type Poured } from '../domain/composer';
+import { emptyContext, pour, pourable, toggleArea, type ComposerContext, type DropRef, type Poured } from '../domain/composer';
+import type { AreaId, PlaceId } from '../domain/area';
 import { composerLayout, type ComposerLayout } from './composer-math';
 import type { Insets } from './dock-math';
 import { dock, markOpened } from './dock-state.svelte';
@@ -16,6 +17,12 @@ export const composer = $state<{
   poured: Poured[];
   /** The entry is saved and its optional steps show: Misty is back home at full size. */
   after: boolean;
+  /** Whom, where, body and note, chosen with the context drops. */
+  context: ComposerContext;
+  /** The rest of the areas are shown. */
+  moreAreas: boolean;
+  /** The overlay that is open over the arc. */
+  panel: 'body' | 'note' | null;
   /** The screen Misty lives on, as the dock measures it. */
   screen: { vw: number; vh: number; safe: Insets };
 }>({
@@ -24,6 +31,9 @@ export const composer = $state<{
   intensity: INTENSITY_DEFAULT,
   poured: [],
   after: false,
+  context: emptyContext(),
+  moreAreas: false,
+  panel: null,
   screen: { vw: 0, vh: 0, safe: { top: 0, right: 0, bottom: 0, left: 0 } },
 });
 
@@ -37,7 +47,15 @@ export const composerGeometry = (): ComposerLayout => layout;
 /** Misty sits in the composer, shrunk, and takes pours. */
 export const composing = (): boolean => composer.open && !composer.after;
 
-const fresh = () => ({ marked: null, intensity: INTENSITY_DEFAULT, poured: [], after: false });
+const fresh = () => ({
+  marked: null,
+  intensity: INTENSITY_DEFAULT,
+  poured: [],
+  after: false,
+  context: emptyContext(),
+  moreAreas: false,
+  panel: null,
+});
 
 /** Opens the composer over the current view; the view's pools are veiled until it closes. */
 export function openComposer(): void {
@@ -68,6 +86,16 @@ export function dropLab(ref: DropRef): Lab {
   if (ref.kind === 'concept') return conceptLab(ref.id);
   if (ref.kind === 'section' && ref.id !== 'body') return familyLab(ref.id);
   return [...BODY_LAB];
+}
+
+/** Toggles a life area of the entry. */
+export function chooseArea(id: AreaId): void {
+  composer.context.areas = toggleArea(composer.context.areas, id);
+}
+
+/** Sets the place, or clears it when it is the one already set. */
+export function choosePlace(id: PlaceId): void {
+  composer.context.place = composer.context.place === id ? null : id;
 }
 
 /** The marked feeling pours into Misty and the ring starts over; false when nothing pourable is marked. */

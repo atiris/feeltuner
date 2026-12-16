@@ -1,3 +1,5 @@
+import { COMPOSER_AREAS, KID_AREAS, MAIN_AREAS, MORE_AREAS, PLACES, type AreaId, type PlaceId } from './area';
+import type { BodyMark } from './body';
 import { clampIntensity, INTENSITY_DEFAULT, type Feeling } from './entry';
 import { childrenOf, model as defaultModel, ringNeighbours, similarOf, type Model, type RingSection } from './model';
 
@@ -11,7 +13,54 @@ import { childrenOf, model as defaultModel, ringNeighbours, similarOf, type Mode
 export type DropRef =
   | { kind: 'section'; id: RingSection }
   | { kind: 'concept'; id: string }
-  | { kind: 'body'; id: string };
+  | { kind: 'body'; id: string }
+  | { kind: 'context'; id: ContextId }
+  | { kind: 'area'; id: AreaId }
+  | { kind: 'place'; id: PlaceId };
+
+/**
+ * The context drops that join the start ring once a feeling is poured (plan 45):
+ * `relation` and `place` open choices, `body` and `note` open an overlay, `more` shows
+ * the rest of the areas.
+ */
+export const CONTEXT_IDS = ['relation', 'place', 'body', 'note', 'more'] as const;
+export type ContextId = (typeof CONTEXT_IDS)[number];
+
+/** The entry's optional context, chosen in the composer. */
+export interface ComposerContext {
+  areas: AreaId[];
+  place: PlaceId | null;
+  body: BodyMark[];
+  note: string;
+}
+
+export const emptyContext = (): ComposerContext => ({ areas: ['self'], place: null, body: [], note: '' });
+
+/** The areas after a tap: the untouched default `self` gives way to the first other choice, and never ends up empty. */
+export function toggleArea(areas: readonly AreaId[], id: AreaId): AreaId[] {
+  if (areas.length === 1 && areas[0] === 'self' && id !== 'self') return [id];
+  const next = areas.includes(id) ? areas.filter((a) => a !== id) : [...areas, id];
+  return next.length ? next : ['self'];
+}
+
+export interface LayerOptions {
+  /** A feeling is poured: the context drops join the start ring. */
+  context?: boolean;
+  /** The rest of the areas are shown behind "more". */
+  moreAreas?: boolean;
+}
+
+const contextDrop = (id: ContextId): DropRef => ({ kind: 'context', id });
+
+/** What a context drop opens: areas or places as choices; body and note open an overlay instead. */
+function contextChoices(id: ContextId, aud: Audience, moreAreas: boolean): DropRef[] {
+  if (id === 'place') return PLACES.map((p): DropRef => ({ kind: 'place', id: p }));
+  if (id !== 'relation') return [];
+  const area = (a: AreaId): DropRef => ({ kind: 'area', id: a });
+  if (aud === 'kid') return KID_AREAS.map(area);
+  const rest = [...MAIN_AREAS, ...MORE_AREAS, 'unknown' as const].filter((a) => !COMPOSER_AREAS.includes(a));
+  return moreAreas ? [...COMPOSER_AREAS, ...rest].map(area) : [...COMPOSER_AREAS.map(area), contextDrop('more')];
+}
 
 export type Audience = 'adult' | 'kid';
 
@@ -54,7 +103,7 @@ export function startDrops(aud: Audience, m: Model = defaultModel): DropRef[] {
 
 /** The drops a marked drop unfolds into; empty for a leaf. */
 export function childrenDrops(ref: DropRef, aud: Audience, m: Model = defaultModel): DropRef[] {
-  if (ref.kind === 'body') return [];
+  if (ref.kind !== 'section' && ref.kind !== 'concept') return [];
   if (ref.kind === 'section') {
     if (aud === 'kid') return [];
     return ref.id === 'body'
@@ -69,7 +118,9 @@ export function childrenDrops(ref: DropRef, aud: Audience, m: Model = defaultMod
 
 /** One layer up: a feeling's parent feeling or its family section, a body state's section; null at the top. */
 export function parentDrop(ref: DropRef, aud: Audience, m: Model = defaultModel): DropRef | null {
-  if (ref.kind === 'section') return null;
+  if (ref.kind === 'section' || ref.kind === 'context') return null;
+  if (ref.kind === 'area') return contextDrop('relation');
+  if (ref.kind === 'place') return contextDrop('place');
   if (ref.kind === 'body') return section('body');
   const c = m.concepts.find((x) => x.id === ref.id);
   if (!c) return null;
@@ -80,7 +131,7 @@ export function parentDrop(ref: DropRef, aud: Audience, m: Model = defaultModel)
 
 function correctionsOf(ref: DropRef, aud: Audience, m: Model): DropRef[] {
   if (ref.kind === 'section') return aud === 'kid' ? [] : ringNeighbours(m, ref.id).map(section);
-  if (ref.kind === 'body') return [];
+  if (ref.kind !== 'concept') return [];
   return similarOf(m, ref.id)
     .map((c) => c.id)
     .filter(visible(aud, m))
@@ -88,8 +139,12 @@ function correctionsOf(ref: DropRef, aud: Audience, m: Model): DropRef[] {
 }
 
 /** What the composer shows with `marked` beside Misty. A leaf keeps its siblings on the arc. */
-export function layerOf(marked: DropRef | null, aud: Audience, m: Model = defaultModel): Layer {
-  if (!marked) return { marked: null, choices: startDrops(aud, m), corrections: [] };
+export function layerOf(marked: DropRef | null, aud: Audience, m: Model = defaultModel, opts: LayerOptions = {}): Layer {
+  if (!marked) {
+    const context = opts.context ? CONTEXT_IDS.filter((id) => id !== 'more').map(contextDrop) : [];
+    return { marked: null, choices: [...startDrops(aud, m), ...context], corrections: [] };
+  }
+  if (marked.kind === 'context') return { marked, choices: contextChoices(marked.id, aud, !!opts.moreAreas), corrections: [] };
   const below = childrenDrops(marked, aud, m);
   const parent = parentDrop(marked, aud, m);
   const choices = below.length
@@ -102,7 +157,7 @@ export function layerOf(marked: DropRef | null, aud: Audience, m: Model = defaul
 }
 
 /** A body state or a feeling can be poured into Misty; a section cannot. */
-export const pourable = (ref: DropRef | null): boolean => !!ref && ref.kind !== 'section';
+export const pourable = (ref: DropRef | null): boolean => ref?.kind === 'concept' || ref?.kind === 'body';
 
 /** Adds a drop to the poured list; pouring one again moves it to the end with its new strength. */
 export function pour(list: readonly Poured[], ref: DropRef, intensity = INTENSITY_DEFAULT): Poured[] {

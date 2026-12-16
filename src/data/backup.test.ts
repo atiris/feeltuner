@@ -101,7 +101,7 @@ describe('backup', () => {
   it('drops unknown shapes while reading', async () => {
     const text = JSON.stringify({
       format: 'feeltuner-export',
-      v: 1,
+      v: 2,
       profiles: [{ id: 'guest', name: 'x', kind: 'guest', hue: 1, createdAt: 1 }, 42],
       entries: [{ id: 'x' }, { ...entry('ok', 'p', 1), shareLevel: 'bogus', body: 'no' }],
       events: 'no',

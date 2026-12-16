@@ -61,23 +61,6 @@ describe('profile scoping', () => {
     expect((await getActiveProfile(db)).id).toBe(OWNER_ID);
     db.close();
   });
-
-  it('moves a version 2 database to the owner profile', async () => {
-    const old = await openDB('t-v2', 2, {
-      upgrade(db) {
-        for (const s of ['profiles', 'entries', 'events', 'peers', 'snapshots']) db.createObjectStore(s, { keyPath: 'id' });
-        db.createObjectStore('settings', { keyPath: 'key' });
-      },
-    });
-    await old.put('settings', { key: 'latestMood', value: { hue: 10, valence: 0 } });
-    await old.put('settings', { key: 'kids', value: true });
-    old.close();
-    const db = await openDb('t-v2');
-    expect((await getProfile(db, OWNER_ID))?.level).toBe('core');
-    expect((await moodOf(db, OWNER_ID))?.hue).toBe(10);
-    expect(await getSetting(db, 'latestMood')).toBeUndefined();
-    db.close();
-  });
 });
 
 describe('pin', () => {

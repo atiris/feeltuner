@@ -22,6 +22,9 @@ export interface UndoHooks {
   undone?: () => void;
 }
 
+/** What the composer adds to the entry: whom, where, the body marks and a note. */
+export type Context = Partial<Pick<Entry, 'areas' | 'place' | 'body' | 'note'>>;
+
 /**
  * The shared log of the composer, the quick log and the drops on home: saves the
  * feelings (at least one) and body states with the reward, tints the dock drop, pours
@@ -33,6 +36,7 @@ export async function logEntry(
   bodyStates: string[],
   from: Element,
   hooks: UndoHooks = {},
+  context: Context = {},
 ): Promise<Logged> {
   const at = from.getBoundingClientRect();
   const entry: Entry = {
@@ -45,6 +49,7 @@ export async function logEntry(
     tag: '',
     note: '',
     shareLevel: defaultShare(),
+    ...context,
   };
   const mood = moodOf(entry.feelings)!;
   const db = await getDb();

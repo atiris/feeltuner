@@ -17,7 +17,7 @@ export const MAIN_AREAS = [
 ] as const;
 
 /** Areas behind "more". */
-export const MORE_AREAS = ['pets', 'travel', 'community', 'faith', 'past', 'future'] as const;
+export const MORE_AREAS = ['pets', 'nature', 'travel', 'community', 'faith', 'past', 'future'] as const;
 
 /** Kid mode adds its own words for school, play and the body. */
 const KID_ONLY_AREAS = ['school', 'play', 'body'] as const;
@@ -29,6 +29,14 @@ export const AREAS = [...MAIN_AREAS, ...MORE_AREAS, ...KID_ONLY_AREAS, ...SPECIA
 export type AreaId = (typeof AREAS)[number];
 
 export const KID_AREAS: readonly AreaId[] = ['self', 'family', 'school', 'friends', 'play', 'body', 'unknown'];
+
+/** Where the person is; private, never shared and never sent to a model. */
+export const PLACES = ['home', 'outside', 'school', 'work', 'community', 'road', 'other'] as const;
+export type PlaceId = (typeof PLACES)[number];
+export const isPlace = (v: unknown): v is PlaceId => (PLACES as readonly unknown[]).includes(v);
+
+/** The composer's first choices for "with whom or what"; the other areas wait behind "more". */
+export const COMPOSER_AREAS: readonly AreaId[] = ['self', 'partner', 'work', 'family', 'friends', 'pets', 'nature'];
 
 /** The longest free text behind `other`. */
 export const AREA_OTHER_MAX = 40;
