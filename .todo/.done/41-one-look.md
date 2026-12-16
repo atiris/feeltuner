@@ -47,3 +47,12 @@ stage.svelte.ts, HomeDrops/Home if they spawn tap drops), `e2e/variants.spec.ts`
   are the home pond's clear-water pools (drifting down over time), kept on purpose.
   It also flagged the open menu covering the home feeling drops on a phone: the B
   cascade as chosen, left for plan 43 (backlog P2).
+
+## Done - 2026-12-16
+Shipped: one look. The variant picker, `looks.ts`, the glass droplet engine (CPU, pass,
+shader, tests) and the tap's lasting drop are gone. The backdrop is B's warm surface on
+every tier, with a slow hue/lightness wander (uniforms only, still under reduced motion
+and on the static tier). Misty is A (no look uniform). The menu is B's cascade only.
+Finish: check, 238 unit tests, build, 86 e2e, diff check all green. Skipped tests (for
+plan 17): no unit test of `backdropColors`' wander range. Left out: the open menu
+covering the home feeling drops on a phone (backlog P2, for plan 43).
