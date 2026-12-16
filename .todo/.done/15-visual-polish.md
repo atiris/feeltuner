@@ -93,3 +93,7 @@ Progress / decisions (step 2):
 ## Finish
 `npm run check`, `npm test`, `npm run build`, `npm run e2e`; final screenshot set of
 all views for the owner in `.e2e/polish/final/`.
+
+## Done - 2026-12-16
+
+Shipped: mobile audit and fixes, motion presets, kids face, owner icons, desktop shortcuts and centred column, lazy views (138 kB gzip), final shots in `.e2e/polish/final/` (git-ignored). Left out: Lighthouse performance >= 90 (backlog P2), kids onboarding and social preview images (do not exist yet).
