@@ -28,6 +28,8 @@ export interface Ball {
   r0: number;
   /** Water in the background (a tap's drops, clear pond water): drawn faint, never over the feelings. */
   faint: boolean;
+  /** Hidden under a modal layer (the composer): kept and simulated, never drawn, hit or pushed. */
+  veiled: boolean;
 }
 
 export interface Ripple {
@@ -102,12 +104,32 @@ export class Field {
   }
 
   get pools(): Ball[] {
-    return this.balls.filter((b) => b.life === 0);
+    return this.balls.filter((b) => b.life === 0 && !b.veiled);
+  }
+
+  /** The balls the renderers draw: every one not veiled. */
+  get shown(): Ball[] {
+    return this.balls.filter((b) => !b.veiled);
+  }
+
+  /** Free places for new balls: veiled ones do not count. */
+  private get room(): number {
+    return this.capacity - this.shown.length;
+  }
+
+  /** Hides every ball there is now (a modal layer opens over the view); balls added later stay shown. */
+  veil(): void {
+    for (const b of this.balls) b.veiled = true;
+  }
+
+  /** Shows the veiled balls again. */
+  unveil(): void {
+    for (const b of this.balls) b.veiled = false;
   }
 
   /** Adds a pool resting at (x, y); null when the field is full. */
   add(x: number, y: number, r: number, lab: Lab, faint = false): number | null {
-    if (this.balls.length >= this.capacity) return null;
+    if (this.room <= 0) return null;
     return this.push({ x, y, r, lab, tx: x, ty: y, faint }).id;
   }
 
@@ -135,7 +157,7 @@ export class Field {
   hit(x: number, y: number): Ball | null {
     for (let i = this.balls.length - 1; i >= 0; i--) {
       const b = this.balls[i]!;
-      if (b.life === 0 && Math.hypot(x - b.x, y - b.y) <= Math.max(b.r, 22)) return b;
+      if (b.life === 0 && !b.veiled && Math.hypot(x - b.x, y - b.y) <= Math.max(b.r, 22)) return b;
     }
     return null;
   }
@@ -216,7 +238,7 @@ export class Field {
   split(id: number, n: number): number[] {
     const src = this.get(id);
     if (!src || src.life) return [];
-    const count = Math.min(Math.max(2, Math.round(n)), 6, this.capacity - this.balls.length + 1);
+    const count = Math.min(Math.max(2, Math.round(n)), 6, this.room + 1);
     if (count < 2) return [];
     this.remove(id);
     const r = src.r / Math.sqrt(count);
@@ -256,7 +278,7 @@ export class Field {
   spill(x: number, y: number, count = 5): void {
     this.ripple(x, y);
     const lab = this.nearest(x, y, 160)?.lab ?? WATER;
-    const free = Math.min(count, this.capacity - this.balls.length);
+    const free = Math.min(count, this.room);
     const turn = this.random() * Math.PI * 2;
     for (let i = 0; i < free; i++) {
       const ang = turn + (i * Math.PI * 2) / free + (this.random() - 0.5) * 0.6;
@@ -275,7 +297,7 @@ export class Field {
    * sideways kick, fly to (x1, y1) and evaporate there, about POUR_LIFE seconds later.
    */
   pour(x0: number, y0: number, x1: number, y1: number, lab: Lab, n = 6): void {
-    const free = Math.min(n, this.capacity - this.balls.length);
+    const free = Math.min(n, this.room);
     const len = Math.hypot(x1 - x0, y1 - y0) || 1;
     // Unit normal to the flight, for the arc.
     const nx = -(y1 - y0) / len;
@@ -326,7 +348,7 @@ export class Field {
   }
 
   private push(init: Pick<Ball, 'x' | 'y' | 'r' | 'lab' | 'tx' | 'ty'> & Partial<Pick<Ball, 'faint'>>): Ball {
-    const b: Ball = { id: this.nextId++, vx: 0, vy: 0, held: false, life: 0, r0: 0, faint: false, ...init };
+    const b: Ball = { id: this.nextId++, vx: 0, vy: 0, held: false, life: 0, r0: 0, faint: false, veiled: false, ...init };
     this.balls.push(b);
     return b;
   }
@@ -355,7 +377,7 @@ export class Field {
       if (a.held || a.life) continue;
       for (let j = i + 1; j < balls.length; j++) {
         const b = balls[j]!;
-        if (b.held || b.life || joined(a.id, b.id)) continue;
+        if (b.held || b.life || b.veiled !== a.veiled || joined(a.id, b.id)) continue;
         const dx = b.x - a.x;
         const dy = b.y - a.y;
         const d = Math.hypot(dx, dy) || 1e-3;

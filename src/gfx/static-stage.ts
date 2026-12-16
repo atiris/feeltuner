@@ -42,7 +42,7 @@ export function createStaticStage(
     drawBackdrop(ctx, canvas.clientWidth, canvas.clientHeight, colors.ink, colors.fields);
     field.settle();
     field.drain();
-    if (field.balls.length) drawPools(ctx, pools, field, canvas.clientWidth, canvas.clientHeight);
+    if (field.shown.length) drawPools(ctx, pools, field, canvas.clientWidth, canvas.clientHeight);
     if (place.visible) drawDrop(ctx, place, params, pressed, scale);
   };
   const redraw = (): void => {
@@ -135,13 +135,14 @@ function drawPools(ctx: CanvasRenderingContext2D, buf: HTMLCanvasElement, field:
   const bctx = buf.getContext('2d')!;
   const img = bctx.createImageData(gw, gh);
   const reach = BLEND;
-  const x0 = Math.max(0, Math.floor((Math.min(...field.balls.map((b) => b.x - b.r)) - reach) / CELL));
-  const x1 = Math.min(gw, Math.ceil((Math.max(...field.balls.map((b) => b.x + b.r)) + reach) / CELL));
-  const y0 = Math.max(0, Math.floor((Math.min(...field.balls.map((b) => b.y - b.r)) - reach) / CELL));
-  const y1 = Math.min(gh, Math.ceil((Math.max(...field.balls.map((b) => b.y + b.r)) + reach) / CELL));
+  const balls = field.shown;
+  const x0 = Math.max(0, Math.floor((Math.min(...balls.map((b) => b.x - b.r)) - reach) / CELL));
+  const x1 = Math.min(gw, Math.ceil((Math.max(...balls.map((b) => b.x + b.r)) + reach) / CELL));
+  const y0 = Math.max(0, Math.floor((Math.min(...balls.map((b) => b.y - b.r)) - reach) / CELL));
+  const y1 = Math.min(gh, Math.ceil((Math.max(...balls.map((b) => b.y + b.r)) + reach) / CELL));
   for (let gy = y0; gy < y1; gy++) {
     for (let gx = x0; gx < x1; gx++) {
-      const s = sampleField(field.balls, (gx + 0.5) * CELL, (gy + 0.5) * CELL);
+      const s = sampleField(balls, (gx + 0.5) * CELL, (gy + 0.5) * CELL);
       const alpha = Math.min(Math.max(0.5 - s.d / CELL, 0), 1);
       if (alpha <= 0) continue;
       const t = Math.min(Math.max(-s.d / RIM, 0), 1);

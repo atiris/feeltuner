@@ -1,0 +1,73 @@
+import { INTENSITY_DEFAULT } from '../domain/entry';
+import { pour, pourable, type DropRef, type Poured } from '../domain/composer';
+import { composerLayout, type ComposerLayout } from './composer-math';
+import type { Insets } from './dock-math';
+import { dock, markOpened } from './dock-state.svelte';
+import { conceptLab, currentStage, field, gfx } from './stage.svelte';
+import { familyLab, type Lab } from '../gfx/color';
+
+/** The composer's reactive state (plan 44); its layers live in `domain/composer`, its geometry in `composer-math`. */
+export const composer = $state<{
+  open: boolean;
+  /** The drop beside Misty, null on the start ring. */
+  marked: DropRef | null;
+  /** The strength the marked drop would pour at, 1-5. */
+  intensity: number;
+  poured: Poured[];
+  /** The screen Misty lives on, as the dock measures it. */
+  screen: { vw: number; vh: number; safe: Insets };
+}>({
+  open: false,
+  marked: null,
+  intensity: INTENSITY_DEFAULT,
+  poured: [],
+  screen: { vw: 0, vh: 0, safe: { top: 0, right: 0, bottom: 0, left: 0 } },
+});
+
+const layout = $derived(
+  composerLayout(dock.side, composer.screen.vw, composer.screen.vh, gfx.params.radius, composer.screen.safe),
+);
+
+/** Where Misty, the controls and the marked drop sit while the composer is open. */
+export const composerGeometry = (): ComposerLayout => layout;
+
+/** Opens the composer over the current view; the view's pools are veiled until it closes. */
+export function openComposer(): void {
+  if (composer.open) return;
+  markOpened();
+  field.veil();
+  Object.assign(composer, { open: true, marked: null, intensity: INTENSITY_DEFAULT, poured: [] });
+}
+
+/** Closes the composer; nothing poured is kept. */
+export function closeComposer(): void {
+  if (!composer.open) return;
+  Object.assign(composer, { open: false, marked: null, intensity: INTENSITY_DEFAULT, poured: [] });
+  field.unveil();
+}
+
+/** Marks a drop (null: back to the start ring) at the default strength. */
+export function mark(ref: DropRef | null): void {
+  composer.marked = ref;
+  composer.intensity = INTENSITY_DEFAULT;
+}
+
+/** Body and need states have no family: a pale, cool water. */
+const BODY_LAB: Lab = [0.82, -0.01, -0.03];
+
+/** A drop's pool color: its family, its feeling, or the body water. */
+export function dropLab(ref: DropRef): Lab {
+  if (ref.kind === 'concept') return conceptLab(ref.id);
+  if (ref.kind === 'section' && ref.id !== 'body') return familyLab(ref.id);
+  return [...BODY_LAB];
+}
+
+/** The marked feeling pours into Misty and the ring starts over; false when nothing pourable is marked. */
+export function pourMarked(): boolean {
+  const ref = composer.marked;
+  if (!ref || !pourable(ref)) return false;
+  composer.poured = pour(composer.poured, ref, composer.intensity);
+  currentStage()?.pour(layout.marked.x, layout.marked.y, dropLab(ref));
+  mark(null);
+  return true;
+}

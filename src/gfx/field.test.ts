@@ -133,6 +133,25 @@ describe('Field', () => {
     expect(f.split(1, 3)).toEqual([]);
   });
 
+  it('veils the pools there are: hidden, untouchable, out of the way, back on unveil', () => {
+    const f = new Field();
+    f.capacity = 2;
+    const under = f.add(100, 100, 20, RED)!;
+    f.add(300, 100, 20, RED);
+    f.veil();
+    const over = f.add(105, 100, 20, BLUE)!;
+    expect(over).not.toBeNull();
+    expect(f.shown.map((b) => b.id)).toEqual([over]);
+    expect(f.hit(100, 100)?.id).toBe(over);
+    run(f, 1);
+    // No push between a veiled pool and a shown one.
+    expect(f.get(under)!.x).toBeCloseTo(100, 1);
+    f.remove(over);
+    expect(f.hit(100, 100)).toBeNull();
+    f.unveil();
+    expect(f.hit(100, 100)?.id).toBe(under);
+  });
+
   it('spills droplets that evaporate and a ripple that fades', () => {
     const f = new Field();
     f.add(0, 0, 40, RED);

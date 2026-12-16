@@ -43,7 +43,7 @@ export class FieldPass {
     field: Field,
   ): void {
     const { gl, prog, ball, lab, ripple } = this;
-    const balls = field.balls.slice(0, MAX_BALLS);
+    const balls = field.shown.slice(0, MAX_BALLS);
     balls.forEach((b, i) => {
       const [sx, sy] = stretchOf(b);
       ball.set([b.x * scale, height - b.y * scale, b.r * scale, sx], i * 4);

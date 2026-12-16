@@ -57,9 +57,24 @@ tested), new `src/domain/composer.ts` (+ test), `src/app/Dock.svelte`, `src/gfx/
   below it (short family labels would need new keys; the full `family.*.name` wraps).
 - Decision: the search spot is the ring point farthest from the controls and the marked
   drop ("opposite the controls" points at the centre on desktop, where the marked drop is).
-- Next (open bullets below): `composer.svelte.ts` state; `field.ts` veil (hide the view's
-  pools while the composer is open: a `veiled` flag skipped by renderers, `hit`,
-  `nearest` and repulsion); `Composer.svelte` as a modal layer (`role=dialog`,
+- Done (session 2): `field.ts` veil - `veil()`/`unveil()`, `shown` (renderers draw it),
+  veiled balls skipped by `hit`, `pools`/`nearest` and repulsion against shown ones, and
+  not counted against `capacity` (tested); `app/composer.svelte.ts` - state (open,
+  marked, intensity, poured, `screen` the dock must publish), `composerGeometry()`
+  (module `$derived` layout from dock side + `gfx.params.radius`), `openComposer`
+  (veils) / `closeComposer` (unveils), `mark`, `dropLab` (family / concept / pale body
+  water), `pourMarked` (adds to poured, `currentStage().pour` from `layout.marked`, resets
+  the ring); `quick-log.ts` - shared `logEntry(feelings, bodyStates, from, hooks)`,
+  `logFeeling` wraps it. Not yet used by any view.
+- Decision: Misty's shrink is a third spring in Dock's frame loop (`ss`, to MISTY_SCALE
+  while open) published as a new `gfx.shrink`; CanvasLayer pushes `radius * shrink` to
+  the stage (params are not persisted, so no stored radius is touched). Long press goes
+  (no `LONG_PRESS_MS`, `press` loses `long`/`timer`); `move` ignores drags while open.
+- Decision: a tap on the marked drop also pours it (the keyboard path, Misty sits outside
+  the dialog); Up/Down on the focused marked drop set the strength, other arrows move.
+- Decision: N opens the composer from App's shortcut handler; `routes.ts` SHORTCUTS loses
+  `n` (update `routes.test.ts`).
+- Next (open bullets below): `Composer.svelte` as a modal layer (`role=dialog`,
   `aria-modal`) mounted in App, `.ui` faded and `inert` while open, drops as field balls
   (corrections `faint`) with transparent 44 px buttons and labels on top, spilling from
   the marked drop, drained on change; Dock: tap opens / pours, no drag or menu button while
