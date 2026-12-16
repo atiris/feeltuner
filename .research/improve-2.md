@@ -113,7 +113,7 @@ Pairing and connection
    research "needs shift with the situation", voices on space and reassurance. Keeps:
    ids language neutral, old statuses read fine. Files: `domain/share.ts`,
    `domain/snapshot.ts` (+tests), `People.svelte`, locales.
-6. [ ] **Neutral, honest Slovak** - WHAT: all `for_close` texts gender neutral; people
+6. [x] **Neutral, honest Slovak** - WHAT: all `for_close` texts gender neutral; people
    intro tells the truth with the relay on; diary privacy says exports need a separate
    yes. WHY: Slovak written natively for any reader and partner; privacy wording.
    Files: `sk.json`, `en.json`. Check: grep for "ho |mu |pokojný" in `for_close`.
