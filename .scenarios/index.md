@@ -13,3 +13,7 @@
   private to full, a help call, talk requests answered both ways, "from our position"
   advice, an intimate diary with one entry shared on purpose, body map under stress in
   stats. Not destructive; two fresh contexts, throwaway relay DB.
+- [scenario-3-family.md](scenario-3-family.md) - S4: one family phone over four simulated
+  days - an owner with a PIN, two kids logging alone in kid mode, the parent logging for
+  them from home, a grandparent as a guest, wrong PINs and the lockout, a language switch
+  mid-week, what-now and the city story for the kids. Not destructive; one fresh context.
