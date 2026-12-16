@@ -19,6 +19,11 @@ test('quick log a feeling, mark chest + tight in two taps, see it in the journal
   await after.getByRole('button', { name: 'Done' }).click();
   await expect(after).toHaveCount(0);
 
+  // The area step rewrites the same entry: the body marks must survive it.
+  const areas = page.getByTestId('area-after');
+  await areas.locator('[data-area="work"]').click();
+  await areas.getByRole('button', { name: 'Done' }).click();
+
   await page.goto('/#/journal');
   await expect(page.getByTestId('journal-body')).toHaveAttribute('aria-label', 'In the body: chest tight');
 

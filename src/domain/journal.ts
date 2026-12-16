@@ -139,3 +139,10 @@ export function groupByDay(entries: readonly Entry[], events: readonly KeyEvent[
   }
   return days;
 }
+
+/** The concept ids with how often each came, in order of first appearance. */
+export function countConcepts(ids: readonly string[]): { id: string; count: number }[] {
+  const counts = new Map<string, number>();
+  for (const id of ids) counts.set(id, (counts.get(id) ?? 0) + 1);
+  return [...counts].map(([id, count]) => ({ id, count }));
+}

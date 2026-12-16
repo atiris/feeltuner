@@ -22,8 +22,17 @@ test('quick log, edit, undo a delete and pin an event', async ({ page }) => {
   await page.goto('/#/journal');
   await page.locator('.row[data-entry]').first().click();
   await page.getByLabel('A note for yourself').fill('a quiet walk');
+  // The whole entry is editable: a feeling logged late moves to when it happened.
+  const earlier = new Date(Date.now() - 3 * 86_400_000);
+  earlier.setMinutes(earlier.getMinutes() - earlier.getTimezoneOffset());
+  await page.getByLabel('When').fill(earlier.toISOString().slice(0, 16));
+  await page.locator('[data-area="work"]').click();
   await page.getByRole('button', { name: 'Save changes' }).click();
   await expect(page.locator('.row[data-entry]').first()).toContainText('a quiet walk');
+  await page.locator('.row[data-entry]').first().click();
+  await expect(page.locator('[data-area="work"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByLabel('When')).toHaveValue(earlier.toISOString().slice(0, 16));
+  await page.getByRole('button', { name: 'Close' }).click();
 
   // Delete and undo.
   await page.locator('.row[data-entry]').first().click();
@@ -35,9 +44,11 @@ test('quick log, edit, undo a delete and pin an event', async ({ page }) => {
   // Pin as a key event.
   await page.locator('.row[data-entry]').first().click();
   await page.getByRole('button', { name: 'Pin as key event' }).click();
+  await expect(page.getByLabel('Title')).toHaveValue('');
   await page.getByLabel('Title').fill('Moved house');
   await page.getByRole('button', { name: 'Save event' }).click();
   await expect(page.locator('.row[data-event]')).toContainText('Moved house');
+  await expect(page.locator('.row[data-entry]').first()).toContainText('key event');
 
   expect(errors).toEqual([]);
 });

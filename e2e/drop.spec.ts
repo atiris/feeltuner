@@ -9,7 +9,8 @@ test('the drop lab renders the drop and switches tiers without errors', async ({
   const canvas = page.locator('canvas');
   await expect(canvas).toHaveAttribute('data-tier', /high|low|static/);
 
-  // Press the drop where the lab placed it.
+  // Press the drop where the lab placed it (the hint renders after the canvas).
+  await expect(page.locator('.hint')).toBeVisible();
   const place = await page.evaluate(() => {
     const hint = document.querySelector('.hint')!.getBoundingClientRect();
     return { x: innerWidth >= 900 ? (innerWidth - 340) / 2 : innerWidth / 2, y: hint.bottom };

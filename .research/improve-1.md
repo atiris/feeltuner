@@ -74,36 +74,36 @@ Privacy and data
 
 ## Decision list
 
-1. [ ] **Body marks survive the quick log steps** - WHAT: the area step writes on top of
+1. [x] **Body marks survive the quick log steps** - WHAT: the area step writes on top of
    the entry the body step saved. WHY: body map requirement; today the marks are lost
    (data loss). Keeps: nothing else changes. Files: `BodyAfter.svelte`,
    `AreaAfter.svelte`, `QuickLog.svelte`, `KidLog.svelte`. Check: e2e quick log body +
    area, then the journal row shows the figure.
-2. [ ] **The edit sheet edits the whole entry** - WHAT: time (date and hour, not in the
+2. [x] **The edit sheet edits the whole entry** - WHAT: time (date and hour, not in the
    future), body/need states, life areas and body marks are editable in the journal.
    WHY: journal edit requirement; voices "change the time", "edit after saving".
    Keeps: undo of the save, local only, rewards stay derived. Files:
    `EntrySheet.svelte`, `Journal.svelte`, locales. Check: e2e edit time + area.
-3. [ ] **Tune result explains before it saves** - WHAT: the chosen candidate's short
+3. [x] **Tune result explains before it saves** - WHAT: the chosen candidate's short
    gloss under the drops; unselected drops keep a muted family tint; the panel has no
    horizontal overflow; the question view shows a quiet step count. WHY: "explaining
    texts so shades can be told apart", voices on fuller labels. Keeps: same answers,
    same engine. Files: `Tune.svelte`, locales. Check: audit row at 390x844.
-4. [ ] **Quick log tells the truth and shows strength** - WHAT: "Na začiatok" / "To start"
+4. [x] **Quick log tells the truth and shows strength** - WHAT: "Na začiatok" / "To start"
    until there is history, the list refreshes after a log, the tile under a finger
    grows with intensity and shows "n/5". WHY: quick log and "intensity is size".
    Files: `QuickLog.svelte`, locales. Check: unit test for the heading choice is not
    needed (view logic); audit row.
-5. [ ] **Pinned events read as pinned** - WHAT: pinning prefills the title from the
+5. [x] **Pinned events read as pinned** - WHAT: pinning prefills the title from the
    entry's tag (empty otherwise); a pinned entry row shows the pin. WHY: pinned key
    events requirement. Files: `Journal.svelte`. Check: e2e pin.
-6. [ ] **Home today line counts, not repeats** - WHAT: "Dnes: Pokoj 3x, Obavy 2x" in
+6. [x] **Home today line counts, not repeats** - WHAT: "Dnes: Pokoj 3x, Obavy 2x" in
    order of first log. WHY: readability. Files: `Home.svelte`, `domain/journal.ts`
    (pure, unit test).
-7. [ ] **Neutral Slovak in logging** - WHAT: "Ja sám" -> "Ja", placeholder
+7. [x] **Neutral Slovak in logging** - WHAT: "Ja sám" -> "Ja", placeholder
    "obavy, pokoj, nervozita...". WHY: Slovak written natively, readers of any gender.
    Files: `sk.json`.
-8. [ ] **Focus backlog, small part** - dock menu labels at 360x740, `drop.spec` flake.
+8. [x] **Focus backlog, small part** - dock menu labels at 360x740, `drop.spec` flake.
 
 The liquid part of the focus backlog (owner P1: brighter field, smaller dock drop,
 quick-add drops on home, size/shape variation; P2 Drop refraction; P3 merged pool
@@ -117,3 +117,7 @@ Rejected
 - Day-reset hour: rewards, city and stats all count calendar days; weigh it in round 5
   (whole app), not in logging alone.
 - More than 5 intensity steps: size must stay readable as liquid; 5 sizes is the limit.
+
+## Re-check after step 2 (2026-12-16)
+
+Playwright MCP: Tune result has no horizontal overflow at 390 px (375 px client = scroll width); dock menu at 360x740 has no touching labels (label placer got more spots); body marks survive the area step (e2e `body.spec.ts`); edit sheet changes time and area (e2e `journal.spec.ts`). Not done: richer drag affordance for intensity in Tune (a range slider stays, size feedback exists).

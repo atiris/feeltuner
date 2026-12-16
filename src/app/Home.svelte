@@ -3,6 +3,7 @@
   import { getDb } from '../data/db';
   import { listEntries } from '../data/entries';
   import type { Entry } from '../domain/entry';
+  import { countConcepts } from '../domain/journal';
   import { dock } from './dock-state.svelte';
   import { t, type MessageKey } from './i18n.svelte';
   import Pond, { CLEAR_DROPS, type PondPool } from './Pond.svelte';
@@ -31,7 +32,9 @@
       .catch(() => [] as Entry[])
       .then((entries) => {
         if (!alive) return;
-        today = entries.map((e) => t(`concept.${lead(e)}.label` as MessageKey));
+        today = countConcepts(entries.map(lead)).map(
+          ({ id, count }) => t(`concept.${id}.label` as MessageKey) + (count > 1 ? ` ×${count}` : ''),
+        );
         pools = entries.length
           ? entries.slice(0, MAX_POOLS).map((e) => {
               const strength = Math.max(...e.feelings.map((f) => f.intensity));

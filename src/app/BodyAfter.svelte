@@ -11,9 +11,11 @@
     entry: Entry;
     hue: number;
     kid?: boolean;
+    /** Reports the entry as saved, so the next step builds on it. */
+    onsaved: (entry: Entry) => void;
     ondone: () => void;
   }
-  let { entry, hue, kid = false, ondone }: Props = $props();
+  let { entry, hue, kid = false, onsaved, ondone }: Props = $props();
 
   let marks = $state<BodyMark[]>([]);
   let error = $state(false);
@@ -22,7 +24,9 @@
     const before = marks;
     marks = next;
     try {
-      await updateEntry(await getDb(), { ...$state.snapshot(entry), body: next });
+      const saved = { ...$state.snapshot(entry), body: next };
+      await updateEntry(await getDb(), saved);
+      onsaved(saved);
       error = false;
     } catch {
       marks = before;

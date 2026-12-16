@@ -1,11 +1,15 @@
 <script lang="ts">
   import { untrack } from 'svelte';
-  import { INTENSITY_DEFAULT, blendOf, clampIntensity, type Entry, type Feeling } from '../domain/entry';
+  import { cleanOther, type AreaId } from '../domain/area';
+  import type { BodyMark } from '../domain/body';
+  import { INTENSITY_DEFAULT, blendOf, clampIntensity, moodOf, type Entry, type Feeling } from '../domain/entry';
   import { searchConcepts } from '../domain/journal';
+  import AreaChips from './AreaChips.svelte';
+  import BodyMap from './BodyMap.svelte';
   import { dock } from './dock-state.svelte';
   import { dotSize } from './drop-style';
   import DropDot from './DropDot.svelte';
-  import { currentLang, t, type MessageKey } from './i18n.svelte';
+  import { t, type MessageKey } from './i18n.svelte';
   import { shareFields, type ShareLevel } from '../domain/share';
   import NeedChips from './NeedChips.svelte';
   import Sheet from './Sheet.svelte';
@@ -36,12 +40,22 @@
   let shareLevel = $state<ShareLevel>(untrack(() => entry.shareLevel));
   let talk = $state(untrack(() => entry.talk === true));
   let needs = $state<string[]>(untrack(() => [...(entry.needs ?? [])]));
+  let areas = $state<AreaId[]>(untrack(() => [...(entry.areas ?? [])]));
+  let other = $state(untrack(() => entry.areaOther ?? ''));
+  let body = $state<BodyMark[]>(untrack(() => entry.body.map((m) => ({ ...m }))));
+  /** The time as a local "datetime-local" value; unchanged text keeps the exact stored time. */
+  const stamp = (ms: number): string => {
+    const d = new Date(ms);
+    d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+    return d.toISOString().slice(0, 16);
+  };
+  const startStamp = untrack(() => stamp(entry.time));
+  let timeText = $state(startStamp);
+  const nowStamp = stamp(Date.now());
+  const hue = $derived(moodOf(feelings)?.hue ?? 0);
   /** Kid mode and guest sessions never share. */
   const canShare = $derived(!dock.kids && !isGuest());
 
-  const when = $derived(
-    new Date(entry.time).toLocaleString(currentLang(), { dateStyle: 'full', timeStyle: 'short' }),
-  );
   const found = $derived(
     feelings.length >= MAX_FEELINGS
       ? []
@@ -58,12 +72,19 @@
   function save(from: DOMRect | undefined): void {
     const [a, b] = feelings;
     const blendId = feelings.length === 2 && a && b ? blendOf(a.conceptId, b.conceptId)?.id : undefined;
-    const { blendId: _old, talk: _talk, needs: _needs, ...rest } = $state.snapshot(entry);
+    const { blendId: _old, talk: _talk, needs: _needs, areas: _areas, areaOther: _other, ...rest } = $state.snapshot(entry);
+    const picked = Date.parse(timeText);
+    const time = timeText === startStamp || Number.isNaN(picked) ? entry.time : Math.min(picked, Date.now());
+    const text = areas.includes('other') ? cleanOther(other) : undefined;
     onsave(
       {
         ...rest,
         ...(canShare ? shareFields(shareLevel, talk, $state.snapshot(needs)) : {}),
         ...(blendId ? { blendId } : {}),
+        time,
+        body: $state.snapshot(body),
+        ...(areas.length ? { areas: $state.snapshot(areas) } : {}),
+        ...(text ? { areaOther: text } : {}),
         feelings: feelings.map((f) => ({ conceptId: f.conceptId, intensity: clampIntensity(f.intensity) })),
         tag: tag.trim(),
         note: note.trim(),
@@ -80,7 +101,10 @@
       save(e.submitter?.getBoundingClientRect());
     }}
   >
-    <h3>{when}</h3>
+    <label>
+      {t('entry.when')}
+      <input type="datetime-local" bind:value={timeText} max={nowStamp} required />
+    </label>
     <ul class="feelings" aria-label={t('entry.feelings')}>
       {#each feelings as f, i (f.conceptId)}
         <li>
@@ -118,6 +142,14 @@
         </div>
       {/if}
     {/if}
+    <fieldset>
+      <legend>{t(dock.kids ? 'area.after.kid' : 'area.after')}</legend>
+      <AreaChips profileId={entry.profileId} bind:areas bind:other kid={dock.kids} />
+    </fieldset>
+    <fieldset>
+      <legend>{t('bodymap.after')}</legend>
+      <BodyMap marks={body} {hue} kid={dock.kids} onchange={(m) => (body = m)} />
+    </fieldset>
     {#if entry.loggedBy && entry.loggedBy !== entry.profileId}
       <p class="by" data-testid="logged-by">{t('entry.loggedBy')}</p>
     {/if}

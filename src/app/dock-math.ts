@@ -104,6 +104,13 @@ export function placeLabels(labels: MenuLabel[], obstacles: Box[], vw: number, v
       { x: bud.x, y: bud.y - up * ay },
       // Crowded arc: further out, a step of one label height at a time.
       ...[1, 2, 3].map((k) => ({ x: bud.x + dir.x * (ax + k * h), y: bud.y + dir.y * (ay + k * h) })),
+      // Still crowded (narrow phone): slid along the arc, beside the bud, up or down.
+      ...[1, 2, 3].flatMap((k) => [
+        { x: bud.x + side * ax, y: bud.y + k * h },
+        { x: bud.x + side * ax, y: bud.y - k * h },
+        { x: bud.x - side * ax, y: bud.y + k * h },
+        { x: bud.x - side * ax, y: bud.y - k * h },
+      ]),
     ];
     let best: Box | null = null;
     let bestCost = Infinity;

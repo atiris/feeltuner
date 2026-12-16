@@ -62,6 +62,7 @@
       msg(`concept.${a}.label`).localeCompare(msg(`concept.${b}.label`), currentLang()),
     ),
   );
+  const pinnedIds = $derived(new Set(events.map((e) => e.entryId)));
   const pinnedEvent = $derived(openEntry ? events.find((e) => e.entryId === openEntry!.id) : undefined);
 
   async function load(): Promise<void> {
@@ -138,7 +139,7 @@
             id: crypto.randomUUID(),
             profileId: activeId(),
             time: entry.time,
-            title: entry.tag || names(entry),
+            title: entry.tag,
             note: '',
             entryId: entry.id,
           },
@@ -269,7 +270,7 @@
                   </span>
                   <span class="text">
                     <span class="title">{names(e)}</span>
-                    <span class="meta">{timeLabel(e.time)}{e.tag ? ` · ${e.tag}` : ''}</span>
+                    <span class="meta">{timeLabel(e.time)}{e.tag ? ` · ${e.tag}` : ''}{pinnedIds.has(e.id) ? ' · ' + t('entry.pinnedShort') : ''}</span>
                     {#if e.note}<span class="preview">{preview(e.note)}</span>{/if}
                   </span>
                   {#if e.body.length}

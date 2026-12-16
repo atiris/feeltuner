@@ -10,9 +10,10 @@
   interface Props {
     entry: Entry;
     kid?: boolean;
+    onsaved: (entry: Entry) => void;
     ondone: () => void;
   }
-  let { entry, kid = false, ondone }: Props = $props();
+  let { entry, kid = false, onsaved, ondone }: Props = $props();
 
   let areas = $state<AreaId[]>([]);
   let other = $state('');
@@ -22,11 +23,13 @@
     const { areas: _a, areaOther: _o, ...rest } = $state.snapshot(entry);
     const text = areas.includes('other') ? cleanOther(other) : undefined;
     try {
-      await updateEntry(await getDb(), {
+      const saved: Entry = {
         ...rest,
         ...(areas.length ? { areas: $state.snapshot(areas) } : {}),
         ...(text ? { areaOther: text } : {}),
-      });
+      };
+      await updateEntry(await getDb(), saved);
+      onsaved(saved);
       error = false;
     } catch {
       error = true;

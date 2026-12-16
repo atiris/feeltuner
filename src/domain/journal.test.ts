@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import en from '../content/locales/en.json';
 import sk from '../content/locales/sk.json';
 import type { Entry, KeyEvent } from './entry';
-import { filterEntries, groupByDay, searchConcepts, suggestConcepts } from './journal';
+import { countConcepts, filterEntries, groupByDay, searchConcepts, suggestConcepts } from './journal';
 import { model } from './model';
 
 const entry = (id: string, time: number, conceptIds: string[], tag = ''): Entry => ({
@@ -90,5 +90,14 @@ describe('groupByDay', () => {
     expect(days.map((d) => d.key)).toEqual(['2026-06-10', '2026-06-07']);
     expect(days[0]!.items.map((i) => (i.kind === 'entry' ? i.entry.id : i.event.id))).toEqual(['b', 'x', 'a']);
     expect(days[0]!.start).toBe(new Date(2026, 5, 10).getTime());
+  });
+});
+
+describe('countConcepts', () => {
+  it('counts repeats in order of first appearance', () => {
+    expect(countConcepts(['calm', 'worry', 'calm', 'calm'])).toEqual([
+      { id: 'calm', count: 3 },
+      { id: 'worry', count: 1 },
+    ]);
   });
 });

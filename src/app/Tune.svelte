@@ -14,7 +14,7 @@
     type Entry,
   } from '../domain/entry';
   import { conceptColor, model, type Concept, type Question } from '../domain/model';
-  import { Tune, type DontKnow } from '../domain/tune';
+  import { Tune, maxQuestions, type DontKnow } from '../domain/tune';
   import { needsSafetyCard } from '../domain/whatnow';
   import { familyLab, oklchToOklab, type Family, type Lab } from '../gfx/color';
   import { dock } from './dock-state.svelte';
@@ -202,7 +202,7 @@
       const base = baseLab.get(cid);
       if (!b || !base) continue;
       const on = phase !== 'result' || selected.includes(cid);
-      b.lab = on ? [...base] : [base[0] * 0.92, base[1] * 0.45, base[2] * 0.45];
+      b.lab = on ? [...base] : [base[0] * 0.92, base[1] * 0.7, base[2] * 0.7];
     }
     currentStage()?.touchField();
   }
@@ -630,14 +630,17 @@
     };
   });
 
-  const pictureOf = (q: Question | null, i: 0 | 1): string => (q?.pictures ? msg(`picture.${q.pictures[i]}`) : '');
+  /** The result drop whose short meaning is shown: the one touched last, else the first chosen, else the first offered. */
+  const glossOf = $derived(active && selected.includes(active) ? active : (selected[0] ?? results[0]?.id));
+
+  const pictureOf =(q: Question | null, i: 0 | 1): string => (q?.pictures ? msg(`picture.${q.pictures[i]}`) : '');
 </script>
 
 <section class="tune" data-phase={phase} data-audience={audience}>
   <div class="head" aria-live="polite">
     {#if phase === 'ask' && question}
       <h2 class="q">{msg(`question.${question.id}.text`)}</h2>
-      <p class="hint">{t('tune.hint.ask')}<HelpLink topic="questions" /></p>
+      <p class="hint">{t('tune.hint.ask')} · {t('tune.step').replace('{n}', String(asked + 1)).replace('{max}', String(maxQuestions(audience)))}<HelpLink topic="questions" /></p>
     {:else if phase === 'compare' && compare}
       <h2 class="q">{t('tune.compare.title')}</h2>
       <p class="hint">{msg(compare.textKey)}</p>
@@ -693,6 +696,9 @@
           </button>
         {/each}
       </div>
+      {#if glossOf}
+        <p class="meaning" data-testid="tune-gloss"><b>{msg(`concept.${glossOf}.label`)}</b> - {msg(audience === 'kid' ? `concept.${glossOf}.kid` : `concept.${glossOf}.gloss`)}</p>
+      {/if}
       {#if active && selected.includes(active)}
         <label class="strength">
           <span>{t('tune.strength')}: {msg(`concept.${active}.label`)} {strength[active] ?? INTENSITY_DEFAULT}/5</span>

@@ -74,9 +74,9 @@
     {#if error}<p class="error" role="alert">{t('log.error')}</p>{/if}
     {#if after}
       {#if step === 'body'}
-        <BodyAfter entry={after} hue={moodOf(after.feelings)?.hue ?? 0} kid ondone={() => (step = 'area')} />
+        <BodyAfter entry={after} hue={moodOf(after.feelings)?.hue ?? 0} kid onsaved={(e) => (after = e)} ondone={() => (step = 'area')} />
       {:else}
-        <AreaAfter entry={after} kid ondone={onclose} />
+        <AreaAfter entry={after} kid onsaved={(e) => (after = e)} ondone={onclose} />
       {/if}
     {:else}
     <ul class="faces">

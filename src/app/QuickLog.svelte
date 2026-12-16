@@ -45,15 +45,25 @@
     query.trim() ? searchConcepts(query, audience, (k) => msg(k)).slice(0, SEARCH_LIMIT) : usual,
   );
 
-  onMount(() => {
-    void (async () => {
-      try {
-        usual = suggestConcepts(await listEntries(await getDb(), activeId()), audience);
-      } catch {
-        usual = suggestConcepts([], audience);
-      }
-    })();
-  });
+  /** Whether the profile has logged anything: "your usual" is only true then. */
+  let hasHistory = $state(false);
+
+  async function loadUsual(): Promise<void> {
+    try {
+      const entries = await listEntries(await getDb(), activeId());
+      hasHistory = entries.length > 0;
+      usual = suggestConcepts(entries, audience);
+    } catch {
+      usual = suggestConcepts([], audience);
+    }
+  }
+
+  onMount(() => void loadUsual());
+
+  function finishAfter(): void {
+    after = null;
+    void loadUsual();
+  }
 
   async function log(conceptId: string, intensity: number, from: Element): Promise<void> {
     const at = from.getBoundingClientRect();
@@ -128,9 +138,9 @@
   {#if after}
     {#key after.entry.id}
       {#if step === 'body'}
-        <BodyAfter entry={after.entry} hue={after.hue} kid={dock.kids} ondone={() => (step = 'area')} />
+        <BodyAfter entry={after.entry} hue={after.hue} kid={dock.kids} onsaved={(e) => (after = after && { ...after, entry: e })} ondone={() => (step = 'area')} />
       {:else}
-        <AreaAfter entry={after.entry} kid={dock.kids} ondone={() => (after = null)} />
+        <AreaAfter entry={after.entry} kid={dock.kids} onsaved={(e) => (after = after && { ...after, entry: e })} ondone={finishAfter} />
       {/if}
     {/key}
   {:else if dock.kids}
@@ -153,7 +163,7 @@
     <input type="search" bind:this={searchEl} bind:value={query} placeholder={t('log.search.placeholder')} autocomplete="off" />
   </label>
   <p class="hint">{t('log.hint')}</p>
-  <h3>{query.trim() ? t('log.matches') : t('log.usual')}</h3>
+  <h3>{query.trim() ? t('log.matches') : t(hasHistory ? 'log.usual' : 'log.start')}</h3>
   {#if error}<p class="error" role="alert">{t('log.error')}</p>{/if}
   {#if shown.length}
     <ul class="tiles">
