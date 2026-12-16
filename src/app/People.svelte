@@ -406,7 +406,7 @@
           {@const snap = snaps[peer.peerId]?.snapshot}
           {@const advice = snap && closeAdvice(snap, Date.now())}
           {@const needs = snap ? currentNeeds(snap, Date.now()) : []}
-          <li class="peer" data-peer={peer.peerId}>
+          <li class="peer glass-card" data-peer={peer.peerId}>
             <h4><span class="dot" style:background={dot(peer.hue)}></span>{peer.name}</h4>
             <p class="muted">{t('people.safety')} <span class="code">{codes[peer.peerId] ?? ''}</span></p>
             {#if snap}
@@ -542,7 +542,7 @@
           </li>
         {/each}
         {#each again as peer (peer.id)}
-          <li class="peer" data-pair-again={peer.peerId}>
+          <li class="peer glass-card" data-pair-again={peer.peerId}>
             <h4><span class="dot" style:background={dot(peer.hue)}></span>{peer.name}</h4>
             <!-- TEMP: reuses the pairing hint until a dedicated "pair again" text lands in the locales (backlog). -->
             <p class="muted">{t('people.pair.hint')}</p>
@@ -658,7 +658,7 @@
     padding: 0.15rem 0.7rem;
     border-radius: 999px;
     font-size: var(--fs-0);
-    background: rgb(255 255 255 / 0.14);
+    background: var(--glass-fill);
   }
   .dot {
     width: 0.9rem;
@@ -679,10 +679,6 @@
     display: flex;
     flex-direction: column;
     gap: 0.4rem;
-    padding: 0.9rem 1rem;
-    border-radius: 1.1rem;
-    border: 1px solid rgb(255 255 255 / 0.14);
-    background: rgb(255 255 255 / 0.05);
   }
   .entries {
     gap: 0.4rem;

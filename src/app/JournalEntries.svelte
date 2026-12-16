@@ -616,12 +616,12 @@ import { conceptLabel } from './concept-label';
     color: var(--text);
     border-radius: 1.1rem;
     border: 1px solid transparent;
-    background: rgb(255 255 255 / 0.04);
+    background: var(--glass-fill);
     cursor: pointer;
   }
   .row:hover,
   .row:focus-visible {
-    border-color: rgb(255 255 255 / 0.25);
+    border-color: var(--glass-line);
   }
   .record {
     gap: 0.3rem;
@@ -646,7 +646,7 @@ import { conceptLabel } from './concept-label';
     padding: 0.15rem 0.5rem;
     font-size: var(--fs-0);
     color: var(--text-dim);
-    border: 1px solid rgb(255 255 255 / 0.22);
+    border: 1px solid var(--glass-line);
     border-radius: 999px;
   }
   .remove {
