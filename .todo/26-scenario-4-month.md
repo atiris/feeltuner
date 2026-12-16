@@ -23,7 +23,7 @@ Story:
 - The same check once against the live site https://feeltuner.com.
 
 ### Step 1 - Write and run the scenario [opus]
-- [ ] Write `.scenarios/scenario-4-month.md` with the `scenario-write` skill: intents
+- [x] Write `.scenarios/scenario-4-month.md` with the `scenario-write` skill: intents
       and outcomes, phases per simulated day, assertions (privacy, data, liquid
       response, EN/SK texts), budgets (quick log <= 10 s, taps). Simulated days use
       the Playwright clock (`page.clock`) or the app's own date seam; the relay runs
@@ -32,6 +32,24 @@ Story:
       where the story says), but triage differs: every defect, gap or awkward moment
       goes into `## Findings` below (symptom, where, severity), nothing elsewhere.
 - [ ] Fix right away what is trivial; commit the scenario and findings.
+
+Progress (2026-12-16, session 1): scenario written and committed. Gate passed (preview
+4180, relay 8795 with `.playwright-mcp/relay-offset.mjs` preload, offset port 8796,
+feeltuner.com 200). MCP: contexts()[1] = Lena (en-US, 390x844, isMobile, hasTouch,
+acceptDownloads, notification prompt answered "denied", `page.clock.install` at Mon
+2026-11-02 07:30), contexts()[2] = Marek (sk-SK). Both PIN 2580, relay on, paired by files
+(`.playwright-mcp/m-setup.js`, gitignored). Logging driver `.playwright-mcp/month.js`:
+set `window.__cfg = { ctx, sk, steps }` on the MCP's own page with `page.evaluate` in one
+call, then run the file in the next (a filename run does not share `globalThis`); body =
+[lowercase region label, sensation id]; shoulders sit on the back side, use head/chest/
+stomach. A quick log saves at the tile tap, so a failed body step leaves an entry without
+area (a run artefact, deleted). Done: P01 (A01 ok), P02 days 1-3 and day 8 (Nov 2: 4
+moments, Nov 3: 1, Nov 4: 3 + key event "The move to a new flat", Nov 5-8 gap, Nov 9: 2;
+Nov 3 Anger edited to 5/5, area Partner, note "It was about the dishes, not work."; a
+delete + Undo restored the entry unchanged). Seen: quick log 2.4-2.9 s, 7-9 taps (A02 ok),
+the gap shows as no days, no text (A03 part ok). Next: if the MCP browser is gone, redo
+P01 with `m-setup.js` and a few entries fast; then day 9-10 (Nov 10: 1, Nov 11: 5),
+check A03 edit in city/stats and A04, check Marek received the "feeling" shares, then P03.
 
 ### Step 2 - Fix the findings
 - [ ] Fix every open finding by root cause, highest severity first, plus the touched
@@ -43,6 +61,12 @@ Story:
       re-run is green.
 
 ## Findings
+
+- [ ] F01 P2 - Quick log search finds nothing for the everyday English words "angry" and
+      "upset" ("Nothing matches that word."), while "mad" finds Anger; "happy" lists
+      Sadness second. Where: P02 day 2, quick log search (`searchConcepts` in
+      `src/domain/journal.ts` and the EN aliases). Expected: the common adjective of every
+      family finds its feeling first. Check SK too ("nahnevaná", "naštvaný").
 
 ## Finish
 `npm run check`, `npm test`, `npm run build`, `npm run e2e`, `git diff --check`;
