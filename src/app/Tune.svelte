@@ -829,15 +829,18 @@
   .label {
     position: absolute;
     transform: translateX(-50%);
-    max-width: 8.5rem;
+    /* A third of a phone screen, so neighbouring pool labels never touch. */
+    max-width: min(7rem, 33vw - 1.25rem);
     text-align: center;
+    text-wrap: balance;
+    hyphens: auto;
     font-size: var(--fs-0);
     line-height: 1.2;
     color: var(--text-dim);
     text-shadow: 0 1px 6px rgb(0 0 0 / 0.6);
   }
   .label.family {
-    font-size: 0.72rem;
+    font-size: 0.875rem;
     opacity: 0.8;
   }
   .label.concept.on,
@@ -913,7 +916,7 @@
   .chip.tiny {
     min-height: 2.25rem;
     padding: 0.4rem 0.8rem;
-    font-size: 0.85rem;
+    font-size: var(--fs-0);
   }
   .chip[aria-pressed='true'] {
     --tint: var(--c-calm);

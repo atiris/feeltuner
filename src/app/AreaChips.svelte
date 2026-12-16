@@ -88,7 +88,7 @@
     min-height: 2.5rem;
     padding: 0 0.9rem;
     font: inherit;
-    font-size: var(--fs-0, 0.9rem);
+    font-size: var(--fs-0);
     color: var(--text);
     border-radius: 999px;
     border: 1px solid rgb(255 255 255 / 0.22);

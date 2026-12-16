@@ -21,8 +21,13 @@ the way. Nothing goes to `BACKLOG.md`; every finding is fixed here.
 - [x] Decisions below.
 
 ### Step 2 - Readable and simple
-- [ ] Decisions 1-6 (shell, type, prose, first run, choices per screen); EN + SK
-      written natively and shorter; body copy >= 16 px, contrast AA everywhere.
+- [x] Decisions 1-2 (shell, type). `--fs-0` is `1rem`; `--fs-1` stays as it was,
+      because the root font size is `--fs-1` and raising it grew every rem
+      (settings went to 5.5 screens). Tune family labels are 0.875rem map captions,
+      capped at a third of the screen so neighbors never touch; quick-log names no
+      longer break mid-word. The audit walk finds no other text < 16 px.
+- [ ] Decisions 3-6 (prose, first run, choices per screen, drop zone); EN + SK
+      written natively and shorter; contrast AA everywhere.
 - [ ] e2e and unit tests that name changed texts or flows follow the new ones.
 
 ### Step 3 - Playful liquid [opus]

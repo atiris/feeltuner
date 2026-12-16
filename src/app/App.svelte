@@ -62,9 +62,10 @@
 <CanvasLayer />
 
 <div class="ui">
-  <header>
-    <h1>{t('app.name')}</h1>
-    <p class="tagline">{t('app.tagline')}</p>
+  <!-- The name and tagline greet on home; other views start with their own title. -->
+  <header class:compact={currentRoute() !== ''}>
+    <h1 class:sr-only={currentRoute() !== ''}>{t('app.name')}</h1>
+    {#if currentRoute() === ''}<p class="tagline">{t('app.tagline')}</p>{/if}
     {#if isGuest()}<p class="guest" data-testid="guest-banner">{t('guest.banner')}</p>{/if}
   </header>
 
@@ -112,6 +113,17 @@
   header,
   main {
     padding: var(--space);
+  }
+  header.compact {
+    padding-bottom: 0;
+  }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
   h1 {
     margin: 0;

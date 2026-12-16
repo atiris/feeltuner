@@ -586,7 +586,7 @@
   .chip.tiny {
     min-height: 2.25rem;
     padding: 0.4rem 0.8rem;
-    font-size: 0.85rem;
+    font-size: var(--fs-0);
   }
   .chip[aria-pressed='true'] {
     --tint: var(--c-calm);

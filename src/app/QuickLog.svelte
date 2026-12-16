@@ -230,7 +230,7 @@
     flex-direction: column;
     align-items: center;
     gap: 0.2rem;
-    padding: 0.5rem 0.2rem;
+    padding: 0.5rem 0;
     font: inherit;
     color: var(--text);
     border-radius: 1.2rem;
@@ -277,7 +277,8 @@
   .name {
     font-size: var(--fs-0);
     text-align: center;
-    overflow-wrap: anywhere;
+    letter-spacing: -0.015em;
+    hyphens: auto;
   }
   .level {
     min-height: 1.1em;
