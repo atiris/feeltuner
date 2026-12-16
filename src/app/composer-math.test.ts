@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { arcSlots, composerLayout, GAP, MISTY_PULL, MISTY_SCALE, TARGET } from './composer-math';
+import { arcSlots, collide, composerLayout, GAP, MISTY_PULL, MISTY_SCALE, TARGET } from './composer-math';
 import { dockPoint, type Point, type Side } from './dock-math';
 
 const SAFE = { top: 0, right: 0, bottom: 0, left: 0 };
@@ -42,6 +42,12 @@ describe.each(SCREENS)('composer layout at %ix%i', (vw, vh) => {
       targets.forEach((a, i) => {
         expect(Math.hypot(a.x - layout.misty.x, a.y - layout.misty.y)).toBeGreaterThanOrEqual(layout.mistyR + TARGET / 2);
         for (const b of targets.slice(i + 1)) expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThanOrEqual(GAP - 0.01);
+      });
+    });
+
+    it('keeps every label clear of the other choices', () => {
+      slots.forEach((a, i) => {
+        for (const b of slots.slice(i + 1)) expect(collide(a, b)).toBe(false);
       });
     });
 

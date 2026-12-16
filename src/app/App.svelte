@@ -163,8 +163,11 @@
   }
   /* The view rests under the composer, faded and out of reach. */
   .ui.composing {
-    opacity: 0.18;
-    transition: opacity var(--dur-base) var(--ease-out);
+    opacity: 0.1;
+    filter: blur(2px);
+    transition:
+      opacity var(--dur-base) var(--ease-out),
+      filter var(--dur-base) var(--ease-out);
   }
   header,
   main {

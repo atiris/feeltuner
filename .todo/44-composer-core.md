@@ -34,8 +34,8 @@ tested), new `src/domain/composer.ts` (+ test), `src/app/Dock.svelte`, `src/gfx/
       comes in plan 45.
 - [x] Keyboard: arrows move between drops, Enter picks, Escape cancels.
 - [x] Old `QuickLog`, `Tune` and `Body` stop being reachable from the UI (removed in plan 47).
-- [ ] Specs: Drop tap = composer; how the layers unfold.
-- [ ] Check: `e2e/composer.spec.ts` (sadness -> a child -> pour -> confirm -> in journal),
+- [x] Specs: Drop tap = composer; how the layers unfold.
+- [x] Check: `e2e/composer.spec.ts` (sadness -> a child -> pour -> confirm -> in journal),
       `npm run check`, Playwright MCP at 390x844 and 1440x900, screenshots judged by a subagent.
 
 ### Progress
@@ -88,9 +88,30 @@ tested), new `src/domain/composer.ts` (+ test), `src/app/Dock.svelte`, `src/gfx/
   `composer.svelte.ts` and `Composer.svelte` collide on a case-insensitive disk.
 - Decision: `composer.after` (entry saved, its optional steps show): Misty goes home at
   full size (`composing()`), the dialog shows the existing `AfterLog`.
-- Next: write `e2e/composer.spec.ts`, then the Playwright MCP pass at 390x844 and
-  1440x900 (screenshots judged by a subagent) and fix what it shows (label overlaps,
-  10 families fitting the arc, focus order); then the Specs bullet; then Finish.
+- Done (session 4): `e2e/composer.spec.ts` (loss -> its 2 ring-neighbour corrections ->
+  sadness -> grief -> back -> Up sets 4 -> pour -> confirm -> after-log -> journal row),
+  green on both projects. Browser pass: a sweep of all 48 layers at 390x844 and
+  1440x900 checking targets on screen, labels on screen, 2-line labels and labels
+  over other targets, clean after the fixes. Fixed: Escape did not close the after-log
+  (the confirm button unmounted, focus fell to body; now focus returns to the dialog);
+  a label at the screen edge ran off it (`--shift` clamps it); labels of neighbouring
+  arcs and of steep neighbours on one arc overlapped (`arcSlots` checks a label
+  footprint, `collide`, against inner arcs and widens an arc's step; unit test);
+  stronger label halo; the view behind fades to 0.1 with a 2 px blur.
+  Specs: `product.md` 3. is the Composer (Quick log gone), the Drop tap opens it;
+  `liquid-interaction.md` describes the composer's liquid (no long press any more).
+- Decision: sadness's `similar` are all its own children, so its layer has no
+  corrections; the e2e checks corrections at the family layer.
+- Decision: composer labels are capped at 12.5 px (`min(0.78rem, 12.5px)`, regular
+  weight): the root font grows to 17.6 px on desktop, and bigger or bolder labels wrap
+  to 3 lines ("Potrebujem sa vyrozprávať") and cover the next drop. The geometry stays
+  in px; scaling it with the viewport is the backlog entry on the desktop composer.
+- Visual review (subagent) also asked for: larger visible choice pools, the "+" away
+  from the marked drop, true concentric arcs and a wider desktop layout. Not done
+  here: the pools follow the plan (44 px clear targets over smaller pools), the desktop
+  layout went to the backlog.
+- Note: `e2e/dock.spec.ts` failed once on desktop in a parallel run and passed alone.
+- Next: Finish.
 
 ## Finish
 `npm run check`, `npm test`, `npm run build`, `npm run e2e`, `git diff --check`; push.

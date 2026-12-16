@@ -11,8 +11,9 @@ export const CHOICE_GAP = 84;
 /** How far Misty glides from his corner toward the centre, and how much he shrinks. */
 export const MISTY_PULL = 0.3;
 export const MISTY_SCALE = 0.75;
-/** Room kept below a choice for its label. */
+/** Room kept below a choice for its label (two lines), and the label's width. */
 const LABEL_ROOM = 28;
+export const LABEL_W = 84;
 const EDGE = TARGET / 2 + 4;
 const MAX_ARCS = 5;
 /** The arc of choices reaches this many degrees to each side of the centre's direction. */
@@ -98,21 +99,36 @@ export function composerLayout(side: Side, vw: number, vh: number, radius: numbe
   return { misty, mistyR, back, cancel, confirm, search, marked, aim };
 }
 
+/** What a choice at `p` covers: its target and the label hanging below it. */
+export function footprint(p: Point): Rect[] {
+  const half = TARGET / 2;
+  return [
+    { left: p.x - half, top: p.y - half, right: p.x + half, bottom: p.y + half },
+    { left: p.x - LABEL_W / 2, top: p.y + half, right: p.x + LABEL_W / 2, bottom: p.y + half + LABEL_ROOM },
+  ];
+}
+
+const meets = (a: Rect, b: Rect): boolean => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+/** Whether two choices, labels included, run into each other. */
+export const collide = (p: Point, q: Point): boolean => footprint(p).some((a) => footprint(q).some((b) => meets(a, b)));
+
 /**
  * Resting spots of `n` choice drops (corrections included, at the ends): arcs around
  * Misty toward the centre, the nearest arc filled first from the middle out, each spot
- * clear of the screen edges, of a label's room and of every other target.
+ * clear of the screen edges, of every other target, and with its label clear of the
+ * choices on the inner arcs.
  */
 export function arcSlots(n: number, layout: ComposerLayout, vw: number, vh: number, safe: Insets): Point[] {
   const rect = screenRect(vw, vh, safe, LABEL_ROOM);
   const { misty, aim } = layout;
   const fixed = [layout.back, layout.cancel, layout.confirm, layout.search, layout.marked];
+  const out: Point[] = [];
   const clear = (p: Point): boolean =>
     inside(p, rect) &&
     Math.hypot(p.x - misty.x, p.y - misty.y) >= layout.mistyR + GAP &&
-    fixed.every((f) => Math.hypot(p.x - f.x, p.y - f.y) >= CHOICE_GAP);
+    fixed.every((f) => Math.hypot(p.x - f.x, p.y - f.y) >= CHOICE_GAP) &&
+    out.every((q) => !collide(p, q));
   const base = Math.hypot(layout.marked.x - misty.x, layout.marked.y - misty.y) + CHOICE_GAP;
-  const out: Point[] = [];
   for (let k = 0; k < MAX_ARCS && out.length < n; k++) {
     const radius = base + k * CHOICE_GAP;
     // The run of free angles through `aim`, else the longest one, within the wide arc.
@@ -127,10 +143,18 @@ export function arcSlots(n: number, layout: ComposerLayout, vw: number, vh: numb
       } else run = null;
     }
     if (!best) continue;
-    const step = (2 * Math.asin(Math.min(1, CHOICE_GAP / 2 / radius))) / DEG;
-    const fit = Math.min(n - out.length, Math.floor((best[1] - best[0]) / step) + 1);
-    const mid = (best[0] + best[1]) / 2;
-    for (let i = 0; i < fit; i++) out.push(at(misty, radius, aim + (mid + (i - (fit - 1) / 2) * step) * DEG));
+    const [lo, hi] = best;
+    const mid = (lo + hi) / 2;
+    const spread = (fit: number, step: number): Point[] =>
+      Array.from({ length: fit }, (_, i) => at(misty, radius, aim + (mid + (i - (fit - 1) / 2) * step) * DEG));
+    // Neighbours on one arc are a chord apart, wider where a label would hang onto the next drop.
+    let step = (2 * Math.asin(Math.min(1, CHOICE_GAP / 2 / radius))) / DEG;
+    let pts = spread(Math.min(n - out.length, Math.floor((hi - lo) / step) + 1), step);
+    while (pts.some((p, i) => i > 0 && collide(pts[i - 1]!, p))) {
+      step += 1;
+      pts = spread(Math.min(n - out.length, Math.floor((hi - lo) / step) + 1), step);
+    }
+    out.push(...pts);
   }
   return out;
 }

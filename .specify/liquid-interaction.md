@@ -24,11 +24,18 @@ or assets verbatim (check each license before borrowing an idea's implementation
   nearby cursor (desktop), idle breathing whose rhythm follows mood arousal.
 - Docked bottom-right in the thumb zone (bottom-left for left-handed). Drag anywhere;
   release past the middle docks it on the other side and sets handedness.
-- Tap: the drop starts an entry (the Tune until the composer exists). The menu is a
+- Tap: the drop opens the composer (`product.md` 3.). The menu is a
   separate 44 px three-line button in the top corner on the drop's side; its three
   items (profile, Journal, Sandbox) drop one after another in a vertical cascade
-  below it, a round colored bud with a label beside it. Long-press: quick log of the
-  last used feeling.
+  below it, a round colored bud with a label beside it.
+- Composer: the drop springs ~30% of the way to the centre and to 3/4 of its size;
+  the view behind fades and the field's own pools are veiled. Every drop of a layer
+  is a field pool spilled from the marked drop beside Misty and drained back into
+  him when the layer changes, so unfolding reads as liquid budding, not buttons
+  appearing. Choices rest on arcs toward the centre (labels never cover another
+  drop); back, cancel and confirm are colourless glass beads on an arc toward his
+  corner; every target is 44 px, 64 px apart. Pouring flows the marked pool into
+  Misty, where up to three poured colours keep swirling as small streams.
 - Kids mode: eyes that follow the pointer and a mouth whose shape follows the mood.
 - The drop is Misty, an empathetic friend and explorer of emotions. On a fresh
   device he arrives as liquid: several clear droplets spread over the screen drift

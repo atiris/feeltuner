@@ -11,3 +11,4 @@ Search before adding; an entry is worked only when it is named.
 - [P2] e2e/hint.spec.ts fails on desktop even on the unchanged baseline — the Tune hint halo is not visible while Misty is dragged onto a drop
 - [P3] Stale profile hint — `profiles.openHint` says "press and hold Misty to switch profile", but Misty has no long press (plan 44 removed it)
 - [P2] Open menu covers the home feeling drops on a phone — at 390x844 the top bud (Settings) of the cascade in `src/app/dock-math.ts` `menuLayout` lands on the "Na začiatok" drops and their labels; for plan 43's menu restructure
+- [P2] Composer crowds the bottom corner on desktop — at 1440x900 `src/app/composer-math.ts` keeps Misty near his corner and fixed 84 px arcs, so the drops fill ~600 px of a wide screen with small labels; scale the pull, arcs and label size with the viewport (visual review, plan 44)

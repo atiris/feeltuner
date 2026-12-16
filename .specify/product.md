@@ -22,7 +22,7 @@ joy to touch: the whole experience is built from living liquid, not from buttons
 
 1. **The Drop** - a small, round, refractive water droplet (like real rain on glass,
    no gravity sag), lightly tinted by the current mood, docked bottom-right (bottom-left
-   for left-handed). Tap starts an entry (until the composer, the Tune); dragging it to the other side
+   for left-handed). Tap opens the composer (3.); dragging it to the other side
    switches handedness at once. The **menu** is a three-line button in the top corner
    on Misty's side; it opens a vertical cascade of three items: the profile name
    (`#/me`), the journal (`#/journal`) and the sandbox (`#/sandbox`). Why: Misty's tap is
@@ -54,8 +54,19 @@ joy to touch: the whole experience is built from living liquid, not from buttons
    tell shades apart they get short explaining texts and contrasting examples.
    Two drops can be merged into a mixed feeling (a "crossroad") with its own meaning.
    Intensity is the size of the drop. Saving makes the liquid spill into the journal.
-3. **Quick log** - an adult who knows what they feel logs it in 2-3 taps (recent and
-   frequent feelings first), done within ~10 s.
+3. **Composer** - the one way to log, on one screen over the faded view: a tap on Misty
+   glides him a little toward the middle and shrinks him, and feeling drops bud off
+   him on arcs toward the centre. The layers unfold from wide to precise: the ring of
+   ten families (kids: the core feelings in kid words), then a family's top feelings,
+   then a feeling's finer children; the tapped drop moves beside Misty with its name
+   and the layer beside it stays as faint correction drops (ring neighbours, similar
+   feelings) for a near miss. Back goes one layer up. Dragging the marked drop up or
+   down sets its strength (1-5, its size). Misty shows "+" while a feeling is marked;
+   a tap pours it into him and the ring starts over, so one entry holds several
+   feelings in the order they were poured, swirling inside him. Confirm saves the
+   entry, cancel drops it. Why: people who know the word log in 2-3 taps, people who
+   do not narrow it down by seeing the shades, in the same gesture; whom, where, body
+   and a note join in plan 45, questions and a filter (Tune's questions) in plan 46.
 4. **Journal** - entries (one or more feelings with intensity, optional event tag, note,
    share level), pinned key events, timeline, edit and undo. Edit reaches everything
    an entry holds, the time included (never in the future), because people log late

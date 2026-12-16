@@ -2,7 +2,7 @@
   import { onMount, tick, untrack } from 'svelte';
   import { clampIntensity } from '../domain/entry';
   import { canConfirm, entryParts, layerOf, parentDrop, type DropRef } from '../domain/composer';
-  import { arcSlots } from './composer-math';
+  import { arcSlots, LABEL_W } from './composer-math';
   import type { Point } from './dock-math';
   import { closeComposer, composer, composerGeometry, dropLab, mark, pourMarked } from './composer-state.svelte';
   import { dock } from './dock-state.svelte';
@@ -61,6 +61,13 @@
       : ref.kind === 'body'
         ? msg(`body.${ref.id}.label`)
         : msg(ref.id === 'body' ? 'ring.body.name' : `family.${ref.id}.name`);
+
+  /** Sideways shift that keeps the label of a choice at `x` on the screen. */
+  function labelShift(x: number): number {
+    const { vw, safe } = composer.screen;
+    const half = LABEL_W / 2;
+    return Math.max(safe.left + 2 - (x - half), Math.min(0, vw - safe.right - 2 - (x + half)));
+  }
 
   const markedR = $derived(dotSize(composer.intensity, 30, 60) / 2);
   const reduced = (): boolean => matchMedia(REDUCED_MOTION).matches;
@@ -337,6 +344,7 @@
         data-drop={keyOf(s.ref)}
         style:--x="{s.at.x}px"
         style:--y="{s.at.y}px"
+        style:--shift="{labelShift(s.at.x)}px"
         onclick={() => pick(s.ref)}
       >
         <span class="name">{nameOf(s.ref)}</span>
@@ -458,12 +466,17 @@
     top: calc(100% + 1px);
     left: 50%;
     width: 84px;
-    margin-left: -42px;
-    font-size: 0.78rem;
+    margin-left: calc(-42px + var(--shift, 0px));
+    /* Capped: the arc geometry keeps two lines of this size in an 84 px label. */
+    font-size: min(0.78rem, 12.5px);
     line-height: 1.15;
     text-align: center;
     letter-spacing: -0.01em;
-    text-shadow: 0 1px 2px var(--ink-0);
+    /* A dark halo keeps the label legible over any pool colour. */
+    text-shadow:
+      0 0 3px var(--ink-0),
+      0 0 6px var(--ink-0),
+      0 1px 2px var(--ink-0);
     hyphens: auto;
     pointer-events: none;
   }
