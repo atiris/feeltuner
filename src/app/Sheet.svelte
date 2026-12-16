@@ -17,7 +17,12 @@
   let dialog: HTMLElement | undefined = $state();
 
   $effect(() => {
+    // Closing hands the focus back to what opened the sheet.
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     dialog?.querySelector<HTMLElement>('input, textarea, button')?.focus();
+    return () => {
+      if (opener?.isConnected) opener.focus();
+    };
   });
 </script>
 

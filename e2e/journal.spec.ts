@@ -100,3 +100,18 @@ test('a long journal opens on its newest days and pages back to an old entry', a
   await expect(page.getByLabel('A note for yourself')).toHaveValue('the very first entry');
   expect(errors).toEqual([]);
 });
+
+test('closing the entry sheet returns focus to the journal row', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/#/log');
+  await page.getByLabel('Search a feeling').fill('calm');
+  await page.locator('.tile[data-concept="calm"]').click();
+  await page.goto('/#/journal');
+  const row = page.locator('.row[data-entry]').first();
+  await row.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await expect(row).toBeFocused();
+});

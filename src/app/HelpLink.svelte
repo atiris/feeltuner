@@ -9,34 +9,37 @@
   let { topic }: Props = $props();
 </script>
 
-<a class="help" href={helpHref(topic)} aria-label={t('helpcenter.open')} title={t('helpcenter.open')}>?</a>
+<a class="help" href={helpHref(topic)} aria-label={t('helpcenter.open')} title={t('helpcenter.open')}><span>?</span></a>
 
 <style>
+  /* A 44 px target around the small mark. */
   .help {
     display: inline-grid;
     place-items: center;
     flex: none;
-    width: 1.6rem;
-    height: 1.6rem;
-    margin-left: 0.4rem;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin: -0.55rem -0.55rem -0.55rem -0.15rem;
     vertical-align: middle;
-    border-radius: 50%;
-    border: 1px solid rgb(255 255 255 / 0.3);
     color: var(--text-dim);
     font-size: var(--fs-0);
     font-weight: 600;
     text-decoration: none;
-    position: relative;
   }
-  /* A 44 px touch target around the small mark. */
-  .help::before {
-    content: '';
-    position: absolute;
-    inset: -0.6rem;
+  .help span {
+    display: grid;
+    place-items: center;
+    width: 1.6rem;
+    height: 1.6rem;
+    border-radius: 50%;
+    border: 1px solid rgb(255 255 255 / 0.3);
   }
   .help:hover,
   .help:focus-visible {
     color: var(--text);
+  }
+  .help:hover span,
+  .help:focus-visible span {
     border-color: var(--text);
   }
 </style>

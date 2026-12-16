@@ -159,9 +159,14 @@ export async function sealFor(
   return out;
 }
 
+/** Whether the bytes have the shape of an envelope of this version, for anyone. */
+export function isEnvelope(bytes: Uint8Array): boolean {
+  return bytes.length > HEADER_BYTES + IV_BYTES && bytes[0] === ENVELOPE_VERSION;
+}
+
 /** The sender's key id, read before decrypting to find its public key. Null when it is no envelope for me. */
 export function envelopeSender(me: Identity, bytes: Uint8Array): string | null {
-  if (bytes.length <= HEADER_BYTES + IV_BYTES || bytes[0] !== ENVELOPE_VERSION) return null;
+  if (!isEnvelope(bytes)) return null;
   if (b64url(bytes.subarray(1 + ID_BYTES, HEADER_BYTES)) !== me.id) return null;
   return b64url(bytes.subarray(1, 1 + ID_BYTES));
 }

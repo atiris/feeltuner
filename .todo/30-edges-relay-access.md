@@ -11,7 +11,7 @@ Fix the findings F08-F13 of scenario 5 by root cause, then re-run the whole scen
 (review subagent on another model) per AGENTS.md.
 
 ### Step 1 - Fix the findings
-- [ ] Fix F08-F13, highest severity first; an e2e for F09 (relay down: send falls back
+- [x] Fix F08-F13, highest severity first; an e2e for F09 (relay down: send falls back
       to a file) and F11 (focus returns to the opener); tick each.
 
 ### Step 2 - Re-run and finish the fixes [opus]
@@ -20,29 +20,29 @@ Fix the findings F08-F13 of scenario 5 by root cause, then re-run the whole scen
 
 ## Findings
 
-- [ ] F08 P2 - Two relay pulls run at once (the app's news pull and the People page pull):
+- [x] F08 P2 - Two relay pulls run at once (the app's news pull and the People page pull):
       both fetch the same inbox item, both receive it, the second DELETE answers 404 and
       logs a console error. Where: P04, `RelayAdapter.pullSnapshots` in `src/sync/relay.ts`,
       callers `people-news.svelte.ts` and `People.svelte`. Expected: one pull at a time
       per profile, an item handled once, no console error.
-- [ ] F09 P1 - With the relay on but unreachable, "Send my state" says only "Something
+- [x] F09 P1 - With the relay on but unreachable, "Send my state" says only "Something
       went wrong. Try it again." and offers no QR or file, so the local exchange does not
       work until the person finds the relay switch (A12 fails). Where: P04 S4, `send` in
       `People.svelte` / `RelayAdapter.pushSnapshot`. Expected: fall back to the QR/file
       hand-over with a calm word that the server is not reachable (the silent `shareOut`
       keeps its pending retry).
-- [ ] F10 P3 - A state file sealed for someone else (Tomas's file opened by Zuzana, who
+- [x] F10 P3 - A state file sealed for someone else (Tomas's file opened by Zuzana, who
       is paired with Ema) says "This state is from someone you have not paired with yet."
       Where: P04, `receive` in `src/data/peers.ts` (`envelopeSender` is null when the
       recipient is not me). Expected: "This state is meant for someone else." (EN/SK).
-- [ ] F11 P2 - Closing a sheet (Escape or close) leaves focus on `<body>`, not on what
+- [x] F11 P2 - Closing a sheet (Escape or close) leaves focus on `<body>`, not on what
       opened it (journal row). Where: P05 A13, `Sheet.svelte`. Expected: focus returns to
       the opener. (Trap and Escape themselves work: 0 of 40 tabs left the sheet.)
-- [ ] F12 P3 - Touch targets under 44 px at 360x740: settings switches (`LiquidToggle`)
+- [x] F12 P3 - Touch targets under 44 px at 360x740: settings switches (`LiquidToggle`)
       58x32, the help "?" button 26x26 on tune and city, the area chips and the remove
       feeling button in the entry sheet 40 px high. Where: P05 A16. Expected: >= 44 px hit
       area (padding or a pseudo-element, the look may stay).
-- [ ] F13 P3 - A tampered snapshot through the relay is dropped silently (state unchanged,
+- [x] F13 P3 - A tampered snapshot through the relay is dropped silently (state unchanged,
       no word), while the same by file says "This code could not be read." Where: P04 A11,
       `pull` in `People.svelte`. Expected: a plain status that something from the server
       could not be read and was dropped.
@@ -72,3 +72,6 @@ reach the prompt, off means no more prompts, no console error.
 ## Finish
 `npm run check`, `npm test`, `npm run build`, `npm run e2e`, `git diff --check`;
 push (deploys to feeltuner.com), `gh run list` green.
+
+## Progress
+- Step 1 done. Decisions: pulls are serialised per profile in `RelayAdapter` (handed-in files never wait for the queue); `receive` got kind `foreign` (envelope-shaped but not for me; malformed stays `invalid`, `isEnvelope` in crypto); send falls back to QR/file only when the server never answered (a `RelayError` keeps "went wrong"); help mark, toggle (now 44 px tall, bigger pill), area chips and remove button got real 44 px boxes. Review subagent (opus) findings fixed. e2e added: relay-unreachable send, focus returns to journal row. Not fixed: `pullNews` ignores `invalid` items (status only on the People page).

@@ -4,6 +4,7 @@ import {
   createIdentity,
   encodeCard,
   envelopeSender,
+  isEnvelope,
   openFrom,
   readCard,
   safetyCode,
@@ -128,6 +129,7 @@ export type Received =
   | { kind: 'self' }
   | { kind: 'snapshot'; peer: Peer; stale: boolean }
   | { kind: 'unknown' }
+  | { kind: 'foreign' }
   | { kind: 'invalid' };
 
 /**
@@ -143,7 +145,8 @@ export async function receive(db: Db, profileId: string, msg: Assembled, now = D
       return card.id === me.id ? { kind: 'self' } : { kind: 'card', card };
     }
     const from = envelopeSender(me, msg.bytes);
-    const peer = from ? await db.get('peers', recordId(profileId, from)) : undefined;
+    if (!from) return isEnvelope(msg.bytes) ? { kind: 'foreign' } : { kind: 'invalid' };
+    const peer = await db.get('peers', recordId(profileId, from));
     if (!peer) return { kind: 'unknown' };
     const plain = await inflate(await openFrom(me, unb64url(peer.publicKey), msg.bytes));
     const read = readSnapshot(JSON.parse(new TextDecoder().decode(plain)), now);

@@ -30,15 +30,13 @@
 
 <style>
   .toggle {
-    --w: 3.6rem;
-    --h: 2rem;
-    --d: 1.5rem;
+    --w: 4.4rem;
+    --h: 2.75rem;
+    --d: 2.1rem;
     position: relative;
     flex: none;
     width: var(--w);
     height: var(--h);
-    /* Touch target of at least 44 px around the visual pill. */
-    margin: 0.4rem 0;
     padding: 0;
     border-radius: 999px;
     border: 1px solid rgb(255 255 255 / 0.22);
@@ -48,11 +46,6 @@
     transition:
       background var(--dur-pour) var(--ease-out),
       border-color var(--dur-pour) var(--ease-out);
-  }
-  .toggle::before {
-    content: '';
-    position: absolute;
-    inset: -0.4rem 0;
   }
   .toggle.on {
     background: color-mix(in oklab, var(--c-calm) 42%, transparent);

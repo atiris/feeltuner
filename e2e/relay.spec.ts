@@ -202,3 +202,27 @@ test('a flagged entry and one diary note reach the partner without a send tap', 
   await expect(b.locator('.peer').filter({ hasText: 'Alex' })).toContainText('thank you for tonight');
   await context.close();
 });
+
+test('with the relay unreachable, send falls back to the code and the file', async ({ page: a, browser }, info) => {
+  test.skip(!ready, 'needs ../feeltuner-server with a .env');
+  const url = await startRelay(info.project.name === 'mobile' ? 8799 : 8800);
+  const context = await browser.newContext({ baseURL: info.project.use.baseURL, viewport: a.viewportSize() });
+  const b = await context.newPage();
+  await b.addLocatorHandler(b.getByTestId('firstrun-skip'), (skip) => skip.click());
+  for (const p of [a, b]) await p.emulateMedia({ reducedMotion: 'reduce' });
+
+  await enableRelay(a, url);
+  await enableRelay(b, url);
+  for (const p of [a, b]) await p.goto('/#/people');
+  await a.getByTestId('people-mine').click();
+  await addPeer(b, await saveCode(a), 'Alex');
+  await b.getByTestId('people-mine').click();
+  await addPeer(a, await saveCode(b), 'Bea');
+
+  relay?.kill();
+  await a.locator('.peer').filter({ hasText: 'Bea' }).getByTestId('people-send').click();
+  await expect(a.getByTestId('people-status')).toContainText('not reachable');
+  await expect(a.getByTestId('qr-code')).toBeVisible();
+  await expect(a.getByTestId('people-save')).toBeVisible();
+  await context.close();
+});

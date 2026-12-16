@@ -101,7 +101,7 @@
     gap: 0.4rem;
   }
   .chip {
-    min-height: 2.5rem;
+    min-height: 2.75rem;
     padding: 0 0.9rem;
     font: inherit;
     font-size: var(--fs-0);

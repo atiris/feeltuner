@@ -24,6 +24,7 @@ const isInbox = (raw: unknown): raw is { items: InboxItem[] } =>
 export class RelayAdapter implements SyncAdapter {
   private readonly local = new LocalAdapter();
   private readonly clients = new Map<string, RelayClient>();
+  private readonly pulls = new Map<string, Promise<void>>();
 
   constructor(
     readonly url: string,
@@ -63,8 +64,16 @@ export class RelayAdapter implements SyncAdapter {
     return { via: 'sent' };
   }
 
+  /** One pull at a time per profile: two readers of the same inbox would both take an item and the second delete would fail. */
   async pullSnapshots(profileId: string, incoming: Assembled[] = []): Promise<Received[]> {
+    // What the person handed in never waits for the relay.
     const handed = await this.local.pullSnapshots(profileId, incoming);
+    const run = (this.pulls.get(profileId) ?? Promise.resolve()).then(() => this.pullOnce(profileId, handed, incoming.length > 0));
+    this.pulls.set(profileId, run.then(() => undefined, () => undefined));
+    return run;
+  }
+
+  private async pullOnce(profileId: string, handed: Received[], wasHandedIn: boolean): Promise<Received[]> {
     const db = await getDb();
     const client = await this.client(db, profileId);
     let inbox: unknown;
@@ -72,7 +81,7 @@ export class RelayAdapter implements SyncAdapter {
       inbox = await client.call('GET', '/v1/snapshots');
     } catch (e) {
       // What the person just handed in (a pairing or state file) never depends on the relay.
-      if (incoming.length) return handed;
+      if (wasHandedIn) return handed;
       throw e;
     }
     if (!isInbox(inbox)) return handed;

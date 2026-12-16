@@ -16,6 +16,7 @@
   import type { Delivery } from '../sync/adapter';
   import { unb64url, type PairingCard } from '../sync/crypto';
   import { Assembler, type Assembled } from '../sync/qr';
+  import { LocalAdapter } from '../sync/local-adapter';
   import { RelayError } from '../sync/relay-client';
   import { currentLang, t, type MessageKey } from './i18n.svelte';
   import { adapter, loadRelay, relayConfig, relayOrNull } from './relay-state.svelte';
@@ -99,6 +100,7 @@
     try {
       const got = await adapter().pullSnapshots(activeId());
       if (got.some((r) => r.kind === 'snapshot' || r.kind === 'talk')) await load();
+      if (got.some((r) => r.kind === 'invalid')) status = t('people.relayUnreadable');
     } catch (e) {
       // Offline or the server is down: the next round tries again; a wrong clock needs the person.
       if (e instanceof RelayError && e.status === 401 && e.message === 'stale') status = t('people.clock');
@@ -148,12 +150,25 @@
     return show(() => adapter().pair(p.id, p.name, p.hue), (frames) => ({ kind: 'mine', frames }));
   };
 
-  const send = (peer: Peer): Promise<void> =>
-    show(
-      () => adapter().pushSnapshot(activeId(), $state.snapshot(peer)),
+  async function send(peer: Peer): Promise<void> {
+    let offline = false;
+    await show(
+      async () => {
+        try {
+          return await adapter().pushSnapshot(activeId(), $state.snapshot(peer));
+        } catch (e) {
+          // The server is not reachable (it never answered): the QR or file hand-over still works.
+          if (!reachable(peer) || e instanceof RelayError) throw e;
+          const frames = await new LocalAdapter().pushSnapshot(activeId(), $state.snapshot(peer));
+          offline = true;
+          return frames;
+        }
+      },
       (frames) => ({ kind: 'send', peer, frames }),
       async () => void (await adapter().notify(activeId(), $state.snapshot(peer), 'state')),
     );
+    if (offline) status = t('people.offline');
+  }
 
   /** Sends a talk request or answer through the relay and shows it in the list. */
   async function talk(peer: Peer, body: Parameters<ReturnType<typeof adapter>['sendTalk']>[2], done: string): Promise<void> {
@@ -199,7 +214,7 @@
       await load();
       return;
     }
-    status = t(r.kind === 'self' ? 'people.self' : r.kind === 'unknown' ? 'people.unknown' : 'people.unreadable');
+    status = t(r.kind === 'self' ? 'people.self' : r.kind === 'unknown' ? 'people.unknown' : r.kind === 'foreign' ? 'people.foreign' : 'people.unreadable');
   }
 
   async function openFile(): Promise<void> {

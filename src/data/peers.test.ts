@@ -55,7 +55,7 @@ describe('peers', () => {
     expect(stored?.snapshot.entries[0]).toMatchObject({ note: 'a walk helped', talk: true });
     // The same snapshot again changes nothing; a stranger cannot read it.
     expect(await receive(b, 'p', assemble(frames))).toMatchObject({ stale: true });
-    expect(await receive(c, 'p', assemble(frames))).toEqual({ kind: 'unknown' });
+    expect(await receive(c, 'p', assemble(frames))).toEqual({ kind: 'foreign' });
 
     await wipeProfile(b, 'p');
     expect(await listPeers(b, 'p')).toEqual([]);
