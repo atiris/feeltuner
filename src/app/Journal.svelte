@@ -18,6 +18,7 @@
   import { currentLang, t, type MessageKey } from './i18n.svelte';
   import Pond, { type PondPool } from './Pond.svelte';
   import { routeHref } from './routes';
+  import { shareOut } from './share-out';
   import { pourIntoDrop } from './stage.svelte';
   import { showToast } from './toast-state.svelte';
 
@@ -105,7 +106,9 @@
   }
 
   async function saveEdited(next: Entry, from: DOMRect | undefined): Promise<void> {
+    const shared = next.shareLevel !== 'private' || openEntry?.shareLevel !== 'private';
     dock.mood = await updateEntry(await getDb(), next);
+    if (shared) void shareOut({ talk: next.talk === true && openEntry?.talk !== true });
     const lead = next.feelings.reduce((a, b) => (b.intensity > a.intensity ? b : a));
     pourIntoDrop(from, lead.conceptId);
     openEntry = null;

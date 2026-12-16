@@ -3,6 +3,7 @@
   import { updateEntry } from '../data/entries';
   import { cleanOther, type AreaId } from '../domain/area';
   import type { Entry } from '../domain/entry';
+  import { shareOut } from './share-out';
   import AreaChips from './AreaChips.svelte';
   import { t } from './i18n.svelte';
 
@@ -29,6 +30,7 @@
         ...(text ? { areaOther: text } : {}),
       };
       await updateEntry(await getDb(), saved);
+      if (saved.shareLevel !== 'private') void shareOut();
       onsaved(saved);
       error = false;
     } catch {

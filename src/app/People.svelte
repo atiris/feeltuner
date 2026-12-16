@@ -20,6 +20,10 @@
   import { adapter, loadRelay, relayConfig, relayOrNull } from './relay-state.svelte';
   import DropDot from './DropDot.svelte';
   import PeopleNews from './PeopleNews.svelte';
+  import NeedChips from './NeedChips.svelte';
+  import { reachable, shareOut } from './share-out';
+  import { getNeedsStatus, setNeedsStatus } from '../data/share';
+  import { cleanNeeds } from '../domain/share';
   import { news, refreshNews } from './people-news.svelte';
   import QrCode from './QrCode.svelte';
   import QrScan from './QrScan.svelte';
@@ -46,16 +50,18 @@
   let codes = $state<Record<string, string>>({});
   let removing = $state<string | null>(null);
   let status = $state('');
+  /** My own "what helps me now" status. */
+  let myNeeds = $state<string[]>([]);
   let fileInput = $state<HTMLInputElement>();
 
   const msg = (key: string): string => t(key as MessageKey);
   const fill = (text: string, vars: Record<string, string>): string =>
     Object.entries(vars).reduce((s, [k, v]) => s.replace(`{${k}}`, v), text);
   const when = (time: number): string => new Date(time).toLocaleString(currentLang(), { dateStyle: 'medium', timeStyle: 'short' });
+  const clock = (time: number): string => new Date(time).toLocaleTimeString(currentLang(), { timeStyle: 'short' });
   const dot = (hue: number): string => `oklch(0.75 0.13 ${hue})`;
 
-  /** Whether this person can be reached through the relay that is on now. */
-  const reachable = (peer: Peer): boolean => relayConfig.enabled && !!peer.relay && peer.relay.url === relayConfig.url;
+
   const mine = (peerId: string): TalkMessage[] => talks.filter((m) => m.peerId === peerId);
   /** The answer to a request, by who gave it: `out` is mine, `in` is the peer's. */
   const answerTo = (peerId: string, replyTo: string, dir: 'in' | 'out'): TalkAnswer | undefined => {
@@ -71,6 +77,7 @@
     codes = Object.fromEntries(
       await Promise.all(peers.map(async (p) => [p.peerId, await pairSafetyCode(db, activeId(), unb64url(p.publicKey))])),
     );
+    myNeeds = (await getNeedsStatus(db, activeId()))?.needs ?? [];
     await refreshNews();
   }
 
@@ -206,6 +213,11 @@
     await load();
   }
 
+  async function saveNeeds(): Promise<void> {
+    await setNeedsStatus(await getDb(), activeId(), cleanNeeds($state.snapshot(myNeeds)));
+    void shareOut();
+  }
+
   async function remove(peer: Peer): Promise<void> {
     await deletePeer(await getDb(), peer.id);
     removing = null;
@@ -303,6 +315,14 @@
       </form>
     {/if}
 
+    {#if peers.length}
+      <section class="block" aria-labelledby="mine-title" data-testid="my-needs">
+        <h3 id="mine-title">{t('share.status.title')}</h3>
+        <p class="muted">{t('people.myNeedsHint')}</p>
+        <NeedChips bind:needs={myNeeds} onchange={() => void saveNeeds()} />
+      </section>
+    {/if}
+
     <section class="block" aria-labelledby="peers-title">
       <h3 id="peers-title">{t('people.list')}</h3>
       {#if !peers.length}
@@ -341,7 +361,9 @@
                 <p>
                   <span class="muted">{t('people.needs')}:</span>
                   {snap.needs.map((n) => msg(`need.${n}`)).join(', ')}
+                  {#if snap.needsTime}<span class="muted">{fill(t('people.needsSince'), { time: clock(snap.needsTime) })}</span>{/if}
                 </p>
+                {#if snap.needs.includes('space')}<p class="muted" data-testid="space-note">{t('people.spaceNote')}</p>{/if}
               {/if}
               {#if snap.entries.length}
                 <ul class="entries">

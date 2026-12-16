@@ -3,6 +3,7 @@
   import { updateEntry } from '../data/entries';
   import type { BodyMark } from '../domain/body';
   import type { Entry } from '../domain/entry';
+  import { shareOut } from './share-out';
   import BodyMap from './BodyMap.svelte';
   import { t } from './i18n.svelte';
 
@@ -26,6 +27,7 @@
     try {
       const saved = { ...$state.snapshot(entry), body: next };
       await updateEntry(await getDb(), saved);
+      if (saved.shareLevel !== 'private') void shareOut();
       onsaved(saved);
       error = false;
     } catch {

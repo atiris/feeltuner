@@ -1,3 +1,4 @@
+import { shareOut } from './share-out';
 import type { Db } from '../data/db';
 import { listEntries, saveEntry } from '../data/entries';
 import type { Entry, Mood } from '../domain/entry';
@@ -32,6 +33,7 @@ export function dismissReward(): void {
 export async function saveRewarded(db: Db, entry: Entry, mood: Mood): Promise<void> {
   const list = await listEntries(db, entry.profileId).catch(() => null);
   await saveEntry(db, entry, mood);
+  if (entry.shareLevel !== 'private') void shareOut({ talk: entry.talk === true });
   if (!list) return;
   const got = earned(rewards(list), rewards([...list, entry]));
   if (!got.day && !got.blends.length) return;

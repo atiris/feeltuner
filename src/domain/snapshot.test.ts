@@ -77,6 +77,13 @@ describe('snapshot', () => {
     expect(closeAdvice(s)).toBeNull();
   });
 
+  it('sends a needs status with its time and drops one older than a day', () => {
+    const fresh = buildSnapshot([], { needs: ['reassure'], time: NOW - H }, NOW);
+    expect(fresh).toMatchObject({ needs: ['reassure'], needsTime: NOW - H });
+    expect(readSnapshot(JSON.parse(JSON.stringify(fresh)), NOW)).toEqual(fresh);
+    expect(buildSnapshot([], { needs: ['reassure'], time: NOW - 25 * H }, NOW)).toEqual({ time: NOW, district: null, entries: [], needs: [] });
+  });
+
   it('reads back a valid snapshot and drops what it does not know', () => {
     const s = buildSnapshot([entry('a', 'full', H, { talk: true, needs: ['heard'] })], { needs: ['time'], time: NOW }, NOW);
     expect(readSnapshot(JSON.parse(JSON.stringify(s)), NOW)).toEqual(s);

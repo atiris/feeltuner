@@ -91,7 +91,7 @@ Pairing and connection
    WHY: help call loop; voice "a tap gave no confirmation". Keeps: server unchanged
    (sealed talk blobs). Files: `data/talks.ts` (+test), `People.svelte`,
    `PeopleNews.svelte`, locales. Check: unit test of the answer sets; part of e2e 1.
-3. [ ] **With the relay on, sharing goes out by itself** - WHAT: after an entry is
+3. [x] **With the relay on, sharing goes out by itself** - WHAT: after an entry is
    saved or edited with a shared level, or the needs status changes, a sealed snapshot
    goes silently to every person reachable through the relay; an entry flagged
    "let's talk" also wakes the partner with the talk notification. Plain state never
@@ -106,7 +106,7 @@ Pairing and connection
    Keeps: one optional tap, hidden for people who never paired. Files: `AreaAfter.svelte`
    (or the step that ends the quick log), `QuickLog.svelte`, `KidLog` untouched (kids
    never share). Check: audit row.
-5. [ ] **Needs are about now** - WHAT: the needs status is set on the people page too
+5. [x] **Needs are about now** - WHAT: the needs status is set on the people page too
    (my own card on top); it carries its time, the partner reads "od 14:20", and a
    status older than 24 h is not sent; a new need "Uistenie, že sme v poriadku"
    (reassurance); the partner's view of "space" says it is not about them. WHY:

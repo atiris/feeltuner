@@ -8,6 +8,7 @@
   import NeedChips from './NeedChips.svelte';
   import { chooseShareDefault, ownerHasPin } from './profile-state.svelte';
   import { routeHref } from './routes';
+  import { shareOut } from './share-out';
   import { activeId, session } from './session.svelte';
   import ShareLevelPicker from './ShareLevelPicker.svelte';
 
@@ -21,8 +22,10 @@
       .catch(() => {});
   });
 
-  const saveNeeds = async (): Promise<void> =>
-    setNeedsStatus(await getDb(), activeId(), cleanNeeds($state.snapshot(needs)));
+  async function saveNeeds(): Promise<void> {
+    await setNeedsStatus(await getDb(), activeId(), cleanNeeds($state.snapshot(needs)));
+    void shareOut();
+  }
 </script>
 
 <section class="block" data-testid="share-settings" aria-labelledby="share-settings-title">

@@ -3,7 +3,7 @@ export const SHARE_LEVELS = ['private', 'district', 'feeling', 'full'] as const;
 export type ShareLevel = (typeof SHARE_LEVELS)[number];
 
 /** "What helps me now", love-language style needs; ids are language neutral. */
-export const NEEDS = ['presence', 'touch', 'words', 'help', 'time', 'space', 'heard'] as const;
+export const NEEDS = ['presence', 'touch', 'words', 'help', 'time', 'space', 'heard', 'reassure'] as const;
 export type Need = (typeof NEEDS)[number];
 
 export const isShareLevel = (v: unknown): v is ShareLevel => (SHARE_LEVELS as readonly unknown[]).includes(v);

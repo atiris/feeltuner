@@ -35,6 +35,16 @@ export interface Snapshot {
   entries: SharedEntry[];
   /** The "what helps me now" status. */
   needs: Need[];
+  /** When the status was set; only with `needs`. */
+  needsTime?: number;
+}
+
+/** A status older than this is no longer "now" and stays out of a snapshot. */
+export const STATUS_HOURS = 24;
+
+function statusFields(status: NeedsStatus | null, now: number): { needs: Need[]; needsTime?: number } {
+  const needs = status && status.time >= now - STATUS_HOURS * 3_600_000 && status.time <= now ? cleanNeeds(status.needs) : [];
+  return needs.length && status ? { needs, needsTime: status.time } : { needs: [] };
 }
 
 export function buildSnapshot(
@@ -65,7 +75,7 @@ export function buildSnapshot(
           ...(areas ? { areas } : {}),
         };
       }),
-    needs: cleanNeeds(status?.needs ?? []),
+    ...statusFields(status, now),
   };
 }
 
@@ -110,6 +120,7 @@ export function readSnapshot(raw: unknown, now: number, m: Model = defaultModel)
     district: typeof r.district === 'string' && m.districts.some((d) => d.id === r.district) ? r.district : null,
     entries: entries.sort((a, b) => b.time - a.time),
     needs: cleanNeeds(strings(r.needs)),
+    ...(isTime(r.needsTime, now) && cleanNeeds(strings(r.needs)).length ? { needsTime: r.needsTime } : {}),
   };
 }
 

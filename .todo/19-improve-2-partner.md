@@ -51,3 +51,10 @@ in `../feeltuner-server`; the dev server may already run on 5180 (reuse it).
 ## Finish
 `npm run check`, `npm test`, `npm run build`, `npm run e2e`, `git diff --check`;
 push (deploys to feeltuner.com), `gh run list` green, the live site opens at 390x844.
+
+Progress (step 2, 2026-12-16): decisions 1, 2, 3, 5, 6 done and pushed (`PeopleNews.svelte`,
+`people-news.svelte.ts`, `share-out.ts`; e2e help call answered from home). Left: 4 (share in
+the check-in), 7 (diary), 8 (backlog: relay push check, device expiry in `../feeltuner-server`),
+the e2e "flagged entry reaches the partner without send" for 3, then the audit re-run.
+Decision: `shareOut` runs only for entries shared at any level (and edits that were shared), so
+private logging never touches the relay. The people page also keeps its own 15 s pull.
