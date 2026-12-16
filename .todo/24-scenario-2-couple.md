@@ -29,10 +29,10 @@ Story:
       response, EN/SK texts), budgets (quick log <= 10 s, taps). Simulated days use
       the Playwright clock (`page.clock`) or the app's own date seam; the relay runs
       from `../feeltuner-server` compose where the story needs it.
-- [ ] Run it per the `scenario-run` skill with the Playwright MCP at 390x844 (desktop
+- [x] Run it per the `scenario-run` skill with the Playwright MCP at 390x844 (desktop
       where the story says), but triage differs: every defect, gap or awkward moment
       goes into `## Findings` below (symptom, where, severity), nothing elsewhere.
-- [ ] Fix right away what is trivial; commit the scenario and findings.
+- [x] Fix right away what is trivial; commit the scenario and findings.
 
 Progress (2026-12-16, session 1): scenario written and committed. Run done through P01,
 P02 and P03 (needs set; A04, A05 seen). Setup: `npm run build`, `npm run preview -- --port
@@ -61,6 +61,15 @@ P08 and P09. P08 needs the body marks redone: a region tap alone makes no mark, 
 of this run were never saved - log Marek anger + chest and hurt + stomach with a sensation,
 then read City -> Patterns ("Kde pocity bývajú"). Run artefact, not a defect: moving the
 clock backwards made Marek's needs snapshot older than Lena's copy, so it was dropped.
+
+Progress (2026-12-16, session 3): P08 and P09 run in fresh contexts without the relay
+(drivers `.playwright-mcp/p08.js`, `p08b.js`, `p09.js`, gitignored; pairing and states by
+file). A12 ok: chest (tight, anger family) and stomach (heavy, loss family) show on the
+Patterns figure and list once 5 entries exist, Partner is its own cause, no diary; the
+summary text was misleading (F07). "Hurt" maps to Sadness by alias (by design). A13 ok
+after F08; answers are app text and show in the reader's language; F03 seen again (Marek
+needs space, Lena's advice says "ask what felt unfair"). No console errors on either
+phone. The help call button shows only with the relay on (by design: it needs a push).
 
 ### Step 2 - Fix the findings
 - [ ] Fix every open finding by root cause, highest severity first, plus the touched
@@ -109,6 +118,14 @@ clock backwards made Marek's needs snapshot older than Lena's copy, so it was dr
       the receiver (`src/app/People.svelte` `snap.needs`) never checks `needsTime` against
       its own clock. Expected: hide needs older than `STATUS_HOURS` on the receiving side,
       and show the day when the status is not from today.
+- [x] F07 P3 - Stats "Where feelings live" line "stomach - heavy, 2x" reads as "heavy twice"
+      while 2 counts all marks of the region (one heavy, one warm) (P08). Fixed: text
+      `stats.body.place` "{region}: {n}x, most often {sensation}" (EN/SK).
+- [x] F08 P3 - SK texts on People (P09): "Štvrť: Búrková štvrť" repeats the word, "{name} sme
+      poprosili / zavolali" is wrong Slovak with a nominative name, "nie o vás dvoch" loses
+      the EN "not about you", "Žiadosť o rozhovor o:" is clumsy. Fixed in the locales:
+      "V meste" / "In the city", "{name} dostane tvoju prosbu o rozhovor.", "... volanie o
+      pomoc.", "nie o tebe", "Chceš sa porozprávať o:".
 
 ## Finish
 `npm run check`, `npm test`, `npm run build`, `npm run e2e`, `git diff --check`;
