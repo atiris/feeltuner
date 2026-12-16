@@ -1,4 +1,5 @@
 import { INTENSITY_DEFAULT } from '../domain/entry';
+import { cleanSources, type Source } from '../domain/sources';
 import {
   emptyBodyLog,
   emptyContext,
@@ -121,6 +122,8 @@ export interface DayState {
   anchor: string;
   wins: string[];
   gratitude: string[];
+  /** What gave (+) or took (-) energy that day. */
+  sources: Source[];
   /** Rows the person finished or skipped in this sitting, and the ones that rest after repeated skips. */
   done: AnchorRow[];
   skipped: AnchorRow[];
@@ -128,7 +131,7 @@ export interface DayState {
 }
 
 function emptyDay(key: string): DayState {
-  return { key, ratings: [], note: null, anchor: '', wins: [], gratitude: [], done: [], skipped: [], resting: [] };
+  return { key, ratings: [], note: null, anchor: '', wins: [], gratitude: [], sources: [], done: [], skipped: [], resting: [] };
 }
 
 const fresh = () => ({
@@ -240,7 +243,7 @@ export async function openDay(key: string): Promise<void> {
     if (composer.day.key === key) {
       const resting = restingRows(await getAnchorSkips(db, activeId()), dayKeyOf(Date.now()));
       const texts = { anchor: saved?.anchor ?? '', wins: saved?.wins ?? [], gratitude: saved?.gratitude ?? [] };
-      Object.assign(composer.day, texts, { resting });
+      Object.assign(composer.day, texts, { resting, sources: cleanSources(saved?.sources) });
     }
     // The private sex rating rejoins the plain ones only while the profile is open.
     const sex = featureOn('sex') ? await getDaySex(db, activeId(), key).catch(() => undefined) : undefined;

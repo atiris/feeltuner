@@ -7,6 +7,7 @@
   import { dock } from './dock-state.svelte';
   import { installedNow } from './install.svelte';
   import { news } from './people-news.svelte';
+  import { boundaryUi } from './boundary-state.svelte';
   import { enterGuest, featureOn, ownerHasPin, roster, switcher } from './profile-state.svelte';
   import { currentRoute, openRoute } from './router.svelte';
   import { helpHref, journalHref, routeHref, settingsHref, type SettingsSection } from './routes';
@@ -78,7 +79,10 @@
         color: 'var(--c-calm)',
         items:
           adult && !guest && featureOn('sharing')
-            ? [{ id: 'people', label: t('menu.people'), href: routeHref('people'), badge: news.open.length, current: currentRoute() === 'people' }]
+            ? [
+                { id: 'people', label: t('menu.people'), href: routeHref('people'), badge: news.open.length, current: currentRoute() === 'people' },
+                ...(featureOn('boundaries') && news.peers ? [{ id: 'boundary', label: t('boundary.title'), run: () => (boundaryUi.open = true) }] : []),
+              ]
             : [],
       },
       {

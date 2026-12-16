@@ -6,6 +6,7 @@ import { needsSafetyCard, usuallyHelps } from './whatnow';
 import { cleanAreas, type AreaId } from './area';
 import type { Circle } from './people';
 import type { RelationshipNeed } from './share';
+import type { Source } from './sources';
 
 /** The life areas a circle's tension speaks for. */
 const CIRCLE_AREAS: Record<Circle, readonly AreaId[]> = { family: ['family'], around: ['work', 'friends'] };
@@ -33,6 +34,11 @@ export interface SupportInput {
   partnerNeeds?: readonly RelationshipNeed[];
   /** Days with an anchor or a win in the last 14 days (`anchorDaysCount`); a rule signal only, never a text. */
   anchorDays?: number;
+  /**
+   * Energy sources: the tags of the last 3 days with their sign, and the profile's top `+`
+   * tags with the district they went with (`topPlusSources`). Built-in tag ids only.
+   */
+  sources?: { recent: readonly Source[]; plus: readonly { tag: string; district: string }[] };
   /** Past entries carrying "did it help?" taps. */
   history: readonly Entry[];
   audience: SupportFor;
@@ -52,6 +58,15 @@ export const MAX_SCENARIOS = 3;
 const ANCHOR_DAYS_ENOUGH = 2;
 const ANCHOR_SCENARIOS: readonly string[] = ['savor_it', 'gratitude_three', 'save_what_worked'];
 const STRONG = 4;
+/** The scenario a `+` source points to; a tag without one only shapes the pattern texts. */
+export const SOURCE_SCENARIOS: Readonly<Record<string, string>> = {
+  nature: 'walk_outside',
+  movement: 'shake_it_out',
+  music: 'self_care_pause',
+  people_close: 'reach_out',
+};
+/** Districts from the hardest to the lightest; a tag that went with a lighter one than today's helped before. */
+const DISTRICT_RANK = ['storm', 'lowlands', 'mirror', 'crossroads', 'bright', 'harbor'];
 /** Safety states offer only these goals: the body first, then people. */
 const SAFETY_GOALS: readonly string[] = ['body', 'reconnect'];
 
@@ -111,6 +126,13 @@ export function reasonHits(s: Scenario, input: SupportInput, m: Model = defaultM
   if (t.areas?.includes('partner') && input.partnerNeeds?.length) hits.push([2.5, 'partner']);
   if (t.areasOften && areaCountThisWeek(input, t.areasOften.areas) >= t.areasOften.min) hits.push([2.5, 'area']);
   if (input.districtId && t.districts?.includes(input.districtId)) hits.push([1.5, 'district']);
+
+  const plus = input.sources?.plus.find((p) => SOURCE_SCENARIOS[p.tag] === s.id);
+  const recentPlus = input.sources?.recent.some((r) => r.sign === '+' && SOURCE_SCENARIOS[r.tag] === s.id);
+  if (plus || recentPlus) {
+    const better = !!plus && !!input.districtId && DISTRICT_RANK.indexOf(plus.district) > DISTRICT_RANK.indexOf(input.districtId);
+    hits.push(better ? [2, 'helped'] : [1.5, 'general']);
+  }
 
   const hasTriggers = Object.keys(t).some((k) => k !== 'intensity');
   if (hasTriggers && !hits.length) return [];

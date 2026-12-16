@@ -5,6 +5,8 @@ import type { Db } from './db';
 import { getIdentity, type Peer } from './peers';
 
 export const TOPIC_MAX = 120;
+/** The longest "contact me only if" text of a boundary. */
+export const CONTACT_IF_MAX = 80;
 export const ANSWERS = ['now', 'later', 'not-now'] as const;
 /** The answers to a help call: on my way, I will call, not now. */
 export const HELP_ANSWERS = ['coming', 'call', 'cant'] as const;
@@ -19,6 +21,10 @@ export type TalkBody =
   | { type: 'answer'; replyTo: string; answer: TalkAnswer }
   /** "I need you now." */
   | { type: 'help' }
+  /** "I need space until `until`" (epoch ms), with an optional "contact me only if". */
+  | { type: 'boundary'; until: number; contactIf?: string }
+  /** The sender ends a boundary early (`replyTo` is its id). */
+  | { type: 'boundary-end'; replyTo: string }
   /** One private record shared with this person only; no text, and the sender keeps no copy of its content. */
   | ({ type: 'record' } & SharedRecord);
 
@@ -56,6 +62,13 @@ function readBody(raw: unknown): (TalkBody & { msgId: string; time: number }) | 
   if (typeof r.id !== 'string' || !ID_RE.test(r.id) || typeof r.time !== 'number' || !Number.isFinite(r.time)) return null;
   const base = { msgId: r.id, time: r.time };
   if (r.type === 'help') return { ...base, type: 'help' };
+  if (r.type === 'boundary' && typeof r.until === 'number' && Number.isFinite(r.until)) {
+    const contactIf = typeof r.contactIf === 'string' ? r.contactIf.trim().slice(0, CONTACT_IF_MAX) : '';
+    return { ...base, type: 'boundary', until: r.until, ...(contactIf ? { contactIf } : {}) };
+  }
+  if (r.type === 'boundary-end' && typeof r.replyTo === 'string' && ID_RE.test(r.replyTo)) {
+    return { ...base, type: 'boundary-end', replyTo: r.replyTo };
+  }
   if (r.type === 'record' && r.record === 'partner') {
     const list = (v: unknown): RelationshipNeed[] => cleanRelationshipNeeds(Array.isArray(v) ? v : []);
     return { ...base, type: 'record', record: 'partner', miss: list(r.miss), give: list(r.give) };
@@ -84,7 +97,7 @@ const SHARED_TALK_MAX = 8;
  */
 export async function sharedTalks(db: Db, profileId: string, peer: Peer, now = Date.now()): Promise<unknown[]> {
   return (await listTalks(db, profileId))
-    .filter((m) => m.peerId === peer.peerId && m.dir === 'out' && (m.type === 'ask' || m.type === 'answer') && m.time >= now - SHARED_TALK_DAYS * 86_400_000)
+    .filter((m) => m.peerId === peer.peerId && m.dir === 'out' && m.type !== 'help' && m.type !== 'record' && m.time >= now - SHARED_TALK_DAYS * 86_400_000)
     .slice(0, SHARED_TALK_MAX)
     .map((m) => ({
       type: m.type,
@@ -92,6 +105,8 @@ export async function sharedTalks(db: Db, profileId: string, peer: Peer, now = D
       time: m.time,
       ...(m.type === 'ask' && m.topic ? { topic: m.topic } : {}),
       ...(m.type === 'answer' ? { replyTo: m.replyTo, answer: m.answer } : {}),
+      ...(m.type === 'boundary' ? { until: m.until, ...(m.contactIf ? { contactIf: m.contactIf } : {}) } : {}),
+      ...(m.type === 'boundary-end' ? { replyTo: m.replyTo } : {}),
     }));
 }
 
@@ -101,7 +116,7 @@ export async function ingestTalks(db: Db, profileId: string, peer: Peer, raw: un
   const tx = db.transaction('talks', 'readwrite');
   for (const item of Array.isArray(raw) ? raw.slice(0, SHARED_TALK_MAX) : []) {
     const body = readBody(item);
-    if (!body || (body.type !== 'ask' && body.type !== 'answer')) continue;
+    if (!body || body.type === 'help' || body.type === 'record') continue;
     const { msgId, time, ...rest } = body;
     const id = storeId(profileId, msgId);
     if (await tx.store.get(id)) continue;
@@ -169,6 +184,17 @@ export function unanswered(talks: readonly TalkMessage[]): TalkMessage[] {
   return talks
     .filter((m) => m.dir === 'in' && (m.type === 'help' || m.type === 'ask') && !answered.has(key(m.peerId, m.msgId)))
     .sort((a, b) => b.time - a.time);
+}
+
+/**
+ * The boundaries of one direction still in force at `now`: `in` are the ones paired people set
+ * (shown on the home screen), `out` the ones this profile set (it may end them early).
+ */
+export function activeBoundaries(talks: readonly TalkMessage[], dir: 'in' | 'out', now = Date.now()): (TalkMessage & { type: 'boundary' })[] {
+  const ended = new Set(talks.flatMap((m) => (m.type === 'boundary-end' && m.dir === dir ? [`${m.peerId}|${m.replyTo}`] : [])));
+  return talks
+    .filter((m): m is TalkMessage & { type: 'boundary' } => m.type === 'boundary' && m.dir === dir && m.until > now && !ended.has(`${m.peerId}|${m.msgId}`))
+    .sort((a, b) => a.until - b.until);
 }
 
 /** Every talk message of a profile, newest first. */

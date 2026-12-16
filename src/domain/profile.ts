@@ -2,24 +2,45 @@ import type { AreaId } from './area';
 import type { DayArea } from './day';
 import type { Entry, KeyEvent } from './entry';
 import type { ShareLevel } from './share';
+import { cutText } from './entry';
 
 export type ProfileKind = 'owner' | 'adult' | 'child' | 'guest';
 /** `core` shows the small kid-friendly set of feelings, `full` the whole model. */
 export type ProfileLevel = 'core' | 'full';
 
 /** Parts of the app a profile can switch off; each hides its own UI. */
-export const FEATURES = ['sharing', 'areas', 'sex', 'family', 'sound', 'reminders', 'diary', 'anchors'] as const;
+export const FEATURES = ['sharing', 'areas', 'sex', 'family', 'sound', 'reminders', 'diary', 'anchors', 'sources', 'boundaries'] as const;
 export type Feature = (typeof FEATURES)[number];
 /** Features that stay off until a profile switches them on (`Profile.on`); the rest are on until switched off. */
 export const OPT_IN_FEATURES: readonly Feature[] = ['sex'];
 /** Features kid mode never has, whatever the profile's switches say. */
-export const ADULT_FEATURES: readonly Feature[] = ['diary'];
+export const ADULT_FEATURES: readonly Feature[] = ['diary', 'boundaries'];
 
 /** Whether a profile has a feature on; kid mode never has an adult feature. */
 export const hasFeature = (p: Pick<Profile, 'on' | 'off'> & Partial<Pick<Profile, 'kind' | 'level'>>, feature: Feature): boolean => {
   if (ADULT_FEATURES.includes(feature) && p.kind && p.level && isKidMode({ kind: p.kind, level: p.level })) return false;
   return OPT_IN_FEATURES.includes(feature) ? !!p.on?.includes(feature) : !p.off?.includes(feature);
 };
+
+/** The circles a profile writes lasting boundaries for, up to `NEED_LINES_MAX` short lines each. */
+export const NEED_CIRCLES = ['family', 'partner', 'around'] as const;
+export type NeedCircle = (typeof NEED_CIRCLES)[number];
+export const NEED_LINES_MAX = 5;
+export const NEED_LINE_MAX = 120;
+
+/** Valid stored lines per circle: trimmed, cut, no empty ones, nothing for an empty circle. */
+export function cleanNeedLines(raw: unknown): Partial<Record<NeedCircle, string[]>> {
+  const out: Partial<Record<NeedCircle, string[]>> = {};
+  if (typeof raw !== 'object' || raw === null) return out;
+  for (const c of NEED_CIRCLES) {
+    const v = (raw as Record<string, unknown>)[c];
+    const lines = (Array.isArray(v) ? v : [])
+      .flatMap((x) => (typeof x === 'string' && x.trim() ? [cutText(x.trim(), NEED_LINE_MAX)] : []))
+      .slice(0, NEED_LINES_MAX);
+    if (lines.length) out[c] = lines;
+  }
+  return out;
+}
 
 export interface PinRecord {
   /** Base64 salt and PBKDF2 hash of the PIN. */
@@ -54,6 +75,10 @@ export interface Profile {
   on?: Feature[];
   /** The areas the day record rates (`dayAreasOf`); the defaults when unset. */
   dayAreas?: DayArea[];
+  /** The profile's own energy-source names (`cleanOwnTags`). */
+  ownTags?: string[];
+  /** "What I need from ..." per circle: private short lines, never sent unless the person copies them (`cleanNeedLines`). */
+  needLines?: Partial<Record<NeedCircle, string[]>>;
   createdAt: number;
 }
 

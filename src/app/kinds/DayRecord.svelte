@@ -4,6 +4,7 @@
   import { nextRow, rowsFor, type AnchorRow } from '../../domain/anchors';
   import { ANCHOR_ITEMS, ANCHOR_ITEM_MAX, ANCHOR_MAX } from '../../domain/entry';
   import { hasOverall } from '../../domain/day';
+  import SourceChips from '../SourceChips.svelte';
   import { composer, openDay } from '../composer-state.svelte';
   import { dock } from '../dock-state.svelte';
   import { featureOn } from '../profile-state.svelte';
@@ -141,6 +142,7 @@
       {/if}
     </div>
   {/each}
+  {#if featureOn('sources')}<SourceChips bind:sources={composer.day.sources} />{/if}
   {#if kept.length || current}
     <div class="anchors" data-role="day-anchors">
       {#each kept as row (row)}

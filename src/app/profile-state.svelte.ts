@@ -2,8 +2,9 @@ import { getDb } from '../data/db';
 import { latestMood } from '../data/entries';
 import * as store from '../data/profiles';
 import { dayAreasOf, type DayArea } from '../domain/day';
-import { GUEST_ID, OPT_IN_FEATURES, OWNER_ID, hasFeature, isKidMode, type Feature, type LockMinutes, type Profile } from '../domain/profile';
+import { GUEST_ID, OPT_IN_FEATURES, OWNER_ID, hasFeature, cleanNeedLines, isKidMode, type Feature, type LockMinutes, type NeedCircle, type Profile } from '../domain/profile';
 import type { ShareLevel } from '../domain/share';
+import { cleanOwnTags } from '../domain/sources';
 import { dock } from './dock-state.svelte';
 import { applyLangSetting, t, type LangSetting } from './i18n.svelte';
 import { dropKey, holdKey } from '../data/private-store';
@@ -70,6 +71,13 @@ export const chooseFeature = (feature: Feature, on: boolean): Promise<void> => {
   const rest = (session.profile[key] ?? []).filter((f) => f !== feature);
   return patchActive({ [key]: on === (key === 'on') ? [...rest, feature] : rest });
 };
+
+/** Saves the lasting "what I need" lines of one circle (`cleanNeedLines`). */
+export const chooseNeedLines = (circle: NeedCircle, lines: readonly string[]): Promise<void> =>
+  patchActive({ needLines: cleanNeedLines({ ...session.profile.needLines, [circle]: lines }) });
+
+/** Saves the profile's own energy-source names (`cleanOwnTags`). */
+export const chooseOwnTags = (names: readonly string[]): Promise<void> => patchActive({ ownTags: cleanOwnTags(names) });
 
 /** Adds or removes an area of the day record; `overall` always stays. */
 export const chooseDayArea = (area: DayArea, on: boolean): Promise<void> => {

@@ -4,6 +4,7 @@ import type { BodyMark } from './body';
 import { hasOverall, isDayKey, type DayRating } from './day';
 import type { Atmosphere } from './people';
 import type { ShareLevel } from './share';
+import type { Source } from './sources';
 
 export const INTENSITY_MIN = 1;
 export const INTENSITY_MAX = 5;
@@ -87,6 +88,8 @@ export interface Entry {
   personId?: string;
   /** `family` and `around`: warmth, tension, being heard and fairness, 1-5 each. */
   atmosphere?: Atmosphere;
+  /** What gave (+) or took (-) energy; any record but the diary and intimate ones, up to `SOURCES_MAX`. */
+  sources?: Source[];
   /** Epoch milliseconds of a soft delete; the record stays until it is purged. */
   deletedAt?: number;
 }

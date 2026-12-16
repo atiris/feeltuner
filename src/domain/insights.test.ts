@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Entry } from './entry';
-import { insights } from './insights';
+import { insights, sourcePatterns, topPlusSources } from './insights';
+import type { DayReward } from './rewards';
 
 const NOW = new Date(2026, 5, 20, 12).getTime();
 const DAY = 86_400_000;
@@ -58,5 +59,36 @@ describe('insights', () => {
     );
     const found = insights([...evening, ...morning], NOW);
     expect(found).toContainEqual({ kind: 'daypart', part: 'evening', n: 5, of: 5 });
+  });
+});
+
+describe('sourcePatterns', () => {
+  const key = (i: number) => `2026-06-${String(20 - i).padStart(2, '0')}`;
+  const reward = (i: number, district: string | null): DayReward => ({ key: key(i), tint: [], face: 'calm', district, seed: i });
+  const day = (i: number, sources: Entry['sources']): Entry =>
+    entry(i, { kind: 'day', day: key(i), feelings: [], sources });
+  const harbor = [0, 1, 2, 3, 4, 5].map((i) => reward(i, i < 4 ? 'harbor' : 'storm'));
+
+  it('counts the days a tag went with the leading district', () => {
+    const records = [0, 1, 2, 3, 4, 5].map((i) => day(i, [{ tag: 'nature', sign: '+' }]));
+    expect(sourcePatterns(records, harbor)).toEqual([{ tag: 'nature', sign: '+', district: 'harbor', n: 4, of: 6 }]);
+    expect(topPlusSources(records, harbor)).toEqual([{ tag: 'nature', district: 'harbor' }]);
+  });
+
+  it('shows nothing under five days and keeps signs apart', () => {
+    const few = [0, 1, 2, 3].map((i) => day(i, [{ tag: 'nature', sign: '+' }]));
+    expect(sourcePatterns(few, harbor)).toEqual([]);
+    const minus = [0, 1, 2, 3, 4].map((i) => day(i, [{ tag: 'screens', sign: '-' }]));
+    expect(sourcePatterns(minus, harbor)[0]).toMatchObject({ tag: 'screens', sign: '-', of: 5 });
+    expect(topPlusSources(minus, harbor)).toEqual([]);
+  });
+
+  it('uses the entry day for entries and skips days without a district and deleted records', () => {
+    const records = [
+      ...[0, 1, 2, 3, 4].map((i) => entry(i, { sources: [{ tag: 'sun', sign: '+' }] })),
+      entry(5, { sources: [{ tag: 'sun', sign: '+' }], deletedAt: 1 }),
+    ];
+    const days = harbor.map((d, i) => (i === 4 ? { ...d, district: null } : d));
+    expect(sourcePatterns(records, days)).toEqual([]);
   });
 });

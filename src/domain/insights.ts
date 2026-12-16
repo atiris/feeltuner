@@ -1,6 +1,9 @@
 import { cleanAreas, type AreaId } from './area';
 import type { BodyRegion, BodySensation } from './body';
 import { moodOf, type Entry } from './entry';
+import { dayKey } from './journal';
+import type { DayReward } from './rewards';
+import type { SourceSign } from './sources';
 import { GOALS, model as defaultModel, type FamilyId, type Goal, type Model } from './model';
 import { helpedKey } from './whatnow';
 
@@ -96,3 +99,55 @@ export function insights(entries: readonly Entry[], now: number, m: Model = defa
 
   return found.slice(0, SHOWN);
 }
+
+/** A source tag needs this many days behind its pattern. */
+export const SOURCE_PATTERN_MIN = 5;
+const SOURCE_PATTERNS_SHOWN = 3;
+
+/** "Tag + went with this district on `n` of `of` days": a count of days, never a cause. */
+export interface SourcePattern {
+  tag: string;
+  sign: SourceSign;
+  district: string;
+  n: number;
+  of: number;
+}
+
+/**
+ * Per tag and sign: the district that led on most of the days the tag was recorded, only
+ * where at least five of those days have a district and it led on at least half of them.
+ * `days` are the profile's reward days (`rewards(...).days`); best first.
+ */
+export function allSourcePatterns(records: readonly Entry[], days: readonly DayReward[]): SourcePattern[] {
+  const districtOfDay = new Map(days.flatMap((d) => (d.district ? [[d.key, d.district] as const] : [])));
+  const tagDays = new Map<string, Set<string>>();
+  for (const e of records) {
+    if (e.deletedAt !== undefined) continue;
+    const key = e.day ?? dayKey(e.time);
+    for (const s of e.sources ?? []) {
+      const id = `${s.sign}${s.tag}`;
+      tagDays.set(id, (tagDays.get(id) ?? new Set()).add(key));
+    }
+  }
+  const found: SourcePattern[] = [];
+  for (const [id, keys] of tagDays) {
+    const districts = [...keys].flatMap((k) => districtOfDay.get(k) ?? []);
+    if (districts.length < SOURCE_PATTERN_MIN) continue;
+    const counts = new Map<string, number>();
+    for (const d of districts) counts.set(d, (counts.get(d) ?? 0) + 1);
+    const [district, n] = [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0]!;
+    if (n * 2 >= districts.length) found.push({ tag: id.slice(1), sign: id[0] as SourceSign, district, n, of: districts.length });
+  }
+  return found.sort((a, b) => b.n / b.of - a.n / a.of || b.n - a.n || `${a.tag}${a.sign}`.localeCompare(`${b.tag}${b.sign}`));
+}
+
+/** The patterns shown on the stats page: the three most telling. */
+export const sourcePatterns = (records: readonly Entry[], days: readonly DayReward[]): SourcePattern[] =>
+  allSourcePatterns(records, days).slice(0, SOURCE_PATTERNS_SHOWN);
+
+/** The profile's most telling `+` tags with the district they went with, at most `max`. */
+export const topPlusSources = (records: readonly Entry[], days: readonly DayReward[], max = 3): { tag: string; district: string }[] =>
+  allSourcePatterns(records, days)
+    .filter((p) => p.sign === '+')
+    .slice(0, max)
+    .map(({ tag, district }) => ({ tag, district }));

@@ -9,7 +9,6 @@ is prose; the runner reads dependencies and slot eligibility from each plan's
 header (`Depends on:`, `Parallel: yes`, `Touches:`). A plan whose Touches overlap
 an earlier open plan waits, so independent plans sit early.
 
-- [P2] 61-sources-boundaries.md - energy tags and boundary cards
 - [P2] 78-relay-push-events.md - after 61 and server plan 02: answer and boundary pushes
 - [P2] 62-load-thought-parking.md - after 59, calm/focus areas and parked thoughts
 - [P2] 63-environment-compass.md - after 61, environment chips and the values compass

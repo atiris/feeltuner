@@ -1,6 +1,6 @@
 import { getDb } from '../data/db';
 import { listPeers, listSnapshots, type Peer } from '../data/peers';
-import { listTalks, unanswered, type TalkAnswer } from '../data/talks';
+import { activeBoundaries, listTalks, unanswered, type TalkAnswer } from '../data/talks';
 import { isKidMode } from '../domain/profile';
 import { adapter, loadRelay, relayConfig } from './relay-state.svelte';
 import { activeId, isGuest, session } from './session.svelte';
@@ -19,14 +19,23 @@ export interface OpenItem {
   peer: Peer;
 }
 
+/** A boundary a paired person set: "I need space until ...", shown until it ends. */
+export interface BoundaryItem {
+  id: string;
+  peer: Peer;
+  until: number;
+  contactIf?: string;
+}
+
 /**
  * Who this profile is paired with and what from them waits for an answer; `arrived` counts the pulls
  * that brought something, so an open page knows to reload; `dropped` lists the profiles whose pull threw
  * away something that could not be read, until the People page has told the person.
  */
-export const news = $state<{ peers: number; open: OpenItem[]; arrived: number; dropped: string[] }>({
+export const news = $state<{ peers: number; open: OpenItem[]; boundaries: BoundaryItem[]; arrived: number; dropped: string[] }>({
   peers: 0,
   open: [],
+  boundaries: [],
   arrived: 0,
   dropped: [],
 });
@@ -44,6 +53,7 @@ export async function refreshNews(): Promise<void> {
   if (!allowed()) {
     news.peers = 0;
     news.open = [];
+    news.boundaries = [];
     return;
   }
   const db = await getDb();
@@ -68,6 +78,10 @@ export async function refreshNews(): Promise<void> {
     return done ? [] : [{ id: `${peer.peerId}|${replyTo}`, type: 'ask', replyTo, peer }];
   });
   news.open = [...asked, ...flagged];
+  news.boundaries = activeBoundaries(talks, 'in').flatMap((m): BoundaryItem[] => {
+    const peer = peers.find((p) => p.peerId === m.peerId);
+    return peer ? [{ id: m.id, peer, until: m.until, ...(m.contactIf ? { contactIf: m.contactIf } : {}) }] : [];
+  });
 }
 
 /** Takes in what waits on the relay (a quiet no-op when it is off or unreachable), then refreshes. */

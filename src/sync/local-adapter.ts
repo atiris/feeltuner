@@ -28,7 +28,7 @@ export class LocalAdapter implements SyncAdapter {
   }
 
   /** Without a server the request is only kept here; the next state file carries it. */
-  async sendTalk(profileId: string, peer: Peer, body: Extract<TalkBody, { type: 'ask' | 'answer' | 'record' }>): Promise<TalkMessage | null> {
+  async sendTalk(profileId: string, peer: Peer, body: Extract<TalkBody, { type: 'ask' | 'answer' | 'record' | 'boundary' | 'boundary-end' }>): Promise<TalkMessage | null> {
     if (body.type === 'record') return null;
     const db = await getDb();
     const { message } = await sealTalk(db, profileId, peer, body);

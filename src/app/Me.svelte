@@ -3,7 +3,7 @@
   import { getDb } from '../data/db';
   import { listEntries } from '../data/entries';
   import { districtHistory } from '../domain/districts';
-  import { FEATURES, OWNER_ID, type Feature } from '../domain/profile';
+  import { FEATURES, NEED_CIRCLES, NEED_LINES_MAX, NEED_LINE_MAX, OWNER_ID, type Feature, type NeedCircle } from '../domain/profile';
   import { changeReminder } from './reminder';
   import { setSound } from './sound';
   import { conceptLabel } from './concept-label';
@@ -12,7 +12,7 @@
   import LiquidToggle from './LiquidToggle.svelte';
   import Profiles from './Profiles.svelte';
   import { dayAreasOf, offeredDayAreas } from '../domain/day';
-  import { chooseDayArea, chooseFeature, featureOn } from './profile-state.svelte';
+  import { chooseDayArea, chooseFeature, chooseNeedLines, featureOn } from './profile-state.svelte';
   import { activeId, isGuest, session } from './session.svelte';
   import { dock } from './dock-state.svelte';
   import { CIRCLES, PERSON_NAME_MAX, rolesOf, type Circle } from '../domain/people';
@@ -54,6 +54,14 @@
       }
     })();
   });
+
+  /** The lasting "what I need" lines of a circle as one line per row; copying never sends anything. */
+  const linesOf = (c: NeedCircle): string => (session.profile.needLines?.[c] ?? []).join('\n');
+  let copied = $state<NeedCircle | null>(null);
+  async function copyLines(c: NeedCircle): Promise<void> {
+    await navigator.clipboard.writeText(linesOf(c)).catch(() => undefined);
+    copied = c;
+  }
 
   const districtName = (id: string): string => t(`district.${id}.${dock.kids ? 'kidName' : 'name'}` as MessageKey);
 
@@ -166,6 +174,30 @@
     </form>
   </details>
 
+  {#if featureOn('boundaries')}
+    <details class="row glass-card" data-testid="me-needs">
+      <summary>{@render icon(ICONS.people)}{t('me.needs')}</summary>
+      <p class="muted">{t('me.needs.hint')}</p>
+      {#each NEED_CIRCLES as c (c)}
+        <label class="need" data-circle={c}>
+          <span class="label">{t(`me.needs.${c}` as MessageKey)}</span>
+          <textarea
+            rows={NEED_LINES_MAX}
+            maxlength={NEED_LINES_MAX * (NEED_LINE_MAX + 1)}
+            placeholder={t('me.needs.placeholder')}
+            value={linesOf(c)}
+            onchange={(e) => void chooseNeedLines(c, e.currentTarget.value.split('\n'))}
+          ></textarea>
+        </label>
+        {#if linesOf(c)}
+          <button type="button" class="chip" data-role="needs-copy" onclick={() => void copyLines(c)}>
+            {copied === c ? t('me.needs.copied') : t('me.needs.copy')}
+          </button>
+        {/if}
+      {/each}
+    </details>
+  {/if}
+
   <button type="button" class="welcome" onclick={openFirstRun}>{t('settings.welcome')}</button>
 {/if}
 
@@ -182,6 +214,21 @@
   }
   details.row {
     display: block;
+  }
+  .need {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin-top: 0.5rem;
+  }
+  textarea {
+    padding: 0.6rem 0.9rem;
+    font: inherit;
+    color: var(--text);
+    border-radius: 1rem;
+    border: 1px solid rgb(255 255 255 / 0.3);
+    background: color-mix(in oklab, var(--ink-0) 70%, transparent);
+    resize: vertical;
   }
   summary {
     display: flex;

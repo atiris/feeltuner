@@ -1,7 +1,10 @@
 <script lang="ts">
   import type { Entry } from '../domain/entry';
   import { bodyHeat, bodyTop, type BodyRegion } from '../domain/body';
-  import { insights, type Insight } from '../domain/insights';
+  import { insights, sourcePatterns, type Insight } from '../domain/insights';
+  import { rewards } from '../domain/rewards';
+  import { featureOn } from './profile-state.svelte';
+  import { sourceLabel } from './source-label';
   import { FAMILY_IDS, model, type FamilyId } from '../domain/model';
   import BodyFigure from './BodyFigure.svelte';
   import { sideOf, type Side } from './body-figure';
@@ -103,6 +106,18 @@
     return { families, chosen, fills, sides, hue, places, any: counts.size > 0 };
   });
   const noticed = $derived(insights(entries, Date.now(), model));
+  /** "Nature + went with Harbor on 6 of 8 days": a count, never a cause. */
+  const sourceLines = $derived.by(() => {
+    if (!featureOn('sources')) return [];
+    return sourcePatterns([...entries, ...days], rewards(entries, model).days).map((p) =>
+      msg('stats.sources.line')
+        .replaceAll('{tag}', sourceLabel(p.tag, dock.kids))
+        .replaceAll('{sign}', p.sign)
+        .replaceAll('{district}', msg(`district.${p.district}.${dock.kids ? 'kidName' : 'name'}`))
+        .replaceAll('{n}', String(p.n))
+        .replaceAll('{m}', String(p.of)),
+    );
+  });
   function sentence(i: Insight): string {
     const fill = (key: string, extra: Record<string, string>): string =>
       Object.entries({ n: String(i.n), m: String(i.of), ...extra }).reduce((txt, [k, v]) => txt.replaceAll(`{${k}}`, v), msg(key));
@@ -207,6 +222,16 @@
       <button type="button" aria-pressed={bucket === 'week'} onclick={() => (bucket = 'week')}>{t('stats.week')}</button>
       <button type="button" aria-pressed={bucket === 'month'} onclick={() => (bucket = 'month')}>{t('stats.month')}</button>
     </div>
+
+    {#if sourceLines.length}
+      <section class="notice" data-testid="stats-sources">
+        <h3>{t('stats.sources')}</h3>
+        <ul>
+          {#each sourceLines as line (line)}<li>{line}</li>{/each}
+        </ul>
+        <p class="note">{t('stats.sources.note')}</p>
+      </section>
+    {/if}
 
     {#if noticed.length}
       <section class="notice" data-testid="stats-notice">

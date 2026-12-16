@@ -101,4 +101,18 @@ describe('suggestScenarios', () => {
     expect(child.scenarioIds.length).toBeGreaterThan(0);
     for (const id of child.scenarioIds) expect(model.scenarios.find((s) => s.id === id)!.for).toBe('child');
   });
+
+  it('offers the scenario of a recent plus tag, helped when the tag went with a lighter district', () => {
+    const only = { ...model, scenarios: model.scenarios.filter((s) => s.id === 'walk_outside') };
+    const base = input('joy', 3, { districtId: 'lowlands' });
+    expect(suggestScenarios(base, only).scenarioIds).toEqual([]);
+    const recent = { sources: { recent: [{ tag: 'nature', sign: '+' as const }], plus: [] } };
+    const r = suggestScenarios({ ...base, ...recent }, only);
+    expect(r.scenarioIds).toEqual(['walk_outside']);
+    expect(r.reasonCodes).toEqual(['general']);
+    const top = { sources: { recent: [], plus: [{ tag: 'nature', district: 'harbor' }] } };
+    expect(suggestScenarios({ ...base, ...top }, only).reasonCodes).toEqual(['helped']);
+    const minus = { sources: { recent: [{ tag: 'nature', sign: '-' as const }], plus: [] } };
+    expect(suggestScenarios({ ...base, ...minus }, only).scenarioIds).toEqual([]);
+  });
 });

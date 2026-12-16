@@ -5,7 +5,7 @@ import { Assembler } from '../sync/qr';
 import { getRelayDevice } from '../sync/relay-client';
 import { openDb, type Db } from './db';
 import { deletePeer, getIdentity, listPeers, pairingFrames, receive, savePeer, snapshotFrames } from './peers';
-import { listTalks, receiveTalk, saveTalk, sealTalk, unanswered } from './talks';
+import { activeBoundaries, listTalks, receiveTalk, saveTalk, sealTalk, unanswered } from './talks';
 
 const RELAY = 'https://relay.example';
 
@@ -41,6 +41,34 @@ describe('relay address', () => {
     const me = await getIdentity(await openDb('t-relay-card'), 'p');
     const bytes = new TextEncoder().encode(JSON.stringify({ pub: b64url(me.publicKey), name: 'x', hue: 1, dev: 'short', relay: RELAY }));
     expect((await readCard(bytes))?.relay).toBeUndefined();
+  });
+});
+
+describe('boundaries', () => {
+  it('round-trips, expires and ends early', async () => {
+    const [a, b] = [await openDb('t-bound-a'), await openDb('t-bound-b')];
+    await pair(a, b);
+    const [toB] = await listPeers(a, 'p');
+    const [toA] = await listPeers(b, 'p');
+    if (!toB || !toA) throw new Error('not paired');
+    const now = Date.now();
+
+    const sent = await sealTalk(a, 'p', toB, { type: 'boundary', until: now + 3_600_000, contactIf: `  ${'x'.repeat(200)}  ` });
+    await saveTalk(a, sent.message);
+    const got = await receiveTalk(b, 'p', sent.bytes);
+    if (got.kind !== 'talk' || got.message.type !== 'boundary') throw new Error(got.kind);
+    expect(got.message.contactIf).toHaveLength(80);
+
+    const inbox = await listTalks(b, 'p');
+    expect(activeBoundaries(inbox, 'in', now)).toHaveLength(1);
+    expect(activeBoundaries(inbox, 'in', now + 3_600_001)).toHaveLength(0);
+    expect(activeBoundaries(await listTalks(a, 'p'), 'out', now)).toHaveLength(1);
+
+    const end = await sealTalk(a, 'p', toB, { type: 'boundary-end', replyTo: sent.message.msgId });
+    await saveTalk(a, end.message);
+    expect(activeBoundaries(await listTalks(a, 'p'), 'out', now)).toHaveLength(0);
+    await receiveTalk(b, 'p', end.bytes);
+    expect(activeBoundaries(await listTalks(b, 'p'), 'in', now)).toHaveLength(0);
   });
 });
 

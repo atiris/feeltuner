@@ -3,7 +3,8 @@ import { cleanMarks } from '../domain/body';
 import { cleanRatings, dayEntryId, isDayArea, isDayKey } from '../domain/day';
 import { cleanAnchorRows, cleanBodyLog, cutText, isComplete, isEntryKind, type Entry, type Feeling, type KeyEvent } from '../domain/entry';
 import { cleanAtmosphere, cleanPerson, isCircle, type Person } from '../domain/people';
-import { FEATURES, GUEST_ID, OPT_IN_FEATURES, OWNER_ID, isLockMinutes, type Feature, type Profile } from '../domain/profile';
+import { FEATURES, GUEST_ID, OPT_IN_FEATURES, OWNER_ID, cleanNeedLines, isLockMinutes, type Feature, type Profile } from '../domain/profile';
+import { cleanOwnTags, cleanSources } from '../domain/sources';
 import { cleanNeeds, isShareLevel, type NeedsStatus } from '../domain/share';
 import { b64, keyFromSecret, open, randomBytes, seal, unb64 } from './crypto';
 import { statusKey, type Db } from './db';
@@ -164,6 +165,8 @@ function cleanProfile(raw: unknown): Profile | null {
     ...featureList('off', raw.off, (f) => !OPT_IN_FEATURES.includes(f)),
     ...featureList('on', raw.on, (f) => OPT_IN_FEATURES.includes(f)),
     ...(Array.isArray(raw.dayAreas) ? { dayAreas: [...new Set(raw.dayAreas.filter(isDayArea))] } : {}),
+    ...(cleanOwnTags(raw.ownTags).length ? { ownTags: cleanOwnTags(raw.ownTags) } : {}),
+    ...(Object.keys(cleanNeedLines(raw.needLines)).length ? { needLines: cleanNeedLines(raw.needLines) } : {}),
     createdAt: raw.createdAt,
   };
 }
@@ -181,6 +184,7 @@ function cleanEntry(raw: unknown): Entry | null {
   const kind = isEntryKind(raw.kind) ? raw.kind : 'mind';
   const ratings = kind === 'day' ? cleanRatings(raw.ratings) : [];
   const atmosphere = cleanAtmosphere(raw.atmosphere);
+  const sources = cleanSources(raw.sources);
   const entry: Entry = {
     id: raw.id,
     profileId: raw.profileId,
@@ -204,6 +208,7 @@ function cleanEntry(raw: unknown): Entry | null {
     ...(kind === 'day' && isDayKey(raw.day) ? { day: raw.day } : {}),
     ...(ratings.length ? { ratings } : {}),
     ...(kind === 'day' ? cleanAnchorRows(raw) : {}),
+    ...(sources.length ? { sources } : {}),
     ...(isCircle(kind) && str(raw.personId) ? { personId: raw.personId } : {}),
     ...(isCircle(kind) && Object.keys(atmosphere).length ? { atmosphere } : {}),
     ...(num(raw.deletedAt) ? { deletedAt: raw.deletedAt } : {}),

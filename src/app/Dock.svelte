@@ -18,6 +18,8 @@
   import GlassBead from './GlassBead.svelte';
   import MenuDrop from './MenuDrop.svelte';
   import MenuDrawer from './MenuDrawer.svelte';
+  import BoundaryNow from './BoundaryNow.svelte';
+  import { boundaryUi } from './boundary-state.svelte';
 
   /** Glass beads in Misty's row on home: two ways into the search panel, and help. */
   const BEADS = [
@@ -374,6 +376,8 @@
     />
   {/if}
 </div>
+
+{#if boundaryUi.open}<BoundaryNow />{/if}
 
 {#if whatNow}
   {#await import('./WhatNow.svelte') then { default: WhatNow }}

@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { ANSWERS, HELP_ANSWERS, type TalkAnswer } from '../data/talks';
-  import { t, type MessageKey } from './i18n.svelte';
+  import { currentLang, t, type MessageKey } from './i18n.svelte';
   import { answerNews, news, refreshNews, type OpenItem } from './people-news.svelte';
 
   /**
@@ -25,11 +25,25 @@
     return fill(t('home.news.ask'), { name });
   }
 
+  const clock = (ms: number): string => new Date(ms).toLocaleTimeString(currentLang(), { hour: '2-digit', minute: '2-digit' });
+  /** The page re-reads every minute, so a boundary past its time is gone at the latest then. */
+  const running = $derived(news.boundaries.filter((b) => b.until > Date.now()));
+
   async function answer(item: OpenItem, a: TalkAnswer): Promise<void> {
     failed = !(await answerNews(item, a));
   }
 </script>
 
+{#if running.length}
+  <div class="news" data-testid="people-boundaries">
+    {#each running as b (b.id)}
+      <section class="card glass-card" data-kind="boundary">
+        <p class="what">{fill(t('home.news.boundary'), { name: b.peer.name, time: clock(b.until) })}</p>
+        {#if b.contactIf}<p class="if">{fill(t('home.news.boundary.if'), { text: b.contactIf })}</p>{/if}
+      </section>
+    {/each}
+  </div>
+{/if}
 {#if news.open.length}
   <div class="news" data-testid="people-news">
     {#each news.open as item (item.id)}
@@ -72,6 +86,11 @@
   .what {
     margin: 0;
     font-weight: 600;
+  }
+  .if {
+    margin: 0;
+    font-size: var(--fs-0);
+    color: var(--text-dim);
   }
   .answers {
     display: flex;
