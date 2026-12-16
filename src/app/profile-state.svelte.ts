@@ -90,7 +90,12 @@ export async function switchProfile(id: string, pin = ''): Promise<store.PinChec
   return check;
 }
 
-export async function addProfile(name: string, kind: 'adult' | 'child', hue: number): Promise<Profile> {
+export async function addProfile(
+  name: string,
+  kind: 'adult' | 'child',
+  hue: number,
+  extra: Partial<Profile> = {},
+): Promise<Profile> {
   const profile: Profile = {
     id: crypto.randomUUID(),
     name: name.trim(),
@@ -98,6 +103,7 @@ export async function addProfile(name: string, kind: 'adult' | 'child', hue: num
     hue,
     level: kind === 'child' ? 'core' : 'full',
     createdAt: Date.now(),
+    ...extra,
   };
   await store.saveProfile(await getDb(), profile);
   await refresh();

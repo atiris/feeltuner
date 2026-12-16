@@ -77,33 +77,33 @@ parent's area in a feelings app, a complaint about guest or try-first modes.
 Ranked; each keeps local first, no guilt mechanics, no therapy claims, liquid as the
 interface, EN and SK written natively.
 
-1. [ ] **Children on home.** WHAT: when child profiles exist and an adult uses the app,
+1. [x] **Children on home.** WHAT: when child profiles exist and an adult uses the app,
    home shows a small row "Za deti" / "For the kids" with each child's drop and name; a
    tap opens that child's faces sheet (`KidLog`). WHY: parent logging met poorly (4 taps
    and a scroll); voices "a child's play does not show in the parent app", "several
    children". Keeps: the entry goes to the child's own profile on this device; hidden in
    a child or guest session. Files: `Home.svelte`, `KidLog.svelte`, locales. Check: e2e
    adds a child, logs from home in 2 taps, the child's journal holds it.
-2. [ ] **Who is here.** WHAT: with more than one profile, home shows the active profile
+2. [x] **Who is here.** WHAT: with more than one profile, home shows the active profile
    (drop and name, "Ja" for the owner) as a button that opens the profile switcher.
    WHY: "which profile is in use" met poorly, the switch is a hidden long press. Keeps:
    switching still asks the target's PIN. Files: `Home.svelte`, locales. Check: MCP at
    390x844, the name shows and the switcher opens.
-3. [ ] **First run for a child.** WHAT: the "for a child" choice asks for the child's
+3. [x] **First run for a child.** WHAT: the "for a child" choice asks for the child's
    name; finishing creates a child profile, keeps the owner adult and switches to the
    child; the card says the parent's own journal is locked with a PIN in settings.
    Without a name it falls back to kid mode on the owner (today's behavior). WHY: first
    run "Pre dieťa" met poorly (the parent's journal became the child's). Keeps: no real
    name required (any nickname), nothing leaves the device. Files: `FirstRun.svelte`,
    `profile-state.svelte.ts`, locales. Check: MCP drive at 390x844.
-4. [ ] **Words a child reads.** WHAT: in kid Tune the pools carry kid family names
+4. [x] **Words a child reads.** WHAT: in kid Tune the pools carry kid family names
    (`family.<id>.kid`, e.g. "Strach", "Hnev", "Smútok", "Radosť"); the either/or kid
    question offers "Trochu oboje" / "A bit of both" in place of "Možno"; the body and
    need line is worded for a child ("Si unavený, hladný alebo ti niečo nevyšlo?").
    WHY: kid pools, either/or and body anchor met poorly; voice "feelings hard for a child
    to understand". Keeps: same answers in the engine (both = maybe). Files: `Tune.svelte`,
    locales. Check: MCP kid Tune at 390x844.
-5. [ ] **PIN and guest, said plainly.** WHAT: a help topic "Profily, PIN a hosť" /
+5. [x] **PIN and guest, said plainly.** WHAT: a help topic "Profily, PIN a hosť" /
    "Profiles, PIN and guest" (what a PIN protects, that a forgotten PIN cannot be
    recovered, how guest mode starts and ends, that guest taps are wiped); the new-PIN pad
    shows "Zapamätaj si ho, obnoviť sa nedá"; a toast once a PIN is set; adding a child
@@ -111,14 +111,14 @@ interface, EN and SK written natively.
    help topic missing, PIN and guest handover met poorly; voice "an app lock so someone
    using my phone cannot read it". Files: `Help.svelte` topics, `PinPad.svelte`,
    `Profiles.svelte`, locales. Check: MCP drive, help link opens the topic.
-6. [ ] **Slovak and plurals.** WHAT: tries left with plural forms (`Intl.PluralRules`,
+6. [x] **Slovak and plurals.** WHAT: tries left with plural forms (`Intl.PluralRules`,
    EN and SK); "Tento nie." becomes "Nesedí."; tagline "Nalaď sa na to, ako sa cítiš.";
    name forms without a case ("Ema: zapísať pocit", "Zapísané: Ema"); "appka" becomes
    "aplikácia"; one verb "ťukni"; one name "Detský režim" with one hint, adult hint
    "Všetky pocity aj jemné odtiene". WHY: Slovak met poorly, PIN plural. Files: locales,
    `PinPad.svelte`, pure plural helper in `i18n.svelte.ts`. Check: unit test for the
    plural helper; grep for "appk", "Klepni", "Naladi".
-7. [ ] **First run tells the city, and fits a desk.** WHAT: the last card adds one line
+7. [x] **First run tells the city, and fits a desk.** WHAT: the last card adds one line
    "Z tvojich zápisov vyrastie mesto, mapa toho, kde citovo žiješ."; on a wide screen
    (fine pointer) the hand card asks "Na ktorej strane chceš kvapku?". WHY: city metaphor
    missing in the first run (brief), desktop first run met poorly. Files: `FirstRun.svelte`,

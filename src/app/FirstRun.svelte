@@ -2,7 +2,7 @@
   import { t, type MessageKey } from './i18n.svelte';
   import { dock } from './dock-state.svelte';
   import { closeFirstRun } from './first-run.svelte';
-  import { chooseKids, chooseSide } from './profile-state.svelte';
+  import { addProfile, chooseKids, chooseSide, switchProfile } from './profile-state.svelte';
   import DropDot from './DropDot.svelte';
   import FaceDrop from './FaceDrop.svelte';
   import Pond, { CLEAR_DROPS } from './Pond.svelte';
@@ -10,9 +10,28 @@
   const STEPS = ['hand', 'mode', 'drop'] as const;
   let step = $state(0);
   const last = $derived(step === STEPS.length - 1);
+  /** The child's nickname; with one, finishing creates a child profile and leaves the owner an adult. */
+  let kidName = $state('');
+  /** At a desk the drop sits on a side of the window; no hand is involved. */
+  const desk = matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  async function finish(): Promise<void> {
+    const name = kidName.trim();
+    if (dock.kids && name) {
+      try {
+        const side = dock.side;
+        await chooseKids(false);
+        const child = await addProfile(name, 'child', 120, { handedness: side });
+        await switchProfile(child.id);
+      } catch {
+        // Not stored: the owner stays in kid mode.
+      }
+    }
+    closeFirstRun();
+  }
 
   function next(): void {
-    if (last) closeFirstRun();
+    if (last) void finish();
     else step += 1;
   }
   function back(): void {
@@ -35,8 +54,8 @@
     <div class="body">
       <div class="card">
         {#if STEPS[step] === 'hand'}
-          <h2>{t('firstrun.hand.title')}</h2>
-          <p class="hint">{t('firstrun.hand.hint')}</p>
+          <h2>{t(desk ? 'firstrun.hand.title.desk' : 'firstrun.hand.title')}</h2>
+          <p class="hint">{t(desk ? 'firstrun.hand.hint.desk' : 'firstrun.hand.hint')}</p>
           <p class="side" data-testid="side">{t(`firstrun.hand.${dock.side}` as MessageKey)}</p>
         {:else if STEPS[step] === 'mode'}
           <h2>{t('firstrun.mode.title')}</h2>
@@ -49,15 +68,23 @@
               </button>
             {/each}
           </div>
+          {#if dock.kids}
+            <label class="kidname">
+              {t('firstrun.kid.name')}
+              <input type="text" bind:value={kidName} maxlength="30" autocomplete="off" data-testid="firstrun-kid-name" />
+            </label>
+            <p class="hint">{t('firstrun.kid.hint')}</p>
+          {/if}
         {:else}
           <h2>{t('firstrun.drop.title')}</h2>
           <p class="hint">{t(dock.kids ? 'firstrun.drop.hint.kid' : 'firstrun.drop.hint')}</p>
+          <p class="hint">{t(dock.kids ? 'firstrun.city.kid' : 'firstrun.city')}</p>
           <button
             class="bigdrop"
             class:kid={dock.kids}
             aria-label={t('firstrun.drop.title')}
             data-testid="firstrun-drop"
-            onclick={closeFirstRun}
+            onclick={() => void finish()}
           >
             {#if dock.kids}
               <span class="ring" aria-hidden="true"></span>
@@ -132,6 +159,22 @@
   h2 {
     margin: 0;
     font-size: var(--fs-3);
+  }
+  .kidname {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin-top: 0.8rem;
+    font-size: var(--fs-0);
+    color: var(--text-dim);
+  }
+  .kidname input {
+    font: inherit;
+    color: var(--text);
+    padding: 0.7rem 0.9rem;
+    border-radius: 999px;
+    border: 1px solid rgb(255 255 255 / 0.2);
+    background: rgb(255 255 255 / 0.06);
   }
   .hint {
     margin: 0;

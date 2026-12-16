@@ -14,6 +14,7 @@ export const HELP_TOPICS = [
   'body',
   'questions',
   'kids',
+  'profiles',
   'sharing',
   'data',
   'language',

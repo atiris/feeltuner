@@ -36,3 +36,15 @@ export const currentLang = (): Lang => state.lang;
 export function t(key: MessageKey): string {
   return catalogs[state.lang][key];
 }
+
+/** The plural form a count takes: English has one and other, Slovak adds few (2 to 4). */
+export function pluralForm(lang: Lang, n: number): 'one' | 'few' | 'other' {
+  const form = new Intl.PluralRules(lang).select(n);
+  return form === 'one' || form === 'few' ? form : 'other';
+}
+
+/** A message with plural forms, keys `<base>.one|few|other`, with `{n}` replaced by the count. */
+export function tn(base: string, n: number): string {
+  const form = pluralForm(state.lang, n);
+  return catalogs[state.lang][`${base}.${form}` as MessageKey].replace('{n}', String(n));
+}

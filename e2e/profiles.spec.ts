@@ -68,3 +68,16 @@ test('parent logs for a child; guest mode keeps the owner journal out and wipes 
 
   expect(errors).toEqual([]);
 });
+
+test('a parent logs for a child from home in two taps and sees who is in use', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await gotoSettings(page);
+  await page.getByLabel('Name').fill('Mia');
+  await page.getByRole('button', { name: 'Add child' }).click();
+
+  await page.goto('/#/');
+  await expect(page.getByTestId('home-who-me')).toHaveText('Me');
+  await page.getByTestId('home-kid').click();
+  await page.locator('[data-testid="kid-log"] .face').first().click();
+  await expect(page.getByRole('status')).toContainText('Saved for Mia');
+});

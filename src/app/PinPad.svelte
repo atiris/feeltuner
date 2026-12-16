@@ -2,7 +2,7 @@
   import { onMount } from 'svelte';
   import type { PinCheck } from '../data/profiles';
   import { PIN_LENGTH } from '../domain/profile';
-  import { t } from './i18n.svelte';
+  import { t, tn } from './i18n.svelte';
   import Sheet from './Sheet.svelte';
 
   interface Props {
@@ -58,7 +58,7 @@
       digits = '';
       now = Date.now();
       lockedUntil = check.lockedUntil;
-      message = check.lockedUntil > now ? '' : `${t('pin.wrong')} ${check.triesLeft} ${t('pin.triesLeft')}`;
+      message = check.lockedUntil > now ? '' : `${t('pin.wrong')} ${tn('pin.tries', check.triesLeft)}`;
     } finally {
       busy = false;
     }
@@ -92,7 +92,7 @@
       {/each}
     </div>
     <p class="msg" role="status" aria-live="polite">
-      {#if locked}{t('pin.locked')} {waitSeconds} {t('pin.seconds')}{:else}{message}{/if}
+      {#if locked}{t('pin.locked')} {waitSeconds} {t('pin.seconds')}{:else if message}{message}{:else if confirm && !again}{t('pin.remember')}{/if}
     </p>
     <div class="keys">
       {#each KEYS as d (d)}

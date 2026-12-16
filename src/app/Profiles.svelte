@@ -20,6 +20,8 @@
   } from './profile-state.svelte';
   import { dock } from './dock-state.svelte';
   import { isGuest, session } from './session.svelte';
+  import { helpHref, routeHref } from './routes';
+  import { showToast } from './toast-state.svelte';
 
   type Pad = { title: string; confirm?: boolean; submit: (pin: string) => ReturnType<typeof verifyPin> };
 
@@ -53,6 +55,7 @@
     confirm: true,
     submit: async (pin) => {
       await setPin(p.id, pin, oldPin);
+      showToast({ message: t('pin.saved'), undo: null });
       return { ok: true };
     },
   });
@@ -136,6 +139,10 @@
     </ul>
     <button type="button" class="btn" onclick={() => (switcher.open = true)}>{t('profiles.switch')}</button>
     <p class="muted">{t('profiles.openHint')}</p>
+    {#if manage && !ownerHasPin() && roster.profiles.some((p) => p.kind === 'child')}
+      <p class="muted" data-testid="profiles-pin-hint">{t('profiles.pinForKids')}</p>
+    {/if}
+    <p class="muted"><a href={helpHref('profiles')}>{t('profiles.help')}</a></p>
 
     {#if manage}
       <label class="field">
@@ -154,7 +161,9 @@
       <h3 id="guest-title">{t('guest.title')}</h3>
       <p class="muted">{t('guest.body')}</p>
       {#if !ownerHasPin()}<p class="muted">{t('guest.needPin')}</p>{/if}
-      <button type="button" class="btn" disabled={!ownerHasPin()} onclick={() => void enterGuest()}>{t('guest.start')}</button>
+      <button type="button" class="btn" disabled={!ownerHasPin()} onclick={async () => {
+          if (await enterGuest()) location.hash = routeHref('');
+        }}>{t('guest.start')}</button>
     </section>
   {/if}
 {/if}

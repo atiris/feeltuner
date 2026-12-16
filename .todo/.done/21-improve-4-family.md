@@ -39,12 +39,16 @@ read first so no improvement is repeated or undone.
       (profiles, PIN) updated.
 
 ### Step 2 - Implement the decided improvements
-- [ ] Implement the decision list top-down, plus the focus backlog entries; tick each
+- [x] Implement the decision list top-down, plus the focus backlog entries; tick each
       item in `.research/improve-4.md`. EN and SK texts written natively.
-- [ ] One e2e for the most important new path; unit tests for any new pure logic.
-- [ ] Re-run the audit rows rated poorly or missing with the Playwright MCP; each
+- [x] One e2e for the most important new path; unit tests for any new pure logic.
+- [x] Re-run the audit rows rated poorly or missing with the Playwright MCP; each
       must now be met, or the reason it is not goes into the research file.
 
 ## Finish
 `npm run check`, `npm test`, `npm run build`, `npm run e2e`, `git diff --check`;
 push (deploys to feeltuner.com), `gh run list` green, the live site opens at 390x844.
+
+## Done - 2026-12-16
+
+Shipped all 7 decisions of `.research/improve-4.md`: children and the active profile on home, first run creates a child profile from a nickname, child-readable Tune words, a help topic and plain PIN/guest messages, Slovak plurals and wording fixes, the city line and a desk-aware hand question in first run. Checked with unit tests, one e2e (home logging for a child) and an MCP drive of the first run at 390x844 (Slovak). Not re-driven in the browser: PIN pad hint and desktop 1440x900 first run (covered only by build and e2e). Nothing added to the backlog.

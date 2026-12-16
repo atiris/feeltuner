@@ -54,6 +54,7 @@
 
   const audience = dock.kids ? 'kid' : 'adult';
   const tune = new Tune(audience);
+  const bodyTitle = $derived(t(audience === 'kid' ? 'tune.body.title.kid' : 'tune.body.title'));
   /** Every concept drop at rest has this one size, so the labels sit in an even row. */
   const DROP_R = intensityRadius(INTENSITY_DEFAULT);
   const familyOrder =[...new Set(model.concepts.filter((c) => audience === 'adult' || c.level === 'core').map((c) => c.family))];
@@ -495,7 +496,7 @@
     if (phase === 'ask') {
       for (const [f, id] of fam) {
         const b = field.get(id);
-        if (b && b.r > MIN_POOL_R + 2) next.push({ key: f, text: msg(`family.${f}.name`), sub: '', x: b.x, y: b.y + b.r + 2, kind: 'family', on: false });
+        if (b && b.r > MIN_POOL_R + 2) next.push({ key: f, text: msg(audience === 'kid' ? `family.${f}.kid` : `family.${f}.name`), sub: '', x: b.x, y: b.y + b.r + 2, kind: 'family', on: false });
       }
     } else if (phase === 'compare' || phase === 'result') {
       for (const cid of shown) {
@@ -671,7 +672,7 @@
         <button class="chip no" onclick={() => answer('no')}>
           {audience === 'kid' ? pictureOf(question, 1) : t('tune.answer.no')}
         </button>
-        <button class="chip" onclick={() => answer('maybe')}>{t('tune.answer.maybe')}</button>
+        <button class="chip" onclick={() => answer('maybe')}>{t(audience === 'kid' ? 'tune.answer.both' : 'tune.answer.maybe')}</button>
         <button class="chip soft" onclick={() => answer('dont_know')}>{t('tune.answer.dont_know')}</button>
         <button class="chip soft" onclick={back} disabled={asked === 0}>{t('tune.answer.back')}</button>
       </div>
@@ -724,8 +725,8 @@
       {#if blendInfo}
         <p class="meaning"><b>{blendInfo.name}</b> - {blendInfo.meaning}</p>
       {/if}
-      <p class="body-title">{t('tune.body.title')}</p>
-      <div class="chips small" role="group" aria-label={t('tune.body.title')}>
+      <p class="body-title">{bodyTitle}</p>
+      <div class="chips small" role="group" aria-label={bodyTitle}>
         {#each model.bodyStates as b (b.id)}
           <button
             class="chip tiny"
