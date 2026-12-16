@@ -1,4 +1,4 @@
-import { expect, test, type Page } from './fixtures';
+import { expect, gotoSettings, test, type Page } from './fixtures';
 
 /** Logs worry and opens what-now on it from the journal. */
 async function openWhatNow(page: Page) {
@@ -39,7 +39,7 @@ test('a mocked browser model picks a scenario and the app renders its own locali
     };
   });
 
-  await page.goto('/#/settings');
+  await gotoSettings(page);
   const section = page.getByTestId('ai-settings');
   await expect(section.getByTestId('ai-runtime')).toHaveText('The model built into your browser');
   await section.getByRole('switch', { name: 'Smart suggestions on this device' }).click();

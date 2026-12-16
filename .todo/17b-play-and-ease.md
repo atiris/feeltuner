@@ -30,9 +30,12 @@ the way. Nothing goes to `BACKLOG.md`; every finding is fixed here.
       is gone (auto-detected, in settings); the city story is the city empty state.
       The drop screen is a pulsing drop inside the card (tap = start), not the live
       dock behind a translucent backdrop - the overlay must stay modal. e2e follows.
-- [ ] Decision 3 (prose: one instruction line per screen, rest behind "?" help).
-- [ ] Decision 5 (choices per screen: sandbox, log "More", journal, people, help,
-      settings details, kids city tabs).
+- [x] Decision 5 (choices per screen). Settings folds are grouped, not one per
+      section: "Tones and smart suggestions", "Sharing and server", "Profiles and
+      guests", "Backup and export" (Look stays open); e2e uses `gotoSettings` /
+      `openFolds` from fixtures. Sandbox "More feelings" is a toggle (adults only).
+- [ ] Decision 3 (prose: one instruction line per screen). Done: sandbox, log, people.
+      Left: body, tune subline, kids body, journal/settings blurbs.
 - [ ] Decision 6 (tune answer row 2x2, dock zone reserved on bottom-fixed rows);
       contrast AA everywhere; EN + SK written natively and shorter.
 - [ ] e2e and unit tests that name changed texts or flows follow the new ones.

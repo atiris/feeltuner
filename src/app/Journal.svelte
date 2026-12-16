@@ -170,14 +170,16 @@
 </script>
 
 <div class="journal">
-  <div class="bar">
-    <button type="button" class="chip" aria-expanded={showFilters} onclick={() => (showFilters = !showFilters)}>
-      {t('journal.filters')}{active ? ' •' : ''}
-    </button>
-    <button type="button" class="chip" onclick={addEvent}>{t('journal.addEvent')}</button>
-  </div>
+  {#if entries.length}
+    <div class="bar">
+      <button type="button" class="chip" aria-expanded={showFilters} onclick={() => (showFilters = !showFilters)}>
+        {t('journal.filters')}{active ? ' •' : ''}
+      </button>
+      <button type="button" class="chip" onclick={addEvent}>{t('journal.addEvent')}</button>
+    </div>
+  {/if}
 
-  {#if showFilters}
+  {#if entries.length && showFilters}
     <div class="filters">
       <label>
         {t('journal.filter.family')}

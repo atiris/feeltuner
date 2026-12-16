@@ -28,6 +28,7 @@
   const faces = model.concepts.filter((c) => c.level === 'core').slice(0, 8);
   let saved = $state(0);
   let query = $state('');
+  let searchEl: HTMLInputElement | undefined = $state();
   let usual = $state<string[]>([]);
   let error = $state(false);
   /** The entry just logged, waiting for its optional body marks. */
@@ -145,7 +146,7 @@
   {:else}
   <label class="search">
     <span>{t('log.search.label')}</span>
-    <input type="search" bind:value={query} placeholder={t('log.search.placeholder')} autocomplete="off" />
+    <input type="search" bind:this={searchEl} bind:value={query} placeholder={t('log.search.placeholder')} autocomplete="off" />
   </label>
   <p class="hint">{t('log.hint')}</p>
   <h3>{query.trim() ? t('log.matches') : t('log.usual')}</h3>
@@ -172,6 +173,15 @@
           </button>
         </li>
       {/each}
+      {#if !query.trim()}
+        <li>
+          <button type="button" class="tile more" onclick={() => searchEl?.focus()}>
+            <span class="well" aria-hidden="true">+</span>
+            <span class="name">{t('log.more')}</span>
+            <span class="level"></span>
+          </button>
+        </li>
+      {/if}
     </ul>
   {:else}
     <p class="none">{t('log.none')}</p>
@@ -267,6 +277,10 @@
   .tile.dragging {
     border-color: rgb(255 255 255 / 0.4);
     background: rgb(255 255 255 / 0.1);
+  }
+  .more .well {
+    font-size: var(--fs-3);
+    color: var(--text-dim);
   }
   .well {
     display: grid;

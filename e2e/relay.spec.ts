@@ -2,7 +2,7 @@ import { spawn, type ChildProcess } from 'node:child_process';
 import { existsSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { expect, test, type Page } from './fixtures';
+import { expect, gotoSettings, test, type Page } from './fixtures';
 
 // The relay is the private sibling repository; without it (or its .env) this spec skips.
 const SERVER = resolve('..', 'feeltuner-server');
@@ -35,7 +35,7 @@ async function saveCode(page: Page): Promise<string> {
 }
 
 async function enableRelay(page: Page, url: string): Promise<void> {
-  await page.goto('/#/settings');
+  await gotoSettings(page);
   await page.getByTestId('relay-url').fill(url);
   await page.getByTestId('relay-settings').getByRole('switch').click();
   await expect(page.getByTestId('relay-status')).toBeVisible();

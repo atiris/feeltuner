@@ -1,4 +1,4 @@
-import { expect, test, type Page } from './fixtures';
+import { expect, gotoSettings, test, type Page } from './fixtures';
 
 /** Saves the code on screen as a file and returns its path. */
 async function saveCode(page: Page): Promise<string> {
@@ -34,7 +34,7 @@ test('two devices pair and exchange a snapshot through files', async ({ page: a,
   expect(await code(a)).toBe(await code(b));
 
   // Alex shares a feeling in full with a talk request and a need.
-  await a.goto('/#/settings');
+  await gotoSettings(a);
   await a.getByTestId('share-settings').locator('[data-level="full"]').click();
   await a.getByTestId('share-settings').locator('[data-need="touch"]').click();
   await a.goto('/#/log');
@@ -100,7 +100,7 @@ test('an area on a quick log shows in stats and as "about work" for the partner'
     await new Promise((ok) => (tx.oncomplete = ok));
     db.close();
   });
-  await a.goto('/#/settings');
+  await gotoSettings(a);
   await a.getByTestId('share-settings').locator('[data-level="feeling"]').click();
   await a.goto('/#/log');
   await a.getByLabel('Search a feeling').fill('anger');

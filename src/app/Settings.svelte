@@ -18,15 +18,31 @@
 
 <LookSettings />
 {#if !isGuest()}
-  <SoundSettings />
-  <AiSettings />
+  <details class="fold" data-testid="fold-sound">
+    <summary>{t('settings.fold.sound')}</summary>
+    <SoundSettings />
+    <AiSettings />
+  </details>
   {#if !dock.kids}
-    <ShareSettings />
-    <RelaySettings />
+    <details class="fold" data-testid="fold-share">
+      <summary>{t('settings.fold.share')}</summary>
+      <ShareSettings />
+      <RelaySettings />
+    </details>
   {/if}
+  <details class="fold" data-testid="fold-people">
+    <summary>{t('settings.fold.people')}</summary>
+    <Profiles />
+  </details>
+  {#if !dock.kids}
+    <details class="fold" data-testid="fold-data">
+      <summary>{t('settings.fold.data')}</summary>
+      <DataSettings />
+    </details>
+  {/if}
+{:else}
+  <Profiles />
 {/if}
-<Profiles />
-{#if !isGuest() && !dock.kids}<DataSettings />{/if}
 
 {#if !isGuest()}
   <section class="block" data-testid="help-settings" aria-labelledby="help-title">
@@ -48,6 +64,18 @@
 </section>
 
 <style>
+  .fold {
+    margin-top: 1.2rem;
+    border-top: 1px solid rgb(255 255 255 / 0.14);
+  }
+  .fold summary {
+    min-height: 2.75rem;
+    display: flex;
+    align-items: center;
+    font-size: var(--fs-2);
+    font-weight: 600;
+    cursor: pointer;
+  }
   .block {
     display: flex;
     flex-direction: column;

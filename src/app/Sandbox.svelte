@@ -29,7 +29,9 @@
   const SWIPE_PX = 150;
 
   let family = $state<FamilyId | null>(null);
-  const tray = $derived(trayConcepts(family, audience));
+  /** The tray starts with the basic feelings; families and the rest sit behind "More feelings". */
+  let more = $state(false);
+  const tray = $derived(more ? trayConcepts(family, audience) : trayConcepts(null, 'kid'));
 
   /** The feelings each drop holds: one, or up to three once drops are blended. */
   const holds = new Map<number, string[]>();
@@ -405,12 +407,14 @@
       </ul>
     {/if}
 
-    <div class="chips scroll" role="group" aria-label={t('sandbox.family')}>
-      <button class="chip tiny" aria-pressed={family === null} onclick={() => (family = null)}>{t('sandbox.family.all')}</button>
-      {#each families as f (f)}
-        <button class="chip tiny" aria-pressed={family === f} onclick={() => (family = f)}>{msg(`family.${f}.name`)}</button>
-      {/each}
-    </div>
+    {#if more}
+      <div class="chips scroll" role="group" aria-label={t('sandbox.family')}>
+        <button class="chip tiny" aria-pressed={family === null} onclick={() => (family = null)}>{t('sandbox.family.all')}</button>
+        {#each families as f (f)}
+          <button class="chip tiny" aria-pressed={family === f} onclick={() => (family = f)}>{msg(`family.${f}.name`)}</button>
+        {/each}
+      </div>
+    {/if}
 
     <div class="chips scroll tray" role="group" aria-label={t('sandbox.tray')} data-testid="sandbox-tray">
       {#each tray as c (c.id)}
@@ -423,6 +427,18 @@
 
     <div class="chips">
       <button class="chip soft" disabled={!labels.length} onclick={clearPool}>{t('sandbox.clear')}</button>
+      {#if audience === 'adult'}
+        <button
+          class="chip soft"
+          aria-pressed={more}
+          onclick={() => {
+            more = !more;
+            family = null;
+          }}
+        >
+          {t(more ? 'sandbox.fewer' : 'sandbox.more')}
+        </button>
+      {/if}
     </div>
   </div>
 </section>

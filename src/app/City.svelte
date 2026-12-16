@@ -3,6 +3,7 @@
   import { getDb } from '../data/db';
   import { activeId, isGuest } from './session.svelte';
   import { switcher } from './profile-state.svelte';
+  import { dock } from './dock-state.svelte';
   import { listEntries, listEvents } from '../data/entries';
   import {
     districtFamily,
@@ -214,10 +215,12 @@
 
 <div class="city">
   <div class="tabs">
-    <div class="tablist" role="tablist">
-      <button type="button" role="tab" aria-selected={tab === 'map'} onclick={() => (tab = 'map')}>{t('city.tab.map')}</button>
-      <button type="button" role="tab" aria-selected={tab === 'stats'} onclick={() => (tab = 'stats')}>{t('city.tab.stats')}</button>
-    </div>
+    {#if !dock.kids}
+      <div class="tablist" role="tablist">
+        <button type="button" role="tab" aria-selected={tab === 'map'} onclick={() => (tab = 'map')}>{t('city.tab.map')}</button>
+        <button type="button" role="tab" aria-selected={tab === 'stats'} onclick={() => (tab = 'stats')}>{t('city.tab.stats')}</button>
+      </div>
+    {/if}
     <HelpLink topic="city" />
   </div>
 

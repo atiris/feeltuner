@@ -7,6 +7,9 @@
 
   const pageOf = (topic: HelpTopic): string => t(`help.${topic}` as MessageKey);
 
+  /** The first topics are the core ones; the rest sit behind "More topics". */
+  const CORE_TOPICS = 4;
+  let moreTopics = $state(false);
   let query = $state('');
   const topic = $derived.by(() => {
     const k = currentTopic();
@@ -44,10 +47,13 @@
     {:else}
       <h3>{t('helpcenter.toc')}</h3>
       <ul class="list" data-testid="help-toc">
-        {#each HELP_TOPICS as k (k)}
+        {#each moreTopics ? HELP_TOPICS : HELP_TOPICS.slice(0, CORE_TOPICS) as k (k)}
           <li><a href={helpHref(k)}><strong>{titleOf(pageOf(k))}</strong></a></li>
         {/each}
       </ul>
+      {#if !moreTopics}
+        <button type="button" class="link" onclick={() => (moreTopics = true)}>{t('helpcenter.more')}</button>
+      {/if}
     {/if}
   {/if}
 </div>
@@ -111,6 +117,17 @@
     display: inline-flex;
     align-items: center;
     color: var(--text-dim);
+  }
+  .link {
+    align-self: flex-start;
+    font: inherit;
+    color: var(--text);
+    min-height: 2.75rem;
+    padding: 0;
+    background: none;
+    border: 0;
+    text-decoration: underline;
+    cursor: pointer;
   }
   .none {
     margin: 0;

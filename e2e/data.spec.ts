@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures';
+import { expect, gotoSettings, test } from './fixtures';
 
 test('encrypted export, a wiped journal, import restores it; a wrong password is refused', async ({ page }) => {
   const errors: string[] = [];
@@ -13,7 +13,7 @@ test('encrypted export, a wiped journal, import restores it; a wrong password is
   await page.locator('.tile[data-concept="calm"]').click();
   await expect(page.getByRole('status')).toContainText('Logged: Calm');
 
-  await page.goto('/#/settings');
+  await gotoSettings(page);
   await expect(page.getByTestId('export-encrypted')).toBeDisabled();
   await page.getByTestId('export-password').fill('correct horse');
   const [download] = await Promise.all([
@@ -40,7 +40,7 @@ test('encrypted export, a wiped journal, import restores it; a wrong password is
   await page.reload();
   await expect(page.locator('.row[data-entry]')).toHaveCount(0);
 
-  await page.goto('/#/settings');
+  await gotoSettings(page);
   await page.getByTestId('import-file').setInputFiles(file!);
   await page.getByTestId('import-password').fill('wrong password');
   await page.getByTestId('import-run').click();

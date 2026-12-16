@@ -1,4 +1,4 @@
-import { expect, test, type Page } from './fixtures';
+import { expect, gotoSettings, test, type Page } from './fixtures';
 
 async function pin(page: Page, digits: string): Promise<void> {
   for (const d of digits) await page.getByTestId('pin-pad').getByRole('button', { name: d, exact: true }).click();
@@ -6,7 +6,7 @@ async function pin(page: Page, digits: string): Promise<void> {
 
 test('intimate diary is PIN locked, encrypted at rest and absent from the journal', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/#/settings');
+  await gotoSettings(page);
   await expect(page.getByTestId('open-intimate')).toHaveCount(0);
 
   await page.locator('[data-profile="default"]').getByRole('button', { name: 'Set a PIN' }).click();
@@ -45,7 +45,7 @@ test('intimate diary is PIN locked, encrypted at rest and absent from the journa
 
 test('share level and needs are chosen in the save sheet', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/#/settings');
+  await gotoSettings(page);
   await page.getByTestId('share-settings').locator('[data-level="feeling"]').click();
   await page.getByTestId('share-settings').locator('[data-need="words"]').click();
   await page.goto('/#/log');
