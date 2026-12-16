@@ -11,7 +11,7 @@ import { isArea } from './area';
 
 const NOW = new Date(2026, 11, 16, 12).getTime();
 const KEYS = ['id', 'goal', 'for', 'intent', 'triggers', 'avoid_when', 'steps', 'pacer', 'variants', 'sources', 'fixtures'];
-const INTENT_KEYS = ['tension', 'relNeedMissed', 'sources', 'env', 'calmLow', 'openThoughts', 'valueLow', 'lowDays'];
+const INTENT_KEYS = ['tension', 'relNeedMissed', 'sources', 'env', 'calmLow', 'openThoughts', 'valueLow', 'lowDays', 'driftToward', 'longStay'];
 const FIXTURE_KEYS = [
   'name',
   'feelings',
@@ -30,6 +30,8 @@ const FIXTURE_KEYS = [
   'plus',
   'env',
   'valueLow',
+  'dwellDays',
+  'driftToward',
 ];
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const digit = (v: unknown, min: number, max: number) => Number.isInteger(v) && (v as number) >= min && (v as number) <= max;
@@ -50,6 +52,7 @@ function fileErrors(s: Scenario): string[] {
     if (!(i.sources ?? []).every(isSource)) err('intent: bad source');
     for (const k of ['relNeedMissed', 'calmLow', 'openThoughts', 'valueLow', 'lowDays'] as const)
       if (i[k] !== undefined && i[k] !== true) err(`intent: ${k} must be true when set`);
+    for (const k of ['driftToward', 'longStay'] as const) if (i[k] !== undefined && !i[k].length) err(`intent: ${k} is empty`);
   }
   if (!Array.isArray(s.sources)) err('sources missing');
   for (const src of s.sources ?? []) {
@@ -82,6 +85,8 @@ function fixtureErrors(fx: ScenarioFixture): string[] {
   if (!(fx.plus ?? []).every((p) => isSource({ tag: p.tag, sign: '+' }) && model.districts.some((d) => d.id === p.district))) err('bad plus');
   if (!within(fx.env, ENV_CHIPS)) err('bad env chip');
   if (fx.valueLow !== undefined && !(VALUES as readonly string[]).includes(fx.valueLow)) err('bad value');
+  if (fx.dwellDays !== undefined && (!digit(fx.dwellDays, 1, 365) || fx.district === undefined)) err('bad dwellDays');
+  if (fx.driftToward !== undefined && !model.districts.some((d) => d.id === fx.driftToward)) err('bad driftToward');
   return errors;
 }
 

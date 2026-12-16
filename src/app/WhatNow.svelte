@@ -19,6 +19,8 @@
   import { parkHref } from './routes';
   import { featureOn } from './profile-state.svelte';
   import { suggestScenarios, type SupportInput } from '../domain/support';
+  import { districtHistory } from '../domain/districts';
+  import { trajectory } from '../domain/trajectory';
   import { suggestSupport, type Suggestion } from '../ai/suggest';
   import { initAi, modelAsk } from './ai-state.svelte';
   import { conceptLabel } from './concept-label';
@@ -76,6 +78,11 @@
     return concepts.length === 2 && a && b ? blendOf(a, b) : undefined;
   });
   let child = $state(untrack(() => aboutChild));
+  /** Where the person's own days are heading: a long stay or a drift toward a worse district. */
+  const trend = $derived.by(() => {
+    const now = Date.now();
+    return trajectory(districtHistory(all, now), now);
+  });
   const supportInput = $derived<SupportInput>({
     feelings: (current?.feelings ?? concepts.map((conceptId) => ({ conceptId, intensity: 3 }))).filter(
       (f) => kind === 'concept' && concepts.includes(f.conceptId),
@@ -90,6 +97,8 @@
     ...compass,
     history: merged,
     risingTension: rising,
+    ...(trend && tab === 'me' ? { dwell: { district: trend.district, days: trend.dwellDays } } : {}),
+    ...(trend?.driftToward && tab === 'me' ? { driftToward: trend.driftToward } : {}),
     partnerNeeds: tab === 'me' ? gaps : [],
     audience: tab === 'me' ? 'self' : child ? 'child' : 'close',
   });

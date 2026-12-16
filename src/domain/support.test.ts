@@ -22,6 +22,17 @@ describe('suggestScenarios', () => {
     expect(r.reasonCodes).toHaveLength(r.scenarioIds.length);
   });
 
+  it('offers a prevention scenario for a drift or a long stay only, with the trend reason', () => {
+    const pick = (over: Partial<SupportInput>) => {
+      const r = suggestScenarios(input('calm', 2, over));
+      return Object.fromEntries(r.scenarioIds.map((id, i) => [id, r.reasonCodes[i]]));
+    };
+    expect(pick({ driftToward: 'crossroads', feelings: [{ conceptId: 'surprise', intensity: 3 }] })).toMatchObject({ prevent_crossroads: 'trend' });
+    expect(pick({ dwell: { district: 'lowlands', days: 14 } })).toMatchObject({ long_stay_lowlands: 'trend' });
+    const quiet = Object.keys(pick({ dwell: { district: 'lowlands', days: 13 } }));
+    expect(quiet.filter((id) => id.startsWith('prevent_') || id.startsWith('long_stay_'))).toEqual([]);
+  });
+
   it('adds the general reason to the anchor scenarios only while anchor days are scarce', () => {
     const only = { ...model, scenarios: model.scenarios.filter((s) => s.id === 'gratitude_three') };
     const hits = (anchorDays?: number) =>

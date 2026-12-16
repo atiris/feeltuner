@@ -11,8 +11,17 @@
   let { result, partnerNeed }: Props = $props();
 
   const msg = (key: string): string => t(key as MessageKey);
-  const reason = (code: string): string =>
-    msg(`support.reason.${code}`).replace('{need}', partnerNeed ? msg(`relneed.${partnerNeed}`).toLowerCase() : '');
+  /** A `trend` names the district its scenario is about: a long stay there, or a drift toward it. */
+  function trendKey(id: string): string {
+    const intent = model.scenarios.find((s) => s.id === id)?.intent;
+    if (intent?.longStay?.length === 1) return `support.reason.stay.${intent.longStay[0]}`;
+    if (intent?.driftToward?.length === 1) return `support.reason.trend.${intent.driftToward[0]}`;
+    return 'support.reason.trend';
+  }
+  const reason = (code: string, id: string): string =>
+    code === 'trend'
+      ? msg(trendKey(id))
+      : msg(`support.reason.${code}`).replace('{need}', partnerNeed ? msg(`relneed.${partnerNeed}`).toLowerCase() : '');
 
   let openId = $state<string | null>(null);
   let step = $state(1);
@@ -57,7 +66,7 @@
         {#each result.scenarioIds as id, i (id)}
           <li class="card">
             <strong>{msg(scenarioTitleKey(id, variantOf(id)))}</strong>
-            <p class="muted">{reason(result.reasonCodes[i]!)}</p>
+            <p class="muted" data-testid="support-reason">{reason(result.reasonCodes[i]!, id)}</p>
             <button type="button" class="btn soft small" onclick={() => open(id)} data-scenario={id}>
               {t('support.start')}
             </button>

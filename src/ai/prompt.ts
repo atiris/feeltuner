@@ -16,7 +16,7 @@ export interface ModelPrompt {
   user: string;
 }
 
-export const REASON_CODES: readonly ReasonCode[] = ['helped', 'strong', 'feeling', 'body', 'partner', 'area', 'family', 'district', 'general'];
+export const REASON_CODES: readonly ReasonCode[] = ['helped', 'strong', 'feeling', 'body', 'partner', 'area', 'trend', 'family', 'district', 'general'];
 
 const DAY_MS = 86_400_000;
 const WINDOW_DAYS = 14;
@@ -44,6 +44,7 @@ const SYSTEM = [
   'helped = something like it helped before; strong = the feeling is strong, so calm the body first;',
   'feeling = it fits the current feeling; body = it fits the body state or where the feeling sits in the body;',
   'area = it fits the life area the feeling comes from;',
+  'trend = it fits a long stay in one mood area or a drift toward a harder one;',
   'family = it fits this kind of feeling;',
   'district = it fits the mood of the last two weeks; general = a gentle option for any moment.',
   'Urgency: none, gentle when a feeling is strong, safety only for danger.',
@@ -90,6 +91,8 @@ function recent(input: SupportInput, now: number, m: Model): string[] {
     .map(([id]) => lower(`area.${id}`));
   if (areas.length) lines.push(`Frequent life areas in the last 14 days: ${areas.join(', ')}.`);
   if (input.risingTension?.length) lines.push(`Tension rising in: ${input.risingTension.join(', ')}.`);
+  if (input.dwell) lines.push(`Dwell ${input.dwell.days} days in ${label(`district.${input.dwell.district}.name`)}.`);
+  if (input.driftToward) lines.push(`Drifting toward ${label(`district.${input.driftToward}.name`)}.`);
   return lines;
 }
 

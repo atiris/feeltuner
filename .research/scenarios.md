@@ -163,6 +163,25 @@ and `worry_time`, where the same research covers the practice.
 - Sources: https://pubmed.ncbi.nlm.nih.gov/36859717/,
   https://pmc.ncbi.nlm.nih.gov/articles/PMC12292963/
 
+## Trajectory prevention scenarios (plan 66)
+
+WHAT: scenarios picked by where the days are heading, not by the feeling of the moment:
+`prevent_storm`, `prevent_lowlands`, `prevent_crossroads` for a drift toward a worse
+district this week, `long_stay_storm` and `long_stay_lowlands` for 14+ days in a hard
+district. WHY: noticing one's own early signs and acting before a slide is the core of
+staying-well plans; a long stay is the point where health services advise a doctor.
+- Evidence: Wellness Recovery Action Planning (early warning signs, a personal plan)
+  reduced depression and anxiety symptoms against a waitlist (Cook 2012); psychological
+  relapse prevention lowers the risk of recurrence in depression (Biesheuvel-Leliefeld
+  2015); behavioural activation as above. NHS: see a GP after a low mood of more than 2
+  weeks, or when struggling to cope with stress.
+- Contraindications: none beyond the safety state; the long-stay texts point gently to a
+  doctor or a counsellor and promise nothing.
+- Sources: https://pubmed.ncbi.nlm.nih.gov/22508435/,
+  https://pubmed.ncbi.nlm.nih.gov/25553400/,
+  https://www.nhs.uk/mental-health/feelings-symptoms-behaviours/feelings-and-symptoms/low-mood-sadness-depression/,
+  https://www.nhs.uk/mental-health/feelings-symptoms-behaviours/feelings-and-symptoms/stress/
+
 ## Sources filled for existing scenarios
 
 - three good things (`gratitude_three`): Seligman et al. 2005,

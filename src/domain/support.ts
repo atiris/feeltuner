@@ -19,8 +19,9 @@ import { loadHigh, type LoadSignal } from './parking';
 import type { RelationshipNeed } from './share';
 import type { Source } from './sources';
 import type { EnvChip, ValueId, ValueScore } from './compass';
+import { LONG_STAY_DAYS } from './trajectory';
 
-export type ReasonCode = 'helped' | 'strong' | 'feeling' | 'body' | 'area' | 'partner' | 'family' | 'district' | 'general';
+export type ReasonCode = 'helped' | 'strong' | 'feeling' | 'body' | 'area' | 'partner' | 'trend' | 'family' | 'district' | 'general';
 export type Urgency = 'none' | 'gentle' | 'safety';
 
 export interface SupportInput {
@@ -56,6 +57,10 @@ export interface SupportInput {
   lowestValue?: ValueScore;
   /** The value id when that lowest value is 3 or below; plan 65's `values_based_action` triggers on it. */
   valueLow?: ValueId;
+  /** The district of the latest days and how many days in a row the person has stayed there (`trajectory`). */
+  dwell?: { district: string; days: number };
+  /** The worse neighbour this week drifts toward (`trajectory`), when it does. */
+  driftToward?: string;
   /** Past entries carrying "did it help?" taps. */
   history: readonly Entry[];
   audience: SupportFor;
@@ -96,6 +101,8 @@ const INTENT_WEIGHTS = {
   openThoughts: [2, 'body'],
   valueLow: [2, 'general'],
   lowDays: [1, 'general'],
+  driftToward: [3, 'trend'],
+  longStay: [3, 'trend'],
 } as const satisfies Record<keyof ScenarioIntent | 'sourcesHelped', readonly [number, ReasonCode]>;
 /** Districts from the hardest to the lightest; a tag that went with a lighter one than today's helped before. */
 const DISTRICT_RANK = ['storm', 'lowlands', 'mirror', 'crossroads', 'bright', 'harbor'];
@@ -158,6 +165,8 @@ function intentHits(intent: ScenarioIntent, input: SupportInput): [number, Reaso
   if (intent.calmLow && input.load && loadHigh({ ...input.load, parked: 0 }, now)) hit('calmLow');
   if (intent.openThoughts && input.load && loadHigh({ calm: [], focus: [], parked: input.load.parked }, now)) hit('openThoughts');
   if (intent.valueLow && input.valueLow) hit('valueLow');
+  if (input.driftToward && intent.driftToward?.includes(input.driftToward)) hit('driftToward');
+  if (input.dwell && input.dwell.days >= LONG_STAY_DAYS && intent.longStay?.includes(input.dwell.district)) hit('longStay');
   return hits;
 }
 
@@ -178,7 +187,8 @@ export function reasonHits(s: Scenario, input: SupportInput, m: Model = defaultM
   if (input.districtId && t.districts?.includes(input.districtId)) hits.push([1.5, 'district']);
   hits.push(...intentHits(s.intent, input));
 
-  const hasTriggers = Object.keys(t).some((k) => k !== 'intensity');
+  // An intent that may offer a scenario on its own counts as a trigger: unmatched, it offers nothing.
+  const hasTriggers = Object.keys(t).some((k) => k !== 'intensity') || Object.keys(s.intent).some((k) => k !== 'lowDays');
   if (hasTriggers && !hits.length) return [];
   if (!hasTriggers && !t.intensity) hits.push([0.1, 'general']);
   if (!hasTriggers && t.intensity) hits.push([1, 'feeling']);
@@ -193,7 +203,7 @@ function score(s: Scenario, input: SupportInput, m: Model): Scored | null {
   const hits = reasonHits(s, input, m);
   if (!hits.length) return null;
   const total = hits.reduce((sum, [w]) => sum + w, 0);
-  const order: ReasonCode[] = ['helped', 'strong', 'feeling', 'body', 'partner', 'area', 'family', 'district', 'general'];
+  const order: ReasonCode[] = ['helped', 'strong', 'feeling', 'body', 'partner', 'area', 'trend', 'family', 'district', 'general'];
   const reason = order.find((r) => hits.some(([, code]) => code === r)) ?? 'general';
   return { scenario: s, score: total, reason };
 }
@@ -253,5 +263,7 @@ export function fixtureInput(fx: ScenarioFixture, audience: SupportFor, now: num
     ...(fx.sources || fx.plus ? { sources: { recent: fx.sources ?? [], plus: fx.plus ?? [] } } : {}),
     ...(fx.env ? { env: fx.env } : {}),
     ...(fx.valueLow ? { valueLow: fx.valueLow, lowestValue: { value: fx.valueLow, score: 2 } } : {}),
+    ...(fx.district && fx.dwellDays ? { dwell: { district: fx.district, days: fx.dwellDays } } : {}),
+    ...(fx.driftToward ? { driftToward: fx.driftToward } : {}),
   };
 }

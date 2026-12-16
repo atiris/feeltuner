@@ -1,0 +1,66 @@
+{
+  "id": "long_stay_lowlands",
+  "goal": "reconnect",
+  "for": "self",
+  "intent": {
+    "longStay": [
+      "lowlands"
+    ]
+  },
+  "triggers": {},
+  "steps": [
+    "1",
+    "2",
+    "3"
+  ],
+  "variants": [
+    "gentle",
+    "practical"
+  ],
+  "sources": [
+    {
+      "title": "NHS: Get help with low mood, sadness or depression",
+      "url": "https://www.nhs.uk/mental-health/feelings-symptoms-behaviours/feelings-and-symptoms/low-mood-sadness-depression/",
+      "checked": "2026-12-16"
+    },
+    {
+      "title": "Ekers et al. 2014, Behavioural activation for depression: an update of meta-analysis (PLoS One)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/24936656/",
+      "checked": "2026-12-16"
+    },
+    {
+      "title": "Biesheuvel-Leliefeld et al. 2015, Effectiveness of psychological interventions in preventing recurrence of depressive disorder: meta-analysis and meta-regression (J Affect Disord)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/25553400/",
+      "checked": "2026-12-16"
+    }
+  ],
+  "fixtures": {
+    "must": [
+      {
+        "name": "two weeks in the lowlands",
+        "district": "lowlands",
+        "dwellDays": 14
+      },
+      {
+        "name": "a month in the lowlands, sad",
+        "feelings": {
+          "sadness": 3
+        },
+        "district": "lowlands",
+        "dwellDays": 30
+      }
+    ],
+    "mustNot": [
+      {
+        "name": "a week in the lowlands",
+        "district": "lowlands",
+        "dwellDays": 7
+      },
+      {
+        "name": "two weeks in the harbor",
+        "district": "harbor",
+        "dwellDays": 20
+      }
+    ]
+  }
+}

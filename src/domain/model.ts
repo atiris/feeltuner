@@ -142,6 +142,8 @@ export interface District {
   /** Map position, 0..1 in both axes. */
   position: { x: number; y: number };
   neighbors: string[];
+  /** Neighbors that are a worse step from here; a drift toward one offers prevention scenarios. */
+  towardWorse: string[];
 }
 
 export interface Advice {
@@ -180,6 +182,10 @@ export interface ScenarioIntent {
   valueLow?: boolean;
   /** Low days lately without an anchor or a win. */
   lowDays?: boolean;
+  /** Worse districts the week is drifting toward that it helps not to end up in (`trajectory`). */
+  driftToward?: string[];
+  /** Hard districts whose long stay (`LONG_STAY_DAYS` and more) it answers. */
+  longStay?: string[];
 }
 
 /**
@@ -210,6 +216,10 @@ export interface ScenarioFixture {
   plus?: { tag: string; district: string }[];
   env?: EnvChip[];
   valueLow?: ValueId;
+  /** Consecutive days in the current district (`trajectory`); `district` names it. */
+  dwellDays?: number;
+  /** The worse district the week is drifting toward. */
+  driftToward?: string;
 }
 
 const STEP_ID = /^[a-z0-9_]+$/;
@@ -508,6 +518,7 @@ export function modelErrors(m: Model): string[] {
       else if (!m.districts.find((x) => x.id === n)!.neighbors.includes(d.id))
         err(`${at}: neighbor "${n}" does not link back`);
     }
+    for (const w of d.towardWorse) if (!d.neighbors.includes(w)) err(`${at}: worse step "${w}" is no neighbor`);
   }
   for (const c of m.concepts) {
     if (!districtOf(m, c)) err(`concept "${c.id}" belongs to no district`);
@@ -543,7 +554,8 @@ export function modelErrors(m: Model): string[] {
       if (!b.regions.length || !b.regions.every(isRegion)) err(`${at}: bad body regions`);
       if (b.sensations && (!b.sensations.length || !b.sensations.every(isSensation))) err(`${at}: bad body sensations`);
     }
-    for (const id of s.triggers.districts ?? []) if (!districts.has(id)) err(`${at}: unknown district "${id}"`);
+    for (const id of [...(s.triggers.districts ?? []), ...(s.intent.driftToward ?? []), ...(s.intent.longStay ?? [])])
+      if (!districts.has(id)) err(`${at}: unknown district "${id}"`);
     for (const id of [...(s.triggers.areas ?? []), ...(s.triggers.areasOften?.areas ?? [])])
       if (!isArea(id) || id === 'other') err(`${at}: unknown area "${id}"`);
     if (s.triggers.areasOften && !inRange(s.triggers.areasOften.min, 2, 7)) err(`${at}: bad areasOften count`);

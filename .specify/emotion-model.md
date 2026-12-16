@@ -124,6 +124,10 @@ crossroads (mixed). The current district is the weighted center of the last 7 da
 (exponential decay, intensity-weighted). A move is recorded when the district stays
 changed for 2+ days. District neighbors define realistic next steps (from lowlands
 via acceptance to the harbor, never straight to the bright square).
+Worse steps (`towardWorse`): harbor -> crossroads, bright square -> crossroads, crossroads ->
+storm quarter or lowlands, mirror street -> lowlands; storm quarter and lowlands have none (a
+long stay of 14+ days there is the signal); a move along one this week, or the weighted centre
+a third of the way toward one, is a drift that offers prevention scenarios.
 
 ## Languages
 

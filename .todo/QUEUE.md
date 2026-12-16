@@ -9,7 +9,6 @@ is prose; the runner reads dependencies and slot eligibility from each plan's
 header (`Depends on:`, `Parallel: yes`, `Touches:`). A plan whose Touches overlap
 an earlier open plan waits, so independent plans sit early.
 
-- [P2] 66-trajectory-triggers.md - after 65, dwell and drift prevention scenarios
 - [P2] 67-recommendation-log.md - after 64, the log, feedback and weighting
 - [P3] 68-scenario-evaluation.md - after 64, dev-only model eval of the fixtures
 - [P2] 69-desired-state.md - after 60-63, 66 and 67, advice from the person's own history

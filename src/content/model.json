@@ -251,12 +251,12 @@
     { "id": "opening_up", "pair": ["felt_loved", "vulnerability"] }
   ],
   "districts": [
-    { "id": "storm", "match": { "families": ["threat", "obstacle", "rejection"] }, "position": { "x": 0.22, "y": 0.18 }, "neighbors": ["lowlands", "mirror", "crossroads"] },
-    { "id": "lowlands", "match": { "families": ["loss"] }, "position": { "x": 0.25, "y": 0.84 }, "neighbors": ["storm", "mirror", "crossroads", "harbor"] },
-    { "id": "mirror", "match": { "any": [{ "families": ["social"] }, { "families": ["connection"], "valence": [-2, -1] }] }, "position": { "x": 0.1, "y": 0.5 }, "neighbors": ["storm", "lowlands", "crossroads"] },
-    { "id": "bright", "match": { "families": ["approach"] }, "position": { "x": 0.8, "y": 0.2 }, "neighbors": ["harbor", "crossroads"] },
-    { "id": "harbor", "match": { "any": [{ "families": ["calm"] }, { "families": ["connection"], "valence": [1, 2] }] }, "position": { "x": 0.78, "y": 0.78 }, "neighbors": ["lowlands", "bright", "crossroads"] },
-    { "id": "crossroads", "match": { "families": ["mixed"] }, "position": { "x": 0.5, "y": 0.5 }, "neighbors": ["storm", "lowlands", "mirror", "bright", "harbor"] }
+    { "id": "storm", "match": { "families": ["threat", "obstacle", "rejection"] }, "position": { "x": 0.22, "y": 0.18 }, "neighbors": ["lowlands", "mirror", "crossroads"], "towardWorse": [] },
+    { "id": "lowlands", "match": { "families": ["loss"] }, "position": { "x": 0.25, "y": 0.84 }, "neighbors": ["storm", "mirror", "crossroads", "harbor"], "towardWorse": [] },
+    { "id": "mirror", "match": { "any": [{ "families": ["social"] }, { "families": ["connection"], "valence": [-2, -1] }] }, "position": { "x": 0.1, "y": 0.5 }, "neighbors": ["storm", "lowlands", "crossroads"], "towardWorse": ["lowlands"] },
+    { "id": "bright", "match": { "families": ["approach"] }, "position": { "x": 0.8, "y": 0.2 }, "neighbors": ["harbor", "crossroads"], "towardWorse": ["crossroads"] },
+    { "id": "harbor", "match": { "any": [{ "families": ["calm"] }, { "families": ["connection"], "valence": [1, 2] }] }, "position": { "x": 0.78, "y": 0.78 }, "neighbors": ["lowlands", "bright", "crossroads"], "towardWorse": ["crossroads"] },
+    { "id": "crossroads", "match": { "families": ["mixed"] }, "position": { "x": 0.5, "y": 0.5 }, "neighbors": ["storm", "lowlands", "mirror", "bright", "harbor"], "towardWorse": ["storm", "lowlands"] }
   ],
   "advice": [
     { "kind": "concept", "id": "worry", "steps": ["body", "understand", "redirect"] },
