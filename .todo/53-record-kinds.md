@@ -67,10 +67,19 @@ new `src/app/kinds/DayRecord.svelte`, `src/app/JournalEntries.svelte`, tests.
       shown on and disabled; removing every area stores `['overall']`, so the defaults
       do not come back. Row head is 1.3rem with the note bead overflowing it by negative
       margin (hit area kept): five rows fit the panel at 390x844 without scrolling.
-- [ ] Journal shows a small kind badge and a one-line summary for body and day entries
+- [x] Journal shows a small kind badge and a one-line summary for body and day entries
       (day: overall digit + the area digits); Patterns get a line per day area over
       time; districts and feeling stats count only entries with feelings; snapshots
       never carry body or day data beyond what they carry today.
+      Done: the journal reads `listRecords`; body/day rows show the kind badge, the
+      summary (body: energy, sleep hours, sleep quality, pain per mark) and a × that
+      deletes with undo. Decisions: a day row reopens the composer on that date
+      (`openDayRecord`) to rate it again; a body row has no edit sheet (EntrySheet is
+      for feelings), only delete. Patterns: City loads records once and passes the day
+      records; "Your days" is a small-multiples list (one sparkline per rated area,
+      0-9, over the bucket's 28/180 days, latest digit on the right), shown also while
+      the feeling patterns are still sparse. Districts, stats and snapshots already
+      skipped entries without feelings (step 1).
 - [ ] Check: domain unit tests (kind defaults, one day per date, validation, backup
       round trip), e2e: rate today, rate it again (replaced, not doubled), shown in the
       journal; Playwright MCP 390x844.

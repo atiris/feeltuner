@@ -2,7 +2,7 @@
   import { onMount } from 'svelte';
   import { getDb } from '../data/db';
   import { activeId } from './session.svelte';
-  import { listEntries, listEvents, saveEvent, setEntryDeleted, setEventDeleted, updateEntry } from '../data/entries';
+  import { listEvents, listRecords, saveEvent, setEntryDeleted, setEventDeleted, updateEntry } from '../data/entries';
   import { AREAS, type AreaId } from '../domain/area';
   import { cutText, moodOf, type Entry, type KeyEvent } from '../domain/entry';
   import BodyFigure from './BodyFigure.svelte';
@@ -18,7 +18,7 @@
   import { currentLang, t, type MessageKey } from './i18n.svelte';
 import { conceptLabel } from './concept-label';
   import Pond, { type PondPool } from './Pond.svelte';
-  import { composer, openComposer } from './composer-state.svelte';
+  import { composer, openComposer, openDayRecord } from './composer-state.svelte';
   import { shareOut } from './share-out';
   import { pourIntoDrop } from './stage.svelte';
   import { showToast } from './toast-state.svelte';
@@ -91,7 +91,7 @@ import { conceptLabel } from './concept-label';
   async function load(): Promise<void> {
     try {
       const db = await getDb();
-      [entries, events] = await Promise.all([listEntries(db, activeId()), listEvents(db, activeId())]);
+      [entries, events] = await Promise.all([listRecords(db, activeId()), listEvents(db, activeId())]);
       failed = false;
     } catch {
       failed = true;
@@ -126,6 +126,22 @@ import { conceptLabel } from './concept-label';
   /** The life areas said for an entry, the free text standing in for "other". */
   const areaNames = (e: Entry): string =>
     (e.areas ?? []).map((a) => (a === 'other' && e.areaOther ? e.areaOther : msg(`area.${a}`))).join(', ');
+  /** The one line a body or day record shows: a day its digits, a body its energy, sleep and pain. */
+  function recordSummary(e: Entry): string {
+    const fill = (key: string, from: string, to: string | number): string => msg(key).replace(from, String(to));
+    const parts =
+      e.kind === 'day'
+        ? (e.ratings ?? []).map((r) => `${msg(`day.area.${r.area}`)} ${r.value}`)
+        : [
+            ...(e.energy !== undefined ? [fill('journal.record.energy', '{n}', e.energy)] : []),
+            ...(e.sleepHours !== undefined ? [fill('journal.record.sleep', '{h}', e.sleepHours.toLocaleString(currentLang()))] : []),
+            ...(e.sleepQuality !== undefined ? [fill('journal.record.sleepQuality', '{n}', e.sleepQuality)] : []),
+            ...(e.body.some((m) => m.pain)
+              ? [fill('journal.record.pain', '{list}', e.body.filter((m) => m.pain).map((m) => `${msg(`bodymap.region.${m.region}`)} ${m.pain}`).join(', '))]
+              : []),
+          ];
+    return parts.join(' · ') || t('journal.record.empty');
+  }
   const preview = (note: string): string => (note.length > 90 ? `${cutText(note, 90)}…` : note);
 
   function clearFilters(): void {
@@ -212,6 +228,19 @@ import { conceptLabel } from './concept-label';
   }
 </script>
 
+{#snippet recordText(e: Entry)}
+  <span class="well"><span class="badge">{msg(`composer.kind.${e.kind}`)}</span></span>
+  <span class="text">
+    <span class="title" data-role="record-summary">{recordSummary(e)}</span>
+    {#if e.kind !== 'day'}<span class="meta">{timeLabel(e.time)}</span>{/if}
+  </span>
+  {#if e.body.length}
+    <span class="body" role="img" aria-label={bodyLabel(e)}>
+      <BodyFigure side={sideFor(dock.kids, e.body.map((m) => m.region))} fills={markFills(e.body)} hue={0} height={44} kid={dock.kids} />
+    </span>
+  {/if}
+{/snippet}
+
 <div class="journal">
   {#if entries.length}
     <div class="bar">
@@ -293,7 +322,17 @@ import { conceptLabel } from './concept-label';
         <ul>
           {#each day.items as item (item.kind === 'entry' ? item.entry.id : item.event.id)}
             <li>
-              {#if item.kind === 'entry'}
+              {#if item.kind === 'entry' && item.entry.kind !== 'mind'}
+                {@const e = item.entry}
+                <div class="row record" data-entry={e.id} data-kind={e.kind}>
+                  {#if e.kind === 'day' && e.day}
+                    <button type="button" class="open" onclick={() => openDayRecord(e.day!)}>{@render recordText(e)}</button>
+                  {:else}
+                    <span class="open">{@render recordText(e)}</span>
+                  {/if}
+                  <button type="button" class="remove" aria-label={t('journal.record.remove')} onclick={() => removeEntry(e)}>×</button>
+                </div>
+              {:else if item.kind === 'entry'}
                 {@const e = item.entry}
                 <button type="button" class="row" data-entry={e.id} onclick={() => (openEntry = e)}>
                   <span class="well">
@@ -490,6 +529,45 @@ import { conceptLabel } from './concept-label';
   .row:hover,
   .row:focus-visible {
     border-color: rgb(255 255 255 / 0.25);
+  }
+  .record {
+    gap: 0.3rem;
+  }
+  .open {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    min-height: 2.75rem;
+    padding: 0;
+    font: inherit;
+    text-align: left;
+    color: inherit;
+    background: none;
+    border: 0;
+  }
+  button.open {
+    cursor: pointer;
+  }
+  .badge {
+    padding: 0.15rem 0.5rem;
+    font-size: var(--fs-0);
+    color: var(--text-dim);
+    border: 1px solid rgb(255 255 255 / 0.22);
+    border-radius: 999px;
+  }
+  .remove {
+    flex: none;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    font: inherit;
+    font-size: 1.3rem;
+    color: var(--text-dim);
+    background: none;
+    border: 0;
+    border-radius: 50%;
+    cursor: pointer;
   }
   .well {
     display: grid;

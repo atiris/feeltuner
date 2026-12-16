@@ -4,7 +4,7 @@
   import { activeId, isGuest } from './session.svelte';
   import { switcher } from './profile-state.svelte';
   import { dock } from './dock-state.svelte';
-  import { listEntries, listEvents } from '../data/entries';
+  import { listEvents, listRecords } from '../data/entries';
   import {
     districtFamily,
     districtHistory,
@@ -13,7 +13,7 @@
     nextDistricts,
     type DistrictHistory,
   } from '../domain/districts';
-  import type { Entry, KeyEvent } from '../domain/entry';
+  import { hasFeelings, type Entry, type KeyEvent } from '../domain/entry';
   import { districtOf, model } from '../domain/model';
   import { cityLights, rewards, timeHere } from '../domain/rewards';
   import { familyLab } from '../gfx/color';
@@ -45,6 +45,8 @@
   /** Raw: the lists are only replaced, and a deep proxy makes every pass over a long history slow. */
   let entries = $state.raw<Entry[]>([]);
   let events = $state.raw<KeyEvent[]>([]);
+  /** The day records, for the day lines in Patterns. */
+  let dayRecords = $state.raw<Entry[]>([]);
   let loaded = $state(false);
   let failed = $state(false);
   let frame = $state(0);
@@ -94,7 +96,10 @@
   async function load(): Promise<void> {
     try {
       const db = await getDb();
-      [entries, events] = await Promise.all([listEntries(db, activeId()), listEvents(db, activeId())]);
+      const [records, keyEvents] = await Promise.all([listRecords(db, activeId()), listEvents(db, activeId())]);
+      entries = records.filter(hasFeelings);
+      dayRecords = records.filter((e) => e.kind === 'day');
+      events = keyEvents;
     } catch {
       failed = true;
     }
@@ -276,7 +281,7 @@
   {#if failed}
     <p class="note" role="alert">{t('city.error')}</p>
   {:else if view === 'stats'}
-    <Stats {entries} sparse={sparse} />
+    <Stats {entries} days={dayRecords} sparse={sparse} />
   {:else}
     <div class="head" aria-live="polite">
       {#if !loaded}

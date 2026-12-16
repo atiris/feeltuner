@@ -7,16 +7,19 @@
   import { sideOf, type Side } from './body-figure';
   import { dock } from './dock-state.svelte';
   import { areaStats, conceptTagTable, familyShares, intensityTrend, topConcepts, type Bucket } from '../domain/stats';
+  import { DAY_VALUE_MAX, dayKeyOf, dayLines, shiftDay } from '../domain/day';
   import { conceptCss } from './drop-style';
   import { currentLang, t, type MessageKey } from './i18n.svelte';
   import { openComposer } from './composer-state.svelte';
 
   interface Props {
     entries: Entry[];
+    /** The day records, for a line per rated area. */
+    days: Entry[];
     /** Too few entries for patterns: show an invitation instead. */
     sparse: boolean;
   }
-  let { entries, sparse }: Props = $props();
+  let { entries, days, sparse }: Props = $props();
 
   const msg = (key: string): string => t(key as MessageKey);
   const W = 320;
@@ -119,14 +122,50 @@
     const from = Date.now() - HEAT_DAYS[bucket] * 86_400_000;
     return areaStats(entries.filter((e) => e.time >= from));
   });
+  /** A line per rated day area over the window, x by date, y the digit 0-9. */
+  const LINE_W = 200;
+  const LINE_H = 40;
+  const dayRows = $derived.by(() => {
+    const span = HEAT_DAYS[bucket];
+    const first = shiftDay(dayKeyOf(Date.now()), -(span - 1));
+    const at = (day: string): number => Math.round((new Date(`${day}T12:00`).getTime() - new Date(`${first}T12:00`).getTime()) / 86_400_000);
+    const lines = dayLines(days.filter((d) => d.day !== undefined && d.day >= first));
+    return [...lines].map(([area, points]) => ({
+      area,
+      last: points.at(-1)!.value,
+      pts: points.map((p) => [6 + (at(p.day) / Math.max(1, span - 1)) * (LINE_W - 12), 4 + (1 - p.value / DAY_VALUE_MAX) * (LINE_H - 8)] as [number, number]),
+    }));
+  });
   const maxTop =$derived(Math.max(1, ...top.map((c) => c.count)));
 </script>
+
+{#snippet dayChart()}
+  {#if dayRows.length}
+    <section data-testid="stats-days">
+      <h3>{t('stats.days')}</h3>
+      <ul class="day-lines">
+        {#each dayRows as row (row.area)}
+          <li data-area={row.area}>
+            <span class="day-name">{msg(`day.area.${row.area}`)}</span>
+            <svg viewBox="0 0 {LINE_W} {LINE_H}" role="img" aria-label={msg(`day.area.${row.area}`)}>
+              <path class="trend" d={smooth(row.pts)} />
+              {#each row.pts as p, i (i)}<circle cx={p[0]} cy={p[1]} r="2.5" />{/each}
+            </svg>
+            <span class="day-last">{row.last}</span>
+          </li>
+        {/each}
+      </ul>
+      <p class="note">{t('stats.days.note').replace('{n}', String(HEAT_DAYS[bucket]))}</p>
+    </section>
+  {/if}
+{/snippet}
 
 {#if sparse}
   <div class="invite">
     <p>{t('stats.sparse')}</p>
     <button type="button" class="chip" onclick={openComposer}>{t('city.empty.cta')}</button>
   </div>
+  {@render dayChart()}
 {:else}
   <div class="stats">
     <div class="range" role="group" aria-label={t('stats.range')}>
@@ -143,6 +182,8 @@
         <p class="note">{t('stats.notice.note')}</p>
       </section>
     {/if}
+
+    {@render dayChart()}
 
     <section>
       <h3>{t('stats.shares')}</h3>
@@ -305,6 +346,9 @@
   .invite p {
     margin: 0;
   }
+  .invite + section {
+    margin-top: 1.2rem;
+  }
   .chip,
   .range button {
     display: inline-flex;
@@ -392,6 +436,30 @@
   svg text {
     font-size: 9px;
     fill: var(--text-dim);
+  }
+  .day-lines {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    max-width: 28rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .day-lines li {
+    display: grid;
+    grid-template-columns: 6.5rem 1fr 1.5rem;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: var(--fs-0);
+  }
+  .day-name {
+    color: var(--text-dim);
+  }
+  .day-last {
+    font-weight: 600;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
   }
   .grid {
     stroke: rgb(255 255 255 / 0.12);

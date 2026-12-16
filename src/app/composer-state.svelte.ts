@@ -121,6 +121,13 @@ export function openSearch(mode: SearchMode): void {
   Object.assign(composer, { panel: 'search', search: mode });
 }
 
+/** Opens the composer on the day record of the date, to rate it again. */
+export function openDayRecord(key: string): void {
+  open(false);
+  composer.kind = 'day';
+  void openDay(key);
+}
+
 /** Opens the composer in the sandbox mode: it never saves. */
 export const openSandbox = (): void => open(true);
 
