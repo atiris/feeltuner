@@ -3,11 +3,9 @@
 Spec: `.specify/wellbeing.md` (Environment and values; rule 1).
 
 Depends on: 61-sources-boundaries.md
-Touches: `src/domain/entry.ts` (day data), `src/domain/profile.ts` (values, compass day,
-features `environment`, `compass`), new `src/domain/compass.ts` (+ test),
-`src/domain/insights.ts`, `src/domain/support.ts`, `src/app/kinds/DayRecord.svelte`,
-new `src/app/Compass.svelte`, `src/app/Home.svelte` (weekly bead), `src/app/Me.svelte`,
-`src/app/MenuDrawer.svelte`, backup, routes, locales, tests.
+Parallel: yes
+Touches: `src/domain/entry.ts`, `src/domain/profile.ts`, `src/domain/compass.ts`, `src/domain/compass.test.ts`, `src/domain/insights.ts`, `src/domain/insights.test.ts`, `src/domain/support.ts`, `src/domain/support.test.ts`, `src/data/db.ts`, `src/data/backup.ts`, `src/app/kinds/DayRecord.svelte`, `src/app/Compass.svelte`, `src/app/Home.svelte`, `src/app/Me.svelte`, `src/app/MenuDrawer.svelte`, `src/app/routes.ts`, `e2e/compass.spec.ts`
+Touch notes: `src/domain/entry.ts` (day data), `src/domain/profile.ts` (values, compass day, features `environment`, `compass`), new `src/domain/compass.ts` (+ test), `src/domain/insights.ts`, `src/domain/support.ts`, `src/app/kinds/DayRecord.svelte`, new `src/app/Compass.svelte`, `src/app/Home.svelte` (weekly bead), `src/app/Me.svelte`, `src/app/MenuDrawer.svelte`, backup, routes, locales, tests.
 
 ### Step 1 - Environment chips, values and the weekly compass
 - [ ] Day data gains `env: ('daylight' | 'outside' | 'nature' | 'movement' | 'new_place'

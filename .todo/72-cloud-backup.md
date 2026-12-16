@@ -5,9 +5,9 @@ Design: `.research/own-storage-exchange.md` (Backup). The existing encrypted bac
 phone restores from it.
 
 Depends on: 71-storage-settings.md
-Touches: `src/data/backup.ts` (+ test), new `src/storage/backup-sync.ts` (+ test),
-`src/app/StorageSettings.svelte`, `src/app/FirstRun.svelte`, `src/data/db.ts`, locales,
-`e2e/storage.spec.ts`.
+Parallel: yes
+Touches: `src/data/backup.ts`, `src/data/backup.test.ts`, `src/storage/backup-sync.ts`, `src/storage/backup-sync.test.ts`, `src/data/db.ts`, `src/app/StorageSettings.svelte`, `src/app/DataSettings.svelte`, `src/app/FirstRun.svelte`, `e2e/storage.spec.ts`
+Touch notes: `src/data/backup.ts` (+ test), new `src/storage/backup-sync.ts` (+ test), `src/app/StorageSettings.svelte`, `src/app/FirstRun.svelte`, `src/data/db.ts`, locales, `e2e/storage.spec.ts`.
 
 ### Step 1 - Backup key, upload, restore [opus]
 - [ ] Turning on "Back up to my storage" asks for a backup password once (min

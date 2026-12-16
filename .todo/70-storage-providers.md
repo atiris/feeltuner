@@ -5,10 +5,9 @@ or OneDrive to keep the encrypted backup there and restore from it. Owner, 2026-
 these services are for backup and restore only, never an exchange between people (that is
 the relay's job). This plan builds the provider layer only (no UI, no backup logic).
 
-Depends on: 69-desired-state.md
-Touches: new `src/storage/` (`provider.ts`, `google.ts`, `dropbox.ts`, `onedrive.ts`,
-`oauth.ts`, `fake.ts`, tests), `src/data/db.ts` (store `storage`), `.env.example`,
-`.research/own-storage-exchange.md`.
+Parallel: yes
+Touches: `src/storage/`, `src/data/db.ts`, `.env.example`, `.research/own-storage-exchange.md`
+Touch notes: new `src/storage/` (`provider.ts`, `google.ts`, `dropbox.ts`, `onedrive.ts`, `oauth.ts`, `fake.ts`, tests), `src/data/db.ts` (store `storage`), `.env.example`, `.research/own-storage-exchange.md`.
 
 ### Step 1 - Spike, interface, Google Drive [opus]
 - [ ] Spike against primary docs (and live, when the ids below exist in `.env.local`):

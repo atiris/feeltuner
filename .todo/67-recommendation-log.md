@@ -4,12 +4,10 @@ Spec: `.specify/wellbeing.md` (Recommendation log). Today "did it help?" taps si
 entry (`Entry.helped`, `usuallyHelps` in `whatnow.ts`). Critical: AI input changes -
 review subagent on the prompt part.
 
-Depends on: 66-trajectory-triggers.md
-Touches: new `src/domain/reco-log.ts` (+ test), new `src/data/reco-log.ts` (+ test),
-`src/domain/support.ts` (+ test), `src/domain/whatnow.ts`, `src/domain/entry.ts`
-(`helped` removed), `src/ai/prompt.ts`, `src/ai/parse.ts`, `src/ai/suggest.ts` (+ test),
-`src/app/WhatNow.svelte`, `src/app/SupportCards.svelte`, backup, locales,
-`.specify/ai-support.md`.
+Depends on: 64-scenario-files.md
+Parallel: yes
+Touches: `src/domain/reco-log.ts`, `src/domain/reco-log.test.ts`, `src/data/reco-log.ts`, `src/data/reco-log.test.ts`, `src/domain/support.ts`, `src/domain/support.test.ts`, `src/domain/whatnow.ts`, `src/domain/whatnow.test.ts`, `src/domain/entry.ts`, `src/domain/insights.ts`, `src/domain/insights.test.ts`, `src/ai/prompt.ts`, `src/ai/parse.ts`, `src/ai/suggest.ts`, `src/ai/suggest.test.ts`, `src/data/db.ts`, `src/data/backup.ts`, `src/data/peers.test.ts`, `src/app/WhatNow.svelte`, `src/app/SupportCards.svelte`, `src/app/Stats.svelte`, `.specify/ai-support.md`, `e2e/reco-log.spec.ts`
+Touch notes: new `src/domain/reco-log.ts` (+ test), new `src/data/reco-log.ts` (+ test), `src/domain/support.ts` (+ test), `src/domain/whatnow.ts`, `src/domain/entry.ts` (`helped` removed), `src/ai/prompt.ts`, `src/ai/parse.ts`, `src/ai/suggest.ts` (+ test), `src/app/WhatNow.svelte`, `src/app/SupportCards.svelte`, backup, locales, `.specify/ai-support.md`.
 
 ### Step 1 - The log, the outcome and the weighting [opus]
 - [ ] `RecoEvent { id, profileId, time, scenarioId, variant, engine: 'rules' | 'model',

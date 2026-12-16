@@ -5,9 +5,9 @@ the home has four different round-button looks. Design canvas (owner's reference
 https://claude.ai/artifact/7wukuNqyAZSsz6TUBDkPgQ (artboards Domov, Filter, Hľadanie,
 Composer, Vzor podstránky). This plan writes the rules and the shared pieces; 91-93 apply them.
 
-Depends on: 78-relay-push-events.md (runs after the current queue)
-Touches: `.specify/design-rules.md` (new), `.specify/index.md`, `.specify/liquid-interaction.md`,
-`src/app/theme.css`, `src/app/GlassBead.svelte` (new), `src/app/MenuDrop.svelte`, `src/app/Dock.svelte`.
+Parallel: yes
+Touches: `.specify/design-rules.md`, `.specify/index.md`, `.specify/liquid-interaction.md`, `src/app/theme.css`, `src/app/GlassBead.svelte`, `src/app/MenuDrop.svelte`, `src/app/Dock.svelte`, `e2e/dock.spec.ts`
+Touch notes: `.specify/design-rules.md` (new), `.specify/index.md`, `.specify/liquid-interaction.md`, `src/app/theme.css`, `src/app/GlassBead.svelte` (new), `src/app/MenuDrop.svelte`, `src/app/Dock.svelte`.
 
 Audit facts (2026-12-16, 390x844): 7+ button recipes, 6+ card recipes, radii 0.8/0.9/1/1.1/1.2rem,
 border alphas 0.10-0.30 in 8 steps, fill alphas 0.04-0.25 in 8 steps, 3 input styles, 3 header

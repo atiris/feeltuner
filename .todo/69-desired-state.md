@@ -4,11 +4,10 @@ Spec: `.specify/wellbeing.md` (rule 2: advice from my own history). Inputs exist
 60 (anchors), 61 (sources), 62 (calm, focus), 63 (environment, compass), 66 (districts
 over time), 67 (recommendation log).
 
-Depends on: 68-scenario-evaluation.md
-Touches: new `src/domain/desired.ts` (+ test), `src/domain/profile.ts` (desired state,
-feature `desired`), `src/domain/support.ts` (+ test), `src/ai/prompt.ts`,
-`src/app/WhatNow.svelte`, `src/app/Me.svelte`, `src/app/Home.svelte` (a line under the
-district), locales, `.specify/ai-support.md`.
+Depends on: 60-day-anchors.md, 61-sources-boundaries.md, 62-load-thought-parking.md, 63-environment-compass.md, 66-trajectory-triggers.md, 67-recommendation-log.md
+Parallel: yes
+Touches: `src/domain/desired.ts`, `src/domain/desired.test.ts`, `src/domain/profile.ts`, `src/domain/support.ts`, `src/domain/support.test.ts`, `src/ai/prompt.ts`, `src/data/db.ts`, `src/app/WhatNow.svelte`, `src/app/Me.svelte`, `src/app/Home.svelte`, `src/app/MenuDrawer.svelte`, `.specify/ai-support.md`, `e2e/desired.spec.ts`
+Touch notes: new `src/domain/desired.ts` (+ test), `src/domain/profile.ts` (desired state, feature `desired`), `src/domain/support.ts` (+ test), `src/ai/prompt.ts`, `src/app/WhatNow.svelte`, `src/app/Me.svelte`, `src/app/Home.svelte` (a line under the district), locales, `.specify/ai-support.md`.
 
 ### Step 1 - Desired state and what preceded my own moves toward it [opus]
 - [ ] Desired states and their measure: `calm` (district harbor or day `calm` >= 6),

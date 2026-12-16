@@ -28,4 +28,13 @@ form is `.specify/` - read `.specify/index.md` and the files your plan names.
   private, all rights reserved.
 - No participant research; after release GitHub issues are the only feedback channel.
 - Competitor facts go to `.specify/competitors.md` with dated primary sources.
-- Before finishing: `npm run check`, `npm test`, `git diff --check`.
+- Before finishing: the cheap checks below; the slow ones run in the checkpoint.
+
+Commit mode: checkpoint
+Test mode: checkpoint
+
+## Checkpoint checks
+
+- Cheap (about 30 s or less, after every change): `npm run check`,
+  `npx vitest run <related tests>`, `git diff --check`.
+- Slow (checkpoint only): `npm test`, `npm run e2e`.

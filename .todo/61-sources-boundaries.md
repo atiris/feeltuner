@@ -2,12 +2,10 @@
 
 Spec: `.specify/wellbeing.md` (Sources and boundaries; rule 1).
 
-Depends on: 54-people-family-around.md, 60-day-anchors.md
-Touches: new `src/domain/sources.ts` (+ test), `src/domain/entry.ts`, `src/domain/insights.ts`
-(+ test), `src/domain/support.ts`, `src/app/kinds/DayRecord.svelte`,
-`src/app/Composer.svelte` (a sources drop), new `src/app/SourceChips.svelte`,
-`src/data/talks.ts` (+ test), `src/app/PeopleNews.svelte`, `src/app/Me.svelte`,
-`src/domain/profile.ts` (features `sources`, `boundaries`), backup, locales, tests.
+Depends on: 54-people-family-around.md
+Parallel: yes
+Touches: `src/domain/sources.ts`, `src/domain/sources.test.ts`, `src/domain/entry.ts`, `src/domain/insights.ts`, `src/domain/insights.test.ts`, `src/domain/support.ts`, `src/domain/support.test.ts`, `src/domain/profile.ts`, `src/data/talks.ts`, `src/data/talks.test.ts`, `src/data/db.ts`, `src/data/backup.ts`, `src/app/kinds/DayRecord.svelte`, `src/app/Composer.svelte`, `src/app/SourceChips.svelte`, `src/app/PeopleNews.svelte`, `src/app/Me.svelte`, `src/app/MenuDrawer.svelte`, `e2e/sources-boundaries.spec.ts`
+Touch notes: new `src/domain/sources.ts` (+ test), `src/domain/entry.ts`, `src/domain/insights.ts` (+ test), `src/domain/support.ts`, `src/app/kinds/DayRecord.svelte`, `src/app/Composer.svelte` (a sources drop), new `src/app/SourceChips.svelte`, `src/data/talks.ts` (+ test), `src/app/PeopleNews.svelte`, `src/app/Me.svelte`, `src/domain/profile.ts` (features `sources`, `boundaries`), backup, locales, tests.
 
 ### Step 1 - Signed source tags and their patterns
 - [ ] Built-in tags (ids, sk + en labels): nature, noise, air, screens, movement,

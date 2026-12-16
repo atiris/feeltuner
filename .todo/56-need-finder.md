@@ -6,9 +6,9 @@ example: "I need my partner to be romantic" should find the relationship need `r
 privacy - review subagent.
 
 Depends on: 55-partner-profile-lock.md, 58-emotion-vocabulary.md
-Touches: `src/domain/` new `phrase-match.ts` (+ test), `src/ai/prompt.ts`, `src/ai/parse.ts`,
-`src/ai/suggest.ts` (+ test), `src/app/SearchPanel.svelte`, locales (aliases),
-`.specify/ai-support.md`.
+Parallel: yes
+Touches: `src/domain/phrase-match.ts`, `src/domain/phrase-match.test.ts`, `src/ai/prompt.ts`, `src/ai/parse.ts`, `src/ai/suggest.ts`, `src/ai/suggest.test.ts`, `src/app/SearchPanel.svelte`, `.specify/ai-support.md`
+Touch notes: `src/domain/` new `phrase-match.ts` (+ test), `src/ai/prompt.ts`, `src/ai/parse.ts`, `src/ai/suggest.ts` (+ test), `src/app/SearchPanel.svelte`, locales (aliases), `.specify/ai-support.md`.
 
 ### Step 1 - Phrase search [opus]
 - [ ] Word matching: normalise (lower case, strip diacritics, simple suffix stemming

@@ -4,11 +4,10 @@ Spec: `.specify/wellbeing.md` (Evaluation). The rule-engine side exists since pl
 (`scenario-fixtures.test.ts`). This plan adds the dev-only model run; nothing of it runs
 in the app or in `npm test`.
 
-Depends on: 67-recommendation-log.md
-Touches: new `scripts/eval-scenarios.test.ts`, new `vitest.eval.config.ts`, `package.json`
-(script `eval:scenarios`, devDependency only if transformers.js is not already one),
-`src/ai/prompt.ts` (export the pure builder if needed), `.gitignore` (`.eval/`),
-`.specify/ai-support.md` (one paragraph).
+Depends on: 64-scenario-files.md
+Parallel: yes
+Touches: `scripts/eval-scenarios.test.ts`, `vitest.eval.config.ts`, `package.json`, `src/ai/prompt.ts`, `.gitignore`, `.specify/ai-support.md`
+Touch notes: new `scripts/eval-scenarios.test.ts`, new `vitest.eval.config.ts`, `package.json` (script `eval:scenarios`, devDependency only if transformers.js is not already one), `src/ai/prompt.ts` (export the pure builder if needed), `.gitignore` (`.eval/`), `.specify/ai-support.md` (one paragraph).
 
 ### Step 1 - The eval runner and its report [opus]
 - [ ] `npm run eval:scenarios` = `vitest run --config vitest.eval.config.ts`, which

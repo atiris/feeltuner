@@ -3,10 +3,10 @@
 Relay phase. The relay keeps an encrypted backup under a login name; it never learns the
 password or the content. Server side: `feeltuner-server/.todo/01-account-backup.md`.
 
-Depends on: 73-pairings-in-backup.md
-Touches: `docs/server-api.md`, new `src/sync/relay-backup.ts` (+ test),
-`src/app/RelaySettings.svelte`, `src/app/FirstRun.svelte`, `src/data/backup.ts`,
-locales, `e2e/relay.spec.ts`.
+Depends on: 72-cloud-backup.md
+Parallel: yes
+Touches: `docs/server-api.md`, `src/sync/relay-backup.ts`, `src/sync/relay-backup.test.ts`, `src/data/backup.ts`, `src/data/db.ts`, `src/app/RelaySettings.svelte`, `src/app/DataSettings.svelte`, `src/app/FirstRun.svelte`, `e2e/relay.spec.ts`
+Touch notes: `docs/server-api.md`, new `src/sync/relay-backup.ts` (+ test), `src/app/RelaySettings.svelte`, `src/app/FirstRun.svelte`, `src/data/backup.ts`, locales, `e2e/relay.spec.ts`.
 
 ### Step 1 - Contract, account, upload and restore [opus]
 - [ ] Before starting: `../feeltuner-server/.todo/.done/01-account-backup.md` exists, else

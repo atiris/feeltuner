@@ -5,8 +5,9 @@ blobs, so the phone says "<name> wants to talk" for each. Server side:
 `feeltuner-server/.todo/02-push-events.md` adds `push` on `POST /v1/talk`.
 
 Depends on: 61-sources-boundaries.md
-Touches: `docs/server-api.md`, `src/sync/relay.ts` (+ test), `src/sw.ts`,
-`src/content/notice.json`, `.todo/BACKLOG.md`.
+Parallel: yes
+Touches: `docs/server-api.md`, `src/sync/relay.ts`, `src/sync/relay-client.ts`, `src/sync/relay-client.test.ts`, `src/sw.ts`, `src/content/notice.json`
+Touch notes: `docs/server-api.md`, `src/sync/relay.ts` (+ test), `src/sw.ts`, `src/content/notice.json`, `.todo/BACKLOG.md`.
 
 ### Step 1 - Send the event, show the right text
 - [ ] Before starting: `../feeltuner-server/.todo/.done/02-push-events.md` exists, else

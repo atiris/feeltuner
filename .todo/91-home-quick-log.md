@@ -6,9 +6,9 @@ specific motion; the ring "under" Misty looks bad. Canvas artboard "Domov – r�
 https://claude.ai/artifact/7wukuNqyAZSsz6TUBDkPgQ#artboard-Main
 
 Depends on: 90-design-rules.md
-Touches: `.specify/home-and-records.md`, `src/app/Home.svelte`, `src/app/HomeDrops.svelte`,
-`src/app/HomeCity.svelte`, `src/app/Dock.svelte`, `src/app/dock-math.ts` (+ test),
-`src/app/App.svelte`, `src/app/MenuDrawer.svelte`, locales sk/en, `e2e/`.
+Parallel: yes
+Touches: `.specify/home-and-records.md`, `src/app/Home.svelte`, `src/app/HomeDrops.svelte`, `src/app/HomeCity.svelte`, `src/app/City.svelte`, `src/app/Dock.svelte`, `src/app/dock-math.ts`, `src/app/dock-math.test.ts`, `src/app/App.svelte`, `src/app/MenuDrawer.svelte`, `e2e/home.spec.ts`, `e2e/dock.spec.ts`
+Touch notes: `.specify/home-and-records.md`, `src/app/Home.svelte`, `src/app/HomeDrops.svelte`, `src/app/HomeCity.svelte`, `src/app/Dock.svelte`, `src/app/dock-math.ts` (+ test), `src/app/App.svelte`, `src/app/MenuDrawer.svelte`, locales sk/en, `e2e/`.
 
 ### Step 1 - Spec
 - [ ] `.specify/home-and-records.md` Home: home = question "Ako sa cítiš?" + one short line +

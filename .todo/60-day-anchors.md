@@ -3,10 +3,9 @@
 Spec: `.specify/wellbeing.md` (Day anchor: wins and gratitude; rule 1).
 
 Depends on: 53-record-kinds.md
-Touches: `src/domain/entry.ts` (day data), `src/domain/whatnow.ts` (+ test),
-`src/domain/support.ts`, `src/app/kinds/DayRecord.svelte`, `src/app/Journal.svelte`
-(anchors shelf), `src/app/WhatNow.svelte`, `src/domain/profile.ts` (feature `anchors`),
-backup, locales, tests.
+Parallel: yes
+Touches: `src/domain/entry.ts`, `src/domain/whatnow.ts`, `src/domain/whatnow.test.ts`, `src/domain/support.ts`, `src/domain/support.test.ts`, `src/domain/profile.ts`, `src/data/db.ts`, `src/data/backup.ts`, `src/data/backup.test.ts`, `src/app/kinds/DayRecord.svelte`, `src/app/Journal.svelte`, `src/app/WhatNow.svelte`, `e2e/day-anchors.spec.ts`
+Touch notes: `src/domain/entry.ts` (day data), `src/domain/whatnow.ts` (+ test), `src/domain/support.ts`, `src/app/kinds/DayRecord.svelte`, `src/app/Journal.svelte` (anchors shelf), `src/app/WhatNow.svelte`, `src/domain/profile.ts` (feature `anchors`), backup, locales, tests.
 
 ### Step 1 - Anchor rows, the shelf and the low-days reminder
 - [ ] Day data gains optional `anchor` (the best moment, max 200), `wins` (up to 3

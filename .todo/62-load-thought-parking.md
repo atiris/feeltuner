@@ -6,11 +6,9 @@ it are scenarios: reuse `box_breathing`, `grounding_five_senses`, `worry_time`,
 Critical: private like the diary - review subagent on the storage part.
 
 Depends on: 59-diary-dictation.md
-Touches: `src/domain/entry.ts` (day areas), `src/domain/profile.ts` (`dayAreas`, feature
-`parking`), new `src/domain/parking.ts` (+ test), new `src/data/parking.ts` (+ test, sealed
-via `src/data/private-store.ts`), new `src/app/ParkThoughts.svelte`, `src/app/MenuDrawer.svelte`,
-`src/app/WhatNow.svelte`, `src/app/Home.svelte` (a return bead), `src/domain/support.ts`,
-`src/app/reminder.ts`, backup, routes, locales, tests.
+Parallel: yes
+Touches: `src/domain/entry.ts`, `src/domain/profile.ts`, `src/domain/parking.ts`, `src/domain/parking.test.ts`, `src/domain/support.ts`, `src/domain/support.test.ts`, `src/data/parking.ts`, `src/data/parking.test.ts`, `src/data/private-store.ts`, `src/data/db.ts`, `src/data/backup.ts`, `src/app/ParkThoughts.svelte`, `src/app/MenuDrawer.svelte`, `src/app/WhatNow.svelte`, `src/app/Home.svelte`, `src/app/reminder.ts`, `src/app/routes.ts`, `e2e/parking.spec.ts`
+Touch notes: `src/domain/entry.ts` (day areas), `src/domain/profile.ts` (`dayAreas`, feature `parking`), new `src/domain/parking.ts` (+ test), new `src/data/parking.ts` (+ test, sealed via `src/data/private-store.ts`), new `src/app/ParkThoughts.svelte`, `src/app/MenuDrawer.svelte`, `src/app/WhatNow.svelte`, `src/app/Home.svelte` (a return bead), `src/domain/support.ts`, `src/app/reminder.ts`, backup, routes, locales, tests.
 
 ### Step 1 - Calm and focus areas, the parking tool
 - [ ] Day rating areas `calm` ("inner calm", sk "vnútorný pokoj") and `focus` (sk

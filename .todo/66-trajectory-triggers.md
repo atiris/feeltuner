@@ -4,10 +4,9 @@ Spec: `.specify/wellbeing.md` (Scenario library: trajectory triggers), `.specify
 (Districts: weighted centre of 7 days, a move after 2+ days, `neighbors`).
 
 Depends on: 65-scenario-research.md
-Touches: `src/domain/districts.ts` or new `src/domain/trajectory.ts` (+ test),
-`src/domain/support.ts` (+ test), `src/content/model.json` (district `worse` order),
-new `src/content/scenarios/prevent_*.json`, `src/ai/prompt.ts`, locales,
-`src/app/WhatNow.svelte`, `.specify/emotion-model.md`.
+Parallel: yes
+Touches: `src/domain/districts.ts`, `src/domain/trajectory.ts`, `src/domain/trajectory.test.ts`, `src/domain/support.ts`, `src/domain/support.test.ts`, `src/content/model.json`, `src/content/scenarios/`, `src/ai/prompt.ts`, `src/app/WhatNow.svelte`, `.research/scenarios.md`, `.specify/emotion-model.md`, `e2e/trajectory.spec.ts`
+Touch notes: `src/domain/districts.ts` or new `src/domain/trajectory.ts` (+ test), `src/domain/support.ts` (+ test), `src/content/model.json` (district `worse` order), new `src/content/scenarios/prevent_*.json`, `src/ai/prompt.ts`, locales, `src/app/WhatNow.svelte`, `.specify/emotion-model.md`.
 
 ### Step 1 - Dwell and drift detection with prevention scenarios [opus]
 - [ ] Districts get a `toward_worse` list per district (neighbours that are a worse

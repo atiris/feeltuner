@@ -4,12 +4,10 @@ Spec: `.specify/wellbeing.md` (Scenario library and the advice loop), `.specify/
 (Support scenarios). Today the 37 scenarios live in `src/content/model.json` (`Scenario` in
 `src/domain/model.ts`), their texts in the locale files.
 
-Depends on: 63-environment-compass.md
-Touches: new `src/content/scenarios/<id>.json` (37 files), `src/content/model.json`
-(`scenarios` removed), new `src/content/scenarios/index.ts` (eager `import.meta.glob`),
-`src/domain/model.ts`, `src/domain/support.ts` (+ test), new
-`src/domain/scenario-fixtures.test.ts`, `src/ai/prompt.ts`, `src/app/WhatNow.svelte`,
-`src/app/SupportCards.svelte`, locales, `.specify/ai-support.md`.
+Depends on: 62-load-thought-parking.md, 63-environment-compass.md
+Parallel: yes
+Touches: `src/content/scenarios/`, `src/content/model.json`, `src/domain/model.ts`, `src/domain/support.ts`, `src/domain/support.test.ts`, `src/domain/scenario-fixtures.test.ts`, `src/ai/prompt.ts`, `src/app/WhatNow.svelte`, `src/app/SupportCards.svelte`, `.specify/ai-support.md`
+Touch notes: new `src/content/scenarios/<id>.json` (37 files), `src/content/model.json` (`scenarios` removed), new `src/content/scenarios/index.ts` (eager `import.meta.glob`), `src/domain/model.ts`, `src/domain/support.ts` (+ test), new `src/domain/scenario-fixtures.test.ts`, `src/ai/prompt.ts`, `src/app/WhatNow.svelte`, `src/app/SupportCards.svelte`, locales, `.specify/ai-support.md`.
 
 ### Step 1 - File schema, migration, variants and the fixture test [opus]
 - [ ] Schema per file (validated by a test against every file): `id` (= file name),

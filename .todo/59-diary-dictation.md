@@ -4,11 +4,9 @@ Spec: `.specify/wellbeing.md` (Personal diary). Critical: intimate diary privacy
 the review subagent (AGENTS.md) on the storage and the speech part, fix confirmed findings.
 
 Depends on: 55-partner-profile-lock.md
-Touches: `src/domain/entry.ts` (kind `diary`), `src/data/` (sealed via
-`src/data/private-store.ts` from plan 55, backup), new `src/app/kinds/DiaryRecord.svelte`,
-new `src/app/dictation.svelte.ts`, `src/app/Composer.svelte`, `src/app/Journal.svelte`,
-`src/app/JournalEntries.svelte`, `src/domain/profile.ts` (feature `diary`), locales,
-`.specify/wellbeing.md`, `.specify/privacy-sharing.md`, tests.
+Parallel: yes
+Touches: `src/domain/entry.ts`, `src/domain/profile.ts`, `src/domain/journal.ts`, `src/data/private-store.ts`, `src/data/private-store.test.ts`, `src/data/backup.ts`, `src/data/backup.test.ts`, `src/data/db.ts`, `src/ai/suggest.test.ts`, `src/app/kinds/DiaryRecord.svelte`, `src/app/dictation.svelte.ts`, `src/app/Composer.svelte`, `src/app/Journal.svelte`, `src/app/JournalEntries.svelte`, `.specify/wellbeing.md`, `.specify/privacy-sharing.md`, `e2e/diary.spec.ts`
+Touch notes: `src/domain/entry.ts` (kind `diary`), `src/data/` (sealed via `src/data/private-store.ts` from plan 55, backup), new `src/app/kinds/DiaryRecord.svelte`, new `src/app/dictation.svelte.ts`, `src/app/Composer.svelte`, `src/app/Journal.svelte`, `src/app/JournalEntries.svelte`, `src/domain/profile.ts` (feature `diary`), locales, `.specify/wellbeing.md`, `.specify/privacy-sharing.md`, tests.
 
 ### Step 1 - Diary kind, sealed storage, search, dictation [opus]
 - [ ] Kind `diary`: free text only (max 20 000 chars), no ratings, no feelings, no

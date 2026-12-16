@@ -6,9 +6,9 @@ categories are a free base, its artwork and arrangement are not copied. Our 9 fa
 stay; the tree goes up to three levels below the family where natural (a parent has 2+
 children, no lonely child, every core concept a top feeling or under a core parent).
 
-Touches: `src/content/model.json` (concepts, blends, questions, advice, districts match
-only if a family changes), `src/content/locales/en.json`, `sk.json`, `src/domain/model.test.ts`,
-`.specify/emotion-model.md` (the count and examples only).
+Parallel: yes
+Touches: `src/content/model.json`, `src/domain/model.test.ts`, `.specify/emotion-model.md`
+Touch notes: `src/content/model.json` (concepts, blends, questions, advice, districts match only if a family changes), `src/content/locales/en.json`, `sk.json`, `src/domain/model.test.ts`, `.specify/emotion-model.md` (the count and examples only).
 
 Shared decisions for both steps:
 - Every new concept: `id` (snake_case English), family, valence, arousal, appraisal

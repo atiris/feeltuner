@@ -6,8 +6,9 @@ visible; the same for the search. Canvas artboards Filter and Hľadanie:
 https://claude.ai/artifact/7wukuNqyAZSsz6TUBDkPgQ#artboard-Filter
 
 Depends on: 91-home-quick-log.md
-Touches: `.specify/home-and-records.md`, `src/app/SearchPanel.svelte`, `src/app/Dock.svelte`,
-`src/app/composer-state.svelte.ts`, `src/app/Home.svelte`, locales sk/en, `e2e/`.
+Parallel: yes
+Touches: `.specify/home-and-records.md`, `src/app/SearchPanel.svelte`, `src/app/Dock.svelte`, `src/app/composer-state.svelte.ts`, `src/app/Home.svelte`, `e2e/filter-search.spec.ts`, `e2e/composer-search.spec.ts`
+Touch notes: `.specify/home-and-records.md`, `src/app/SearchPanel.svelte`, `src/app/Dock.svelte`, `src/app/composer-state.svelte.ts`, `src/app/Home.svelte`, locales sk/en, `e2e/`.
 
 ### Step 1 - Filter
 - [ ] The filter bead toggles a floating sheet (design-rules sheet) docked right above the

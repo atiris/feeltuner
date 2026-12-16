@@ -5,9 +5,9 @@ plan 64 (`src/content/scenarios/<id>.json`, `scenario-fixtures.test.ts`). Claims
 modest ("may help", "many people find"); no diagnosis, no therapy promise.
 
 Depends on: 64-scenario-files.md
-Touches: new `src/content/scenarios/*.json`, locales, `src/domain/support.ts` (only if a
-new signal weight is missing), `.research/scenarios.md` (new), `.specify/ai-support.md`
-(the count).
+Parallel: yes
+Touches: `src/content/scenarios/`, `src/domain/support.ts`, `src/domain/support.test.ts`, `.research/scenarios.md`, `.specify/ai-support.md`
+Touch notes: new `src/content/scenarios/*.json`, locales, `src/domain/support.ts` (only if a new signal weight is missing), `.research/scenarios.md` (new), `.specify/ai-support.md` (the count).
 
 ### Step 1 - Research and write the scenarios [opus]
 - [ ] Research each with primary or review sources (web search, prefer meta-analyses,

@@ -4,9 +4,9 @@ Design: `.research/own-storage-exchange.md`. The person connects one storage acc
 Settings; the page says plainly what it gives and what it costs.
 
 Depends on: 70-storage-providers.md
-Touches: `.specify/privacy-sharing.md`, `.specify/architecture.md`, `AGENTS.md` (runtime
-exceptions), new `src/app/StorageSettings.svelte`, `src/app/Settings.svelte`,
-`src/app/DataSettings.svelte`, locales, `e2e/storage.spec.ts`.
+Parallel: yes
+Touches: `.specify/privacy-sharing.md`, `.specify/architecture.md`, `AGENTS.md`, `src/app/StorageSettings.svelte`, `src/app/Settings.svelte`, `src/app/DataSettings.svelte`, `src/domain/help.ts`, `e2e/storage.spec.ts`
+Touch notes: `.specify/privacy-sharing.md`, `.specify/architecture.md`, `AGENTS.md` (runtime exceptions), new `src/app/StorageSettings.svelte`, `src/app/Settings.svelte`, `src/app/DataSettings.svelte`, locales, `e2e/storage.spec.ts`.
 
 ### Step 1 - Spec, settings section, explanation
 - [ ] Spec: `privacy-sharing.md` gains "Own storage (opt-in)" (WHAT and WHY from the

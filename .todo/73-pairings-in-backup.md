@@ -4,8 +4,9 @@ Today pairing identity keys are not extractable and backups skip pairings, so a 
 means pairing again in person with everyone. Now the backup carries them, sealed.
 
 Depends on: 72-cloud-backup.md
-Touches: `src/sync/crypto.ts` (+ test), `src/data/peers.ts` (+ test), `src/data/backup.ts`
-(+ test), `src/data/db.ts`, `.specify/privacy-sharing.md`, `e2e/storage.spec.ts`.
+Parallel: yes
+Touches: `src/sync/crypto.ts`, `src/sync/crypto.test.ts`, `src/data/peers.ts`, `src/data/peers.test.ts`, `src/data/backup.ts`, `src/data/backup.test.ts`, `src/data/db.ts`, `src/app/People.svelte`, `.specify/privacy-sharing.md`, `e2e/storage.spec.ts`
+Touch notes: `src/sync/crypto.ts` (+ test), `src/data/peers.ts` (+ test), `src/data/backup.ts` (+ test), `src/data/db.ts`, `.specify/privacy-sharing.md`, `e2e/storage.spec.ts`.
 
 ### Step 1 - Extractable identity, wrapped in the backup [opus]
 - [ ] `createIdentity` makes the ECDH key pair extractable; the stored private key is still
