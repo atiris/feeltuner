@@ -133,11 +133,14 @@
   }
 
   async function pick(e: Event): Promise<void> {
-    const file = (e.currentTarget as HTMLInputElement).files?.[0];
+    const input = e.currentTarget as HTMLInputElement;
+    const file = input.files?.[0];
     summary = null;
     importPassword = '';
     importName = file?.name ?? '';
     importText = file ? await file.text() : '';
+    // Clear the picker so choosing the same file again fires a change.
+    input.value = '';
   }
 
   async function runImport(): Promise<void> {

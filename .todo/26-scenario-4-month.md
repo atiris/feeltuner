@@ -28,10 +28,10 @@ Story:
       response, EN/SK texts), budgets (quick log <= 10 s, taps). Simulated days use
       the Playwright clock (`page.clock`) or the app's own date seam; the relay runs
       from `../feeltuner-server` compose where the story needs it.
-- [ ] Run it per the `scenario-run` skill with the Playwright MCP at 390x844 (desktop
+- [x] Run it per the `scenario-run` skill with the Playwright MCP at 390x844 (desktop
       where the story says), but triage differs: every defect, gap or awkward moment
       goes into `## Findings` below (symptom, where, severity), nothing elsewhere.
-- [ ] Fix right away what is trivial; commit the scenario and findings.
+- [x] Fix right away what is trivial; commit the scenario and findings.
 
 Progress (2026-12-16, session 1): scenario written and committed. Gate passed (preview
 4180, relay 8795 with `.playwright-mcp/relay-offset.mjs` preload, offset port 8796,
@@ -68,6 +68,22 @@ events, needs). Next: P07 from S1's wipe on - if the browser is gone, rebuild th
 phone" by importing `s5-backup.ftbackup` into a fresh Lena context (PIN 2580), then wipe
 it, new phone, A10-A13; then P08 on feeltuner.com; then commit the findings.
 
+Progress (2026-12-16, session 3): rebuilt preview + relay, both phones by `m-ctx.js` +
+intro + `m-setup.js`; old phone = Lena ctx 1 importing `s5-backup.ftbackup` (47 entries,
+1 event, needs, 1 peer). P07 (`p07a-d.js`): encrypted + plain export, wipe -> first-run
+screen, stores empty, a fresh unnamed owner (A13 ok). New phone ctx 3 (Dec 2): name, PIN,
+relay, 2 quick logs, import with a wrong password -> "Wrong password.", nothing changed
+(A10 ok); right password -> "Added 48 · updated 0 · skipped 1", 49 entries, no field
+differs from the old plain export (edit, notes, areas, body marks, key event, needs);
+a second import skips all 49 (A11 ok; the PIN guards data actions; it does not lock app
+open by design, `privacy-sharing.md`). A12 ok in part: the data hint says pairing is not
+in a backup, re-pairing by files works and Marek gets the new phone's "feeling" share
+-> but F06, and F05 seen there. P08 (`p08-live*.js`, ctx 4 on feeltuner.com): intro, 2
+quick logs (2.5-2.8 s), a tune, journal, city, encrypted backup, import into another
+fresh live context (Added 3), offline reload of home and journal; no console error, no
+request off the site (A14 ok). Step 3's re-run must check F07 in the browser (built
+after the fix).
+
 ### Step 2 - Fix the findings
 - [ ] Fix every open finding by root cause, highest severity first, plus the touched
       backlog entries; an e2e for each fixed critical path; tick the finding.
@@ -96,6 +112,21 @@ it, new phone, A10-A13; then P08 on feeltuner.com; then commit the findings.
 - [x] F04 P3 - SK Patterns range buttons read "Týždňoch | Mesiacoch" (locative, made for
       the group label "Zoskupiť po"). Where: P06, `stats.week`/`stats.month`. Fixed in
       step 1: "Týždne | Mesiace", group label "Zoskupenie".
+- [x] F05 P2 - SK "for a close person" advice assumes a man: Marek reads about Lena
+      "Oslavuj s ním" (joy); also pride, hope, felt_overlooked and the needs touch,
+      space, heard ("daj mu ho", "ju alebo ho"). Where: P07 A12, `advice.*.for_close`
+      in `src/content/locales/sk.json`. Fixed in step 1: neutral wording ("Tešte sa
+      spolu", "Prosí o vypočutie", ...), the EN "they" texts needed nothing.
+- [ ] F06 P2 - After re-pairing from a new phone Marek holds two "Lena" (old code
+      421 917, dead, "Nothing has arrived yet.", and the new one); nothing tells which
+      is current and the old one stays forever. Where: P07 A12, people confirm
+      (`src/app/People.svelte`, peer add). Expected: when the added person's name
+      matches a paired one, the confirm offers to replace that pairing (keep the name
+      and colour, drop the old keys), default on; a different person can still be
+      kept as a second entry.
+- [x] F07 P3 - Choosing the same backup file again after an import does nothing (the
+      file input keeps its value, no change event). Where: P07, `DataSettings.svelte`
+      `pick`. Fixed in step 1: the picker is cleared after reading.
 
 ## Finish
 `npm run check`, `npm test`, `npm run build`, `npm run e2e`, `git diff --check`;
