@@ -20,13 +20,17 @@ test('quick log, edit, undo a delete and pin an event', async ({ page }) => {
   await page.goto('/#/journal');
   const empty = page.getByTestId('journal-empty');
   await expect(empty.locator('.pond')).toBeVisible();
-  await empty.getByRole('link', { name: 'Log a feeling' }).click();
-  await expect(page).toHaveURL(/#\/log$/);
+  await empty.getByRole('button', { name: 'Log a feeling' }).click();
 
-  // Quick log: search, tap the drop - saved at the default strength, with an undo toast.
-  await page.getByLabel('Search a feeling').fill('calm');
-  await page.locator('.tile[data-concept="calm"]').click();
-  await expect(page.getByRole('status')).toContainText('Logged: Calm');
+  // The composer: a family, a feeling, pour it into Misty, confirm.
+  const dialog = page.getByRole('dialog', { name: 'New entry' });
+  await dialog.locator('[data-drop="section:threat"]').click();
+  await dialog.locator('[data-drop="concept:worry"]').click();
+  await page.getByRole('button', { name: 'Pour into Misty' }).click();
+  await dialog.locator('[data-role="confirm"]').click();
+  await expect(dialog.getByTestId('body-after')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
 
   // Journal: the entry is there; open it and edit the note.
   await page.goto('/#/journal');

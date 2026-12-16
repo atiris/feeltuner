@@ -18,7 +18,7 @@
   import { currentLang, t, type MessageKey } from './i18n.svelte';
 import { conceptLabel } from './concept-label';
   import Pond, { type PondPool } from './Pond.svelte';
-  import { openComposer } from './composer-state.svelte';
+  import { composer, openComposer } from './composer-state.svelte';
   import { shareOut } from './share-out';
   import { pourIntoDrop } from './stage.svelte';
   import { showToast } from './toast-state.svelte';
@@ -100,6 +100,13 @@ import { conceptLabel } from './concept-label';
   }
 
   onMount(() => void load());
+  // An entry composed while the journal is showing joins the list when the composer closes.
+  let wasOpen = false;
+  $effect(() => {
+    const open = composer.open;
+    if (wasOpen && !open) void load();
+    wasOpen = open;
+  });
 
   const dayLabel = (start: number): string =>
     new Date(start).toLocaleDateString(currentLang(), {

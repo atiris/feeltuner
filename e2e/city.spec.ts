@@ -50,7 +50,7 @@ test('the city shows where I live, moves along the scrubber and lists patterns',
 
   // Empty city invites instead of nagging.
   await page.goto('/#/journal/city');
-  await expect(page.getByRole('link', { name: 'Log a feeling' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Log a feeling' })).toBeVisible();
 
   await seed(page);
   await page.goto('/#/journal/city');

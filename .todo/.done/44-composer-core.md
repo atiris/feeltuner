@@ -111,7 +111,10 @@ tested), new `src/domain/composer.ts` (+ test), `src/app/Dock.svelte`, `src/gfx/
   here: the pools follow the plan (44 px clear targets over smaller pools), the desktop
   layout went to the backlog.
 - Note: `e2e/dock.spec.ts` failed once on desktop in a parallel run and passed alone.
-- Next: Finish.
+- Finish: e2e `city` and `journal` followed the composer (chips are buttons, the journal composes through it); the journal list reloads when the composer closes (it stayed stale after an in-place save).
 
 ## Finish
 `npm run check`, `npm test`, `npm run build`, `npm run e2e`, `git diff --check`; push.
+
+## Done - 2026-12-16
+Composer core shipped: Misty unfolds the family ring, feelings and corrections, pour, strength, kid mode, confirm -> after-log, keyboard, specs, e2e. Check, tests, build and e2e green (`whole.spec.ts` flaked once in a parallel run, green alone). Left out: desktop composer layout scaling (already in BACKLOG.md).
