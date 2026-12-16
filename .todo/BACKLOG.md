@@ -14,3 +14,4 @@ Search before adding; an entry is worked only when it is named.
 - [P3] drop.spec flaky under full e2e load — e2e/drop.spec.ts failed once in a full run, passes alone
 - [P2] Relay push notification untested in a real browser — needs a manual check with granted notification permission (plan 14b finish)
 - [P2] Mobile Lighthouse performance 59 (high tier) / 80 (static) - LCP 4.1 s simulated slow 4G is the first-run text waiting for the 138 kB JS; add a static HTML shell or preload, and a 1.9 s long task in the WebGL stage under software GL (headless only, recheck on a device)
+- [P3] Visual regression and coverage report missing - no screenshot snapshots of key views at 390x844 and no `@vitest/coverage-v8` for `src/domain` and `src/data`; left out of plan 17

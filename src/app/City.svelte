@@ -213,9 +213,11 @@
 <svelte:window onpointerdown={holdStart} onpointerup={holdEnd} onpointercancel={holdEnd} />
 
 <div class="city">
-  <div class="tabs" role="tablist">
-    <button type="button" role="tab" aria-selected={tab === 'map'} onclick={() => (tab = 'map')}>{t('city.tab.map')}</button>
-    <button type="button" role="tab" aria-selected={tab === 'stats'} onclick={() => (tab = 'stats')}>{t('city.tab.stats')}</button>
+  <div class="tabs">
+    <div class="tablist" role="tablist">
+      <button type="button" role="tab" aria-selected={tab === 'map'} onclick={() => (tab = 'map')}>{t('city.tab.map')}</button>
+      <button type="button" role="tab" aria-selected={tab === 'stats'} onclick={() => (tab = 'stats')}>{t('city.tab.stats')}</button>
+    </div>
     <HelpLink topic="city" />
   </div>
 
@@ -327,7 +329,8 @@
     gap: 0.6rem;
     margin-top: 0.4rem;
   }
-  .tabs {
+  .tabs,
+  .tablist {
     display: flex;
     gap: 0.4rem;
   }

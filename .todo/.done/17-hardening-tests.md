@@ -20,3 +20,8 @@ fast: regressions, edge cases and accessibility.
 ## Finish
 `npm run check`, `npm test`, `npm run e2e` green; report coverage of `src/domain`
 and `src/data`.
+
+## Done - 2026-12-16
+Shipped: unit tests for the relay client (registration once, signature over method, path, time and body hash, tamper cases, error codes), PIN lockout and kid mode, entry helpers; e2e for language switch with existing history and axe (WCAG A/AA, serious+critical) on ten views. Axe found a real defect, fixed: the City help link sat inside `role=tablist`.
+Already covered by earlier plans, so not duplicated: migrations, import merge, crypto, profile isolation, guest wipe, share filtering, body map, intimate diary, districts, locale parity, offline reload (`smoke.spec.ts`).
+Left out: visual regression snapshots (WebGL field is nondeterministic even on `static`), install e2e (no installable-state API in headless), coverage numbers (no coverage provider installed). `drop.spec` flake already in the backlog.
