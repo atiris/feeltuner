@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { helpTopic, journalHref, journalTab, parkDue, parseHash, settingsHref, settingsSection, shortcutRoute } from './routes';
 
+describe('compass route', () => {
+  it('is a route', () => {
+    expect(parseHash('#/compass')).toBe('compass');
+  });
+});
+
 describe('park route', () => {
   it('is a route and tells the due filter apart', () => {
     expect(parseHash('#/park')).toBe('park');

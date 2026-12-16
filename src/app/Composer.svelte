@@ -531,8 +531,8 @@
       else if (composer.kind === 'partner') await logPartner({ ...$state.snapshot(composer.partner), feelings: entryParts(composer.poured).feelings });
       else if (composer.kind === 'intimate') await logIntimate($state.snapshot(composer.intimate));
       else {
-        const { key, ratings, anchor, wins, gratitude, skipped, sources } = $state.snapshot(composer.day);
-        await logDay(key, ratings, { anchor, wins, gratitude, skipped }, sources);
+        const { key, ratings, anchor, wins, gratitude, skipped, sources, env } = $state.snapshot(composer.day);
+        await logDay(key, ratings, { anchor, wins, gratitude, skipped }, sources, env);
       }
       closeComposer();
     } catch {

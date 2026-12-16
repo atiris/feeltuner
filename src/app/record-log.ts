@@ -13,6 +13,7 @@ import { ANCHOR_ROWS, recordSkips, type AnchorRow } from '../domain/anchors';
 import { getAnchorSkips, saveAnchorSkips } from '../data/anchors';
 import { cleanAtmosphere, type Circle, type CircleLog } from '../domain/people';
 import { cleanNeeds } from '../domain/share';
+import { cleanEnv, type EnvChip } from '../domain/compass';
 import { cleanSources, type Source } from '../domain/sources';
 import { dock } from './dock-state.svelte';
 import { featureOn } from './profile-state.svelte';
@@ -103,6 +104,7 @@ export async function logDay(
   ratings: readonly DayRating[],
   rows: { anchor: string; wins: readonly string[]; gratitude: readonly string[]; skipped: readonly AnchorRow[] },
   sources: readonly Source[] = [],
+  env: readonly EnvChip[] = [],
 ): Promise<Entry> {
   const db = await getDb();
   // The sex rating is private: it is stored sealed apart from the plain day record.
@@ -112,6 +114,8 @@ export async function logDay(
   const entry = { ...dayRecord(activeId(), day, ratings.filter((r) => r.area !== SEX_AREA), Date.now()), ...texts };
   const kept = featureOn('sources') ? cleanSources(sources) : [];
   if (kept.length) entry.sources = kept;
+  const chips = featureOn('environment') ? cleanEnv(env) : [];
+  if (chips.length) entry.env = chips;
   await saveRecord(db, entry);
   if (featureOn('anchors')) {
     const answered = ANCHOR_ROWS.filter((r) => !!texts[r]);

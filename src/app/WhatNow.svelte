@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
-  import { getDb } from '../data/db';
+  import { getDb, listCompass } from '../data/db';
+  import { compassSignals, recentEnv, type EnvChip } from '../domain/compass';
   import { activeId } from './session.svelte';
   import { listEntries, listRecords, updateEntry } from '../data/entries';
   import { listPartner } from '../data/partner';
@@ -52,7 +53,10 @@
   let anchorPick = $state<AnchorPick | null>(null);
   /** Mental load for the rules: day digits and the count of open parked thoughts, never a text. */
   let load = $state<LoadSignal>();
-  const loadSeen = $derived(!!load && loadHigh(load, Date.now()));
+  /** The environment chips of the last 3 days and the compass signals: ids and digits only, never a note. */
+  let env = $state.raw<EnvChip[]>();
+  let compass = $state.raw<ReturnType<typeof compassSignals>>({});
+  const loadSeen =$derived(!!load && loadHigh(load, Date.now()));
   let historyLoaded = $state(false);
   let active = $state(untrack(() => district ?? concepts[0] ?? ''));
   let tab = $state<'me' | 'close'>(untrack(() => (aboutChild ? 'close' : 'me')));
@@ -82,6 +86,8 @@
     districtId: kind === 'district' ? active : null,
     ...(anchorDays !== undefined ? { anchorDays } : {}),
     ...(load ? { load } : {}),
+    ...(env ? { env } : {}),
+    ...compass,
     history: merged,
     risingTension: rising,
     partnerNeeds: tab === 'me' ? gaps : [],
@@ -130,6 +136,8 @@
           const parked = openThoughts(await listParked(db, profile).catch(() => [])).length;
           load = { calm: loadPoints(records, 'calm', now), focus: loadPoints(records, 'focus', now), parked };
         }
+        if (featureOn('environment')) env = recentEnv(records, Date.now());
+        if (featureOn('compass')) compass = compassSignals(await listCompass(db, profile).catch(() => []));
         // Partner records are sealed: while the profile is locked there is nothing to read.
         gaps = partnerGaps(await listPartner(db, profile).catch(() => []), Date.now());
       } catch {

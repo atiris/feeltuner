@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { getDb } from '../data/db';
+  import { getDb, listCompass } from '../data/db';
+  import { compassDue } from '../domain/compass';
   import { listEntries } from '../data/entries';
   import type { Entry } from '../domain/entry';
   import { countConcepts } from '../domain/journal';
@@ -15,7 +16,7 @@
   import { dueThoughts } from '../domain/parking';
   import { featureOn, roster, switcher } from './profile-state.svelte';
   import { notifyDueThoughts } from './reminder';
-  import { parkHref } from './routes';
+  import { parkHref, routeHref } from './routes';
   import { activeId, isGuest, session } from './session.svelte';
   import { OWNER_ID, type Profile } from '../domain/profile';
 
@@ -77,10 +78,31 @@
     }
   }
 
+  /** The weekly compass bead: on the chosen weekday when no record was made in the last 7 days; gone at midnight. */
+  let compassSoft = $state(false);
+
+  async function checkCompass(): Promise<void> {
+    if (dock.kids || isGuest() || !featureOn('compass')) {
+      compassSoft = false;
+      return;
+    }
+    try {
+      const records = await listCompass(await getDb(), activeId());
+      if (alive) compassSoft = compassDue(records, session.profile.compassDay, Date.now());
+    } catch {
+      compassSoft = false;
+    }
+  }
+
+  const checkSoft = (): void => {
+    void checkParked();
+    void checkCompass();
+  };
+
   onMount(() => {
     load();
-    void checkParked();
-    const timer = setInterval(() => void checkParked(), 20_000);
+    checkSoft();
+    const timer = setInterval(checkSoft, 20_000);
     return () => {
       alive = false;
       clearInterval(timer);
@@ -120,6 +142,9 @@
 {/if}
 {#if waiting}
   <a class="bead" data-testid="park-bead" href={parkHref(true)}>{t('park.bead')}</a>
+{/if}
+{#if compassSoft}
+  <a class="bead" data-testid="compass-bead" href={routeHref('compass')}>{t('compass.bead')}</a>
 {/if}
 <PeopleNews />
 <HomeDrops onchange={() => load()} />

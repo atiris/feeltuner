@@ -4,6 +4,7 @@
   import { nextRow, rowsFor, type AnchorRow } from '../../domain/anchors';
   import { ANCHOR_ITEMS, ANCHOR_ITEM_MAX, ANCHOR_MAX } from '../../domain/entry';
   import { hasOverall } from '../../domain/day';
+  import { ENV_CHIPS, toggleEnv } from '../../domain/compass';
   import SourceChips from '../SourceChips.svelte';
   import { composer, openDay } from '../composer-state.svelte';
   import { dock } from '../dock-state.svelte';
@@ -143,6 +144,24 @@
     </div>
   {/each}
   {#if featureOn('sources')}<SourceChips bind:sources={composer.day.sources} />{/if}
+  {#if featureOn('environment')}
+    <div class="env" role="group" aria-label={t('env.title')} data-testid="env-chips">
+      <span class="name">{t('env.title')}</span>
+      <div class="env-row">
+        {#each ENV_CHIPS as chip (chip)}
+          {@const on = day.env.includes(chip)}
+          <button
+            type="button"
+            class="env-chip"
+            class:on
+            aria-pressed={on}
+            data-env={chip}
+            onclick={() => (composer.day.env = toggleEnv(composer.day.env, chip))}>{msg(`env.${chip}`)}</button
+          >
+        {/each}
+      </div>
+    </div>
+  {/if}
   {#if kept.length || current}
     <div class="anchors" data-role="day-anchors">
       {#each kept as row (row)}
@@ -179,6 +198,41 @@
 </div>
 
 <style>
+  .env {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    margin-top: 0.4rem;
+  }
+  .env .name {
+    font-size: var(--fs-0);
+    color: var(--text-dim);
+  }
+  .env-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .env-chip {
+    min-height: 2.75rem;
+    padding: 0 0.9rem;
+    font: inherit;
+    font-size: var(--fs-0);
+    color: var(--text);
+    border-radius: 999px;
+    border: 1px solid rgb(255 255 255 / 0.22);
+    background: rgb(255 255 255 / 0.07);
+    cursor: pointer;
+  }
+  .env-chip.on {
+    color: var(--ink-0);
+    background: var(--c-calm);
+    border-color: transparent;
+  }
+  .env-chip:focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: 2px;
+  }
   .anchors {
     display: flex;
     flex-direction: column;

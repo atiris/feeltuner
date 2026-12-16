@@ -27,3 +27,4 @@ Search before adding; an entry is worked only when it is named.
 - [P2] Source tags not wired outside plan 61 Touches - AfterLog needs a sources step for mind quick logs, WhatNow.svelte must feed SupportInput.sources (recent 3 days + topPlusSources), ai/prompt.ts must send modelSources ids only
 - [P2] Sources drop for mind records — composer has no "what gave/took energy" chips for mind entries (day record only); needs `logEntry` to accept `sources` (plan 61 left it out of Touches)
 - [P2] e2e for Boundary now — two paired profiles: send a boundary, the other sees it on home until the time, end early (plan 61 wrote only the sources e2e; run `e2e/sources-boundaries.spec.ts` too)
+- [P3] Model prompt ignores env chips and compass values — src/ai/prompt.ts does not pass SupportInput.env/lowestValue/valueLow to the on-device model

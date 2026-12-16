@@ -60,7 +60,10 @@
         id: 'record',
         title: 'menu.group.record',
         color: 'var(--c-approach)',
-        items: [{ id: 'new', label: t('composer.label'), run: openComposer, letter: 'N' }],
+        items: [
+          { id: 'new', label: t('composer.label'), run: openComposer, letter: 'N' },
+          ...(adult && !guest && featureOn('compass') ? [{ id: 'compass', label: t('nav.compass'), href: routeHref('compass'), current: currentRoute() === 'compass' }] : []),
+        ],
       },
       {
         id: 'overview',

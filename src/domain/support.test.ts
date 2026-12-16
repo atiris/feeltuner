@@ -110,6 +110,14 @@ describe('suggestScenarios', () => {
     expect(suggestScenarios(state(old), m).scenarioIds).not.toContain('work_boundary');
   });
 
+  it('adds the general reason to walk_outside only after 3 recorded days without outside or nature', () => {
+    const only = { ...model, scenarios: model.scenarios.filter((s) => s.id === 'walk_outside') };
+    const base = input('joy', 3);
+    expect(suggestScenarios({ ...base, env: ['screens', 'daylight'] }, only).reasonCodes).toEqual(['general']);
+    expect(suggestScenarios({ ...base, env: ['nature'] }, only).scenarioIds).toEqual([]);
+    expect(suggestScenarios(base, only).scenarioIds).toEqual([]);
+  });
+
   it('separates the audiences', () => {
     const child = suggestScenarios(input('fear', 3, { audience: 'child' }));
     expect(child.scenarioIds.length).toBeGreaterThan(0);

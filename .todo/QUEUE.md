@@ -9,7 +9,6 @@ is prose; the runner reads dependencies and slot eligibility from each plan's
 header (`Depends on:`, `Parallel: yes`, `Touches:`). A plan whose Touches overlap
 an earlier open plan waits, so independent plans sit early.
 
-- [P2] 63-environment-compass.md - after 61, environment chips and the values compass
 - [P2] 92-filter-search-bottom.md - after 91, filter and search docked at the bottom over the drops
 - [P2] 64-scenario-files.md - after 62 and 63, one file per scenario with the new signals, variants, fixtures
 - [P2] 65-scenario-research.md - after 64, 15+ new research-based scenarios

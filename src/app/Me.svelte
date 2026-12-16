@@ -2,17 +2,18 @@
   import { onMount } from 'svelte';
   import { getDb } from '../data/db';
   import { listEntries } from '../data/entries';
+  import { DEFAULT_COMPASS_DAY, VALUES, VALUES_MAX, cleanValues, toggleValue } from '../domain/compass';
   import { districtHistory } from '../domain/districts';
   import { FEATURES, NEED_CIRCLES, NEED_LINES_MAX, NEED_LINE_MAX, OWNER_ID, type Feature, type NeedCircle } from '../domain/profile';
   import { changeReminder } from './reminder';
   import { setSound } from './sound';
   import { conceptLabel } from './concept-label';
   import { openFirstRun } from './first-run.svelte';
-  import { t, type MessageKey } from './i18n.svelte';
+  import { currentLang, t, type MessageKey } from './i18n.svelte';
   import LiquidToggle from './LiquidToggle.svelte';
   import Profiles from './Profiles.svelte';
   import { dayAreasOf, offeredDayAreas } from '../domain/day';
-  import { chooseDayArea, chooseFeature, chooseNeedLines, featureOn } from './profile-state.svelte';
+  import { chooseCompassDay, chooseDayArea, chooseFeature, chooseNeedLines, chooseValues, featureOn } from './profile-state.svelte';
   import { activeId, isGuest, session } from './session.svelte';
   import { dock } from './dock-state.svelte';
   import { CIRCLES, PERSON_NAME_MAX, rolesOf, type Circle } from '../domain/people';
@@ -33,6 +34,7 @@
     if (await addPerson(newName, newCircle, newRole)) newName = '';
   }
 
+  const chosenValues = $derived(cleanValues(session.profile.values));
   const dayAreas = $derived(dayAreasOf(session.profile.dayAreas, featureOn('sex')));
   const name = $derived(session.profile.id === OWNER_ID && !session.profile.name ? t('profiles.me') : session.profile.name);
 
@@ -142,6 +144,36 @@
       {/each}
     </div>
   </details>
+
+  {#if featureOn('compass')}
+    <details class="row glass-card" data-testid="me-values">
+      <summary>{@render icon(ICONS.tune)}{t('me.values')}</summary>
+      <p class="muted">{t('me.values.hint')}</p>
+      <div class="chips">
+        {#each VALUES as id (id)}
+          {@const on = chosenValues.includes(id)}
+          <button
+            type="button"
+            class="chip"
+            class:on
+            aria-pressed={on}
+            data-value={id}
+            disabled={!on && chosenValues.length >= VALUES_MAX}
+            onclick={() => void chooseValues(toggleValue(chosenValues, id))}>{t(`value.${id}` as MessageKey)}</button
+          >
+        {/each}
+      </div>
+      <label class="need">
+        <span class="label">{t('me.compassDay')}</span>
+        <select data-role="compass-day" value={session.profile.compassDay ?? DEFAULT_COMPASS_DAY} onchange={(e) => void chooseCompassDay(Number(e.currentTarget.value))}>
+          {#each [1, 2, 3, 4, 5, 6, 0] as d (d)}
+            <option value={d}>{new Date(2024, 0, 7 + d).toLocaleDateString(currentLang(), { weekday: 'long' })}</option>
+          {/each}
+        </select>
+      </label>
+      <p class="muted">{t('me.compassDay.hint')}</p>
+    </details>
+  {/if}
 
   <details class="row glass-card" data-testid="me-people">
     <summary>{@render icon(ICONS.people)}{t('me.people')}</summary>

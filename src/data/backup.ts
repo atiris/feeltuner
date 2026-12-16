@@ -7,7 +7,8 @@ import { FEATURES, GUEST_ID, OPT_IN_FEATURES, OWNER_ID, cleanNeedLines, isLockMi
 import { cleanOwnTags, cleanSources } from '../domain/sources';
 import { cleanNeeds, isShareLevel, type NeedsStatus } from '../domain/share';
 import { b64, keyFromSecret, open, randomBytes, seal, unb64 } from './crypto';
-import { statusKey, type Db } from './db';
+import { cleanEnv, cleanValues, isCompassDay, parseCompass, type CompassRecord } from '../domain/compass';
+import { listCompass, saveCompass, statusKey, type Db } from './db';
 import { latestMood, storeMood } from './entries';
 import { dropKey, exportPrivate, hasKey, isPrivateKind, type Box, type PrivateRecord } from './private-store';
 import { getNeedsStatus } from './share';
@@ -26,6 +27,8 @@ export interface BackupData {
   /** The people and groups of the profiles' family and around records. */
   people: Person[];
   needs: Record<string, NeedsStatus>;
+  /** The weekly compass records per profile. */
+  compass?: Record<string, CompassRecord[]>;
   /** Present only when asked for; sealed records open only with their profile's PIN. */
   private?: PrivateRecord[];
 }
@@ -58,8 +61,13 @@ export async function collectBackup(db: Db, scope: BackupScope = {}): Promise<Ba
     const status = await getNeedsStatus(db, p.id);
     if (status) needs[p.id] = status;
   }
+  const compass: Record<string, CompassRecord[]> = {};
+  for (const p of profiles) {
+    const records = await listCompass(db, p.id);
+    if (records.length) compass[p.id] = records;
+  }
   const priv = scope.private && !scope.profileId ? await exportPrivate(db, ids) : [];
-  return { profiles, entries, events, people, needs, ...(priv.length ? { private: priv } : {}) };
+  return { profiles, entries, events, people, needs, ...(Object.keys(compass).length ? { compass } : {}),...(priv.length ? { private: priv } : {}) };
 }
 
 export async function encryptBackup(data: BackupData, password: string): Promise<string> {
@@ -165,6 +173,8 @@ function cleanProfile(raw: unknown): Profile | null {
     ...featureList('off', raw.off, (f) => !OPT_IN_FEATURES.includes(f)),
     ...featureList('on', raw.on, (f) => OPT_IN_FEATURES.includes(f)),
     ...(Array.isArray(raw.dayAreas) ? { dayAreas: [...new Set(raw.dayAreas.filter(isDayArea))] } : {}),
+    ...(cleanValues(raw.values).length ? { values: cleanValues(raw.values) } : {}),
+    ...(isCompassDay(raw.compassDay) ? { compassDay: raw.compassDay } : {}),
     ...(cleanOwnTags(raw.ownTags).length ? { ownTags: cleanOwnTags(raw.ownTags) } : {}),
     ...(Object.keys(cleanNeedLines(raw.needLines)).length ? { needLines: cleanNeedLines(raw.needLines) } : {}),
     createdAt: raw.createdAt,
@@ -208,6 +218,7 @@ function cleanEntry(raw: unknown): Entry | null {
     ...(kind === 'day' && isDayKey(raw.day) ? { day: raw.day } : {}),
     ...(ratings.length ? { ratings } : {}),
     ...(kind === 'day' ? cleanAnchorRows(raw) : {}),
+    ...(kind === 'day' && cleanEnv(raw.env).length ? { env: cleanEnv(raw.env) } : {}),
     ...(sources.length ? { sources } : {}),
     ...(isCircle(kind) && str(raw.personId) ? { personId: raw.personId } : {}),
     ...(isCircle(kind) && Object.keys(atmosphere).length ? { atmosphere } : {}),
@@ -252,6 +263,13 @@ function cleanBackup(raw: Record<string, unknown>): BackupData {
       if (isObject(s) && num(s.time)) needs[id] = { needs: cleanNeeds(strings(s.needs)), time: s.time };
     }
   }
+  const compass: Record<string, CompassRecord[]> = {};
+  if (isObject(raw.compass)) {
+    for (const [id, records] of Object.entries(raw.compass)) {
+      const kept = list(records).flatMap((r) => parseCompass(r) ?? []);
+      if (kept.length) compass[id] = kept;
+    }
+  }
   const priv = list(raw.private).flatMap((r) => cleanPrivate(r) ?? []);
   return {
     profiles: list(raw.profiles).flatMap((p) => cleanProfile(p) ?? []),
@@ -259,6 +277,7 @@ function cleanBackup(raw: Record<string, unknown>): BackupData {
     events: list(raw.events).flatMap((e) => cleanEvent(e) ?? []),
     people: list(raw.people).flatMap((p) => cleanPerson(p) ?? []),
     needs,
+    ...(Object.keys(compass).length ? { compass } : {}),
     ...(priv.length ? { private: priv } : {}),
   };
 }
@@ -354,6 +373,13 @@ export async function mergeBackup(db: Db, data: BackupData): Promise<ImportSumma
     }
   }
   await tx.done;
+  for (const records of Object.values(data.compass ?? {})) {
+    for (const r of records) {
+      if ((await listCompass(db, r.profileId)).some((x) => x.id === r.id)) continue;
+      await saveCompass(db, r);
+      sum.added++;
+    }
+  }
 
   for (const id of new Set(data.entries.map((e) => e.profileId))) await storeMood(db, id, await latestMood(db, id));
   return sum;

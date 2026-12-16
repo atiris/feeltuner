@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Entry } from './entry';
-import { insights, sourcePatterns, topPlusSources } from './insights';
+import { envPatterns, insights, sourcePatterns, topPlusSources } from './insights';
 import type { DayReward } from './rewards';
 
 const NOW = new Date(2026, 5, 20, 12).getTime();
@@ -90,5 +90,12 @@ describe('sourcePatterns', () => {
     ];
     const days = harbor.map((d, i) => (i === 4 ? { ...d, district: null } : d));
     expect(sourcePatterns(records, days)).toEqual([]);
+  });
+
+  it('counts the days an environment chip went with the leading district, from five days', () => {
+    const withEnv = (n: number) =>
+      [0, 1, 2, 3, 4, 5].slice(0, n).map((i) => ({ ...day(i, undefined), env: ['outside' as const] }));
+    expect(envPatterns(withEnv(6), harbor)).toEqual([{ chip: 'outside', district: 'harbor', n: 4, of: 6 }]);
+    expect(envPatterns(withEnv(4), harbor)).toEqual([]);
   });
 });

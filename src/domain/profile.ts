@@ -2,6 +2,7 @@ import type { AreaId } from './area';
 import type { DayArea } from './day';
 import type { Entry, KeyEvent } from './entry';
 import type { ShareLevel } from './share';
+import type { ValueId } from './compass';
 import { cutText } from './entry';
 
 export type ProfileKind = 'owner' | 'adult' | 'child' | 'guest';
@@ -9,12 +10,12 @@ export type ProfileKind = 'owner' | 'adult' | 'child' | 'guest';
 export type ProfileLevel = 'core' | 'full';
 
 /** Parts of the app a profile can switch off; each hides its own UI. */
-export const FEATURES = ['sharing', 'areas', 'sex', 'family', 'sound', 'reminders', 'diary', 'anchors', 'sources', 'boundaries', 'parking'] as const;
+export const FEATURES = ['sharing', 'areas', 'sex', 'family', 'sound', 'reminders', 'diary', 'anchors', 'sources', 'boundaries', 'parking', 'environment', 'compass'] as const;
 export type Feature = (typeof FEATURES)[number];
 /** Features that stay off until a profile switches them on (`Profile.on`); the rest are on until switched off. */
-export const OPT_IN_FEATURES: readonly Feature[] = ['sex', 'parking'];
+export const OPT_IN_FEATURES: readonly Feature[] = ['sex', 'parking', 'compass'];
 /** Features kid mode never has, whatever the profile's switches say. */
-export const ADULT_FEATURES: readonly Feature[] = ['diary', 'boundaries', 'parking'];
+export const ADULT_FEATURES: readonly Feature[] = ['diary', 'boundaries', 'parking', 'compass'];
 
 /** Whether a profile has a feature on; kid mode never has an adult feature. */
 export const hasFeature = (p: Pick<Profile, 'on' | 'off'> & Partial<Pick<Profile, 'kind' | 'level'>>, feature: Feature): boolean => {
@@ -77,6 +78,10 @@ export interface Profile {
   dayAreas?: DayArea[];
   /** The profile's own energy-source names (`cleanOwnTags`). */
   ownTags?: string[];
+  /** The 3-5 values the weekly compass asks about (`cleanValues`). */
+  values?: ValueId[];
+  /** The weekday of the weekly compass bead, 0 (Sunday) to 6; Sunday when unset. */
+  compassDay?: number;
   /** "What I need from ..." per circle: private short lines, never sent unless the person copies them (`cleanNeedLines`). */
   needLines?: Partial<Record<NeedCircle, string[]>>;
   createdAt: number;

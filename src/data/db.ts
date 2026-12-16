@@ -1,4 +1,5 @@
 import { openDB, type DBSchema, type IDBPDatabase, type IDBPTransaction, type StoreNames } from 'idb';
+import { parseCompass, type CompassRecord } from '../domain/compass';
 import type { Entry, KeyEvent } from '../domain/entry';
 import { OWNER_ID, type Profile } from '../domain/profile';
 import type { PrivateRecord } from './private-store';
@@ -83,6 +84,25 @@ export const anchorShownKey = (profileId: string): string => `anchorShown:${prof
 
 /** Settings key of the latest parked-thought return time a profile was notified about. */
 export const parkNotifiedKey = (profileId: string): string => `parkNotified:${profileId}`;
+
+/** Settings key of a profile's weekly compass records (`CompassRecord[]`). */
+export const compassKey = (profileId: string): string => `compass:${profileId}`;
+
+/** The most compass records kept per profile; the oldest go first. */
+export const COMPASS_KEEP = 300;
+
+/** A profile's compass records, oldest first. */
+export async function listCompass(db: Db, profileId: string): Promise<CompassRecord[]> {
+  const raw = await getSetting<unknown>(db, compassKey(profileId));
+  return (Array.isArray(raw) ? raw : []).flatMap((r) => parseCompass(r) ?? []).filter((r) => r.profileId === profileId);
+}
+
+/** Adds or replaces (by id) a compass record. */
+export async function saveCompass(db: Db, record: CompassRecord): Promise<void> {
+  const rest = (await listCompass(db, record.profileId)).filter((r) => r.id !== record.id);
+  const all = [...rest, record].sort((a, b) => a.time - b.time).slice(-COMPASS_KEEP);
+  await setSetting(db, compassKey(record.profileId), all);
+}
 
 export function openDb(name: string = DB_NAME): Promise<Db> {
   return openDB<FeelTunerDB>(name, DB_VERSION, {

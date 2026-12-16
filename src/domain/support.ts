@@ -8,6 +8,7 @@ import type { Circle } from './people';
 import { loadHigh, type LoadSignal } from './parking';
 import type { RelationshipNeed } from './share';
 import type { Source } from './sources';
+import type { EnvChip, ValueId, ValueScore } from './compass';
 
 /** The life areas a circle's tension speaks for. */
 const CIRCLE_AREAS: Record<Circle, readonly AreaId[]> = { family: ['family'], around: ['work', 'friends'] };
@@ -42,6 +43,12 @@ export interface SupportInput {
    * tags with the district they went with (`topPlusSources`). Built-in tag ids only.
    */
   sources?: { recent: readonly Source[]; plus: readonly { tag: string; district: string }[] };
+  /** The environment chips of the day records of the last 3 days (`recentEnv`); absent when none was recorded. */
+  env?: readonly EnvChip[];
+  /** The lowest value of the latest compass record (`compassSignals`): ids and a digit, never the note. */
+  lowestValue?: ValueScore;
+  /** The value id when that lowest value is 3 or below; plan 65's `values_based_action` triggers on it. */
+  valueLow?: ValueId;
   /** Past entries carrying "did it help?" taps. */
   history: readonly Entry[];
   audience: SupportFor;
@@ -140,6 +147,8 @@ export function reasonHits(s: Scenario, input: SupportInput, m: Model = defaultM
   }
 
   if (input.load && LOAD_SCENARIOS.includes(s.id) && loadHigh(input.load, input.now ?? Date.now())) hits.push([2, 'body']);
+
+  if (s.id === 'walk_outside' && input.env && !input.env.some((c) => c === 'outside' || c === 'nature')) hits.push([1.5, 'general']);
 
   const hasTriggers = Object.keys(t).some((k) => k !== 'intensity');
   if (hasTriggers && !hits.length) return [];

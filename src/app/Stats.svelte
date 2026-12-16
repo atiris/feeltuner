@@ -1,9 +1,13 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
+  import { getDb, listCompass } from '../data/db';
   import type { Entry } from '../domain/entry';
   import { bodyHeat, bodyTop, type BodyRegion } from '../domain/body';
-  import { insights, sourcePatterns, type Insight } from '../domain/insights';
+  import { cleanValues, compassLine, type CompassRecord } from '../domain/compass';
+  import { envPatterns, insights, sourcePatterns, type Insight } from '../domain/insights';
   import { rewards } from '../domain/rewards';
   import { featureOn } from './profile-state.svelte';
+  import { activeId, session } from './session.svelte';
   import { sourceLabel } from './source-label';
   import { FAMILY_IDS, model, type FamilyId } from '../domain/model';
   import BodyFigure from './BodyFigure.svelte';
@@ -118,6 +122,34 @@
         .replaceAll('{m}', String(p.of)),
     );
   });
+  const envLines = $derived.by(() => {
+    if (!featureOn('environment')) return [];
+    return envPatterns(days, rewards(entries, model).days).map((p) =>
+      msg('stats.env.line')
+        .replaceAll('{tag}', msg(`env.${p.chip}`))
+        .replaceAll('{district}', msg(`district.${p.district}.${dock.kids ? 'kidName' : 'name'}`))
+        .replaceAll('{n}', String(p.n))
+        .replaceAll('{m}', String(p.of)),
+    );
+  });
+
+  /** The compass records of the profile; each chosen value's weekly means, two weeks or more. */
+  let compass = $state<CompassRecord[]>([]);
+  onMount(() => {
+    if (dock.kids || !featureOn('compass')) return;
+    void getDb()
+      .then((db) => listCompass(db, activeId()))
+      .then((r) => (compass = r))
+      .catch(() => undefined);
+  });
+  const compassLines = $derived(
+    cleanValues(session.profile.values).flatMap((value) => {
+      const points = compassLine(compass, value);
+      return points.length < 2
+        ? []
+        : [msg('stats.compass.line').replaceAll('{value}', msg(`value.${value}`)).replaceAll('{line}', points.map((p) => p.mean.toFixed(1)).join(' → '))];
+    }),
+  );
   function sentence(i: Insight): string {
     const fill = (key: string, extra: Record<string, string>): string =>
       Object.entries({ n: String(i.n), m: String(i.of), ...extra }).reduce((txt, [k, v]) => txt.replaceAll(`{${k}}`, v), msg(key));
@@ -230,6 +262,25 @@
           {#each sourceLines as line (line)}<li>{line}</li>{/each}
         </ul>
         <p class="note">{t('stats.sources.note')}</p>
+      </section>
+    {/if}
+
+    {#if envLines.length}
+      <section class="notice" data-testid="stats-env">
+        <h3>{t('stats.env')}</h3>
+        <ul>
+          {#each envLines as line (line)}<li>{line}</li>{/each}
+        </ul>
+        <p class="note">{t('stats.env.note')}</p>
+      </section>
+    {/if}
+
+    {#if compassLines.length}
+      <section class="notice" data-testid="stats-compass">
+        <h3>{t('stats.compass')}</h3>
+        <ul>
+          {#each compassLines as line (line)}<li>{line}</li>{/each}
+        </ul>
       </section>
     {/if}
 

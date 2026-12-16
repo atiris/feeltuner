@@ -4,6 +4,7 @@ import { moodOf, type Entry } from './entry';
 import { dayKey } from './journal';
 import type { DayReward } from './rewards';
 import type { SourceSign } from './sources';
+import type { EnvChip } from './compass';
 import { GOALS, model as defaultModel, type FamilyId, type Goal, type Model } from './model';
 import { helpedKey } from './whatnow';
 
@@ -151,3 +152,35 @@ export const topPlusSources = (records: readonly Entry[], days: readonly DayRewa
     .filter((p) => p.sign === '+')
     .slice(0, max)
     .map(({ tag, district }) => ({ tag, district }));
+
+/** "This chip went with this district on `n` of `of` days": a count of days, never a cause. */
+export interface EnvPattern {
+  chip: EnvChip;
+  district: string;
+  n: number;
+  of: number;
+}
+
+/**
+ * Per environment chip: the district that led on most of the days with the chip, only
+ * where at least five of those days have a district; best first. `days` are the profile's
+ * reward days (`rewards(...).days`).
+ */
+export function envPatterns(records: readonly Entry[], days: readonly DayReward[]): EnvPattern[] {
+  const districtOfDay = new Map(days.flatMap((d) => (d.district ? [[d.key, d.district] as const] : [])));
+  const chipDays = new Map<EnvChip, Set<string>>();
+  for (const e of records) {
+    if (e.kind !== 'day' || e.deletedAt !== undefined || !e.day) continue;
+    for (const c of e.env ?? []) chipDays.set(c, (chipDays.get(c) ?? new Set()).add(e.day));
+  }
+  const found: EnvPattern[] = [];
+  for (const [chip, keys] of chipDays) {
+    const districts = [...keys].flatMap((k) => districtOfDay.get(k) ?? []);
+    if (districts.length < SOURCE_PATTERN_MIN) continue;
+    const counts = new Map<string, number>();
+    for (const d of districts) counts.set(d, (counts.get(d) ?? 0) + 1);
+    const [district, n] = [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0]!;
+    found.push({ chip, district, n, of: districts.length });
+  }
+  return found.sort((a, b) => b.n / b.of - a.n / a.of || b.n - a.n || a.chip.localeCompare(b.chip));
+}
