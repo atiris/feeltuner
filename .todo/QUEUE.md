@@ -11,5 +11,17 @@ header (`Depends on:`, `Parallel: yes`, `Touches:`).
 - [P1] 52-talk-composer.md - after 50, the composer in the talk position
 - [P1] 53-record-kinds.md - after 52, kind field with mind, body, day
 - [P2] 54-people-family-around.md - after 53, people and the family/around types
-- [P2] 55-partner-profile-lock.md - after 54, partner type, profile auto-lock, no diary PIN
-- [P3] 56-need-finder.md - after 55, phrase search for feelings and needs
+- [P2] 55-partner-profile-lock.md - after 54, relationship needs, partner and intimate types, profile auto-lock and the shared private key
+- [P2] 58-emotion-vocabulary.md - before 56, about 135 concepts the phrase search matches against
+- [P3] 56-need-finder.md - after 55 and 58, phrase search for feelings and needs
+- [P2] 59-diary-dictation.md - after 55, sealed diary with on-device dictation
+- [P2] 60-day-anchors.md - after 53, anchors, wins and gratitude on the day record
+- [P2] 61-sources-boundaries.md - after 54 and 60, energy tags and boundary cards
+- [P2] 62-load-thought-parking.md - after 59, calm/focus areas and parked thoughts
+- [P2] 63-environment-compass.md - after 61, environment chips and the values compass
+- [P2] 64-scenario-files.md - after 63, one file per scenario with the new signals, variants, fixtures
+- [P2] 65-scenario-research.md - after 64, 15+ new research-based scenarios
+- [P2] 66-trajectory-triggers.md - after 65, dwell and drift prevention scenarios
+- [P2] 67-recommendation-log.md - after 66, the log, feedback and weighting
+- [P3] 68-scenario-evaluation.md - after 67, dev-only model eval of the fixtures
+- [P2] 69-desired-state.md - after 68, advice from the person's own history

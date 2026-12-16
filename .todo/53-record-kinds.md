@@ -11,7 +11,8 @@ new `src/app/kinds/DayRecord.svelte`, `src/app/JournalEntries.svelte`, tests.
 
 ### Step 1 - The kind field and three types [opus]
 - [ ] `Entry.kind: 'mind' | 'body' | 'partner' | 'family' | 'around' | 'day'`, default
-      `mind`; feelings required only for `mind`. `body` data: body map marks
+      `mind` (plan 55 adds `intimate`, plan 59 `diary`: keep the union and the type
+      row data-driven so a kind is one list entry); feelings required only for `mind`. `body` data: body map marks
       (existing), pain 0-5 per mark, body/need states (existing set), sleep hours (0-14,
       0.5 steps), sleep quality 1-5, energy 1-5; all optional. `day` data (spec: Day
       rating): `day` (local date `YYYY-MM-DD`, unique per profile: saving an existing

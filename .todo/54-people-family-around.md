@@ -1,12 +1,14 @@
 # 54 - People, family and surroundings records
 
-Spec: `.specify/home-and-records.md` (Record types, People, Needs I want from someone).
+Spec: `.specify/home-and-records.md` (Record types, People, Needs I want from someone),
+`.specify/wellbeing.md` (rule 1: every datum feeds advice).
 
 Depends on: 53-record-kinds.md
 Touches: new `src/domain/people.ts` (+ test), `src/data/` (people store, backup),
 `src/domain/share.ts` (needs list), `src/content/model.json`, locales,
 `src/app/Composer.svelte`, new `src/app/kinds/PeopleRecord.svelte`, `src/app/Me.svelte`
-(people editor), `src/app/City.svelte` patterns, tests.
+(people editor), `src/app/City.svelte` patterns, `src/domain/support.ts`,
+`src/ai/prompt.ts`, tests.
 
 ### Step 1 - People and the two types
 - [ ] `Person { id, profileId, name (max 40), circle: 'family' | 'around', role }`;
@@ -14,9 +16,10 @@ Touches: new `src/domain/people.ts` (+ test), `src/data/` (people store, backup)
       around roles: boss, colleague, friend, neighbour, teacher, classmate, group, other.
       Stored per profile; in backup; never in snapshots, never sent to a model.
       Alpha: bump the DB version.
-- [ ] Needs: extend `NEEDS` with `romance`, `closeness`, `appreciation`, `fairness`,
-      `fun` (texts sk + en, kid mode keeps the old set); `romance` and `closeness` only
-      offered in partner context (plan 55).
+- [ ] Needs: extend `NEEDS` with `appreciation`, `fairness`, `fun` (texts sk + en,
+      kid mode keeps the old set). Partner needs (romance, closeness, ...) are not
+      added here: plan 55 brings them as the separate Relationship needs set
+      (`.specify/wellbeing.md`).
 - [ ] `family` and `around` types in the composer row: first a person bead row (defined
       people of that circle + "the whole family" / "people around" + "add person"
       inline), then atmosphere scales (warmth, tension, being heard, fairness; 1-5,
@@ -25,6 +28,13 @@ Touches: new `src/domain/people.ts` (+ test), `src/data/` (people store, backup)
       deleted person").
 - [ ] Patterns: per person the average warmth and tension over the last 30 days, only
       with 3+ entries for that person.
+- [ ] Advice (`wellbeing.md` rule 1): the rule engine input (`src/domain/support.ts`)
+      gets per circle the tension trend of the last 14 days (rising = the last 3
+      entries of one person or group above their 30-day mean); rising tension adds the
+      `area` reason to scenarios triggered by `family` or `work`/`friends` areas
+      (e.g. `say_boundary`, `talk_to_colleague`). Names never enter the input, only
+      the circle; the model summary gets one line "tension rising in family|around".
+      Unit test for the trend.
 - [ ] Check: people domain tests, backup round trip, e2e: add mum, log a family entry,
       see it in the journal; Playwright MCP 390x844.
 
