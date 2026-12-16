@@ -31,6 +31,8 @@ export interface SupportInput {
    * only: it never reaches the model prompt.
    */
   partnerNeeds?: readonly RelationshipNeed[];
+  /** Days with an anchor or a win in the last 14 days (`anchorDaysCount`); a rule signal only, never a text. */
+  anchorDays?: number;
   /** Past entries carrying "did it help?" taps. */
   history: readonly Entry[];
   audience: SupportFor;
@@ -46,6 +48,9 @@ export interface SupportResult {
 }
 
 export const MAX_SCENARIOS = 3;
+/** Fewer anchor or win days than this in 14 days nudge the scenarios that build anchors. */
+const ANCHOR_DAYS_ENOUGH = 2;
+const ANCHOR_SCENARIOS: readonly string[] = ['savor_it', 'gratitude_three', 'save_what_worked'];
 const STRONG = 4;
 /** Safety states offer only these goals: the body first, then people. */
 const SAFETY_GOALS: readonly string[] = ['body', 'reconnect'];
@@ -112,6 +117,7 @@ export function reasonHits(s: Scenario, input: SupportInput, m: Model = defaultM
   if (!hasTriggers && !t.intensity) hits.push([0.1, 'general']);
   if (!hasTriggers && t.intensity) hits.push([1, 'feeling']);
 
+  if (input.anchorDays !== undefined && input.anchorDays < ANCHOR_DAYS_ENOUGH && ANCHOR_SCENARIOS.includes(s.id)) hits.push([1, 'general']);
   if (strongestOf(input) >= STRONG && s.goal === 'body') hits.push([1.5, 'strong']);
   if ((SUPPORT_HELP_GOALS as readonly string[]).includes(s.goal) && helpedGoals.has(s.goal as Goal)) hits.push([2, 'helped']);
   return hits;

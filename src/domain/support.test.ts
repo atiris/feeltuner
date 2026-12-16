@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Entry } from './entry';
 import { model } from './model';
-import { suggestScenarios, type SupportInput } from './support';
+import { reasonHits, suggestScenarios, type SupportInput } from './support';
 
 const input = (concept: string, intensity = 3, over: Partial<SupportInput> = {}): SupportInput => ({
   feelings: [{ conceptId: concept, intensity }],
@@ -20,6 +20,15 @@ describe('suggestScenarios', () => {
     expect(r.scenarioIds).toContain('worry_time');
     expect(r.scenarioIds.length).toBeLessThanOrEqual(3);
     expect(r.reasonCodes).toHaveLength(r.scenarioIds.length);
+  });
+
+  it('adds the general reason to the anchor scenarios only while anchor days are scarce', () => {
+    const only = { ...model, scenarios: model.scenarios.filter((s) => s.id === 'gratitude_three') };
+    const hits = (anchorDays?: number) =>
+      reasonHits(only.scenarios[0]!, input('gratitude', 3, { anchorDays }), only).filter(([, code]) => code === 'general');
+    expect(hits(1)).toHaveLength(1);
+    expect(hits(2)).toHaveLength(0);
+    expect(hits(undefined)).toHaveLength(0);
   });
 
   it('skips a scenario whose avoid_when holds', () => {

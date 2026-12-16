@@ -10,7 +10,10 @@
   import { cleanAreas } from '../domain/area';
   import { blendOf, type Entry } from '../domain/entry';
   import { model, type Goal } from '../domain/model';
-  import { areaStepOf, helpedKey, ledHere, needsSafetyCard, usuallyHelps, withHelped } from '../domain/whatnow';
+  import { anchorCard, anchorDaysCount, areaStepOf, helpedKey, ledHere, needsSafetyCard, usuallyHelps, withHelped, type AnchorPick } from '../domain/whatnow';
+  import { dayKeyOf } from '../domain/day';
+  import { getAnchorsShown, markAnchorShown } from '../data/anchors';
+  import { featureOn } from './profile-state.svelte';
   import { suggestScenarios, type SupportInput } from '../domain/support';
   import { suggestSupport, type Suggestion } from '../ai/suggest';
   import { initAi, modelAsk } from './ai-state.svelte';
@@ -18,7 +21,7 @@
   import { dock } from './dock-state.svelte';
   import SupportCards from './SupportCards.svelte';
   import HelpLink from './HelpLink.svelte';
-  import { t, type MessageKey } from './i18n.svelte';
+  import { currentLang, t, type MessageKey } from './i18n.svelte';
   import Sheet from './Sheet.svelte';
 
   interface Props {
@@ -41,6 +44,9 @@
   let all = $state<Entry[]>([]);
   let rising = $state<Circle[]>([]);
   let gaps = $state<RelationshipNeed[]>([]);
+  let anchorDays = $state<number>();
+  /** The own anchor or win shown above the scenarios after low days; chosen by the rules only. */
+  let anchorPick = $state<AnchorPick | null>(null);
   let historyLoaded = $state(false);
   let active = $state(untrack(() => district ?? concepts[0] ?? ''));
   let tab = $state<'me' | 'close'>(untrack(() => (aboutChild ? 'close' : 'me')));
@@ -68,6 +74,7 @@
     body: current?.body ?? [],
     areas: cleanAreas(current?.areas) ?? [],
     districtId: kind === 'district' ? active : null,
+    ...(anchorDays !== undefined ? { anchorDays } : {}),
     history: merged,
     risingTension: rising,
     partnerNeeds: tab === 'me' ? gaps : [],
@@ -99,7 +106,17 @@
         const db = await getDb();
         const profile = current?.profileId ?? activeId();
         all = await listEntries(db, profile);
-        rising = risingTension(await listRecords(db, profile), Date.now());
+        const records = await listRecords(db, profile);
+        rising = risingTension(records, Date.now());
+        if (featureOn('anchors')) {
+          anchorDays = anchorDaysCount(records, Date.now());
+          const today = dayKeyOf(Date.now());
+          const pick = anchorCard(records, Date.now(), await getAnchorsShown(db, profile, today));
+          if (pick) {
+            anchorPick = pick;
+            await markAnchorShown(db, profile, today, pick.id).catch(() => undefined);
+          }
+        }
         // Partner records are sealed: while the profile is locked there is nothing to read.
         gaps = partnerGaps(await listPartner(db, profile).catch(() => []), Date.now());
       } catch {
@@ -231,6 +248,13 @@
     {/if}
   {/if}
 
+  {#if anchorPick && tab === 'me'}
+    <section class="anchor-card" data-testid="whatnow-anchor">
+      <p class="muted">{t('whatnow.anchor').replace('{date}', new Date(`${anchorPick.day}T12:00`).toLocaleDateString(currentLang(), { day: 'numeric', month: 'long' }))}</p>
+      <p data-role="anchor-pick">{anchorPick.text}</p>
+    </section>
+  {/if}
+
   {#key `${tab}.${child}.${active}`}
     <SupportCards result={support} partnerNeed={gaps[0]} />
   {/key}
@@ -245,6 +269,16 @@
   .head h3 {
     display: flex;
     align-items: center;
+  }
+  .anchor-card {
+    margin-block: 0.6rem;
+    padding: 0.7rem 0.9rem;
+    border: 1px solid rgb(255 255 255 / 0.22);
+    border-radius: 1rem;
+    background: color-mix(in oklab, var(--ink-0) 45%, transparent);
+  }
+  .anchor-card p {
+    margin: 0;
   }
   h4 {
     margin: 0.6rem 0 0.2rem;

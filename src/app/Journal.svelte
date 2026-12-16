@@ -3,6 +3,9 @@
   import { t, type MessageKey } from './i18n.svelte';
   import { currentJournalTab } from './router.svelte';
   import { journalHref, type JournalTab } from './routes';
+  import { featureOn } from './profile-state.svelte';
+  import { isGuest } from './session.svelte';
+  import AnchorShelf from './AnchorShelf.svelte';
   import City from './City.svelte';
   import JournalEntries from './JournalEntries.svelte';
 
@@ -24,6 +27,7 @@
 </div>
 
 {#if current === 'entries'}
+  {#if featureOn('anchors') && !isGuest()}<AnchorShelf />{/if}
   <JournalEntries />
 {:else}
   <City view={current === 'city' ? 'map' : 'stats'} />

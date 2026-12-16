@@ -1,7 +1,7 @@
 import { cleanAreas, cleanOther, isPlace } from '../domain/area';
 import { cleanMarks } from '../domain/body';
 import { cleanRatings, dayEntryId, isDayArea, isDayKey } from '../domain/day';
-import { cleanBodyLog, cutText, isComplete, isEntryKind, type Entry, type Feeling, type KeyEvent } from '../domain/entry';
+import { cleanAnchorRows, cleanBodyLog, cutText, isComplete, isEntryKind, type Entry, type Feeling, type KeyEvent } from '../domain/entry';
 import { cleanAtmosphere, cleanPerson, isCircle, type Person } from '../domain/people';
 import { FEATURES, GUEST_ID, OPT_IN_FEATURES, OWNER_ID, isLockMinutes, type Feature, type Profile } from '../domain/profile';
 import { cleanNeeds, isShareLevel, type NeedsStatus } from '../domain/share';
@@ -203,6 +203,7 @@ function cleanEntry(raw: unknown): Entry | null {
     ...(kind === 'body' ? cleanBodyLog(raw) : {}),
     ...(kind === 'day' && isDayKey(raw.day) ? { day: raw.day } : {}),
     ...(ratings.length ? { ratings } : {}),
+    ...(kind === 'day' ? cleanAnchorRows(raw) : {}),
     ...(isCircle(kind) && str(raw.personId) ? { personId: raw.personId } : {}),
     ...(isCircle(kind) && Object.keys(atmosphere).length ? { atmosphere } : {}),
     ...(num(raw.deletedAt) ? { deletedAt: raw.deletedAt } : {}),

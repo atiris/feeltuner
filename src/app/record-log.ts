@@ -8,7 +8,9 @@ import { partnerEntry, type PartnerEntry } from '../domain/partner';
 import { saveRecord, setEntryDeleted } from '../data/entries';
 import { bodyEntryData, type BodyLog } from '../domain/composer';
 import { dayRecord, SEX_AREA, type DayRating } from '../domain/day';
-import { moodOf, type Entry, type Feeling } from '../domain/entry';
+import { cleanAnchorRows, moodOf, type Entry, type Feeling } from '../domain/entry';
+import { ANCHOR_ROWS, recordSkips, type AnchorRow } from '../domain/anchors';
+import { getAnchorSkips, saveAnchorSkips } from '../data/anchors';
 import { cleanAtmosphere, type Circle, type CircleLog } from '../domain/people';
 import { cleanNeeds } from '../domain/share';
 import { dock } from './dock-state.svelte';
@@ -95,13 +97,23 @@ export async function logCircle(kind: Circle, log: CircleLog, feelings: Feeling[
  * Saves the day record of a date; saving the same date again replaces it, so there is
  * no undo (it would take the earlier rating with it). Throws when the save fails.
  */
-export async function logDay(day: string, ratings: readonly DayRating[]): Promise<Entry> {
+export async function logDay(
+  day: string,
+  ratings: readonly DayRating[],
+  rows: { anchor: string; wins: readonly string[]; gratitude: readonly string[]; skipped: readonly AnchorRow[] },
+): Promise<Entry> {
   const db = await getDb();
   // The sex rating is private: it is stored sealed apart from the plain day record.
   const sex = ratings.find((r) => r.area === SEX_AREA);
   if (sex || featureOn('sex')) await saveDaySex(db, activeId(), day, sex);
-  const entry = dayRecord(activeId(), day, ratings.filter((r) => r.area !== SEX_AREA), Date.now());
+  const texts = cleanAnchorRows(rows);
+  const entry = { ...dayRecord(activeId(), day, ratings.filter((r) => r.area !== SEX_AREA), Date.now()), ...texts };
   await saveRecord(db, entry);
+  if (featureOn('anchors')) {
+    const answered = ANCHOR_ROWS.filter((r) => !!texts[r]);
+    const skips = recordSkips(await getAnchorSkips(db, activeId()), day, rows.skipped, answered);
+    await saveAnchorSkips(db, activeId(), skips).catch(() => undefined);
+  }
   showToast({ message: t('log.day'), undo: null });
   return entry;
 }

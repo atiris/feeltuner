@@ -24,6 +24,8 @@ import { emptyPartnerLog, type PartnerLog, type PartnerStep } from '../domain/pa
 import type { AreaId, PlaceId } from '../domain/area';
 import type { FilterId } from '../domain/filter';
 import { getDb } from '../data/db';
+import { getAnchorSkips } from '../data/anchors';
+import { restingRows, type AnchorRow } from '../domain/anchors';
 import { getDay } from '../data/entries';
 import { getDaySex } from '../data/daysex';
 import { composerLayout, type ComposerLayout } from './composer-math';
@@ -66,7 +68,7 @@ export const composer = $state<{
   body: BodyLog;
   bodyStep: BodyStep;
   /** The day being rated: its date, its digits so far, the area whose note is open. */
-  day: { key: string; ratings: DayRating[]; note: DayArea | null };
+  day: DayState;
   /** The family or around record being written; `picking` shows the feeling picker in its place. */
   circle: CircleLog & { picking: boolean; step: CircleStep };
   /** The partner record being written; `picking` shows the feeling picker in its place. */
@@ -90,7 +92,7 @@ export const composer = $state<{
   filter: [],
   body: emptyBodyLog(),
   bodyStep: 'energy',
-  day: { key: '', ratings: [], note: null },
+  day: emptyDay(''),
   circle: { ...emptyCircleLog(), picking: false, step: 'who' as CircleStep },
   partner: { ...emptyPartnerLog(), picking: false, step: 'miss' as PartnerStep },
   intimate: emptyIntimateLog(),
@@ -111,6 +113,24 @@ export const composerGeometry = (): ComposerLayout => layout;
 /** Misty sits in the talk position and takes pours. */
 export const composing = (): boolean => composer.open && !composer.after;
 
+/** The day being rated: its date, its digits, the area whose note is open, and the anchor rows. */
+export interface DayState {
+  key: string;
+  ratings: DayRating[];
+  note: DayArea | null;
+  anchor: string;
+  wins: string[];
+  gratitude: string[];
+  /** Rows the person finished or skipped in this sitting, and the ones that rest after repeated skips. */
+  done: AnchorRow[];
+  skipped: AnchorRow[];
+  resting: AnchorRow[];
+}
+
+function emptyDay(key: string): DayState {
+  return { key, ratings: [], note: null, anchor: '', wins: [], gratitude: [], done: [], skipped: [], resting: [] };
+}
+
 const fresh = () => ({
   kind: RECORD_KINDS[0] as RecordKind,
   marked: null,
@@ -124,7 +144,7 @@ const fresh = () => ({
   filter: [],
   body: emptyBodyLog(),
   bodyStep: 'energy' as BodyStep,
-  day: { key: dayKeyOf(Date.now()), ratings: [], note: null },
+  day: emptyDay(dayKeyOf(Date.now())),
   circle: { ...emptyCircleLog(), picking: false, step: 'who' as CircleStep },
   partner: { ...emptyPartnerLog(), picking: false, step: 'miss' as PartnerStep },
   intimate: emptyIntimateLog(),
@@ -213,10 +233,15 @@ export function pourMarked(): boolean {
 
 /** Opens the day record of the date: its saved digits when it was rated, else an empty day. */
 export async function openDay(key: string): Promise<void> {
-  composer.day = { key, ratings: [], note: null };
+  composer.day = emptyDay(key);
   try {
     const db = await getDb();
     const saved = await getDay(db, activeId(), key);
+    if (composer.day.key === key) {
+      const resting = restingRows(await getAnchorSkips(db, activeId()), dayKeyOf(Date.now()));
+      const texts = { anchor: saved?.anchor ?? '', wins: saved?.wins ?? [], gratitude: saved?.gratitude ?? [] };
+      Object.assign(composer.day, texts, { resting });
+    }
     // The private sex rating rejoins the plain ones only while the profile is open.
     const sex = featureOn('sex') ? await getDaySex(db, activeId(), key).catch(() => undefined) : undefined;
     const ratings = cleanRatings([...(saved?.ratings ?? []), ...(sex ? [sex] : [])]);

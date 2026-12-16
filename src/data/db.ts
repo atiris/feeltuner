@@ -8,7 +8,7 @@ import type { TalkMessage } from './talks';
 import type { TokenRecord } from '../storage/oauth';
 
 export const DB_NAME = 'feeltuner';
-export const DB_VERSION = 13;
+export const DB_VERSION = 14;
 
 export interface SettingRecord {
   key: string;
@@ -74,6 +74,12 @@ export const reminderKey = (profileId: string): string => `reminder:${profileId}
 
 /** Settings key set once a profile without a PIN was told its diary stays unencrypted. */
 export const diaryPlainKey = (profileId: string): string => `diaryPlainSeen:${profileId}`;
+
+/** Settings key of a profile's skipped anchor rows (`AnchorSkips` in `anchors.ts`). */
+export const anchorSkipKey = (profileId: string): string => `anchorSkips:${profileId}`;
+
+/** Settings key of the anchors and wins what-now already showed a profile today. */
+export const anchorShownKey = (profileId: string): string => `anchorShown:${profileId}`;
 
 export function openDb(name: string = DB_NAME): Promise<Db> {
   return openDB<FeelTunerDB>(name, DB_VERSION, {

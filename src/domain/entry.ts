@@ -77,6 +77,12 @@ export interface Entry {
   day?: string;
   /** `day`: a digit per area, `overall` always there. */
   ratings?: DayRating[];
+  /** `day`: the best moment of the day, up to `ANCHOR_MAX`. */
+  anchor?: string;
+  /** `day`: steps forward, up to `ANCHOR_ITEMS` texts of `ANCHOR_ITEM_MAX`. */
+  wins?: string[];
+  /** `day`: what the person is grateful for, like `wins`. */
+  gratitude?: string[];
   /** `family` and `around`: the person or group it is about; absent for the whole circle. */
   personId?: string;
   /** `family` and `around`: warmth, tension, being heard and fairness, 1-5 each. */
@@ -95,7 +101,29 @@ export function isComplete(e: Entry): boolean {
   return true;
 }
 
-const inScale = (v: unknown, min: number, max: number, step = 1): number | undefined =>
+/** The day record's anchor rows: the best moment, wins and gratitude. */
+export const ANCHOR_MAX = 200;
+export const ANCHOR_ITEM_MAX = 120;
+export const ANCHOR_ITEMS = 3;
+
+const cleanTexts = (raw: unknown): string[] =>
+  (Array.isArray(raw) ? raw : [])
+    .flatMap((x) => (typeof x === 'string' && x.trim() ? [cutText(x.trim(), ANCHOR_ITEM_MAX)] : []))
+    .slice(0, ANCHOR_ITEMS);
+
+/** The day's anchor rows, only the non-empty valid ones. */
+export function cleanAnchorRows(raw: Record<string, unknown>): Pick<Entry, 'anchor' | 'wins' | 'gratitude'> {
+  const anchor = typeof raw.anchor === 'string' ? cutText(raw.anchor.trim(), ANCHOR_MAX) : '';
+  const wins = cleanTexts(raw.wins);
+  const gratitude = cleanTexts(raw.gratitude);
+  return {
+    ...(anchor ? { anchor } : {}),
+    ...(wins.length ? { wins } : {}),
+    ...(gratitude.length ? { gratitude } : {}),
+  };
+}
+
+const inScale =(v: unknown, min: number, max: number, step = 1): number | undefined =>
   typeof v === 'number' && Number.isFinite(v) && v >= min && v <= max && Number.isInteger(v / step) ? v : undefined;
 
 /** The body record's sleep and energy, only the valid ones. */

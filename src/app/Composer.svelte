@@ -530,7 +530,10 @@
       else if (circleKind) await logCircle(circleKind, $state.snapshot(composer.circle), entryParts(composer.poured).feelings);
       else if (composer.kind === 'partner') await logPartner({ ...$state.snapshot(composer.partner), feelings: entryParts(composer.poured).feelings });
       else if (composer.kind === 'intimate') await logIntimate($state.snapshot(composer.intimate));
-      else await logDay(composer.day.key, $state.snapshot(composer.day.ratings));
+      else {
+        const { key, ratings, anchor, wins, gratitude, skipped } = $state.snapshot(composer.day);
+        await logDay(key, ratings, { anchor, wins, gratitude, skipped });
+      }
       closeComposer();
     } catch {
       error = true;

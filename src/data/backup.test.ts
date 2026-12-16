@@ -195,6 +195,9 @@ describe('backup', () => {
       energy: 3,
     };
     const day = dayRecord(OWNER_ID, '2026-12-16', [{ area: 'overall', value: 7, note: 'good' }, { area: 'me', value: 5 }], 4000);
+    day.anchor = 'Coffee in the sun';
+    day.wins = ['Called the bank', 'Walked 20 minutes'];
+    day.gratitude = ['My sister'];
     await saveRecord(from, body);
     await saveRecord(from, day);
     const read = await readBackup(plainExport(await collectBackup(from)));
