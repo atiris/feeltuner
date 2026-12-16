@@ -13,3 +13,4 @@ Search before adding; an entry is worked only when it is named.
 - [P3] Relay devices never expire - `feeltuner-server` keeps every registered device row forever (registration is only rate limited); add `last_seen` by migration and drop idle devices without blobs after N days
 - [P3] drop.spec flaky under full e2e load — e2e/drop.spec.ts failed once in a full run, passes alone
 - [P2] Relay push notification untested in a real browser — needs a manual check with granted notification permission (plan 14b finish)
+- [P2] Mobile Lighthouse performance 59 (high tier) / 80 (static) - LCP 4.1 s simulated slow 4G is the first-run text waiting for the 138 kB JS; add a static HTML shell or preload, and a 1.9 s long task in the WebGL stage under software GL (headless only, recheck on a device)

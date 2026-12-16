@@ -3,27 +3,31 @@
   import { routeHref, shortcutRoute, type Route } from './routes';
   import { t, type MessageKey } from './i18n.svelte';
   import CanvasLayer from './CanvasLayer.svelte';
-  import City from './City.svelte';
-  import BodyNow from './BodyNow.svelte';
   import Dock from './Dock.svelte';
   import FirstRun from './FirstRun.svelte';
   import { firstRun } from './first-run.svelte';
-  import Help from './Help.svelte';
-  import Intimate from './Intimate.svelte';
-  import Journal from './Journal.svelte';
-  import Lab from './Lab.svelte';
-  import People from './People.svelte';
   import ProfileSwitcher from './ProfileSwitcher.svelte';
   import { switcher } from './profile-state.svelte';
   import { isGuest, session } from './session.svelte';
-  import QuickLog from './QuickLog.svelte';
-  import Settings from './Settings.svelte';
-  import Sandbox from './Sandbox.svelte';
   import { loadSound } from './sound';
   import Toast from './Toast.svelte';
-  import Tune from './Tune.svelte';
 
-  import { onMount } from 'svelte';
+  import { onMount, type Component } from 'svelte';
+
+  /** Views load on first visit, so the initial bundle only holds the shell. */
+  const views: Partial<Record<Route, () => Promise<{ default: Component }>>> = {
+    tune: () => import('./Tune.svelte'),
+    sandbox: () => import('./Sandbox.svelte'),
+    lab: () => import('./Lab.svelte'),
+    log: () => import('./QuickLog.svelte'),
+    body: () => import('./BodyNow.svelte'),
+    intimate: () => import('./Intimate.svelte'),
+    people: () => import('./People.svelte'),
+    journal: () => import('./Journal.svelte'),
+    help: () => import('./Help.svelte'),
+    city: () => import('./City.svelte'),
+    settings: () => import('./Settings.svelte'),
+  };
 
   onMount(() => void loadSound());
 
@@ -66,31 +70,17 @@
 
   <!-- A profile switch rebuilds the views so none keeps the previous profile's data. -->
   {#key session.profile.id}
-  {#if currentRoute() === 'tune'}
-    <Tune />
-  {:else if currentRoute() === 'sandbox'}
-    <Sandbox />
+  {#if currentRoute() === 'tune' || currentRoute() === 'sandbox'}
+    {#await views[currentRoute()]!() then { default: View }}
+      <View />
+    {/await}
   {:else}
     <main data-route={currentRoute() || 'home'}>
       <h2>{t(titleKey[currentRoute()])}</h2>
-      {#if currentRoute() === 'lab'}
-        <Lab />
-      {:else if currentRoute() === 'log'}
-        <QuickLog />
-      {:else if currentRoute() === 'body'}
-        <BodyNow />
-      {:else if currentRoute() === 'intimate'}
-        <Intimate />
-      {:else if currentRoute() === 'people'}
-        <People />
-      {:else if currentRoute() === 'journal'}
-        <Journal />
-      {:else if currentRoute() === 'help'}
-        <Help />
-      {:else if currentRoute() === 'city'}
-        <City />
-      {:else if currentRoute() === 'settings'}
-        <Settings />
+      {#if views[currentRoute()]}
+        {#await views[currentRoute()]!() then { default: View }}
+          <View />
+        {/await}
       {:else}
         <p class="empty">{t('shell.comingSoon')}</p>
       {/if}
