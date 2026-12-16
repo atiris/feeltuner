@@ -41,16 +41,30 @@ a new `src/app/Variants.svelte` and `src/app/variants.svelte.ts`, `src/app/route
       e2e dock/drop/field fail 3-4 of 8 under 4 parallel workers on this machine
       also on the unchanged baseline (stash), pass alone: load, not this change.
 ### Step 2 - The picker
-- [ ] Route `#/variants`, not in the menu, linked from Settings > About only when
+- [x] Route `#/variants`, not in the menu, linked from Settings > About only when
       `ft-variants` exists or the URL has `?variants`. Per area: A / B / C buttons that
       switch live (the view behind stays visible), plus "Keep going with more variants"
       or "I am happy with this" per area.
-- [ ] A "Copy instruction" button copies one Slovak line, e.g. `Varianty: pozadie B
+- [x] A "Copy instruction" button copies one Slovak line, e.g. `Varianty: pozadie B
       (spokojný), Misty A (ďalšie varianty), menu C (spokojný)`, and shows it as text
       to select by hand when the clipboard is blocked.
-- [ ] Checks: `npm run check`, one e2e (switch each area, copy text), Playwright MCP
+- [x] Checks: `npm run check`, one e2e (switch each area, copy text), Playwright MCP
       at 1440x900 and 390x844, screenshots of each variant into `.e2e/variants/`.
 
 ## Finish
 `npm run check`, `npm test`, `npm run build`, `npm run e2e`, `git diff --check`; push.
 In `## Done`: the exact steps for the owner (open https://feeltuner.com/?variants#/variants).
+
+## Done - 2026-12-16
+Step 2 shipped: route `variants` (component `VariantPicker.svelte`; `Variants.svelte` clashed
+in case with `variants.svelte.ts` on Windows), A/B/C buttons per area switch live,
+verdict buttons, "Copy instruction" plus a read-only text field as the clipboard fallback;
+`variantInstruction` and `variantsUnlocked` live in `variants.svelte.ts` (unit + e2e
+`e2e/variants.spec.ts`); the Settings > About link shows only when `ft-variants` exists
+or the URL has `?variants`. Screenshots: `.e2e/variants/step2-*`. The picker page is
+long on mobile and its card covers most of the backdrop; the dock and Misty change live.
+Skipped (plan 17): more tests than the one e2e. Full e2e: 87 pass, `hint.spec` desktop
+fails on the unchanged baseline too (backlog).
+
+Owner steps: open https://feeltuner.com/?variants#/variants, switch A/B/C per area,
+mark "more variants" or "happy", press "Copy instruction" and paste the line to Claude.

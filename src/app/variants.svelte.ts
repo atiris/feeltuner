@@ -33,3 +33,23 @@ export function chooseVariant(area: Area, look: Look): void {
     // Not stored: the choice holds until the page closes.
   }
 }
+
+/** What the owner says about an area once the looks were compared. */
+export type Verdict = 'happy' | 'more';
+
+const AREA_WORD: Record<Area, string> = { backdrop: 'pozadie', misty: 'Misty', menu: 'menu' };
+const VERDICT_WORD: Record<Verdict, string> = { happy: 'spokojný', more: 'ďalšie varianty' };
+
+/** The one Slovak line the owner pastes to Claude: the chosen look and the verdict of each area. */
+export function variantInstruction(looks: Record<Area, Look>, verdicts: Record<Area, Verdict>): string {
+  return `Varianty: ${AREAS.map((a) => `${AREA_WORD[a]} ${looks[a]} (${VERDICT_WORD[verdicts[a]]})`).join(', ')}`;
+}
+
+/** Whether the picker's link shows in Settings: a choice was stored, or the URL asks for it. */
+export function variantsUnlocked(): boolean {
+  try {
+    return localStorage.getItem(VARIANTS_KEY) !== null || new URLSearchParams(location.search).has('variants');
+  } catch {
+    return false;
+  }
+}

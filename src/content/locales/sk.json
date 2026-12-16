@@ -1682,5 +1682,17 @@
   "firstrun.misty.keys": "Šípkou doľava alebo doprava vyberieš roh, Enterom ma tam usadíš.",
   "misty.hint.tip": "Nevieš, čo nejaký pocit znamená? Potiahni ma naň a poviem ti o ňom.",
   "hint.choose": "Vybrať tento pocit",
-  "hint.close": "Zavrieť"
+  "hint.close": "Zavrieť",
+  "variants.title": "Varianty vzhľadu",
+  "variants.intro": "Prepínaj každú oblasť medzi vzhľadmi; aplikácia za tým sa zmení hneď. Potom povedz, či chceš ďalšie varianty, alebo si spokojný.",
+  "variants.area.backdrop": "Pozadie",
+  "variants.area.misty": "Misty",
+  "variants.area.menu": "Menu",
+  "variants.verdict": "Verdikt",
+  "variants.verdict.more": "Pokračuj ďalšími variantmi",
+  "variants.verdict.happy": "Som spokojný",
+  "variants.copy": "Kopírovať pokyn",
+  "variants.copied": "Skopírované. Vlož to Claudovi.",
+  "variants.text": "Pokyn na ručné označenie",
+  "settings.variants": "Vybrať vzhľad (varianty)"
 }

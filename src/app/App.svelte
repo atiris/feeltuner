@@ -35,6 +35,7 @@
     help: () => import('./Help.svelte'),
     city: () => import('./City.svelte'),
     collection: () => import('./Collection.svelte'),
+    variants: () => import('./VariantPicker.svelte'),
     settings: () => import('./Settings.svelte'),
   };
 
@@ -84,6 +85,7 @@
     intimate: 'intimate.title',
     people: 'people.title',
     collection: 'nav.collection',
+    variants: 'variants.title',
   };
 </script>
 
