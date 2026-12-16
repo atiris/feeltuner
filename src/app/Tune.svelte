@@ -8,6 +8,7 @@
   import { saveRewarded } from './reward-state.svelte';
   import {
     INTENSITY_DEFAULT,
+    NOTE_MAX,
     blendOf,
     clampIntensity,
     moodOf,
@@ -20,6 +21,7 @@
   import { dock } from './dock-state.svelte';
   import { playCadence, playTone } from './sound';
   import { t, type MessageKey } from './i18n.svelte';
+  import NoteCount from './NoteCount.svelte';
 import { conceptLabel } from './concept-label';
   import HelpLink from './HelpLink.svelte';
   import { routeHref } from './routes';
@@ -771,7 +773,8 @@ import { conceptLabel } from './concept-label';
       </label>
       <label>
         {t('tune.note.label')}
-        <textarea bind:value={note} rows="3" maxlength="1000"></textarea>
+        <textarea bind:value={note} rows="3" maxlength={NOTE_MAX}></textarea>
+        <NoteCount text={note} />
       </label>
       <button
         type="button"

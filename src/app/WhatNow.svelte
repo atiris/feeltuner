@@ -35,6 +35,7 @@
 
   let current = $state<Entry | undefined>(untrack(() => entry));
   let all = $state<Entry[]>([]);
+  let historyLoaded = $state(false);
   let active = $state(untrack(() => district ?? concepts[0] ?? ''));
   let tab = $state<'me' | 'close'>(untrack(() => (aboutChild ? 'close' : 'me')));
   /** A child reading its own sheet gets a few steps in a child's words instead of the adult advice. */
@@ -72,14 +73,13 @@
   $effect(() => {
     const input = supportInput;
     const ask = modelAsk();
-    if (!ask) return;
-    let live = true;
-    void suggestSupport(input, ask).then((result) => {
-      if (live) fromModel = { input, result };
+    // The history is part of the input: asking before it loads would be a wasted prompt.
+    if (!ask || !historyLoaded) return;
+    const cancel = new AbortController();
+    void suggestSupport(input, ask, Date.now(), undefined, undefined, cancel.signal).then((result) => {
+      if (!cancel.signal.aborted) fromModel = { input, result };
     });
-    return () => {
-      live = false;
-    };
+    return () => cancel.abort();
   });
   const name = $derived(kind === 'district' ? msg(`district.${active}.name`) : conceptLabel(active));
   const key = (suffix: string): string => `advice.${kind}.${active}.${suffix}`;
@@ -92,6 +92,7 @@
       } catch {
         all = [];
       }
+      historyLoaded = true;
     })();
   });
 

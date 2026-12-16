@@ -1,10 +1,10 @@
+import { NOTE_MAX } from '../domain/entry';
 import { clampRating } from '../domain/intimate';
 import { envelopeSender, openFrom, sealFor, unb64url } from '../sync/crypto';
 import type { Db } from './db';
 import { getIdentity, type Peer } from './peers';
 
 export const TOPIC_MAX = 120;
-export const NOTE_MAX = 2000;
 export const ANSWERS = ['now', 'later', 'not-now'] as const;
 /** The answers to a help call: on my way, I will call, not now. */
 export const HELP_ANSWERS = ['coming', 'call', 'cant'] as const;

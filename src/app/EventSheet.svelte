@@ -1,6 +1,7 @@
 <script lang="ts">
   import { untrack } from 'svelte';
-  import type { KeyEvent } from '../domain/entry';
+  import { NOTE_MAX, type KeyEvent } from '../domain/entry';
+  import NoteCount from './NoteCount.svelte';
   import { t } from './i18n.svelte';
   import Sheet from './Sheet.svelte';
 
@@ -51,7 +52,8 @@
     </label>
     <label>
       {t('event.note.label')}
-      <textarea bind:value={note} rows="3" maxlength="1000"></textarea>
+      <textarea bind:value={note} rows="3" maxlength={NOTE_MAX}></textarea>
+        <NoteCount text={note} />
     </label>
     <div class="actions">
       <button type="submit" class="btn">{t('event.save')}</button>

@@ -65,7 +65,12 @@ import { conceptLabel } from './concept-label';
     void loadUsual();
   }
 
+  /** A second tap while the first save runs is the same gesture, not a second feeling. */
+  let saving = false;
+
   async function log(conceptId: string, intensity: number, from: Element): Promise<void> {
+    if (saving) return;
+    saving = true;
     error = false;
     try {
       after = await logFeeling(conceptId, intensity, from, {
@@ -78,6 +83,8 @@ import { conceptLabel } from './concept-label';
       saved += 1;
     } catch {
       error = true;
+    } finally {
+      saving = false;
     }
   }
 

@@ -6,6 +6,8 @@ import type { ShareLevel } from './share';
 export const INTENSITY_MIN = 1;
 export const INTENSITY_MAX = 5;
 export const INTENSITY_DEFAULT = 3;
+/** The longest note anywhere: entries, events, the intimate diary, imports and shared snapshots. */
+export const NOTE_MAX = 2000;
 
 export interface Feeling {
   conceptId: string;

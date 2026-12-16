@@ -1,3 +1,5 @@
+import { NOTE_MAX } from './entry';
+
 export const RATING_MIN = 1;
 export const RATING_MAX = 5;
 
@@ -43,6 +45,6 @@ export function parseIntimate(raw: unknown): IntimateEntry | null {
   for (const s of INTIMATE_SCALES) if (typeof r[s] === 'number') base[s] = clampRating(r[s]);
   const activity = INTIMATE_ACTIVITIES.find((a) => a === r.activity);
   if (activity) base.activity = activity;
-  if (typeof r.note === 'string') base.note = r.note.slice(0, 2000);
+  if (typeof r.note === 'string') base.note = r.note.slice(0, NOTE_MAX);
   return base;
 }

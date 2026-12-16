@@ -18,6 +18,8 @@
   import { OWNER_ID } from '../domain/profile';
   import { dock } from './dock-state.svelte';
   import { currentLang, t, type MessageKey } from './i18n.svelte';
+  import NoteCount from './NoteCount.svelte';
+  import { NOTE_MAX } from '../domain/entry';
   import { diary, lockDiary, unlockDiary } from './intimate-state.svelte';
   import PinPad from './PinPad.svelte';
   import { ownerHasPin } from './profile-state.svelte';
@@ -164,7 +166,8 @@
         </div>
         <label class="note">
           {t('tune.note.label')}
-          <textarea bind:value={draft.note} rows="4" maxlength="2000"></textarea>
+          <textarea bind:value={draft.note} rows="4" maxlength={NOTE_MAX}></textarea>
+          <NoteCount text={draft.note} />
         </label>
         {#if error}<p class="error" role="alert">{t('tune.error.save')}</p>{/if}
         <div class="actions">

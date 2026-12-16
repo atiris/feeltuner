@@ -3,7 +3,8 @@
   import { getDb } from '../data/db';
   import { activeId } from './session.svelte';
   import { saveRewarded } from './reward-state.svelte';
-  import { INTENSITY_DEFAULT, moodOf, type Entry } from '../domain/entry';
+  import { INTENSITY_DEFAULT, NOTE_MAX, moodOf, type Entry } from '../domain/entry';
+  import NoteCount from './NoteCount.svelte';
   import { FAMILY_IDS, conceptColor, model, type FamilyId } from '../domain/model';
   import { MAX_BLEND, ShakeDetector, blendCard, blendIdOf, trayConcepts } from '../domain/sandbox';
   import { mixLab, oklchToOklab, type Lab } from '../gfx/color';
@@ -459,7 +460,8 @@
       </label>
       <label>
         {t('tune.note.label')}
-        <textarea bind:value={note} rows="3" maxlength="1000"></textarea>
+        <textarea bind:value={note} rows="3" maxlength={NOTE_MAX}></textarea>
+        <NoteCount text={note} />
       </label>
       {#if saveError}<p class="error" role="alert">{t('tune.error.save')}</p>{/if}
       <div class="chips">

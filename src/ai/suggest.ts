@@ -23,6 +23,7 @@ export async function suggestSupport(
   now: number = Date.now(),
   timeoutMs: number = MODEL_TIMEOUT_MS,
   m: Model = defaultModel,
+  cancel?: AbortSignal,
 ): Promise<Suggestion> {
   const rules: Suggestion = { ...suggestScenarios(input, m), engine: 'rules' };
   const eligible = eligibleScenarios(input, m);
@@ -30,6 +31,7 @@ export async function suggestSupport(
 
   const allowed = new Map(eligible.map((s) => [s.id, reasonHits(s, input, m).map(([, code]) => code)]));
   const abort = new AbortController();
+  cancel?.addEventListener('abort', () => abort.abort(), { once: true });
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<never>((_, reject) => {
     timer = setTimeout(() => {

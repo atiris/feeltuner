@@ -2,7 +2,8 @@
   import { untrack } from 'svelte';
   import { cleanOther, type AreaId } from '../domain/area';
   import type { BodyMark } from '../domain/body';
-  import { INTENSITY_DEFAULT, blendOf, clampIntensity, moodOf, type Entry, type Feeling } from '../domain/entry';
+  import { INTENSITY_DEFAULT, NOTE_MAX, blendOf, clampIntensity, moodOf, type Entry, type Feeling } from '../domain/entry';
+  import NoteCount from './NoteCount.svelte';
   import { searchConcepts } from '../domain/journal';
   import AreaChips from './AreaChips.svelte';
   import BodyMap from './BodyMap.svelte';
@@ -161,7 +162,8 @@ import { conceptLabel } from './concept-label';
       </label>
       <label>
         {t('tune.note.label')}
-        <textarea bind:value={note} rows="3" maxlength="1000"></textarea>
+        <textarea bind:value={note} rows="3" maxlength={NOTE_MAX}></textarea>
+        <NoteCount text={note} />
       </label>
     {:else}
       <button type="button" class="btn soft" onclick={() => (showNote = true)}>{t('entry.addNote')}</button>

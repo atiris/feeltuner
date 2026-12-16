@@ -1,6 +1,6 @@
 import { cleanAreas, type AreaId } from './area';
 import { currentDistrict } from './districts';
-import { clampIntensity, type Entry, type Feeling } from './entry';
+import { NOTE_MAX, clampIntensity, type Entry, type Feeling } from './entry';
 import { model as defaultModel, type Model } from './model';
 import { cleanNeeds, type Need, type NeedsStatus } from './share';
 
@@ -10,7 +10,6 @@ export const SNAPSHOT_DAYS = 7;
 /** The district looks a little further back, as the city does with its decay. */
 const DISTRICT_DAYS = 14;
 export const SNAPSHOT_ENTRIES = 12;
-const NOTE_MAX = 2000;
 /** A snapshot from further in the future than this is refused. */
 const CLOCK_SKEW_MS = 10 * 60_000;
 

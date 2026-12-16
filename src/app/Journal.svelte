@@ -326,7 +326,7 @@ import { conceptLabel } from './concept-label';
                   </span>
                   <span class="text">
                     <span class="title">{ev.title}</span>
-                    <span class="meta">{t('journal.event')}</span>
+                    <span class="meta">{timeLabel(ev.time)} · {t('journal.event')}</span>
                     {#if ev.note}<span class="preview">{preview(ev.note)}</span>{/if}
                   </span>
                 </button>

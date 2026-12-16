@@ -1,5 +1,15 @@
 import { expect, gotoSettings, test } from './fixtures';
 
+test('a double tap on a quick-log tile saves one entry', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/#/log');
+  await page.getByLabel('Search a feeling').fill('worry');
+  await page.locator('.tile[data-concept="worry"]').dblclick();
+  await expect(page.getByRole('status')).toContainText('Logged');
+  await page.goto('/#/journal');
+  await expect(page.locator('.row[data-entry]')).toHaveCount(1);
+});
+
 test('quick log, edit, undo a delete and pin an event', async ({ page }) => {
   const errors: string[] = [];
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
