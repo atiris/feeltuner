@@ -200,18 +200,8 @@
     color: var(--text-dim);
   }
   .chip {
-    min-height: 2.75rem;
-    display: inline-flex;
-    align-items: center;
     gap: 0.4rem;
     padding: 0 0.9rem 0 0.6rem;
-    font: inherit;
-    font-size: var(--fs-0);
-    color: var(--text);
-    border-radius: 999px;
-    border: 1px solid rgb(255 255 255 / 0.18);
-    background: rgb(255 255 255 / 0.06);
-    cursor: pointer;
   }
   .drop {
     width: 1.3rem;

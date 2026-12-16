@@ -59,7 +59,7 @@
   </div>
 
   {#if at < STEPS.length - 1}
-    <button type="button" class="next" data-role="partner-next" onclick={() => (composer.partner.step = STEPS[at + 1]!)}>{t('circle.next')}</button>
+    <button type="button" class="btn next" data-role="partner-next" onclick={() => (composer.partner.step = STEPS[at + 1]!)}>{t('circle.next')}</button>
   {/if}
 </div>
 
@@ -82,17 +82,6 @@
   }
   .beads {
     gap: 0.3rem;
-  }
-  .next {
-    min-height: 2.75rem;
-    padding: 0 0.85rem;
-    font: inherit;
-    font-size: var(--fs-0);
-    color: var(--text);
-    border: 1px solid rgb(255 255 255 / 0.22);
-    border-radius: 999px;
-    background: color-mix(in oklab, var(--ink-0) 55%, transparent);
-    cursor: pointer;
   }
   .step {
     min-height: 2.25rem;

@@ -187,7 +187,7 @@
 
     <ul class="thoughts">
       {#each shown as p (p.id)}
-        <li class="thought" data-testid="park-row" out:dissolve>
+        <li class="thought glass-card" data-testid="park-row" out:dissolve>
           <p class="body">{p.text}</p>
           {#if p.returnAt !== undefined}
             <p class="note" data-testid="park-back">{t('park.back.set').replace('{time}', timeLabel(p.returnAt))}</p>
@@ -292,10 +292,6 @@
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
-    padding: 0.8rem 1rem;
-    border-radius: 1.2rem;
-    border: 1px solid rgb(255 255 255 / 0.16);
-    background: rgb(255 255 255 / 0.05);
   }
   .body {
     overflow-wrap: anywhere;
