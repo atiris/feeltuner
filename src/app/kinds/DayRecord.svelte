@@ -5,6 +5,7 @@
   import { ANCHOR_ITEMS, ANCHOR_ITEM_MAX, ANCHOR_MAX } from '../../domain/entry';
   import { hasOverall } from '../../domain/day';
   import { ENV_CHIPS, toggleEnv } from '../../domain/compass';
+  import GlassBead from '../GlassBead.svelte';
   import SourceChips from '../SourceChips.svelte';
   import { composer, openDay } from '../composer-state.svelte';
   import { dock } from '../dock-state.svelte';
@@ -95,9 +96,9 @@
 
 <div class="record" data-role="day-record" bind:this={root}>
   <div class="date">
-    <button type="button" class="bead" data-role="day-back" aria-label={t('composer.day.earlier')} onclick={() => void openDay(shiftDay(day.key, -1))}>‹</button>
+    <GlassBead data-role="day-back" label={t('composer.day.earlier')} onclick={() => void openDay(shiftDay(day.key, -1))}>‹</GlassBead>
     <span data-role="day-date">{dateLabel}</span>
-    <button type="button" class="bead" data-role="day-forward" aria-label={t('composer.day.later')} disabled={day.key >= today} onclick={() => void openDay(shiftDay(day.key, 1))}>›</button>
+    <GlassBead data-role="day-forward" label={t('composer.day.later')} disabled={day.key >= today} onclick={() => void openDay(shiftDay(day.key, 1))}>›</GlassBead>
   </div>
   {#each areas as area (area)}
     {@const rating = ratingOf(area)}
@@ -283,24 +284,13 @@
     grid-template-columns: repeat(10, 1fr);
     gap: 2px;
   }
-  .bead,
   .note-bead {
     display: grid;
     place-items: center;
     padding: 0;
     font: inherit;
-    color: var(--text);
-    border: 1px solid rgb(255 255 255 / 0.22);
-    border-radius: 50%;
-    background: color-mix(in oklab, var(--ink-0) 55%, transparent);
     cursor: pointer;
   }
-  .bead {
-    width: 2.75rem;
-    height: 2.75rem;
-    font-size: 1.3rem;
-  }
-  .bead:disabled,
   .note-bead:disabled {
     opacity: 0.3;
     cursor: default;

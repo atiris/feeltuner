@@ -4,6 +4,7 @@
   import { model } from '../../domain/model';
   import { composer } from '../composer-state.svelte';
   import DropScale from '../DropScale.svelte';
+  import GlassBead from '../GlassBead.svelte';
   import { t, type MessageKey } from '../i18n.svelte';
 
   /** The body record's compact controls above Misty: one question at a time, the step beads to move between them. */
@@ -65,14 +66,14 @@
       <div class="sleep" role="group" aria-label={t('composer.body.hours')}>
         <span class="name">{t('composer.body.hours')}</span>
         <div class="stepper">
-          <button type="button" class="bead" data-role="sleep-less" aria-label={t('composer.body.hours.less')} disabled={log.sleepHours === 0} onclick={() => sleepBy(-0.5)}>−</button>
+          <GlassBead data-role="sleep-less" label={t('composer.body.hours.less')} disabled={log.sleepHours === 0} onclick={() => sleepBy(-0.5)}>−</GlassBead>
           <output data-role="sleep-hours">{log.sleepHours === null ? '–' : t('composer.body.hours.value').replace('{n}', String(log.sleepHours))}</output>
-          <button type="button" class="bead" data-role="sleep-more" aria-label={t('composer.body.hours.more')} disabled={log.sleepHours === SLEEP_HOURS_MAX} onclick={() => sleepBy(0.5)}>+</button>
+          <GlassBead data-role="sleep-more" label={t('composer.body.hours.more')} disabled={log.sleepHours === SLEEP_HOURS_MAX} onclick={() => sleepBy(0.5)}>+</GlassBead>
         </div>
       </div>
       <DropScale bind:value={composer.body.sleepQuality} label={t('composer.body.quality')} scale="sleep" />
     {:else if composer.bodyStep === 'map'}
-      <button type="button" class="wide" data-role="body-map" onclick={onmap}>
+      <button type="button" class="btn wide" data-role="body-map" onclick={onmap}>
         {log.marks.length ? t('composer.ctx.bodyCount').replace('{n}', String(log.marks.length)) : t('composer.body.map')}
       </button>
     {:else}
@@ -87,7 +88,7 @@
   </div>
 
   {#if at < BODY_STEPS.length - 1}
-    <button type="button" class="next" data-role="body-next" onclick={next}>{t('composer.body.next')}</button>
+    <button type="button" class="btn next" data-role="body-next" onclick={next}>{t('composer.body.next')}</button>
   {/if}
 </div>
 
@@ -103,19 +104,6 @@
     flex-wrap: wrap;
     justify-content: center;
     gap: 0.3rem;
-  }
-  .wide,
-  .next,
-  .bead {
-    min-height: 2.75rem;
-    padding: 0 0.85rem;
-    font: inherit;
-    font-size: var(--fs-0);
-    color: var(--text);
-    border: 1px solid rgb(255 255 255 / 0.22);
-    border-radius: 999px;
-    background: color-mix(in oklab, var(--ink-0) 55%, transparent);
-    cursor: pointer;
   }
   .step {
     min-height: 2.25rem;
@@ -139,15 +127,6 @@
     display: flex;
     align-items: center;
     gap: 0.4rem;
-  }
-  .bead {
-    width: 2.75rem;
-    padding: 0;
-    font-size: 1.2rem;
-  }
-  .bead:disabled {
-    opacity: 0.35;
-    cursor: default;
   }
   output {
     min-width: 4.5rem;
