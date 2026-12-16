@@ -277,13 +277,8 @@
     min-height: 0;
     width: 100%;
     padding: 0.9rem 1rem;
-    font: inherit;
     line-height: 1.5;
-    color: var(--text);
     resize: none;
-    border: 1px solid rgb(255 255 255 / 0.2);
-    border-radius: 1.2rem;
-    background: rgb(255 255 255 / 0.05);
   }
   textarea:focus-visible {
     outline: 2px solid var(--text);

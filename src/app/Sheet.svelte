@@ -77,8 +77,7 @@
     font-size: var(--fs-0);
     color: var(--text-dim);
   }
-  .sheet :global(input:not([type='range'])),
-  .sheet :global(textarea) {
+  .sheet :global(input:not([type='range'])) {
     font: inherit;
     color: var(--text);
     padding: 0.6rem 0.8rem;

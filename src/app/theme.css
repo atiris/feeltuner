@@ -177,8 +177,19 @@ select {
   font: inherit;
   font-size: var(--fs-body);
 }
+/* A text area: the same glass, a softer corner. */
+textarea {
+  padding: var(--s-3) var(--s-4);
+  border-radius: 1.2rem;
+  border: 1px solid var(--glass-line);
+  background: var(--glass-fill);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-body);
+}
 input:disabled,
-select:disabled {
+select:disabled,
+textarea:disabled {
   opacity: 0.6;
 }
 

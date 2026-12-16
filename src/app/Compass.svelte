@@ -125,13 +125,7 @@
   textarea {
     width: 100%;
     min-height: 3.5rem;
-    padding: 0.7rem 0.9rem;
-    font: inherit;
-    color: var(--text);
     resize: none;
-    border: 1px solid rgb(255 255 255 / 0.2);
-    border-radius: 1.2rem;
-    background: rgb(255 255 255 / 0.05);
   }
   .digit:focus-visible,
   textarea:focus-visible {

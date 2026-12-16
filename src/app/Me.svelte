@@ -289,12 +289,6 @@
     margin-top: 0.5rem;
   }
   textarea {
-    padding: 0.6rem 0.9rem;
-    font: inherit;
-    color: var(--text);
-    border-radius: 1rem;
-    border: 1px solid rgb(255 255 255 / 0.3);
-    background: color-mix(in oklab, var(--ink-0) 70%, transparent);
     resize: vertical;
   }
   summary {
