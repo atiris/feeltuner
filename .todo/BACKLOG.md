@@ -10,3 +10,4 @@ Search before adding; an entry is worked only when it is named.
 - [P1] Owner feedback: brighter, livelier liquid UI - background and field read too dark (more positive palette), dock drop smaller, Home shows quick-add feeling drops without opening the menu (tap one: the rest shift aside and new options appear), and every drop gets slight random size/shape variation (field, dock, menu, result drops)
 - [P3] City stats desktop layout - Patterns panel is one 44rem column on 1440px in `src/app/Stats.svelte`; lay the charts out in a grid
 - [P3] Intimate diary entry shared to one partner - `.specify/privacy-sharing.md` allows it ("unless shared explicitly to one partner"), not built in plan 13: diary entries never enter a snapshot
+- [P3] Relay devices never expire - `feeltuner-server` keeps every registered device row forever (registration is only rate limited); add `last_seen` by migration and drop idle devices without blobs after N days

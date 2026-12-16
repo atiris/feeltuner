@@ -32,15 +32,17 @@ Every request except `POST /v1/devices`, `GET /v1/push/key` and `GET /healthz` c
   `METHOD "\n" PATH "\n" X-Time "\n" base64url(SHA-256(body))`; PATH has no query and
   an empty body hashes as zero bytes
 
-A signature is accepted once: the same signature again within the 5 minute window is a
-replay and gets `401`.
+A signature is accepted once: the same signature again (or its `(r, n - s)` twin) within
+the 5 minute window is a replay and gets `401`.
 
 Errors: `400` malformed request, `401` bad, stale or replayed signature or unknown device,
 `402` subscription required (not used yet), `404` unknown id or route, `413` blob too
 large, `429` rate limit (with `Retry-After` seconds). Bodies are JSON `{ "error": "<code>" }`.
 
 Rate limits: 120 signed requests a minute per device; 20 registrations a minute per
-client address.
+client address; 10 pairing codes created and 10 looked up a minute per device. A
+recipient holds at most 200 waiting items (about 24 MiB); beyond that a send gets `429`
+`inbox_full` until the recipient acknowledges some.
 
 CORS: `https://feeltuner.com`, `http://localhost:*` and `http://127.0.0.1:*`; a server
 operator may add origins.
@@ -85,7 +87,8 @@ The recipient must be a registered device, else `404`.
 - `GET /v1/push/key` answers `200 { "publicKey": "<base64url VAPID key>" }`, the
   `applicationServerKey` for `PushManager.subscribe`.
 - `PUT /v1/push` body is a Web Push subscription `{ "endpoint", "keys": { "p256dh", "auth" } }`
-  with an `https` endpoint; it replaces the device's earlier one. `204`.
+  whose endpoint is on a known push service (FCM, Mozilla, Windows, Apple) on port 443,
+  else `400`; it replaces the device's earlier one. `204`.
   `DELETE /v1/push` removes it (`204`).
 - `POST /v1/notify/{recipient}` body `{ "event": "state" | "talk" }` - the server sends a
   Web Push. `202`, also when the recipient has no subscription.
