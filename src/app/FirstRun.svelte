@@ -1,3 +1,10 @@
+<script module lang="ts">
+  import { startRelayBackupSync } from '../sync/relay-backup';
+
+  // App.svelte imports the welcome at boot: the automatic relay backup starts with the app.
+  startRelayBackupSync();
+</script>
+
 <script lang="ts">
   import { t } from './i18n.svelte';
   import { dock } from './dock-state.svelte';
@@ -12,6 +19,7 @@
   import FaceDrop from './FaceDrop.svelte';
   import MistyIntro from './MistyIntro.svelte';
   import Pond, { CLEAR_DROPS } from './Pond.svelte';
+  import RelaySettings from './RelaySettings.svelte';
   import StorageSettings from './StorageSettings.svelte';
   import { storageProviders } from '../storage';
   import { backupStatus, connectedStorage } from '../storage/backup-sync';
@@ -22,7 +30,8 @@
   let step = $state(0);
   /** A new phone restores its backup from the person's own storage instead of starting blank. */
   const canRestore = storageProviders().length > 0;
-  let restoring = $state(false);
+  /** Where the backup comes from: the own storage or the relay. */
+  let restoring = $state<'storage' | 'relay' | null>(null);
   onMount(() => {
     void initAi();
     // Back from the provider's consent page: a connected storage with the backup off resumes the restore.
@@ -31,7 +40,7 @@
         .then(([found, status]) => {
           if (found && !status.on) {
             step = 1;
-            restoring = true;
+            restoring = 'storage';
           }
         })
         .catch(() => {});
@@ -90,7 +99,7 @@
     else step += 1;
   }
   function back(): void {
-    if (restoring) restoring = false;
+    if (restoring) restoring = null;
     else if (step > 0) step -= 1;
   }
 
@@ -114,8 +123,10 @@
 
       <div class="body">
         <div class="card">
-          {#if restoring}
+          {#if restoring === 'storage'}
             <StorageSettings restore ondone={() => void restored()} />
+          {:else if restoring === 'relay'}
+            <RelaySettings restore fresh ondone={() => void restored()} />
           {:else if STEPS[step] === 'who'}
             <h2>{t('firstrun.who.title')}</h2>
             <div class="choices">
@@ -155,8 +166,11 @@
             </form>
             {#if dock.kids}<p class="hint">{t('firstrun.kid.hint')}</p>{/if}
             {#if canRestore}
-              <button class="btn soft restore" data-testid="firstrun-restore" onclick={() => (restoring = true)}>{t('storage.restore')}</button>
+              <button class="btn soft restore" data-testid="firstrun-restore" onclick={() => (restoring = 'storage')}>{t('storage.restore')}</button>
             {/if}
+            <button class="btn soft restore" data-testid="firstrun-restore-relay" onclick={() => (restoring = 'relay')}>
+              {t('relayBackup.restore')}
+            </button>
           {:else}
             <h2>{t('firstrun.ai.title')}</h2>
             <p class="hint" data-testid="firstrun-ai-body">{aiBody}</p>

@@ -243,3 +243,48 @@ test('with the relay unreachable, send falls back to the code and the file', asy
   await expect(a.getByTestId('people-save')).toBeVisible();
   await context.close();
 });
+
+test('the backup goes to the relay under a login name, and a wiped phone restores it on first run', async ({ page }, info) => {
+  test.skip(!ready, 'needs ../feeltuner-server with a .env');
+  const url = await startRelay(info.project.name === 'mobile' ? 8801 : 8802);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await logFeeling(page, 'calm');
+  await enableRelay(page, url);
+
+  const section = page.getByTestId('relay-backup');
+  await section.getByRole('switch', { name: 'Back up to the relay' }).click();
+  await section.getByTestId('relay-backup-name').fill('Misty.Pond');
+  await section.getByTestId('relay-backup-password').fill('short');
+  await expect(section.getByTestId('relay-backup-submit')).toBeDisabled();
+  await section.getByTestId('relay-backup-password').fill('misty-pond-42');
+  await section.getByTestId('relay-backup-submit').click();
+  await expect(section.getByTestId('relay-backup-as')).toContainText('misty.pond');
+  await expect(section.getByTestId('relay-backup-last')).toContainText('Last backup:', { timeout: 15_000 });
+
+  await page.getByTestId('wipe').click();
+  await page.removeLocatorHandler(page.getByTestId('firstrun-skip'));
+  await page.getByTestId('wipe-confirm').click();
+  await page.waitForURL(/#\/?$/);
+  await page.reload();
+
+  const welcome = page.getByRole('dialog', { name: 'Welcome' });
+  await welcome.getByTestId('misty').focus();
+  await page.keyboard.press('Enter');
+  await welcome.getByTestId('firstrun-restore-relay').click();
+  await welcome.getByTestId('relay-restore-url').fill(url);
+  await welcome.getByTestId('relay-backup-name').fill('misty.pond');
+  await welcome.getByTestId('relay-backup-password').fill('wrong-password');
+  await welcome.getByTestId('relay-restore-find').click();
+  await expect(welcome.getByTestId('relay-backup-message')).toContainText('Wrong login name or password');
+  await welcome.getByTestId('relay-backup-password').fill('misty-pond-42');
+  await welcome.getByTestId('relay-restore-find').click();
+  await expect(welcome.getByRole('radio')).toHaveCount(1);
+  await welcome.getByTestId('relay-restore-run').click();
+  await expect(page.getByTestId('firstrun-skip')).toHaveCount(0);
+
+  await page.goto('/#/journal');
+  await expect(page.locator('.row[data-entry]')).toHaveCount(1);
+  // The restored phone goes on backing up to the same name.
+  await gotoSettings(page);
+  await expect(page.getByTestId('relay-backup-as')).toContainText('misty.pond');
+});

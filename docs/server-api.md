@@ -12,7 +12,7 @@ from the one-time AI model download it is the only call the app makes at runtime
 - The server stores and forwards end-to-end encrypted blobs only. It never sees feelings,
   notes, names, keys or the content of a talk request or help call. Blobs are sealed on
   the device for one paired person (ECDH P-256 + AES-GCM, as for the QR and file flows).
-- No accounts. A device is its device key: an ECDSA P-256 key pair made on the device,
+- No accounts for sharing (backup accounts below hold only a sealed backup). A device is its device key: an ECDSA P-256 key pair made on the device,
   separate from the profile's ECDH key. The public key (base64url of the 65-byte raw
   point) is the device id. Paired devices learn each other's device id from the pairing
   card.
@@ -108,6 +108,53 @@ every feature. The adapter's `status()` reports `online`, `canNotify` and
 ### Health
 
 `GET /healthz` answers `200 { "ok": true }`.
+
+## Backup accounts
+
+An account exists only to hold one person's encrypted backup under a login name. The
+server knows the name, the KDF salt and rounds, a slow hash of the auth key and sealed
+bytes; never the password, the encryption key or any content. Client: `src/sync/relay-backup.ts`.
+
+Keys, on the device:
+
+- `master = PBKDF2-SHA256(password, kdfSalt, rounds)`, 32 bytes; `kdfSalt` is 16 random
+  bytes made at registration, `rounds` is 600 000 (what the server answers for an unknown
+  name, so the rounds do not tell that a name exists). At login the client accepts
+  100 000 - 2 000 000 rounds.
+- `authKey = HKDF-SHA256(master, salt = empty, info = "feeltuner auth")`, 32 bytes,
+  base64url; the only key sent. The server stores `scrypt(authKey, rowSalt)`.
+- `encKey = HKDF-SHA256(master, salt = empty, info = "feeltuner enc")`, an AES-GCM-256 key
+  that seals the backup in the encrypted export format (`feeltuner-backup`, whose `salt`
+  and `rounds` then name the account's KDF; the file opens only with `encKey`).
+- The client keeps `master` and `encKey` as non-extractable CryptoKeys, so later uploads
+  need no password, and fetches a session token when needed.
+
+Endpoints, unsigned (no device key), JSON, errors as above (`{ "error": "<code>" }`):
+
+- `GET /v1/accounts/{name}/salt` answers `{ "kdfSalt", "kdf": { "name": "PBKDF2-SHA256", "rounds" } }`;
+  an unknown name gets a stable made-up salt and 600 000 rounds.
+- `POST /v1/accounts` `{ name, kdfSalt, rounds, authKey }` -> `201`; `409 name_taken`.
+  Names are lowercase `[a-z0-9._-]{3,32}` (the server lowercases first).
+- `POST /v1/sessions` `{ name, authKey }` -> `200 { token, expiresAt }`, a 30 minute
+  token; `401 bad_login`.
+- With `Authorization: Bearer <token>` (`401 bad_token` when stale):
+  - `PUT /v1/backup`, raw body (`application/octet-stream`, at most 32 MiB) ->
+    `201 { version, size, at }`; the last 5 versions are kept.
+  - `GET /v1/backup` the latest bytes (`404` none); `GET /v1/backup/versions` ->
+    `{ items: [{ version, size, at }] }`, newest first; `GET /v1/backup/{version}`.
+  - `PUT /v1/accounts/self` `{ kdfSalt, rounds, authKey }` changes the password; the
+    calling session stays (others end) and the client uploads a backup sealed with the
+    new `encKey` right after.
+  - `DELETE /v1/accounts/self` removes the account, its sessions and every version (`204`).
+
+Limits: 10 failed logins an hour per name and 30 per client address, 5 registrations an
+hour per address, 20 uploads an hour per account, then `429` with `Retry-After`. An account
+without a login or upload for 400 days is deleted.
+
+Client behaviour: turning the backup on registers the name; a taken name that opens with
+the password is logged into and its latest backup merged in first. Uploads follow the
+own-storage backup's rules (two quiet minutes, at most hourly, "Back up now"). Turning the
+relay off stops the backup on the device and forgets its keys; the account stays.
 
 ## Pairing card
 

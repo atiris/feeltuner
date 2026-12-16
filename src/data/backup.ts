@@ -170,17 +170,43 @@ export async function readBackup(text: string, password = ''): Promise<ReadResul
     return { ok: false, reason: 'invalid' };
   }
   if (!str(salt) || !str(iv) || !str(data)) return { ok: false, reason: 'invalid' };
-  let plain: Uint8Array<ArrayBuffer>;
   let key: BackupKey;
   try {
     key = await deriveBackupKey(password, unb64(salt), rounds);
-    plain = await open(key.key, { iv, data });
+  } catch {
+    return { ok: false, reason: 'password' };
+  }
+  const read = await openSealed(iv, data, key.key);
+  return read.ok ? { ...read, key } : read;
+}
+
+/**
+ * Opens the encrypted format with a key held already, such as the relay backup's key
+ * (`src/sync/relay-backup.ts`), which is not derived from the password the way a file's is.
+ */
+export async function readBackupWith(text: string, key: CryptoKey): Promise<ReadResult> {
+  let raw: unknown;
+  try {
+    raw = JSON.parse(text);
+  } catch {
+    return { ok: false, reason: 'invalid' };
+  }
+  if (!isObject(raw) || raw.v !== VERSION || raw.format !== ENCRYPTED || !str(raw.iv) || !str(raw.data)) {
+    return { ok: false, reason: 'invalid' };
+  }
+  return openSealed(raw.iv, raw.data, key);
+}
+
+async function openSealed(iv: string, data: string, key: CryptoKey): Promise<ReadResult> {
+  let plain: Uint8Array<ArrayBuffer>;
+  try {
+    plain = await open(key, { iv, data });
   } catch {
     return { ok: false, reason: 'password' };
   }
   try {
     const inner: unknown = JSON.parse(new TextDecoder().decode(plain));
-    return isObject(inner) ? { ok: true, data: cleanBackup(inner, true), key } : { ok: false, reason: 'invalid' };
+    return isObject(inner) ? { ok: true, data: cleanBackup(inner, true) } : { ok: false, reason: 'invalid' };
   } catch {
     return { ok: false, reason: 'invalid' };
   }

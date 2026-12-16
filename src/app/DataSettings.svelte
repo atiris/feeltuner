@@ -17,6 +17,7 @@
   import { currentLang, t } from './i18n.svelte';
   import LiquidToggle from './LiquidToggle.svelte';
   import PinPad from './PinPad.svelte';
+  import RelaySettings from './RelaySettings.svelte';
   import { initProfiles, ownerHasPin, verifyPin } from './profile-state.svelte';
   import { session } from './session.svelte';
   import type { PinCheck } from '../data/profiles';
@@ -234,6 +235,7 @@
         {#if summary.diary === 'imported'}· {t('data.import.diary')}{:else if summary.diary === 'skipped'}· {t('data.import.diarySkipped')}{/if}
       </p>
     {/if}
+    <RelaySettings restore />
   {/if}
 
   {#if isOwner}
