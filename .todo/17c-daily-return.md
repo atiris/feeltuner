@@ -32,6 +32,12 @@ are local, visible and lasting; missing days costs nothing.
 - [ ] UI: a reward appears with a short liquid moment right after saving (skippable,
       never blocks), a collection view reachable from the menu, guest gets a demo
       collection; texts EN + SK written natively, kind and never guilt-tripping.
+      Found (for the UI session): five views save (`saveEntry` in `src/data/entries.ts`
+      from QuickLog, Tune, BodyNow, KidLog, Sandbox), so the moment hangs on one
+      shared hook after a save that compares `rewards()` before and after with
+      `earned()`, not on each view; the dock's `ITEMS` (`Dock.svelte`) and
+      `routes.ts` take the collection route; the kids' sticker belongs in `Jar.svelte`;
+      the city light needs a window layer in `City.svelte` (can follow the shelf).
 - [ ] Optional gentle reminder: off by default, one local notification at a chosen
       time (relay push only if enabled), text invites, never scolds.
 - [ ] e2e: three logged days with a gap give three rewards and the gap costs nothing.
