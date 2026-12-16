@@ -24,7 +24,7 @@
   import { helpHref, routeHref } from './routes';
   import { showToast } from './toast-state.svelte';
 
-  type Pad = { title: string; confirm?: boolean; submit: (pin: string) => ReturnType<typeof verifyPin> };
+  type Pad = { title: string; confirm?: boolean; lockOf?: string; submit: (pin: string) => ReturnType<typeof verifyPin> };
 
   let name = $state('');
   let pad = $state<Pad | null>(null);
@@ -73,6 +73,7 @@
   /** Changing or removing a PIN first asks for the current one. */
   const askCurrent = (p: Profile, then: (current: string) => Promise<void> | void): Pad => ({
     title: t('profiles.pinCurrent'),
+    lockOf: p.id,
     submit: async (pin) => {
       const check = await verifyPin(p.id, pin);
       if (check.ok) setTimeout(() => void then(pin), 0);
@@ -86,7 +87,7 @@
     });
   const removePin = (p: Profile): Pad => askCurrent(p, async () => void (await clearPin(p.id)));
 
-  const leaveGuest = (): Pad => ({ title: t('guest.exitPin'), submit: exitGuest });
+  const leaveGuest = (): Pad => ({ title: t('guest.exitPin'), lockOf: OWNER_ID, submit: exitGuest });
 </script>
 
 {#if isGuest()}
@@ -193,7 +194,7 @@
 
 {#if pad}
   {#key pad}
-    <PinPad title={pad.title} confirm={pad.confirm ?? false} submit={pad.submit} onclose={() => (pad = null)} />
+    <PinPad title={pad.title} lockOf={pad.lockOf} confirm={pad.confirm ?? false} submit={pad.submit} onclose={() => (pad = null)} />
   {/key}
 {/if}
 {#if logFor}

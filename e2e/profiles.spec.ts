@@ -80,4 +80,22 @@ test('a parent logs for a child from home in two taps and sees who is in use', a
   await page.getByTestId('home-kid').click();
   await page.locator('[data-testid="kid-log"] .face').first().click();
   await expect(page.getByRole('status')).toContainText('Saved for Mia');
+  await page.getByTestId('body-after').getByRole('button', { name: 'Skip' }).click();
+  await page.getByTestId('area-after').getByRole('button', { name: 'Skip' }).click();
+
+  // The parent reads what to do for the child's feeling: only the "someone close" view.
+  await page.getByTestId('home-kid-now').getByRole('button').click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByTestId('for-close')).not.toBeEmpty();
+  await expect(dialog.getByRole('tab')).toHaveCount(0);
+  await dialog.getByRole('button', { name: 'Close' }).click();
+
+  // In the child's own profile what-now, the city and the settings speak a child's words.
+  await page.getByTestId('home-who-me').click();
+  await page.locator('[data-testid="profile-switcher"] [data-profile]:not([data-profile="default"])').click();
+  await expect(page.getByTestId('home-who-me')).toHaveText('Mia');
+  await page.goto('/#/city');
+  await expect(page.getByTestId('city-story')).toContainText('This week your feelings walked through');
+  await gotoSettings(page);
+  await expect(page.getByTestId('ai-settings')).toHaveCount(0);
 });

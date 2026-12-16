@@ -99,7 +99,13 @@ export async function clearPin(db: Db, id: string): Promise<boolean> {
   return true;
 }
 
-export type PinCheck = { ok: true } | { ok: false; lockedUntil: number; triesLeft: number };
+/** When the lockout of a profile's PIN ends; 0 when it is not locked. */
+export async function pinLockedUntil(db: Db, id: string, now = Date.now()): Promise<number> {
+  const lock = await getSetting<LockState>(db, lockKey(id));
+  return lock && lock.until > now ? lock.until : 0;
+}
+
+export type PinCheck ={ ok: true } | { ok: false; lockedUntil: number; triesLeft: number };
 
 /** Checks a PIN; five wrong tries in a row lock the profile for a growing delay. */
 export async function checkPin(db: Db, id: string, pin: string, now = Date.now()): Promise<PinCheck> {

@@ -26,8 +26,8 @@
     <SoundSettings />
     {#if session.profile.kind !== 'child'}
       <ReminderSettings />
+      <AiSettings />
     {/if}
-    <AiSettings />
   </details>
   {#if !dock.kids}
     <details class="fold glass-card" data-testid="fold-share">

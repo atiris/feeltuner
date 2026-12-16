@@ -252,7 +252,7 @@
 
 {#if pad}
   {#key pad}
-    <PinPad title={pad.title} submit={pad.submit} onclose={() => (pad = null)} />
+    <PinPad title={pad.title} lockOf={OWNER_ID} submit={pad.submit} onclose={() => (pad = null)} />
   {/key}
 {/if}
 

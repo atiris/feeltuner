@@ -240,7 +240,7 @@
 {/if}
 
 {#if asking}
-  <PinPad title={t('intimate.pin')} submit={unlockDiary} onclose={padClosed} />
+  <PinPad title={t('intimate.pin')} lockOf={OWNER_ID} submit={unlockDiary} onclose={padClosed} />
 {/if}
 
 <style>

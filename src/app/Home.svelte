@@ -11,6 +11,7 @@
   import PeopleNews from './PeopleNews.svelte';
   import Pond, { CLEAR_DROPS, type PondPool } from './Pond.svelte';
   import KidLog from './KidLog.svelte';
+  import WhatNow from './WhatNow.svelte';
   import { roster, switcher } from './profile-state.svelte';
   import { activeId, isGuest, session } from './session.svelte';
   import { conceptLab } from './stage.svelte';
@@ -33,9 +34,24 @@
   const lead = (e: Entry): string =>
     e.feelings.reduce((a, b) => (b.intensity > a.intensity ? b : a)).conceptId;
 
+  /** Each child's latest feeling of today, for the parent's what-now. */
+  let kidNow = $state<{ child: Profile; concept: string }[]>([]);
+  let readFor = $state<string | null>(null);
+
   function load(): void {
     const day = new Date();
     day.setHours(0, 0, 0, 0);
+    if (!dock.kids) {
+      void getDb()
+        .then((db) =>
+          Promise.all(children.map(async (child) => ({ child, entries: await listEntries(db, child.id, { from: day.getTime() }) }))),
+        )
+        .catch(() => [])
+        .then((rows) => {
+          if (!alive) return;
+          kidNow = rows.flatMap(({ child, entries }) => (entries[0] ? [{ child, concept: lead(entries[0]) }] : []));
+        });
+    }
     void getDb()
       .then((db) => listEntries(db, activeId(), { from: day.getTime() }))
       .catch(() => [] as Entry[])
@@ -79,10 +95,21 @@
       {/each}
     {/if}
   </div>
+  {#if !dock.kids && kidNow.length}
+    <div class="who-row" data-testid="home-kid-now">
+      {#each kidNow as k (k.child.id)}
+        <button type="button" class="chip" data-profile={k.child.id} onclick={() => (readFor = k.concept)}>
+          <span class="drop" style:--hue={k.child.hue}></span>
+          <span>{k.child.name}: {conceptLabel(k.concept)} · {t('whatnow.open')}</span>
+        </button>
+      {/each}
+    </div>
+  {/if}
 {/if}
 <PeopleNews />
 <HomeDrops onchange={load} />
 {#if logFor}<KidLog child={logFor} onclose={() => ((logFor = null), load())} />{/if}
+{#if readFor}<WhatNow concepts={[readFor]} aboutChild onclose={() => (readFor = null)} />{/if}
 <div class="room"><Pond {pools} testid="home-pond" /></div>
 
 <style>

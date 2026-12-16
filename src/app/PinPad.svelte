@@ -3,6 +3,7 @@
   import type { PinCheck } from '../data/profiles';
   import { PIN_LENGTH } from '../domain/profile';
   import { t, tn } from './i18n.svelte';
+  import { pinLock } from './profile-state.svelte';
   import Sheet from './Sheet.svelte';
 
   interface Props {
@@ -11,9 +12,11 @@
     confirm?: boolean;
     /** Resolves ok when the PIN was accepted; the pad then closes itself. */
     submit: (pin: string) => Promise<PinCheck>;
+    /** The profile whose PIN is asked, so a running lockout shows at once. */
+    lockOf?: string;
     onclose: () => void;
   }
-  let { title, confirm = false, submit, onclose }: Props = $props();
+  let { title, confirm = false, submit, lockOf, onclose }: Props = $props();
 
   const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
   let digits = $state('');
@@ -29,6 +32,7 @@
   const heading = $derived(again ? t('pin.again') : title);
 
   onMount(() => {
+    if (lockOf) void pinLock(lockOf).then((until) => (lockedUntil = Math.max(lockedUntil, until)));
     const timer = window.setInterval(() => (now = Date.now()), 500);
     return () => clearInterval(timer);
   });

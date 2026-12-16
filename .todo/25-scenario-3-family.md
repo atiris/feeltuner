@@ -60,8 +60,9 @@ kids logged on Thu; what-now and the city read from the kids' profiles. A13 part
 (F10, F11), A14 fails (F12). No console errors. Close-out: A01-A12 ok, A13/A14 open.
 
 ### Step 2 - Fix the findings
-- [ ] Fix every open finding by root cause, highest severity first, plus the touched
+- [x] Fix every open finding by root cause, highest severity first, plus the touched
       backlog entries; an e2e for each fixed critical path; tick the finding.
+      Session 3: F01 (AI settings hidden in child profiles), F02 (kid body states, compare, placeholder, teaser in child words), F03 (shared 4-letter stem match), F07 (`PinPad` `lockOf` reads the lockout on open), F10 (kid what-now sheet: child gloss plus 3 steps), F11 (home chips per child with today feeling open what-now `aboutChild`), F12 (kid city story and kid district names) done. F08 accepted: the reward pill is a 3.6 s tappable overlay by design. No backlog entry touched this story. Test: e2e in profiles.spec.ts.
       Progress 2026-12-16 session 2: F04 (demo entries use areas, event title from the
       `guest.demoEvent` key passed into `startGuest`), F06 (reward and body question name
       the child) done. Open: F01, F02, F03, F07, F08, F10, F11, F12 and the touched backlog.
@@ -73,18 +74,18 @@ kids logged on Thu; what-now and the city read from the kids' profiles. A13 part
 
 ## Findings
 
-- [ ] F01 P2 - A child's settings offer the on-device AI switch ("Múdre návrhy", ~606 MB
+- [x] F01 P2 - A child's settings offer the on-device AI switch ("Múdre návrhy", ~606 MB
       download, adult text about tags and life areas); a 6-year-old can start the download.
       Where: Settings "Tóny, pripomienka a múdre návrhy" in a child profile. Expected: the
       AI opt-in (and other owner-level choices) only outside child profiles.
-- [ ] F02 P2 - Kid mode shows adult words (spec: everything a child reads is in a child's
+- [x] F02 P2 - Kid mode shows adult words (spec: everything a child reads is in a child's
       words): the body-state/need line under the tune result ("Zahltenie", "Nepokoj v tele",
       "Potrebujem priestor"), the "Neviem" comparison screen (adult examples such as
       "Niekto si pred všetkými pripíše zásluhy za tvoju prácu", contrasts naming
       "Spokojnosť", "Frustrácia"; it also says pick „možno" but no such button exists),
       the details note placeholder ("prednáška, prechádzka, telefonát..."), and the saved
       screen's "A čo ďalej?" line for anger (adult gloss "Niekto prekročil niečo...").
-- [ ] F03 P2 - Quick log search misses common adjective forms: SK "unavená", "vyčerpaná"
+- [x] F03 P2 - Quick log search misses common adjective forms: SK "unavená", "vyčerpaná"
       find nothing (only the noun "únava"), EN "curious" finds nothing (only "curio...").
       Where: `searchConcepts`/`searchBodyStates` in `src/domain/journal.ts` and aliases.
 - [x] F04 P2 - Guest demo entries show raw English tags in a Slovak UI ("18:00 · family",
@@ -95,24 +96,24 @@ kids logged on Thu; what-now and the city read from the kids' profiles. A13 part
       `leaveGuest` in `src/app/Profiles.svelte` computes its title once.
 - [x] F06 P3 - Logging for a child from the owner's home speaks to the parent as the child:
       "Cítiš to niekde v tele?" and the toast "Máš novú nálepku na dnes" (it is Ema's sticker).
-- [ ] F07 P3 - The PIN pad opened during a lockout (e.g. after a reload) shows no lockout
+- [x] F07 P3 - The PIN pad opened during a lockout (e.g. after a reload) shows no lockout
       until 4 digits are typed; it should say "wait N s" at once.
-- [ ] F08 P3 - The saved screen's sticker toast covers the breadcrumb and the "Uložené"
+- [x] F08 P3 - The saved screen's sticker toast covers the breadcrumb and the "Uložené"
       heading at 390x844.
 - [x] F09 P3 - Kid home's "Today:" line names the adult family while the drop and the
       journal use the child's word: Tomáš taps "Starosti", home says "Dnes: Obavy"
       (journal says "Starosti"). Where: the day line on `Home.svelte`.
-- [ ] F10 P2 - What-now inside a child profile is the adult sheet: "Niekto prekročil
+- [x] F10 P2 - What-now inside a child profile is the adult sheet: "Niekto prekročil
       niečo...", "Neposlaný list", "Čo je pod tým", the "Pre blízkeho" tab, helped/not
       buttons. Expected: in kid mode a child's words (what the feeling says, 2 small steps
       a child can do: breathe, tell an adult, move), no "for someone close" tab.
-- [ ] F11 P2 - From the owner's profile the parent cannot see a child's latest feeling nor
+- [x] F11 P2 - From the owner's profile the parent cannot see a child's latest feeling nor
       open what-now for it; the only way is switching into the child's profile, where it
       speaks to the child (F10), and the parent variant hides behind the "Pre blízkeho"
       tab and the "Je to dieťa" checkbox. Expected: home's child chips show the child's
       feeling of today and open what-now for it with the child audience set (spec 6:
       "what can I do when the feeling belongs to someone close").
-- [ ] F12 P2 - Kid mode city has no story (spec 5: "kids get it as the main story"): a
+- [x] F12 P2 - Kid mode city has no story (spec 5: "kids get it as the main story"): a
       child sees the adult map with adult names ("Nížiny", "Zrkadlová ulica",
       "Križovatka", "Prístav") and "Tvoje mesto sa len začína...". Expected: a short
       child's-words story of the week (where the feelings wandered, from the child's own

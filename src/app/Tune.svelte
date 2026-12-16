@@ -55,6 +55,8 @@ import { conceptLabel } from './concept-label';
   }
 
   const audience = dock.kids ? 'kid' : 'adult';
+  /** The body states a child names itself; the rest speak in adult words. */
+  const KID_BODY_STATES = ['tired', 'hungry', 'unwell'];
   const tune = new Tune(audience);
   const bodyTitle = $derived(t(audience === 'kid' ? 'tune.body.title.kid' : 'tune.body.title'));
   /** Every concept drop at rest has this one size, so the labels sit in an even row. */
@@ -606,7 +608,7 @@ import { conceptLabel } from './concept-label';
     location.reload();
   }
 
-  const tease = $derived(saved ? msg(`advice.concept.${saved.feelings[0]!.conceptId}.tells`) : '');
+  const tease = $derived(saved ? msg(audience === 'kid' ? `concept.${saved.feelings[0]!.conceptId}.kid` : `advice.concept.${saved.feelings[0]!.conceptId}.tells`) : '');
 
   onMount(() => {
     updateFamilies();
@@ -646,7 +648,7 @@ import { conceptLabel } from './concept-label';
       <p class="hint">{t('tune.hint.ask')} · {t('tune.step').replace('{n}', String(asked + 1)).replace('{max}', String(maxQuestions(audience)))}<HelpLink topic="questions" /></p>
     {:else if phase === 'compare' && compare}
       <h2 class="q">{t('tune.compare.title')}</h2>
-      <p class="hint">{msg(compare.textKey)}</p>
+      <p class="hint">{audience === 'kid' ? t('tune.compare.hint.kid') : msg(compare.textKey)}</p>
     {:else if phase === 'result'}
       <h2 class="q">{t('tune.result.title')}</h2>
       <p class="hint">{t('tune.result.hint')}</p>
@@ -684,8 +686,10 @@ import { conceptLabel } from './concept-label';
           <li class="card">
             <h3>{conceptLabel(c.id)}</h3>
             <p>{msg(audience === 'kid' ? `concept.${c.id}.kid` : `concept.${c.id}.gloss`)}</p>
-            <p><b>{t('tune.compare.example')}:</b> {msg(`concept.${c.id}.example`)}</p>
-            <p><b>{t('tune.compare.contrast')}:</b> {msg(`concept.${c.id}.contrast`)}</p>
+            {#if audience === 'adult'}
+              <p><b>{t('tune.compare.example')}:</b> {msg(`concept.${c.id}.example`)}</p>
+              <p><b>{t('tune.compare.contrast')}:</b> {msg(`concept.${c.id}.contrast`)}</p>
+            {/if}
             <button class="chip" onclick={() => pickCompared(c)}>{t('tune.compare.pick')}</button>
           </li>
         {/each}
@@ -729,7 +733,7 @@ import { conceptLabel } from './concept-label';
       {/if}
       <p class="body-title">{bodyTitle}</p>
       <div class="chips small" role="group" aria-label={bodyTitle}>
-        {#each model.bodyStates as b (b.id)}
+        {#each model.bodyStates.filter((b) => audience === 'adult' || KID_BODY_STATES.includes(b.id)) as b (b.id)}
           <button
             class="chip tiny"
             aria-pressed={bodyPicked.includes(b.id)}
@@ -763,7 +767,7 @@ import { conceptLabel } from './concept-label';
       <h3>{t('tune.sheet.title')}</h3>
       <label>
         {t('tune.tag.label')}
-        <input type="text" bind:value={tag} maxlength="60" placeholder={t('tune.tag.placeholder')} />
+        <input type="text" bind:value={tag} maxlength="60" placeholder={t(audience === 'kid' ? 'tune.tag.placeholder.kid' : 'tune.tag.placeholder')} />
       </label>
       <label>
         {t('tune.note.label')}

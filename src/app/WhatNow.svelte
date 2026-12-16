@@ -10,6 +10,7 @@
   import { suggestScenarios, type SupportInput } from '../domain/support';
   import { suggestSupport, type Suggestion } from '../ai/suggest';
   import { initAi, modelAsk } from './ai-state.svelte';
+  import { conceptLabel } from './concept-label';
   import { dock } from './dock-state.svelte';
   import SupportCards from './SupportCards.svelte';
   import HelpLink from './HelpLink.svelte';
@@ -22,10 +23,12 @@
     district?: string;
     /** The entry the "did it help?" taps are stored on; without one there are no taps. */
     entry?: Entry;
+    /** A parent reads what to do for a child's feeling: only the "someone close" view, for a child. */
+    aboutChild?: boolean;
     onchange?: (next: Entry) => void;
     onclose: () => void;
   }
-  let { concepts = [], district, entry, onchange, onclose }: Props = $props();
+  let { concepts = [], district, entry, aboutChild = false, onchange, onclose }: Props = $props();
 
   const msg = (key: string): string => t(key as MessageKey);
   const kind = $derived(district ? 'district' : 'concept');
@@ -33,7 +36,9 @@
   let current = $state<Entry | undefined>(untrack(() => entry));
   let all = $state<Entry[]>([]);
   let active = $state(untrack(() => district ?? concepts[0] ?? ''));
-  let tab = $state<'me' | 'close'>('me');
+  let tab = $state<'me' | 'close'>(untrack(() => (aboutChild ? 'close' : 'me')));
+  /** A child reading its own sheet gets a few steps in a child's words instead of the adult advice. */
+  const kidSheet = dock.kids;
   let failed = $state(false);
 
   const advice = $derived(model.advice.find((a) => a.kind === kind && a.id === active));
@@ -47,7 +52,7 @@
     const [a, b] = concepts;
     return concepts.length === 2 && a && b ? blendOf(a, b) : undefined;
   });
-  let child = $state(false);
+  let child = $state(untrack(() => aboutChild));
   const supportInput = $derived<SupportInput>({
     feelings: (current?.feelings ?? concepts.map((conceptId) => ({ conceptId, intensity: 3 }))).filter(
       (f) => kind === 'concept' && concepts.includes(f.conceptId),
@@ -76,7 +81,7 @@
       live = false;
     };
   });
-  const name = $derived(msg(kind === 'district' ? `district.${active}.name` : `concept.${active}.label`));
+  const name = $derived(kind === 'district' ? msg(`district.${active}.name`) : conceptLabel(active));
   const key = (suffix: string): string => `advice.${kind}.${active}.${suffix}`;
 
   onMount(() => {
@@ -134,14 +139,27 @@
     <p class="subject"><strong>{name}</strong></p>
   {/if}
 
-  <div class="tabs" role="tablist">
-    <button type="button" role="tab" class="btn soft" aria-selected={tab === 'me'} onclick={() => (tab = 'me')}>
-      {t('whatnow.tab.me')}
-    </button>
-    <button type="button" role="tab" class="btn soft" aria-selected={tab === 'close'} onclick={() => (tab = 'close')}>
-      {t('whatnow.tab.close')}
-    </button>
-  </div>
+  {#if kidSheet}
+    <section data-testid="whatnow-kid">
+      {#if concept}<p>{msg(`concept.${active}.kid`)}</p>{/if}
+      <h4>{t('whatnow.steps')}</h4>
+      <ul class="steps">
+        {#each [1, 2, 3] as n (n)}
+          <li class="step"><p>{msg(`whatnow.kid.${positive ? 'good' : 'hard'}.${n}`)}</p></li>
+        {/each}
+      </ul>
+    </section>
+  {:else}
+  {#if !aboutChild}
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" class="btn soft" aria-selected={tab === 'me'} onclick={() => (tab = 'me')}>
+        {t('whatnow.tab.me')}
+      </button>
+      <button type="button" role="tab" class="btn soft" aria-selected={tab === 'close'} onclick={() => (tab = 'close')}>
+        {t('whatnow.tab.close')}
+      </button>
+    </div>
+  {/if}
 
   {#if advice && tab === 'me'}
     <section>
@@ -191,15 +209,18 @@
     {/if}
   {:else if advice}
     <p data-testid="for-close">{msg(key('for_close'))}</p>
-    <label class="check">
-      <input type="checkbox" bind:checked={child} />
-      {t('support.child')}
-    </label>
+    {#if !aboutChild}
+      <label class="check">
+        <input type="checkbox" bind:checked={child} />
+        {t('support.child')}
+      </label>
+    {/if}
   {/if}
 
   {#key `${tab}.${child}.${active}`}
     <SupportCards result={support} />
   {/key}
+  {/if}
 
   <div class="actions">
     <button type="button" class="btn" onclick={onclose}>{t('whatnow.close')}</button>

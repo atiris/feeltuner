@@ -65,6 +65,11 @@ describe('searchConcepts', () => {
     expect(searchConcepts('tuzba', 'adult', textOf(sk))[0]).toBe('loneliness');
   });
 
+  it('finds another form of the same word', () => {
+    expect(searchConcepts('curious', 'adult', textOf(en))).toContain('curiosity');
+    expect(searchBodyStates('unavená', textOf(sk))).toEqual(['tired']);
+  });
+
   it('ignores accents', () => {
     expect(searchConcepts('uzkost', 'adult', textOf(sk))[0]).toBe('anxiety');
     expect(searchConcepts('ÚZKOSŤ', 'adult', textOf(sk))[0]).toBe('anxiety');

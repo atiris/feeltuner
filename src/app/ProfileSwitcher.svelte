@@ -27,6 +27,7 @@
 {#if asking}
   <PinPad
     title={t('pin.enter')}
+    lockOf={asking.id}
     submit={(pin) => switchProfile(asking!.id, pin)}
     onclose={() => {
       asking = null;

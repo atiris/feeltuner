@@ -14,9 +14,10 @@
     type DistrictHistory,
   } from '../domain/districts';
   import type { Entry, KeyEvent } from '../domain/entry';
-  import { model } from '../domain/model';
+  import { districtOf, model } from '../domain/model';
   import { cityLights, rewards, timeHere } from '../domain/rewards';
   import { familyLab } from '../gfx/color';
+  import { conceptLabel } from './concept-label';
   import DropDot from './DropDot.svelte';
   import HelpLink from './HelpLink.svelte';
   import { currentLang, t, type MessageKey } from './i18n.svelte';
@@ -75,7 +76,21 @@
     }),
   );
   const mine = $derived(open ? timeHere(entries, open, now) : null);
-  const nameOf = (id: string): string => msg(`district.${id}.name`);
+  const nameOf = (id: string): string => msg(`district.${id}.${dock.kids ? 'kidName' : 'name'}`);
+  /** A child's story of the week: the districts its feelings of the last 7 days walked through, oldest first. */
+  const story = $derived.by(() => {
+    const from = now - 7 * 86_400_000;
+    const ids: string[] = [];
+    for (const e of [...entries].reverse()) {
+      if (e.time < from || e.deletedAt !== undefined) continue;
+      for (const f of e.feelings) {
+        const c = model.concepts.find((x) => x.id === f.conceptId);
+        const d = c && districtOf(model, c);
+        if (d && !ids.includes(d.id)) ids.push(d.id);
+      }
+    }
+    return ids;
+  });
   const dateLabel = (time: number): string =>
     new Date(time).toLocaleDateString(currentLang(), { day: 'numeric', month: 'short', year: 'numeric' });
 
@@ -283,10 +298,14 @@
           <span class="note">{t('city.moved')} {nameOf(lastMove.from)} → {nameOf(lastMove.to)} · {dateLabel(lastMove.at)}</span>
         {/if}
       {:else}
-        <span class="note">{t('city.empty')}</span>
+        <span class="note">{t(dock.kids ? 'city.kid.empty' : 'city.empty')}</span>
         <a class="chip cta" href={routeHref('log')}>{t('city.empty.cta')}</a>
       {/if}
     </div>
+
+    {#if dock.kids && story.length}
+      <p class="story" data-testid="city-story">{t('city.kid.story').replace('{list}', story.map(nameOf).join(' → '))}</p>
+    {/if}
 
     <div class="field" bind:this={fieldEl} data-testid="city-field"></div>
 
@@ -347,7 +366,7 @@
           <span class="when">{at ? dateLabel(at.day) : ''}</span>
         </div>
       {/if}
-      {#if entries.length && sparse}
+      {#if entries.length && sparse && !dock.kids}
         <p class="note">{t('city.sparse')}</p>
       {/if}
     {/if}
@@ -359,7 +378,7 @@
 {:else if open}
   <Sheet label={nameOf(open)} onclose={() => (open = null)}>
     <h3>{nameOf(open)}</h3>
-    <p>{msg(`district.${open}.description`)}</p>
+    <p>{msg(`district.${open}.${dock.kids ? 'kidDescription' : 'description'}`)}</p>
     {#if mine}
       <h4>{t('city.here')}</h4>
       {#if mine.days}
@@ -367,7 +386,7 @@
           {t('city.here.days').replace('{n}', String(mine.days))} · {t('city.here.last').replace('{date}', dateLabel(mine.last!))}
         </p>
         {#if mine.feelings.length}
-          <p class="note">{t('city.here.led').replace('{list}', [...mine.feelings.map((id) => msg(`concept.${id}.label`)), ...mine.areas.map((a) => msg(`area.${a}`))].join(', '))}</p>
+          <p class="note">{t('city.here.led').replace('{list}', [...mine.feelings.map((id) => conceptLabel(id)), ...mine.areas.map((a) => msg(`area.${a}`))].join(', '))}</p>
         {/if}
       {:else}
         <p class="note">{t('city.here.none')}</p>
@@ -392,6 +411,11 @@
     flex-direction: column;
     gap: 0.6rem;
     margin-top: 0.4rem;
+  }
+  .story {
+    margin: 0;
+    font-size: var(--fs-1);
+    line-height: 1.4;
   }
   .tabs,
   .tablist {

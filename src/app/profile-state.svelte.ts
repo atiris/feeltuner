@@ -76,6 +76,11 @@ export async function verifyPin(id: string, pin: string): Promise<store.PinCheck
   return store.checkPin(await getDb(), id, pin);
 }
 
+/** When the PIN lockout of a profile ends (0: not locked). */
+export async function pinLock(id: string): Promise<number> {
+  return store.pinLockedUntil(await getDb(), id);
+}
+
 export const needsPin =(id: string): boolean => roster.profiles.some((p) => p.id === id && p.pin);
 
 /** Switches profile; a PIN-protected target asks for its PIN. */

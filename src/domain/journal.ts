@@ -55,6 +55,12 @@ export const fold = (s: string): string =>
     .toLowerCase()
     .trim();
 
+/** Shared start that makes two words one stem ("unavena" and "unava", "curious" and "curiosity"). */
+const STEM = 4;
+
+const sameStem = (q: string, text: string): boolean =>
+  q.length > STEM && text.split(/[\s,-]+/).some((w) => w.length > STEM && w.slice(0, STEM) === q.slice(0, STEM));
+
 /** Concepts whose label or alias matches the query; the exact word first, then label matches. */
 export function searchConcepts(
   query: string,
@@ -79,6 +85,7 @@ export function searchConcepts(
     else if (label.includes(q)) rank = 3;
     else if (aliases.some((a) => a.startsWith(q))) rank = 2;
     else if (aliases.some((a) => a.includes(q))) rank = 1;
+    else if (sameStem(q, label) || aliases.some((a) => sameStem(q, a))) rank = 0.5;
     if (rank) hits.push({ id: c.id, rank });
   }
   return hits.sort((a, b) => b.rank - a.rank).map((h) => h.id);
@@ -88,7 +95,12 @@ export function searchConcepts(
 export function searchBodyStates(query: string, text: (key: string) => string, m: Model = defaultModel): string[] {
   const q = fold(query);
   if (!q) return [];
-  return m.bodyStates.filter((b) => b.kind === 'body' && fold(text(`body.${b.id}.label`)).includes(q)).map((b) => b.id);
+  return m.bodyStates
+    .filter((b) => {
+      const label = fold(text(`body.${b.id}.label`));
+      return b.kind === 'body' && (label.includes(q) || sameStem(q, label));
+    })
+    .map((b) => b.id);
 }
 
 export interface JournalFilter {
