@@ -53,10 +53,27 @@ Touches: `src/app/dock-math.ts` (+ test), `src/app/Dock.svelte`, `src/app/dock-s
       Done: also `ai-support.md` (bubble above him) and Settings without handedness.
       Corner-crowding line removed (no corner; the desktop width cap is plan 52's);
       the menu-cover line stays for plan 57, which names it.
-- [ ] Check: unit tests of dock-math, `e2e/dock.spec.ts` updated, Playwright MCP at
+- [x] Check: unit tests of dock-math, `e2e/dock.spec.ts` updated, Playwright MCP at
       390x844 and 1440x900 (home, first run, search from home), screenshots judged by a
       subagent against the spec.
+      Done: Playwright MCP did not connect this session; screenshots came from a throwaway
+      Playwright test spec (both projects) instead, judged by a sonnet subagent: no
+      overlap or clipped text anywhere. Desktop home's left-aligned title and today's
+      drops beside the centred city/Misty -> backlog P3 (plans 51/57 rework that top).
+      Kept as designed: the district pool sits above Misty in the lower part (his row
+      stays free for the beads); bubble tail, label contrast and bead glass look are
+      polish for plan 51.
 
 ## Finish
 `npm run check`, `npm test`, `npm run e2e` for touched specs, `git diff --check`; move
 to `.todo/.done/`.
+
+## Done - 2026-12-16
+Misty rests centred at the bottom with no handedness (DB 8 -> 9, profile field and
+setting gone); the first run glides him there by himself; menu top right. Home shows the
+current district (shared `CityLights.svelte` with the journal City) and search/filter/help
+beads in his row (`SearchPanel` modes via `openSearch`). Specs rewritten
+(`product.md` 1., `liquid-interaction.md` The Drop, `ai-support.md`). Left out: the
+mobile `composer-search.spec` failure (backlog P2, plan 52 moves the composer); desktop
+home top-row alignment (backlog P3). Skipped tests for plan 17: composerLayout unit
+tests for the centred row, first-run timing (4.2 s hello) e2e, visual snapshots.

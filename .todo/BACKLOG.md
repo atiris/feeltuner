@@ -14,3 +14,4 @@ Search before adding; an entry is worked only when it is named.
 - [P2] Composer search panel overlaps the arc at 390x844 - with Misty centred (plan 50) the found drops sit under `src/app/SearchPanel.svelte` and intercept its filter chips, so `e2e/composer-search.spec.ts` fails on mobile; plan 52 moves the composer, check it there (plan 46, 50)
 - [P3] Entry saved right after a full reload gets share level private - `defaultShare()` may read the profile before it has loaded; found by e2e that reloaded and logged at once.
 - [P2] Backup import accepts only en/sk as a profile language — `src/data/backup.ts` line ~134 hardcodes the codes; use the locale registry `src/content/locales` (plan 40)
+- [P3] Desktop home top row off-axis — at 1440x900 `src/app/Home.svelte` keeps the prompt and today's drops left-aligned in the column while the city and Misty are centred at the screen's middle (visual review, plan 50)
