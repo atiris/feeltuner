@@ -159,6 +159,7 @@ test('a flagged entry and one diary note reach the partner without a send tap', 
   await a.getByRole('button', { name: 'Save changes' }).click();
   await a.getByTestId('intimate-share').click();
   await a.getByTestId('intimate-share-to').getByRole('button', { name: 'Bea' }).click();
+  await a.getByTestId('intimate-send').click();
   await expect(a.getByText('Sent to Bea.')).toBeVisible();
 
   await b.reload();

@@ -7,7 +7,6 @@ listed here is never run. Lines whose plan has moved to `.todo/.done/` are
 skipped, and the session that finishes a plan removes its line. The order here
 is prose; the runner reads dependencies and slot eligibility from each plan's
 header (`Depends on:`, `Parallel: yes`, `Touches:`).
-- [P3] 19-improve-2-partner.md - review + research + improve: partner, intimacy
 - [P3] 20-improve-3-insight.md - review + research + improve: city, stats, support
 - [P3] 21-improve-4-family.md - review + research + improve: kids, profiles, first run
 - [P3] 22-improve-5-whole.md - review + research + improve: whole app

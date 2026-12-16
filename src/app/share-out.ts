@@ -7,12 +7,10 @@ import { activeId, isGuest, session } from './session.svelte';
 /** Whether this person can be reached through the relay that is on now. */
 export const reachable = (peer: Peer): boolean => relayConfig.enabled && !!peer.relay && peer.relay.url === relayConfig.url;
 
-/**
- * With the relay on, sends the current sealed snapshot to every person reachable through it,
- * silently; with `talk` the people are also woken, because an entry asks to talk. Without the
- * relay, or without anyone paired, nothing happens: QR and files stay a manual hand-over.
- */
-export async function shareOut(opts: { talk?: boolean } = {}): Promise<void> {
+/** Hand-overs run one after another, so the snapshot of the latest change is the last to land and replaces older ones. */
+let queue: Promise<void> = Promise.resolve();
+
+async function send(opts: { talk?: boolean }): Promise<void> {
   if (!relayConfig.enabled || isGuest() || isKidMode(session.profile)) return;
   try {
     const profileId = activeId();
@@ -25,4 +23,14 @@ export async function shareOut(opts: { talk?: boolean } = {}): Promise<void> {
   } catch {
     // Offline or the server is down: the person can still send by hand from the people page.
   }
+}
+
+/**
+ * With the relay on, sends the current sealed snapshot to every person reachable through it,
+ * silently; with `talk` the people are also woken, because an entry asks to talk. Without the
+ * relay, or without anyone paired, nothing happens: QR and files stay a manual hand-over.
+ */
+export function shareOut(opts: { talk?: boolean } = {}): Promise<void> {
+  queue = queue.then(() => send(opts));
+  return queue;
 }

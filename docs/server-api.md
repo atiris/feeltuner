@@ -17,7 +17,7 @@ from the one-time AI model download it is the only call the app makes at runtime
   point) is the device id. Paired devices learn each other's device id from the pairing
   card.
 - Paid scope is storage, sync and notifications. Free use of the app never depends on it.
-- A blob lives until it is fetched and acknowledged, and at most 30 days.
+- A blob lives until it is fetched and acknowledged, and at most 30 days. A device idle for 90 days is forgotten (the app registers it again).
 - Sizes: a blob is at most 256 KiB decoded (the same bound as a QR/file message).
 - The server logs no request content and no device ids.
 

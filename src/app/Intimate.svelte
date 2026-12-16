@@ -43,6 +43,8 @@
 
   /** The entry whose share list is open, the paired people it can go to, and who got which entry. */
   let sharing = $state<string | null>(null);
+  let chosen = $state<Peer | null>(null);
+  let sending = $state(false);
   let sharePeers = $state<Peer[]>([]);
   const shared = $state<Record<string, string>>({});
 
@@ -86,6 +88,8 @@
 
   /** Sends one entry's note, closeness and desire sealed to one person; nothing else of the diary leaves. */
   async function share(entry: IntimateEntry, peer: Peer): Promise<void> {
+    if (sending) return;
+    sending = true;
     error = false;
     try {
       const sent = await adapter().sendTalk(activeId(), $state.snapshot(peer), {
@@ -97,8 +101,11 @@
       if (!sent) throw new Error('not sent');
       shared[entry.id] = peer.name;
       sharing = null;
+      chosen = null;
     } catch {
       error = true;
+    } finally {
+      sending = false;
     }
   }
 
@@ -175,9 +182,14 @@
               <div class="actions" role="group" aria-label={t('intimate.shareWith')} data-testid="intimate-share-to">
                 <span class="muted">{t('intimate.shareWith')}</span>
                 {#each sharePeers as p (p.id)}
-                  <button type="button" class="btn" data-peer={p.name} onclick={() => void share(e, p)}>{p.name}</button>
+                  <button type="button" class="btn" aria-pressed={chosen?.id === p.id} data-peer={p.name} onclick={() => (chosen = p)}>{p.name}</button>
                 {/each}
-                <button type="button" class="btn soft" onclick={() => (sharing = null)}>{t('pin.cancel')}</button>
+                {#if chosen}
+                  <button type="button" class="btn" data-testid="intimate-send" disabled={sending} onclick={() => void share(e, chosen!)}>
+                    {t('intimate.sendTo').replace('{name}', chosen.name)}
+                  </button>
+                {/if}
+                <button type="button" class="btn soft" onclick={() => ((sharing = null), (chosen = null))}>{t('pin.cancel')}</button>
               </div>
               <p class="muted">{t('intimate.shareHint')}</p>
             {/if}

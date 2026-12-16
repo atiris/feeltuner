@@ -1257,6 +1257,7 @@
   "intimate.shareWith": "Share with",
   "intimate.shareHint": "Only the note, closeness and desire go, sealed, to that one person. Nothing else of the diary, and you keep no copy of it among your people.",
   "intimate.shared": "Sent to {name}.",
+  "intimate.sendTo": "Send to {name}",
   "intimate.deleteConfirm": "Delete this entry for good?",
   "intimate.scale.moodBefore": "Mood before",
   "intimate.scale.moodAfter": "Mood after",

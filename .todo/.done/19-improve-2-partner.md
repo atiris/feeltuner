@@ -58,3 +58,7 @@ the check-in), 7 (diary), 8 (backlog: relay push check, device expiry in `../fee
 the e2e "flagged entry reaches the partner without send" for 3, then the audit re-run.
 Decision: `shareOut` runs only for entries shared at any level (and edits that were shared), so
 private logging never touches the relay. The people page also keeps its own 15 s pull.
+
+## Done - 2026-12-16
+Shipped: help and talk reach home, help answers, sharing out by itself over the relay, share step in the check-in, needs with a time and a reassurance need, neutral Slovak, drop-scale diary with edit and confirmed delete, one diary note to one partner (relay), relay devices forgotten after 90 days (server migration 002). Tests: unit for notes, e2e relay for help call and for flagged entry plus diary note; server test for expiry.
+Left out: file/QR hand-over of one diary note; relay push delivery in a real browser stays a manual check (line kept in `.todo/BACKLOG.md`); a silent route for notes (server change).

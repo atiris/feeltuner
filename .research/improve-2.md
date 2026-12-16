@@ -128,8 +128,7 @@ Pairing and connection
    Keeps: diary stays encrypted, never in stats/city/journal/child views; sharing is
    per entry and explicit. Built: relay only (a file/QR hand-over of one note is left out, the relay carries sealed talk blobs); drop scales are `DropScale.svelte`. Files: `Intimate.svelte`, `domain/intimate.ts`,
    `data/talks.ts`, `sync/*`, `People.svelte`, locales. Check: e2e diary share.
-8. [ ] **Focus backlog** - relay push in a real browser (P2), relay devices never
-   expire (P3, `feeltuner-server` migration), diary to one partner (in 7).
+8. [x] **Focus backlog** - relay devices idle for 90 days are forgotten (`feeltuner-server` migration 002, tested); diary to one partner (in 7). Relay push in a real browser: headless Chromium reports the notification permission denied even when granted, so only the denied path was seen (clear message, no crash); delivery through a real push service stays a manual check and its backlog line stays.
 
 Rejected
 - Daily question decks (Paired, Agape): a content treadmill that repeats and nags when
@@ -140,3 +139,17 @@ Rejected
 - Couple streaks and shared goals: guilt mechanics.
 - In-app chat: duplicates messengers; the relay carries only short sealed signals.
 - A shared touch signal for long distance: playful, but a new channel; weigh in round 5.
+
+## Re-audit (2026-12-16, Playwright, 390x844 and 1440x900)
+
+| Row | Now |
+|---|---|
+| Check-in share | met: after body and area steps a "Who sees this?" step shows once someone is paired (e2e relay) |
+| Reaching my people, help call, relay without a tap | met (decisions 1-3, e2e) |
+| Needs about now, neutral Slovak, honest privacy | met |
+| Diary content | met: five-drop scales as before/after pairs, edit, confirmed delete, closeness/desire drops in the list |
+| Diary note to one partner | met through the relay; file/QR hand-over of one note left out |
+| Desktop diary | met: two columns, save button at y=557 of 900, no horizontal overflow at 390 or 1440 |
+| Relay push in a real browser | not verifiable headless (see 8) |
+
+Second view (Opus review of the diary note): fixed - a note needs a chosen person and a separate "Send to" tap, no double send, hand-overs of snapshots run in order so a revoked share cannot be overtaken. Accepted: the relay's talk route wakes the partner with the generic "wants to talk" push (server change out of scope); the receiver's copy of a note sits in the people store without the diary PIN (the spec's "a note just for you").

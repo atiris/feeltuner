@@ -1257,6 +1257,7 @@
   "intimate.shareWith": "Komu",
   "intimate.shareHint": "Odíde len poznámka, blízkosť a túžba, zašifrované, tomuto jednému človeku. Nič iné z denníka a medzi svojimi blízkymi si ju neuchovávaš.",
   "intimate.shared": "Poslané: {name}.",
+  "intimate.sendTo": "Poslať: {name}",
   "intimate.deleteConfirm": "Zmazať tento záznam nadobro?",
   "intimate.scale.moodBefore": "Nálada predtým",
   "intimate.scale.moodAfter": "Nálada potom",
