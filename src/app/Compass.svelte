@@ -58,8 +58,7 @@
             {#each DIGITS as d (d)}
               <button
                 type="button"
-                class="digit"
-                class:on={scores[value] === d}
+                class="chip digit"
                 aria-pressed={scores[value] === d}
                 aria-label={`${msg(`value.${value}`)}: ${d}`}
                 data-digit={d}
@@ -120,17 +119,8 @@
   .digit {
     min-width: 2.75rem;
     min-height: 2.75rem;
-    font: inherit;
-    color: var(--text);
-    border-radius: 999px;
-    border: 1px solid rgb(255 255 255 / 0.22);
-    background: rgb(255 255 255 / 0.07);
-    cursor: pointer;
-  }
-  .digit.on {
-    color: var(--ink-0);
-    background: var(--c-calm);
-    border-color: transparent;
+    padding: 0;
+    justify-content: center;
   }
   textarea {
     width: 100%;

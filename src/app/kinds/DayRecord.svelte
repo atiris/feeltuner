@@ -122,7 +122,7 @@
           <button
             type="button"
             role="radio"
-            class="digit"
+            class="chip digit"
             aria-checked={rating?.value === n}
             aria-label={`${msg(`day.area.${area}`)} ${n}`}
             onclick={() => rate(area, n)}>{n}</button
@@ -284,7 +284,6 @@
     gap: 2px;
   }
   .bead,
-  .digit,
   .note-bead {
     display: grid;
     place-items: center;
@@ -313,13 +312,9 @@
     margin-inline: auto;
     width: 100%;
     max-width: 2.6rem;
+    padding: 0;
+    justify-content: center;
     font-variant-numeric: tabular-nums;
-  }
-  .digit[aria-checked='true'] {
-    color: var(--ink-0);
-    font-weight: 600;
-    border-color: var(--c-calm);
-    background: radial-gradient(circle at 35% 30%, rgb(255 255 255 / 0.55), var(--c-calm) 70%);
   }
   .note-bead {
     width: 2rem;
