@@ -70,3 +70,8 @@ Decisions (step 2):
 ## Finish
 `npm run check`, `npm test`, `npm run build`, `npm run e2e`, `git diff --check`;
 push, `gh run list` green, the live site opens at 390x844.
+
+## Done - 2026-12-16
+Shipped: brighter field and ink, smaller dock drop, quick-add home drops with stable
+per-drop variation, stronger Drop refraction, hue-correct merged pools (`mergeLab`),
+static-tier clamp. Full check, tests, build and e2e (54) green. Nothing left out.
