@@ -21,9 +21,19 @@ corner on desktop and drifted away from the owner's original idea; logging was o
 - Light, always visible access to **help** (`?`), the **filter** and the **search** of
   feelings: three 44 px glass beads in one row with Misty, two left of him (search,
   filter), one right (help). Search and filter open the existing search panel in that
-  mode; a found feeling opens the composer with it marked. The menu stays a three-line
-  button, top right.
+  mode; a found feeling opens the composer with it marked. The menu is a glass drop,
+  top right (Menu below).
 - The children's drops, talk requests and help calls stay on home, above the city.
+
+## Menu
+
+A refractive glass droplet top right stretches into a frosted drawer from the right.
+It holds what people expect in a journal app, grouped: the profile (switch, lock,
+guest), record (new entry, rate the day), my overview (journal, patterns, city,
+collection), close people, help me (find a feeling, what now, sandbox), settings by
+section, and help and about. Features turned off in Fine-tuning hide their items; kid
+mode shows a short list. Why: three buds were poor and hid settings and help two levels
+deep on the profile page; a familiar grouped menu is found without learning.
 
 ## Tilt
 
