@@ -2,10 +2,15 @@ import en from '../content/locales/en.json';
 import { cleanAreas, type AreaId } from '../domain/area';
 import { currentDistrict, districtHistory } from '../domain/districts';
 import { model as defaultModel, type Model, type Scenario } from '../domain/model';
+import { PHRASE_MAX, phraseKey, type PhraseRef } from '../domain/phrase-match';
 import type { ReasonCode, SupportInput } from '../domain/support';
 import { usuallyHelps } from '../domain/whatnow';
 
-/** The model reasons in English, from ids only: no note, tag or other free text is ever read here. */
+/**
+ * The model reasons in English, from ids only: no note, tag or other free text is ever
+ * read here. The one exception is the search phrase the person is typing (plan 56); it
+ * is passed in, never read from storage, and never kept.
+ */
 export interface ModelPrompt {
   system: string;
   user: string;
@@ -104,4 +109,31 @@ export function buildPrompt(input: SupportInput, eligible: readonly Scenario[], 
     ...eligible.map(summary),
   ];
   return { system: SYSTEM, user: lines.join('\n') };
+}
+
+const PHRASE_SYSTEM = [
+  'You help a person name what they feel or need, in a private emotion journal.',
+  'The person describes it in their own words, in English or Slovak.',
+  'Choose up to 3 ids from the given list that fit the words best, best first.',
+  'A need with the partner fits only when the words are about a partner.',
+  'Answer with JSON only, no other text:',
+  '{"ids": ["id"]}',
+].join('\n');
+
+const KIND_NOTE: Record<PhraseRef['kind'], string> = { concept: 'feeling', need: 'need', relneed: 'need with the partner' };
+
+const refLabel = (r: PhraseRef): string =>
+  r.kind === 'concept' ? lower(`concept.${r.id}.label`) : lower(r.kind === 'need' ? `need.${r.id}` : `relneed.${r.id}`);
+
+/** The phrase on one quoted line, so it can neither end the list nor speak as the prompt. */
+const quoted = (phrase: string): string => JSON.stringify(phrase.replace(/\s+/g, ' ').trim().slice(0, PHRASE_MAX));
+
+/** Phrase search: the person's words and the candidate ids with their English labels. */
+export function buildPhrasePrompt(phrase: string, candidates: readonly PhraseRef[]): ModelPrompt {
+  const lines = [
+    `Words: ${quoted(phrase)}`,
+    'List:',
+    ...candidates.map((r) => `- ${phraseKey(r)}: ${refLabel(r)} (${KIND_NOTE[r.kind]})`),
+  ];
+  return { system: PHRASE_SYSTEM, user: lines.join('\n') };
 }

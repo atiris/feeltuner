@@ -51,6 +51,19 @@ The local model runs in a Web Worker; the Prompt API already runs outside the pa
 Urgency always comes from the rules. Safety concepts (hopelessness, panic, self-harm
 words in aliases) bypass the model and show the fixed safety card.
 
+## Finding words by a phrase (the one free-text exception)
+
+The composer's search takes a short phrase in the person's own words ("I need my
+partner to be romantic"). Plain word matching over labels, glosses and aliases of the
+active language always answers (`src/domain/phrase-match.ts`). When the model is on,
+it also gets this phrase - the only free text it ever reads - with a list of at most
+40 candidates as `id: English label`, and answers `{ ids: string[<=3] }`; ids outside
+the list or any other shape fall back to word matching. Why this is safe: the person
+types the phrase for this purpose at this moment, the model runs on the device, the
+phrase stays in the search field's memory only (never stored, logged, synced or put
+in an entry), and the model still writes no visible text - only ids from the list.
+Notes, tags, diary text and other stored free text are still never sent.
+
 ## Runtime choice (2026-12-15)
 
 - **Browser built-in:** Chrome's Prompt API (`LanguageModel`, Gemini Nano) shipped
