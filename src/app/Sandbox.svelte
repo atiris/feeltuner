@@ -2,7 +2,7 @@
   import { onMount } from 'svelte';
   import { getDb } from '../data/db';
   import { activeId } from './session.svelte';
-  import { saveEntry } from '../data/entries';
+  import { saveRewarded } from './reward-state.svelte';
   import { INTENSITY_DEFAULT, moodOf, type Entry } from '../domain/entry';
   import { FAMILY_IDS, conceptColor, model, type FamilyId } from '../domain/model';
   import { MAX_BLEND, ShakeDetector, blendCard, blendIdOf, trayConcepts } from '../domain/sandbox';
@@ -315,7 +315,7 @@
     };
     try {
       const mood = moodOf(feelings)!;
-      await saveEntry(await getDb(), entry, mood);
+      await saveRewarded(await getDb(), entry, mood);
       dock.mood = mood;
     } catch {
       saveError = true;

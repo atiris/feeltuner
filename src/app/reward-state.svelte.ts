@@ -1,0 +1,42 @@
+import type { Db } from '../data/db';
+import { listEntries, saveEntry } from '../data/entries';
+import type { Entry, Mood } from '../domain/entry';
+import { isKidMode } from '../domain/profile';
+import { earned, rewards, type BlendFind, type DayReward } from '../domain/rewards';
+import { roster } from './profile-state.svelte';
+import { session } from './session.svelte';
+
+/** What one save earned, shown as a short liquid moment. */
+export interface RewardMoment {
+  day: DayReward | null;
+  blends: BlendFind[];
+  /** The entry belongs to a kids profile: the day reads as a sticker. */
+  sticker: boolean;
+}
+
+export const reward = $state<{ current: RewardMoment | null }>({ current: null });
+
+let timer = 0;
+export const MOMENT_MS = 3600;
+
+export function dismissReward(): void {
+  clearTimeout(timer);
+  reward.current = null;
+}
+
+/**
+ * Saves an entry like `saveEntry`, then shows what the save earned: a new day's drop
+ * and any blend found for the first time. A reward that cannot be computed never
+ * fails the save.
+ */
+export async function saveRewarded(db: Db, entry: Entry, mood: Mood): Promise<void> {
+  const list = await listEntries(db, entry.profileId).catch(() => null);
+  await saveEntry(db, entry, mood);
+  if (!list) return;
+  const got = earned(rewards(list), rewards([...list, entry]));
+  if (!got.day && !got.blends.length) return;
+  const owner = roster.profiles.find((p) => p.id === entry.profileId) ?? session.profile;
+  clearTimeout(timer);
+  reward.current = { ...got, sticker: isKidMode(owner) };
+  timer = window.setTimeout(dismissReward, MOMENT_MS);
+}

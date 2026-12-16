@@ -29,7 +29,7 @@ are local, visible and lasting; missing days costs nothing.
       intensity (the UI mixes colors, the domain stays free of `gfx`); the light's
       district is `currentDistrict` at the day's end; `earned(before, after)` gives
       the moment after a save (a new day, new blends; nothing for a second log).
-- [ ] UI: a reward appears with a short liquid moment right after saving (skippable,
+- [x] UI: a reward appears with a short liquid moment right after saving (skippable,
       never blocks), a collection view reachable from the menu, guest gets a demo
       collection; texts EN + SK written natively, kind and never guilt-tripping.
       Found (for the UI session): five views save (`saveEntry` in `src/data/entries.ts`
@@ -38,6 +38,15 @@ are local, visible and lasting; missing days costs nothing.
       `earned()`, not on each view; the dock's `ITEMS` (`Dock.svelte`) and
       `routes.ts` take the collection route; the kids' sticker belongs in `Jar.svelte`;
       the city light needs a window layer in `City.svelte` (can follow the shelf).
+      Done: `saveRewarded` (`reward-state.svelte.ts`) replaces `saveEntry` in the five
+      views and raises `RewardMoment` (a pill that swells from the top, 3.6 s, tap or
+      Esc ends it, static under reduced motion); route `collection` is the 8th dock bud
+      (`MENU_REACH` 200 -> 224 so eight buds keep their spacing); the view holds the
+      shelf (seeded drop shapes via `DropDot` `seed`, kids see face stickers), blend
+      cards (adults) and lights per district; the guest's demo week is its demo
+      collection (no blend in it). The jar shows the week's stickers. The window
+      layer inside `City.svelte` is left for the backlog: the lights show in the
+      collection, linking to the city.
 - [ ] Optional gentle reminder: off by default, one local notification at a chosen
       time (relay push only if enabled), text invites, never scolds.
 - [ ] e2e: three logged days with a gap give three rewards and the gap costs nothing.

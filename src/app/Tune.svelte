@@ -5,7 +5,7 @@
   import { shareFields, type ShareLevel } from '../domain/share';
   import NeedChips from './NeedChips.svelte';
   import ShareLevelPicker from './ShareLevelPicker.svelte';
-  import { saveEntry } from '../data/entries';
+  import { saveRewarded } from './reward-state.svelte';
   import {
     INTENSITY_DEFAULT,
     blendOf,
@@ -572,7 +572,7 @@
     const lead = feelings.reduce((m, f) => (f.intensity > m.intensity ? f : m));
     const mood = moodOf(feelings)!;
     try {
-      await saveEntry(await getDb(), entry, mood);
+      await saveRewarded(await getDb(), entry, mood);
     } catch {
       saveError = true;
       saving = false;

@@ -1,8 +1,9 @@
 <script lang="ts">
+  import { saveRewarded } from './reward-state.svelte';
   import { onMount } from 'svelte';
   import { getDb } from '../data/db';
   import { activeId, defaultShare } from './session.svelte';
-  import { listEntries, saveEntry, setEntryDeleted } from '../data/entries';
+  import { listEntries, setEntryDeleted } from '../data/entries';
   import { INTENSITY_DEFAULT, clampIntensity, moodOf, type Entry } from '../domain/entry';
   import { searchConcepts, suggestConcepts } from '../domain/journal';
   import { model } from '../domain/model';
@@ -71,7 +72,7 @@
     try {
       const mood = moodOf(entry.feelings)!;
       const db = await getDb();
-      await saveEntry(db, entry, mood);
+      await saveRewarded(db, entry, mood);
       dock.mood = mood;
       pourIntoDrop(at, conceptId);
       saved += 1;

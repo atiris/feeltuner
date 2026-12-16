@@ -43,6 +43,12 @@
     },
     { route: 'city', key: 'nav.city', color: 'var(--c-loss)', icon: 'M4 20V10h6v10M10 20V4h6v16M16 20v-8h4v8M3 20h18' },
     {
+      route: 'collection',
+      key: 'nav.collection',
+      color: 'var(--c-rejection)',
+      icon: 'M3 19h18M8 8c-1.6 2-2.5 3.6-2.5 4.8a2.5 2.5 0 0 0 5 0C10.5 11.6 9.6 10 8 8zM16 5c-1.6 2-2.5 3.6-2.5 4.8a2.5 2.5 0 0 0 5 0C18.5 8.6 17.6 7 16 5z',
+    },
+    {
       route: 'sandbox',
       key: 'nav.sandbox',
       color: 'var(--c-mixed)',
@@ -576,8 +582,8 @@
     transform: translate(var(--cx), var(--cy)) scale(0.3);
     opacity: 0;
     transition:
-      transform var(--dur-pour) var(--ease-spring) calc((5 - var(--i)) * 18ms),
-      opacity var(--dur-fast) linear calc((5 - var(--i)) * 18ms);
+      transform var(--dur-pour) var(--ease-spring) calc((7 - var(--i)) * 18ms),
+      opacity var(--dur-fast) linear calc((7 - var(--i)) * 18ms);
   }
   .open .blob,
   .open .bud {

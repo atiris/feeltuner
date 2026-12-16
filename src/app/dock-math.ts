@@ -19,7 +19,7 @@ export const DOCK_MARGIN = 16;
 /** A release this many seconds ahead along its velocity decides the side (a flick). */
 export const FLICK_SECONDS = 0.15;
 /** Distance from the drop center to the menu buds, CSS px. */
-export const MENU_REACH = 200;
+export const MENU_REACH = 224;
 
 /** Resting center of the drop: the bottom corner of the hand's side, above the safe area. */
 export function dockPoint(side: Side, vw: number, vh: number, radius: number, safe: Insets): Point {

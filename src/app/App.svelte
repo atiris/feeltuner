@@ -10,6 +10,7 @@
   import { switcher } from './profile-state.svelte';
   import { isGuest, session } from './session.svelte';
   import { loadSound } from './sound';
+  import RewardMoment from './RewardMoment.svelte';
   import Toast from './Toast.svelte';
 
   import { onMount, type Component } from 'svelte';
@@ -27,6 +28,7 @@
     journal: () => import('./Journal.svelte'),
     help: () => import('./Help.svelte'),
     city: () => import('./City.svelte'),
+    collection: () => import('./Collection.svelte'),
     settings: () => import('./Settings.svelte'),
   };
 
@@ -55,6 +57,7 @@
     lab: 'lab.title',
     intimate: 'intimate.title',
     people: 'people.title',
+    collection: 'nav.collection',
   };
 </script>
 
@@ -95,6 +98,7 @@
   <Dock />
 {/if}
 <Toast />
+<RewardMoment />
 {#if switcher.open && !isGuest()}
   <ProfileSwitcher />
 {/if}

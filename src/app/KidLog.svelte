@@ -1,6 +1,7 @@
 <script lang="ts">
+  import { saveRewarded } from './reward-state.svelte';
   import { getDb } from '../data/db';
-  import { saveEntry, setEntryDeleted } from '../data/entries';
+  import { setEntryDeleted } from '../data/entries';
   import { INTENSITY_DEFAULT, moodOf, type Entry } from '../domain/entry';
   import { model } from '../domain/model';
   import type { Profile } from '../domain/profile';
@@ -46,7 +47,7 @@
     error = false;
     try {
       const db = await getDb();
-      await saveEntry(db, entry, moodOf(entry.feelings)!);
+      await saveRewarded(db, entry, moodOf(entry.feelings)!);
       pourIntoDrop(at, conceptId);
       showToast({
         message: `${t('kidlog.saved').replace('{name}', child.name)}: ${msg(`concept.${conceptId}.label`)}`,
