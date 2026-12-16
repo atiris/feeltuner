@@ -24,7 +24,13 @@
   "variants": [
     "gentle"
   ],
-  "sources": [],
+  "sources": [
+    {
+      "title": "Webb, Miles, Sheeran 2012, Dealing with feeling: a meta-analysis of emotion regulation strategies (Psychological Bulletin)",
+      "url": "https://www.socmot.uni-konstanz.de/node/89",
+      "checked": "2026-12-16"
+    }
+  ],
   "fixtures": {
     "must": [
       {

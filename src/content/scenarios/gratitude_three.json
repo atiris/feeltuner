@@ -20,7 +20,13 @@
   "variants": [
     "gentle"
   ],
-  "sources": [],
+  "sources": [
+    {
+      "title": "Seligman, Steen, Park, Peterson 2005, Positive psychology progress: empirical validation of interventions",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/16045394/",
+      "checked": "2026-12-16"
+    }
+  ],
   "fixtures": {
     "must": [
       {

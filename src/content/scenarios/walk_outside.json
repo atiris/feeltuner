@@ -39,7 +39,13 @@
   "variants": [
     "gentle"
   ],
-  "sources": [],
+  "sources": [
+    {
+      "title": "White et al. 2019, Spending at least 120 minutes a week in nature is associated with good health and wellbeing (Scientific Reports)",
+      "url": "https://ore.exeter.ac.uk/repository/handle/10871/37706",
+      "checked": "2026-12-16"
+    }
+  ],
   "fixtures": {
     "must": [
       {

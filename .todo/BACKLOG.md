@@ -28,3 +28,4 @@ Search before adding; an entry is worked only when it is named.
 - [P2] Sources drop for mind records — composer has no "what gave/took energy" chips for mind entries (day record only); needs `logEntry` to accept `sources` (plan 61 left it out of Touches)
 - [P2] e2e for Boundary now — two paired profiles: send a boundary, the other sees it on home until the time, end early (plan 61 wrote only the sources e2e; run `e2e/sources-boundaries.spec.ts` too)
 - [P3] Model prompt ignores env chips and compass values — src/ai/prompt.ts does not pass SupportInput.env/lowestValue/valueLow to the on-device model
+- [P3] Scenario step actions — `brain_dump` and `expressive_writing` name thought parking and the diary only in text, `focus_timer` has no running timer; `SupportCards.svelte` needs an optional step action (open parking, open the diary, start a timer) from the scenario file

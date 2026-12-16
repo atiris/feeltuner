@@ -1,0 +1,84 @@
+{
+  "id": "cognitive_defusion",
+  "goal": "understand",
+  "for": "self",
+  "intent": {},
+  "triggers": {
+    "concepts": [
+      "insecure",
+      "inferior",
+      "regret",
+      "dread",
+      "self_conscious"
+    ],
+    "intensity": [
+      1,
+      3
+    ]
+  },
+  "avoid_when": {
+    "concepts": [
+      "panic",
+      "fear",
+      "threatened"
+    ]
+  },
+  "steps": [
+    "catch",
+    "notice",
+    "voice",
+    "back"
+  ],
+  "variants": [
+    "gentle",
+    "short"
+  ],
+  "sources": [
+    {
+      "title": "Assaz et al. 2023, A process-based analysis of cognitive defusion in ACT (Behavior Therapy)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/37863583/",
+      "checked": "2026-12-16"
+    },
+    {
+      "title": "Han and Kim 2022, Internet-delivered ACT: a meta-analysis including defusion outcomes (JMIR)",
+      "url": "https://www.jmir.org/2022/8/e39182",
+      "checked": "2026-12-16"
+    },
+    {
+      "title": "Powers et al. 2009, Acceptance and commitment therapy: a meta-analytic review",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/19142046/",
+      "checked": "2026-12-16"
+    }
+  ],
+  "fixtures": {
+    "must": [
+      {
+        "name": "regret on a loop",
+        "feelings": {
+          "regret": 2
+        }
+      },
+      {
+        "name": "insecure",
+        "feelings": {
+          "insecure": 3
+        }
+      }
+    ],
+    "mustNot": [
+      {
+        "name": "insecure in panic",
+        "feelings": {
+          "insecure": 3,
+          "panic": 3
+        }
+      },
+      {
+        "name": "dread at full strength",
+        "feelings": {
+          "dread": 5
+        }
+      }
+    ]
+  }
+}

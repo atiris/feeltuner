@@ -27,7 +27,13 @@
   "variants": [
     "gentle"
   ],
-  "sources": [],
+  "sources": [
+    {
+      "title": "Balban et al. 2023, Brief structured respiration practices enhance mood and reduce physiological arousal (Cell Reports Medicine)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/36630953/",
+      "checked": "2026-12-16"
+    }
+  ],
   "fixtures": {
     "must": [
       {

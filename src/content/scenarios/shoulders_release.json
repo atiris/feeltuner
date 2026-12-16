@@ -27,7 +27,13 @@
   "variants": [
     "gentle"
   ],
-  "sources": [],
+  "sources": [
+    {
+      "title": "NHS inform: Progressive muscle relaxation",
+      "url": "https://www.nhsinform.scot/healthy-living/mental-wellbeing/breathing-and-relaxation-exercises/progressive-muscle-relaxation",
+      "checked": "2026-12-16"
+    }
+  ],
   "fixtures": {
     "must": [
       {
