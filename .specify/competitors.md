@@ -87,6 +87,19 @@ definitions; never copy a competitor's curated content.
   logs, several children without paying per child, no account with a child's real data,
   no Slovak or Czech anywhere (`.research/improve-4.md`).
 
+## Whole category (round 5, accessed 16 December 2026)
+
+- Daylio: data stays on the phone unless a Google Drive or iCloud backup runs; without one
+  "your data will probably be lost" and the developer cannot restore it; a move between
+  platforms needs a manual export ([Daylio FAQ](https://faq.daylio.net/article/6-are-my-data-backed-up)).
+- How We Feel: Weekly Review notifications could not be turned off until 1.14.11
+  (April 2025) ([App Store](https://apps.apple.com/ca/app/id1562706384)).
+- 25 Android mental health apps (mood trackers among them): all contacted trackers their
+  policy did not name, only 28 % offered in-app deletion, about 80 % required an email
+  ([Help Net Security, 2026-05-08](https://www.helpnetsecurity.com/2026/05/08/android-mental-health-apps-privacy-risks/)).
+- Common asks: fewer and quieter notifications, no streak pushes, a backup that does not
+  depend on the developer, in-app deletion, no lag while logging (`.research/improve-5.md`).
+
 ## FeelTuner's edge
 
 Progressive narrowing made visible as liquid, mixed feelings as first-class blends,

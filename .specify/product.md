@@ -125,4 +125,14 @@ joy to touch: the whole experience is built from living liquid, not from buttons
   name on it (a shared device shows it to anyone). Why: some people want a nudge to
   come back, but the app never counts what was missed. A web app can only show it
   while open in the background, or when an installed app is woken by the browser;
-  a reminder pushed by the relay would need the server to keep a schedule.
+  a reminder pushed by the relay is left out: the server would keep a daily schedule
+  per device, and iOS shows every push, so "only on a day without a log" could not hold.
+- **A way home from every view**: the drop is the main navigation, and every other view
+  carries a small home link at the top, because an installed iOS app has no back
+  gesture and home holds the children's drops, talk requests and help calls. After a
+  move, focus lands on the view's title and the page title names the view.
+- **Installable, and said so**: settings offer the browser's install prompt or short
+  steps where there is none, and help explains that the app works offline and that
+  installing keeps the journal safer and lets the reminder come while closed; no banner.
+- **Desktop keys**: T, Q, J, C open Tune, quick log, journal and city; the menu shows
+  the letters on a fine pointer.

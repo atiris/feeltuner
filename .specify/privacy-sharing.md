@@ -53,6 +53,17 @@ wish for space is often read as rejection; the partner's view of space says so.
 Full export and import as a password-encrypted file (PBKDF2 + AES-GCM); a plain JSON
 export for the person's own use. Importing merges by entry id.
 
+The journal is the only copy, so the app asks the browser for persistent storage after
+the first saved entry, and "Your data" shows whether it is protected and when the last
+export was made; never a warning or a reminder to back up (that would be a guilt text).
+Why: browsers may evict a site's storage (Safari after 7 days without a visit for a site
+that is not installed), and people lose years of entries with a phone.
+
+The owner can delete everything on this device in one place (all profiles, journals,
+the diary, pairings, settings, the AI model), behind the owner PIN and a confirmation
+that names what goes. Why: deleting one's data must not need an email to anyone; a child
+or guest session never sees it.
+
 ## Relay server (opt-in)
 
 A minimal relay in the private server repository: paired devices post and fetch

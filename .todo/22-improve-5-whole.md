@@ -16,21 +16,31 @@ fix it in step 2 and delete its line. Earlier rounds' `.research/improve-*.md` a
 read first so no improvement is repeated or undone.
 
 ### Step 1 - Audit and research [opus]
-- [ ] Requirement audit: for each requirement in the focus (brief + specs) drive the
+- [x] Requirement audit: for each requirement in the focus (brief + specs) drive the
       app with the Playwright MCP at 390x844 (then 1440x900) as a real user and rate
       it: met / met poorly / missing, with the concrete reason (taps, time, clarity,
       liquid feel, SK wording, privacy).
-- [ ] User voices: WebSearch (several queries in one turn) and read reviews, Reddit
+- [x] User voices: WebSearch (several queries in one turn) and read reviews, Reddit
       and forum threads, app store review summaries and articles about the whole category: app store and Reddit threads on why people stop using mood trackers, privacy complaints, notification fatigue;
       collect at least 15 distinct wishes / complaints with dated source links.
       New competitor facts go to `.specify/competitors.md` with dated sources.
-- [ ] Write `.research/improve-5.md` (create `.research/index.md` if missing,
+- [x] Write `.research/improve-5.md` (create `.research/index.md` if missing,
       structured like `.specify/`): audit table, user voices grouped by theme, and
       a ranked decision list of 4-8 improvements, each with WHAT, WHY (requirement or
       user voice), how it keeps every requirement, the files it touches and its
       check. Reject ideas that break a principle (local first, no guilt mechanics,
       no therapy claims, liquid is the interface) and say why in one line.
-- [ ] Update `.specify/` with the accepted WHAT/WHY so later rounds build on it.
+- [x] Update `.specify/` with the accepted WHAT/WHY so later rounds build on it.
+
+Step 1 notes (2026-12-16): audited on the production build (`vite preview`, port 4173)
+with the MCP and probe scripts kept out of git in `.e2e/` (`audit5.mjs` axe/offline,
+`perf5.mjs` slow 4G + 4x CPU, `idle5.mjs` idle main thread). 7 decisions in
+`.research/improve-5.md`. Focus backlog: "Mobile Lighthouse performance" is decision 5;
+"Reminder through the relay" is rejected (iOS shows every push, so "only on a day
+without a log" cannot hold) - delete both lines in step 2. Specs updated: product.md
+(way home, install, desktop keys, relay reminder left out), privacy-sharing.md
+(persistent storage, last export, delete everything), architecture.md (lazy locale,
+static shell), competitors.md (round 5).
 
 ### Step 2 - Implement the decided improvements
 - [ ] Implement the decision list top-down, plus the focus backlog entries; tick each

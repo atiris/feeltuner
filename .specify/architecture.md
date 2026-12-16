@@ -4,6 +4,8 @@
   at the custom domain feeltuner.com (base `/`, `CNAME` deployed with the build),
   deployed by GitHub Actions on every push to `main`. Latest stable versions.
 - PWA: `vite-plugin-pwa` (Workbox), installable, fully offline after the first load.
+  Only the active language file loads at start (the other on a switch, both precached),
+  and `index.html` paints a static shell before the JS runs, for weak phones.
 - Rendering: raw WebGL2 with own small helpers (no three.js) in `src/gfx/`; Canvas2D
   fallback for the `static` tier.
 - Storage: IndexedDB through `idb`; one database per device, stores `profiles`,

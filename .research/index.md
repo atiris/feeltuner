@@ -9,3 +9,7 @@ and WHY a change was chosen or rejected; accepted points are folded into `.speci
   diary; audit, user voices, decision list
 - [improve-3.md](improve-3.md) - round 3: city, patterns, life areas, body heat, what
   now, support scenarios, on-device AI; audit, user voices, decision list
+- [improve-4.md](improve-4.md) - round 4: kids, profiles, guest, PIN, first run, help,
+  Slovak; audit, user voices, decision list
+- [improve-5.md](improve-5.md) - round 5: whole app: navigation, weak phones,
+  accessibility, install and offline, reminders, data ownership, desktop
