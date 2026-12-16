@@ -52,3 +52,7 @@ static shell), competitors.md (round 5).
 ## Finish
 `npm run check`, `npm test`, `npm run build`, `npm run e2e`, `git diff --check`;
 push (deploys to feeltuner.com), `gh run list` green, the live site opens at 390x844.
+
+## Done - 2026-12-16
+
+Shipped all seven decisions of `.research/improve-5.md`: home link, focus and titles; persistent storage and last-backup line; delete everything; install section and help topic; lazy language files with a static shell; desktop key hints; main landmark and 44 px help link. Verified: check, 222 unit tests, build, 62 e2e. Nothing left out; the two focus backlog lines were removed (one done, one rejected). Live-site check after deploy was not run here.
