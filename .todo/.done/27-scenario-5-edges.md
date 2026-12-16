@@ -47,3 +47,8 @@ F01-F13, the run log and what checked fine live in plans 28-30.
 ## Finish
 `npm run check`, `npm test`, `npm run build`, `npm run e2e`, `git diff --check`;
 push (deploys to feeltuner.com), `gh run list` green.
+
+## Done - 2026-12-16
+Shipped: `.scenarios/scenario-5-edges.md`, run P01-P05 with findings F01-F13. Fixes and the
+re-run live in plans 28-30 (queued). Nothing added to `BACKLOG.md`. Verified: `npm run check`,
+`npm test`, `git diff --check` green (docs-only plan; build and e2e are covered by plan 30's re-run).
