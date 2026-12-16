@@ -33,10 +33,10 @@ Story:
       response, EN/SK texts), budgets (quick log <= 10 s, taps). Simulated days use
       the Playwright clock (`page.clock`) or the app's own date seam; the relay runs
       from `../feeltuner-server` compose where the story needs it.
-- [ ] Run it per the `scenario-run` skill with the Playwright MCP at 390x844 (desktop
+- [x] Run it per the `scenario-run` skill with the Playwright MCP at 390x844 (desktop
       where the story says), but triage differs: every defect, gap or awkward moment
       goes into `## Findings` below (symptom, where, severity), nothing elsewhere.
-- [ ] Fix right away what is trivial; commit the scenario and findings.
+- [x] Fix right away what is trivial; commit the scenario and findings.
 
 Progress (2026-12-16, session 1): scenario written and committed. Run done through P01, P02
 and part of P03 (Mon-Wed logged with the seeded driver `.playwright-mcp/week.js`, gitignored;
@@ -75,6 +75,21 @@ Next session: P06 (needs set three times; check Tomáš's view of it and its age
 Sat-Sun with the driver (`DAYS = [12, 13]`) + stats (A11), P08 talk topic both paths, P09,
 then F04 check, then step 1 is done.
 
+Progress (2026-12-16, session 4): the browser state of session 3 was gone, so a fresh
+profile (no children: P04 was done in session 3) logged Mon-Sun with the driver (now
+`DAYS` read from the file only: `globalThis` does not survive between MCP runs), PIN 2580,
+one diary entry, relay on in both, Mira and Tomáš paired by files. P06: needs reach Tomáš
+with their age ("since 6:23 AM"); the owner's side stays bare chips (F11). P07/A11: stats
+separate work (all unpleasant), partner and "Ja" rows with their own leading feelings; body
+marks readable. P08: relay talk topic arrives on the partner's home (on reload or the 60 s
+pull), answer "Dnes neskôr" reaches the owner live; with the relay off the file path only
+carries a flagged entry (F13). No diary text anywhere on the partner side. P09: EN and SK
+read the same; plain export asks the PIN, has no diary, still has the PIN salt/hash (F10).
+F04 seen working. The "first moment body region" failure is not a flake: `head` sits under
+`face` (F14). Environment only: the owner's relay switch stayed busy because the MCP
+browser held a notification prompt (a real person answers it; the partner context, with
+notifications blocked, finished at once). Console: no errors.
+
 ### Step 2 - Fix the findings
 - [ ] Fix every open finding by root cause, highest severity first, plus the touched
       backlog entries; an e2e for each fixed critical path; tick the finding.
@@ -106,14 +121,14 @@ then F04 check, then step 1 is done.
       tune). Fixed (session 2): the menu and the letter shortcuts go through
       `openRoute` (router.svelte.ts); asking for the view already open bumps a visit
       counter that is part of App's `{#key}`, so the view starts afresh. Decision: an
-      unsaved result is dropped, the person asked for a new tuning. Browser check pending.
+      unsaved result is dropped, the person asked for a new tuning. Seen working (session 4).
 - [x] F05 P3 - The own profile shows as "Ja" everywhere (switcher, children's view of
       the switcher) and cannot be named: no rename control (`Profiles.svelte`). Fixed:
       "Premenovať" on every profile row (inline name field, `renameProfile` in
-      profile-state). Browser check pending.
+      profile-state). Seen working (session 3).
 - [x] F06 P3 - Journal rows do not show the life area (work vs partner is the point of
       this week): `Journal.svelte` meta showed only time, tag and pin. Fixed: the areas
-      (or the "other" text) follow the time. Browser check pending.
+      (or the "other" text) follow the time. Seen working (session 3).
 - [ ] F07 P3 - Kid mode says "Fuj" in the tune pool (family kid word) but the result,
       home drop and journal say "Znechutenie" (`concept.disgust.label`); no kid label
       exists for concepts. Expected: one kid word per core concept where the adult label
@@ -137,6 +152,19 @@ then F04 check, then step 1 is done.
 - [ ] F12 P3 - Help "Zdieľanie s partnerom a rodinou" (`help.sharing`) says there is no
       server between the two and everything travels as a QR code or a file; the opt-in
       relay exists. Check EN too.
+- [ ] F13 gap P2 - A talk topic and its answer exist only through the relay: with the relay
+      off the whole "Rozhovor" block (topic field, "Poprosiť o rozhovor", and the history of
+      earlier requests and answers) disappears on both sides, and the file path carries only
+      an entry flagged "Poďme sa o tom porozprávať" (no topic, no way to answer "Teraz /
+      Dnes neskôr / Teraz nie" back, nothing on the partner's home). Expected (A12): the
+      history stays visible with the relay off; a topic and an answer ride in the state
+      file (`Poslať môj stav`) like the rest; the partner's home shows a talk wish that
+      came by file. Where: `People.svelte` talk block, `src/sync/` state file, home news.
+- [ ] F14 P3 - Body map: the head is tappable only on a ~10 px rim; the face shape lies on
+      its centre (`body-figure.ts` adult front: `face` drawn after `head`), so a tap on the
+      head marks the face (same pattern as the shoulders under the shared limb shapes).
+      Expected: head and face both reachable with a 44 px target, e.g. the face only on
+      the front's lower head half, or head taps outside the face's centre.
 
 ## Finish
 `npm run check`, `npm test`, `npm run build`, `npm run e2e`, `git diff --check`;
