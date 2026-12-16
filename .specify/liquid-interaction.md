@@ -4,7 +4,11 @@ The visual bar is set by the owner's references; match their feel, never copy co
 or assets verbatim (check each license before borrowing an idea's implementation):
 
 - Rain on glass, refraction of the background:
-  https://tympanus.net/Development/RainEffect/ (rounder, no gravity sag)
+  https://tympanus.net/Development/RainEffect/ (natural shapes, many tiny and few
+  large drops, a gentle pull down: now and then one drop slides a short way and may
+  merge, each on its own timer, never all at once; a bright summer day, never sad
+  rain; unobtrusive, the page stays in front). A tap on empty space leaves a drop
+  that dries over about a minute and can be dragged, flicked and merged meanwhile.
 - The Drop itself: https://codepen.io/soju22/pen/myVWBGa (lightly tinted to stay visible)
 - Merging and mixing: https://tympanus.net/Tutorials/InteractiveBubbleMetaballs/ ,
   https://codetap.org/project/water-droplets/live-preview ,

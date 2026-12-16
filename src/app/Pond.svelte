@@ -5,10 +5,12 @@
   export interface PondPool {
     lab: Lab;
     r: number;
+    /** Clear background water: drawn faint and drifting (a flag, as callers proxy the list). */
+    faint?: boolean;
   }
 
   /** The empty-day pond: a few drops of clear water that slowly drift. */
-  export const CLEAR_DROPS: PondPool[] = [22, 16, 19, 14, 18].map((r) => ({ lab: WATER, r }));
+  export const CLEAR_DROPS: PondPool[] = [22, 16, 19, 14, 18].map((r) => ({ lab: WATER, r, faint: true }));
 </script>
 
 <script lang="ts">
@@ -60,7 +62,7 @@
     pools.forEach((p, i) => {
       const at = spot(i, pools.length, r);
       // Each pool a touch larger or smaller than its strength alone would make it.
-      const id = field.add(at.x, at.y, p.r * sizeJitter(i + 1, 0.1), [...p.lab]);
+      const id = field.add(at.x, at.y, p.r * sizeJitter(i + 1, 0.1), [...p.lab], p.faint);
       if (id !== null) ids.push(id);
     });
     currentStage()?.touchField();
@@ -70,20 +72,41 @@
     };
   });
 
-  /** Clear water never rests: every few seconds each drop is nudged to a new nearby spot. */
+  /**
+   * Clear water never quite rests: each drop on its own random timer runs a little way
+   * down, mostly straight with a slight sideways wander, never up and never all together.
+   * One that reached the bottom condenses again near the top.
+   */
   $effect(() => {
-    if (pools !== CLEAR_DROPS || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const timer = setInterval(() => {
-      if (!pond || grabbed) return;
-      for (const id of ids) {
-        const b = field.get(id);
-        if (!b) continue;
-        const to = clampTo(b.x + (Math.random() - 0.5) * 160, b.y + (Math.random() - 0.5) * 160, b.r);
-        field.setTarget(id, to.x, to.y);
-      }
-      currentStage()?.touchField();
-    }, 2600);
-    return () => clearInterval(timer);
+    if (!pools?.every((p) => p.faint) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const timers = new Map<number, number>();
+    const drift = (id: number): void => {
+      timers.set(
+        id,
+        window.setTimeout(
+          () => {
+            const b = field.get(id);
+            if (!b || !pond) return;
+            if (grabbed?.id !== id) {
+              const r = bounds();
+              if (b.y + b.r >= r.bottom - 2) {
+                const x = r.left + b.r + Math.random() * (r.width - 2 * b.r);
+                Object.assign(b, { x, y: r.top + b.r, tx: x, ty: r.top + b.r, vx: 0, vy: 0 });
+              } else {
+                const fall = 20 + Math.random() * 50;
+                const to = clampTo(b.x + (Math.random() - 0.5) * fall * 0.4, b.y + fall, b.r);
+                field.setTarget(id, to.x, to.y);
+              }
+              currentStage()?.touchField();
+            }
+            drift(id);
+          },
+          3000 + Math.random() * 9000,
+        ),
+      );
+    };
+    for (const id of ids) drift(id);
+    return () => timers.forEach((t) => clearTimeout(t));
   });
 
   /** Keeps a point inside the pond, a radius from its rim. */
@@ -139,7 +162,10 @@
       }
       currentStage()?.touchField();
     } else if (tap && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < TAP_PX && mine(e)) {
-      currentStage()?.spill(e.clientX, e.clientY);
+      // The tap leaves a drop that dries slowly and can be played with like the pools.
+      const id = currentStage()?.spill(e.clientX, e.clientY, true) ?? null;
+      ids = ids.filter((i) => field.get(i));
+      if (id !== null) ids.push(id);
     }
     tap = null;
   }

@@ -2,11 +2,12 @@
 // The liquid field over the backdrop: colored pools blended as metaballs (smooth-min of
 // circle distances, the same math as `sampleField`), mixed in OKLab, drawn as shallow
 // water in the Drop's language (refraction, rim band, fresnel, highlights), plus ripple
-// rings from taps and the dye of a swirl. Canvas px, y up.
+// rings from taps, the dye of a swirl and the water droplets on the glass. Canvas px, y up.
 precision highp float;
 
 #define MAX_BALLS 64
 #define MAX_RIPPLES 8
+#define MAX_GLASS 40
 
 uniform sampler2D uBack;
 uniform sampler2D uDye;
@@ -16,10 +17,12 @@ uniform float uPx;        // canvas px per CSS px
 uniform float uK;         // smooth-min radius, canvas px
 uniform int uCount;
 uniform vec4 uBall[MAX_BALLS]; // x, y, radius, stretch x
-uniform vec4 uLab[MAX_BALLS];  // OKLab L, a, b, stretch y
+uniform vec4 uLab[MAX_BALLS];  // OKLab L (negated for faint water), a, b, stretch y
 uniform int uRippleCount;
 uniform vec4 uRipple[MAX_RIPPLES]; // x, y, age 0..1, reach
 uniform float uDyeAmt;
+uniform int uGlassCount;
+uniform vec4 uGlass[MAX_GLASS]; // x, y, radius, floor(stretch * 100) + seed * 0.99
 
 out vec4 outColor;
 
@@ -46,6 +49,44 @@ vec3 backAt(vec2 px) {
   return texture(uBack, px / uRes).rgb;
 }
 
+// Water on the glass, under the pools: each drop a small lens with an irregular outline,
+// heavier at the bottom and drawn out upward while it slides. Bright and warm, no sparkle.
+vec3 glassOver(vec3 col, vec2 frag) {
+  for (int i = 0; i < MAX_GLASS; i++) {
+    if (i >= uGlassCount) break;
+    vec4 g = uGlass[i];
+    float r = g.z;
+    vec2 q = frag - g.xy;
+    float stretch = floor(g.w) / 100.0;
+    if (abs(q.x) > r * 1.3 || q.y < -r * 1.3 || q.y > r * (1.3 + 3.0 * stretch)) continue;
+    float seed = fract(g.w) / 0.99 * 6.2832;
+    vec2 p = vec2(q.x * (1.0 + stretch * 0.4), q.y > 0.0 ? q.y / (1.0 + stretch * 3.0) : q.y);
+    float len = length(p);
+    float a = atan(p.y, p.x);
+    float rr = r * (1.0 + 0.06 * sin(2.0 * a + seed) + 0.04 * sin(3.0 * a + seed * 2.7) - 0.07 * sin(a));
+    float e = len - rr;
+    if (e > 1.0) continue;
+    float u = clamp(len / rr, 0.0, 1.0);
+    vec2 dir = len > 1e-3 ? p / len : vec2(0.0);
+    // A lens: a flipped, wider view of what lies around the drop, a little lighter and warm.
+    vec3 seen = backAt(g.xy - q * 2.6 + vec2(0.0, r * 0.6)) * 1.07 + vec3(0.05, 0.035, 0.0);
+    // Dark band inside the edge, deeper at the bottom where the light bends away.
+    seen *= 1.0 - smoothstep(0.6, 1.0, u) * (0.14 + 0.08 * max(-dir.y, 0.0));
+    // A warm rim of light on the upper left.
+    float lit = max(dot(dir, vec2(-0.6, 0.8)), 0.0);
+    seen += vec3(1.0, 0.93, 0.78) * smoothstep(0.78, 0.95, u) * (1.0 - smoothstep(0.95, 1.0, u)) * lit * 0.18;
+    // Caustic low inside: the light the drop gathers.
+    vec2 cq = p / rr - vec2(0.12, -0.5);
+    seen += vec3(1.0, 0.95, 0.82) * exp(-dot(cq, cq) * 10.0) * 0.08;
+    // A dim specular, only on the larger drops.
+    vec2 sq = p / rr - vec2(-0.32, 0.42);
+    seen += exp(-dot(sq, sq) * 70.0) * 0.12 * smoothstep(7.0, 10.0, r / uPx);
+    // Unobtrusive: the drop only half replaces what lies behind it.
+    col = mix(col, seen, clamp(0.5 - e, 0.0, 1.0) * 0.55);
+  }
+  return col;
+}
+
 void main() {
   vec2 frag = gl_FragCoord.xy;
 
@@ -66,13 +107,14 @@ void main() {
     glint += max(wave, 0.0) * 0.35 + exp(-x * x) * fade * 0.05;
   }
   vec2 view = frag + disp;
-  vec3 back = backAt(view) + glint * vec3(0.85, 0.92, 1.0);
+  vec3 back = glassOver(backAt(view) + glint * vec3(0.85, 0.92, 1.0), frag);
 
   float d = 1e5;
   vec2 grad = vec2(0.0);
   vec3 labSum = vec3(0.0);
   float chromaSum = 0.0;
   float wSum = 0.0;
+  float faintSum = 0.0;
   for (int i = 0; i < MAX_BALLS; i++) {
     if (i >= uCount) break;
     vec4 b = uBall[i];
@@ -91,7 +133,8 @@ void main() {
     d = mix(d, di, h) - uK * h * (1.0 - h);
     grad = mix(grad, g, h);
     float w = exp(-clamp(di, -80.0 * uPx, 400.0 * uPx) / (uK * 0.5));
-    labSum += lc.xyz * w;
+    labSum += vec3(abs(lc.x), lc.yz) * w;
+    faintSum += step(lc.x, 0.0) * w;
     chromaSum += length(lc.yz) * w;
     wSum += w;
   }
@@ -99,7 +142,10 @@ void main() {
   vec3 col = back;
   float aa = 1.2;
   // Contact shade: the ground darkens just outside the liquid's edge.
-  if (uCount > 0) col *= 1.0 - (1.0 - smoothstep(0.0, 12.0 * uPx, d)) * 0.16;
+  // Faint water (a tap's drops, clear pond water) stays in the background: the pools
+  // with feelings are the main thing.
+  float opacity = wSum > 0.0 ? mix(1.0, 0.3, faintSum / wSum) : 1.0;
+  if (uCount > 0) col *= 1.0 - (1.0 - smoothstep(0.0, 12.0 * uPx, d)) * 0.16 * opacity;
 
   if (uCount > 0 && d < aa) {
     vec3 lab = labSum / wSum;
@@ -150,7 +196,7 @@ void main() {
     float sheen = pow(max(dot(n, normalize(L + vec3(0.0, 0.0, 1.0))), 0.0), 18.0);
     body += vec3(1.0) * spec * 1.1 + vec3(0.92, 0.96, 1.0) * sheen * 0.12;
 
-    col = mix(col, body, 1.0 - smoothstep(-aa, aa, d));
+    col = mix(col, body, (1.0 - smoothstep(-aa, aa, d)) * opacity);
   }
 
   if (uDyeAmt > 0.0) {

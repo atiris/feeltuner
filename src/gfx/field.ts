@@ -28,6 +28,8 @@ export interface Ball {
   r0: number;
   /** A tap's lasting drop: seconds of real time before it has dried; 0 for any other. */
   dry: number;
+  /** Water in the background (a tap's drops, clear pond water): drawn faint, never over the feelings. */
+  faint: boolean;
 }
 
 export interface Ripple {
@@ -103,9 +105,9 @@ export class Field {
   }
 
   /** Adds a pool resting at (x, y); null when the field is full. */
-  add(x: number, y: number, r: number, lab: Lab): number | null {
+  add(x: number, y: number, r: number, lab: Lab, faint = false): number | null {
     if (this.balls.length >= this.capacity) return null;
-    return this.push({ x, y, r, lab, tx: x, ty: y }).id;
+    return this.push({ x, y, r, lab, tx: x, ty: y, faint }).id;
   }
 
   remove(id: number): void {
@@ -232,6 +234,7 @@ export class Field {
         lab: [...src.lab],
         tx: src.tx + dx * reach,
         ty: src.ty + dy * reach,
+        faint: src.faint,
       });
       b.vx = src.vx + dx * SPLIT_SPEED;
       b.vy = src.vy + dy * SPLIT_SPEED;
@@ -249,25 +252,29 @@ export class Field {
   /**
    * A tap on empty space: a ripple ring and a few droplets in the color of the nearest
    * pool (else clear water) that fly out, fall back together and evaporate. With `keep`
-   * they leave a drop that can be played with and dries over DRY_LIFE; returns its id.
+   * the ring leaves one faint drop instead, which can be played with and dries over
+   * DRY_LIFE; returns its id.
    */
   spill(x: number, y: number, count = 5, keep = false): number | null {
     this.ripple(x, y);
     const lab = this.nearest(x, y, 160)?.lab ?? WATER;
     let kept: number | null = null;
     if (keep && this.balls.length < this.capacity) {
-      const b = this.push({ x, y, r: TAP_DROP_R, lab: [...lab], tx: x, ty: y });
+      // It appears at its own size and only slips a little way down.
+      const b = this.push({ x, y, r: TAP_DROP_R, lab: [...lab], tx: x, ty: y + TAP_DROP_R, faint: true });
       b.r0 = TAP_DROP_R;
       b.dry = DRY_LIFE;
       kept = b.id;
     }
-    const free = Math.min(count, this.capacity - this.balls.length);
+    // No splash around a kept drop: the droplets would blend into one large blob that
+    // then shrinks at once.
+    const free = kept === null ? Math.min(count, this.capacity - this.balls.length) : 0;
     const turn = this.random() * Math.PI * 2;
     for (let i = 0; i < free; i++) {
       const ang = turn + (i * Math.PI * 2) / free + (this.random() - 0.5) * 0.6;
       const speed = 170 + this.random() * 130;
       const r = 4 + this.random() * 5;
-      const b = this.push({ x, y, r, lab: [...lab], tx: x, ty: y });
+      const b = this.push({ x, y, r, lab: [...lab], tx: x, ty: y, faint: true });
       b.vx = Math.cos(ang) * speed;
       b.vy = Math.sin(ang) * speed;
       b.life = DROPLET_LIFE * (0.85 + this.random() * 0.3);
@@ -349,8 +356,8 @@ export class Field {
     for (let t = 0; t < maxSeconds && this.moving; t += 0.1) this.step(0.1);
   }
 
-  private push(init: Pick<Ball, 'x' | 'y' | 'r' | 'lab' | 'tx' | 'ty'>): Ball {
-    const b: Ball = { id: this.nextId++, vx: 0, vy: 0, held: false, life: 0, r0: 0, dry: 0, ...init };
+  private push(init: Pick<Ball, 'x' | 'y' | 'r' | 'lab' | 'tx' | 'ty'> & Partial<Pick<Ball, 'faint'>>): Ball {
+    const b: Ball = { id: this.nextId++, vx: 0, vy: 0, held: false, life: 0, r0: 0, dry: 0, faint: false, ...init };
     this.balls.push(b);
     return b;
   }

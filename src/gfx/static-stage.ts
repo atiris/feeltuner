@@ -2,7 +2,8 @@ import { backdropColors } from './backdrop';
 import { oklabToSrgb, toCss, type Rgb } from './color';
 import { dropTint, hitsDrop, type DropParams, type DropPlacement } from './drop-params';
 import { BLEND, sampleField, type Field } from './field';
-import { fieldCapacity, type Stage } from './stage';
+import type { Glass } from './glass';
+import { fieldCapacity, glassClock, glassCount, type Stage } from './stage';
 import { REDUCED_MOTION } from './tiers';
 import { DUR, EASE } from './motion';
 
@@ -17,10 +18,12 @@ export function createStaticStage(
   initialParams: DropParams,
   initialPlace: DropPlacement,
   field: Field,
+  glass: Glass,
 ): Stage {
   const ctx = canvas.getContext('2d')!;
   const pools = document.createElement('canvas');
   field.capacity = fieldCapacity('static');
+  glass.setCount(glassCount('static'), glassClock());
   // No droplets on this tier: drop any a faster tier left in flight.
   for (const b of field.balls.filter((b) => b.life)) field.remove(b.id);
   const colors = backdropColors();
@@ -40,6 +43,8 @@ export function createStaticStage(
     }
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
     drawBackdrop(ctx, canvas.clientWidth, canvas.clientHeight, colors.ink, colors.fields);
+    glass.fit(canvas.clientWidth, canvas.clientHeight, glassClock());
+    drawGlass(ctx, glass);
     field.settle();
     field.drain();
     if (field.balls.length) drawPools(ctx, pools, field, canvas.clientWidth, canvas.clientHeight);
@@ -76,7 +81,10 @@ export function createStaticStage(
       redraw();
     },
     touchField: redraw,
-    spill: (x, y) => cssRipple(canvas, x, y),
+    spill(x, y) {
+      cssRipple(canvas, x, y);
+      return null;
+    },
     pour: (x, y) => (place.visible ? cssRipple(canvas, place.x, place.y) : cssRipple(canvas, x, y)),
     swirl: (x, y) => cssRipple(canvas, x, y),
     fps: () => 0,
@@ -113,6 +121,22 @@ function drawBackdrop(ctx: CanvasRenderingContext2D, w: number, h: number, ink: 
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, w, h);
   });
+}
+
+/** Still drops on the glass: a lighter, warm lens with a darker edge and a warm upper-left rim. */
+function drawGlass(ctx: CanvasRenderingContext2D, glass: Glass): void {
+  for (const d of glass.drops) {
+    if (d.r < 0.5) continue;
+    const g = ctx.createRadialGradient(d.x - d.r * 0.2, d.y - d.r * 0.25, 0, d.x, d.y, d.r);
+    g.addColorStop(0, 'rgb(255 244 222 / 0.08)');
+    g.addColorStop(0.6, 'rgb(255 240 214 / 0.05)');
+    g.addColorStop(0.85, 'rgb(20 16 10 / 0.08)');
+    g.addColorStop(0.96, 'rgb(255 236 200 / 0.14)');
+    g.addColorStop(1, 'rgb(255 236 200 / 0)');
+    ctx.fillStyle = g;
+    ellipse(ctx, d.x, d.y + d.r * 0.04, d.r, d.r * 1.04);
+    ctx.fill();
+  }
 }
 
 /** CSS px per cell of the CPU-sampled field; smoothing on the upscale keeps edges soft. */

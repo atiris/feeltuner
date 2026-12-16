@@ -41,37 +41,30 @@ Touches: `src/gfx/shaders/backdrop.frag.glsl`, `src/gfx/shaders/drop.frag.glsl`,
       tap drop only with another tap drop (never waters a lasting pool down); merged
       tap drops keep the fresher time. `moving` ignores drying, so evaporation does not
       keep the loop busy.
-- [ ] Wiring (decided, not built): `export const glass = new Glass()` next to `field` in
-      `src/app/stage.svelte.ts`, passed to both stages. GL stage: `glass.fit(cssW, cssH,
-      now/1000)`, `glass.step(now/1000, dt)`, `field.evaporate(wall-clock elapsed)`,
-      `bigMoment` on low uses `field.ripple`, `retier` calls `glass.setCount(glassCount(
-      tier))` (`glassCount` in stage.ts: low = MAX_GLASS / 2); frame is `busy` while
-      `glass.active`; when it would go `idle`, a timeout wakes the loop at
-      `min(glass.nextIn, field.drying ? 1 s : inf)`. Field pass always runs (glass is
-      never empty) and draws the glass drops first (under the pools): uniform
-      `uGlass[40]` vec4 (x, y, r canvas px y up, w = floor(stretch*100) + seed*0.99 -
-      packed because WebGL2 only guarantees 224 fragment vec4s: 64+64+8+40 fits);
-      outline r(angle) = 1 + 0.06 sin(2a+seed) + 0.04 sin(3a+seed'), heavier bottom,
-      stretched by slide speed; inside a flipped, widened view of the backdrop, a bit
-      lighter and warm; a dark inner edge band, a warm light rim on the upper left, a
-      soft caustic low inside; specular only on drops above ~8 px and dim (the owner
-      disliked sparkle). Static stage: `glass.fit` then still drops as radial gradients.
-      `Stage.spill(x, y, keep?)` returns `number | null` (static: null, CSS ripple);
-      only `Pond` passes `keep` and pushes the id into its `ids` (so the drop is
-      grabbable and drained on unmount; other spill callers - City, Lab, Sandbox,
-      Tune - keep the short splash so foreign balls never enter their pools). Pond's
-      CLEAR_DROPS: drop the shared 2.6 s `setInterval` nudge; each drop drifts on its
-      own random timeout (3-12 s, small, slightly downward).
-- [ ] Background droplets: irregular round-ish shapes with size variety (many tiny,
-      few large), refraction of the backdrop, a light rim; each drop has its own state:
-      most rest, now and then one grows, slides down a short way with a little wobble and
-      may merge with one below, leaving no sad streaks. Independent random timers, no
-      shared period. Bright, warm light; keep the backdrop palette.
-- [ ] Tap drops: evaporate over about 60 s instead of seconds, can be grabbed, flicked
-      and merged like pond pools (reuse `Pond` grab logic on the field balls).
-- [ ] Budget: `high` tier stays at 60 fps on desktop and a mid phone; `low` halves the
-      droplet count; `static` shows still drops. Rendering still pauses when idle (the
-      slow slides may wake it every few seconds only).
+- [x] Wiring, background droplets, tap drops: `glass` lives next to `field` in
+      `stage.svelte.ts`; `glassCount` (high 40, low/static 20), `glassClock` in stage.ts;
+      GL frame fits/steps the glass, evaporates by wall-clock, busy while `glass.active`,
+      asleep it wakes at `min(glass.nextIn, drying ? 1 s : inf)`. Field pass always runs;
+      `uGlass[40]` packs stretch+seed in w; lens = flipped, wider backdrop view.
+      Owner live feedback (2026-12-16): background drops must be unobtrusive -> glass
+      drops blend at 55 % with a soft band/rim/caustic/specular; tap drops and clear pond
+      water were as strong as feelings -> `Ball.faint` (tap drop, splash, split children,
+      `PondPool.faint` on CLEAR_DROPS), passed as negated OKLab L, drawn at 30 %
+      opacity; a tap drop appeared big and shrank at once -> with `keep` no splash, the
+      drop appears at 12 px and slips a radius down; clear drops move only down (mostly
+      straight, slight wander) on own 3-12 s timers and condense again at the pond top.
+      Found: Home proxies `pools` (`$state`), so `pools === CLEAR_DROPS` never held and
+      the old drift never ran on Home; now a flag. Static draws still faint drops.
+- [ ] Budget (regression found): e2e `dock` and `field` time out under 4 workers on
+      headless software GL (they pass alone; pass with the glass stashed) - the 40-drop
+      loop per pixel is too dear there. Fix: a glass map pass (`src/gfx/glass-pass.ts`)
+      renders the loop into a cached RGBA8 target only when the glass changed (active,
+      resize, count, context restore): rg = lens offset / reach, b = signed light (band,
+      rim, caustic, specular), a = coverage * 0.55; the field shader then reads one
+      texel and samples `backAt(frag + offset)`. Then `high` 60 fps desktop and mid
+      phone, `low` half the drops, idle still sleeps. Measured before the fix: 390x844
+      with 4x CPU throttle, median frame 6.1 ms, no long tasks (GPU browser).
+- [x] Spec: rain-on-glass line in `.specify/liquid-interaction.md` updated.
 - [ ] Spec: update the rain-on-glass line in `.specify/liquid-interaction.md` (gentle
       gravity, bright, aperiodic; tap drops playable).
 - [ ] Checks: `npm run check`, `src/gfx` unit tests, Playwright MCP both viewports,
