@@ -70,6 +70,13 @@ describe('searchConcepts', () => {
     expect(searchBodyStates('unavená', textOf(sk))).toEqual(['tired']);
   });
 
+  it('finds the everyday adjective of a feeling and a body state', () => {
+    expect(searchConcepts('angry', 'adult', textOf(en))[0]).toBe('anger');
+    expect(searchConcepts('upset', 'adult', textOf(en))).toContain('anger');
+    expect(searchConcepts('naštvaný', 'adult', textOf(sk))[0]).toBe('anger');
+    expect(searchBodyStates('exhausted', textOf(en))).toEqual(['tired']);
+  });
+
   it('ignores accents', () => {
     expect(searchConcepts('uzkost', 'adult', textOf(sk))[0]).toBe('anxiety');
     expect(searchConcepts('ÚZKOSŤ', 'adult', textOf(sk))[0]).toBe('anxiety');

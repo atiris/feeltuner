@@ -98,7 +98,8 @@ export function searchBodyStates(query: string, text: (key: string) => string, m
   return m.bodyStates
     .filter((b) => {
       const label = fold(text(`body.${b.id}.label`));
-      return b.kind === 'body' && (label.includes(q) || sameStem(q, label));
+      const aliases = (text(`body.${b.id}.aliases`) || '').split(',').map(fold).filter(Boolean);
+      return b.kind === 'body' && (label.includes(q) || sameStem(q, label) || aliases.some((a) => a.startsWith(q) || sameStem(q, a)));
     })
     .map((b) => b.id);
 }

@@ -4,6 +4,7 @@ import { listTalks, unanswered, type TalkAnswer } from '../data/talks';
 import { isKidMode } from '../domain/profile';
 import { adapter, loadRelay, relayConfig } from './relay-state.svelte';
 import { activeId, isGuest, session } from './session.svelte';
+import { resendPending, shareOut } from './share-out';
 
 /** How often the app looks for waiting messages while it is open. */
 const PULL_MS = 60_000;
@@ -57,6 +58,7 @@ export async function refreshNews(): Promise<void> {
 /** Takes in what waits on the relay (a quiet no-op when it is off or unreachable), then refreshes. */
 export async function pullNews(): Promise<void> {
   if (!allowed()) return;
+  await resendPending();
   try {
     if (relayConfig.enabled) {
       const got = await adapter().pullSnapshots(activeId());
@@ -79,14 +81,20 @@ export async function answerNews(item: OpenItem, answer: TalkAnswer): Promise<bo
 
 /** Looks for news now, when the app comes back into view and every minute while it is open. */
 export function startNews(): () => void {
-  void loadRelay().then(pullNews);
+  void loadRelay().then(async () => {
+    await shareOut();
+    await pullNews();
+  });
   const timer = setInterval(() => void pullNews(), PULL_MS);
   const onVisible = (): void => {
     if (document.visibilityState === 'visible') void pullNews();
   };
+  const onOnline = (): void => void resendPending();
   document.addEventListener('visibilitychange', onVisible);
+  window.addEventListener('online', onOnline);
   return () => {
     clearInterval(timer);
     document.removeEventListener('visibilitychange', onVisible);
+    window.removeEventListener('online', onOnline);
   };
 }

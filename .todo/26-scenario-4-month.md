@@ -85,7 +85,7 @@ request off the site (A14 ok). Step 3's re-run must check F07 in the browser (bu
 after the fix).
 
 ### Step 2 - Fix the findings
-- [ ] Fix every open finding by root cause, highest severity first, plus the touched
+- [x] Fix every open finding by root cause, highest severity first, plus the touched
       backlog entries; an e2e for each fixed critical path; tick the finding.
 
 ### Step 3 - Re-run and finish the fixes
@@ -93,9 +93,15 @@ after the fix).
       findings ticked. Skip this step (tick it) if step 2 left none open and the
       re-run is green.
 
+Progress (step 2): F01 aliases (angry, upset, naštvaný; optional `body.<id>.aliases` for
+Tired) + unit test; F03 `share-out.ts` keeps a failed hand-over pending and resends it on
+`online`, every news round and app start (no e2e: it needs the private relay, verify in the
+step 3 re-run); F06 the people confirm offers to replace the same-name pairing, default on,
+e2e in `people.spec.ts`. No BACKLOG entry touches the story.
+
 ## Findings
 
-- [ ] F01 P2 - Quick log search finds nothing for the everyday English words "angry" and
+- [x] F01 P2 - Quick log search finds nothing for the everyday English words "angry" and
       "upset" ("Nothing matches that word."), while "mad" finds Anger; "happy" lists
       Sadness second. Where: P02 day 2, quick log search (`searchConcepts` in
       `src/domain/journal.ts` and the EN aliases). Expected: the common adjective of every
@@ -103,7 +109,7 @@ after the fix).
       "exhausted" finds nothing (the body state "Tired" should match it).
 - [x] F02 P3 - Stats "Where it comes from" read "1 entries" (EN). Where: P02, city
       Patterns, `stats.areas.row`. Fixed in step 1: "Entries: {n}, ..." like the SK text.
-- [ ] F03 P1 - Shares made offline never reach the partner: back online nothing is sent
+- [x] F03 P1 - Shares made offline never reach the partner: back online nothing is sent
       (no request in 8 s after `online`), Marek still shows the state of the day before.
       Where: P03 A06, `src/app/share-out.ts` swallows the failed send, no outbox, no
       resend on `online` or on the next news round. Expected: a failed share is kept
@@ -117,7 +123,7 @@ after the fix).
       space, heard ("daj mu ho", "ju alebo ho"). Where: P07 A12, `advice.*.for_close`
       in `src/content/locales/sk.json`. Fixed in step 1: neutral wording ("Tešte sa
       spolu", "Prosí o vypočutie", ...), the EN "they" texts needed nothing.
-- [ ] F06 P2 - After re-pairing from a new phone Marek holds two "Lena" (old code
+- [x] F06 P2 - After re-pairing from a new phone Marek holds two "Lena" (old code
       421 917, dead, "Nothing has arrived yet.", and the new one); nothing tells which
       is current and the old one stays forever. Where: P07 A12, people confirm
       (`src/app/People.svelte`, peer add). Expected: when the added person's name

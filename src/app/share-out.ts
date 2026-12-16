@@ -10,19 +10,29 @@ export const reachable = (peer: Peer): boolean => relayConfig.enabled && !!peer.
 /** Hand-overs run one after another, so the snapshot of the latest change is the last to land and replaces older ones. */
 let queue: Promise<void> = Promise.resolve();
 
+/** A hand-over that failed (offline, server down), kept until a later one gets through. */
+let pending: { talk: boolean } | null = null;
+
 async function send(opts: { talk?: boolean }): Promise<void> {
   if (!relayConfig.enabled || isGuest() || isKidMode(session.profile)) return;
+  const talk = opts.talk === true || pending?.talk === true;
   try {
     const profileId = activeId();
     const sync = adapter();
     for (const peer of (await listPeers(await getDb(), profileId)).filter(reachable)) {
       const plain = JSON.parse(JSON.stringify(peer)) as Peer;
       await sync.pushSnapshot(profileId, plain);
-      if (opts.talk) await sync.notify(profileId, plain, 'talk');
+      if (talk) await sync.notify(profileId, plain, 'talk');
     }
+    pending = null;
   } catch {
-    // Offline or the server is down: the person can still send by hand from the people page.
+    pending = { talk };
   }
+}
+
+/** Sends again what an earlier offline or failed hand-over left behind; no-op when nothing waits. */
+export function resendPending(): Promise<void> {
+  return pending ? shareOut() : Promise.resolve();
 }
 
 /**

@@ -136,3 +136,28 @@ test('an area on a quick log shows in stats and as "about work" for the partner'
   await expect(card.getByTestId('not-about-you')).toBeVisible();
   await context.close();
 });
+
+test('pairing again under the same name replaces the old pairing', async ({ page: a, browser }, info) => {
+  const phone = async (): Promise<Page> => {
+    const p = await (await browser.newContext({ baseURL: info.project.use.baseURL, viewport: a.viewportSize() })).newPage();
+    await p.addLocatorHandler(p.getByTestId('firstrun-skip'), (skip) => skip.click());
+    await p.emulateMedia({ reducedMotion: 'reduce' });
+    await p.goto('/#/people');
+    await p.getByTestId('people-mine').click();
+    return p;
+  };
+  await a.emulateMedia({ reducedMotion: 'reduce' });
+  await a.goto('/#/people');
+  await a.getByTestId('people-file').setInputFiles(await saveCode(await phone()));
+  await a.getByTestId('people-confirm').getByLabel('Name').fill('Bea');
+  await a.getByRole('button', { name: 'Add', exact: true }).click();
+  await expect(a.locator('.peer')).toHaveCount(1);
+
+  // Bea on a new phone: same name, new key; the confirm offers to replace.
+  await a.getByTestId('people-file').setInputFiles(await saveCode(await phone()));
+  await a.getByTestId('people-confirm').getByLabel('Name').fill('Bea');
+  await expect(a.getByTestId('people-replace').getByRole('checkbox')).toBeChecked();
+  await a.getByRole('button', { name: 'Add', exact: true }).click();
+  await expect(a.getByTestId('people-status')).toHaveText('Paired. Now let them scan your code too.');
+  await expect(a.locator('.peer')).toHaveCount(1);
+});

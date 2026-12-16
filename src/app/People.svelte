@@ -47,6 +47,11 @@
   let pending = $state<PairingCard | null>(null);
   let pendingName = $state('');
   let pendingCode = $state('');
+  let replaceOld = $state(true);
+  /** An earlier pairing under the same name but another key: probably the same person on a new phone. */
+  const sameName = $derived(
+    pending ? peers.find((p) => p.peerId !== pending!.id && p.name.trim().toLowerCase() === pendingName.trim().toLowerCase()) : undefined,
+  );
   /** Safety codes of the paired people, by peer id. */
   let codes = $state<Record<string, string>>({});
   let removing = $state<string | null>(null);
@@ -217,8 +222,12 @@
 
   async function addPending(): Promise<void> {
     if (!pending || !pendingName.trim()) return;
-    await savePeer(await getDb(), activeId(), $state.snapshot(pending), pendingName);
+    const db = await getDb();
+    const old = sameName && replaceOld ? sameName : undefined;
+    await savePeer(db, activeId(), $state.snapshot(pending), pendingName);
+    if (old) await deletePeer(db, old.id);
     pending = null;
+    replaceOld = true;
     status = t('people.added');
     await load();
   }
@@ -319,6 +328,12 @@
           {t('people.name')}
           <input bind:value={pendingName} maxlength="40" autocomplete="off" />
         </label>
+        {#if sameName}
+          <label class="check" data-testid="people-replace">
+            <input type="checkbox" bind:checked={replaceOld} />
+            {fill(t('people.replace'), { name: sameName.name })}
+          </label>
+        {/if}
         <div class="actions">
           <button type="submit" class="btn" disabled={!pendingName.trim()}>{t('people.add')}</button>
           <button type="button" class="btn soft" onclick={() => (pending = null)}>{t('people.cancel')}</button>
@@ -655,6 +670,12 @@
     flex-direction: column;
     gap: 0.2rem;
     padding-top: 0.3rem;
+  }
+  .check {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
   }
   .field {
     display: flex;
