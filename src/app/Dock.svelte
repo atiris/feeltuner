@@ -4,7 +4,7 @@
   import { currentRoute } from './router.svelte';
   import { routeHref, type Route } from './routes';
   import { currentStage, gfx } from './stage.svelte';
-  import { dock } from './dock-state.svelte';
+  import { dock, markOpened } from './dock-state.svelte';
   import { chooseSide } from './profile-state.svelte';
   import {
     MENU_REACH,
@@ -224,6 +224,7 @@
   async function openMenu(): Promise<void> {
     labelSizes = labelEls.map((el) => ({ w: el.offsetWidth, h: el.offsetHeight }));
     dock.open = true;
+    markOpened();
     await tick();
     menu?.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
   }
@@ -236,6 +237,7 @@
 
   /** Long press on the drop opens the quick log. */
   function openQuickLog(): void {
+    markOpened();
     navigator.vibrate?.(10);
     goTo('log', { x, y }, 'var(--c-approach)');
   }
@@ -424,6 +426,7 @@
     aria-expanded={dock.open}
     aria-controls="dock-menu"
     data-side={dock.side}
+    class:pulse={!dock.opened}
     style:width="{hit}px"
     style:height="{hit}px"
     style:transform="translate({x - hit / 2}px, {y - hit / 2}px)"
@@ -452,6 +455,10 @@
 </div>
 
 <style>
+  /* Out of the flow: an inline svg, even 0x0, adds a line below the page and a scrollbar. */
+  .defs {
+    position: absolute;
+  }
   .dock {
     position: fixed;
     inset: 0;
@@ -471,6 +478,31 @@
     touch-action: none;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
+  }
+  /* Until the drop is first opened, a soft ring keeps leaving it: "touch me". */
+  .drop.pulse::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 2px solid rgb(255 255 255 / 0.55);
+    opacity: 0;
+    pointer-events: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .drop.pulse::before {
+      animation: drop-pulse 2.4s var(--ease-out) 1s infinite;
+    }
+    @keyframes drop-pulse {
+      from {
+        transform: scale(0.46);
+        opacity: 0.8;
+      }
+      to {
+        transform: scale(1.15);
+        opacity: 0;
+      }
+    }
   }
   .face {
     width: 100%;

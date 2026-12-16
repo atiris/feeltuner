@@ -15,7 +15,8 @@
   import { onMount, type Component } from 'svelte';
 
   /** Views load on first visit, so the initial bundle only holds the shell. */
-  const views: Partial<Record<Route, () => Promise<{ default: Component }>>> = {
+  const views: Record<Route, () => Promise<{ default: Component }>> = {
+    '': () => import('./Home.svelte'),
     tune: () => import('./Tune.svelte'),
     sandbox: () => import('./Sandbox.svelte'),
     lab: () => import('./Lab.svelte'),
@@ -72,19 +73,15 @@
   <!-- A profile switch rebuilds the views so none keeps the previous profile's data. -->
   {#key session.profile.id}
   {#if currentRoute() === 'tune' || currentRoute() === 'sandbox'}
-    {#await views[currentRoute()]!() then { default: View }}
+    {#await views[currentRoute()]() then { default: View }}
       <View />
     {/await}
   {:else}
     <main data-route={currentRoute() || 'home'}>
-      <h2>{t(titleKey[currentRoute()])}</h2>
-      {#if views[currentRoute()]}
-        {#await views[currentRoute()]!() then { default: View }}
-          <View />
-        {/await}
-      {:else}
-        <p class="empty">{t('shell.comingSoon')}</p>
-      {/if}
+      <h2 class:sr-only={currentRoute() === ''}>{t(titleKey[currentRoute()])}</h2>
+      {#await views[currentRoute()]() then { default: View }}
+        <View />
+      {/await}
     </main>
   {/if}
   {/key}
@@ -141,8 +138,7 @@
     font-size: var(--fs-0);
     color: var(--c-calm);
   }
-  .tagline,
-  .empty {
+  .tagline {
     margin: 0;
     color: var(--text-dim);
   }
@@ -150,6 +146,11 @@
     flex: 1;
     /* Room for the docked drop below the content. */
     padding-bottom: 9rem;
+  }
+  /* Home's pond takes the room left between its prompt and the drop. */
+  main[data-route='home'] {
+    display: flex;
+    flex-direction: column;
   }
   /* Desktop: flows sit in a centred column, the city map uses the full width. */
   @media (min-width: 900px) {

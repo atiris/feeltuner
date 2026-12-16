@@ -12,7 +12,7 @@ test.describe('shell', () => {
 
     await page.goto('/');
     await expect(page.locator('html')).toHaveAttribute('lang', 'sk');
-    await expect(page.getByRole('heading', { name: 'Domov' })).toBeVisible();
+    await expect(page.getByText('Ako sa cítiš? Ťukni na kvapku.')).toBeVisible();
 
     await page.evaluate(async () => {
       await navigator.serviceWorker.ready;
