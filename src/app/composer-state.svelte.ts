@@ -9,6 +9,9 @@ import { markOpened } from './dock-state.svelte';
 import { conceptLab, currentStage, field, gfx } from './stage.svelte';
 import { familyLab, type Lab } from '../gfx/color';
 
+/** The search panel's two ways to a feeling. */
+export type SearchMode = 'questions' | 'filter';
+
 /** The composer's reactive state (plan 44); its layers live in `domain/composer`, its geometry in `composer-math`. */
 export const composer = $state<{
   open: boolean;
@@ -27,6 +30,8 @@ export const composer = $state<{
   moreAreas: boolean;
   /** The overlay that is open over the arc. */
   panel: 'body' | 'note' | 'search' | 'meaning' | null;
+  /** The search panel's tab when it opens. */
+  search: SearchMode;
   /** Feelings the search found; the arc shows only these while any. */
   found: string[];
   /** The filter chips chosen in the search panel. */
@@ -43,6 +48,7 @@ export const composer = $state<{
   context: emptyContext(),
   moreAreas: false,
   panel: null,
+  search: 'questions',
   found: [],
   filter: [],
   screen: { vw: 0, vh: 0, safe: { top: 0, right: 0, bottom: 0, left: 0 } },
@@ -66,12 +72,19 @@ const fresh = () => ({
   context: emptyContext(),
   moreAreas: false,
   panel: null,
+  search: 'questions' as SearchMode,
   found: [],
   filter: [],
 });
 
 /** Opens the composer over the current view; the view's pools are veiled until it closes. */
 export const openComposer = (): void => open(false);
+
+/** Opens the composer straight in its search panel, on the questions or the filter. */
+export function openSearch(mode: SearchMode): void {
+  open(false);
+  Object.assign(composer, { panel: 'search', search: mode });
+}
 
 /** Opens the composer in the sandbox mode: it never saves. */
 export const openSandbox = (): void => open(true);

@@ -38,9 +38,15 @@ Touches: `src/app/dock-math.ts` (+ test), `src/app/Dock.svelte`, `src/app/dock-s
       New keys `district.*.line`/`kidLine`, `home.city.*`. Home's today pond is gone
       (its pools would merge into the district pool on the shared field); HomeDrops stay.
       A quick log re-keys HomeCity. e2e: field.spec's pond test became the home-city test.
-- [ ] Beads in Misty's row: search and filter left, help right (44 px glass, 64 px
+- [x] Beads in Misty's row: search and filter left, help right (44 px glass, 64 px
       apart from Misty's edge). Search/filter open `SearchPanel` in that mode (add a
       `mode` prop); a found feeling opens the composer with it marked. Help opens `#/help`.
+      Done: beads live in `Dock.svelte`, only on home with the composer closed, placed
+      at `beadPoints(dockPoint(...))` (the rest point, they do not follow a drag).
+      `openSearch(mode)` in composer-state opens the composer straight in the panel
+      (`composer.search` holds the tab); `focusFirst` focuses an open panel first.
+      e2e: dock.spec bead test. `composer-search.spec` fails on mobile already before
+      this change (panel over the found drops since step 1) - backlog P2, plan 52.
 - [ ] Specs: rewrite `product.md` 1. and `liquid-interaction.md` The Drop for the centred
       dock; remove the backlog lines about the menu covering home drops and the composer
       crowding the corner if this fixes them.

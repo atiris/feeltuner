@@ -261,9 +261,11 @@
 
   let root: HTMLElement | undefined = $state();
 
+  /** The open panel first (the composer may open straight into search), else the marked drop or the first choice. */
   async function focusFirst(): Promise<void> {
     await tick();
-    root?.querySelector<HTMLElement>('[data-role="marked"], [data-role="choice"]')?.focus();
+    const panel = composer.panel ? root?.querySelector<HTMLElement>('.panel button') : null;
+    (panel ?? root?.querySelector<HTMLElement>('[data-role="marked"], [data-role="choice"]'))?.focus();
   }
 
   function buttons(): HTMLButtonElement[] {
@@ -320,6 +322,7 @@
   }
 
   function openSearch(): void {
+    composer.search = composer.filter.length ? 'filter' : 'questions';
     composer.panel = 'search';
     void tick().then(() => root?.querySelector<HTMLElement>('.panel button')?.focus());
   }
@@ -563,7 +566,7 @@
     {#if composer.sandbox}<p class="tag" data-role="sandbox-tag">{t('composer.sandbox')}</p>{/if}
 
     {#if composer.panel === 'search'}
-      <SearchPanel onclose={closePanel} />
+      <SearchPanel mode={composer.search} onclose={closePanel} />
     {:else if composer.panel === 'meaning'}
       <div class="panel meaning" role="group" aria-label={t('composer.meaning')} data-role="meaning">
         {#each pouredConcepts as id (id)}

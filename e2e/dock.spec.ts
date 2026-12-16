@@ -62,6 +62,35 @@ test('Misty rests centred, the menu button top right cascades the three places, 
   expect(errors).toEqual([]);
 });
 
+test('the beads in Misty\'s row open search, filter and help', async ({ page }) => {
+  await page.goto('/');
+  const misty = (await page.getByRole('button', { name: 'Misty' }).boundingBox())!;
+  const row = misty.y + misty.height / 2;
+  for (const name of ['Find a feeling', 'Filter feelings', 'Help']) {
+    const box = (await page.getByRole('button', { name, exact: true }).boundingBox())!;
+    expect(Math.abs(box.y + box.height / 2 - row)).toBeLessThan(1);
+    expect(box.width).toBe(44);
+  }
+
+  await page.getByRole('button', { name: 'Filter feelings' }).click();
+  const dialog = page.getByRole('dialog', { name: 'New entry' });
+  await expect(dialog.getByRole('tab', { name: 'Filter' })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('button', { name: 'Help', exact: true })).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Find a feeling' }).click();
+  await expect(dialog.getByRole('tab', { name: 'Questions' })).toHaveAttribute('aria-selected', 'true');
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Help', exact: true }).click();
+  await expect(page).toHaveURL(/#\/help$/);
+  await expect(page.getByRole('button', { name: 'Find a feeling' })).toHaveCount(0);
+});
+
 test('the profile page keeps a feature switched off hidden', async ({ page }) => {
   await page.goto('/#/me');
   await page.getByTestId('me-tuning').locator('summary').click();

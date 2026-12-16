@@ -12,6 +12,6 @@ Search before adding; an entry is worked only when it is named.
 - [P3] Stale profile hint — `profiles.openHint` says "press and hold Misty to switch profile", but Misty has no long press (plan 44 removed it)
 - [P2] Open menu covers the home feeling drops on a phone — at 390x844 the top bud (Settings) of the cascade in `src/app/dock-math.ts` `menuLayout` lands on the "Na začiatok" drops and their labels; for plan 43's menu restructure
 - [P2] Composer crowds the bottom corner on desktop — at 1440x900 `src/app/composer-math.ts` keeps Misty near his corner and fixed 84 px arcs, so the drops fill ~600 px of a wide screen with small labels; scale the pull, arcs and label size with the viewport (visual review, plan 44)
-- [P3] Look of the composer search panel at 390x844 and 1440x900 not reviewed with the Playwright MCP - src/app/SearchPanel.svelte covers the top ~46% of the screen; check it does not hide the arc (plan 46)
+- [P2] Composer search panel overlaps the arc at 390x844 - with Misty centred (plan 50) the found drops sit under `src/app/SearchPanel.svelte` and intercept its filter chips, so `e2e/composer-search.spec.ts` fails on mobile; plan 52 moves the composer, check it there (plan 46, 50)
 - [P3] Entry saved right after a full reload gets share level private - `defaultShare()` may read the profile before it has loaded; found by e2e that reloaded and logged at once.
 - [P2] Backup import accepts only en/sk as a profile language — `src/data/backup.ts` line ~134 hardcodes the codes; use the locale registry `src/content/locales` (plan 40)

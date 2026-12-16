@@ -2,21 +2,24 @@
   import { Tune, maxQuestions, type DontKnow } from '../domain/tune';
   import { FILTER_GROUPS, filterConcepts, toggleFilter, type FilterId } from '../domain/filter';
   import type { Question } from '../domain/model';
-  import { composer, mark } from './composer-state.svelte';
+  import { composer, mark, type SearchMode } from './composer-state.svelte';
   import { dock } from './dock-state.svelte';
   import { conceptLabel } from './concept-label';
   import { t, type MessageKey } from './i18n.svelte';
 
   interface Props {
+    /** The tab the panel opens on. */
+    mode: SearchMode;
     /** Closes the panel; the found feelings stay on the arc. */
     onclose: () => void;
   }
-  let { onclose }: Props = $props();
+  let { mode, onclose }: Props = $props();
 
   const msg = (key: string): string => t(key as MessageKey);
   const audience = $derived(dock.kids ? 'kid' : 'adult');
 
-  let tab = $state<'questions' | 'filter'>(composer.filter.length ? 'filter' : 'questions');
+  // svelte-ignore state_referenced_locally
+  let tab = $state<SearchMode>(mode);
 
   // ---- Questions: the Tune engine, one answer at a time.
   // svelte-ignore state_referenced_locally

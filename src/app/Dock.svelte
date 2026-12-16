@@ -7,10 +7,10 @@
   import { dock, readSafeInsets } from './dock-state.svelte';
   import { OWNER_ID } from '../domain/profile';
   import { session } from './session.svelte';
-  import { clampToScreen, dockPoint, eyeOffset, mouthPath, rubberBand, type Insets } from './dock-math';
+  import { BEAD, beadPoints, clampToScreen, dockPoint, eyeOffset, mouthPath, rubberBand, type Insets } from './dock-math';
   import { stepSpring, type SpringState } from '../gfx/spring';
   import { MISTY_SCALE } from './composer-math';
-  import { composer, composerGeometry, composing, openComposer, pourMarked } from './composer-state.svelte';
+  import { composer, composerGeometry, composing, openComposer, openSearch, pourMarked } from './composer-state.svelte';
   import { pourable } from '../domain/composer';
   import { chooserOf, conceptAt, conceptOfFocus, hint, type HintTarget } from './concept-hint.svelte';
   import ConceptCard from './ConceptCard.svelte';
@@ -36,6 +36,13 @@
       icon: 'M9 12m-5 0a5 5 0 1 0 10 0a5 5 0 1 0-10 0M15 12m-5 0a5 5 0 1 0 10 0a5 5 0 1 0-10 0',
     },
   ];
+
+  /** Glass beads in Misty's row on home: two ways into the search panel, and help. */
+  const BEADS = [
+    { id: 'search', key: 'composer.search.label', icon: 'M10.5 10.5m-6 0a6 6 0 1 0 12 0a6 6 0 1 0-12 0M15 15l5 5' },
+    { id: 'filter', key: 'home.bead.filter', icon: 'M4 6h16M7 12h10M10 18h4' },
+    { id: 'help', key: 'nav.help', icon: 'M9.2 9a2.9 2.9 0 1 1 3.9 2.7c-.7.3-1.1.9-1.1 1.6v.7M12 17.5v.01' },
+  ] as const;
 
   /** The first item names the profile in use. */
   const labelOf = (key: MessageKey | null): string =>
@@ -85,6 +92,14 @@
   /** While the composer is open Misty glides toward the centre. */
   const home = $derived(composing() ? composerGeometry().misty : dockPoint(vw, vh, radius, safe));
   const eyes = $derived(eyeOffset(pointer.x - x, pointer.y - y, radius * 0.1));
+  const beads = $derived(beadPoints(dockPoint(vw, vh, radius, safe), radius, vw, safe));
+
+  function bead(id: (typeof BEADS)[number]['id']): void {
+    closeMenu();
+    if (id === 'help') openRoute('help');
+    else openSearch(id === 'search' ? 'questions' : 'filter');
+  }
+
   /** Misty asks to be filled while a pourable drop is marked. */
   const fill = $derived(composing() && pourable(composer.marked));
 
@@ -401,6 +416,22 @@
   </div>
   {/if}
 
+  {#if !composer.open && currentRoute() === ''}
+    {#each BEADS as b (b.id)}
+      <button
+        class="bead"
+        type="button"
+        data-bead={b.id}
+        aria-label={t(b.key)}
+        style:left="{beads[b.id].x - BEAD / 2}px"
+        style:top="{beads[b.id].y - BEAD / 2}px"
+        onclick={() => bead(b.id)}
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d={b.icon} /></svg>
+      </button>
+    {/each}
+  {/if}
+
   <button
     class="drop"
     type="button"
@@ -567,6 +598,23 @@
     flex-direction: column;
     align-items: flex-end;
     gap: 0.6rem;
+  }
+  .bead {
+    position: absolute;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    display: grid;
+    place-items: center;
+    border: 1px solid rgb(255 255 255 / 0.3);
+    border-radius: 50%;
+    background: color-mix(in oklab, var(--ink-0) 35%, transparent);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25);
+    backdrop-filter: blur(6px);
+    color: var(--text);
+    pointer-events: auto;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
   }
   .burger {
     width: 44px;
