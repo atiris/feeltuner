@@ -19,8 +19,23 @@ export interface OpenItem {
   peer: Peer;
 }
 
-/** Who this profile is paired with and what from them waits for an answer; `arrived` counts the pulls that brought something, so an open page knows to reload. */
-export const news = $state<{ peers: number; open: OpenItem[]; arrived: number }>({ peers: 0, open: [], arrived: 0 });
+/**
+ * Who this profile is paired with and what from them waits for an answer; `arrived` counts the pulls
+ * that brought something, so an open page knows to reload; `dropped` lists the profiles whose pull threw
+ * away something that could not be read, until the People page has told the person.
+ */
+export const news = $state<{ peers: number; open: OpenItem[]; arrived: number; dropped: string[] }>({
+  peers: 0,
+  open: [],
+  arrived: 0,
+  dropped: [],
+});
+
+/** Notes what one relay pull of a profile brought, for whichever page is open. */
+export function notePulled(profileId: string, got: { kind: string }[]): void {
+  if (got.some((r) => r.kind === 'snapshot' || r.kind === 'talk')) news.arrived++;
+  if (got.some((r) => r.kind === 'invalid') && !news.dropped.includes(profileId)) news.dropped.push(profileId);
+}
 
 const allowed = (): boolean => !isGuest() && !isKidMode(session.profile);
 
@@ -61,8 +76,8 @@ export async function pullNews(): Promise<void> {
   await resendPending();
   try {
     if (relayConfig.enabled) {
-      const got = await adapter().pullSnapshots(activeId());
-      if (got.some((r) => r.kind === 'snapshot' || r.kind === 'talk')) news.arrived++;
+      const id = activeId();
+      notePulled(id, await adapter().pullSnapshots(id));
     }
   } catch {
     // Offline or the server is down: the next round tries again.

@@ -26,7 +26,7 @@
   import { reachable, shareOut } from './share-out';
   import { getNeedsStatus, setNeedsStatus } from '../data/share';
   import { cleanNeeds } from '../domain/share';
-  import { news, refreshNews } from './people-news.svelte';
+  import { news, notePulled, refreshNews } from './people-news.svelte';
   import QrCode from './QrCode.svelte';
   import QrScan from './QrScan.svelte';
   import { activeId, isGuest, session } from './session.svelte';
@@ -98,21 +98,28 @@
   async function pull(): Promise<void> {
     if (!relayConfig.enabled) return;
     try {
-      const got = await adapter().pullSnapshots(activeId());
-      if (got.some((r) => r.kind === 'snapshot' || r.kind === 'talk')) await load();
-      if (got.some((r) => r.kind === 'invalid')) status = t('people.relayUnreadable');
+      const id = activeId();
+      notePulled(id, await adapter().pullSnapshots(id));
     } catch (e) {
       // Offline or the server is down: the next round tries again; a wrong clock needs the person.
       if (e instanceof RelayError && e.status === 401 && e.message === 'stale') status = t('people.clock');
     }
   }
 
-  // Something arrived through the app's own pull: show it without waiting for this page's.
+  // Something arrived through either pull: show it without waiting for the next one.
   let seen = news.arrived;
   $effect(() => {
     if (news.arrived !== seen) {
       seen = news.arrived;
       void load();
+    }
+  });
+  // Something from the server could not be read, also before this page opened: say so once.
+  $effect(() => {
+    const at = news.dropped.indexOf(activeId());
+    if (at >= 0) {
+      news.dropped.splice(at, 1);
+      status = t('people.relayUnreadable');
     }
   });
 

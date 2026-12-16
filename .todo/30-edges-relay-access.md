@@ -51,6 +51,11 @@ Fix the findings F08-F13 of scenario 5 by root cause, then re-run the whole scen
       `preview` in `Journal.svelte`, `cleanEntry`/`cleanEvent` in `src/data/backup.ts`.
       Fixed: `cutText` in `domain/entry.ts` (never ends in half a surrogate pair) for the
       preview and every note cap (import, snapshot, talks, intimate).
+- [x] F15 P2 (re-run) - F13 only half held: when the app's news pull (at start or every
+      minute) took the tampered item first, it was dropped without a word. Where: P04 A11,
+      `pullNews` in `people-news.svelte.ts`. Fixed: both pulls report through `notePulled`;
+      `news.dropped` lists profiles with an untold drop, the People page says it once
+      (also when the drop happened before it opened, never for another profile).
 
 Checked fine (P04, P05): removed Peter gets nothing more (relay held nothing new for him,
 his view keeps the older state), Tomas and Zuzana get every share; a replayed older
