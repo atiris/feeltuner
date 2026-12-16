@@ -43,21 +43,6 @@
     flex-wrap: wrap;
     gap: 0.4rem;
   }
-  .chip {
-    min-height: 2.75rem;
-    padding: 0 0.9rem;
-    font: inherit;
-    font-size: var(--fs-0);
-    color: var(--text);
-    border-radius: 999px;
-    border: 1px solid rgb(255 255 255 / 0.22);
-    background: none;
-    cursor: pointer;
-  }
-  .chip[aria-checked='true'] {
-    background: rgb(255 255 255 / 0.16);
-    border-color: var(--c-calm);
-  }
   .hint {
     margin: 0;
     color: var(--text-dim);

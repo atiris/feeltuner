@@ -127,11 +127,6 @@
     color: var(--text);
   }
   .step[aria-selected='true'],
-  .chip[aria-pressed='true'] {
-    color: var(--text);
-    border-color: var(--c-calm);
-    background: color-mix(in oklab, var(--c-calm) 22%, var(--ink-0));
-  }
   .control {
     display: flex;
     flex-wrap: wrap;

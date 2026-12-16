@@ -121,11 +121,6 @@
     cursor: pointer;
   }
   .chip[aria-checked='true'],
-  .chip[aria-pressed='true'] {
-    color: var(--ink-0);
-    background: var(--text);
-    border-color: transparent;
-  }
   .send:disabled {
     opacity: 0.35;
     cursor: default;

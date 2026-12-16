@@ -325,21 +325,6 @@
     margin: 0;
     padding: 0;
   }
-  .chip {
-    min-height: 2.75rem;
-    padding: 0.4rem 0.9rem;
-    font: inherit;
-    font-size: var(--fs-0);
-    color: var(--text);
-    border-radius: 999px;
-    border: 1px solid rgb(255 255 255 / 0.2);
-    background: rgb(255 255 255 / 0.06);
-    cursor: pointer;
-  }
-  .chip[aria-pressed='true'] {
-    border-color: rgb(255 255 255 / 0.55);
-    background: rgb(255 255 255 / 0.14);
-  }
   .chip.mark {
     background: var(--fill);
     color: var(--ink-0);

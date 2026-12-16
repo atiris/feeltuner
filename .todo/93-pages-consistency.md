@@ -18,8 +18,12 @@ EntrySheet, Sheet), `src/app/kinds/*`, `src/app/theme.css`, `e2e/`.
 - [ ] Replace every local card/chip/button/input recipe with the global classes; delete the
       local CSS (zero copies left: grep for `rgb(255 255 255 / 0.` outside theme.css should
       only hit the liquid/gfx code). Buttons done (every local `.btn`/`.btn.soft`/`.pill` copy
-      deleted, `soft` class dropped); cards, chips (`.chip.soft` copies), inputs open.
-- [ ] One selected state (primary look) - drop the teal and white-0.25 variants.
+      deleted, `soft` class dropped); chips done (local `.chip`, selected and disabled copies
+      deleted; theme `.chip` also reads `.on` and `aria-checked`; SourceChips plus/minus and
+      the Home/BodyAfter/BodyRecord chip-like buttons keep local rules, still open); cards
+      and inputs open.
+- [ ] One selected state (primary look) - drop the teal and white-0.25 variants (chips done;
+      toggles, tabs, Dock/menu rows, BodyMap, PinPad, Compass open).
 - [ ] Known defects, all done except the Settings last fold behind the bead row (check live,
       bottom padding = bead row height): Me lists "Ja" twice (header card removed); Settings fold titles bigger than the page title
       and the last fold hidden behind the bead row (bottom padding = bead row height);

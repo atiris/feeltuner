@@ -295,24 +295,7 @@
     flex-wrap: wrap;
     gap: 0.4rem;
   }
-  .chip {
-    min-height: 2.5rem;
-    padding: 0 0.95rem;
-    font: inherit;
-    color: var(--text);
-    border: 1px solid rgb(255 255 255 / 0.3);
-    border-radius: 999px;
-    background: transparent;
-    cursor: pointer;
-  }
   .chip.soft {
     opacity: 0.75;
-  }
-  .chip[aria-pressed='true'] {
-    color: var(--ink-0);
-    background: var(--text);
-  }
-  .chip:disabled {
-    opacity: 0.35;
   }
 </style>

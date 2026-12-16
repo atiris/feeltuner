@@ -198,10 +198,17 @@ a {
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
-.chip[aria-pressed='true'] {
+.chip[aria-pressed='true'],
+.chip[aria-checked='true'],
+.chip.on {
   border-color: transparent;
   background: var(--glass-strong);
   color: var(--glass-ink);
+}
+
+.chip:disabled {
+  opacity: 0.4;
+  cursor: default;
 }
 
 /* Segmented tabs: a pill track, the selected segment a primary thumb. */

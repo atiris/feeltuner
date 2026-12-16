@@ -411,16 +411,6 @@
     font-size: var(--fs-1);
     line-height: 1.4;
   }
-  .chip {
-    font: inherit;
-    color: var(--text);
-    min-height: 2.75rem;
-    padding: 0 1.1rem;
-    border-radius: 999px;
-    border: 1px solid rgb(255 255 255 / 0.25);
-    background: rgb(255 255 255 / 0.08);
-    cursor: pointer;
-  }
   .head {
     display: flex;
     flex-direction: column;

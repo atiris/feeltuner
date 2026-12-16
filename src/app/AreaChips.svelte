@@ -103,22 +103,6 @@
     flex-wrap: wrap;
     gap: 0.4rem;
   }
-  .chip {
-    min-height: 2.75rem;
-    padding: 0 0.9rem;
-    font: inherit;
-    font-size: var(--fs-0);
-    color: var(--text);
-    border-radius: 999px;
-    border: 1px solid rgb(255 255 255 / 0.22);
-    background: rgb(255 255 255 / 0.07);
-    cursor: pointer;
-  }
-  .chip.on {
-    color: var(--ink-0);
-    background: var(--text);
-    border-color: transparent;
-  }
   .chip.soft {
     border-style: dashed;
   }
