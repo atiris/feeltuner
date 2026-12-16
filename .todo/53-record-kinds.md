@@ -58,13 +58,15 @@ new `src/app/kinds/DayRecord.svelte`, `src/app/JournalEntries.svelte`, tests.
       source itself is composer state only (the entry keeps areas); the bubble chip names
       the answer ("My body"), for around the areas. Kids keep their own areas behind the
       same "where from" drop, without sources; the sandbox never asks.
-- [ ] Day: a row per chosen area, ten digit beads 0-9 (one tap), a note bead opening one
+- [x] Day: a row per chosen area, ten digit beads 0-9 (one tap), a note bead opening one
       line; it opens on today's record when one exists, with a date step back for a
       missed day. Fine-tuning gets the area list.
       Done with the composer step: rows, digits (a second tap clears), note bead, today's
-      record loads, date steps back and forward (not past today). Open: the Fine-tuning
-      area list (`Me.svelte`, `OFFERED_DAY_AREAS`, profile `dayAreas` via `patchActive`);
-      at 390x844 five rows overflow the panel by ~36 px and scroll - tighten the row.
+      record loads, date steps back and forward (not past today). Fine-tuning: toggle
+      chips under the feature switches (`chooseDayArea` in `profile-state`), `overall`
+      shown on and disabled; removing every area stores `['overall']`, so the defaults
+      do not come back. Row head is 1.3rem with the note bead overflowing it by negative
+      margin (hit area kept): five rows fit the panel at 390x844 without scrolling.
 - [ ] Journal shows a small kind badge and a one-line summary for body and day entries
       (day: overall digit + the area digits); Patterns get a line per day area over
       time; districts and feeling stats count only entries with feelings; snapshots

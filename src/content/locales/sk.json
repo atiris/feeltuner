@@ -1850,5 +1850,7 @@
   "me.feature.intimate": "Intímny denník",
   "me.feature.family": "Rodinný režim",
   "me.feature.sound": "Zvuk",
-  "me.feature.reminders": "Pripomienky"
+  "me.feature.reminders": "Pripomienky",
+  "me.dayAreas": "Čo hodnotíš na svojom dni",
+  "me.dayAreas.hint": "Celkový dojem je tam vždy."
 }

@@ -1850,5 +1850,7 @@
   "me.feature.intimate": "Intimate diary",
   "me.feature.family": "Family mode",
   "me.feature.sound": "Sound",
-  "me.feature.reminders": "Reminders"
+  "me.feature.reminders": "Reminders",
+  "me.dayAreas": "What you rate in your day",
+  "me.dayAreas.hint": "All in all is always there."
 }

@@ -1,6 +1,7 @@
 import { getDb } from '../data/db';
 import { latestMood } from '../data/entries';
 import * as store from '../data/profiles';
+import { dayAreasOf, type DayArea } from '../domain/day';
 import { GUEST_ID, OWNER_ID, isKidMode, type Feature, type Profile } from '../domain/profile';
 import type { ShareLevel } from '../domain/share';
 import { dock } from './dock-state.svelte';
@@ -64,7 +65,13 @@ export const chooseFeature = (feature: Feature, on: boolean): Promise<void> => {
   return patchActive({ off: on ? rest : [...rest, feature] });
 };
 
-export const chooseLanguage = async (setting: LangSetting): Promise<void> => {
+/** Adds or removes an area of the day record; `overall` always stays. */
+export const chooseDayArea = (area: DayArea, on: boolean): Promise<void> => {
+  const rest = dayAreasOf(session.profile.dayAreas).filter((a) => a !== area);
+  return patchActive({ dayAreas: on ? dayAreasOf([...rest, area]) : rest });
+};
+
+export const chooseLanguage =async (setting: LangSetting): Promise<void> => {
   await applyLangSetting(setting);
   await patchActive({ language: setting });
 };

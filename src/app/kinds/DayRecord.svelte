@@ -118,6 +118,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    height: 1.3rem;
   }
   .name {
     font-size: var(--fs-0);
@@ -169,6 +170,7 @@
   .note-bead {
     width: 2rem;
     height: 2rem;
+    margin-block: -0.35rem;
     border-color: transparent;
     background: none;
     color: var(--text-dim);

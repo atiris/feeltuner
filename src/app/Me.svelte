@@ -11,7 +11,8 @@
   import { t, type MessageKey } from './i18n.svelte';
   import LiquidToggle from './LiquidToggle.svelte';
   import Profiles from './Profiles.svelte';
-  import { chooseFeature, featureOn } from './profile-state.svelte';
+  import { OFFERED_DAY_AREAS, dayAreasOf } from '../domain/day';
+  import { chooseDayArea, chooseFeature, featureOn } from './profile-state.svelte';
   import { activeId, isGuest, session } from './session.svelte';
   import { dock } from './dock-state.svelte';
 
@@ -21,6 +22,7 @@
     tune: 'M4 8h9m4 0h3M4 16h3m4 0h9M16 8m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0M8 16m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0',
   };
 
+  const dayAreas = $derived(dayAreasOf(session.profile.dayAreas));
   const name = $derived(session.profile.id === OWNER_ID && !session.profile.name ? t('profiles.me') : session.profile.name);
 
   /** What the journal says about the profile: entries, the feelings logged most, the district it stands in. */
@@ -100,6 +102,22 @@
         />
       </div>
     {/each}
+    <p class="label">{t('me.dayAreas')}</p>
+    <p class="muted">{t('me.dayAreas.hint')}</p>
+    <div class="chips" data-testid="me-day-areas">
+      {#each OFFERED_DAY_AREAS as area (area)}
+        {@const on = dayAreas.includes(area)}
+        <button
+          type="button"
+          class="chip"
+          class:on
+          aria-pressed={on}
+          data-area={area}
+          disabled={area === 'overall'}
+          onclick={() => void chooseDayArea(area, !on)}>{t(`day.area.${area}` as MessageKey)}</button
+        >
+      {/each}
+    </div>
   </details>
 
   <button type="button" class="welcome" onclick={openFirstRun}>{t('settings.welcome')}</button>
@@ -167,6 +185,36 @@
     justify-content: space-between;
     gap: 1rem;
     min-height: 2.75rem;
+  }
+  .label {
+    margin-top: 0.8rem;
+    font-weight: 600;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.5rem;
+  }
+  .chip {
+    min-height: 2.75rem;
+    padding: 0 0.9rem;
+    font: inherit;
+    font-size: var(--fs-0);
+    color: var(--text);
+    border-radius: 999px;
+    border: 1px solid rgb(255 255 255 / 0.22);
+    background: rgb(255 255 255 / 0.07);
+    cursor: pointer;
+  }
+  .chip.on {
+    color: var(--ink-0);
+    background: var(--text);
+    border-color: transparent;
+  }
+  .chip:disabled {
+    cursor: default;
+    opacity: 0.75;
   }
   .welcome {
     display: block;
