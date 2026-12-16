@@ -1,4 +1,4 @@
-import { expect, gotoMe, gotoSettings, logFeeling, test } from './fixtures';
+import { expect, gotoMe, gotoSettings, logFeeling, test, type Page } from './fixtures';
 
 test('the backup goes to own storage, and a wiped phone restores it on first run', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -40,6 +40,61 @@ test('the backup goes to own storage, and a wiped phone restores it on first run
   // The restored device goes on backing up with the same password.
   await gotoSettings(page);
   await expect(page.getByTestId('storage-last')).toBeVisible();
+});
+
+/** Saves the code on screen as a file and returns its path. */
+async function saveCode(page: Page): Promise<string> {
+  const [download] = await Promise.all([page.waitForEvent('download'), page.getByTestId('people-save').click()]);
+  return download.path();
+}
+
+async function addPeer(page: Page, file: string, name: string): Promise<void> {
+  await page.getByTestId('people-file').setInputFiles(file);
+  await page.getByTestId('people-confirm').getByLabel('Name').fill(name);
+  await page.getByRole('button', { name: 'Add', exact: true }).click();
+  await expect(page.getByRole('heading', { name })).toBeVisible();
+}
+
+test('pairings survive a wipe and a restore: a state the partner sealed before still opens', async ({ page: a, browser }, info) => {
+  const context = await browser.newContext({ baseURL: info.project.use.baseURL, viewport: a.viewportSize() });
+  const b = await context.newPage();
+  await b.addLocatorHandler(b.getByTestId('firstrun-skip'), (skip) => skip.click());
+  for (const p of [a, b]) {
+    await p.emulateMedia({ reducedMotion: 'reduce' });
+    await p.goto('/#/people');
+  }
+  await a.getByTestId('people-mine').click();
+  await addPeer(b, await saveCode(a), 'Alex');
+  await b.getByTestId('people-mine').click();
+  await addPeer(a, await saveCode(b), 'Bea');
+  await b.getByTestId('people-send').click();
+  const state = await saveCode(b);
+
+  await gotoSettings(a);
+  await a.getByTestId('storage-connect-dropbox').click();
+  await a.getByRole('switch', { name: 'Back up to my storage' }).click();
+  await a.getByTestId('storage-password').fill('misty-pond-42');
+  await a.getByTestId('storage-submit').click();
+  await expect(a.getByTestId('storage-last')).toContainText('Last backup:');
+
+  const key = 'feeltuner.fakeStorage.dropbox';
+  const cloud = await a.evaluate((k) => localStorage.getItem(k)!, key);
+  await a.getByTestId('wipe').click();
+  await a.removeLocatorHandler(a.getByTestId('firstrun-skip'));
+  await a.getByTestId('wipe-confirm').click();
+  await a.waitForURL(/#\/?$/);
+  await a.evaluate(([k, v]) => localStorage.setItem(k!, v!), [key, cloud]);
+  await a.reload();
+  await a.getByTestId('storage-password').fill('misty-pond-42');
+  await a.getByTestId('storage-submit').click();
+  await expect(a.getByTestId('firstrun-skip')).toHaveCount(0);
+
+  await a.goto('/#/people');
+  await expect(a.getByRole('heading', { name: 'Bea' })).toBeVisible();
+  await expect(a.locator('[data-pair-again]')).toHaveCount(0);
+  await a.getByTestId('people-file').setInputFiles(state);
+  await expect(a.getByTestId('people-status')).toHaveText('New state from Bea.');
+  await context.close();
 });
 
 // The e2e build sets VITE_STORAGE_FAKE=1: every provider is the in-memory fake.

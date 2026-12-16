@@ -22,6 +22,9 @@ import { setNeedsStatus } from './share';
 import { savePerson } from './people';
 import { intimateEntry } from '../domain/intimate';
 import { saveProfile, setPin, unlockProfile } from './profiles';
+import { getIdentity, listPairAgain, listPeers, receive, savePeer, sealedSnapshot } from './peers';
+import { b64url, exportIdentity, keyId } from '../sync/crypto';
+import type { Assembled } from '../sync/qr';
 
 let n = 0;
 const fresh = (): Promise<Db> => openDb(`t-backup-${n++}`);
@@ -272,5 +275,82 @@ describe('backup', () => {
     expect((await to.get('entries', 'f'))?.atmosphere).not.toHaveProperty('tension');
     const only = await collectBackup(from, { profileId: 'kid' });
     expect(only.people).toEqual([]);
+  });
+
+  describe('pairings', () => {
+    /** Each side stores the other's card, as scanning both codes does. */
+    async function pair(a: Db, b: Db, nameOfB: string): Promise<void> {
+      for (const [to, from, name] of [[a, b, nameOfB], [b, a, 'Me']] as const) {
+        const them = await getIdentity(from, OWNER_ID);
+        await savePeer(to, OWNER_ID, { id: them.id, publicKey: them.publicKey, name, hue: 10 }, name);
+      }
+    }
+    const snapshotFor = async (from: Db, name: string): Promise<Assembled> => {
+      const peer = (await listPeers(from, OWNER_ID)).find((p) => p.name === name);
+      return { kind: 'S', bytes: await sealedSnapshot(from, OWNER_ID, peer!) };
+    };
+
+    it('travel in the encrypted backup only, and a restored phone opens what the peer sealed before', async () => {
+      const [mine, partner] = [await fresh(), await fresh()];
+      await pair(mine, partner, 'Partner');
+      const before = await snapshotFor(partner, 'Me');
+
+      const plain = plainExport(await collectBackup(mine));
+      expect(plain).not.toContain('Partner');
+      expect(Object.keys(JSON.parse(plain) as object)).not.toContain('identities');
+      // Keys smuggled into a readable file are not taken either.
+      const smuggled = JSON.stringify({ ...JSON.parse(plain), ...(await collectBackup(mine)) });
+      const readPlain = await readBackup(smuggled);
+      expect(readPlain.ok && (readPlain.data.peers ?? readPlain.data.identities)).toBeUndefined();
+
+      const read = await readBackup(await encryptBackup(await collectBackup(mine), 'long enough password'), 'long enough password');
+      if (!read.ok) throw new Error(read.reason);
+      const restored = await fresh();
+      await mergeBackup(restored, read.data, { fresh: true });
+      expect((await getIdentity(restored, OWNER_ID)).id).toBe((await getIdentity(mine, OWNER_ID)).id);
+      expect(await receive(restored, OWNER_ID, before)).toMatchObject({ kind: 'snapshot', peer: { name: 'Partner' } });
+      expect(await listPairAgain(restored, OWNER_ID)).toEqual([]);
+    });
+
+    it('onto a device with its own pairing keep its key; the backup people pair again', async () => {
+      const [mine, partner, phone, friend] = [await fresh(), await fresh(), await fresh(), await fresh()];
+      await pair(mine, partner, 'Partner');
+      await pair(phone, friend, 'Friend');
+      const own = (await getIdentity(phone, OWNER_ID)).id;
+      const before = await snapshotFor(partner, 'Me');
+
+      const read = await readBackup(await encryptBackup(await collectBackup(mine), 'long enough password'), 'long enough password');
+      if (!read.ok) throw new Error(read.reason);
+      await mergeBackup(phone, read.data);
+      expect((await getIdentity(phone, OWNER_ID)).id).toBe(own);
+      expect((await listPeers(phone, OWNER_ID)).map((p) => p.name)).toEqual(['Friend']);
+      expect((await listPairAgain(phone, OWNER_ID)).map((p) => p.name)).toEqual(['Partner']);
+      expect(await receive(phone, OWNER_ID, before)).toEqual({ kind: 'foreign' });
+
+      // The partner scans this phone's code: what they send now opens, and the mark goes.
+      const me = await getIdentity(phone, OWNER_ID);
+      await savePeer(partner, OWNER_ID, { id: me.id, publicKey: me.publicKey, name: 'Me again', hue: 10 }, 'Me again');
+      expect(await receive(phone, OWNER_ID, await snapshotFor(partner, 'Me again'))).toMatchObject({ kind: 'snapshot' });
+      expect((await listPeers(phone, OWNER_ID)).map((p) => p.name).sort()).toEqual(['Friend', 'Partner']);
+    });
+
+    it('drops a peer whose id is not its key and a key that does not fit', async () => {
+      const [mine, partner] = [await fresh(), await fresh()];
+      await pair(mine, partner, 'Partner');
+      const data = await collectBackup(mine);
+      const other = await exportIdentity(await getIdentity(partner, OWNER_ID));
+      const forged = { ...data.peers![0]!, peerId: 'x'.repeat(22), id: `${OWNER_ID}:${'x'.repeat(22)}` };
+      // Its id is its own, but the bytes are no curve point.
+      const junk = new Uint8Array(65).fill(7);
+      const noPoint = { ...data.peers![0]!, peerId: await keyId(junk), id: `${OWNER_ID}:${await keyId(junk)}`, publicKey: b64url(junk) };
+      const restored = await fresh();
+      await mergeBackup(restored, {
+        ...data,
+        identities: { [OWNER_ID]: { ...data.identities![OWNER_ID]!, d: other.d } },
+        peers: [forged, noPoint],
+      });
+      expect(await restored.getAll('peers')).toEqual([]);
+      expect((await getIdentity(restored, OWNER_ID)).id).not.toBe((await getIdentity(mine, OWNER_ID)).id);
+    });
   });
 });

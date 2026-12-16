@@ -9,6 +9,5 @@ is prose; the runner reads dependencies and slot eligibility from each plan's
 header (`Depends on:`, `Parallel: yes`, `Touches:`). A plan whose Touches overlap
 an earlier open plan waits, so independent plans sit early.
 
-- [P2] 73-pairings-in-backup.md - after 72, pairing keys and peers travel in the encrypted backup
 - [P2] 77-relay-backup.md - relay phase, after 72 and server plan 01: backup by login name
 - [P2] 93-pages-consistency.md - barrier, last: every page and the composer follow design-rules

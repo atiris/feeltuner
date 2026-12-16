@@ -18,8 +18,17 @@ export interface Identity {
   id: string;
   /** Raw (uncompressed point) public key. */
   publicKey: Uint8Array<ArrayBuffer>;
-  /** Not extractable: it never leaves this device. */
+  /** Extractable only so the encrypted backup can carry it (`exportIdentity`); otherwise used through WebCrypto alone. */
   privateKey: CryptoKey;
+}
+
+/** The parts of a P-256 private key in JWK form that a backup carries. */
+export interface IdentityJwk {
+  kty: 'EC';
+  crv: 'P-256';
+  d: string;
+  x: string;
+  y: string;
 }
 
 /** What one device shows the other when they pair. */
@@ -53,6 +62,12 @@ export function cleanRelayUrl(raw: unknown): string | null {
   }
 }
 
+/** A relay address from a device id and a URL as cards and backups carry them, or undefined. */
+export function cleanRelayAddress(device: unknown, url: unknown): RelayAddress | undefined {
+  const clean = cleanRelayUrl(url);
+  return clean && typeof device === 'string' && /^[A-Za-z0-9_-]{80,100}$/.test(device) ? { device, url: clean } : undefined;
+}
+
 export const b64url = (bytes: Uint8Array): string => {
   let s = '';
   for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
@@ -74,10 +89,62 @@ export const keyId = async (publicKey: Uint8Array<ArrayBuffer>): Promise<string>
 const importPublic = (raw: Uint8Array<ArrayBuffer>): Promise<CryptoKey> =>
   crypto.subtle.importKey('raw', raw, CURVE, false, []);
 
+/** Whether the bytes are a raw P-256 public point. */
+export async function isPublicKey(raw: Uint8Array<ArrayBuffer>): Promise<boolean> {
+  try {
+    await importPublic(raw);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export async function createIdentity(): Promise<Identity> {
-  const pair = await crypto.subtle.generateKey(CURVE, false, ['deriveBits']);
+  const pair = await crypto.subtle.generateKey(CURVE, true, ['deriveBits']);
   const publicKey = new Uint8Array(await crypto.subtle.exportKey('raw', pair.publicKey));
   return { id: await keyId(publicKey), publicKey, privateKey: pair.privateKey };
+}
+
+/** The key pair as JWK, for the encrypted backup only. */
+export async function exportIdentity(me: Identity): Promise<IdentityJwk> {
+  const { d, x, y } = await crypto.subtle.exportKey('jwk', me.privateKey);
+  if (!d || !x || !y) throw new Error('incomplete key');
+  return { kty: 'EC', crv: 'P-256', d, x, y };
+}
+
+const COORD_BYTES = 32;
+
+/** The JWK shape a backup may carry, or null; `importIdentity` checks the key itself. */
+export function cleanIdentityJwk(raw: unknown): IdentityJwk | null {
+  if (typeof raw !== 'object' || raw === null) return null;
+  const { kty, crv, d, x, y } = raw as Record<string, unknown>;
+  if (kty !== 'EC' || crv !== 'P-256') return null;
+  const part = (v: unknown): v is string => typeof v === 'string' && /^[A-Za-z0-9_-]{43}$/.test(v);
+  return part(d) && part(x) && part(y) ? { kty, crv, d, x, y } : null;
+}
+
+/**
+ * A key pair from a backup, or null when the parts do not form one: the private scalar must
+ * match the public point, checked by one ECDH exchange with a throwaway key in each direction.
+ */
+export async function importIdentity(jwk: IdentityJwk): Promise<Identity | null> {
+  try {
+    const x = unb64url(jwk.x);
+    const y = unb64url(jwk.y);
+    if (x.length !== COORD_BYTES || y.length !== COORD_BYTES) return null;
+    const publicKey = new Uint8Array(1 + 2 * COORD_BYTES);
+    publicKey[0] = 4;
+    publicKey.set(x, 1);
+    publicKey.set(y, 1 + COORD_BYTES);
+    const privateKey = await crypto.subtle.importKey('jwk', { ...jwk, ext: true }, CURVE, true, ['deriveBits']);
+    const probe = await crypto.subtle.generateKey(CURVE, false, ['deriveBits']);
+    const mine = await crypto.subtle.deriveBits({ name: 'ECDH', public: probe.publicKey }, privateKey, 256);
+    const theirs = await crypto.subtle.deriveBits({ name: 'ECDH', public: await importPublic(publicKey) }, probe.privateKey, 256);
+    if (b64url(new Uint8Array(mine)) !== b64url(new Uint8Array(theirs))) return null;
+    return { id: await keyId(publicKey), publicKey, privateKey };
+  } catch {
+    return null;
+  }
 }
 
 export const encodeCard = (me: Identity, name: string, hue: number, relay?: RelayAddress): Uint8Array<ArrayBuffer> =>
@@ -94,8 +161,7 @@ export async function readCard(bytes: Uint8Array<ArrayBuffer>): Promise<PairingC
     if (typeof pub !== 'string' || typeof name !== 'string' || typeof hue !== 'number' || !Number.isFinite(hue)) return null;
     const publicKey = unb64url(pub);
     await importPublic(publicKey);
-    const url = cleanRelayUrl(relay);
-    const address = url && typeof dev === 'string' && /^[A-Za-z0-9_-]{80,100}$/.test(dev) ? { device: dev, url } : undefined;
+    const address = cleanRelayAddress(dev, relay);
     return {
       id: await keyId(publicKey),
       publicKey,

@@ -1,5 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { createIdentity, encodeCard, envelopeSender, openFrom, readCard, safetyCode, sealFor } from './crypto';
+import {
+  cleanIdentityJwk,
+  createIdentity,
+  encodeCard,
+  envelopeSender,
+  exportIdentity,
+  importIdentity,
+  openFrom,
+  readCard,
+  safetyCode,
+  sealFor,
+} from './crypto';
 
 const text = (s: string): Uint8Array<ArrayBuffer> => new TextEncoder().encode(s);
 
@@ -28,6 +39,19 @@ describe('pairing crypto', () => {
     expect(new TextDecoder().decode(await openFrom(b, a.publicKey, sealed))).toBe('state of a');
     const back = await sealFor(b, a.publicKey, text('state of b'));
     expect(new TextDecoder().decode(await openFrom(a, b.publicKey, back))).toBe('state of b');
+  });
+
+  it('restores a key pair from its JWK, and it still opens what was sealed before', async () => {
+    const [a, b] = [await createIdentity(), await createIdentity()];
+    const sealed = await sealFor(b, a.publicKey, text('before the backup'));
+    const jwk = cleanIdentityJwk(JSON.parse(JSON.stringify(await exportIdentity(a))));
+    const back = await importIdentity(jwk!);
+    expect(back?.id).toBe(a.id);
+    expect(new TextDecoder().decode(await openFrom(back!, b.publicKey, sealed))).toBe('before the backup');
+    // A private scalar that does not belong to the public point is refused.
+    const other = await exportIdentity(b);
+    expect(await importIdentity({ ...jwk!, d: other.d })).toBeNull();
+    expect(cleanIdentityJwk({ ...jwk, crv: 'P-384' })).toBeNull();
   });
 
   it('refuses a changed envelope, a wrong recipient and a forged sender', async () => {

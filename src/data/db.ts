@@ -9,7 +9,7 @@ import type { TalkMessage } from './talks';
 import type { TokenRecord } from '../storage/oauth';
 
 export const DB_NAME = 'feeltuner';
-export const DB_VERSION = 15;
+export const DB_VERSION = 16;
 
 export interface SettingRecord {
   key: string;
@@ -23,7 +23,7 @@ export interface FeelTunerDB extends DBSchema {
   settings: { key: string; value: SettingRecord };
   /** Private records of a profile (`private-store.ts`), sealed with its PIN key when it has a PIN. */
   private: { key: string; value: PrivateRecord };
-  /** Paired people of a profile, keyed `<profileId>:<peerId>`. */
+  /** Paired people of a profile (also those restored to pair again), keyed `<profileId>:<peerId>`. */
   peers: { key: string; value: Peer };
   /** The latest snapshot received from each peer, keyed like the peer. */
   snapshots: { key: string; value: ReceivedSnapshot };

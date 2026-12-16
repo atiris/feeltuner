@@ -63,6 +63,16 @@ wish for space is often read as rejection; the partner's view of space says so.
 Full export and import as a password-encrypted file (PBKDF2 + AES-GCM); a plain JSON
 export for the person's own use. Importing merges by entry id.
 
+Pairings travel in the encrypted backup only: each profile's pairing key pair and its
+paired people (names, colours, relay addresses), so a lost phone does not mean pairing
+again in person with everyone. Why: the backup is sealed with the person's password,
+which makes it as safe a home for the key as the phone; the plain export never carries
+keys or paired people. A restore takes the backup's key only for a profile that has no
+pairing on this device yet; a profile already paired here keeps its own key, and the
+backup's people show as "pair again" until they scan this profile's code once more (or
+something they send opens). Why: replacing a working key would silently cut off the
+people paired with it on this device.
+
 The journal is the only copy, so the app asks the browser for persistent storage after
 the first saved entry, and "Your data" shows whether it is protected and when the last
 export was made; never a warning or a reminder to back up (that would be a guilt text).

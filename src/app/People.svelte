@@ -3,6 +3,7 @@
   import { getDb } from '../data/db';
   import {
     deletePeer,
+    listPairAgain,
     listPeers,
     listSnapshots,
     pairSafetyCode,
@@ -39,6 +40,8 @@
 
   type Showing = { kind: 'mine'; frames: string[] } | { kind: 'send'; peer: Peer; frames: string[] } | { kind: 'scan' };
   let peers = $state<Peer[]>([]);
+  /** People restored from a backup who scan this profile's code again. */
+  let again = $state<Peer[]>([]);
   let snaps = $state<Record<string, ReceivedSnapshot>>({});
   let talks = $state<TalkMessage[]>([]);
   /** The peer a talk request is being written to. */
@@ -85,6 +88,7 @@
     const db = await getDb();
     talks = await listTalks(db, activeId());
     peers = await listPeers(db, activeId());
+    again = await listPairAgain(db, activeId());
     snaps = Object.fromEntries((await listSnapshots(db, activeId())).map((s) => [s.peerId, s]));
     codes = Object.fromEntries(
       await Promise.all(peers.map(async (p) => [p.peerId, await pairSafetyCode(db, activeId(), unb64url(p.publicKey))])),
@@ -378,7 +382,7 @@
 
     <section class="block" aria-labelledby="peers-title">
       <h3 id="peers-title">{t('people.list')}</h3>
-      {#if !peers.length}
+      {#if !peers.length && !again.length}
         <div class="nobody" data-testid="people-empty">
           <!-- Two ghost drops joined by a liquid neck, gooey like the dock's buds. -->
           <svg viewBox="0 0 160 80" aria-hidden="true">
@@ -532,6 +536,24 @@
             {:else}
               <div class="actions">
                 <button type="button" class="btn" data-testid="people-send" onclick={() => void send(peer)}><DropDot concepts={['affection']} size={16} />{t('people.send')}</button>
+                <button type="button" class="btn soft" onclick={() => (removing = peer.id)}>{t('people.remove')}</button>
+              </div>
+            {/if}
+          </li>
+        {/each}
+        {#each again as peer (peer.id)}
+          <li class="peer" data-pair-again={peer.peerId}>
+            <h4><span class="dot" style:background={dot(peer.hue)}></span>{peer.name}</h4>
+            <!-- TEMP: reuses the pairing hint until a dedicated "pair again" text lands in the locales (backlog). -->
+            <p class="muted">{t('people.pair.hint')}</p>
+            {#if removing === peer.id}
+              <div class="actions">
+                <span>{fill(t('people.removeConfirm'), { name: peer.name })}</span>
+                <button type="button" class="btn danger" onclick={() => void remove(peer)}>{t('people.removeYes')}</button>
+                <button type="button" class="btn soft" onclick={() => (removing = null)}>{t('people.cancel')}</button>
+              </div>
+            {:else}
+              <div class="actions">
                 <button type="button" class="btn soft" onclick={() => (removing = peer.id)}>{t('people.remove')}</button>
               </div>
             {/if}

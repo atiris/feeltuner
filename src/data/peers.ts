@@ -4,13 +4,18 @@ import {
   createIdentity,
   encodeCard,
   envelopeSender,
+  exportIdentity,
+  importIdentity,
   isEnvelope,
+  isPublicKey,
+  keyId,
   openFrom,
   readCard,
   safetyCode,
   sealFor,
   unb64url,
   type Identity,
+  type IdentityJwk,
   type PairingCard,
   type RelayAddress,
 } from '../sync/crypto';
@@ -33,6 +38,12 @@ export interface Peer {
   pairedAt: number;
   /** Where this person is reached through a relay server, when their card said so. */
   relay?: RelayAddress;
+  /**
+   * Restored from a backup onto a device that kept its own key pair: this person still seals
+   * for the old key, so they scan this profile's code again. Cleared by a new pairing or by
+   * the first snapshot from them that opens.
+   */
+  pairAgain?: true;
 }
 
 export interface ReceivedSnapshot {
@@ -74,8 +85,17 @@ export async function pairingFrames(db: Db, profileId: string, name: string, hue
   return toFrames('P', await deflate(encodeCard(await getIdentity(db, profileId), name, hue, relay)));
 }
 
+const peersOf = async (db: Db, profileId: string): Promise<Peer[]> =>
+  (await db.getAll('peers')).filter((p) => p.profileId === profileId).sort((a, b) => a.pairedAt - b.pairedAt);
+
+/** The people this profile can exchange with now. */
 export async function listPeers(db: Db, profileId: string): Promise<Peer[]> {
-  return (await db.getAll('peers')).filter((p) => p.profileId === profileId).sort((a, b) => a.pairedAt - b.pairedAt);
+  return (await peersOf(db, profileId)).filter((p) => !p.pairAgain);
+}
+
+/** People restored from a backup who have to scan this profile's code again. */
+export async function listPairAgain(db: Db, profileId: string): Promise<Peer[]> {
+  return (await peersOf(db, profileId)).filter((p) => p.pairAgain);
 }
 
 /** Stores a scanned card; pairing again with the same key only renames. */
@@ -94,6 +114,71 @@ export async function savePeer(db: Db, profileId: string, card: PairingCard, nam
   };
   await db.put('peers', peer);
   return peer;
+}
+
+/** What the encrypted backup carries of the profiles' pairings: their key pairs and paired people. */
+export interface Pairings {
+  /** Per profile id. */
+  identities: Record<string, IdentityJwk>;
+  peers: Peer[];
+}
+
+export async function collectPairings(db: Db, profileIds: ReadonlySet<string>): Promise<Pairings> {
+  const identities: Record<string, IdentityJwk> = {};
+  for (const id of profileIds) {
+    const me = await getSetting<Identity>(db, identityKey(id));
+    if (me) identities[id] = await exportIdentity(me);
+  }
+  return { identities, peers: (await db.getAll('peers')).filter((p) => profileIds.has(p.profileId)) };
+}
+
+/**
+ * Restores pairings of the given profiles. A profile without any pairing on this device takes
+ * the backup's key pair, so its people go on as before; one with a pairing here keeps its own
+ * key, and the backup's people come in marked `pairAgain`. Peers merge by id: one already here
+ * is kept as it is. Keys and peers that do not check out are dropped.
+ */
+export async function restorePairings(
+  db: Db,
+  profileIds: ReadonlySet<string>,
+  { identities, peers }: Pairings,
+): Promise<{ added: number; skipped: number }> {
+  const keys = new Map<string, Identity>();
+  for (const [id, jwk] of Object.entries(identities)) {
+    const me = profileIds.has(id) ? await importIdentity(jwk) : null;
+    if (me) keys.set(id, me);
+  }
+  const valid: Peer[] = [];
+  for (const p of peers) {
+    if (!profileIds.has(p.profileId) || p.id !== recordId(p.profileId, p.peerId)) continue;
+    // A real key whose own id is the record's, or a record could pose as someone else.
+    try {
+      const key = unb64url(p.publicKey);
+      if ((await isPublicKey(key)) && (await keyId(key)) === p.peerId) valid.push(p);
+    } catch {
+      // Not base64url: dropped.
+    }
+  }
+  const sum = { added: 0, skipped: 0 };
+  const tx = db.transaction(['peers', 'settings'], 'readwrite');
+  const local = await tx.objectStore('peers').getAll();
+  const adopted = new Set<string>();
+  for (const [id, me] of keys) {
+    if (local.some((p) => p.profileId === id)) continue;
+    await tx.objectStore('settings').put({ key: identityKey(id), value: me });
+    adopted.add(id);
+  }
+  for (const p of valid) {
+    if (local.some((l) => l.id === p.id)) {
+      sum.skipped++;
+      continue;
+    }
+    const { pairAgain: _was, ...rest } = p;
+    await tx.objectStore('peers').put(adopted.has(p.profileId) && !p.pairAgain ? rest : { ...rest, pairAgain: true });
+    sum.added++;
+  }
+  await tx.done;
+  return sum;
 }
 
 export async function deletePeer(db: Db, id: string): Promise<void> {
@@ -153,12 +238,15 @@ export async function receive(db: Db, profileId: string, msg: Assembled, now = D
     if (!read) return { kind: 'invalid' };
     const { talks, ...snapshot } = read;
     await ingestTalks(db, profileId, peer, talks, now);
-    const tx = db.transaction('snapshots', 'readwrite');
-    const before = await tx.store.get(peer.id);
+    const tx = db.transaction(['snapshots', 'peers'], 'readwrite');
+    const before = await tx.objectStore('snapshots').get(peer.id);
     const stale = !!before && before.snapshot.time >= snapshot.time;
-    if (!stale) await tx.store.put({ id: peer.id, profileId, peerId: peer.peerId, snapshot, receivedAt: now });
+    if (!stale) await tx.objectStore('snapshots').put({ id: peer.id, profileId, peerId: peer.peerId, snapshot, receivedAt: now });
+    // It opened: they sealed it for this profile's current key, so the pairing works again.
+    const { pairAgain, ...paired } = peer;
+    if (pairAgain) await tx.objectStore('peers').put(paired);
     await tx.done;
-    return { kind: 'snapshot', peer, stale };
+    return { kind: 'snapshot', peer: paired, stale };
   } catch {
     return { kind: 'invalid' };
   }

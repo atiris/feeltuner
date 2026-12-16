@@ -14,13 +14,17 @@ import { listReco, saveReco } from './reco-log';
 import { latestMood, storeMood } from './entries';
 import { dropKey, exportPrivate, hasKey, isPrivateKind, type Box, type PrivateRecord } from './private-store';
 import { getNeedsStatus } from './share';
+import { collectPairings, restorePairings, type Peer } from './peers';
+import { cleanIdentityJwk, cleanRelayAddress, type IdentityJwk } from '../sync/crypto';
 
 /**
  * Backup and device transfer. A backup holds profiles (with their PIN hashes), entries,
  * key events, the "what helps me now" status, the compass and the recommendation log and,
  * only on request, the private records
- * as stored (sealed with the profile PIN key when the profile has a PIN). Pairing keys
- * never leave a device (they are not extractable), so paired people pair again on the new phone.
+ * as stored (sealed with the profile PIN key when the profile has a PIN). The encrypted backup
+ * also carries the pairings (each profile's key pair and its paired people), so a restored
+ * phone goes on exchanging with them (through a relay only once they know its new relay device);
+ * the readable export never carries keys nor peers.
  */
 
 export interface BackupData {
@@ -36,6 +40,10 @@ export interface BackupData {
   reco?: Record<string, RecoEvent[]>;
   /** Present only when asked for; sealed records open only with their profile's PIN. */
   private?: PrivateRecord[];
+  /** Each profile's pairing key pair; encrypted backups only. */
+  identities?: Record<string, IdentityJwk>;
+  /** The paired people of the profiles; encrypted backups only. */
+  peers?: Peer[];
 }
 
 const ENCRYPTED = 'feeltuner-backup';
@@ -77,6 +85,7 @@ export async function collectBackup(db: Db, scope: BackupScope = {}): Promise<Ba
     if (events.length) reco[p.id] = events;
   }
   const priv = scope.private && !scope.profileId ? await exportPrivate(db, ids) : [];
+  const pairings = await collectPairings(db, ids);
   return {
     profiles,
     entries,
@@ -86,6 +95,8 @@ export async function collectBackup(db: Db, scope: BackupScope = {}): Promise<Ba
     ...(Object.keys(compass).length ? { compass } : {}),
     ...(Object.keys(reco).length ? { reco } : {}),
     ...(priv.length ? { private: priv } : {}),
+    ...(Object.keys(pairings.identities).length ? { identities: pairings.identities } : {}),
+    ...(pairings.peers.length ? { peers: pairings.peers } : {}),
   };
 }
 
@@ -117,9 +128,9 @@ export async function encryptBackup(data: BackupData, password: string): Promise
 
 /**
  * The readable export never carries PIN material (a short PIN falls to a guess from its hash)
- * nor private records, which would be readable or unopenable without the PIN.
+ * private records, which would be readable or unopenable without the PIN, nor pairing keys and peers.
  */
-export const plainExport = ({ private: _private, ...data }: BackupData): string => {
+export const plainExport = ({ private: _private, identities: _identities, peers: _peers, ...data }: BackupData): string => {
   const profiles = data.profiles.map(({ pin: _pin, ...rest }) => rest);
   return JSON.stringify({ format: PLAIN, v: VERSION, ...data, profiles }, null, 2);
 };
@@ -152,7 +163,7 @@ export async function readBackup(text: string, password = ''): Promise<ReadResul
     return { ok: false, reason: 'invalid' };
   }
   if (!isObject(raw) || raw.v !== VERSION) return { ok: false, reason: 'invalid' };
-  if (raw.format === PLAIN) return { ok: true, data: cleanBackup(raw) };
+  if (raw.format === PLAIN) return { ok: true, data: cleanBackup(raw, false) };
   if (raw.format !== ENCRYPTED) return { ok: false, reason: 'invalid' };
   const { rounds, salt, iv, data } = raw;
   if (!num(rounds) || !Number.isInteger(rounds) || rounds < ROUNDS_RANGE[0] || rounds > ROUNDS_RANGE[1]) {
@@ -169,7 +180,7 @@ export async function readBackup(text: string, password = ''): Promise<ReadResul
   }
   try {
     const inner: unknown = JSON.parse(new TextDecoder().decode(plain));
-    return isObject(inner) ? { ok: true, data: cleanBackup(inner), key } : { ok: false, reason: 'invalid' };
+    return isObject(inner) ? { ok: true, data: cleanBackup(inner, true), key } : { ok: false, reason: 'invalid' };
   } catch {
     return { ok: false, reason: 'invalid' };
   }
@@ -290,8 +301,29 @@ function cleanPrivate(raw: unknown): PrivateRecord | null {
   return box ? { id: raw.id, profileId: raw.profileId, kind: raw.kind, box } : null;
 }
 
-/** Keeps only what the app knows, in the shape it expects; anything else is dropped. */
-function cleanBackup(raw: Record<string, unknown>): BackupData {
+/** The shape of a paired person; `restorePairings` checks the key against the id. */
+function cleanPeer(raw: unknown): Peer | null {
+  if (!isObject(raw) || !str(raw.profileId) || !str(raw.peerId) || !str(raw.name) || !num(raw.hue) || !num(raw.pairedAt)) return null;
+  if (!str(raw.publicKey) || !/^[A-Za-z0-9_-]+$/.test(raw.publicKey)) return null;
+  const relay = isObject(raw.relay) ? cleanRelayAddress(raw.relay.device, raw.relay.url) : undefined;
+  return {
+    id: `${raw.profileId}:${raw.peerId}`,
+    profileId: raw.profileId,
+    peerId: raw.peerId,
+    name: raw.name.trim().slice(0, 40),
+    hue: ((Math.round(raw.hue) % 360) + 360) % 360,
+    publicKey: raw.publicKey,
+    pairedAt: raw.pairedAt,
+    ...(relay ? { relay } : {}),
+    ...(raw.pairAgain === true ? { pairAgain: true as const } : {}),
+  };
+}
+
+/**
+ * Keeps only what the app knows, in the shape it expects; anything else is dropped. Pairings
+ * are taken from an encrypted backup only (`sealed`).
+ */
+function cleanBackup(raw: Record<string, unknown>, sealed: boolean): BackupData {
   const needs: Record<string, NeedsStatus> = {};
   if (isObject(raw.needs)) {
     for (const [id, s] of Object.entries(raw.needs)) {
@@ -313,6 +345,14 @@ function cleanBackup(raw: Record<string, unknown>): BackupData {
     }
   }
   const priv = list(raw.private).flatMap((r) => cleanPrivate(r) ?? []);
+  const identities: Record<string, IdentityJwk> = {};
+  if (sealed && isObject(raw.identities)) {
+    for (const [id, jwk] of Object.entries(raw.identities)) {
+      const clean = cleanIdentityJwk(jwk);
+      if (clean) identities[id] = clean;
+    }
+  }
+  const peers = sealed ? list(raw.peers).flatMap((p) => cleanPeer(p) ?? []) : [];
   return {
     profiles: list(raw.profiles).flatMap((p) => cleanProfile(p) ?? []),
     entries: list(raw.entries).flatMap((e) => cleanEntry(e) ?? []),
@@ -322,6 +362,8 @@ function cleanBackup(raw: Record<string, unknown>): BackupData {
     ...(Object.keys(compass).length ? { compass } : {}),
     ...(Object.keys(reco).length ? { reco } : {}),
     ...(priv.length ? { private: priv } : {}),
+    ...(Object.keys(identities).length ? { identities } : {}),
+    ...(peers.length ? { peers } : {}),
   };
 }
 
@@ -436,6 +478,13 @@ export async function mergeBackup(db: Db, data: BackupData, { fresh = false } = 
     sum.added += fresh.length;
     sum.skipped += events.length - fresh.length;
   }
+
+  const pairs = await restorePairings(db, new Set(data.profiles.map((p) => p.id)), {
+    identities: data.identities ?? {},
+    peers: data.peers ?? [],
+  });
+  sum.added += pairs.added;
+  sum.skipped += pairs.skipped;
 
   for (const id of new Set(data.entries.map((e) => e.profileId))) await storeMood(db, id, await latestMood(db, id));
   return sum;
