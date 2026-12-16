@@ -32,7 +32,7 @@ another life area, so stats, advice and the partner's view can tell them apart.
 - [x] Sharing: the snapshot carries areas at level `feeling` and `full`; the peer
       view says it plainly ("Lucia: stress, about work"), and partner advice for a
       non-partner area says it is not about you and how to support.
-- [ ] e2e: quick log anger with area work, stats show it under work, the peer view
+- [x] e2e: quick log anger with area work, stats show it under work, the peer view
       of a paired context shows "about work".
 
 ## Progress
@@ -42,7 +42,7 @@ another life area, so stats, advice and the partner's view can tell them apart.
   chip; `school`, `play`, `body` exist for kids only.
 - Session 2: journal filter (`JournalFilter.area`) and stats `areaStats` ("where it
   comes from": count, share of entries that name any area, mean valence bar, top 3
-  feelings; same lookback as the body heat). Open: e2e.
+  feelings; same lookback as the body heat). Open: none.
 - Session 3: support engines. Triggers `areas` (current entry) and `areasOften`
   (areas named on `min` entries in the last 7 days, min 2-7); one `area` reason code
   for both. `SupportInput.areas` + optional `now`. 8 area scenarios (self audience).
@@ -52,3 +52,13 @@ another life area, so stats, advice and the partner's view can tell them apart.
 ## Finish
 `npm run check`, `npm test`, `npm run e2e`, `git diff --check`. Playwright MCP at
 390x844: picking an area costs one tap and can be skipped; SK wording fits.
+
+## Done - 2026-12-16
+Shipped: life areas in data (schema v6), logging (save sheet, quick log, kid log),
+journal filter, stats "where it comes from", area-aware what-now steps, support
+triggers and AI prompt, areas in the shared snapshot with "about work" and the
+partner's "not about you" advice, e2e in `e2e/people.spec.ts`; the kid-log e2e skips
+the new area step. Full `npm run check`, `npm test`, `npm run e2e` pass (drop and
+field specs flake under parallel load, green alone). Left out: the visual Playwright
+MCP check at 390x844 of the chips and Slovak wording (only the e2e at that viewport
+ran); testing beyond essentials goes to plan 17.
