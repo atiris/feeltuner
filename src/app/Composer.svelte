@@ -53,6 +53,7 @@
   import ShareAfter from './ShareAfter.svelte';
   import SearchPanel from './SearchPanel.svelte';
   import { news } from './people-news.svelte';
+  import GlassBead from './GlassBead.svelte';
   import MistySays from './MistySays.svelte';
   import QuickMixer from './QuickMixer.svelte';
   import { REDUCED_MOTION } from '../gfx/tiers';
@@ -501,7 +502,7 @@
 
   // ---- Save.
 
-  let confirmEl: HTMLButtonElement | undefined = $state();
+  let confirmEl: HTMLElement | undefined = $state();
   let saving = false;
   let error = $state(false);
   let logged = $state<Logged | null>(null);
@@ -666,101 +667,78 @@
       </button>
     {/if}
 
-    <button
-      type="button"
-      class="control"
-      data-role="back"
-      aria-label={t('composer.back')}
-      disabled={!composer.marked}
-      style:--x="{geo.back.x}px"
-      style:--y="{geo.back.y}px"
-      onclick={back}
-    >
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6l-6 6 6 6" /></svg>
-    </button>
-    <button
-      type="button"
-      class="control"
-      data-role="cancel"
-      aria-label={t('composer.cancel')}
-      style:--x="{geo.cancel.x}px"
-      style:--y="{geo.cancel.y}px"
-      onclick={closeComposer}
-    >
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" /></svg>
-    </button>
-    <button
-      type="button"
-      class="control confirm"
-      data-role="confirm"
-      aria-label={t(composer.sandbox ? 'composer.meaning.show' : 'composer.confirm')}
-      disabled={!canSave}
-      bind:this={confirmEl}
-      style:--x="{geo.confirm.x}px"
-      style:--y="{geo.confirm.y}px"
-      onclick={() => void confirm()}
-    >
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
-    </button>
+    <div class="slot" style:--x="{geo.back.x}px" style:--y="{geo.back.y}px">
+      <GlassBead data-role="back" label={t('composer.back')} disabled={!composer.marked} onclick={back}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6l-6 6 6 6" /></svg>
+      </GlassBead>
+    </div>
+    <div class="slot" style:--x="{geo.cancel.x}px" style:--y="{geo.cancel.y}px">
+      <GlassBead data-role="cancel" label={t('composer.cancel')} onclick={closeComposer}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" /></svg>
+      </GlassBead>
+    </div>
+    <div class="slot" style:--x="{geo.confirm.x}px" style:--y="{geo.confirm.y}px">
+      <GlassBead
+        data-role="confirm"
+        label={t(composer.sandbox ? 'composer.meaning.show' : 'composer.confirm')}
+        disabled={!canSave}
+        bind:el={confirmEl}
+        onclick={() => void confirm()}
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+      </GlassBead>
+    </div>
 
     {#if feelingKind}
-      <button
-        type="button"
-        class="control"
-        data-role="search"
-        aria-label={t('composer.search')}
-        style:--x="{geo.search.x}px"
-        style:--y="{geo.search.y}px"
-        onclick={openSearch}
-      >
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5" /><path d="M15 15l5 5" /></svg>
-      </button>
+      <div class="slot" style:--x="{geo.search.x}px" style:--y="{geo.search.y}px">
+        <GlassBead data-role="search" label={t('composer.search')} onclick={openSearch}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5" /><path d="M15 15l5 5" /></svg>
+        </GlassBead>
+      </div>
     {/if}
 
     {#if picked.more}
-      <button
-        type="button"
-        class="control"
-        data-role="more"
-        aria-label={t('composer.more')}
-        style:--x="{picked.more.x}px"
-        style:--y="{picked.more.y}px"
-        onclick={nextPage}
-      >
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h.01M12 12h.01M18 12h.01" /></svg>
-      </button>
+      <div class="slot" style:--x="{picked.more.x}px" style:--y="{picked.more.y}px">
+        <GlassBead data-role="more" label={t('composer.more')} onclick={nextPage}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h.01M12 12h.01M18 12h.01" /></svg>
+        </GlassBead>
+      </div>
     {/if}
 
     <div class="kinds" role="group" aria-label={t('composer.kinds')}>
       {#each kinds as kind, i (kind)}
-        <button
-          type="button"
-          class="control kind"
-          data-role="kind"
-          data-kind={kind}
-          aria-pressed={composer.kind === kind}
-          style:--x="{geo.kinds[i]?.x ?? geo.misty.x}px"
-          style:--y="{geo.kinds[i]?.y ?? geo.misty.y}px"
-          onclick={() => chooseKind(kind)}
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d={KIND_ICON[kind]} /></svg>
-          <span class="name kind-name">{t(`composer.kind.${kind}`)}</span>
-        </button>
+        <div class="slot" style:--x="{geo.kinds[i]?.x ?? geo.misty.x}px" style:--y="{geo.kinds[i]?.y ?? geo.misty.y}px">
+          <GlassBead
+            data-role="kind"
+            data-kind={kind}
+            label={t(`composer.kind.${kind}`)}
+            pressed={composer.kind === kind}
+            aria-pressed={composer.kind === kind}
+            onclick={() => chooseKind(kind)}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d={KIND_ICON[kind]} /></svg>
+          </GlassBead>
+          <span class="name kind-name" aria-hidden="true">{t(`composer.kind.${kind}`)}</span>
+        </div>
       {/each}
       {#if diaryOn}
-        <button
-          type="button"
-          class="control kind"
-          data-role="kind"
-          data-kind="diary"
-          aria-pressed={diaryOpen}
+        <div
+          class="slot"
           style:--x="{geo.kinds[kinds.length]?.x ?? geo.misty.x}px"
           style:--y="{geo.kinds[kinds.length]?.y ?? geo.misty.y}px"
-          onclick={() => (diaryOpen = true)}
         >
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d={DIARY_ICON} /></svg>
-          <span class="name kind-name">{t('composer.kind.diary')}</span>
-        </button>
+          <GlassBead
+            data-role="kind"
+            data-kind="diary"
+            label={t('composer.kind.diary')}
+            pressed={diaryOpen}
+            aria-pressed={diaryOpen}
+            onclick={() => (diaryOpen = true)}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d={DIARY_ICON} /></svg>
+          </GlassBead>
+          <span class="name kind-name" aria-hidden="true">{t('composer.kind.diary')}</span>
+        </div>
       {/if}
     </div>
     {#if diaryOpen}<DiaryRecord page={null} onclose={diaryClosed} />{/if}
@@ -806,10 +784,10 @@
         {#if pouredConcepts.length > 1 && !blends.length}<p class="gloss">{t('composer.meaning.together')}</p>{/if}
         <div class="row">
           {#if pouredConcepts.length}
-            <button type="button" class="done" data-role="what-now" onclick={() => (whatNow = true)}>{t('composer.meaning.whatnow')}</button>
+            <button type="button" class="btn primary" data-role="what-now" onclick={() => (whatNow = true)}>{t('composer.meaning.whatnow')}</button>
           {/if}
-          <button type="button" class="done" data-role="empty" onclick={empty}>{t('composer.meaning.empty')}</button>
-          <button type="button" class="done" data-role="panel-done" onclick={closePanel}>{t('composer.meaning.back')}</button>
+          <button type="button" class="btn primary" data-role="empty" onclick={empty}>{t('composer.meaning.empty')}</button>
+          <button type="button" class="btn primary" data-role="panel-done" onclick={closePanel}>{t('composer.meaning.back')}</button>
         </div>
       </div>
       {#if whatNow}<WhatNow concepts={pouredConcepts} onclose={() => (whatNow = false)} />{/if}
@@ -835,7 +813,7 @@
             {/each}
           </div>
         {/if}
-        <button type="button" class="done" data-role="panel-done" onclick={closePanel}>{t('composer.body.done')}</button>
+        <button type="button" class="btn primary" data-role="panel-done" onclick={closePanel}>{t('composer.body.done')}</button>
       </div>
     {:else if composer.panel === 'note'}
       <form
@@ -854,9 +832,9 @@
           aria-label={t('composer.note.label')}
           bind:value={composer.context.note}
         />
-        <button type="submit" class="control inline" data-role="note-done" aria-label={t('composer.note.done')}>
+        <GlassBead type="submit" data-role="note-done" label={t('composer.note.done')}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
-        </button>
+        </GlassBead>
       </form>
     {/if}
 
@@ -882,8 +860,7 @@
     white-space: nowrap;
   }
   /* A clear 44 px target over its pool; the pool itself is drawn by the field. */
-  .drop,
-  .control {
+  .drop {
     position: absolute;
     left: 0;
     top: 0;
@@ -900,8 +877,17 @@
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
   }
-  .drop:focus-visible,
-  .control:focus-visible {
+  /* A bead's place: the slot moves, the bead inside keeps its own wobble. */
+  .slot {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: var(--bead);
+    height: var(--bead);
+    transform: translate(calc(var(--x) - var(--bead) / 2), calc(var(--y) - var(--bead) / 2));
+    transition: transform var(--dur-base) var(--ease-spring);
+  }
+  .drop:focus-visible {
     outline: 2px solid var(--text);
     outline-offset: 3px;
   }
@@ -951,9 +937,6 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .kind[aria-pressed='true'] {
-    border-color: var(--text);
-  }
   .kind-panel {
     position: absolute;
     top: var(--top);
@@ -974,19 +957,6 @@
     flex-wrap: wrap;
     justify-content: center;
     gap: 0.4rem 1rem;
-  }
-  /* The controls are glass beads: no color of their own. */
-  .control {
-    display: grid;
-    place-items: center;
-    border: 1px solid rgb(255 255 255 / 0.3);
-    background:
-      radial-gradient(circle at 32% 26%, rgb(255 255 255 / 0.35) 0 9%, transparent 24%),
-      color-mix(in oklab, var(--ink-0) 55%, transparent);
-  }
-  .control:disabled {
-    opacity: 0.35;
-    cursor: default;
   }
   /* A chosen choice keeps a ring, so a toggled area or place can be told from the rest. */
   .chosen::before {
@@ -1011,16 +981,8 @@
       calc(var(--safe-left) + var(--space));
     overflow-y: auto;
   }
-  .done {
+  .panel .btn {
     align-self: center;
-    min-height: 2.75rem;
-    padding: 0 1.4rem;
-    font: inherit;
-    color: var(--ink-0);
-    border: 0;
-    border-radius: 999px;
-    background: var(--text);
-    cursor: pointer;
   }
   .panel.meaning {
     inset: 0;
@@ -1061,29 +1023,9 @@
     padding: 0 0.9rem;
     font: inherit;
     color: var(--text);
-    border: 1px solid rgb(255 255 255 / 0.3);
+    border: 1px solid var(--glass-line);
     border-radius: 999px;
     background: transparent;
-  }
-  .control.inline {
-    position: static;
-    flex: none;
-    transform: none;
-    color: var(--c-calm);
-    border-color: var(--c-calm);
-  }
-  .confirm:not(:disabled) {
-    border-color: var(--c-calm);
-    color: var(--c-calm);
-  }
-  .control svg {
-    width: 22px;
-    height: 22px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
   }
   .error {
     position: absolute;
@@ -1109,7 +1051,7 @@
   }
   @media (prefers-reduced-motion: reduce) {
     .drop,
-    .control {
+    .slot {
       transition: none;
     }
   }

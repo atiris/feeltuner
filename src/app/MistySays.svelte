@@ -48,13 +48,11 @@
     max-height: var(--h);
     overflow: hidden;
     padding: 0.4rem 0.9rem;
-    border-radius: 1.1rem;
-    border: 1px solid rgb(255 255 255 / 0.16);
-    background: color-mix(in oklab, var(--ink-1) 70%, transparent);
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.14),
-      0 18px 40px -18px rgb(0 0 0 / 0.6);
-    backdrop-filter: blur(14px);
+    border-radius: var(--r-sheet);
+    border: 1px solid rgb(255 255 255 / 0.22);
+    background: var(--sheet-fill);
+    box-shadow: 0 18px 40px -18px rgb(0 0 0 / 0.6);
+    backdrop-filter: blur(18px);
     font-size: min(0.9rem, 14.5px);
     line-height: 1.25;
     text-align: center;

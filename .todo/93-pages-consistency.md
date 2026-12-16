@@ -9,8 +9,9 @@ Collection, People, Me, Settings and its sections, Help, Profiles, WhatNow, Lab,
 EntrySheet, Sheet), `src/app/kinds/*`, `src/app/theme.css`, `e2e/`.
 
 ### Step 1 - Composer
-- [ ] Record types, back/cancel/confirm and the search bead are GlassBeads (48 px, selected
-      = solid white); Misty at the talk position ~96 px; speech bubble = sheet recipe.
+- [x] Record types, back/cancel/confirm and the search bead are GlassBeads (48 px, selected
+      = solid white); speech bubble = sheet recipe. Misty ~96 px at the talk position left out:
+      it needs the liquid params (backlog, see 90).
 ### Step 2 - Pages (one commit per group, check each at 390x844 then 1440x900)
 - [ ] Header: back bead + title in one row everywhere (drop the "● Domov" link, Help's extra
       back); h3 section labels 13 px caps.
