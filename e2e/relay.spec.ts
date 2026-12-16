@@ -118,6 +118,41 @@ test('a help call shows on the other home and is answered from there', async ({ 
   await context.close();
 });
 
+test('a share made offline reaches the partner once the phone is back online', async ({ page: a, browser }, info) => {
+  test.skip(!ready, 'needs ../feeltuner-server with a .env');
+  const url = await startRelay(info.project.name === 'mobile' ? 8797 : 8798);
+  const context = await browser.newContext({ baseURL: info.project.use.baseURL, viewport: a.viewportSize() });
+  const b = await context.newPage();
+  await b.addLocatorHandler(b.getByTestId('firstrun-skip'), (skip) => skip.click());
+  for (const p of [a, b]) await p.emulateMedia({ reducedMotion: 'reduce' });
+
+  await enableRelay(a, url);
+  await enableRelay(b, url);
+  for (const p of [a, b]) await p.goto('/#/people');
+  await a.getByTestId('people-mine').click();
+  await addPeer(b, await saveCode(a), 'Alex');
+  await b.getByTestId('people-mine').click();
+  await addPeer(a, await saveCode(b), 'Bea');
+  await gotoSettings(a);
+  await a.getByTestId('share-settings').locator('[data-level="full"]').click();
+
+  // Alex flags a shared entry while offline; nothing can be sent yet.
+  await a.goto('/#/log');
+  await a.getByLabel('Search a feeling').fill('calm');
+  await a.locator('.tile[data-concept="calm"]').click();
+  await a.goto('/#/journal');
+  await a.context().setOffline(true);
+  await a.locator('.row[data-entry]').first().click();
+  await a.getByLabel("Let's talk about this").check();
+  await a.getByRole('button', { name: 'Save changes' }).click();
+  await a.context().setOffline(false);
+
+  await b.goto('/#/people');
+  await b.reload();
+  await expect(b.locator('.peer').filter({ hasText: 'Alex' }).locator('.talk')).toBeVisible({ timeout: 15_000 });
+  await context.close();
+});
+
 test('a flagged entry and one diary note reach the partner without a send tap', async ({ page: a, browser }, info) => {
   test.skip(!ready, 'needs ../feeltuner-server with a .env');
   const url = await startRelay(info.project.name === 'mobile' ? 8795 : 8796);

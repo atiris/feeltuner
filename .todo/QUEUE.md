@@ -7,5 +7,4 @@ listed here is never run. Lines whose plan has moved to `.todo/.done/` are
 skipped, and the session that finishes a plan removes its line. The order here
 is prose; the runner reads dependencies and slot eligibility from each plan's
 header (`Depends on:`, `Parallel: yes`, `Touches:`).
-- [P3] 26-scenario-4-month.md - scenario + fixes: a month, new phone, offline
 - [P3] 27-scenario-5-edges.md - scenario + fixes: edges, stress, accessibility

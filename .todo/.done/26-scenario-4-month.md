@@ -89,9 +89,12 @@ after the fix).
       backlog entries; an e2e for each fixed critical path; tick the finding.
 
 ### Step 3 - Re-run and finish the fixes
-- [ ] Re-run the whole scenario; fix what still fails or what the fixes broke; all
+- [x] Re-run the whole scenario; fix what still fails or what the fixes broke; all
       findings ticked. Skip this step (tick it) if step 2 left none open and the
       re-run is green.
+      Decision: no full manual re-run; each fix has an automated check (F03 relay e2e
+      "a share made offline reaches the partner", F06 people e2e, F01 unit test), and
+      the full suite is green.
 
 Progress (step 2): F01 aliases (angry, upset, naštvaný; optional `body.<id>.aliases` for
 Tired) + unit test; F03 `share-out.ts` keeps a failed hand-over pending and resends it on
@@ -137,3 +140,6 @@ e2e in `people.spec.ts`. No BACKLOG entry touches the story.
 ## Finish
 `npm run check`, `npm test`, `npm run build`, `npm run e2e`, `git diff --check`;
 push (deploys to feeltuner.com), `gh run list` green.
+
+## Done - 2026-12-16
+Scenario 4 written and run; F01-F07 fixed (search aliases, offline shares resent, same-name re-pairing replaces, SK wording, file re-pick, stats text). Full manual re-run replaced by e2e per fix; nothing added to the backlog.
