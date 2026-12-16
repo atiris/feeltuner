@@ -59,6 +59,12 @@ describe('searchConcepts', () => {
     expect(searchConcepts('', 'adult', textOf(en))).toEqual([]);
   });
 
+  it('puts the exact word before longer words that start with it', () => {
+    expect(searchConcepts('hope', 'adult', textOf(en))[0]).toBe('hope');
+    expect(searchConcepts('longing', 'adult', textOf(en))[0]).toBe('loneliness');
+    expect(searchConcepts('tuzba', 'adult', textOf(sk))[0]).toBe('loneliness');
+  });
+
   it('ignores accents', () => {
     expect(searchConcepts('uzkost', 'adult', textOf(sk))[0]).toBe('anxiety');
     expect(searchConcepts('ÚZKOSŤ', 'adult', textOf(sk))[0]).toBe('anxiety');

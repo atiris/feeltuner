@@ -405,7 +405,7 @@
                 {#if entryAsk(snap) && !answerTo(peer.peerId, `entry:${entryAsk(snap)?.time}`, 'out')}
                   {@render answers(peer, `entry:${entryAsk(snap)?.time}`)}
                 {/if}
-                {#each mine(peer.peerId).slice(0, 6) as m (m.id)}
+                {#each mine(peer.peerId).filter((m) => m.type !== 'answer').slice(0, 6) as m (m.id)}
                   <div class="msg" data-kind={m.type} data-dir={m.dir}>
                     {#if m.type === 'ask'}
                       <p>

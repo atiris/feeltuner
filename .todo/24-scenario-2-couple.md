@@ -51,6 +51,17 @@ P01-P03 fast with the driver (Day 1 private; Day 2: Marek anger chest district +
 stomach feeling, Lena tune with note full + talk flag; needs via People), then P04-P09.
 Lena's day-2 tune gave Worry (no sad result with all "No"): try other answers for sadness.
 
+Progress (2026-12-16, session 2): fresh contexts, P01-P03 redone fast (day 1 skipped, A03
+seen in session 1), then P04-P07 run: A07 ok (talk + help reach Marek's home open and
+reopened, "not now" and "I'll call you" back on Lena's People), A08 ok except the advice
+(F03), A09 fails (F06), A10 ok (shared diary note only; marker words absent from both
+phones' home/people/journal/city/stats/settings DOM and plain exports), A11 ok. Left open:
+P08 and P09. P08 needs the body marks redone: a region tap alone makes no mark, the driver's
+`body` step must also pick a sensation (`data-sensation`), so the day-2 chest/stomach marks
+of this run were never saved - log Marek anger + chest and hurt + stomach with a sensation,
+then read City -> Patterns ("Kde pocity bývajú"). Run artefact, not a defect: moving the
+clock backwards made Marek's needs snapshot older than Lena's copy, so it was dropped.
+
 ### Step 2 - Fix the findings
 - [ ] Fix every open finding by root cause, highest severity first, plus the touched
       backlog entries; an e2e for each fixed critical path; tick the finding.
@@ -84,6 +95,20 @@ Lena's day-2 tune gave Worry (no sad result with all "No"): try other answers fo
       (story, spec "what can we do from our position"): the advice fits the shared state and
       the needs - it names the need (or an alternative) first and never contradicts it.
       Where: the advice builder behind `people` "What we can do from our side".
+- [x] F04 P3 - Answers in a People talk list render as empty `.msg` boxes (extra gaps) and
+      take the six visible slots, pushing real requests out (P04). Fixed: the list skips
+      answers (they show under their request) in `src/app/People.svelte`.
+- [x] F05 P2 - Quick log search ranks longer words first: "hope" picks Hopelessness, so a
+      hopeful entry shares as hopelessness and the partner gets crisis advice (P05); SK
+      "túžba" / EN "longing" find nothing. Fixed: exact label, then exact alias rank first
+      (`src/domain/journal.ts` `searchConcepts`), "longing, missing someone" / "túžba, chýbaš
+      mi" added to loneliness aliases; unit test.
+- [ ] F06 P2 - The partner's needs status is shown as current after 24 h: on Dec 16 21:40
+      Marek still sees Lena's "To be heard, Reassurance" set Dec 15 19:12, as "since 19:12"
+      without a date (P04, A09). The sender filters by age only when it builds a snapshot;
+      the receiver (`src/app/People.svelte` `snap.needs`) never checks `needsTime` against
+      its own clock. Expected: hide needs older than `STATUS_HOURS` on the receiving side,
+      and show the day when the status is not from today.
 
 ## Finish
 `npm run check`, `npm test`, `npm run build`, `npm run e2e`, `git diff --check`;

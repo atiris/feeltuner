@@ -55,7 +55,7 @@ export const fold = (s: string): string =>
     .toLowerCase()
     .trim();
 
-/** Concepts whose label or alias matches the query; label matches come first. */
+/** Concepts whose label or alias matches the query; the exact word first, then label matches. */
 export function searchConcepts(
   query: string,
   audience: Audience,
@@ -73,7 +73,9 @@ export function searchConcepts(
       .map(fold)
       .filter(Boolean);
     let rank = 0;
-    if (label.startsWith(q)) rank = 4;
+    if (label === q) rank = 6;
+    else if (aliases.includes(q)) rank = 5;
+    else if (label.startsWith(q)) rank = 4;
     else if (label.includes(q)) rank = 3;
     else if (aliases.some((a) => a.startsWith(q))) rank = 2;
     else if (aliases.some((a) => a.includes(q))) rank = 1;
