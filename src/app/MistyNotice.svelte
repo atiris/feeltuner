@@ -34,12 +34,15 @@
 </script>
 
 {#if text}
+  <!-- Click anywhere closes it; the close button is the keyboard path. -->
+  <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
   <div
     class="notice"
     data-side={dock.side}
     style:--r="{gfx.params.radius * 2 + 28}px"
     role="status"
     data-testid="misty-notice"
+    onclick={close}
   >
     <p>{t(text)}</p>
     <button type="button" onclick={close} aria-label={t('misty.notice.close')}>&times;</button>
@@ -64,6 +67,7 @@
       0 18px 40px -18px rgb(0 0 0 / 0.6);
     backdrop-filter: blur(14px);
     animation: show var(--dur-base) ease both;
+    cursor: pointer;
   }
   .notice[data-side='left'] {
     left: max(1rem, var(--safe-left));

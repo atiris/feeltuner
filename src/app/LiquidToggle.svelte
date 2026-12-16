@@ -10,7 +10,7 @@
   let moved = $state(false);
 </script>
 
-<!-- A drop that flows from side to side: it stretches as it moves and settles with a small wobble. -->
+<!-- A drop that pours from side to side: it stretches toward the target and settles inside the track. -->
 <button
   type="button"
   role="switch"
@@ -70,40 +70,34 @@
     box-shadow:
       0 2px 6px rgb(0 0 0 / 0.35),
       inset 0 -2px 3px rgb(0 0 0 / 0.15);
-    transform-origin: center;
-    transition: transform var(--dur-pour) var(--ease-spring);
+    transition: transform var(--dur-pour) var(--ease-out);
   }
   .moved .drop {
+    transform-origin: right center;
     animation: flow-a var(--dur-pour) var(--ease-out);
   }
   .on .drop {
     transform: translateX(calc(var(--w) - var(--h)));
   }
   .moved.on .drop {
+    transform-origin: left center;
     animation-name: flow-b;
   }
-  /* Two identical keyframe sets so the stretch replays on every change of state. */
+  /* The drop stretches from its trailing edge toward the target, so it stays inside the track and never overshoots.
+     Two identical keyframe sets so the stretch replays on every change of state. */
   @keyframes flow-a {
-    30% {
-      border-radius: 45% 55% 55% 45% / 50%;
-      scale: 1.35 0.82;
-    }
-    65% {
-      scale: 0.92 1.08;
+    20% {
+      scale: 1.3 0.86;
     }
   }
   @keyframes flow-b {
-    30% {
-      border-radius: 55% 45% 45% 55% / 50%;
-      scale: 1.35 0.82;
-    }
-    65% {
-      scale: 0.92 1.08;
+    20% {
+      scale: 1.3 0.86;
     }
   }
   @media (prefers-reduced-motion: reduce) {
     .drop {
-      transition: none;
+      transition: transform 120ms linear;
       animation: none;
     }
   }
