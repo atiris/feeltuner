@@ -77,14 +77,6 @@
     font-size: var(--fs-0);
     color: var(--text-dim);
   }
-  .sheet :global(input:not([type='range'])) {
-    font: inherit;
-    color: var(--text);
-    padding: 0.6rem 0.8rem;
-    border-radius: 0.9rem;
-    border: 1px solid rgb(255 255 255 / 0.2);
-    background: rgb(255 255 255 / 0.06);
-  }
   .sheet :global(.actions) {
     display: flex;
     flex-wrap: wrap;
