@@ -37,7 +37,7 @@
         <ul class="list" data-testid="help-results">
           {#each hits as h (h.topic + h.heading)}
             <li>
-              <a href={helpHref(h.topic)}>
+              <a class="glass-card" href={helpHref(h.topic)}>
                 <strong>{titleOf(pageOf(h.topic))}{h.heading ? ` › ${h.heading}` : ''}</strong>
                 <span>{h.snippet}</span>
               </a>
@@ -51,7 +51,7 @@
       <h3>{t('helpcenter.toc')}</h3>
       <ul class="list" data-testid="help-toc">
         {#each moreTopics ? HELP_TOPICS : HELP_TOPICS.slice(0, CORE_TOPICS) as k, i (k)}
-          <li><a class="topic" href={helpHref(k)}><span class="mark"><DropDot concepts={[DOTS[i % DOTS.length]!]} size={20} /></span><strong>{titleOf(pageOf(k))}</strong></a></li>
+          <li><a class="topic glass-card" href={helpHref(k)}><span class="mark"><DropDot concepts={[DOTS[i % DOTS.length]!]} size={20} /></span><strong>{titleOf(pageOf(k))}</strong></a></li>
         {/each}
       </ul>
       {#if !moreTopics}
@@ -99,9 +99,6 @@
     min-height: 2.75rem;
     justify-content: center;
     padding: 0.6rem 0.9rem;
-    border-radius: var(--r-card);
-    border: 1px solid rgb(255 255 255 / 0.18);
-    background: rgb(255 255 255 / 0.08);
     color: var(--text);
     text-decoration: none;
   }

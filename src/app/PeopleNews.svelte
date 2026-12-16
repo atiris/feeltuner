@@ -75,9 +75,6 @@
     flex-direction: column;
     gap: 0.5rem;
     padding: 0.8rem 1rem;
-    border-radius: 1.2rem;
-    border: 1px solid rgb(255 255 255 / 0.2);
-    background: rgb(255 255 255 / 0.08);
   }
   .card.help {
     border-color: color-mix(in oklab, var(--c-threat) 70%, transparent);
