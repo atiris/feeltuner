@@ -28,3 +28,7 @@ header (`Depends on:`, `Parallel: yes`, `Touches:`).
 - [P2] 73-pairings-in-backup.md - after 72, pairing keys and peers travel in the encrypted backup
 - [P2] 77-relay-backup.md - relay phase, after 73 and server plan 01: backup by login name
 - [P2] 78-relay-push-events.md - relay phase, after server plan 02: answer and boundary pushes
+- [P2] 90-design-rules.md - after the current queue: one design system, tokens and the glass bead
+- [P2] 91-home-quick-log.md - after 90, home for quick logging, living drops, city off home
+- [P2] 92-filter-search-bottom.md - after 91, filter and search docked at the bottom over the drops
+- [P2] 93-pages-consistency.md - after 92, every page and the composer follow design-rules

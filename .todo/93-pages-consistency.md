@@ -1,0 +1,27 @@
+# 93 - Every page follows design-rules
+
+Owner (2026-12-16): check every page and keep one set of rules everywhere. Canvas artboards
+Composer and "Vzor podstránky": https://claude.ai/artifact/7wukuNqyAZSsz6TUBDkPgQ
+
+Depends on: 92-filter-search-bottom.md
+Touches: `src/app/*.svelte` pages and panels (Composer, Journal, JournalEntries, Stats, City,
+Collection, People, Me, Settings and its sections, Help, Profiles, WhatNow, Lab, Intimate,
+EntrySheet, Sheet), `src/app/kinds/*`, `src/app/theme.css`, `e2e/`.
+
+### Step 1 - Composer
+- [ ] Record types, back/cancel/confirm and the search bead are GlassBeads (48 px, selected
+      = solid white); Misty at the talk position ~96 px; speech bubble = sheet recipe.
+### Step 2 - Pages (one commit per group, check each at 390x844 then 1440x900)
+- [ ] Header: back bead + title in one row everywhere (drop the "● Domov" link, Help's extra
+      back); h3 section labels 13 px caps.
+- [ ] Replace every local card/chip/button/input recipe with the global classes; delete the
+      local CSS (zero copies left: grep for `rgb(255 255 255 / 0.` outside theme.css should
+      only hit the liquid/gfx code).
+- [ ] One selected state (primary look) - drop the teal and white-0.25 variants.
+- [ ] Known defects: Me lists "Ja" twice; Settings fold titles bigger than the page title
+      and the last fold hidden behind the bead row (bottom padding = bead row height);
+      Help topic icons of different sizes; Stats `font-size: 9px`; Journal empty state CTA
+      uses another button style; People action pills wrap unevenly.
+- [ ] axe check on each page (existing helper), no new contrast failures.
+
+## Done
