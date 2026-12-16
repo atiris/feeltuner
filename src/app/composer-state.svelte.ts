@@ -1,21 +1,29 @@
 import { INTENSITY_DEFAULT } from '../domain/entry';
 import {
+  emptyBodyLog,
   emptyContext,
+  offeredKinds,
   pour,
   pourable,
   RECORD_KINDS,
   toggleArea,
+  type BodyLog,
+  type BodyStep,
   type ComposerContext,
   type DropRef,
   type Poured,
   type RecordKind,
 } from '../domain/composer';
+import { dayKeyOf, type DayArea, type DayRating } from '../domain/day';
 import type { AreaId, PlaceId } from '../domain/area';
 import type { FilterId } from '../domain/filter';
+import { getDb } from '../data/db';
+import { getDay } from '../data/entries';
 import { composerLayout, type ComposerLayout } from './composer-math';
 import type { Insets } from './dock-math';
 import { currentRoute, openRoute } from './router.svelte';
-import { markOpened } from './dock-state.svelte';
+import { dock, markOpened } from './dock-state.svelte';
+import { activeId } from './session.svelte';
 import { conceptLab, currentStage, field, gfx } from './stage.svelte';
 import { familyLab, type Lab } from '../gfx/color';
 
@@ -48,6 +56,11 @@ export const composer = $state<{
   found: string[];
   /** The filter chips chosen in the search panel. */
   filter: FilterId[];
+  /** The body record being written, and the question Misty asks about it. */
+  body: BodyLog;
+  bodyStep: BodyStep;
+  /** The day being rated: its date, its digits so far, the area whose note is open. */
+  day: { key: string; ratings: DayRating[]; note: DayArea | null };
   /** The screen Misty lives on, as the dock measures it. */
   screen: { vw: number; vh: number; safe: Insets };
 }>({
@@ -64,11 +77,17 @@ export const composer = $state<{
   search: 'questions',
   found: [],
   filter: [],
+  body: emptyBodyLog(),
+  bodyStep: 'energy',
+  day: { key: '', ratings: [], note: null },
   screen: { vw: 0, vh: 0, safe: { top: 0, right: 0, bottom: 0, left: 0 } },
 });
 
+/** The record types this composer offers. */
+export const kindsOffered = (): readonly RecordKind[] => offeredKinds(dock.kids, composer.sandbox);
+
 const layout = $derived(
-  composerLayout(composer.screen.vw, composer.screen.vh, gfx.params.radius, composer.screen.safe, RECORD_KINDS.length),
+  composerLayout(composer.screen.vw, composer.screen.vh, gfx.params.radius, composer.screen.safe, kindsOffered().length),
 );
 
 /** Where Misty, his bubble, the picker and the controls sit while the composer is open. */
@@ -89,6 +108,9 @@ const fresh = () => ({
   search: 'questions' as SearchMode,
   found: [],
   filter: [],
+  body: emptyBodyLog(),
+  bodyStep: 'energy' as BodyStep,
+  day: { key: dayKeyOf(Date.now()), ratings: [], note: null },
 });
 
 /** Opens the composer over the current view; the view's pools are veiled until it closes. */
@@ -153,4 +175,15 @@ export function pourMarked(): boolean {
   currentStage()?.pour(layout.marked.x, layout.marked.y, dropLab(ref));
   mark(null);
   return true;
+}
+
+/** Opens the day record of the date: its saved digits when it was rated, else an empty day. */
+export async function openDay(key: string): Promise<void> {
+  composer.day = { key, ratings: [], note: null };
+  try {
+    const saved = await getDay(await getDb(), activeId(), key);
+    if (composer.day.key === key && !composer.day.ratings.length && saved?.ratings) composer.day.ratings = saved.ratings;
+  } catch {
+    // Storage unavailable: the day starts empty.
+  }
 }

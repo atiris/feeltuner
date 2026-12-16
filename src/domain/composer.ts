@@ -1,6 +1,6 @@
 import { COMPOSER_AREAS, KID_AREAS, MAIN_AREAS, MORE_AREAS, PLACES, type AreaId, type PlaceId } from './area';
-import type { BodyMark } from './body';
-import { clampIntensity, INTENSITY_DEFAULT, type Feeling } from './entry';
+import { cleanMarks, type BodyMark } from './body';
+import { clampIntensity, cleanBodyLog, INTENSITY_DEFAULT, type Entry, type EntryKind, type Feeling } from './entry';
 import { childrenOf, model as defaultModel, ringNeighbours, similarOf, type Model, type RingSection } from './model';
 
 /**
@@ -185,6 +185,40 @@ export const canConfirm = (list: readonly Poured[]): boolean => list.some((p) =>
 /** Takes a drop out of the poured list. */
 export const unpour = (list: readonly Poured[], ref: DropRef): Poured[] => list.filter((p) => !sameDrop(p.ref, ref));
 
-/** The record types the composer offers, in row order; plan 53 adds body, partner, family, around and day. */
-export const RECORD_KINDS = ['mind'] as const;
+/** The record types the composer offers, in row order; plans 54 and 55 add family, around and partner. */
+export const RECORD_KINDS = ['mind', 'body', 'day'] as const satisfies readonly EntryKind[];
 export type RecordKind = (typeof RECORD_KINDS)[number];
+
+/** Kid views and the sandbox write feelings only. */
+export const offeredKinds = (kid: boolean, sandbox: boolean): readonly RecordKind[] =>
+  kid || sandbox ? RECORD_KINDS.slice(0, 1) : RECORD_KINDS;
+
+/** The body record's questions, one at a time. */
+export const BODY_STEPS = ['energy', 'sleep', 'map', 'states'] as const;
+export type BodyStep = (typeof BODY_STEPS)[number];
+
+/** A body record being written; 0 and null mean "not given". */
+export interface BodyLog {
+  energy: number;
+  sleepHours: number | null;
+  sleepQuality: number;
+  marks: BodyMark[];
+  states: string[];
+}
+
+export const emptyBodyLog = (): BodyLog => ({ energy: 0, sleepHours: null, sleepQuality: 0, marks: [], states: [] });
+
+/** The body record's fields of an entry: only what was given and valid. */
+export function bodyEntryData(log: BodyLog): Pick<Entry, 'bodyStates' | 'body' | 'sleepHours' | 'sleepQuality' | 'energy'> {
+  return {
+    bodyStates: [...new Set(log.states)],
+    body: cleanMarks(log.marks),
+    ...cleanBodyLog({ energy: log.energy, sleepHours: log.sleepHours, sleepQuality: log.sleepQuality }),
+  };
+}
+
+/** A body record is worth saving once it holds anything. */
+export function bodyLogged(log: BodyLog): boolean {
+  const d = bodyEntryData(log);
+  return d.bodyStates.length > 0 || d.body.length > 0 || d.sleepHours !== undefined || d.sleepQuality !== undefined || d.energy !== undefined;
+}

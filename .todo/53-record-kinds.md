@@ -32,11 +32,19 @@ new `src/app/kinds/DayRecord.svelte`, `src/app/JournalEntries.svelte`, tests.
       kind (reminder uses it; the journal and Patterns must switch to it), `saveRecord`
       stores a record without touching the mood, `getDay` reads a date. Stats, districts
       and `buildSnapshot` skip entries without feelings. DB version 10.
-- [ ] Composer: the type row under Misty lists mind, body, day (partner, family,
+- [x] Composer: the type row under Misty lists mind, body, day (partner, family,
       around come in 54/55; keep the list data-driven). `body` and `day` hide the feeling
       picker and show their own compact controls above Misty (drop scales via
       `DropScale.svelte`, the body figure overlay); Misty's bubble asks one thing at a
       time. Confirm saves.
+      Done: `RECORD_KINDS`/`offeredKinds`/`BodyLog` in `domain/composer.ts`,
+      `kinds/BodyRecord.svelte` (steps energy, sleep, where, states; pain 1-5 per mark
+      in the body overlay, none = 0), `kinds/DayRecord.svelte`, `app/record-log.ts`.
+      Decisions: kid views and the sandbox offer `mind` only; body states in a body
+      record are toggle chips, not poured pools; body and day records are private and
+      skip the share step and rewards; a body save has an undo toast, a day save none
+      (undo would delete the earlier rating it replaced); search bead and quick mixer
+      hide for body/day; Misty asks the first unrated day area.
 - [ ] `mind`: after the first pour Misty asks "where does it come from?" with beads
       body / partner / family / surroundings / the day / don't know; the answer sets the
       entry's life areas (body -> health, partner -> partner, family -> family, around ->
@@ -45,6 +53,10 @@ new `src/app/kinds/DayRecord.svelte`, `src/app/JournalEntries.svelte`, tests.
 - [ ] Day: a row per chosen area, ten digit beads 0-9 (one tap), a note bead opening one
       line; it opens on today's record when one exists, with a date step back for a
       missed day. Fine-tuning gets the area list.
+      Done with the composer step: rows, digits (a second tap clears), note bead, today's
+      record loads, date steps back and forward (not past today). Open: the Fine-tuning
+      area list (`Me.svelte`, `OFFERED_DAY_AREAS`, profile `dayAreas` via `patchActive`);
+      at 390x844 five rows overflow the panel by ~36 px and scroll - tighten the row.
 - [ ] Journal shows a small kind badge and a one-line summary for body and day entries
       (day: overall digit + the area digits); Patterns get a line per day area over
       time; districts and feeling stats count only entries with feelings; snapshots

@@ -1,5 +1,20 @@
 import { describe, expect, it } from 'vitest';
-import { canConfirm, emptyContext, entryParts, layerOf, parentDrop, pour, startDrops, toggleArea, unpour, type DropRef } from './composer';
+import {
+  bodyEntryData,
+  bodyLogged,
+  canConfirm,
+  emptyBodyLog,
+  emptyContext,
+  entryParts,
+  layerOf,
+  offeredKinds,
+  parentDrop,
+  pour,
+  startDrops,
+  toggleArea,
+  unpour,
+  type DropRef,
+} from './composer';
 import { model } from './model';
 
 const c = (id: string): DropRef => ({ kind: 'concept', id });
@@ -110,5 +125,21 @@ describe('composer pour', () => {
   it('takes one poured drop out and keeps the rest in order', () => {
     const list = pour(pour(pour([], c('joy')), c('worry')), { kind: 'body', id: 'tired' });
     expect(unpour(list, c('worry')).map((p) => p.ref.id)).toEqual(['joy', 'tired']);
+  });
+});
+
+describe('composer record kinds', () => {
+  it('offers body and day to adults only, outside the sandbox', () => {
+    expect(offeredKinds(false, false)).toEqual(['mind', 'body', 'day']);
+    expect(offeredKinds(true, false)).toEqual(['mind']);
+    expect(offeredKinds(false, true)).toEqual(['mind']);
+  });
+
+  it('keeps only what a body record was given', () => {
+    expect(bodyLogged(emptyBodyLog())).toBe(false);
+    const log = { ...emptyBodyLog(), energy: 2, sleepHours: 6.5, states: ['tired', 'tired'] };
+    expect(bodyLogged(log)).toBe(true);
+    expect(bodyEntryData(log)).toEqual({ bodyStates: ['tired'], body: [], energy: 2, sleepHours: 6.5 });
+    expect(bodyEntryData({ ...emptyBodyLog(), sleepHours: 6.3 })).toEqual({ bodyStates: [], body: [] });
   });
 });

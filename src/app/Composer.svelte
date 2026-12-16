@@ -2,16 +2,18 @@
   import { onMount, tick, untrack } from 'svelte';
   import { clampIntensity, moodOf, NOTE_MAX, type Entry } from '../domain/entry';
   import {
+    bodyLogged,
     canConfirm,
     entryParts,
     layerOf,
     parentDrop,
     pourable,
-    RECORD_KINDS,
     type DropRef,
     type RecordKind,
   } from '../domain/composer';
-  import { besideMarked, LABEL_W, MARKED_R, pickerRoom, pickerSlots } from './composer-math';
+  import { withPain } from '../domain/body';
+  import { dayAreasOf, hasOverall } from '../domain/day';
+  import { besideMarked, BUBBLE_H, LABEL_W, MARKED_R, pickerRoom, pickerSlots } from './composer-math';
   import { dockPoint, type Point } from './dock-math';
   import {
     chooseArea,
@@ -20,9 +22,16 @@
     composer,
     composerGeometry,
     dropLab,
+    kindsOffered,
     mark,
+    openDay,
     pourMarked,
   } from './composer-state.svelte';
+  import { logBody, logDay } from './record-log';
+  import { session } from './session.svelte';
+  import BodyRecord from './kinds/BodyRecord.svelte';
+  import DayRecord from './kinds/DayRecord.svelte';
+  import DropScale from './DropScale.svelte';
   import { dock } from './dock-state.svelte';
   import { currentStage, field, gfx } from './stage.svelte';
   import { t, type MessageKey } from './i18n.svelte';
@@ -50,10 +59,25 @@
   const STREAMS = 3;
 
   /** Each record type's bead icon. */
-  const KIND_ICON: Record<RecordKind, string> = { mind: 'M12 4c3 4 5.5 7 5.5 10a5.5 5.5 0 0 1-11 0C6.5 11 9 8 12 4z' };
+  const KIND_ICON: Record<RecordKind, string> = {
+    mind: 'M12 4c3 4 5.5 7 5.5 10a5.5 5.5 0 0 1-11 0C6.5 11 9 8 12 4z',
+    body: 'M12 7.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM6 10l6 1.5 6-1.5M12 11.5V15l-3 6M12 15l3 6',
+    day: 'M5 6h14v14H5zM5 10h14M9 3.5V7M15 3.5V7',
+  };
 
   const audience = $derived(dock.kids ? 'kid' : 'adult');
   const geo = $derived(composerGeometry());
+  const kinds = $derived(kindsOffered());
+  /** Body and day records hide the feeling picker: their own controls sit above Misty. */
+  const feelingKind = $derived(composer.kind === 'mind');
+  const dayAreas = $derived(dayAreasOf(session.profile.dayAreas));
+
+  function chooseKind(kind: RecordKind): void {
+    composer.kind = kind;
+    composer.panel = null;
+    mark(null);
+    if (kind === 'day' && !composer.day.ratings.length) void openDay(composer.day.key);
+  }
   /** Once a feeling is poured, the context drops join the ring. */
   const hasFeeling = $derived(canConfirm(composer.poured));
   const layer = $derived(
@@ -85,6 +109,7 @@
    * the picker pages, its last slot the "more" bead.
    */
   const picked = $derived.by((): { drops: Shown[]; more: Point | null; pages: number } => {
+    if (!feelingKind) return { drops: [], more: null, pages: 1 };
     const marked = !!layer.marked;
     const room = pickerRoom(geo, marked);
     const per = choices.length > room ? Math.max(1, room - 1) : room;
@@ -138,6 +163,12 @@
   /** What Misty says above him at this step; the poured feelings and context ride along as chips. */
   const says = $derived.by((): { say: string; ask?: string; tag?: string; chips?: string[] } => {
     const tag = composer.sandbox ? t('composer.sandbox') : '';
+    if (composer.kind === 'body') return { say: msg(`composer.say.body.${composer.bodyStep}`) };
+    if (composer.kind === 'day') {
+      // One area at a time: the first without a digit.
+      const open = dayAreas.find((a) => !composer.day.ratings.some((r) => r.area === a));
+      return { say: msg(open ? `composer.say.day.${open}` : 'composer.say.day.done') };
+    }
     const ref = composer.marked;
     const pour = t('composer.say.pour');
     if (!ref) return hasFeeling ? { say: t(composer.sandbox ? 'composer.say.mix' : 'composer.say.more'), chips, tag } : { say: t('composer.say.ask'), tag };
@@ -428,8 +459,33 @@
   let error = $state(false);
   let logged = $state<Logged | null>(null);
 
+  /** What confirm needs for the record type: a feeling, anything about the body, the overall digit of the day. */
+  const canSave = $derived(
+    composer.kind === 'body'
+      ? bodyLogged(composer.body)
+      : composer.kind === 'day'
+        ? hasOverall(composer.day.ratings)
+        : canConfirm(composer.poured),
+  );
+
+  /** Saves a body or day record; it has no share step, so the composer closes. */
+  async function saveRecord(): Promise<void> {
+    saving = true;
+    error = false;
+    try {
+      if (composer.kind === 'body') await logBody($state.snapshot(composer.body));
+      else await logDay(composer.day.key, $state.snapshot(composer.day.ratings));
+      closeComposer();
+    } catch {
+      error = true;
+    } finally {
+      saving = false;
+    }
+  }
+
   async function confirm(): Promise<void> {
-    if (saving || !canConfirm(composer.poured) || !confirmEl) return;
+    if (saving || !canSave || !confirmEl) return;
+    if (!feelingKind) return saveRecord();
     if (composer.sandbox) {
       composer.panel = 'meaning';
       void tick().then(() => root?.querySelector<HTMLElement>('.panel button')?.focus());
@@ -579,7 +635,7 @@
       class="control confirm"
       data-role="confirm"
       aria-label={t(composer.sandbox ? 'composer.meaning.show' : 'composer.confirm')}
-      disabled={!canConfirm(composer.poured)}
+      disabled={!canSave}
       bind:this={confirmEl}
       style:--x="{geo.confirm.x}px"
       style:--y="{geo.confirm.y}px"
@@ -588,17 +644,19 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
     </button>
 
-    <button
-      type="button"
-      class="control"
-      data-role="search"
-      aria-label={t('composer.search')}
-      style:--x="{geo.search.x}px"
-      style:--y="{geo.search.y}px"
-      onclick={openSearch}
-    >
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5" /><path d="M15 15l5 5" /></svg>
-    </button>
+    {#if feelingKind}
+      <button
+        type="button"
+        class="control"
+        data-role="search"
+        aria-label={t('composer.search')}
+        style:--x="{geo.search.x}px"
+        style:--y="{geo.search.y}px"
+        onclick={openSearch}
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5" /><path d="M15 15l5 5" /></svg>
+      </button>
+    {/if}
 
     {#if picked.more}
       <button
@@ -615,7 +673,7 @@
     {/if}
 
     <div class="kinds" role="group" aria-label={t('composer.kinds')}>
-      {#each RECORD_KINDS as kind, i (kind)}
+      {#each kinds as kind, i (kind)}
         <button
           type="button"
           class="control kind"
@@ -624,7 +682,7 @@
           aria-pressed={composer.kind === kind}
           style:--x="{geo.kinds[i]?.x ?? geo.misty.x}px"
           style:--y="{geo.kinds[i]?.y ?? geo.misty.y}px"
-          onclick={() => (composer.kind = kind)}
+          onclick={() => chooseKind(kind)}
         >
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d={KIND_ICON[kind]} /></svg>
           <span class="name kind-name">{t(`composer.kind.${kind}`)}</span>
@@ -633,7 +691,23 @@
     </div>
 
     <MistySays at={geo.bubble} {...says} />
-    <QuickMixer at={geo.mixer} {nameOf} />
+    {#if feelingKind}
+      <QuickMixer at={geo.mixer} {nameOf} />
+    {:else}
+      <!-- Between the top strip and Misty's bubble, where the picker sits for feelings. -->
+      <div
+        class="kind-panel"
+        data-kind={composer.kind}
+        style:--top="{geo.mixer.top}px"
+        style:--bottom="{composer.screen.vh - (geo.bubble.bottom - BUBBLE_H)}px"
+      >
+        {#if composer.kind === 'body'}
+          <BodyRecord onmap={() => pick({ kind: 'context', id: 'body' })} />
+        {:else}
+          <DayRecord areas={dayAreas} />
+        {/if}
+      </div>
+    {/if}
 
     {#if composer.panel === 'search'}
       <SearchPanel mode={composer.search} onclose={closePanel} />
@@ -660,12 +734,26 @@
       {#if whatNow}<WhatNow concepts={pouredConcepts} onclose={() => (whatNow = false)} />{/if}
     {:else if composer.panel === 'body'}
       <div class="panel body" role="group" aria-label={t('composer.body.label')}>
-        <BodyMap
-          marks={composer.context.body}
-          hue={bodyHue}
-          kid={dock.kids}
-          onchange={(m) => (composer.context.body = m)}
-        />
+        {#if feelingKind}
+          <BodyMap
+            marks={composer.context.body}
+            hue={bodyHue}
+            kid={dock.kids}
+            onchange={(m) => (composer.context.body = m)}
+          />
+        {:else}
+          <!-- A body record: the marks carry a pain strength each. -->
+          <BodyMap marks={composer.body.marks} hue={bodyHue} kid={dock.kids} onchange={(m) => (composer.body.marks = m)} />
+          <div class="pains">
+            {#each composer.body.marks as m (m.region)}
+              <DropScale
+                bind:value={() => m.pain ?? 0, (v) => (composer.body.marks = withPain(composer.body.marks, m.region, v))}
+                label={`${t('composer.body.pain')}: ${msg(`bodymap.region.${m.region}`)}`}
+                scale="pain"
+              />
+            {/each}
+          </div>
+        {/if}
         <button type="button" class="done" data-role="panel-done" onclick={closePanel}>{t('composer.body.done')}</button>
       </div>
     {:else if composer.panel === 'note'}
@@ -784,6 +872,27 @@
   }
   .kind[aria-pressed='true'] {
     border-color: var(--text);
+  }
+  .kind-panel {
+    position: absolute;
+    top: var(--top);
+    bottom: var(--bottom);
+    left: calc(var(--safe-left) + var(--space));
+    right: calc(var(--safe-right) + var(--space));
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    touch-action: pan-y;
+  }
+  /* A long day list starts at its top and scrolls; a short one sits just above the bubble. */
+  .kind-panel > :global(*) {
+    margin-top: auto;
+  }
+  .pains {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.4rem 1rem;
   }
   /* The controls are glass beads: no color of their own. */
   .control {
