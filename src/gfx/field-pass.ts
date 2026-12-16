@@ -1,6 +1,5 @@
 import { BLEND, MAX_BALLS, MAX_RIPPLES, RIPPLE_LIFE, stretchOf, type Field } from './field';
 import { createProgram, drawFullscreen } from './gl';
-import { GLASS_REACH } from './glass-pass';
 import frag from './shaders/field.frag.glsl?raw';
 
 const UNIFORMS = [
@@ -16,8 +15,6 @@ const UNIFORMS = [
   'uRippleCount',
   'uRipple',
   'uDyeAmt',
-  'uGlassMap',
-  'uReach',
 ] as const;
 
 /** How far a ripple ring travels, CSS px. */
@@ -34,10 +31,7 @@ export class FieldPass {
     this.prog = createProgram(gl, 'field', frag, UNIFORMS);
   }
 
-  /**
-   * `scale` converts CSS px (y down) to drawing-buffer px (y up). `glassMap` is the
-   * `GlassPass` map of the same size; its drops go under the pools.
-   */
+  /** `scale` converts CSS px (y down) to drawing-buffer px (y up). */
   render(
     backdrop: WebGLTexture,
     dye: WebGLTexture | null,
@@ -47,7 +41,6 @@ export class FieldPass {
     scale: number,
     time: number,
     field: Field,
-    glassMap: WebGLTexture,
   ): void {
     const { gl, prog, ball, lab, ripple } = this;
     const balls = field.balls.slice(0, MAX_BALLS);
@@ -70,10 +63,6 @@ export class FieldPass {
     gl.activeTexture(gl.TEXTURE1);
     gl.bindTexture(gl.TEXTURE_2D, dye);
     gl.uniform1i(u.uDye, 1);
-    gl.activeTexture(gl.TEXTURE2);
-    gl.bindTexture(gl.TEXTURE_2D, glassMap);
-    gl.uniform1i(u.uGlassMap, 2);
-    gl.uniform1f(u.uReach, GLASS_REACH * scale);
     gl.uniform2f(u.uRes, width, height);
     gl.uniform1f(u.uTime, time);
     gl.uniform1f(u.uPx, scale);

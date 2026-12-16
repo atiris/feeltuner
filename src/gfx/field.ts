@@ -24,10 +24,8 @@ export interface Ball {
   held: boolean;
   /** Spill droplet: seconds left before it is gone; 0 for a pool. */
   life: number;
-  /** A droplet's or drying drop's radius at birth. */
+  /** A droplet's radius at birth. */
   r0: number;
-  /** A tap's lasting drop: seconds of real time before it has dried; 0 for any other. */
-  dry: number;
   /** Water in the background (a tap's drops, clear pond water): drawn faint, never over the feelings. */
   faint: boolean;
 }
@@ -54,10 +52,6 @@ export const RIPPLE_LIFE = 1.1;
 export const DROPLET_LIFE = 1.3;
 /** A poured droplet's life: it reaches its target at about half of it. */
 export const POUR_LIFE = 0.7;
-/** Seconds a tap's lasting drop takes to dry. */
-export const DRY_LIFE = 60;
-/** Radius of a tap's lasting drop, CSS px. */
-const TAP_DROP_R = 12;
 /** Smooth-min blend radius in CSS px: pools closer than half of it bridge. */
 export const BLEND = 36;
 /** Speed (px/s) at which a ball is stretched by 1/3 along its motion. */
@@ -191,8 +185,7 @@ export class Field {
     let other: Ball | null = null;
     let best = Infinity;
     for (const o of this.pools) {
-      // A drying tap drop only joins another; it never waters a lasting pool down.
-      if (o === b || o.dry > 0 !== b.dry > 0) continue;
+      if (o === b) continue;
       const d = Math.hypot(o.x - b.x, o.y - b.y);
       if (inContact(d, o.r, b.r) && d < best) {
         other = o;
@@ -258,24 +251,12 @@ export class Field {
 
   /**
    * A tap on empty space: a ripple ring and a few droplets in the color of the nearest
-   * pool (else clear water) that fly out, fall back together and evaporate. With `keep`
-   * the ring leaves one faint drop instead, which can be played with and dries over
-   * DRY_LIFE; returns its id.
+   * pool (else clear water) that fly out, fall back together and evaporate.
    */
-  spill(x: number, y: number, count = 5, keep = false): number | null {
+  spill(x: number, y: number, count = 5): void {
     this.ripple(x, y);
     const lab = this.nearest(x, y, 160)?.lab ?? WATER;
-    let kept: number | null = null;
-    if (keep && this.balls.length < this.capacity) {
-      // It appears at its own size and only slips a little way down.
-      const b = this.push({ x, y, r: TAP_DROP_R, lab: [...lab], tx: x, ty: y + TAP_DROP_R, faint: true });
-      b.r0 = TAP_DROP_R;
-      b.dry = DRY_LIFE;
-      kept = b.id;
-    }
-    // No splash around a kept drop: the droplets would blend into one large blob that
-    // then shrinks at once.
-    const free = kept === null ? Math.min(count, this.capacity - this.balls.length) : 0;
+    const free = Math.min(count, this.capacity - this.balls.length);
     const turn = this.random() * Math.PI * 2;
     for (let i = 0; i < free; i++) {
       const ang = turn + (i * Math.PI * 2) / free + (this.random() - 0.5) * 0.6;
@@ -286,25 +267,6 @@ export class Field {
       b.vy = Math.sin(ang) * speed;
       b.life = DROPLET_LIFE * (0.85 + this.random() * 0.3);
       b.r0 = r;
-    }
-    return kept;
-  }
-
-  /** True while a tap's drop is still drying. */
-  get drying(): boolean {
-    return this.balls.some((b) => b.dry > 0);
-  }
-
-  /**
-   * Dries the tap drops by `seconds` of real time (not the capped frame step, so they
-   * dry on time while the stage sleeps): the area shrinks evenly, then the drop is gone.
-   */
-  evaporate(seconds: number): void {
-    for (const b of [...this.balls]) {
-      if (!b.dry || b.held) continue;
-      b.dry = Math.max(0, b.dry - seconds);
-      b.r = b.r0 * Math.sqrt(b.dry / DRY_LIFE);
-      if (b.r < 1.5) this.remove(b.id);
     }
   }
 
@@ -364,7 +326,7 @@ export class Field {
   }
 
   private push(init: Pick<Ball, 'x' | 'y' | 'r' | 'lab' | 'tx' | 'ty'> & Partial<Pick<Ball, 'faint'>>): Ball {
-    const b: Ball = { id: this.nextId++, vx: 0, vy: 0, held: false, life: 0, r0: 0, dry: 0, faint: false, ...init };
+    const b: Ball = { id: this.nextId++, vx: 0, vy: 0, held: false, life: 0, r0: 0, faint: false, ...init };
     this.balls.push(b);
     return b;
   }
@@ -439,7 +401,7 @@ export class Field {
     });
     for (let i = balls.length - 1; i >= 0; i--) {
       const b = balls[i]!;
-      if (b.r0 && b.life === 0 && b.dry === 0) balls.splice(i, 1);
+      if (b.r0 && b.life === 0) balls.splice(i, 1);
     }
 
     for (const [p, q] of [...this.joins]) {
@@ -462,11 +424,6 @@ export class Field {
     big.tx = (big.tx * wa + small.tx * wb) / w;
     big.ty = (big.ty * wa + small.ty * wb) / w;
     big.r = Math.sqrt(w);
-    if (big.dry && small.dry) {
-      // Two tap drops: the fresher one's time left, at the joined size.
-      big.dry = Math.max(big.dry, small.dry);
-      big.r0 = big.r / Math.sqrt(big.dry / DRY_LIFE);
-    }
     big.lab = mergeLab(big.lab, small.lab, wa, wb);
     this.remove(small.id);
     this.joins = this.joins.filter(([p, q]) => p !== big.id && q !== big.id);

@@ -147,31 +147,6 @@ describe('Field', () => {
     expect(f.moving).toBe(false);
   });
 
-  it('keeps a tap drop that dries in real time and joins only other tap drops', () => {
-    const f = new Field();
-    const pool = f.add(0, 0, 40, RED)!;
-    const a = f.spill(200, 0, 5, true)!;
-    const b = f.spill(260, 0, 5, true)!;
-    run(f, 2);
-    expect(f.get(a)).toBeDefined();
-    expect(f.moving).toBe(false);
-    expect(f.drying).toBe(true);
-    // Dropped on the lasting pool it does not join; dropped on another tap drop it does.
-    f.grab(a, 10, 0);
-    run(f, 0.5);
-    expect(f.release(a)).toBeNull();
-    f.grab(a, 260, 0);
-    run(f, 0.5);
-    expect(f.release(a)).toBe(b);
-    run(f, 2);
-    expect(f.pools.filter((p) => p.dry > 0)).toHaveLength(1);
-    f.evaporate(30);
-    expect(f.pools.find((p) => p.dry > 0)!.r).toBeLessThan(15);
-    f.evaporate(31);
-    expect(f.drying).toBe(false);
-    expect(f.pools.map((p) => p.id)).toEqual([pool]);
-  });
-
   it('pours droplets that fly to the target and evaporate there', () => {
     const f = new Field();
     const pool = f.add(300, 0, 30, BLUE)!;

@@ -2,7 +2,7 @@
 // The liquid field over the backdrop: colored pools blended as metaballs (smooth-min of
 // circle distances, the same math as `sampleField`), mixed in OKLab, drawn as shallow
 // water in the Drop's language (refraction, rim band, fresnel, highlights), plus ripple
-// rings from taps, the dye of a swirl and the water droplets on the glass. Canvas px, y up.
+// rings from taps and the dye of a swirl. Canvas px, y up.
 precision highp float;
 
 #define MAX_BALLS 64
@@ -20,8 +20,6 @@ uniform vec4 uLab[MAX_BALLS];  // OKLab L (negated for faint water), a, b, stret
 uniform int uRippleCount;
 uniform vec4 uRipple[MAX_RIPPLES]; // x, y, age 0..1, reach
 uniform float uDyeAmt;
-uniform sampler2D uGlassMap; // see glass.frag.glsl
-uniform float uReach;         // the glass map's largest lens offset, canvas px
 
 out vec4 outColor;
 
@@ -48,19 +46,6 @@ vec3 backAt(vec2 px) {
   return texture(uBack, px / uRes).rgb;
 }
 
-// Water on the glass, under the pools: one texel of the glass map says where the drop's
-// lens looks and how it is lit. Bright and warm, no sparkle.
-vec3 glassOver(vec3 col, vec2 frag) {
-  vec4 g = texture(uGlassMap, frag / uRes);
-  if (g.a <= 0.0) return col;
-  vec2 off = (g.rg * 2.0 - 1.0) * uReach;
-  float light = g.b - 0.5;
-  // A lens, a little lighter and warm; the band darkens it, rim and caustic add warm light.
-  vec3 seen = (backAt(frag + off) * 1.07 + vec3(0.05, 0.035, 0.0)) * (1.0 + min(light, 0.0));
-  seen += vec3(1.0, 0.94, 0.8) * max(light, 0.0);
-  return mix(col, seen, g.a);
-}
-
 void main() {
   vec2 frag = gl_FragCoord.xy;
 
@@ -81,7 +66,7 @@ void main() {
     glint += max(wave, 0.0) * 0.35 + exp(-x * x) * fade * 0.05;
   }
   vec2 view = frag + disp;
-  vec3 back = glassOver(backAt(view) + glint * vec3(0.85, 0.92, 1.0), frag);
+  vec3 back = backAt(view) + glint * vec3(0.85, 0.92, 1.0);
 
   float d = 1e5;
   vec2 grad = vec2(0.0);

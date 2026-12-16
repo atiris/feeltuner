@@ -14,7 +14,6 @@
   import ShareSettings from './ShareSettings.svelte';
   import SoundSettings from './SoundSettings.svelte';
   import { routeHref } from './routes';
-  import { variantsUnlocked } from './variants.svelte';
   import { isGuest, session } from './session.svelte';
 
   const ISSUES = 'https://github.com/atiris/feeltuner/issues';
@@ -69,7 +68,6 @@
     <dd>{t('settings.about.licenseText')}</dd>
   </dl>
   <p><a href={ISSUES} target="_blank" rel="noopener noreferrer">{t('settings.about.issues')}</a></p>
-  {#if variantsUnlocked()}<p><a href={routeHref('variants')} data-testid="variants-link">{t('settings.variants')}</a></p>{/if}
 </section>
 
 <style>

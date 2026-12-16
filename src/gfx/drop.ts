@@ -1,6 +1,5 @@
 import { dropTint, type DropParams, type DropPlacement } from './drop-params';
 import { createProgram, drawFullscreen } from './gl';
-import type { MistyLook } from './looks';
 import type { BodyShape } from './spring';
 import frag from './shaders/drop.frag.glsl?raw';
 
@@ -16,7 +15,6 @@ const UNIFORMS = [
   'uTint',
   'uTintAmt',
   'uVisible',
-  'uLook',
 ] as const;
 
 /** Draws the backdrop texture to the bound framebuffer with the drop composited on top. */
@@ -36,7 +34,6 @@ export class DropPass {
     place: DropPlacement,
     params: DropParams,
     shape: BodyShape,
-    look: MistyLook,
   ): void {
     const { gl, prog } = this;
     const u = prog.u;
@@ -49,12 +46,10 @@ export class DropPass {
     gl.uniform1f(u.uRadius, params.radius * scale);
     gl.uniform2f(u.uScale, shape.sx, shape.sy);
     gl.uniform2f(u.uLean, shape.leanX, shape.leanY);
-    gl.uniform1f(u.uFlatten, params.flatten * look.round);
+    gl.uniform1f(u.uFlatten, params.flatten);
     gl.uniform1f(u.uRefract, params.refraction);
     gl.uniform3f(u.uTint, ...dropTint(params.tintHue));
-    // Clearer glass carries less of the mood color.
-    gl.uniform1f(u.uTintAmt, params.tintAmount * (1 - 0.6 * look.clear));
-    gl.uniform4f(u.uLook, look.clear, look.rim, look.glow, look.core);
+    gl.uniform1f(u.uTintAmt, params.tintAmount);
     gl.uniform1f(u.uVisible, place.visible ? 1 : 0);
     drawFullscreen(gl);
   }

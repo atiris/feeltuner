@@ -22,7 +22,6 @@
   import { REDUCED_MOTION } from '../gfx/tiers';
   import { seedOf, unit } from '../gfx/variation';
   import { dropShape } from './drop-style';
-  import { variants } from './variants.svelte';
   import { chooserOf, conceptAt, conceptOfFocus, hint, type HintTarget } from './concept-hint.svelte';
   import ConceptCard from './ConceptCard.svelte';
 
@@ -114,7 +113,7 @@
   const radius = $derived(gfx.params.radius);
   const hit = $derived(Math.max(radius * 2.2, 48));
   const home = $derived(dockPoint(dock.side, vw, vh, radius, safe));
-  const layout = $derived(menuLayout(variants.menu, dock.side, BUD_SCALES, home, vw, vh, safe.top));
+  const layout = $derived(menuLayout(dock.side, BUD_SCALES, home, safe.top));
   const buds = $derived(layout.map((b) => b.at));
   /** Label offsets from their buds: outward, then pushed apart so none collide or clip. */
   const labelOffsets = $derived.by(() => {
@@ -434,7 +433,7 @@
 
 <div class="probe" bind:this={probe} aria-hidden="true"></div>
 
-<div class="dock" data-side={dock.side} data-menu={variants.menu} data-misty={variants.misty} class:open={dock.open}>
+<div class="dock" data-side={dock.side} class:open={dock.open}>
   {#if dock.open}
     <div class="scrim" onpointerdown={() => closeMenu()} aria-hidden="true"></div>
   {/if}
@@ -450,7 +449,6 @@
         style:--i={i}
         style:--shape={BUD_LOOK[i]!.shape}
         style:--s={layout[i]!.scale}
-        style:--depth={layout[i]!.depth}
         style:background={item.color}
       ></span>
     {/each}
@@ -481,7 +479,6 @@
         style:--i={i}
         style:--shape={BUD_LOOK[i]!.shape}
         style:--s={layout[i]!.scale}
-        style:--depth={layout[i]!.depth}
         style:--ox="{labelOffsets?.[i]?.x ?? 0}px"
         style:--oy="{labelOffsets?.[i]?.y ?? 0}px"
         onclick={(e) => choose(e, item)}
@@ -522,8 +519,6 @@
             <ellipse cx="10" cy="-6.4" rx="3.3" ry="4" />
           </g>
         </g>
-        <ellipse class="blush" cx="-17" cy="5" rx="4.6" ry="2.6" />
-        <ellipse class="blush" cx="17" cy="5" rx="4.6" ry="2.6" />
         <path class="mouth-halo" d={mouthPath(dock.mood?.valence ?? 0.4)} transform="translate(0 9)" />
         <path class="mouth" d={mouthPath(dock.mood?.valence ?? 0.4)} transform="translate(0 9)" />
       </svg>
@@ -749,47 +744,6 @@
     opacity: 1;
     transition-duration: var(--dur-base);
     transition-delay: calc(var(--i) * 45ms + var(--dur-fast));
-  }
-
-  /* Misty B: small dark eyes on clear glass. C: larger friendly eyes and a soft blush. */
-  .face .blush {
-    display: none;
-    fill: oklch(0.74 0.13 12 / 0.55);
-  }
-  .dock[data-misty='B'] .face .white {
-    opacity: 0;
-  }
-  .dock[data-misty='B'] .pupils ellipse {
-    scale: 0.72;
-    fill: oklch(0.18 0.02 265);
-  }
-  .dock[data-misty='C'] .eyes ellipse {
-    scale: 1.2;
-  }
-  .dock[data-misty='C'] .face .blush {
-    display: inline;
-  }
-
-  /* Menu C: far buds are smaller with a softer icon, each bud settles with a wobble. */
-  .dock[data-menu='C'] .bud svg {
-    filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / 0.55)) blur(calc((1 - var(--depth)) * 0.9px));
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .dock[data-menu='C'].open .blob,
-    .dock[data-menu='C'].open .bud {
-      animation: bud-wobble 0.9s var(--ease-out) calc(var(--i) * 45ms + var(--dur-pour) * 0.6) both;
-    }
-    @keyframes bud-wobble {
-      25% {
-        scale: 1.1 0.9;
-      }
-      50% {
-        scale: 0.94 1.06;
-      }
-      75% {
-        scale: 1.03 0.97;
-      }
-    }
   }
 
   @media (prefers-reduced-motion: reduce) {

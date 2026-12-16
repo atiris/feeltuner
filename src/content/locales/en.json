@@ -1678,17 +1678,5 @@
   "misty.hint.tip": "Not sure what a feeling means? Drag me onto it and I will tell you about it.",
   "hint.choose": "Choose this feeling",
   "hint.close": "Close",
-  "variants.title": "Look variants",
-  "variants.intro": "Switch each area between the looks; the app behind changes at once. Then say whether you want more variants or are happy.",
-  "variants.area.backdrop": "Background",
-  "variants.area.misty": "Misty",
-  "variants.area.menu": "Menu",
-  "variants.verdict": "Verdict",
-  "variants.verdict.more": "Keep going with more variants",
-  "variants.verdict.happy": "I am happy with this",
-  "variants.copy": "Copy instruction",
-  "variants.copied": "Copied. Paste it to Claude.",
-  "variants.text": "Instruction to select by hand",
-  "settings.variants": "Choose the look (variants)",
   "firstrun.name.confirm": "Confirm the name"
 }

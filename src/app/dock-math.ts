@@ -1,7 +1,5 @@
 /** Pure geometry of the dock: where the drop rests, where menu buds go, the kids face. */
 
-import type { Look } from '../gfx/looks';
-
 export type Side = 'left' | 'right';
 
 export interface Insets {
@@ -20,8 +18,6 @@ export interface Point {
 export const DOCK_MARGIN = 16;
 /** A release this many seconds ahead along its velocity decides the side (a flick). */
 export const FLICK_SECONDS = 0.15;
-/** Distance from the drop center to the menu buds, CSS px. */
-export const MENU_REACH = 224;
 
 /** Resting center of the drop: the bottom corner of the hand's side, above the safe area. */
 export function dockPoint(side: Side, vw: number, vh: number, radius: number, safe: Insets): Point {
@@ -79,28 +75,8 @@ const jitter = (i: number, channel: number): number => {
   return (s - Math.floor(s)) * 2 - 1;
 };
 
-/**
- * Centers of `count` menu buds on two staggered quarter arcs around the drop (inner and
- * outer radius alternate: a zig-zag), each nudged by a small fixed per-index jitter so
- * the layout looks poured, not drawn. The arc runs from toward the screen's other side
- * up to straight up and always bends toward screen center; the left side mirrors the
- * right one exactly.
- */
-export function budPositions(side: Side, count: number, center: Point, reach = MENU_REACH): Point[] {
-  const inset = 0.1;
-  return Array.from({ length: count }, (_, i) => {
-    const t = count > 1 ? i / (count - 1) : 0.5;
-    const a = Math.PI + inset + t * (Math.PI / 2 - 2 * inset) + jitter(i, 0) * 0.03;
-    const r = reach * (i % 2 === 0 ? 0.85 : 1.15) + jitter(i, 1) * 6;
-    const dx = Math.cos(a) * (side === 'left' ? -1 : 1);
-    return { x: center.x + dx * r, y: center.y + Math.sin(a) * r };
-  });
-}
-
-/** Least distance between two bud centers in the B and C menus, CSS px. */
+/** Least distance between two bud centers, CSS px. */
 export const BUD_SPACING = 64;
-/** Smallest bud scale: a 46 px bud never shrinks under a 44 px target. */
-const MIN_BUD_SCALE = 0.96;
 /** Keeps bud centers this far from the screen edges. */
 const BUD_EDGE = 32;
 
@@ -108,105 +84,28 @@ export interface Bud {
   at: Point;
   /** Unit direction a bud's label prefers. */
   dir: Point;
-  /** Visual scale, at least MIN_BUD_SCALE. */
+  /** Visual scale: a 46 px bud never shrinks under a 44 px target. */
   scale: number;
-  /** 0 = far (smaller, softer), 1 = near; the A and B menus keep everything near. */
-  depth: number;
 }
 
 /**
- * The menu buds in each look: A a staggered zig-zag arc (`budPositions`), B a loose
- * cascade climbing the screen edge above the drop, C a scatter at different depths
- * around a wide curve. `scales` are A's own per-bud sizes.
+ * The menu buds: a loose cascade of drops climbing the screen edge above the drop; a
+ * short screen starts a new column further inward. `scales` are the buds' own sizes.
  */
-export function menuLayout(
-  look: Look,
-  side: Side,
-  scales: readonly number[],
-  center: Point,
-  vw: number,
-  vh: number,
-  top = 0,
-): Bud[] {
-  const count = scales.length;
+export function menuLayout(side: Side, scales: readonly number[], center: Point, top = 0): Bud[] {
   const inward = side === 'right' ? -1 : 1;
-  if (look === 'B') {
-    // Columns of drops up the edge; a short screen starts a new column further inward.
-    const first = center.y - 92;
-    const perColumn = Math.max(1, Math.floor((first - top - BUD_EDGE) / (BUD_SPACING + 2)) + 1);
-    return Array.from({ length: count }, (_, i) => {
-      const col = Math.floor(i / perColumn);
-      const row = i % perColumn;
-      const zig = row % 2 === 0 ? -4 : 14;
-      const at = {
-        x: center.x + inward * (col * (BUD_SPACING + 12) + zig + jitter(i, 0) * 4),
-        y: first - row * (BUD_SPACING + 2) + jitter(i, 1) * 2,
-      };
-      return { at, dir: { x: inward, y: 0 }, scale: scales[i]!, depth: 1 };
-    });
-  }
-  if (look === 'C') {
-    const pts = Array.from({ length: count }, (_, i) => {
-      const t = count > 1 ? i / (count - 1) : 0.5;
-      const a = Math.PI + 0.05 + t * (Math.PI / 2 - 0.1) + jitter(i, 0) * 0.12;
-      const r = MENU_REACH * (0.8 + 0.45 * (jitter(i, 2) * 0.5 + 0.5));
-      return {
-        x: center.x + Math.cos(a) * r * -inward,
-        y: center.y + Math.sin(a) * r,
-      };
-    });
-    spreadApart(pts, BUD_SPACING, vw, vh, top);
-    return pts.map((at, i) => {
-      const depth = jitter(i, 3) * 0.5 + 0.5;
-      const dx = at.x - center.x;
-      const dy = at.y - center.y;
-      const d = Math.hypot(dx, dy) || 1;
-      return {
-        at,
-        dir: { x: dx / d, y: dy / d },
-        scale: MIN_BUD_SCALE + 0.24 * depth,
-        depth,
-      };
-    });
-  }
-  return budPositions(side, count, center).map((at, i) => {
-    const dx = at.x - center.x;
-    const dy = at.y - center.y;
-    const d = Math.hypot(dx, dy) || 1;
-    return { at, dir: { x: dx / d, y: dy / d }, scale: scales[i]!, depth: 1 };
+  const first = center.y - 92;
+  const perColumn = Math.max(1, Math.floor((first - top - BUD_EDGE) / (BUD_SPACING + 2)) + 1);
+  return scales.map((scale, i) => {
+    const col = Math.floor(i / perColumn);
+    const row = i % perColumn;
+    const zig = row % 2 === 0 ? -4 : 14;
+    const at = {
+      x: center.x + inward * (col * (BUD_SPACING + 12) + zig + jitter(i, 0) * 4),
+      y: first - row * (BUD_SPACING + 2) + jitter(i, 1) * 2,
+    };
+    return { at, dir: { x: inward, y: 0 }, scale };
   });
-}
-
-/** Pushes points apart until no two are closer than `min`, keeping them on screen. */
-function spreadApart(pts: Point[], min: number, vw: number, vh: number, top: number): void {
-  const keep = (p: Point): void => {
-    p.x = Math.min(Math.max(p.x, BUD_EDGE), vw - BUD_EDGE);
-    p.y = Math.min(Math.max(p.y, top + BUD_EDGE), vh - BUD_EDGE);
-  };
-  for (let round = 0; round < 60; round++) {
-    let moved = false;
-    for (let i = 0; i < pts.length; i++) {
-      for (let j = i + 1; j < pts.length; j++) {
-        const a = pts[i]!;
-        const b = pts[j]!;
-        const dx = b.x - a.x;
-        const dy = b.y - a.y;
-        const d = Math.hypot(dx, dy);
-        if (d >= min) continue;
-        const push = (min - d) / 2 + 0.5;
-        const ux = d > 1e-6 ? dx / d : 1;
-        const uy = d > 1e-6 ? dy / d : 0;
-        a.x -= ux * push;
-        a.y -= uy * push;
-        b.x += ux * push;
-        b.y += uy * push;
-        keep(a);
-        keep(b);
-        moved = true;
-      }
-    }
-    if (!moved) return;
-  }
 }
 
 /** A box by its center and size, CSS px. */

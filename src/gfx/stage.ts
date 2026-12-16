@@ -1,12 +1,9 @@
-import { Backdrop, backdropColors } from './backdrop';
+import { Backdrop } from './backdrop';
 import { oklabToSrgb, type Lab, type Rgb } from './color';
 import { DropPass } from './drop';
 import { hitsDrop, type DropParams, type DropPlacement } from './drop-params';
 import { WATER, type Field } from './field';
 import { FieldPass } from './field-pass';
-import { GlassPass } from './glass-pass';
-import { GLASS_COUNT, type Glass } from './glass';
-import { BACKGROUND_LOOKS, MISTY_LOOKS, type StageLooks } from './looks';
 import {
   RenderLoop,
   bindTarget,
@@ -19,16 +16,10 @@ import {
 } from './gl';
 import { DropBody } from './spring';
 import { Swirl } from './swirl';
-import type { Tier } from './tiers';
+import { REDUCED_MOTION, type Tier } from './tiers';
 
 /** Balls the field may hold per tier: `low` draws fewer. */
 export const fieldCapacity = (tier: Tier): number => (tier === 'low' ? 32 : 64);
-
-/** Droplets on the glass per tier in look A: `high` shows them all, the others half. */
-export const glassCount = (tier: Tier): number => (tier === 'high' ? GLASS_COUNT : GLASS_COUNT / 2);
-
-/** Seconds on the clock the glass runs on (it keeps time while the stage sleeps). */
-export const glassClock = (): number => performance.now() / 1000;
 
 /** The two dye colors of a swirl: the liquid's color and a brighter wash of it. */
 export function swirlColors(lab: Lab): [Rgb, Rgb] {
@@ -42,8 +33,6 @@ export function swirlColors(lab: Lab): [Rgb, Rgb] {
 export interface Stage {
   readonly tier: Tier;
   setParams(params: DropParams): void;
-  /** The look variants of the backdrop with its glass and of Misty. */
-  setLooks(looks: StageLooks): void;
   place(placement: DropPlacement): void;
   /** Pointer in viewport CSS px; `mouse` false for touch and pen. */
   pointerMove(x: number, y: number, mouse: boolean): void;
@@ -53,11 +42,8 @@ export interface Stage {
   release(): void;
   /** The field was edited (pools added, dragged, joined, split): show it. */
   touchField(): void;
-  /**
-   * Tap on empty space at (x, y): a ripple and droplets (a CSS ripple on `static`). With
-   * `keep` a drop stays that dries slowly; returns its field id (null when none stays).
-   */
-  spill(x: number, y: number, keep?: boolean): number | null;
+  /** Tap on empty space at (x, y): a ripple and droplets (a CSS ripple on `static`). */
+  spill(x: number, y: number): void;
   /** A save at (x, y) pours into the drop, which swirls when the droplets arrive. */
   pour(x: number, y: number, lab: Lab): void;
   /** A big moment at (x, y): a fluid swirl on `high`, a ripple on the other tiers. */
@@ -85,18 +71,13 @@ export function createGlStage(
   initialTier: 'high' | 'low',
   initialParams: DropParams,
   initialPlace: DropPlacement,
-  initialLooks: StageLooks,
   field: Field,
-  glass: Glass,
 ): Stage | null {
   const gl = createContext(canvas);
   if (!gl) return null;
 
   let tier: Tier = initialTier;
-  let looks = initialLooks;
   field.capacity = fieldCapacity(tier);
-  glass.setCount(glassCount(tier), glassClock());
-  glass.setLook(BACKGROUND_LOOKS[looks.backdrop].glass, glassClock());
   let params = initialParams;
   let place = initialPlace;
   let time = 0;
@@ -109,19 +90,17 @@ export function createGlStage(
   let backdrop: Backdrop;
   let dropPass: DropPass;
   let fieldPass: FieldPass;
-  let glassPass: GlassPass;
   let swirl: Swirl;
   let scene: Target | null = null;
   let pourTimer = 0;
-  let wakeTimer = 0;
-  let lastFrame = performance.now();
+  let wanderTime = 0;
+  const still = matchMedia(REDUCED_MOTION);
 
   const build = (): void => {
     scene = null;
-    backdrop = new Backdrop(gl, backdropColors(looks.backdrop));
+    backdrop = new Backdrop(gl);
     dropPass = new DropPass(gl);
     fieldPass = new FieldPass(gl);
-    glassPass = new GlassPass(gl);
     swirl = new Swirl(gl);
   };
 
@@ -148,24 +127,18 @@ export function createGlStage(
     const { width, height } = canvas;
     const px = width / canvas.clientWidth;
     time += dt;
-    const t = now / 1000;
+    // The backdrop's colors hold still under reduced motion (a forced tier ignores it).
+    if (!still.matches) wanderTime += dt;
     body.step(dt);
     field.step(dt);
-    // Tap drops dry by wall-clock time, also across the sleeps between frames.
-    field.evaporate((now - lastFrame) / 1000);
-    lastFrame = now;
-    glass.fit(canvas.clientWidth, canvas.clientHeight, t);
-    glass.step(t, dt);
     for (const e of field.drain()) bigMoment(e.x, e.y, e.r, e.lab);
-    const back = backdrop.render(width, height, time);
+    const back = backdrop.render(width, height, time, wanderTime);
     const dye = swirl.step(dt, width, height);
-    const wet = glassPass.render(width, height, px, glass);
-    // The glass is never empty, so the field pass always runs.
     scene = ensureTarget(gl, scene, width, height);
     bindTarget(gl, scene);
-    fieldPass.render(back, dye, swirl.amount(), width, height, px, time, field, wet);
+    fieldPass.render(back, dye, swirl.amount(), width, height, px, time, field);
     bindTarget(gl, null, canvas);
-    dropPass.render(scene.tex, width, height, px, place, params, body.shape(), MISTY_LOOKS[looks.misty]);
+    dropPass.render(scene.tex, width, height, px, place, params, body.shape());
 
     if (probeLeft > 0) {
       if (probeLast) probeTimes.push(now - probeLast);
@@ -176,13 +149,8 @@ export function createGlStage(
       }
       return 'busy';
     }
-    if (body.moving || field.moving || swirl.active || glass.active) return 'busy';
-    if (now - lastInput <= IDLE_AFTER_MS) return 'ambient';
-    // Asleep, but the next slide on the glass or a drying drop wakes it again.
-    const wait = Math.min(glass.nextIn(t), field.drying ? 1 : Infinity);
-    clearTimeout(wakeTimer);
-    if (wait < Infinity) wakeTimer = window.setTimeout(() => loop.wake(), wait * 1000);
-    return 'idle';
+    if (body.moving || field.moving || swirl.active) return 'busy';
+    return now - lastInput <= IDLE_AFTER_MS ? 'ambient' : 'idle';
   };
 
   const loop = new RenderLoop(frame);
@@ -212,14 +180,6 @@ export function createGlStage(
       body.params.arousal = next.arousal;
       touched();
     },
-    setLooks(next) {
-      if (next.backdrop !== looks.backdrop) {
-        backdrop.setColors(backdropColors(next.backdrop));
-        glass.setLook(BACKGROUND_LOOKS[next.backdrop].glass, glassClock());
-      }
-      looks = next;
-      touched();
-    },
     place(next) {
       place = next;
       touched();
@@ -245,10 +205,9 @@ export function createGlStage(
       touched();
     },
     touchField: touched,
-    spill(x, y, keep = false) {
-      const id = field.spill(x, y, 5, keep);
+    spill(x, y) {
+      field.spill(x, y);
       touched();
-      return id;
     },
     pour(x, y, lab) {
       if (!place.visible) {
@@ -274,7 +233,6 @@ export function createGlStage(
       if (next === 'static') return false;
       tier = next;
       field.capacity = fieldCapacity(tier);
-      glass.setCount(glassCount(tier), glassClock());
       touched();
       return true;
     },
@@ -287,7 +245,6 @@ export function createGlStage(
     },
     destroy() {
       clearTimeout(pourTimer);
-      clearTimeout(wakeTimer);
       loop.destroy();
       observer.disconnect();
       canvas.removeEventListener('webglcontextlost', onLost);
@@ -295,7 +252,6 @@ export function createGlStage(
       backdrop.destroy();
       dropPass.destroy();
       fieldPass.destroy();
-      glassPass.destroy();
       swirl.destroy();
       if (scene) deleteTarget(gl, scene);
       probeDone?.([]);

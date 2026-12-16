@@ -9,3 +9,4 @@ Search before adding; an entry is worked only when it is named.
 - [P3] Visual regression and coverage report missing - no screenshot snapshots of key views at 390x844 and no `@vitest/coverage-v8` for `src/domain` and `src/data`; left out of plan 17
 - [P3] Leaving a fully paged journal is slow - with all 1500 rows shown (scrolled two years back), navigating away from `src/app/Journal.svelte` costs two ~125 ms long tasks on a fast desktop (unmount of ~3000 DropDot/BodyFigure); window or drop far rows (scenario 5 re-run, plan 30)
 - [P2] e2e/hint.spec.ts fails on desktop even on the unchanged baseline — the Tune hint halo is not visible while Misty is dragged onto a drop
+- [P2] Open menu covers the home feeling drops on a phone — at 390x844 the top bud (Settings) of the cascade in `src/app/dock-math.ts` `menuLayout` lands on the "Na začiatok" drops and their labels; for plan 43's menu restructure

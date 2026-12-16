@@ -3,11 +3,8 @@ import { DROP_DEFAULTS, type DropParams, type DropPlacement } from '../gfx/drop-
 import { conceptColor, model } from '../domain/model';
 import { oklchToOklab, type Lab } from '../gfx/color';
 import { Field, WATER } from '../gfx/field';
-import { Glass } from '../gfx/glass';
 import { createGlStage, type Stage } from '../gfx/stage';
 import { createStaticStage } from '../gfx/static-stage';
-import type { StageLooks } from '../gfx/looks';
-import { variants } from './variants.svelte';
 import {
   PROBE_FRAMES,
   REDUCED_MOTION,
@@ -35,19 +32,10 @@ export const gfx = $state<{
 /** The liquid field outlives any stage, so a change of tier keeps the pools. */
 export const field = new Field();
 
-/** The water on the glass, kept across tiers like the field. */
-export const glass = new Glass();
-
 let stage: Stage | null = null;
 let probePending = false;
 
 export const currentStage = (): Stage | null => stage;
-
-/** The look variants the stage draws (reactive: read inside an effect it tracks them). */
-export const stageLooks = (): StageLooks => ({
-  backdrop: variants.backdrop,
-  misty: variants.misty,
-});
 
 /** A feeling's pool color in OKLab (clear water for an unknown id). */
 export function conceptLab(conceptId: string): Lab {
@@ -117,11 +105,10 @@ export async function chooseTier(setting: TierSetting): Promise<void> {
 export function mountStage(canvas: HTMLCanvasElement, tier: Tier): () => void {
   const params = $state.snapshot(gfx.params);
   const place = $state.snapshot(gfx.place);
-  const looks = stageLooks();
   let s: Stage | null =
     tier === 'static'
-      ? createStaticStage(canvas, params, place, looks, field, glass)
-      : createGlStage(canvas, tier, params, place, looks, field, glass);
+      ? createStaticStage(canvas, params, place, field)
+      : createGlStage(canvas, tier, params, place, field);
   if (!s) {
     gfx.tier = 'static';
     return () => {};

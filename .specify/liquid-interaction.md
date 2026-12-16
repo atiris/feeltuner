@@ -3,14 +3,10 @@
 The visual bar is set by the owner's references; match their feel, never copy code
 or assets verbatim (check each license before borrowing an idea's implementation):
 
-- Rain on glass, refraction of the background:
-  https://tympanus.net/Development/RainEffect/ (natural shapes, many tiny and few
-  large drops, a gentle pull down: now and then one drop slides a short way and may
-  merge, each on its own timer, never all at once; a bright summer day, never sad
-  rain; unobtrusive, the page stays in front). A tap on empty space leaves a drop
-  that dries over about a minute and can be dragged, flicked and merged meanwhile.
-  Drops join at first real contact (the touching edge spans a good part of the
-  smaller drop), not only when one lies almost on the other's center.
+- The background: a clear, sunny surface in warm light with soft color fields and
+  nothing on it, no drops on any tier. It changes gently over time: the hue and
+  lightness of its color stops wander a little over one to two minutes, never visible
+  at a glance, and hold still with reduced motion and on the still tier.
 - The Drop itself: https://codepen.io/soju22/pen/myVWBGa (lightly tinted to stay visible)
 - Merging and mixing: https://tympanus.net/Tutorials/InteractiveBubbleMetaballs/ ,
   https://codetap.org/project/water-droplets/live-preview ,
@@ -28,11 +24,12 @@ or assets verbatim (check each license before borrowing an idea's implementation
   nearby cursor (desktop), idle breathing whose rhythm follows mood arousal.
 - Docked bottom-right in the thumb zone (bottom-left for left-handed). Drag anywhere;
   release past the middle docks it on the other side and sets handedness.
-- Tap: the drop opens a radial liquid menu (Tune, Quick log, Journal, City, Sandbox,
+- Tap: the drop opens a liquid menu (Tune, Quick log, Journal, City, Sandbox,
   Settings) whose items bud off the drop one after another as smaller droplets,
-  blending into each other like mixing drops (the goo filter), in a loose zig-zag
-  (two staggered arcs, small fixed jitter, at least 64 px apart) toward the screen
-  center. Long-press: quick log of the last used feeling.
+  blending into each other like mixing drops (the goo filter), in a loose cascade
+  climbing the screen edge above the drop (small fixed jitter, at least 64 px apart,
+  a new column further inward on a short screen). Long-press: quick log of the last
+  used feeling.
 - Kids mode: eyes that follow the pointer and a mouth whose shape follows the mood.
 - The drop is Misty, an empathetic friend and explorer of emotions. On a fresh
   device he arrives as liquid: several clear droplets spread over the screen drift

@@ -162,10 +162,7 @@
       }
       currentStage()?.touchField();
     } else if (tap && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < TAP_PX && mine(e)) {
-      // The tap leaves a drop that dries slowly and can be played with like the pools.
-      const id = currentStage()?.spill(e.clientX, e.clientY, true) ?? null;
-      ids = ids.filter((i) => field.get(i));
-      if (id !== null) ids.push(id);
+      currentStage()?.spill(e.clientX, e.clientY);
     }
     tap = null;
   }
