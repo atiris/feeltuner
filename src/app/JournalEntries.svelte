@@ -330,7 +330,7 @@ import { conceptLabel } from './concept-label';
         {/each}
       </ul>
       {#if listedPages.length < visiblePages.length}
-        <button type="button" class="chip soft" onclick={() => (allPages = true)}>
+        <button type="button" class="chip" onclick={() => (allPages = true)}>
           {t('diary.all').replace('{n}', String(visiblePages.length))}
         </button>
       {/if}
@@ -338,7 +338,7 @@ import { conceptLabel } from './concept-label';
   {/if}
 
   {#if entries.length && showFilters}
-    <div class="filters">
+    <div class="filters glass-card">
       <label>
         {t('journal.filter.family')}
         <select bind:value={family}>
@@ -384,7 +384,7 @@ import { conceptLabel } from './concept-label';
         </select>
       </label>
       {#if active}
-        <button type="button" class="chip soft" onclick={clearFilters}>{t('journal.clearFilters')}</button>
+        <button type="button" class="chip" onclick={clearFilters}>{t('journal.clearFilters')}</button>
       {/if}
     </div>
   {/if}
@@ -469,7 +469,7 @@ import { conceptLabel } from './concept-label';
     {/each}
   </ol>
   {#if shown < days.length}
-    <button type="button" class="chip soft older" {@attach nearEnd} onclick={showOlder}>{t('journal.older')}</button>
+    <button type="button" class="chip older" {@attach nearEnd} onclick={showOlder}>{t('journal.older')}</button>
   {/if}
 </div>
 
@@ -525,10 +525,7 @@ import { conceptLabel } from './concept-label';
     gap: 0.5rem;
   }
   .filters {
-    padding: 0.8rem;
-    border-radius: 1.2rem;
-    border: 1px solid rgb(255 255 255 / 0.14);
-    background: rgb(255 255 255 / 0.05);
+    padding-top: 0.8rem;
   }
   .filters label {
     display: flex;
@@ -538,27 +535,9 @@ import { conceptLabel } from './concept-label';
     font-size: var(--fs-0);
     color: var(--text-dim);
   }
-  select {
-    font: inherit;
-    color: var(--text);
-    padding: 0.5rem 0.6rem;
-    border-radius: 0.8rem;
-    border: 1px solid rgb(255 255 255 / 0.2);
-    background: var(--ink-2);
-  }
-  .chip.soft {
-    background: transparent;
-  }
   .search {
     flex: 1 1 12rem;
     min-width: 0;
-    min-height: 2.75rem;
-    padding: 0 1rem;
-    font: inherit;
-    color: var(--text);
-    border-radius: 999px;
-    border: 1px solid rgb(255 255 255 / 0.25);
-    background: rgb(255 255 255 / 0.05);
   }
   .diary {
     display: flex;

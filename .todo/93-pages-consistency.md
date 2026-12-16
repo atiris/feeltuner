@@ -23,7 +23,7 @@ EntrySheet, Sheet), `src/app/kinds/*`, `src/app/theme.css`, `e2e/`.
       the Home/BodyAfter/BodyRecord chip-like buttons keep local rules, still open); text
       inputs and selects done (global `input`/`select` pill rule in theme.css, local copies deleted
       in Data, Storage, Relay, Profiles, People, Me; textareas and the remaining kind/Park/Compass
-      fields still local); cards: Ai and Relay settings use `.glass-card`; Journal tabs and Stats range buttons use `.chip` (theme `.chip` also reads `aria-selected`); Help topics and PeopleNews cards too; other local card copies remain (Collection, Compass digits, JournalEntries, kinds/*, Home ...).
+      fields still local); cards: Ai and Relay settings use `.glass-card`; Journal tabs and Stats range buttons use `.chip` (theme `.chip` also reads `aria-selected`); Help topics and PeopleNews cards too; Collection cards and Journal filters (plus its select, search and soft chips) use the globals; other local card copies remain (Compass digits, JournalEntries rows, kinds/*, Home ...). UI not driven in a browser this session (unverified: [UI]).
 - [ ] One selected state (primary look) - drop the teal and white-0.25 variants (chips done;
       toggles, tabs, Dock/menu rows, BodyMap, PinPad, Compass open).
 - [x] Known defects, all done (Settings last fold ends at y=699 of 844 when scrolled to the bottom, clear of the bead row): Me lists "Ja" twice (header card removed); Settings fold titles bigger than the page title

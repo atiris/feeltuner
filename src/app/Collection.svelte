@@ -101,7 +101,7 @@ import { conceptLabel } from './concept-label';
           <ul class="cards">
             {#each got.blends as b (b.blendId)}
               {@const pair = model.blends.find((x) => x.id === b.blendId)?.pair ?? []}
-              <li class="card">
+              <li class="card glass-card">
                 <DropDot concepts={[...pair]} size={40} />
                 <div>
                   <strong>{msg(`blend.${b.blendId}.name`)}</strong>
@@ -236,10 +236,6 @@ import { conceptLabel } from './concept-label';
     display: flex;
     gap: 0.8rem;
     align-items: flex-start;
-    padding: 0.8rem;
-    border-radius: 1rem;
-    border: 1px solid rgb(255 255 255 / 0.16);
-    background: rgb(255 255 255 / 0.05);
   }
   .card p {
     margin: 0.2rem 0;
