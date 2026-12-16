@@ -7,3 +7,5 @@ and WHY a change was chosen or rejected; accepted points are folded into `.speci
   map, journal), audit, user voices, decision list
 - [improve-2.md](improve-2.md) - round 2: partner, needs, talk and help, relay, intimate
   diary; audit, user voices, decision list
+- [improve-3.md](improve-3.md) - round 3: city, patterns, life areas, body heat, what
+  now, support scenarios, on-device AI; audit, user voices, decision list

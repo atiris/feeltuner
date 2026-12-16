@@ -38,6 +38,8 @@ solves languages and keeps advice within reviewed content.
    body regions, what helped before) plus the eligible scenarios as `id: one-line English
    summary`. Output: JSON per the schema above, parsed and validated; anything invalid
    falls back to the rule engine. Notes and free text are never sent to the model.
+   The settings name exactly this list (what is read, what never is, nothing leaves
+   the device), because people hesitate with AI over what it sees.
 
 Runtime order, chosen at start and visible in settings:
 - Browser built-in on-device model (Prompt API) when the browser offers it.

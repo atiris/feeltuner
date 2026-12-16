@@ -47,12 +47,16 @@ uncertainty). Always available: `unknown` ("I don't know where it comes from" - 
 valid, useful answer, never nagged about) and `other` with a short free text. The
 picker shows the person's most used areas first. Kid mode uses `self`, `family`,
 `school`, `friends`, `play`, `body`, `unknown`. Frequent `other` texts are a signal
-for new areas in later review rounds. Free text tags stay for
+for new areas in later review rounds; on the device a text used 3+ times becomes the
+person's own chip in the picker and its own row in the patterns (still stored as
+`other` + text, never shared or sent to a model). Round 3 added no global area: there
+is no telemetry, and the common asks already have one (commute = `travel`).
+Free text tags stay for
 detail ("boss", "deadline"). Why: work and family cause many strong feelings, and
 knowing the source changes what helps; a partner who sees "it is about work"
 knows it is not about them. Stats show feelings per area over time, what-now
 picks steps by area (work: recovery after work, boundary; partner: talk; self:
-self-care), and a shared snapshot carries the area at level `feeling` and above.
+self-care; the first step names the entry's first area), and a shared snapshot carries the area at level `feeling` and above.
 
 ## Question graph
 

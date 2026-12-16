@@ -56,6 +56,19 @@ definitions; never copy a competitor's curated content.
   unanswered, no paywall for the second partner, private notes beside shared data
   (`.research/improve-2.md`).
 
+## Insight and AI journals (round 3, accessed 16 December 2026)
+
+- Rosebud: free plan ended 2026-09-30; Bloom USD 12.99/month or 107.99/year, higher
+  tiers up to 59.99/month; a weekly AI budget; cloud LLM providers, entries without
+  user-held keys ([competitor review, 2026-10-22](https://blog.mylifenote.ai/rosebud-review/)).
+- Day One: Gold USD 74.99/year adds AI summaries and a daily chat with memory; on-device
+  AI only "explored" ([9to5Mac, 2026-04-08](https://9to5mac.com/2026/04/08/day-one-journaling-app-introduces-gold-plan-with-ai-summaries-and-daily-chat/)).
+- Bearable: Premium USD 6.99/month or 34.99/year; the passcode is premium only
+  ([ChoosingTherapy, 2026-07-29](https://www.choosingtherapy.com/bearable-app-review/)).
+- Common asks: plain-language patterns instead of unclear correlation numbers, what
+  causes a mood, sensations linked to feelings, advice that is not always meditation,
+  "what leaves the device" said plainly (`.research/improve-3.md`).
+
 ## FeelTuner's edge
 
 Progressive narrowing made visible as liquid, mixed feelings as first-class blends,

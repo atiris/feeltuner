@@ -16,21 +16,25 @@ fix it in step 2 and delete its line. Earlier rounds' `.research/improve-*.md` a
 read first so no improvement is repeated or undone.
 
 ### Step 1 - Audit and research [opus]
-- [ ] Requirement audit: for each requirement in the focus (brief + specs) drive the
+Done 2026-12-16: `.research/improve-3.md` has 7 decisions; Step 2 also takes backlog
+"City light not drawn" (decision 5) and "City stats desktop layout" (decision 6).
+User voices came from review aggregators (justuseapp, dated) and two primary pages;
+Reddit threads were not found, so none are cited.
+- [x] Requirement audit: for each requirement in the focus (brief + specs) drive the
       app with the Playwright MCP at 390x844 (then 1440x900) as a real user and rate
       it: met / met poorly / missing, with the concrete reason (taps, time, clarity,
       liquid feel, SK wording, privacy).
-- [ ] User voices: WebSearch (several queries in one turn) and read reviews, Reddit
+- [x] User voices: WebSearch (several queries in one turn) and read reviews, Reddit
       and forum threads, app store review summaries and articles about journaling and insight apps (Reflectly, Daylio stats, Bearable correlations, Stoic, Rosebud, Wysa and similar);
       collect at least 15 distinct wishes / complaints with dated source links.
       New competitor facts go to `.specify/competitors.md` with dated sources.
-- [ ] Write `.research/improve-3.md` (create `.research/index.md` if missing,
+- [x] Write `.research/improve-3.md` (create `.research/index.md` if missing,
       structured like `.specify/`): audit table, user voices grouped by theme, and
       a ranked decision list of 4-8 improvements, each with WHAT, WHY (requirement or
       user voice), how it keeps every requirement, the files it touches and its
       check. Reject ideas that break a principle (local first, no guilt mechanics,
       no therapy claims, liquid is the interface) and say why in one line.
-- [ ] Update `.specify/` with the accepted WHAT/WHY so later rounds build on it.
+- [x] Update `.specify/` with the accepted WHAT/WHY so later rounds build on it.
 
 ### Step 2 - Implement the decided improvements
 - [ ] Implement the decision list top-down, plus the focus backlog entries; tick each

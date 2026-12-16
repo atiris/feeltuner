@@ -41,6 +41,12 @@ joy to touch: the whole experience is built from living liquid, not from buttons
    person confirms a word they understand.
 5. **My city** - "the city is me": long-term districts (zones of experience) computed
    from recent entries; moves between districts are events; stats over long time.
+   Each logged day lights a window on the map in the district that led it; a district
+   tells me my own time there (days, last visit, feelings and areas that led there).
+   Patterns open with up to three plain sentences the rules notice (area, body, what
+   helped, time of day), each with "n of m" behind it and only with enough entries.
+   Why: people find correlation charts unclear and want to know what goes with a mood;
+   a sentence of noticing is readable, never a cause or a diagnosis.
    Adults get the metaphor explained once; kids get it as the main story.
 6. **What now** - for each feeling, blend and district: what it tells you, why a small
    move toward stability is worth it (no toxic positivity: many unpleasant states are
@@ -70,7 +76,8 @@ joy to touch: the whole experience is built from living liquid, not from buttons
     kid mode) on which one tap marks where a feeling sits in the body and a second
     tap picks how it feels there (tight, heavy, warm, cold, trembling, butterflies,
     ache, energy). Attached to an entry or logged alone, no typing; the journal and
-    stats show where feelings live in the body over time.
+    stats show where feelings live in the body over time: one readable figure, all
+    feelings or one family, the hottest places named with their usual sensation.
 
 ## Product principles
 
