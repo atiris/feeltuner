@@ -2,7 +2,7 @@
   import { onMount } from 'svelte';
   import { getDb } from '../data/db';
   import { listEntries } from '../data/entries';
-  import { AREA_OTHER_MAX, KID_AREAS, adultPicker, orderAreas, type AreaId } from '../domain/area';
+  import { AREA_OTHER_MAX, KID_AREAS, adultPicker, orderAreas, otherKey, ownAreas, type AreaId } from '../domain/area';
   import { t, type MessageKey } from './i18n.svelte';
 
   /** Small chips for "where does it come from", most used first; unknown is always a valid answer. */
@@ -34,6 +34,18 @@
       : adultPicker(history),
   );
   const label = (id: AreaId): string => t(`area.${id}` as MessageKey);
+  const own = $derived(kid ? [] : ownAreas(history));
+
+  /** A repeated free text is a chip of its own: one tap sets `other` and its text. */
+  function toggleOwn(text: string): void {
+    if (areas.includes('other') && otherKey(other) === otherKey(text)) {
+      toggle('other');
+      return;
+    }
+    if (!areas.includes('other')) areas = [...areas, 'other'];
+    other = text;
+    onchange?.();
+  }
 
   function toggle(id: AreaId): void {
     areas = areas.includes(id) ? areas.filter((a) => a !== id) : [...areas, id];
@@ -56,6 +68,10 @@
 {/snippet}
 
 <div class="areas" role="group" aria-label={t('area.title')} data-testid="areas">
+  {#each own as o (o.key)}
+    {@const on = areas.includes('other') && otherKey(other) === o.key}
+    <button type="button" class="chip" class:on aria-pressed={on} data-own={o.key} onclick={() => toggleOwn(o.text)}>{o.text}</button>
+  {/each}
   {#each picker.main as id (id)}{@render chip(id)}{/each}
   {#if picker.more.length}
     {#if showMore}

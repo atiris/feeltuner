@@ -1,3 +1,4 @@
+import { MAIN_AREAS, type AreaId } from './area';
 import type { Entry } from './entry';
 import { GOALS, model as defaultModel, type Goal, type Model } from './model';
 
@@ -45,3 +46,10 @@ export function ledHere(entries: readonly Entry[], conceptId: string, exceptId?:
   }
   return [...count].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, limit).map(([tag]) => tag);
 }
+
+/** Areas with a reviewed step of their own: the main areas and the kid ones; "unknown" and "other" get none. */
+export const AREA_STEP_AREAS: readonly AreaId[] = [...MAIN_AREAS, 'school', 'play', 'body'];
+
+/** The first area of an entry that has an area step. */
+export const areaStepOf = (areas: readonly AreaId[] | undefined): AreaId | undefined =>
+  areas?.find((a) => AREA_STEP_AREAS.includes(a));

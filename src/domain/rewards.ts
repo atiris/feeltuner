@@ -1,3 +1,5 @@
+import { areaUse, type AreaId } from './area';
+import { topConcepts } from './stats';
 import { currentDistrict, nextDay } from './districts';
 import type { Entry } from './entry';
 import { dayKey } from './journal';
@@ -82,5 +84,67 @@ export function earned(before: Rewards, after: Rewards): { day: DayReward | null
   return {
     day: after.days.find((d) => !days.has(d.key)) ?? null,
     blends: after.blends.filter((b) => !blends.has(b.blendId)),
+  };
+}
+
+/** Days a city light stays on the map. */
+export const LIGHT_DAYS = 60;
+/** Days the "my time here" summary of a district looks back. */
+export const TIME_HERE_DAYS = 90;
+
+export interface CityLight {
+  key: string;
+  district: string;
+  /** Spot inside the district's pool, -1..1 on both axes from its centre; fixed by the day, so it never moves. */
+  dx: number;
+  dy: number;
+  /** 1 for the newest day, fading toward 0.3 at the edge of `LIGHT_DAYS`. */
+  glow: number;
+}
+
+/** A day key as the start of that local day. */
+const keyTime = (key: string): number => {
+  const [y, m, d] = key.split('-').map(Number);
+  return new Date(y!, m! - 1, d).getTime();
+};
+
+/** The lights on the map as of `at`: one per logged day of the last `LIGHT_DAYS`, in the district that led it. */
+export function cityLights(days: readonly DayReward[], at: number): CityLight[] {
+  return days.flatMap((d) => {
+    const age = Math.floor((at - keyTime(d.key)) / 86_400_000);
+    if (!d.district || age < 0 || age >= LIGHT_DAYS) return [];
+    const angle = ((d.seed & 0xffff) / 0xffff) * 2 * Math.PI;
+    const reach = 0.3 + 0.5 * ((d.seed >>> 16) / 0xffff);
+    return [{ key: d.key, district: d.district, dx: Math.cos(angle) * reach, dy: Math.sin(angle) * reach, glow: 1 - 0.7 * (age / LIGHT_DAYS) }];
+  });
+}
+
+export interface TimeHere {
+  /** Logged days that district led, in the last `TIME_HERE_DAYS`. */
+  days: number;
+  /** Start of the latest such day, null without one. */
+  last: number | null;
+  /** The feelings and areas most often logged on those days, at most two each. */
+  feelings: string[];
+  areas: AreaId[];
+}
+
+/** What my time in a district looked like: days, the last visit and what usually led there. */
+export function timeHere(entries: readonly Entry[], districtId: string, at: number, m: Model = defaultModel): TimeHere {
+  const mine = rewards(entries, m).days.filter((d) => {
+    const age = (at - keyTime(d.key)) / 86_400_000;
+    return d.district === districtId && age >= 0 && age < TIME_HERE_DAYS;
+  });
+  const keys = new Set(mine.map((d) => d.key));
+  const onThose = entries.filter((e) => e.deletedAt === undefined && keys.has(dayKey(e.time)));
+  return {
+    days: mine.length,
+    last: mine.length ? keyTime(mine[mine.length - 1]!.key) : null,
+    feelings: topConcepts(onThose, 2).map((c) => c.conceptId),
+    areas: [...areaUse(onThose)]
+      .filter(([a]) => a !== 'unknown' && a !== 'other')
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .slice(0, 2)
+      .map(([a]) => a),
   };
 }

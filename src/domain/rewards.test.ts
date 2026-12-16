@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Entry } from './entry';
 import { model } from './model';
-import { earned, rewards } from './rewards';
+import { cityLights, earned, rewards, timeHere } from './rewards';
 
 const at = (d: number, h: number, min = 0) => new Date(2026, 5, d, h, min).getTime();
 let n = 0;
@@ -77,5 +77,38 @@ describe('earned', () => {
     expect(got.day?.key).toBe('2026-06-02');
     expect(got.blends.map((b) => b.blendId)).toEqual([blend.id]);
     expect(earned(rewards(second), rewards(third))).toEqual({ day: null, blends: [] });
+  });
+});
+
+describe('city lights and time here', () => {
+  const list = [
+    entry(at(1, 9), [['fear', 3]], { areas: ['work'] }),
+    entry(at(2, 9), [['fear', 3]], { areas: ['work'] }),
+    entry(at(3, 9), [['joy', 3]], { areas: ['friends'] }),
+  ];
+
+  it('lights one fixed window per logged day, the newest brightest', () => {
+    const days = rewards(list).days;
+    const lights = cityLights(days, at(3, 12));
+    expect(lights.map((l) => l.key)).toEqual(['2026-06-01', '2026-06-02', '2026-06-03']);
+    expect(lights[2]!.glow).toBeGreaterThan(lights[0]!.glow);
+    expect(cityLights(days, at(3, 18))[0]).toEqual(lights[0]);
+    expect(lights.every((l) => Math.hypot(l.dx, l.dy) <= 0.81)).toBe(true);
+  });
+
+  it('forgets days older than sixty and days after the moment', () => {
+    const days = rewards(list).days;
+    expect(cityLights(days, at(3, 12) + 61 * 86_400_000)).toEqual([]);
+    expect(cityLights(days, at(2, 12)).map((l) => l.key)).toEqual(['2026-06-01', '2026-06-02']);
+  });
+
+  it('sums my time in a district with its last visit and what led there', () => {
+    const days = rewards(list).days;
+    const id = days[0]!.district!;
+    const here = timeHere(list, id, at(4, 12));
+    expect(here.days).toBeGreaterThan(0);
+    expect(here.last).not.toBeNull();
+    expect(here.feelings.length).toBeGreaterThan(0);
+    expect(timeHere(list, 'nowhere', at(4, 12))).toEqual({ days: 0, last: null, feelings: [], areas: [] });
   });
 });

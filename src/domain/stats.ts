@@ -1,4 +1,4 @@
-import { cleanAreas, type AreaId } from './area';
+import { cleanAreas, otherKey, ownAreas, type AreaId } from './area';
 import { moodOf, type Entry } from './entry';
 import { FAMILY_IDS, model as defaultModel, type FamilyId, type Model } from './model';
 
@@ -74,6 +74,8 @@ export function intensityTrend(entries: readonly Entry[], bucket: Bucket): Inten
 
 export interface AreaStat {
   area: AreaId;
+  /** For `other` only: the repeated text this row stands for; the plain `other` row has none. */
+  otherText?: string;
   /** Entries that name the area. */
   count: number;
   /** Share of the entries that name any area (an entry with two areas counts in both). */
@@ -86,23 +88,31 @@ export interface AreaStat {
 
 /** Where the feelings come from over the given entries, the most named area first. */
 export function areaStats(entries: readonly Entry[], topLimit = 3, m: Model = defaultModel): AreaStat[] {
-  const by = new Map<AreaId, Entry[]>();
+  const own = new Map(ownAreas(entries).map((o) => [o.key, o.text]));
+  const by = new Map<string, { area: AreaId; otherText: string | undefined; list: Entry[] }>();
   let named = 0;
   for (const e of live(entries)) {
     const areas = cleanAreas(e.areas);
     if (!areas || !moodOf(e.feelings, m)) continue;
     named += 1;
-    for (const a of areas) by.set(a, [...(by.get(a) ?? []), e]);
+    for (const a of areas) {
+      const text = a === 'other' && e.areaOther ? own.get(otherKey(e.areaOther)) : undefined;
+      const id = text === undefined ? a : `other:${otherKey(text)}`;
+      const row = by.get(id) ?? { area: a, otherText: text, list: [] };
+      row.list.push(e);
+      by.set(id, row);
+    }
   }
-  return [...by]
-    .map(([area, list]) => ({
+  return [...by.values()]
+    .map(({ area, otherText, list }) => ({
       area,
+      ...(otherText === undefined ? {} : { otherText }),
       count: list.length,
       share: list.length / named,
       valence: list.reduce((s, e) => s + moodOf(e.feelings, m)!.valence, 0) / list.length,
       top: topConcepts(list, topLimit),
     }))
-    .sort((a, b) => b.count - a.count || a.area.localeCompare(b.area));
+    .sort((a, b) => b.count - a.count || a.area.localeCompare(b.area) || (a.otherText ?? '').localeCompare(b.otherText ?? ''));
 }
 
 export interface ConceptCount {

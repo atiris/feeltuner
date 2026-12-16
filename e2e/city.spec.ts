@@ -24,6 +24,7 @@ async function seed(page: Page): Promise<void> {
           bodyStates: [],
           body: [],
           tag,
+          areas: [tag],
           note: '',
           shareLevel: 'private',
         });
@@ -56,6 +57,7 @@ test('the city shows where I live, moves along the scrubber and lists patterns',
   await page.reload();
   await expect(page.locator('.spot')).toHaveCount(6);
   await expect(page.getByTestId('city-me')).toBeVisible();
+  await expect(page.getByTestId('city-light').first()).toBeVisible();
   const now = await page.getByTestId('city-here').textContent();
   expect(now).toBe('Harbor');
 
@@ -66,10 +68,12 @@ test('the city shows where I live, moves along the scrubber and lists patterns',
   // A district opens with its description and what-now.
   await page.locator('.spot[data-district="storm"]').click();
   await expect(page.getByRole('dialog')).toContainText('What now');
+  await expect(page.getByTestId('time-here')).toContainText('days here');
   await page.getByRole('button', { name: 'Close' }).last().click();
 
   await page.getByRole('tab', { name: 'Patterns' }).click();
   await expect(page.getByTestId('stats-shares')).toBeVisible();
+  await expect(page.getByTestId('stats-notice')).toContainText(' of ');
   await expect(page.getByTestId('stats-table')).toContainText(' of ');
 
   expect(errors).toEqual([]);

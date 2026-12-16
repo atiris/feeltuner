@@ -15,6 +15,7 @@
   } from '../domain/districts';
   import type { Entry, KeyEvent } from '../domain/entry';
   import { model } from '../domain/model';
+  import { cityLights, rewards, timeHere } from '../domain/rewards';
   import { familyLab } from '../gfx/color';
   import DropDot from './DropDot.svelte';
   import HelpLink from './HelpLink.svelte';
@@ -65,6 +66,15 @@
     return e ? e.feelings.reduce((a, b) => (b.intensity > a.intensity ? b : a)).conceptId : null;
   });
 
+  /** One light per logged day up to the scrubber, in the district that led it. */
+  const lights = $derived(cityLights(rewards(entries).days, at ? at.day + 86_400_000 - 1 : now));
+  const placedLights = $derived(
+    lights.flatMap((l) => {
+      const s = spotOf(l.district);
+      return s ? [{ ...l, x: s.x + l.dx * s.r * 0.8, y: s.y + l.dy * s.r * 0.8 }] : [];
+    }),
+  );
+  const mine = $derived(open ? timeHere(entries, open, now) : null);
   const nameOf = (id: string): string => msg(`district.${id}.name`);
   const dateLabel = (time: number): string =>
     new Date(time).toLocaleDateString(currentLang(), { day: 'numeric', month: 'short', year: 'numeric' });
@@ -302,6 +312,9 @@
           <span>{nameOf(s.id)}</span>
         </button>
       {/each}
+      {#each placedLights as l (l.key)}
+        <i class="light" data-testid="city-light" style:left="{l.x}px" style:top="{l.y}px" style:--glow={l.glow}></i>
+      {/each}
       {#if dropAt}
         <span class="me" data-testid="city-me" style:left="{dropAt.x}px" style:top="{dropAt.y}px">
           <DropDot concepts={lead ? [lead] : []} size={34} />
@@ -347,6 +360,19 @@
   <Sheet label={nameOf(open)} onclose={() => (open = null)}>
     <h3>{nameOf(open)}</h3>
     <p>{msg(`district.${open}.description`)}</p>
+    {#if mine}
+      <h4>{t('city.here')}</h4>
+      {#if mine.days}
+        <p data-testid="time-here">
+          {t('city.here.days').replace('{n}', String(mine.days))} · {t('city.here.last').replace('{date}', dateLabel(mine.last!))}
+        </p>
+        {#if mine.feelings.length}
+          <p class="note">{t('city.here.led').replace('{list}', [...mine.feelings.map((id) => msg(`concept.${id}.label`)), ...mine.areas.map((a) => msg(`area.${a}`))].join(', '))}</p>
+        {/if}
+      {:else}
+        <p class="note">{t('city.here.none')}</p>
+      {/if}
+    {/if}
     <h4>{t('city.next')}</h4>
     <div class="actions">
       {#each nextDistricts(open) as id (id)}
@@ -387,6 +413,17 @@
     border-color: var(--text);
     background: rgb(255 255 255 / 0.25);
     font-weight: 600;
+  }
+  .light {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    margin: -3px 0 0 -3px;
+    border-radius: 50%;
+    background: oklch(0.96 0.08 95);
+    opacity: calc(0.35 + 0.65 * var(--glow));
+    box-shadow: 0 0 calc(4px + 6px * var(--glow)) oklch(0.9 0.12 95 / 0.8);
+    pointer-events: none;
   }
   .head {
     display: flex;

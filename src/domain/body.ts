@@ -101,3 +101,35 @@ export function bodyHeat(entries: readonly Entry[], from: number, to: number, m:
   }
   return heat;
 }
+
+export interface BodyPlace {
+  region: BodyRegion;
+  /** The sensation marked there most often. */
+  sensation: BodySensation;
+  /** Entries that marked the region, with any sensation. */
+  count: number;
+}
+
+/** The most marked regions of live entries in [from, to] (of one family when given), each with its most frequent sensation. */
+export function bodyTop(entries: readonly Entry[], from: number, to: number, m: Model, family?: FamilyId, limit = 3): BodyPlace[] {
+  const by = new Map<BodyRegion, Map<BodySensation, number>>();
+  for (const e of entries) {
+    if (e.deletedAt !== undefined || e.time < from || e.time > to || !e.body.length || !e.feelings.length) continue;
+    if (family) {
+      const lead = e.feelings.reduce((a, b) => (b.intensity > a.intensity ? b : a));
+      if (m.concepts.find((c) => c.id === lead.conceptId)?.family !== family) continue;
+    }
+    for (const mark of e.body) {
+      const s = by.get(mark.region) ?? new Map<BodySensation, number>();
+      s.set(mark.sensation, (s.get(mark.sensation) ?? 0) + 1);
+      by.set(mark.region, s);
+    }
+  }
+  return [...by]
+    .map(([region, s]) => {
+      const ranked = [...s].sort((a, b) => b[1] - a[1] || BODY_SENSATIONS.indexOf(a[0]) - BODY_SENSATIONS.indexOf(b[0]));
+      return { region, sensation: ranked[0]![0], count: ranked.reduce((n, [, c]) => n + c, 0) };
+    })
+    .sort((a, b) => b.count - a.count || BODY_REGIONS.indexOf(a.region) - BODY_REGIONS.indexOf(b.region))
+    .slice(0, limit);
+}

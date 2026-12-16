@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MAIN_AREAS, cleanAreas, cleanOther, orderAreas } from './area';
+import { MAIN_AREAS, cleanAreas, cleanOther, orderAreas, ownAreas } from './area';
 import type { Entry } from './entry';
 import { filterEntries } from './journal';
 import { areaStats } from './stats';
@@ -46,5 +46,24 @@ describe('areas', () => {
     expect(order.slice(0, 2)).toEqual(['work', 'money']);
     expect(order[2]).toBe('self');
     expect(orderAreas(MAIN_AREAS, [])).toEqual([...MAIN_AREAS]);
+  });
+});
+
+describe('own areas from repeated other texts', () => {
+  const other = (text: string, time = 1): Entry =>
+    ({ ...entry(['other']), time, areaOther: text, feelings: [{ conceptId: 'anxiety', intensity: 3 }] }) as Entry;
+
+  it('promotes a text used three times, ignoring case and spaces', () => {
+    const list = [other('Commute', 1), other(' commute ', 2), other('COMMUTE', 3), other('boss'), other('boss')];
+    expect(ownAreas(list)).toEqual([{ key: 'commute', text: 'COMMUTE', count: 3 }]);
+  });
+
+  it('gives the promoted text its own row in the stats and leaves the rest in other', () => {
+    const list = [other('commute'), other('commute'), other('commute'), other('boss')];
+    const rows = areaStats(list);
+    expect(rows.map((r) => [r.area, r.otherText, r.count])).toEqual([
+      ['other', 'commute', 3],
+      ['other', undefined, 1],
+    ]);
   });
 });

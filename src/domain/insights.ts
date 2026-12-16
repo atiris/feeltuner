@@ -1,0 +1,98 @@
+import { cleanAreas, type AreaId } from './area';
+import type { BodyRegion, BodySensation } from './body';
+import { moodOf, type Entry } from './entry';
+import { GOALS, model as defaultModel, type FamilyId, type Goal, type Model } from './model';
+import { helpedKey } from './whatnow';
+
+/** How far back the noticings look. */
+export const INSIGHT_DAYS = 90;
+/** A noticing needs at least this many entries behind it. */
+export const INSIGHT_MIN = 5;
+
+export type DayPart = 'morning' | 'afternoon' | 'evening' | 'night';
+
+/** A plain sentence found in the entries: `n` of `of` entries, never a cause. */
+export type Insight =
+  | { kind: 'areaHard' | 'areaSoft'; area: AreaId; n: number; of: number }
+  | { kind: 'body'; family: FamilyId; region: BodyRegion; sensation: BodySensation; n: number; of: number }
+  | { kind: 'helped'; conceptId: string; goal: Goal; n: number; of: number }
+  | { kind: 'daypart'; part: DayPart; n: number; of: number };
+
+export const dayPartOf = (time: number): DayPart => {
+  const h = new Date(time).getHours();
+  return h < 5 ? 'night' : h < 12 ? 'morning' : h < 18 ? 'afternoon' : 'evening';
+};
+
+const SHOWN = 3;
+
+/** Up to three noticings over the last 90 days, only where at least five entries stand behind them. */
+export function insights(entries: readonly Entry[], now: number, m: Model = defaultModel): Insight[] {
+  const from = now - INSIGHT_DAYS * 86_400_000;
+  const recent = entries.filter((e) => e.deletedAt === undefined && e.time >= from && e.time <= now);
+  const valence = new Map(recent.map((e) => [e.id, moodOf(e.feelings, m)?.valence ?? null]));
+  const found: Insight[] = [];
+
+  const byArea = new Map<AreaId, Entry[]>();
+  for (const e of recent) {
+    if (valence.get(e.id) === null) continue;
+    for (const a of cleanAreas(e.areas) ?? []) if (a !== 'unknown' && a !== 'other') byArea.set(a, [...(byArea.get(a) ?? []), e]);
+  }
+  const areaPick = (sign: 1 | -1, kind: 'areaHard' | 'areaSoft', skip?: AreaId): Insight | undefined => {
+    const best = [...byArea]
+      .filter(([a, list]) => a !== skip && list.length >= INSIGHT_MIN)
+      .map(([area, list]) => ({ area, of: list.length, n: list.filter((e) => valence.get(e.id)! * sign > 0).length }))
+      .filter((x) => x.n >= INSIGHT_MIN && x.n / x.of >= 0.6)
+      .sort((a, b) => b.n / b.of - a.n / a.of || b.n - a.n || a.area.localeCompare(b.area))[0];
+    return best && { kind, ...best };
+  };
+  const hard = areaPick(-1, 'areaHard');
+  if (hard && hard.kind === 'areaHard') found.push(hard);
+  const soft = areaPick(1, 'areaSoft', hard && 'area' in hard ? hard.area : undefined);
+  if (soft) found.push(soft);
+
+  const familyOf = new Map(m.concepts.map((c) => [c.id, c.family]));
+  const withBody = new Map<FamilyId, Entry[]>();
+  for (const e of recent) {
+    if (!e.body.length || !e.feelings.length) continue;
+    const lead = e.feelings.reduce((a, b) => (b.intensity > a.intensity ? b : a));
+    const family = familyOf.get(lead.conceptId);
+    if (family) withBody.set(family, [...(withBody.get(family) ?? []), e]);
+  }
+  const bodyBest = [...withBody]
+    .filter(([, list]) => list.length >= INSIGHT_MIN)
+    .flatMap(([family, list]) => {
+      const counts = new Map<string, number>();
+      for (const e of list) for (const k of new Set(e.body.map((b) => `${b.region}|${b.sensation}`))) counts.set(k, (counts.get(k) ?? 0) + 1);
+      return [...counts].map(([k, n]) => {
+        const [region, sensation] = k.split('|') as [BodyRegion, BodySensation];
+        return { kind: 'body' as const, family, region, sensation, n, of: list.length };
+      });
+    })
+    .filter((x) => x.n >= 3 && x.n / x.of >= 0.4)
+    .sort((a, b) => b.n / b.of - a.n / a.of || b.n - a.n || `${a.family}${a.region}`.localeCompare(`${b.family}${b.region}`))[0];
+  if (bodyBest) found.push(bodyBest);
+
+  const helpedBest = [...new Set(recent.flatMap((e) => e.feelings.map((f) => f.conceptId)))]
+    .flatMap((conceptId) =>
+      GOALS.map((goal) => {
+        const taps = recent.map((e) => e.helped?.[helpedKey(conceptId, goal)]).filter((v): v is boolean => v !== undefined);
+        return { kind: 'helped' as const, conceptId, goal, n: taps.filter(Boolean).length, of: taps.length };
+      }),
+    )
+    .filter((x) => x.of >= INSIGHT_MIN && x.n / x.of >= 0.6)
+    .sort((a, b) => b.n / b.of - a.n / a.of || b.n - a.n || `${a.conceptId}${a.goal}`.localeCompare(`${b.conceptId}${b.goal}`))[0];
+  if (helpedBest) found.push(helpedBest);
+
+  const moods = recent.filter((e) => valence.get(e.id) !== null);
+  const overall = moods.length ? moods.filter((e) => valence.get(e.id)! < 0).length / moods.length : 0;
+  const parts = new Map<DayPart, Entry[]>();
+  for (const e of moods) parts.set(dayPartOf(e.time), [...(parts.get(dayPartOf(e.time)) ?? []), e]);
+  const partBest = [...parts]
+    .filter(([, list]) => list.length >= INSIGHT_MIN)
+    .map(([part, list]) => ({ kind: 'daypart' as const, part, of: list.length, n: list.filter((e) => valence.get(e.id)! < 0).length }))
+    .filter((x) => x.n / x.of >= overall + 0.2)
+    .sort((a, b) => b.n / b.of - a.n / a.of || a.part.localeCompare(b.part))[0];
+  if (partBest) found.push(partBest);
+
+  return found.slice(0, SHOWN);
+}

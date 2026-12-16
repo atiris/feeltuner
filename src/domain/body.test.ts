@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BODY_MARKS_MAX, BODY_REGIONS, bodyHeat, cleanMarks, marksMatch, withMark, withoutMark } from './body';
+import { BODY_MARKS_MAX, BODY_REGIONS, bodyHeat, bodyTop, cleanMarks, marksMatch, withMark, withoutMark } from './body';
 import type { Entry } from './entry';
 import { model } from './model';
 
@@ -67,5 +67,21 @@ describe('body marks', () => {
     );
     expect(Object.fromEntries(heat.get('threat')!)).toEqual({ chest: 2, legs: 1 });
     expect(Object.fromEntries(heat.get('loss')!)).toEqual({ chest: 1 });
+  });
+});
+
+describe('bodyTop', () => {
+  it('ranks regions with their most frequent sensation', () => {
+    const list = [
+      entry(1, 'anxiety', [{ region: 'chest', sensation: 'tight' }]),
+      entry(2, 'anxiety', [{ region: 'chest', sensation: 'tight' }, { region: 'legs', sensation: 'cold' }]),
+      entry(3, 'anxiety', [{ region: 'chest', sensation: 'heavy' }]),
+      entry(4, 'sadness', [{ region: 'legs', sensation: 'cold' }]),
+    ];
+    expect(bodyTop(list, 0, 10, model)).toEqual([
+      { region: 'chest', sensation: 'tight', count: 3 },
+      { region: 'legs', sensation: 'cold', count: 2 },
+    ]);
+    expect(bodyTop(list, 0, 10, model, 'loss')).toEqual([{ region: 'legs', sensation: 'cold', count: 1 }]);
   });
 });

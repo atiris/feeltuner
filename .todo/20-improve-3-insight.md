@@ -37,10 +37,10 @@ Reddit threads were not found, so none are cited.
 - [x] Update `.specify/` with the accepted WHAT/WHY so later rounds build on it.
 
 ### Step 2 - Implement the decided improvements
-- [ ] Implement the decision list top-down, plus the focus backlog entries; tick each
+- [x] Implement the decision list top-down, plus the focus backlog entries; tick each
       item in `.research/improve-3.md`. EN and SK texts written natively.
-- [ ] One e2e for the most important new path; unit tests for any new pure logic.
-- [ ] Re-run the audit rows rated poorly or missing with the Playwright MCP; each
+- [x] One e2e for the most important new path (city spec: lights, time here, noticing); unit tests for the new pure logic.
+- [ ] Open, needs a fresh session: re-run the audit rows rated poorly or missing with the Playwright MCP; each
       must now be met, or the reason it is not goes into the research file.
 
 ## Finish

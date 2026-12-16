@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Entry } from '../domain/entry';
-  import { bodyHeat } from '../domain/body';
+  import { bodyHeat, bodyTop, type BodyRegion } from '../domain/body';
+  import { insights, type Insight } from '../domain/insights';
   import { FAMILY_IDS, model, type FamilyId } from '../domain/model';
   import BodyFigure from './BodyFigure.svelte';
   import { sideOf, type Side } from './body-figure';
@@ -73,19 +74,47 @@
   const anchor = (i: number, n: number): 'start' | 'middle' | 'end' => (n > 1 && i === 0 ? 'start' : n > 1 && i === n - 1 ? 'end' : 'middle');
   /** "Where feelings live" looks back about as far as the chosen grouping shows. */
   const HEAT_DAYS: Record<Bucket, number> = { week: 28, month: 180 };
+  /** "all" or one family whose marks the body figure shows. */
+  let bodyFamily = $state<'all' | FamilyId>('all');
+  const NEUTRAL_HUE = 250;
   const heat = $derived.by(() => {
     const now = Date.now();
-    const byFamily = bodyHeat(entries, now - HEAT_DAYS[bucket] * 86_400_000, now, model);
-    return FAMILY_IDS.flatMap((family) => {
-      const regions = byFamily.get(family);
-      if (!regions) return [];
-      const max = Math.max(...regions.values());
-      const fills = Object.fromEntries([...regions].map(([r, n]) => [r, n / max]));
-      const back = [...regions.keys()].some((r) => sideOf(dock.kids, r) === 'back');
-      const sides: Side[] = back ? ['front', 'back'] : ['front'];
-      return [{ family, fills, sides, hue: model.families.find((f) => f.id === family)!.color.h }];
-    });
+    const from = now - HEAT_DAYS[bucket] * 86_400_000;
+    const byFamily = bodyHeat(entries, from, now, model);
+    const families = FAMILY_IDS.filter((f) => byFamily.has(f));
+    const chosen = bodyFamily !== 'all' && families.includes(bodyFamily) ? bodyFamily : 'all';
+    const counts = new Map<BodyRegion, number>();
+    for (const f of chosen === 'all' ? families : [chosen]) {
+      for (const [r, n] of byFamily.get(f)!) counts.set(r, (counts.get(r) ?? 0) + n);
+    }
+    const max = Math.max(1, ...counts.values());
+    const fills = Object.fromEntries([...counts].map(([r, n]) => [r, n / max]));
+    const back = [...counts.keys()].some((r) => sideOf(dock.kids, r) === 'back');
+    const sides: Side[] = back ? ['front', 'back'] : ['front'];
+    const hue = chosen === 'all' ? NEUTRAL_HUE : model.families.find((f) => f.id === chosen)!.color.h;
+    const places = bodyTop(entries, from, now, model, chosen === 'all' ? undefined : chosen);
+    return { families, chosen, fills, sides, hue, places, any: counts.size > 0 };
   });
+  const noticed = $derived(insights(entries, Date.now(), model));
+  function sentence(i: Insight): string {
+    const fill = (key: string, extra: Record<string, string>): string =>
+      Object.entries({ n: String(i.n), m: String(i.of), ...extra }).reduce((txt, [k, v]) => txt.replaceAll(`{${k}}`, v), msg(key));
+    switch (i.kind) {
+      case 'areaHard':
+      case 'areaSoft':
+        return fill(`insight.${i.kind}`, { area: msg(`area.${i.area}`) });
+      case 'body':
+        return fill('insight.body', {
+          family: msg(`family.${i.family}.name`),
+          region: msg(`bodymap.region.${i.region}`),
+          sensation: msg(`bodymap.sensation.${i.sensation}`),
+        });
+      case 'helped':
+        return fill('insight.helped', { feeling: msg(`concept.${i.conceptId}.label`), goal: msg(`whatnow.goal.${i.goal}`) });
+      case 'daypart':
+        return fill('insight.daypart', { part: msg(`insight.part.${i.part}`) });
+    }
+  }
   const lifeAreas = $derived.by(() => {
     const from = Date.now() - HEAT_DAYS[bucket] * 86_400_000;
     return areaStats(entries.filter((e) => e.time >= from));
@@ -104,6 +133,16 @@
       <button type="button" aria-pressed={bucket === 'week'} onclick={() => (bucket = 'week')}>{t('stats.week')}</button>
       <button type="button" aria-pressed={bucket === 'month'} onclick={() => (bucket = 'month')}>{t('stats.month')}</button>
     </div>
+
+    {#if noticed.length}
+      <section class="notice" data-testid="stats-notice">
+        <h3>{t('stats.notice')}</h3>
+        <ul>
+          {#each noticed as i (i.kind)}<li>{sentence(i)}</li>{/each}
+        </ul>
+        <p class="note">{t('stats.notice.note')}</p>
+      </section>
+    {/if}
 
     <section>
       <h3>{t('stats.shares')}</h3>
@@ -156,19 +195,28 @@
 
     <section data-testid="stats-body">
       <h3>{t('stats.body')}</h3>
-      {#if heat.length}
-        <ul class="heat">
-          {#each heat as h (h.family)}
+      {#if heat.any}
+        <div class="range" role="group" aria-label={t('stats.body.family')}>
+          <button type="button" aria-pressed={heat.chosen === 'all'} onclick={() => (bodyFamily = 'all')}>{t('stats.body.all')}</button>
+          {#each heat.families as f (f)}
+            <button type="button" aria-pressed={heat.chosen === f} onclick={() => (bodyFamily = f)}>{msg(`family.${f}.name`)}</button>
+          {/each}
+        </div>
+        <span class="figures big">
+          {#each heat.sides as side (side)}
+            <BodyFigure {side} fills={heat.fills} hue={heat.hue} height={230} kid={dock.kids} />
+          {/each}
+        </span>
+        <ol class="places">
+          {#each heat.places as p (p.region)}
             <li>
-              <span class="figures">
-                {#each h.sides as side (side)}
-                  <BodyFigure {side} fills={h.fills} hue={h.hue} height={110} kid={dock.kids} />
-                {/each}
-              </span>
-              <span>{msg(`family.${h.family}.name`)}</span>
+              {t('stats.body.place')
+                .replace('{region}', msg(`bodymap.region.${p.region}`))
+                .replace('{sensation}', msg(`bodymap.sensation.${p.sensation}`))
+                .replace('{n}', String(p.count))}
             </li>
           {/each}
-        </ul>
+        </ol>
         <p class="note">{t('stats.body.note').replace('{n}', String(HEAT_DAYS[bucket]))}</p>
       {:else}
         <p class="note">{t('stats.body.empty')}</p>
@@ -179,9 +227,9 @@
       <h3>{t('stats.areas')}</h3>
       {#if lifeAreas.length}
         <ul class="areas">
-          {#each lifeAreas as a (a.area)}
-            <li data-area={a.area}>
-              <strong>{msg(`area.${a.area}`)}</strong>
+          {#each lifeAreas as a (`${a.area}:${a.otherText ?? ''}`)}
+            <li data-area={a.area} data-own={a.otherText}>
+              <strong>{a.otherText === undefined ? msg(`area.${a.area}`) : t('stats.areas.own').replace('{text}', a.otherText)}</strong>
               <span>{t('stats.areas.row').replace('{n}', String(a.count)).replace('{share}', String(Math.round(a.share * 100)))}</span>
               <span class="valence" aria-label={t('stats.areas.mood')}>
                 <span class="bar" style:inline-size="{Math.round(((a.valence + 1) / 2) * 100)}%"></span>
@@ -234,6 +282,19 @@
     gap: 1.2rem;
     max-width: 44rem;
   }
+  @media (min-width: 1024px) {
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+      gap: 1.5rem 2rem;
+      max-width: 72rem;
+    }
+    .stats > .range,
+    .stats > .notice {
+      grid-column: 1 / -1;
+    }
+  }
   .invite {
     display: flex;
     flex-direction: column;
@@ -260,23 +321,24 @@
   }
   .range {
     display: flex;
+    flex-wrap: wrap;
     gap: 0.4rem;
   }
-  .heat {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1rem;
+  .figures.big {
+    justify-content: center;
+    margin: 0.7rem 0;
   }
-  .heat li {
+  .places {
+    margin: 0;
+    padding-left: 1.2rem;
+    font-size: var(--fs-0);
+  }
+  .notice ul {
+    margin: 0;
+    padding-left: 1.1rem;
     display: flex;
     flex-direction: column;
-    align-items: center;
-    gap: 0.3rem;
-    font-size: var(--fs-0);
-    color: var(--text-dim);
+    gap: 0.4rem;
   }
   .areas {
     list-style: none;

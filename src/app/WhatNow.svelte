@@ -6,7 +6,7 @@
   import { cleanAreas } from '../domain/area';
   import { blendOf, type Entry } from '../domain/entry';
   import { model, type Goal } from '../domain/model';
-  import { helpedKey, ledHere, needsSafetyCard, usuallyHelps, withHelped } from '../domain/whatnow';
+  import { areaStepOf, helpedKey, ledHere, needsSafetyCard, usuallyHelps, withHelped } from '../domain/whatnow';
   import { suggestScenarios, type SupportInput } from '../domain/support';
   import { suggestSupport, type Suggestion } from '../ai/suggest';
   import { initAi, modelAsk } from './ai-state.svelte';
@@ -39,6 +39,7 @@
   const advice = $derived(model.advice.find((a) => a.kind === kind && a.id === active));
   const concept = $derived(model.concepts.find((c) => c.id === active));
   const positive = $derived((concept?.valence ?? 0) > 0);
+  const areaStep = $derived(kind === 'concept' ? areaStepOf(cleanAreas(current?.areas)) : undefined);
   const merged = $derived(all.map((e) => (e.id === current?.id ? current : e)));
   const usual = $derived(kind === 'concept' ? usuallyHelps(merged, active) : []);
   const led = $derived(kind === 'concept' && positive ? ledHere(merged, active, current?.id) : []);
@@ -157,6 +158,12 @@
     {/if}
     <h4>{t('whatnow.steps')}</h4>
     <ul class="steps">
+      {#if areaStep}
+        <li class="step" data-area-step={areaStep}>
+          <span class="goal">{msg(`area.${areaStep}`)}</span>
+          <p>{msg(`whatnow.area.${areaStep}`)}</p>
+        </li>
+      {/if}
       {#each advice.steps as goal (goal)}
         {@const tapped = current?.helped?.[helpedKey(active, goal)]}
         <li class="step" data-goal={goal}>

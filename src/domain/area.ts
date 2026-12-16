@@ -68,3 +68,36 @@ export const adultPicker = (entries: readonly Entry[]): { main: AreaId[]; more: 
   more: orderAreas(MORE_AREAS, entries),
   special: [...SPECIAL_AREAS],
 });
+
+/** An `other` text compared without case and extra spaces. */
+export const otherKey = (text: string): string => text.trim().replace(/\s+/g, ' ').toLowerCase();
+
+/** An `other` text used often enough to become an area of its own. */
+export const OTHER_OWN_MIN = 3;
+
+export interface OwnArea {
+  key: string;
+  /** The newest spelling of the text. */
+  text: string;
+  count: number;
+}
+
+/** The `other` texts of live entries used at least `OTHER_OWN_MIN` times, most used first. */
+export function ownAreas(entries: readonly Entry[]): OwnArea[] {
+  const by = new Map<string, OwnArea & { time: number }>();
+  for (const e of entries) {
+    const text = e.deletedAt === undefined && cleanAreas(e.areas)?.includes('other') ? cleanOther(e.areaOther) : undefined;
+    if (!text) continue;
+    const key = otherKey(text);
+    const hit = by.get(key);
+    if (!hit) by.set(key, { key, text, count: 1, time: e.time });
+    else {
+      hit.count += 1;
+      if (e.time >= hit.time) Object.assign(hit, { text, time: e.time });
+    }
+  }
+  return [...by.values()]
+    .filter((o) => o.count >= OTHER_OWN_MIN)
+    .sort((a, b) => b.count - a.count || a.key.localeCompare(b.key))
+    .map(({ key, text, count }) => ({ key, text, count }));
+}

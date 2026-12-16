@@ -67,7 +67,7 @@ Guilt and privacy
 
 ## Decision list
 
-1. [ ] **What I notice** - WHAT: the top of Patterns shows up to three plain sentences
+1. [x] **What I notice** - WHAT: the top of Patterns shows up to three plain sentences
    found by rules in the last 90 days, each only with enough entries behind it (at least
    5 for the pattern, shown as "n of m"): the life area most often with unpleasant
    feelings and the one most often with pleasant ones, the body place and sensation
@@ -79,14 +79,14 @@ Guilt and privacy
    month". Keeps: local, derived each time, no score, no guilt, no therapy claim; empty
    when there is too little. Files: new `src/domain/insights.ts` (+test), `Stats.svelte`,
    locales. Check: unit test; e2e city spec sees a sentence.
-2. [ ] **A body figure you can read** - WHAT: one larger front and back figure under
+2. [x] **A body figure you can read** - WHAT: one larger front and back figure under
    "Kde pocity bývajú" with family chips (all feelings first, then each family with
    marks); the three hottest places are named with their most frequent sensation and
    count ("hrudník - stiahnuté, 10x"). WHY: body map requirement met poorly; voice
    "sensations linked to specific emotions". Keeps: same `bodyHeat` data, kid figure in
    kid mode, no new storage. Files: `Stats.svelte`, `domain/body.ts` (top sensation per
    region, +test), locales. Check: audit row at 390x844.
-3. [ ] **What now speaks to the area** - WHAT: when the entry has life areas, the steps
+3. [x] **What now speaks to the area** - WHAT: when the entry has life areas, the steps
    start with one step for its first area (work: close the work day / say a boundary;
    partner: one sentence about me, not about you; kids: a minute of your own after; self:
    a kind act for yourself; health: rest the body first; money: one small concrete step;
@@ -95,7 +95,7 @@ Guilt and privacy
    meditation", "cookie-cutter advice". Keeps: reviewed texts only, no model text, same
    did-it-help taps per goal. Files: `WhatNow.svelte`, `domain/whatnow.ts` (area step
    pick, +test), locales `whatnow.area.<id>`. Check: unit test; e2e whatnow step.
-4. [ ] **Own areas from repeated `other` texts** - WHAT: an `other` text used 3+ times
+4. [x] **Own areas from repeated `other` texts** - WHAT: an `other` text used 3+ times
    (case and spaces ignored) appears as its own chip at the front of the area picker,
    and Patterns lists it as its own area row ("Iné: dochádzanie"). No new global area
    this round: the app has no telemetry and the specced list already covers the common
@@ -104,7 +104,7 @@ Guilt and privacy
    local, never shared, never sent to the model; entries still store `other` + text.
    Files: `domain/area.ts` (+test), `AreaChips.svelte`, `domain/stats.ts` (+test),
    `Stats.svelte`. Check: unit tests.
-5. [ ] **City lights and my time in a district** - WHAT: each logged day lights a small
+5. [x] **City lights and my time in a district** - WHAT: each logged day lights a small
    window inside the district that led that day (the newest brightest, at most the last
    60 days, placed by date so they never move); the district sheet adds "Tvoj čas tu"
    (neutral wording): days here in the last 90 days, the last visit, and the feelings and
@@ -112,10 +112,10 @@ Guilt and privacy
    district sheet met poorly. Keeps: derived from entries every time, reduced motion
    still shows them, no counts of missed days. Files: `City.svelte`, `domain/rewards.ts`
    or `districts.ts` (+test), locales. Check: e2e city spec counts lights.
-6. [ ] **Patterns on desktop** - WHAT: from 1024 px the patterns lay out in a two-column
+6. [x] **Patterns on desktop** - WHAT: from 1024 px the patterns lay out in a two-column
    grid (noticing and charts left, body and areas right). WHY: backlog P3, desktop met
    poorly. Files: `Stats.svelte`. Check: 1440x900 screenshot, no overflow at 390.
-7. [ ] **Honest AI wording and neutral Slovak** - WHAT: AI settings list exactly what the
+7. [x] **Honest AI wording and neutral Slovak** - WHAT: AI settings list exactly what the
    model reads (feelings and strength, body places, life areas, the two-week district
    and trend, frequent feelings, what helped) and what it never reads (notes, tags,
    `other` texts), and that nothing leaves the device; the 20 Slovak "(a)" forms in
