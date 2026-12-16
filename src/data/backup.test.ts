@@ -115,6 +115,14 @@ describe('backup', () => {
     expect(read.data.entries[0]).toMatchObject({ shareLevel: 'private', body: [] });
   });
 
+  it('reads an entry without a kind as mind and a bogus kind the same', async () => {
+    const { kind: _, ...old } = entry('old', 'p', 1);
+    const text = JSON.stringify({ format: 'feeltuner-export', v: 2, profiles: [], entries: [old, { ...entry('odd', 'p', 2), kind: 'dream' }], events: [] });
+    const read = await readBackup(text);
+    if (!read.ok) throw new Error('unreadable');
+    expect(read.data.entries.map((e) => e.kind)).toEqual(['mind', 'mind']);
+  });
+
   it('carries the sealed diary and the owner PIN to a device without one, and never twice', async () => {
     const from = await seeded();
     await setPin(from, OWNER_ID, '1234');

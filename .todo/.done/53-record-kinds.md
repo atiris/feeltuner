@@ -80,10 +80,21 @@ new `src/app/kinds/DayRecord.svelte`, `src/app/JournalEntries.svelte`, tests.
       0-9, over the bucket's 28/180 days, latest digit on the right), shown also while
       the feeling patterns are still sparse. Districts, stats and snapshots already
       skipped entries without feelings (step 1).
-- [ ] Check: domain unit tests (kind defaults, one day per date, validation, backup
+- [x] Check: domain unit tests (kind defaults, one day per date, validation, backup
       round trip), e2e: rate today, rate it again (replaced, not doubled), shown in the
       journal; Playwright MCP 390x844.
+      Done: `e2e/day.spec.ts` (also checks the Patterns lines), backup test for a missing
+      or unknown kind read as `mind`; the rest was already covered by step 1's tests.
 
 ## Finish
 `npm run check`, `npm test`, `npm run e2e` for touched specs, `git diff --check`; move
 to `.todo/.done/`.
+
+## Done - 2026-12-16
+Shipped: `Entry.kind` with mind, body and day (DB version 10, backup carries kinds and
+their data); the composer's type row with body and day controls; Misty's "where does it
+come from?" for feelings; the day record with ten digits per area, notes and date steps;
+the day areas in Fine-tuning; body and day rows in the journal (day reopens the composer,
+both delete with undo); "Your days" lines in Patterns; city, stats and snapshots read
+feelings only. Skipped for plan 17: e2e for the body record, the Fine-tuning area list
+and deleting a record from the journal (checked by hand in the Playwright MCP).
