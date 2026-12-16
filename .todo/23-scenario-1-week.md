@@ -91,7 +91,7 @@ browser held a notification prompt (a real person answers it; the partner contex
 notifications blocked, finished at once). Console: no errors.
 
 ### Step 2 - Fix the findings
-- [ ] Only F11 is open (session 5 fixed the rest; the plain export, diary activity, kid labels and talk-by-file changes await the step 3 browser re-run, and the second-opinion review of F10 and F13). Fix every open finding by root cause, highest severity first, plus the touched
+- [x] F11 fixed in session 6 (session 5 fixed the rest; the plain export, diary activity, kid labels and talk-by-file changes await the step 3 browser re-run, and the second-opinion review of F10 and F13). Fix every open finding by root cause, highest severity first, plus the touched
       backlog entries; an e2e for each fixed critical path; tick the finding.
 
 ### Step 3 - Re-run and finish the fixes
@@ -150,7 +150,7 @@ notifications blocked, finished at once). Console: no errors.
       guards the diary and profiles. Expected: no PIN material in the plain export
       (`DataSettings.svelte` / the export builder); the encrypted backup may keep it.
       Fixed (session 5): `plainExport` strips `pin` from every profile; the encrypted backup keeps it.
-- [ ] F11 gap P2 - "Čo mi teraz pomáha" (People, own side) is bare chips: no age of the
+- [x] F11 gap P2 - "Čo mi teraz pomáha" (People, own side) is bare chips: no age of the
       own status, no note, no alternative offered next to a chosen need (A10; the story
       wants needs and notes with alternatives per situation). Where: `People.svelte`
       `my-needs`, `NeedChips.svelte`, `NeedsStatus` in `src/domain/share.ts`.

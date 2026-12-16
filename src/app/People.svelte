@@ -52,6 +52,7 @@
   let status = $state('');
   /** My own "what helps me now" status. */
   let myNeeds = $state<string[]>([]);
+  let myNeedsTime = $state(0);
   let fileInput = $state<HTMLInputElement>();
 
   const msg = (key: string): string => t(key as MessageKey);
@@ -78,7 +79,9 @@
     codes = Object.fromEntries(
       await Promise.all(peers.map(async (p) => [p.peerId, await pairSafetyCode(db, activeId(), unb64url(p.publicKey))])),
     );
-    myNeeds = (await getNeedsStatus(db, activeId()))?.needs ?? [];
+    const status = await getNeedsStatus(db, activeId());
+    myNeeds = status?.needs ?? [];
+    myNeedsTime = status?.time ?? 0;
     await refreshNews();
   }
 
@@ -218,6 +221,7 @@
 
   async function saveNeeds(): Promise<void> {
     await setNeedsStatus(await getDb(), activeId(), cleanNeeds($state.snapshot(myNeeds)));
+    myNeedsTime = myNeeds.length ? Date.now() : 0;
     void shareOut();
   }
 
@@ -323,6 +327,10 @@
         <h3 id="mine-title">{t('share.status.title')}</h3>
         <p class="muted">{t('people.myNeedsHint')}</p>
         <NeedChips bind:needs={myNeeds} onchange={() => void saveNeeds()} />
+        {#if myNeedsTime}<p class="muted" data-testid="my-needs-since">{fill(t('people.needsSince'), { time: clock(myNeedsTime) })}</p>{/if}
+        {#each cleanNeeds(myNeeds) as id (id)}
+          <p class="alt" data-testid="my-need-alt"><strong>{msg(`need.${id}`)}</strong> {msg(`need.${id}.alt`)}</p>
+        {/each}
       </section>
     {/if}
 
@@ -533,6 +541,11 @@
   .muted {
     color: var(--text-dim);
     font-size: var(--fs-0);
+  }
+  .alt {
+    margin: 0.4rem 0 0;
+    font-size: var(--fs-0);
+    color: var(--text-dim);
   }
   .nobody {
     display: grid;

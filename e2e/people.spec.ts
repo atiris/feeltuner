@@ -47,6 +47,9 @@ test('two devices pair and exchange a snapshot through files', async ({ page: a,
   await a.getByRole('button', { name: 'Save changes' }).click();
 
   await a.goto('/#/people');
+  // The own status shows its age and an alternative next to the chosen need.
+  await expect(a.getByTestId('my-needs-since')).toBeVisible();
+  await expect(a.getByTestId('my-need-alt')).toContainText('If touch is too much');
   await a.getByTestId('people-send').click();
   const state = await saveCode(a);
 
