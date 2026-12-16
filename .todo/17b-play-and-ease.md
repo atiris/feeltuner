@@ -11,25 +11,65 @@ responsive that people touch it just to play. Complexity stays available, never 
 the way. Nothing goes to `BACKLOG.md`; every finding is fixed here.
 
 ### Step 1 - Audit as a newcomer [opus]
-- [ ] Playwright MCP at 390x844 (EN, SK, kid mode) as someone who never saw the app:
-      for each screen count choices visible at once, taps to the goal, places where
-      one would hesitate, text that is small, low contrast or too long, and spots
-      where the liquid feels dead (no response to touch, abrupt changes).
-- [ ] A Sonnet subagent judges screenshots for visual quality (composition, depth,
-      light and refraction, color harmony, typography, spacing, polish of edges and
-      shadows, kid face contrast) and for "want to play" appeal; scores 1-5 per view.
-- [ ] Decide and write into this plan under `## Decisions`: per screen what to hide
-      behind "more" or a gesture, what to shorten or enlarge, where to add playful
-      liquid responses (idle wobble, splash on tap, drops that can be flicked and
-      merged on Home, satisfying save spill), ordered by impact.
+- [x] Walk at 390x844 (EN, SK, kids): `scripts/audit-walk.mjs <baseUrl> <outDir>`
+      (shots + `metrics.json`: choices in view, text < 16 px, axe contrast, page
+      height), plus MCP clicks through first run, home, dock and every view.
+- [x] Sonnet judged the shots (V = visual, P = want to play): firstrun 2/1, home 2/1,
+      tune 3/3, log 3/3, body 3/2, journal 2/1, city 4/4, sandbox 3/3, settings 2/1,
+      help 2/1, people 2/1, dock-open 4/4, kids-choice 2/1, kids-home 2/2,
+      kids-log 3/4, kids-body 3/3, kids-city 3/4. Shots in `.e2e/play/before/`.
+- [x] Decisions below.
 
-### Step 2 - Simplify and beautify
-- [ ] Implement the decisions; texts EN + SK written natively and shorter;
-      minimum text size 16 px for body copy, contrast AA everywhere.
-- [ ] Re-run the audit; every view scores >= 4 on visual quality and appeal, or the
-      reason it cannot yet goes under `## Decisions`.
+### Step 2 - Readable and simple
+- [ ] Decisions 1-6 (shell, type, prose, first run, choices per screen); EN + SK
+      written natively and shorter; body copy >= 16 px, contrast AA everywhere.
+- [ ] e2e and unit tests that name changed texts or flows follow the new ones.
+
+### Step 3 - Playful liquid [opus]
+- [ ] Decisions 7-11 (home playground, save spill, touchable city, kids faces,
+      gloss and dock icons).
+- [ ] Re-run the audit into `.e2e/play/after/`; every view scores >= 4 on V and P,
+      or the reason it cannot yet goes under `## Decisions`.
 
 ## Decisions
+Measured before: a first log costs 9 taps (6 first-run screens, drop, menu, tile).
+Every view uses `--fs-0` (14.1 px) for body copy; axe finds no contrast violation,
+but many nodes over the canvas are "unsure". Sandbox shows 67 controls at once and
+settings has 39 controls over 4.2 screens. Home is the text "This place is still
+empty." and nothing on it answers a touch (the canvas has `pointer-events: none`;
+only tune, sandbox and lab spill). A quick log gives a toast and no liquid.
+Ordered by impact:
+1. Shell: the app name and tagline show only on home; other views start with their
+   own title (about 90 px back on every screen).
+2. Type: `--fs-0` min 1rem (body copy and labels >= 16 px), `--fs-1` 1.125rem;
+   `--text-dim` lighter so dim text over the brightest canvas spot stays AA; labels
+   on liquid (tune bubbles, dock, city districts) get a dark text shadow.
+3. Prose: one line of instruction per screen (log, body, sandbox, people, tune
+   subline, kids body); the rest moves behind the existing "?" help links.
+4. First run: 6 screens to 3: hand, who it is for, then one "tap the drop" screen
+   that ends on home. Language is detected and stays in settings; the 3-screen city
+   story moves into the city's empty state as one line. The card sits on a
+   translucent backdrop so the live drop shows through; kids card shows the face.
+5. Choices per screen: sandbox shows the 8 basic feelings, families and "all" behind
+   "More feelings"; log's empty 9th grid slot becomes "More" (focuses search);
+   journal hides Filters and Add event until there is an entry; people has two
+   primary actions (show, scan) and "Open a file" as a text link; help shows the 4
+   core topics and "More topics"; settings sections collapse (`details`), only Look
+   open; kids city hides the Patterns tab.
+6. Drop never covers controls at rest: tune's answer row is an equal-width 2x2 grid
+   above the dock zone; bottom-fixed rows reserve the dock zone on every view.
+7. Home playground: one prompt line ("How do you feel? Tap the drop."), today's
+   entries as family-colored pools (2-3 clear-water drops on an empty day) that can be
+   dragged, flicked and merged; tap on empty space splashes; the drop pulses gently
+   until it is first opened in a session.
+8. Save spill: a quick log, body-now and entry-sheet save pour into the drop with a
+   swirl (ripple on low, fade on static), not just a toast.
+9. City: the cluster 1.3x larger; a tap on a district ripples and wobbles it.
+10. Kids faces: distinct expressions per family (wide eyes for fear/worry, brows for
+    anger, wavy mouth for disgust, frown for sadness, smile for joy/calm).
+11. Gloss: DropDot tiles and sandbox chips get the rim and highlight of the tune
+    bubbles in CSS (no new shader); dock icons white with a soft shade.
+Kept: "mláka" stays the SK word for a pool (natural and already the concept model).
 
 ## Finish
 `npm run check`, `npm test`, `npm run build`, `npm run e2e`, `git diff --check`;
