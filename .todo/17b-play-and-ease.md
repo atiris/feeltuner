@@ -43,8 +43,21 @@ the way. Nothing goes to `BACKLOG.md`; every finding is fixed here.
       run, which matched the whole suite: 48 passed).
 
 ### Step 3 - Playful liquid [opus]
-- [ ] Decisions 7-11 (home playground, save spill, touchable city, kids faces,
-      gloss and dock icons).
+- [x] Decision 7 (home playground): `Home.svelte` is the '' view (the "still empty"
+      text is gone, home's h2 is screen-reader only). Today's entries are pools in the
+      lead feeling's color (radius by strength, max 12), an empty day floats 3 clear
+      drops; drag, flick (release speed x 0.22 s, clamped to the pond) and merge use
+      the shared `field`; a tap on empty pond spills. The pools are a toy: nothing
+      changes an entry. The drop pulse is a CSS ring on the dock button until the
+      first open or long press (`markOpened`, sessionStorage flag, per tab). Fixed on
+      the way: the dock's 0x0 `<svg class="defs">` added a 24 px scroll on every view.
+- [ ] Decision 8 (save spill). Plan: a pure `Field.pour(x0, y0, x1, y1, lab, n)`
+      (droplets fly from the tapped tile to the drop and evaporate; unit test), a
+      `Stage.pour(x, y, lab)` that pours to `place` and starts the swirl at the drop
+      when they arrive (~0.35 s; `low` ripples, static `cssRipple` fades), and a
+      `pourIntoDrop(from, conceptId)` helper in `stage.svelte.ts` called by QuickLog
+      `log`, BodyNow `log`, KidLog `log` and Journal `saveEdited` (from the button).
+- [ ] Decisions 9-11 (touchable city, kids faces, gloss and dock icons).
 - [ ] Re-run the audit into `.e2e/play/after/`; every view scores >= 4 on V and P,
       or the reason it cannot yet goes under `## Decisions`.
 
