@@ -7,6 +7,7 @@
   import { dock } from './dock-state.svelte';
   import HomeDrops from './HomeDrops.svelte';
   import { t, type MessageKey } from './i18n.svelte';
+  import PeopleNews from './PeopleNews.svelte';
   import Pond, { CLEAR_DROPS, type PondPool } from './Pond.svelte';
   import { activeId } from './session.svelte';
   import { conceptLab } from './stage.svelte';
@@ -56,6 +57,7 @@
 
 <p class="prompt">{t(dock.kids ? 'home.prompt.kid' : 'home.prompt')}</p>
 {#if today.length}<p class="sr-only">{t('home.today')} {today.join(', ')}</p>{/if}
+<PeopleNews />
 <HomeDrops onchange={load} />
 <div class="room"><Pond {pools} testid="home-pond" /></div>
 

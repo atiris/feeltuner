@@ -5,7 +5,7 @@ import { Assembler } from '../sync/qr';
 import { getRelayDevice } from '../sync/relay-client';
 import { openDb, type Db } from './db';
 import { deletePeer, getIdentity, listPeers, pairingFrames, receive, savePeer } from './peers';
-import { listTalks, receiveTalk, saveTalk, sealTalk } from './talks';
+import { listTalks, receiveTalk, saveTalk, sealTalk, unanswered } from './talks';
 
 const RELAY = 'https://relay.example';
 
@@ -76,5 +76,21 @@ describe('talk messages', () => {
 
     await deletePeer(a, toB.id);
     expect(await listTalks(a, 'p')).toEqual([]);
+  });
+
+  it('lists incoming asks and help calls until they are answered', async () => {
+    const [a, b] = [await openDb('t-talk-d'), await openDb('t-talk-e')];
+    await pair(a, b);
+    const [toB] = await listPeers(a, 'p');
+    const [toA] = await listPeers(b, 'p');
+    if (!toB || !toA) throw new Error('not paired');
+    const help = await sealTalk(a, 'p', toB, { type: 'help' });
+    const got = await receiveTalk(b, 'p', help.bytes);
+    if (got.kind !== 'talk') throw new Error(got.kind);
+    expect(unanswered(await listTalks(b, 'p')).map((m) => m.type)).toEqual(['help']);
+    const reply = await sealTalk(b, 'p', toA, { type: 'answer', replyTo: got.message.msgId, answer: 'coming' });
+    await saveTalk(b, reply.message);
+    expect(unanswered(await listTalks(b, 'p'))).toEqual([]);
+    expect(await receiveTalk(a, 'p', reply.bytes)).toMatchObject({ kind: 'talk', message: { answer: 'coming' } });
   });
 });

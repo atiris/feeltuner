@@ -76,7 +76,7 @@ Pairing and connection
 
 ## Decision list
 
-1. [ ] **Help and talk reach you anywhere** - WHAT: the app pulls the relay on start,
+1. [x] **Help and talk reach you anywhere** - WHAT: the app pulls the relay on start,
    when it becomes visible and every minute while open, not only on the people page;
    an unanswered help call or talk request shows on home as a liquid card with its
    answers in place; home shows a "Moji blízki" link once someone is paired; on the
@@ -86,7 +86,7 @@ Pairing and connection
    for people who never paired; no push added, no badge counts. Files: `Home.svelte`,
    new `PeopleNews.svelte`, `relay-state.svelte.ts`, `People.svelte`, locales. Check:
    e2e help call answered from home.
-2. [ ] **Answer a help call** - WHAT: "Idem" / "Zavolám ti" / "Teraz nemôžem, ozvem sa"
+2. [x] **Answer a help call** - WHAT: "Idem" / "Zavolám ti" / "Teraz nemôžem, ozvem sa"
    (on my way / I'll call / can't now) as sealed answers; the caller sees the answer.
    WHY: help call loop; voice "a tap gave no confirmation". Keeps: server unchanged
    (sealed talk blobs). Files: `data/talks.ts` (+test), `People.svelte`,

@@ -10,7 +10,7 @@
     type Peer,
     type ReceivedSnapshot,
   } from '../data/peers';
-  import { ANSWERS, listTalks, TOPIC_MAX, type TalkAnswer, type TalkMessage } from '../data/talks';
+  import { ANSWERS, HELP_ANSWERS, listTalks, TOPIC_MAX, type TalkAnswer, type TalkMessage } from '../data/talks';
   import { isKidMode } from '../domain/profile';
   import { closeAdvice, notAboutYou } from '../domain/snapshot';
   import type { Delivery } from '../sync/adapter';
@@ -19,6 +19,8 @@
   import { currentLang, t, type MessageKey } from './i18n.svelte';
   import { adapter, loadRelay, relayConfig, relayOrNull } from './relay-state.svelte';
   import DropDot from './DropDot.svelte';
+  import PeopleNews from './PeopleNews.svelte';
+  import { news, refreshNews } from './people-news.svelte';
   import QrCode from './QrCode.svelte';
   import QrScan from './QrScan.svelte';
   import { activeId, isGuest, session } from './session.svelte';
@@ -69,6 +71,7 @@
     codes = Object.fromEntries(
       await Promise.all(peers.map(async (p) => [p.peerId, await pairSafetyCode(db, activeId(), unb64url(p.publicKey))])),
     );
+    await refreshNews();
   }
 
   /** Takes in what waits on the relay; a quiet no-op when it is off or unreachable. */
@@ -81,6 +84,15 @@
       // Offline or the server is down: the next round tries again.
     }
   }
+
+  // Something arrived through the app's own pull: show it without waiting for this page's.
+  let seen = news.arrived;
+  $effect(() => {
+    if (news.arrived !== seen) {
+      seen = news.arrived;
+      void load();
+    }
+  });
 
   onMount(() => {
     if (!allowed) return;
@@ -225,9 +237,9 @@
   }
 </script>
 
-{#snippet answers(peer: Peer, replyTo: string)}
+{#snippet answers(peer: Peer, replyTo: string, set: readonly TalkAnswer[] = ANSWERS)}
   <div class="actions" role="group" data-testid="talk-answers">
-    {#each ANSWERS as a (a)}
+    {#each set as a (a)}
       <button type="button" class="btn" data-answer={a} onclick={() => void answer(peer, replyTo, a)}>{msg(`people.answer.${a}`)}</button>
     {/each}
   </div>
@@ -237,6 +249,7 @@
   <p class="muted">{t('people.denied')}</p>
 {:else}
   <div class="people">
+    <PeopleNews link={false} />
     <p class="muted">{t('people.intro')}</p>
 
     <section class="block" aria-labelledby="pair-title">
@@ -386,6 +399,14 @@
                         {m.dir === 'in' ? t('people.helpIn') : t('people.helpOut')}
                         <span class="muted">{when(m.time)}</span>
                       </p>
+                      {#if m.dir === 'in' && !answerTo(peer.peerId, m.msgId, 'out')}
+                        {@render answers(peer, m.msgId, HELP_ANSWERS)}
+                      {:else if answerTo(peer.peerId, m.msgId, m.dir === 'in' ? 'out' : 'in')}
+                        {@const a = answerTo(peer.peerId, m.msgId, m.dir === 'in' ? 'out' : 'in')}
+                        <p class="muted">
+                          {fill(t(m.dir === 'in' ? 'people.youAnswered' : 'people.theyAnswered'), { answer: msg(`people.answer.${a}`) })}
+                        </p>
+                      {/if}
                     {/if}
                   </div>
                 {/each}
@@ -405,7 +426,7 @@
                     <button type="button" class="btn" data-testid="talk-ask" onclick={() => ((asking = peer.id), (topic = ''))}>
                       <DropDot concepts={['curiosity']} size={16} />{t('people.talkAsk')}
                     </button>
-                    <button type="button" class="btn soft" data-testid="help-call" onclick={() => void callHelp(peer)}>
+                    <button type="button" class="btn alarm" data-testid="help-call" onclick={() => void callHelp(peer)}>
                       <DropDot concepts={['worry']} size={16} />{t('people.helpCall')}
                     </button>
                   </div>
@@ -626,6 +647,10 @@
   .btn.soft {
     background: none;
     border-color: rgb(255 255 255 / 0.18);
+  }
+  .btn.alarm {
+    border-color: color-mix(in oklab, var(--c-threat) 70%, transparent);
+    background: color-mix(in oklab, var(--c-threat) 18%, transparent);
   }
   .btn.danger {
     color: var(--c-threat);

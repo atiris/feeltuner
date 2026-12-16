@@ -4,7 +4,10 @@ import { getIdentity, type Peer } from './peers';
 
 export const TOPIC_MAX = 120;
 export const ANSWERS = ['now', 'later', 'not-now'] as const;
-export type TalkAnswer = (typeof ANSWERS)[number];
+/** The answers to a help call: on my way, I will call, not now. */
+export const HELP_ANSWERS = ['coming', 'call', 'cant'] as const;
+const ALL_ANSWERS: readonly string[] = [...ANSWERS, ...HELP_ANSWERS];
+export type TalkAnswer = (typeof ANSWERS)[number] | (typeof HELP_ANSWERS)[number];
 
 /** What travels, sealed for one paired person. */
 export type TalkBody =
@@ -48,7 +51,7 @@ function readBody(raw: unknown): (TalkBody & { msgId: string; time: number }) | 
     const topic = typeof r.topic === 'string' ? r.topic.trim().slice(0, TOPIC_MAX) : '';
     return { ...base, type: 'ask', ...(topic ? { topic } : {}) };
   }
-  if (r.type === 'answer' && typeof r.replyTo === 'string' && ID_RE.test(r.replyTo) && ANSWERS.includes(r.answer as TalkAnswer)) {
+  if (r.type === 'answer' && typeof r.replyTo === 'string' && ID_RE.test(r.replyTo) && ALL_ANSWERS.includes(r.answer as string)) {
     return { ...base, type: 'answer', replyTo: r.replyTo, answer: r.answer as TalkAnswer };
   }
   return null;
@@ -100,6 +103,15 @@ export async function receiveTalk(db: Db, profileId: string, bytes: Uint8Array<A
   } catch {
     return { kind: 'invalid' };
   }
+}
+
+/** Incoming help calls and talk requests this profile has not answered yet, newest first. */
+export function unanswered(talks: readonly TalkMessage[]): TalkMessage[] {
+  const key = (peerId: string, id: string): string => `${peerId}|${id}`;
+  const answered = new Set(talks.flatMap((m) => (m.type === 'answer' && m.dir === 'out' ? [key(m.peerId, m.replyTo)] : [])));
+  return talks
+    .filter((m) => m.dir === 'in' && (m.type === 'help' || m.type === 'ask') && !answered.has(key(m.peerId, m.msgId)))
+    .sort((a, b) => b.time - a.time);
 }
 
 /** Every talk message of a profile, newest first. */

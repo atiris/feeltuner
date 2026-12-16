@@ -84,3 +84,36 @@ test('a talk request goes through the relay and is answered', async ({ page: a, 
   await expect(toBea.locator('.msg[data-dir="out"]')).toContainText('Answered: Now', { timeout: 15_000 });
   await context.close();
 });
+
+test('a help call shows on the other home and is answered from there', async ({ page: a, browser }, info) => {
+  test.skip(!ready, 'needs ../feeltuner-server with a .env');
+  const url = await startRelay(info.project.name === 'mobile' ? 8793 : 8794);
+  const context = await browser.newContext({ baseURL: info.project.use.baseURL, viewport: a.viewportSize() });
+  const b = await context.newPage();
+  await b.addLocatorHandler(b.getByTestId('firstrun-skip'), (skip) => skip.click());
+  for (const p of [a, b]) await p.emulateMedia({ reducedMotion: 'reduce' });
+
+  await enableRelay(a, url);
+  await enableRelay(b, url);
+  for (const p of [a, b]) await p.goto('/#/people');
+  await a.getByTestId('people-mine').click();
+  await addPeer(b, await saveCode(a), 'Alex');
+  await b.getByTestId('people-mine').click();
+  await addPeer(a, await saveCode(b), 'Bea');
+
+  await a.locator('.peer').filter({ hasText: 'Bea' }).getByTestId('help-call').click();
+
+  // Bea is not on the people page: the call waits on her home.
+  await b.goto('/#/');
+  await b.reload();
+  const card = b.getByTestId('people-news');
+  await expect(card).toContainText('Alex needs you now', { timeout: 15_000 });
+  await card.locator('[data-answer="coming"]').click();
+  await expect(card).toHaveCount(0);
+
+  await a.reload();
+  await expect(a.locator('.peer').filter({ hasText: 'Bea' }).locator('.msg[data-kind="help"]')).toContainText('Answered: On my way', {
+    timeout: 15_000,
+  });
+  await context.close();
+});
