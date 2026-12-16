@@ -61,6 +61,20 @@ refuses her. Next session: rebuild + restart preview (source has the fixes F04-F
 wipe and redo P01-P03 quickly with the driver (or continue), check the fixed findings in
 the browser, then Samko from the owner's home (P04 S2), P05-P09.
 
+Progress (2026-12-16, session 3): rebuilt, wiped, redid P01-P05 (Mira, PIN 2580, Ema,
+Samko; Mon-Fri logged with the driver, Tue key event pinned; Ema two kid tunes, Samko from
+the owner's home; three diary entries with DIARYWORD1-3 notes: absent from journal, city,
+people, home and the plain export; diary asks the PIN again after leaving). F05, F06, F08
+seen working in the browser; F04 not yet. Relay on in both contexts (owner at real time from
+here on: the relay works in real time), Mira and Tomáš (tab 2, English) paired by files.
+Driver changes: days set in the file (`DAYS`), the blend falls back to the "Zmiešať" chip
+when the drag misses (drag geometry is the driver's, the chip path works), region
+`shoulders` replaced (sits under a shared shape). A body region not found on the first
+moment of a run happened twice: driver flake, the same path works by hand.
+Next session: P06 (needs set three times; check Tomáš's view of it and its age), P07
+Sat-Sun with the driver (`DAYS = [12, 13]`) + stats (A11), P08 talk topic both paths, P09,
+then F04 check, then step 1 is done.
+
 ### Step 2 - Fix the findings
 - [ ] Fix every open finding by root cause, highest severity first, plus the touched
       backlog entries; an e2e for each fixed critical path; tick the finding.
@@ -103,11 +117,26 @@ the browser, then Samko from the owner's home (P04 S2), P05-P09.
 - [ ] F07 P3 - Kid mode says "Fuj" in the tune pool (family kid word) but the result,
       home drop and journal say "Znechutenie" (`concept.disgust.label`); no kid label
       exists for concepts. Expected: one kid word per core concept where the adult label
-      is hard (at least disgust; check EN "Disgust" vs "Yuck" too).
+      is hard (at least disgust; check EN "Disgust" vs "Yuck" too). Also seen: Ema's home
+      drops ("Na začiatok": Obavy, Znechutenie; `HomeDrops.svelte`) and her tune result
+      ("Obavy" next to the pool's "Strach") use adult concept labels.
 - [x] F08 P2 - Kid-mode Tune save sheet offered adult areas (Partner, Práca, Peniaze,
       Strata...) and the adult body map, while the kid quick-log area step uses kid
       areas. Fixed: Tune's sheet passes `kid={dock.kids}` to AreaChips and BodyMap and
-      asks "O čom to je?". Browser check pending.
+      asks "O čom to je?". Seen working (session 3).
+- [ ] F09 P3 - A new intimate diary entry is saved with "Uložiť zmeny" (save changes):
+      the form reuses `entry.save`. Expected: "Uložiť zápis" for a new one.
+- [ ] F10 P2 - The plain JSON export ("Exportovať moje záznamy ako čistý JSON") carries
+      the owner's PIN salt and hash: a 4-digit PIN falls to 10 000 tries, and the PIN
+      guards the diary and profiles. Expected: no PIN material in the plain export
+      (`DataSettings.svelte` / the export builder); the encrypted backup may keep it.
+- [ ] F11 gap P2 - "Čo mi teraz pomáha" (People, own side) is bare chips: no age of the
+      own status, no note, no alternative offered next to a chosen need (A10; the story
+      wants needs and notes with alternatives per situation). Where: `People.svelte`
+      `my-needs`, `NeedChips.svelte`, `NeedsStatus` in `src/domain/share.ts`.
+- [ ] F12 P3 - Help "Zdieľanie s partnerom a rodinou" (`help.sharing`) says there is no
+      server between the two and everything travels as a QR code or a file; the opt-in
+      relay exists. Check EN too.
 
 ## Finish
 `npm run check`, `npm test`, `npm run build`, `npm run e2e`, `git diff --check`;
