@@ -13,6 +13,7 @@
     eyeOffset,
     mouthPath,
     placeLabels,
+    rubberBand,
     sideAfterRelease,
     type Insets,
   } from './dock-math';
@@ -77,6 +78,11 @@
   });
   const BUD_SCALES = BUD_LOOK.map((l) => l.scale);
 
+  /**
+   * The screen Misty lives on: the layout width and the small viewport
+   * height (100svh), which stays put while a phone's address bar slides away on scroll.
+   */
+  let probe: HTMLElement | undefined = $state();
   let vw = $state(document.documentElement.clientWidth);
   let vh = $state(innerHeight);
   let safe = $state<Insets>({ top: 0, right: 0, bottom: 0, left: 0 });
@@ -143,6 +149,10 @@
     for (let i = 0; i < 4; i++) {
       stepSpring(sx, target.x, k, c, dt / 4);
       stepSpring(sy, target.y, k, c, dt / 4);
+      // A fling stretches only a little past the edge: the band eats the outward speed.
+      const band = rubberBand({ x: sx.x, y: sy.x }, vw, vh, radius);
+      if (band.x !== sx.x) [sx.x, sx.v] = [band.x, (band.x - sx.x) * sx.v > 0 ? sx.v : 0];
+      if (band.y !== sy.x) [sy.x, sy.v] = [band.y, (band.y - sy.x) * sy.v > 0 ? sy.v : 0];
     }
     publish();
     const settled =
@@ -365,23 +375,22 @@
   }
 
   onMount(() => {
-    safe = readSafeInsets();
+    const resize = (): void => {
+      vw = probe!.clientWidth;
+      vh = probe!.clientHeight;
+      safe = readSafeInsets();
+    };
+    resize();
     const home0 = dockPoint(dock.side, vw, vh, radius, safe);
     sx.x = home0.x;
     sy.x = home0.y;
     target = home0;
     publish();
 
-    const resize = (): void => {
-      vw = document.documentElement.clientWidth;
-      vh = innerHeight;
-      safe = readSafeInsets();
-    };
     const leave = (): void => currentStage()?.pointerLeave();
-    addEventListener('resize', resize);
-    // A scrollbar appearing changes the usable width without a window resize.
+    // Window resizes and rotations reach the probe; a scrolling address bar does not.
     const sizeWatch = new ResizeObserver(resize);
-    sizeWatch.observe(document.documentElement);
+    sizeWatch.observe(probe!);
     addEventListener('pointermove', track);
     addEventListener('keydown', windowKeys);
     document.documentElement.addEventListener('pointerleave', leave);
@@ -402,7 +411,6 @@
     scheduleBlink();
 
     return () => {
-      removeEventListener('resize', resize);
       sizeWatch.disconnect();
       removeEventListener('pointermove', track);
       removeEventListener('keydown', windowKeys);
@@ -423,6 +431,8 @@
     <feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -9" />
   </filter>
 </svg>
+
+<div class="probe" bind:this={probe} aria-hidden="true"></div>
 
 <div class="dock" data-side={dock.side} data-menu={variants.menu} data-misty={variants.misty} class:open={dock.open}>
   {#if dock.open}
@@ -531,6 +541,15 @@
   /* Out of the flow: an inline svg, even 0x0, adds a line below the page and a scrollbar. */
   .defs {
     position: absolute;
+  }
+  .probe {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 100svh;
+    visibility: hidden;
+    pointer-events: none;
   }
   .dock {
     position: fixed;

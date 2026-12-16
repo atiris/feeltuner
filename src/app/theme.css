@@ -65,10 +65,18 @@ body {
   overscroll-behavior: none;
 }
 
-html {
-  scrollbar-gutter: stable;
+/* Inner scroll areas keep a thin, rounded, translucent native bar. */
+* {
   scrollbar-width: thin;
   scrollbar-color: color-mix(in oklab, var(--text) 28%, transparent) transparent;
+}
+
+/* The page scrolls without a native bar or gutter: ScrollThumb floats on the liquid instead. */
+html {
+  scrollbar-width: none;
+}
+html::-webkit-scrollbar {
+  display: none;
 }
 
 ::-webkit-scrollbar {

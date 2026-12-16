@@ -56,6 +56,23 @@ export function clampToScreen(p: Point, vw: number, vh: number, radius: number):
   };
 }
 
+/** How far a flung or sprung drop may stretch past `clampToScreen`, CSS px. */
+export const OVERSHOOT = 12;
+
+/**
+ * A soft rubber band at the screen edges: inside the `clampToScreen` box nothing changes,
+ * beyond it the excess e becomes limit * (1 - exp(-e / limit)), so the drop slows into
+ * the edge and never gets `limit` px past it.
+ */
+export function rubberBand(p: Point, vw: number, vh: number, radius: number, limit = OVERSHOOT): Point {
+  const box = clampToScreen(p, vw, vh, radius);
+  const soft = (v: number, edge: number): number => {
+    const e = v - edge;
+    return edge + Math.sign(e) * limit * (1 - Math.exp(-Math.abs(e) / limit));
+  };
+  return { x: soft(p.x, box.x), y: soft(p.y, box.y) };
+}
+
 /** Stable pseudo-random value in [-1, 1) per bud index and channel. */
 const jitter = (i: number, channel: number): number => {
   const s = Math.sin((i + 1) * 12.9898 + channel * 78.233) * 43758.5453;

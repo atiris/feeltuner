@@ -8,6 +8,7 @@ import {
   eyeOffset,
   mouthPath,
   placeLabels,
+  rubberBand,
   sideAfterRelease,
   type Box,
 } from './dock-math';
@@ -29,6 +30,17 @@ describe('dock', () => {
 
   it('keeps a dragged drop on screen', () => {
     expect(clampToScreen({ x: -50, y: 900 }, 390, 844, 32)).toEqual({ x: 32, y: 812 });
+  });
+
+  it('lets a flung drop stretch at most 12 px past the edge, softly', () => {
+    expect(rubberBand({ x: 200, y: 400 }, 390, 844, 32)).toEqual({ x: 200, y: 400 });
+    const far = rubberBand({ x: -5000, y: 9000 }, 390, 844, 32);
+    expect(far.x).toBeGreaterThanOrEqual(32 - 12);
+    expect(far.y).toBeLessThanOrEqual(812 + 12);
+    const near = rubberBand({ x: 390 - 32 + 2, y: 400 }, 390, 844, 32);
+    expect(near.x).toBeGreaterThan(390 - 32 + 1.5);
+    expect(near.x).toBeLessThan(390 - 32 + 2);
+    expect(rubberBand({ x: 400, y: 0 }, 390, 844, 32).x).toBeGreaterThan(near.x);
   });
 });
 

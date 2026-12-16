@@ -17,6 +17,7 @@
   import RewardMoment from './RewardMoment.svelte';
   import MistyNotice from './MistyNotice.svelte';
   import Toast from './Toast.svelte';
+  import ScrollThumb from './ScrollThumb.svelte';
 
   import DropDot from './DropDot.svelte';
   import { onMount, tick, type Component } from 'svelte';
@@ -92,6 +93,7 @@
 <svelte:window onkeydown={shortcut} />
 
 <CanvasLayer />
+<ScrollThumb />
 
 <div class="ui" class:veiled={firstRun.open}>
   <!-- The name and tagline greet on home; other views start with their own title. -->
