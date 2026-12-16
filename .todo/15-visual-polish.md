@@ -8,17 +8,51 @@ Lift the whole app from "works" to "a joy to touch", superb on a phone, good on
 desktop, still pleasant on weak devices.
 
 ### Step 1 - Audit and fix the mobile experience [opus]
-- [ ] Playwright MCP walk of every view at 390x844 and 360x740 (EN and SK), screenshots
-      to `.e2e/polish/`; a Sonnet subagent rates each against the spec (liquid feel,
-      hierarchy, thumb reach, text fit in SK, contrast, motion timing) and lists the
-      top issues; fix them in order of impact.
-- [ ] Motion system: one set of spring presets and durations used everywhere; no
+- [x] Walk of every view at 390x844 and 360x740 (EN and SK, plus kids mode) to
+      `.e2e/polish/` (after-fix set in `.e2e/polish/after/`); a Sonnet subagent rated
+      them; fixed in order of impact: dock menu labels clipped or colliding (SK, 360),
+      Tune pools melting into chains and covering labels at 360, a new view keeping
+      the previous view's scroll (header cut off), the unstyled English-only native
+      file input in data settings.
+- [ ] Remaining audit findings, in order: City map off-centre and its "Log a feeling"
+      link a tiny 20 px target; Sandbox chip rows clipped with a hard edge (fade the
+      edges) and an empty-looking pool; Body Now disabled cards too dim (~40%);
+      kids-choice card text alignment (left-align both, `text-wrap: balance`);
+      Lab tier name ("low") not translated and selects under 44 px; SK wraps
+      ("PIN-/om.", "Exportovať ... JSON" orphan at 360).
+- [x] Motion system: one set of spring presets and durations used everywhere; no
       layout jumps; 60 fps target, measured with the in-app counter.
-- [ ] Kids drop face: eyes and mouth must read clearly on every mood tint (owner
+- [x] Kids drop face: eyes and mouth must read clearly on every mood tint (owner
       found them nearly invisible); dark outline or inner shade, contrast >= 3:1 to
       the drop body at all tints and tiers, checked on screenshots at 390x844.
-- [ ] Owner's images: wire in any files that exist under `public/` per
+- [x] Owner's images: wire in any files that exist under `public/` per
       `assets/prompts.md`; keep placeholders otherwise.
+
+Progress / decisions (step 1):
+- The walk is a script, `scripts/polish-walk.mjs <baseUrl> <outDir>`, not MCP clicks:
+  the same set is re-shot after each fix and for the final set; it runs against a
+  running dev server.
+- Motion: `src/gfx/motion.ts` holds the presets (`EASE` spring, springSoft, out,
+  inOut; `DUR` instant 80, fast 160, base 300, pour 420, slow 700 ms) and writes them
+  as `--ease-*` / `--dur-*` on the root at start; every CSS transition and Web
+  Animation uses them. Staggers (18/45/120 ms per item) and the slow ambient loops
+  (drop wobble 7 s, breathing 16 s) stay as they are. The 60 fps counter was not
+  re-measured here: the headless walk renders the low tier at ~22 fps on software
+  GL; the real-device measure belongs to step 2's throttle walk.
+- Kids face: white eye whites with a dark rim and dark pupils that follow the pointer,
+  and a light halo under the dark mouth stroke; light-on-dark and dark-on-light
+  together keep >= 3:1 on every tint by construction (checked on kids-home shots).
+- Dock labels: `placeLabels` in `dock-math.ts` tries outward, inward, beside, above,
+  below and further out, pulls every spot on screen and takes the first clear one,
+  else the least covered; the drop is an obstacle too.
+- Tune pools: `poolMax` caps the pool radius by the grid cell so pools never melt
+  together on 360x740; labels show for every pool above the minimum size.
+- Owner's images: `public/icons/*` are wired in the manifest and `index.html`; the
+  social preview and kids onboarding pictures do not exist yet, placeholders stay.
+- Not fixed, by design: the floating drop covering content mid-scroll is how a
+  floating drop works (content clears it at the end, `main` has room below);
+  an empty Home with a call to action is the P1 backlog entry (quick-add drops on
+  Home), not this pass.
 
 ### Step 2 - Desktop and weak devices
 - [ ] Desktop 1440x900: centered phone-like column for flows, the field and city use

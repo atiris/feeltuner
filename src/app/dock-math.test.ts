@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { budPositions, clampToScreen, dockPoint, eyeOffset, mouthPath, sideAfterRelease } from './dock-math';
+import {
+  MENU_REACH,
+  budPositions,
+  clampToScreen,
+  dockPoint,
+  eyeOffset,
+  mouthPath,
+  placeLabels,
+  sideAfterRelease,
+  type Box,
+} from './dock-math';
 
 const NO_INSETS = { top: 0, right: 0, bottom: 0, left: 0 };
 
@@ -66,5 +76,30 @@ describe('kids face', () => {
     expect(mouthPath(1)).toBe('M -9 3 Q 0 12.00 9 3');
     expect(mouthPath(-1)).toBe('M -9 3 Q 0 -6.00 9 3');
     expect(mouthPath(5)).toBe(mouthPath(1));
+  });
+
+  it('places menu labels apart, clear of the buds and inside the screen', () => {
+    // Seven long Slovak labels on the narrowest phone, drop on the right.
+    const home = dockPoint('right', 360, 740, 32, NO_INSETS);
+    const centers = budPositions('right', 7, home);
+    const buds: Box[] = centers.map((c) => ({ ...c, w: 46, h: 46 }));
+    const widths = [86, 118, 100, 80, 70, 112, 104];
+    const labels = buds.map((bud, i) => ({
+      bud,
+      dir: { x: (bud.x - home.x) / MENU_REACH, y: (bud.y - home.y) / MENU_REACH },
+      w: widths[i]!,
+      h: 28,
+    }));
+    const obstacles = [...buds, { ...home, w: 64, h: 64 }];
+    const boxes = placeLabels(labels, obstacles, 360, 740).map((p, i) => ({ ...p, w: widths[i]!, h: 28 }));
+    const hit = (a: Box, b: Box): boolean =>
+      Math.abs(a.x - b.x) < (a.w + b.w) / 2 && Math.abs(a.y - b.y) < (a.h + b.h) / 2;
+    boxes.forEach((b, i) => {
+      for (const o of [...obstacles, ...boxes.slice(i + 1)]) expect(hit(b, o)).toBe(false);
+      expect(b.x - b.w / 2).toBeGreaterThanOrEqual(8);
+      expect(b.x + b.w / 2).toBeLessThanOrEqual(352);
+      // Still next to its own bud.
+      expect(Math.hypot(b.x - buds[i]!.x, b.y - buds[i]!.y)).toBeLessThan(b.w / 2 + 80);
+    });
   });
 });

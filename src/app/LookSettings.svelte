@@ -130,8 +130,8 @@
     background: rgb(255 255 255 / 0.06);
     cursor: pointer;
     transition:
-      background 0.3s ease,
-      border-color 0.3s ease;
+      background var(--dur-base) var(--ease-out),
+      border-color var(--dur-base) var(--ease-out);
   }
   .choice[aria-pressed='true'] {
     background: color-mix(in oklab, var(--c-calm) 38%, transparent);

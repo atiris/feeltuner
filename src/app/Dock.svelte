@@ -13,9 +13,11 @@
     dockPoint,
     eyeOffset,
     mouthPath,
+    placeLabels,
     sideAfterRelease,
     type Insets,
   } from './dock-math';
+  import { DUR, EASE } from '../gfx/motion';
   import { stepSpring, type SpringState } from '../gfx/spring';
   import { REDUCED_MOTION } from '../gfx/tiers';
 
@@ -69,6 +71,8 @@
   let blink = $state(false);
   let dropButton: HTMLButtonElement | undefined = $state();
   let menu: HTMLElement | undefined = $state();
+  const labelEls: HTMLElement[] = $state([]);
+  let labelSizes = $state<{ w: number; h: number }[]>([]);
 
   const sx: SpringState = { x: 0, v: 0 };
   const sy: SpringState = { x: 0, v: 0 };
@@ -85,6 +89,19 @@
   const hit = $derived(Math.max(radius * 2.2, 48));
   const home = $derived(dockPoint(dock.side, vw, vh, radius, safe));
   const buds = $derived(budPositions(dock.side, ITEMS.length, home));
+  /** Label offsets from their buds: outward, then pushed apart so none collide or clip. */
+  const labelOffsets = $derived.by(() => {
+    if (labelSizes.length !== ITEMS.length) return null;
+    const budBoxes = buds.map((b) => ({ ...b, w: BUD_SIZE, h: BUD_SIZE }));
+    const labels = labelSizes.map(({ w, h }, i) => ({
+      bud: budBoxes[i]!,
+      dir: { x: (buds[i]!.x - home.x) / MENU_REACH, y: (buds[i]!.y - home.y) / MENU_REACH },
+      w,
+      h,
+    }));
+    const obstacles = [...budBoxes, { ...home, w: radius * 2, h: radius * 2 }];
+    return placeLabels(labels, obstacles, vw, vh).map((p, i) => ({ x: p.x - buds[i]!.x, y: p.y - buds[i]!.y }));
+  });
   const eyes = $derived(eyeOffset(pointer.x - x, pointer.y - y, radius * 0.1));
 
   const reduced = (): boolean => matchMedia(REDUCED_MOTION).matches;
@@ -205,6 +222,7 @@
   }
 
   async function openMenu(): Promise<void> {
+    labelSizes = labelEls.map((el) => ({ w: el.offsetWidth, h: el.offsetHeight }));
     dock.open = true;
     await tick();
     menu?.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
@@ -236,13 +254,13 @@
     const reach = Math.hypot(Math.max(from.x, vw - from.x), Math.max(from.y, vh - from.y)) + 24;
     const clip = (r: number): string => `circle(${r}px at ${from.x}px ${from.y}px)`;
     el.animate([{ clipPath: clip(BUD_SIZE / 2) }, { clipPath: clip(reach) }], {
-      duration: 420,
-      easing: 'cubic-bezier(0.5, 0, 0.2, 1)',
+      duration: DUR.pour,
+      easing: EASE.inOut,
       fill: 'forwards',
     })
       .finished.then(() => {
         location.hash = routeHref(route);
-        return el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380, fill: 'forwards' }).finished;
+        return el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: DUR.pour, fill: 'forwards' }).finished;
       })
       .catch(() => {})
       .finally(() => el.remove());
@@ -387,12 +405,12 @@
         style:--bx="{buds[i]!.x - BUD_SIZE / 2}px"
         style:--by="{buds[i]!.y - BUD_SIZE / 2}px"
         style:--i={i}
-        style:--dx={(buds[i]!.x - home.x) / MENU_REACH}
-        style:--dy={(buds[i]!.y - home.y) / MENU_REACH}
+        style:--ox="{labelOffsets?.[i]?.x ?? 0}px"
+        style:--oy="{labelOffsets?.[i]?.y ?? 0}px"
         onclick={(e) => choose(e, item)}
       >
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d={item.icon} /></svg>
-        <span class="label">{t(item.key)}</span>
+        <span class="label" bind:this={labelEls[i]}>{t(item.key)}</span>
       </a>
     {/each}
   </div>
@@ -417,10 +435,16 @@
   >
     {#if dock.kids}
       <svg class="face" viewBox="-30 -30 60 60" aria-hidden="true">
-        <g class="eyes" class:blink style:transform="translate({eyes.x}px, {eyes.y}px)">
-          <ellipse cx="-10" cy="-7" rx="4.2" ry="5.2" />
-          <ellipse cx="10" cy="-7" rx="4.2" ry="5.2" />
+        <!-- Light whites with a dark rim and dark pupils read on every tint, light or deep. -->
+        <g class="eyes" class:blink>
+          <ellipse class="white" cx="-10" cy="-7" rx="5.6" ry="6.6" />
+          <ellipse class="white" cx="10" cy="-7" rx="5.6" ry="6.6" />
+          <g class="pupils" style:transform="translate({eyes.x}px, {eyes.y}px)">
+            <ellipse cx="-10" cy="-6.4" rx="3.3" ry="4" />
+            <ellipse cx="10" cy="-6.4" rx="3.3" ry="4" />
+          </g>
         </g>
+        <path class="mouth-halo" d={mouthPath(dock.mood?.valence ?? 0.4)} transform="translate(0 9)" />
         <path class="mouth" d={mouthPath(dock.mood?.valence ?? 0.4)} transform="translate(0 9)" />
       </svg>
     {/if}
@@ -456,20 +480,31 @@
   .face ellipse {
     fill: currentColor;
   }
-  .face .mouth {
-    fill: none;
+  .face .white {
+    fill: rgb(255 255 255 / 0.94);
     stroke: currentColor;
-    stroke-width: 3.2;
+    stroke-width: 1.4;
+  }
+  .face .mouth,
+  .face .mouth-halo {
+    fill: none;
     stroke-linecap: round;
   }
-  .eyes {
-    transition: transform 0.12s ease-out;
-    transform-box: fill-box;
+  .face .mouth {
+    stroke: currentColor;
+    stroke-width: 3.2;
+  }
+  .face .mouth-halo {
+    stroke: rgb(255 255 255 / 0.85);
+    stroke-width: 6.4;
+  }
+  .pupils {
+    transition: transform var(--dur-fast) var(--ease-out);
   }
   .eyes ellipse {
     transform-box: fill-box;
     transform-origin: center;
-    transition: transform 0.07s;
+    transition: transform var(--dur-instant);
   }
   .eyes.blink ellipse {
     transform: scaleY(0.12);
@@ -492,7 +527,7 @@
     inset: 0;
     filter: url(#dock-goo);
     visibility: hidden;
-    transition: visibility 0s linear 0.45s;
+    transition: visibility 0s linear calc(var(--dur-pour) + 90ms);
   }
   .open .goo {
     visibility: visible;
@@ -509,8 +544,8 @@
     transform: translate(var(--cx), var(--cy)) scale(0.3);
     opacity: 0;
     transition:
-      transform 0.42s cubic-bezier(0.34, 1.5, 0.5, 1) calc((5 - var(--i)) * 18ms),
-      opacity 0.2s linear calc((5 - var(--i)) * 18ms);
+      transform var(--dur-pour) var(--ease-spring) calc((5 - var(--i)) * 18ms),
+      opacity var(--dur-fast) linear calc((5 - var(--i)) * 18ms);
   }
   .open .blob,
   .open .bud {
@@ -523,7 +558,7 @@
     inset: 0;
     outline: none;
     visibility: hidden;
-    transition: visibility 0s linear 0.45s;
+    transition: visibility 0s linear calc(var(--dur-pour) + 90ms);
   }
   .open .menu {
     visibility: visible;
@@ -555,10 +590,10 @@
   }
   .label {
     position: absolute;
-    /* Outward from the drop, so neighbours on the arc never share a label's space. */
+    /* Placed by placeLabels: outward from the drop, never colliding or clipped. */
     left: 50%;
     top: 50%;
-    translate: calc(-50% + var(--dx) * (31px + 50%)) calc(-50% + var(--dy) * (22px + 50%));
+    translate: calc(-50% + var(--ox)) calc(-50% + var(--oy));
     padding: 0.2rem 0.6rem;
     border-radius: 999px;
     background: oklch(0.15 0.02 265 / 0.72);
@@ -566,19 +601,19 @@
     font-size: var(--fs-0);
     white-space: nowrap;
     opacity: 0;
-    transition: opacity 0.15s linear;
+    transition: opacity var(--dur-fast) linear;
   }
   .open .label {
     opacity: 1;
-    transition-duration: 0.25s;
-    transition-delay: calc(var(--i) * 45ms + 160ms);
+    transition-duration: var(--dur-base);
+    transition-delay: calc(var(--i) * 45ms + var(--dur-fast));
   }
 
   @media (prefers-reduced-motion: reduce) {
     .blob,
     .bud,
     .label,
-    .eyes {
+    .pupils {
       transition-duration: 0.01s !important;
       transition-delay: 0s !important;
     }

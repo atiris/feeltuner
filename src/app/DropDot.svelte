@@ -29,8 +29,8 @@
       inset -4px -6px 10px rgb(0 0 0 / 0.18),
       0 0 18px -4px var(--glow);
     transition:
-      width 160ms,
-      height 160ms;
+      width var(--dur-fast) var(--ease-spring),
+      height var(--dur-fast) var(--ease-spring);
   }
   @media (prefers-reduced-motion: no-preference) {
     .dot {

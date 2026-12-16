@@ -1437,6 +1437,7 @@
   "data.error": "That did not work. Nothing was changed.",
   "data.import.title": "Import",
   "data.import.hint": "Merges by id: new entries are added, changed ones are updated, nothing you deleted comes back.",
+  "data.import.choose": "Choose a backup file",
   "data.import.run": "Import file",
   "data.import.password": "Wrong password.",
   "data.import.invalid": "This is not a FeelTuner file.",

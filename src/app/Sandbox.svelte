@@ -539,8 +539,8 @@
       0 6px 18px rgb(0 0 0 / 0.28);
     cursor: pointer;
     transition:
-      transform 0.28s cubic-bezier(0.34, 1.7, 0.5, 1),
-      border-radius 0.28s ease;
+      transform var(--dur-base) var(--ease-spring),
+      border-radius var(--dur-base) var(--ease-out);
   }
   .chip:hover {
     border-radius: 1.6rem 1.2rem 1.5rem 1.3rem;

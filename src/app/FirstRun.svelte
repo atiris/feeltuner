@@ -192,7 +192,7 @@
   }
   @media (prefers-reduced-motion: no-preference) {
     .blob {
-      animation: rise 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+      animation: rise var(--dur-slow) var(--ease-out) both;
       animation-delay: calc(var(--i) * 120ms);
     }
     @keyframes rise {

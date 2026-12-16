@@ -54,6 +54,71 @@ export function budPositions(side: Side, count: number, center: Point, reach = M
   });
 }
 
+/** A box by its center and size, CSS px. */
+export interface Box {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+export interface MenuLabel {
+  /** The bud the label names. */
+  bud: Box;
+  /** Unit direction from the drop to the bud: the label's preferred side. */
+  dir: Point;
+  w: number;
+  h: number;
+}
+
+const LABEL_GAP = 6;
+const SCREEN_MARGIN = 8;
+
+/** Area two boxes share, counting the gap they should keep; 0 when apart. */
+const overlap = (a: Box, b: Box): number =>
+  Math.max(0, (a.w + b.w) / 2 + LABEL_GAP - Math.abs(a.x - b.x)) *
+  Math.max(0, (a.h + b.h) / 2 + LABEL_GAP - Math.abs(a.y - b.y));
+
+/**
+ * Centers for the menu labels. Each label tries, in order: outward from the drop,
+ * inward toward it, beside its bud, above or below it, further out; every spot is
+ * pulled onto the screen and the first one clear of the obstacles (buds, the drop)
+ * and of the labels placed before it wins, else the one that covers least. Long
+ * words and narrow screens move a label instead of clipping or stacking it.
+ */
+export function placeLabels(labels: MenuLabel[], obstacles: Box[], vw: number, vh: number): Point[] {
+  const placed: Box[] = [];
+  const clamp = (v: number, size: number, max: number): number =>
+    Math.min(Math.max(v, SCREEN_MARGIN + size / 2), max - SCREEN_MARGIN - size / 2);
+  return labels.map(({ bud, dir, w, h }) => {
+    const ax = bud.w / 2 + LABEL_GAP + w / 2;
+    const ay = bud.h / 2 + LABEL_GAP + h / 2;
+    const side = dir.x < 0 ? -1 : 1;
+    const up = dir.y < 0 ? -1 : 1;
+    const spots: Point[] = [
+      { x: bud.x + dir.x * ax, y: bud.y + dir.y * ay },
+      { x: bud.x - dir.x * ax, y: bud.y - dir.y * ay },
+      { x: bud.x + side * ax, y: bud.y },
+      { x: bud.x - side * ax, y: bud.y },
+      { x: bud.x, y: bud.y + up * ay },
+      { x: bud.x, y: bud.y - up * ay },
+      // Crowded arc: further out, a step of one label height at a time.
+      ...[1, 2, 3].map((k) => ({ x: bud.x + dir.x * (ax + k * h), y: bud.y + dir.y * (ay + k * h) })),
+    ];
+    let best: Box | null = null;
+    let bestCost = Infinity;
+    for (const p of spots) {
+      const b = { x: clamp(p.x, w, vw), y: clamp(p.y, h, vh), w, h };
+      const cost = [...obstacles, ...placed].reduce((s, o) => s + overlap(b, o), 0);
+      if (cost < bestCost) [best, bestCost] = [b, cost];
+      if (cost === 0) break;
+    }
+    placed.push(best!);
+    return { x: best!.x, y: best!.y };
+  });
+}
+
+
 /** Offset of the pupils toward a pointer, at most `max` px from rest. */
 export function eyeOffset(dx: number, dy: number, max: number): Point {
   const d = Math.hypot(dx, dy);

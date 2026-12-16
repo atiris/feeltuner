@@ -31,6 +31,7 @@
   let failed = $state(false);
 
   let importText = $state('');
+  let importName = $state('');
   let importPassword = $state('');
   let summary = $state<ImportSummary | null>(null);
 
@@ -101,6 +102,7 @@
     const file = (e.currentTarget as HTMLInputElement).files?.[0];
     summary = null;
     importPassword = '';
+    importName = file?.name ?? '';
     importText = file ? await file.text() : '';
   }
 
@@ -175,7 +177,10 @@
   {#if isOwner}
     <h4>{t('data.import.title')}</h4>
     <p class="muted">{t('data.import.hint')}</p>
-    <input type="file" accept=".ftbackup,.json,application/json" data-testid="import-file" onchange={(e) => void pick(e)} />
+    <label class="btn soft file">
+      {importName || t('data.import.choose')}
+      <input type="file" accept=".ftbackup,.json,application/json" data-testid="import-file" onchange={(e) => void pick(e)} />
+    </label>
     {#if importText && isEncryptedBackup(importText)}
       <label class="field">
         <span>{t('data.password')}</span>
@@ -285,5 +290,19 @@
   .btn:disabled {
     opacity: 0.5;
     cursor: default;
+  }
+  .file {
+    position: relative;
+    align-self: flex-start;
+  }
+  .file:focus-within {
+    outline: 2px solid var(--text);
+    outline-offset: 2px;
+  }
+  .file input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
   }
 </style>

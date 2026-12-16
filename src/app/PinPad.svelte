@@ -127,7 +127,7 @@
     height: 1.4rem;
     border-radius: 58% 42% 52% 48% / 50% 56% 44% 50%;
     border: 1.5px solid rgb(255 255 255 / 0.4);
-    transition: background 120ms;
+    transition: background var(--dur-fast);
   }
   .slot.filled {
     background: radial-gradient(circle at 32% 26%, rgb(255 255 255 / 0.55), transparent 40%), var(--c-calm);

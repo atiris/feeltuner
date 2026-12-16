@@ -4,6 +4,7 @@ import { dropTint, hitsDrop, type DropParams, type DropPlacement } from './drop-
 import { BLEND, sampleField, type Field } from './field';
 import { fieldCapacity, type Stage } from './stage';
 import { REDUCED_MOTION } from './tiers';
+import { DUR, EASE } from './motion';
 
 /**
  * The `static` tier: no WebGL or reduced motion. Canvas2D draws a still backdrop, the
@@ -183,7 +184,7 @@ function cssRipple(canvas: HTMLCanvasElement, x: number, y: number): void {
           { transform: 'scale(0.15)', opacity: 0.9 },
           { transform: 'scale(1)', opacity: 0 },
         ],
-    { duration: still ? 450 : 700, easing: 'ease-out' },
+    { duration: still ? DUR.pour : DUR.slow, easing: EASE.out },
   );
   anim.onfinish = () => el.remove();
 }

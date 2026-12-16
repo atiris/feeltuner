@@ -407,8 +407,8 @@
     z-index: 3;
     transform: translate(-50%, -50%);
     transition:
-      left 0.7s ease,
-      top 0.7s ease;
+      left var(--dur-slow) var(--ease-out),
+      top var(--dur-slow) var(--ease-out);
   }
   @media (prefers-reduced-motion: reduce) {
     .me {

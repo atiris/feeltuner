@@ -31,7 +31,9 @@
   import {
     edgeTarget,
     familyRadius,
+    MIN_POOL_R,
     intensityRadius,
+    poolMax,
     pourSlot,
     rowSlot,
     type Area,
@@ -136,8 +138,9 @@
     for (const c of tune.ranked()) share.set(c.concept.family, (share.get(c.concept.family) ?? 0) + c.share);
     const leader = Math.max(...share.values());
     const a = area();
+    const max = poolMax(familyOrder.length, a);
     familyOrder.forEach((f, i) => {
-      const r = familyRadius(share.get(f) ?? 0, leader);
+      const r = familyRadius(share.get(f) ?? 0, leader, max);
       const slot = pourSlot(i, familyOrder.length, a);
       let id = fam.get(f);
       if (id !== undefined && !field.get(id)) id = undefined;
@@ -490,7 +493,7 @@
     if (phase === 'ask') {
       for (const [f, id] of fam) {
         const b = field.get(id);
-        if (b && b.r > 26) next.push({ key: f, text: msg(`family.${f}.name`), sub: '', x: b.x, y: b.y + b.r + 2, kind: 'family', on: false });
+        if (b && b.r > MIN_POOL_R + 2) next.push({ key: f, text: msg(`family.${f}.name`), sub: '', x: b.x, y: b.y + b.r + 2, kind: 'family', on: false });
       }
     } else if (phase === 'compare' || phase === 'result') {
       for (const cid of shown) {
@@ -883,9 +886,9 @@
       0 6px 18px rgb(0 0 0 / 0.28);
     cursor: pointer;
     transition:
-      transform 0.28s cubic-bezier(0.34, 1.7, 0.5, 1),
-      border-radius 0.28s ease,
-      background 0.2s ease;
+      transform var(--dur-base) var(--ease-spring),
+      border-radius var(--dur-base) var(--ease-out),
+      background var(--dur-fast) var(--ease-out);
   }
   .chip:hover {
     border-radius: 1.6rem 1.2rem 1.5rem 1.3rem;

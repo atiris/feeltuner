@@ -240,8 +240,8 @@
     stroke-width: 1.5;
     cursor: pointer;
     transition:
-      fill 320ms ease-out,
-      stroke 200ms;
+      fill var(--dur-base) var(--ease-out),
+      stroke var(--dur-fast);
   }
   .part:hover {
     stroke: rgb(255 255 255 / 0.55);
@@ -278,7 +278,7 @@
     border-radius: 50%;
     pointer-events: none;
     filter: blur(1px);
-    animation: spread 420ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+    animation: spread var(--dur-pour) var(--ease-spring-soft) both;
   }
   .ring {
     position: absolute;
@@ -301,7 +301,7 @@
     cursor: pointer;
     pointer-events: auto;
     white-space: nowrap;
-    animation: pop 320ms cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
+    animation: pop var(--dur-base) var(--ease-spring) both;
     animation-delay: calc(var(--i) * 18ms);
   }
   .sense:hover,

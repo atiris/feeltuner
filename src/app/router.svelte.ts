@@ -6,7 +6,10 @@ const state = $state<{ route: Route; topic: string }>({
 });
 
 window.addEventListener('hashchange', () => {
-  state.route = parseHash(location.hash);
+  const route = parseHash(location.hash);
+  // A new view starts at its top, not at the previous view's scroll depth.
+  if (route !== state.route) scrollTo(0, 0);
+  state.route = route;
   state.topic = helpTopic(location.hash);
 });
 

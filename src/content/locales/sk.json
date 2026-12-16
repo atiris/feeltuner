@@ -1437,6 +1437,7 @@
   "data.error": "To sa nepodarilo. Nič sa nezmenilo.",
   "data.import.title": "Import",
   "data.import.hint": "Zlúči podľa id: nové záznamy pridá, zmenené aktualizuje, nič, čo si zmazal, sa nevráti.",
+  "data.import.choose": "Vybrať súbor so zálohou",
   "data.import.run": "Importovať súbor",
   "data.import.password": "Nesprávne heslo.",
   "data.import.invalid": "Toto nie je súbor FeelTuner.",

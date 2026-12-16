@@ -14,10 +14,20 @@ export const DRAIN_BELOW = 0.12;
 export const MIN_POOL_R = 16;
 
 /** Pool radius for a family's share of the weight relative to the leading family; 0 = drain. */
-export function familyRadius(share: number, leader: number): number {
+export function familyRadius(share: number, leader: number, max = FAMILY_R_MAX): number {
   const ratio = leader > 0 ? share / leader : 0;
   if (ratio < DRAIN_BELOW) return 0;
-  return Math.max(MIN_POOL_R, FAMILY_R_MAX * Math.sqrt(ratio));
+  return Math.max(MIN_POOL_R, max * Math.sqrt(ratio));
+}
+
+/**
+ * The largest pool radius that still leaves each grid cell room for its label and
+ * keeps neighbours from melting together on a small screen.
+ */
+export function poolMax(n: number, area: Area): number {
+  const cols = Math.min(3, n);
+  const rows = Math.ceil(n / cols);
+  return Math.min(FAMILY_R_MAX, (area.width / cols) * 0.36, (area.height / rows) * 0.32);
 }
 
 /** Radius of a result drop by its strength 1..5; three at the top still fit a phone. */

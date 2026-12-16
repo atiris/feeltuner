@@ -162,6 +162,6 @@
     height: 100%;
     border-radius: inherit;
     background: linear-gradient(90deg, color-mix(in oklab, var(--c-calm) 60%, white 10%), var(--c-calm));
-    transition: width 0.3s ease;
+    transition: width var(--dur-base) var(--ease-out);
   }
 </style>

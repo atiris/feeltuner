@@ -46,8 +46,8 @@
     box-shadow: inset 0 1px 3px rgb(0 0 0 / 0.35);
     cursor: pointer;
     transition:
-      background 0.45s ease,
-      border-color 0.45s ease;
+      background var(--dur-pour) var(--ease-out),
+      border-color var(--dur-pour) var(--ease-out);
   }
   .toggle::before {
     content: '';
@@ -78,10 +78,10 @@
       0 2px 6px rgb(0 0 0 / 0.35),
       inset 0 -2px 3px rgb(0 0 0 / 0.15);
     transform-origin: center;
-    transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    transition: transform var(--dur-pour) var(--ease-spring);
   }
   .moved .drop {
-    animation: flow-a 0.5s ease-out;
+    animation: flow-a var(--dur-pour) var(--ease-out);
   }
   .on .drop {
     transform: translateX(calc(var(--w) - var(--h)));
