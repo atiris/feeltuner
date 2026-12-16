@@ -3,9 +3,7 @@
 Everything found outside the current task, one line each, most important first:
 `- [P1|P2|P3] <title> - <one line: what is wrong and where>`.
 Search before adding; an entry is worked only when it is named.
-- [P2] Drop refraction barely visible - the soft backdrop gives the lens in `src/gfx/shaders/drop.frag.glsl` little to bend (judge rated it a marginal fail); add backdrop structure or a stronger lens, judged in `#/lab`
 - [P3] Family hues defined twice - `src/app/theme.css` (`--hue-*`) and `src/gfx/color.ts` (`FAMILIES`) duplicate the family colors and ids now in `src/content/model.json`; derive both from the model
-- [P3] Merged pool desaturates and rim sliver - after "merge" in `#/lab` (calm + connection) the teal pool reads pale blue-gray and a thin hard cyan sliver shows inside the rim in `src/gfx/shaders/field.frag.glsl`; judged from screenshots
 - [P3] City stats desktop layout - Patterns panel is one 44rem column on 1440px in `src/app/Stats.svelte`; lay the charts out in a grid
 - [P3] Intimate diary entry shared to one partner - `.specify/privacy-sharing.md` allows it ("unless shared explicitly to one partner"), not built in plan 13: diary entries never enter a snapshot
 - [P3] Relay devices never expire - `feeltuner-server` keeps every registered device row forever (registration is only rate limited); add `last_seen` by migration and drop idle devices without blobs after N days

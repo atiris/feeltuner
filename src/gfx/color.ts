@@ -44,6 +44,32 @@ export function mixLab(colors: readonly Lab[], weights: readonly number[]): Lab 
   return [l, a * k, b * k];
 }
 
+/**
+ * The color of one pool made from two (`a` the larger by weight). Unlike the spatial
+ * `mixLab`, a merge is a single event, so it may turn the hue along the arc between the
+ * two: the further apart the hues, the more the larger pool keeps its own, so opposite
+ * feelings never cancel into gray. Lightness and chroma are the weighted averages.
+ */
+export function mergeLab(a: Lab, b: Lab, wa: number, wb: number): Lab {
+  const sum = wa + wb;
+  if (sum <= 0) return a;
+  const share = wb / sum;
+  const ca = Math.hypot(a[1], a[2]);
+  const cb = Math.hypot(b[1], b[2]);
+  const l = a[0] + (b[0] - a[0]) * share;
+  const c = ca + (cb - ca) * share;
+  // A gray pool has no hue to keep or give.
+  if (ca < 1e-6 || cb < 1e-6) {
+    const ha = ca < 1e-6 ? Math.atan2(b[2], b[1]) : Math.atan2(a[2], a[1]);
+    return [l, c * Math.cos(ha), c * Math.sin(ha)];
+  }
+  const ha = Math.atan2(a[2], a[1]);
+  let dh = Math.atan2(b[2], b[1]) - ha;
+  dh = Math.atan2(Math.sin(dh), Math.cos(dh)); // shortest arc, -PI..PI
+  const h = ha + dh * share * (1 - Math.abs(dh) / Math.PI);
+  return [l, c * Math.cos(h), c * Math.sin(h)];
+}
+
 /** OKLab to gamma-encoded sRGB in 0..1, clamped to the gamut. */
 export function oklabToSrgb([l, a, b]: Lab): Rgb {
   const l_ = (l + 0.3963377774 * a + 0.2158037573 * b) ** 3;

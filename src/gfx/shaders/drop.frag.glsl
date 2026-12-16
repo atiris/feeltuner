@@ -86,10 +86,27 @@ void main() {
   // Lens: look through the drop along the bent normal; a touch of dispersion per channel.
   vec2 bend = n.xy * uRadius * uRefract;
   vec3 col = vec3(
-    backAt(frag - bend * 0.965).r,
+    backAt(frag - bend * 0.975).r,
     backAt(frag - bend).g,
-    backAt(frag - bend * 1.035).b
+    backAt(frag - bend * 1.025).b
   );
+  // Water is never a perfect lens: a slight blur, growing toward the rim, keeps sharp
+  // pool edges seen through it soft instead of a pasted-on sticker.
+  float bl = uRadius * (0.025 + 0.06 * r);
+  vec2 at = frag - bend;
+  col = col * 0.5 + 0.125 * (backAt(at + vec2(bl, 0.0)) + backAt(at - vec2(bl, 0.0)) +
+    backAt(at + vec2(0.0, bl)) + backAt(at - vec2(0.0, bl)));
+  // The backdrop is soft, so the lens sharpens what it sees: the faint differences from
+  // the average of the surroundings grow, the bokeh and color fields read as a small
+  // flipped picture. Strong differences (a pool next to the drop) and the far view near
+  // the rim are left nearly as they are, so they never turn neon or into hard slivers.
+  float rr = uRadius * 1.6;
+  vec3 mean = 0.25 * (backAt(uCenter + vec2(rr, 0.0)) + backAt(uCenter - vec2(rr, 0.0)) +
+    backAt(uCenter + vec2(0.0, rr)) + backAt(uCenter - vec2(0.0, rr)));
+  vec3 delta = col - mean;
+  float gain = mix(1.9, 1.0, smoothstep(0.06, 0.25, length(delta)));
+  gain = mix(gain, 1.1, smoothstep(0.7, 0.98, r));
+  col = max(mean + delta * gain, 0.0);
   // The lens gathers a little light and makes colors slightly more vivid.
   float luma = dot(col, vec3(0.2126, 0.7152, 0.0722));
   col = max(mix(vec3(luma), col, 1.12), 0.0) * (1.1 + 0.1 * h);
@@ -105,7 +122,9 @@ void main() {
   vec2 dir = q / max(r, 1e-4);
   float away = pow(max(dot(dir, -normalize(L.xy)), 0.0), 1.6);
   float caustic = smoothstep(0.38, 0.84, r) * (1.0 - smoothstep(0.84, 0.98, r)) * away;
-  col += (vec3(0.9, 0.95, 1.0) * 0.18 + uTint * (0.2 + uTintAmt * 0.3)) * caustic;
+  // Screened, not added: over a bright view (a pool seen through the drop) it cannot clip.
+  vec3 glow = (vec3(0.9, 0.95, 1.0) * 0.18 + uTint * (0.2 + uTintAmt * 0.3)) * caustic;
+  col = 1.0 - (1.0 - min(col, 1.0)) * (1.0 - min(glow, 1.0));
 
   // Fresnel rim reflecting a pale sky above, dimmer below.
   float fres = 0.02 + 0.98 * pow(1.0 - clamp(n.z, 0.0, 1.0), 5.0);

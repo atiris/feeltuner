@@ -1,4 +1,4 @@
-import { mixLab, type Lab } from './color';
+import { mergeLab, mixLab, type Lab } from './color';
 import { unit } from './variation';
 
 /**
@@ -409,7 +409,7 @@ export class Field {
     big.tx = (big.tx * wa + small.tx * wb) / w;
     big.ty = (big.ty * wa + small.ty * wb) / w;
     big.r = Math.sqrt(w);
-    big.lab = mixLab([big.lab, small.lab], [wa, wb]);
+    big.lab = mergeLab(big.lab, small.lab, wa, wb);
     this.remove(small.id);
     this.joins = this.joins.filter(([p, q]) => p !== big.id && q !== big.id);
     this.events.push({ type: 'merge', x: big.x, y: big.y, r: big.r, lab: big.lab });

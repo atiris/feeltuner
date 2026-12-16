@@ -36,9 +36,9 @@ void main() {
   }
 
   // Bokeh: out-of-focus lights with a slightly brighter rim, rising very slowly.
-  for (int i = 0; i < 18; i++) {
+  for (int i = 0; i < 30; i++) {
     float fi = float(i);
-    float size = mix(0.02, 0.055, hash(fi * 3.1));
+    float size = mix(0.012, 0.05, hash(fi * 3.1));
     vec2 c = vec2(
       (hash(fi * 1.7) - 0.5) * span,
       fract(hash(fi * 5.3) + uTime * mix(0.002, 0.006, hash(fi * 2.9))) * 1.2 - 0.6
@@ -47,7 +47,7 @@ void main() {
     float disc = smoothstep(1.0, 0.85, d);
     float rim = smoothstep(0.6, 0.95, d) * disc;
     vec3 tint = mix(vec3(1.0, 0.95, 0.85), uHues[i % 5] * 1.6, 0.45);
-    col += tint * (disc * 0.1 + rim * 0.08) * mix(0.5, 1.0, hash(fi * 9.7));
+    col += tint * (disc * 0.12 + rim * 0.1) * mix(0.5, 1.0, hash(fi * 9.7));
   }
 
   outColor = vec4(col, 1.0);

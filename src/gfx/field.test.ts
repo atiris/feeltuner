@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mixLab, oklchToOklab, type Lab } from './color';
+import { mergeLab, mixLab, oklchToOklab, type Lab } from './color';
 import { BLEND, Field, MAX_BALLS, POUR_LIFE, RIPPLE_LIFE, sampleField } from './field';
 
 const FRAME = 1 / 60;
@@ -25,6 +25,24 @@ describe('mixLab', () => {
     const toRed = Math.hypot(mostlyRed[1] - RED[1], mostlyRed[2] - RED[2]);
     const toBlue = Math.hypot(mostlyRed[1] - BLUE[1], mostlyRed[2] - BLUE[2]);
     expect(toRed).toBeLessThan(toBlue);
+  });
+});
+
+describe('mergeLab', () => {
+  const hue = ([, a, b]: Lab): number => ((Math.atan2(b, a) * 180) / Math.PI + 360) % 360;
+
+  it('lets the larger pool keep its hue when the two are far apart (calm + connection)', () => {
+    const calm = oklchToOklab(0.74, 0.14, 195);
+    const connection = oklchToOklab(0.74, 0.14, 355);
+    const merged = mergeLab(calm, connection, 1, 1);
+    expect(chroma(merged)).toBeCloseTo(0.14, 3);
+    expect(Math.abs(hue(merged) - 195)).toBeLessThan(15);
+  });
+
+  it('blends close hues nearly by share', () => {
+    const merged = mergeLab(RED, YELLOW, 1, 1);
+    expect(hue(merged)).toBeGreaterThan(40);
+    expect(hue(merged)).toBeLessThan(55);
   });
 });
 

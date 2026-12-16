@@ -41,11 +41,31 @@ Decisions (step 1):
   because there size is the strength.
 
 ### Step 2 - Refraction and merged pool [opus]
-- [ ] P2 Drop refraction: backdrop structure or a stronger lens in
+- [x] P2 Drop refraction: backdrop structure or a stronger lens in
       `src/gfx/shaders/drop.frag.glsl`, judged in `#/lab`.
-- [ ] P3 merged pool: calm + connection keeps its teal, no hard cyan sliver inside the
+- [x] P3 merged pool: calm + connection keeps its teal, no hard cyan sliver inside the
       rim (`src/gfx/shaders/field.frag.glsl`).
-- [ ] Static tier and reduced motion still pleasant (no WebGL path checked).
+- [x] Static tier and reduced motion still pleasant (no WebGL path checked).
+
+Decisions (step 2):
+- Both: a stronger lens and more structure. Backdrop bokeh 18 -> 30, smaller and a bit
+  brighter. The drop raises faint differences from the average of its surroundings
+  (gain 1.9 for small differences, 1.0 for strong ones such as a pool beside it, 1.1 at
+  the rim), so the soft backdrop reads as a small flipped picture without going neon.
+  Dispersion 3.5 % -> 2.5 %, a slight blur that grows toward the rim, and the inner
+  caustic is screened instead of added, so a pool seen through the drop never clips to
+  a hard cyan patch (that patch, not the field rim, was the "sliver" at 3x DPR).
+- The pale merge came from the color math, not the shader: calm (195) and connection
+  (355) are near complements, and `mixLab` capped the chroma boost, so they met in
+  blue-gray. A merge now uses `mergeLab` (`src/gfx/color.ts`): the hue turns along the
+  arc by share times (1 - hue distance / 180 deg), chroma and lightness averaged, so far
+  hues keep the larger (or first) pool's hue. The spatial blend (`mixLab`, the shader)
+  is unchanged, it must stay continuous. Unit tests in `field.test.ts`.
+- Static tier: the fake refraction's source square is clamped inside the canvas; near
+  the dock it left a visible rectangle in the drop.
+- Judged by a Sonnet subagent at 390x844 (lab close-ups at 3x DPR): merged pool and
+  fringe better, no regression; home before-shots came out blank (taken while the dev
+  server reloaded), so home was judged after-only and by eye at 390 and 1440.
 
 ## Finish
 `npm run check`, `npm test`, `npm run build`, `npm run e2e`, `git diff --check`;

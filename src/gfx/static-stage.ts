@@ -230,7 +230,11 @@ function drawDrop(
   ctx.translate(x, cy);
   ctx.scale(-1, -1);
   ctx.globalAlpha = 1;
-  ctx.drawImage(ctx.canvas, x * scale - src, cy * scale - src, src * 2, src * 2, -rx, -ry, rx * 2, ry * 2);
+  // The source square stays inside the canvas: a part outside would be dropped and leave
+  // a visible rectangle in a drop that sits near an edge (the dock).
+  const sx = Math.min(Math.max(x * scale - src, 0), ctx.canvas.width - src * 2);
+  const sy = Math.min(Math.max(cy * scale - src, 0), ctx.canvas.height - src * 2);
+  ctx.drawImage(ctx.canvas, sx, sy, src * 2, src * 2, -rx, -ry, rx * 2, ry * 2);
   ctx.restore();
   ctx.translate(x, cy);
   ctx.scale(1, ry / rx);
