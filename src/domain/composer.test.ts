@@ -3,6 +3,8 @@ import {
   bodyEntryData,
   bodyLogged,
   canConfirm,
+  chooseArea,
+  chooseSource,
   emptyBodyLog,
   emptyContext,
   entryParts,
@@ -89,19 +91,35 @@ describe('composer pour', () => {
   it('adds the context drops to the ring only once a feeling is poured', () => {
     const bare = ids(layerOf(null, 'adult').choices);
     const withContext = ids(layerOf(null, 'adult', model, { context: true }).choices);
-    expect(withContext).toEqual([...bare, 'relation', 'place', 'body', 'note']);
+    expect(withContext).toEqual([...bare, 'source', 'place', 'body', 'note']);
   });
 
-  it('opens the relation drop into the top areas, then all of them behind more', () => {
-    const relation: DropRef = { kind: 'context', id: 'relation' };
-    const top = layerOf(relation, 'adult').choices;
-    expect(ids(top)).toEqual(['self', 'partner', 'work', 'family', 'friends', 'pets', 'nature', 'more']);
-    const all = ids(layerOf(relation, 'adult', model, { moreAreas: true }).choices);
-    expect(all.slice(0, 7)).toEqual(['self', 'partner', 'work', 'family', 'friends', 'pets', 'nature']);
-    expect(all).toContain('money');
-    expect(all).not.toContain('more');
-    expect(ids(layerOf(relation, 'kid').choices)).toContain('school');
-    expect(parentDrop({ kind: 'area', id: 'work' }, 'adult')).toEqual(relation);
+  it('asks where it comes from, and around a second time which part of it', () => {
+    const source: DropRef = { kind: 'context', id: 'source' };
+    const around: DropRef = { kind: 'source', id: 'around' };
+    expect(ids(layerOf(source, 'adult').choices)).toEqual(['body', 'partner', 'family', 'around', 'day', 'unknown']);
+    expect(ids(layerOf(around, 'adult').choices)).toEqual(['work', 'friends', 'community']);
+    expect(ids(layerOf(source, 'kid').choices)).toContain('school');
+    expect(parentDrop(around, 'adult')).toEqual(source);
+    expect(parentDrop({ kind: 'area', id: 'work' }, 'adult')).toEqual(around);
+    expect(parentDrop({ kind: 'area', id: 'school' }, 'kid')).toEqual(source);
+  });
+
+  it('turns the answer into the entry areas', () => {
+    const ctx = emptyContext();
+    expect(chooseSource(ctx, 'body')).toMatchObject({ source: 'body', areas: ['health'] });
+    expect(chooseSource(ctx, 'day')).toMatchObject({ source: 'day', areas: ['health'] });
+    expect(chooseSource(ctx, 'partner')).toMatchObject({ source: 'partner', areas: ['partner'] });
+    // The same answer again takes it back.
+    expect(chooseSource(chooseSource(ctx, 'family'), 'family')).toMatchObject({ source: null, areas: ['self'] });
+    // Around keeps any of its areas together and drops an earlier answer.
+    const work = chooseArea(chooseSource(ctx, 'partner'), 'work', 'adult');
+    expect(work).toMatchObject({ source: 'around', areas: ['work'] });
+    const both = chooseArea(work, 'friends', 'adult');
+    expect(both.areas).toEqual(['work', 'friends']);
+    expect(chooseArea(chooseArea(both, 'work', 'adult'), 'friends', 'adult')).toMatchObject({ source: null, areas: ['self'] });
+    // A child's areas toggle without a source.
+    expect(chooseArea(ctx, 'school', 'kid')).toMatchObject({ source: null, areas: ['school'] });
   });
 
   it('keeps self as the default area until another one is chosen', () => {

@@ -30,6 +30,8 @@ test('the composer search narrows the drops by filter and by questions', async (
   await dialog.locator(`[data-drop="${first}"]`).click();
   await page.getByRole('button', { name: 'Pour into Misty' }).click();
   await expect(dialog.locator('[data-role="confirm"]')).toBeEnabled();
+  // Misty asks where it comes from; back leaves it unanswered.
+  await dialog.locator('[data-role="back"]').click();
 
   // Questions: answering marks the leading feeling.
   await dialog.locator('[data-role="search"]').click();

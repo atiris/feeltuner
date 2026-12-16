@@ -45,11 +45,19 @@ new `src/app/kinds/DayRecord.svelte`, `src/app/JournalEntries.svelte`, tests.
       skip the share step and rewards; a body save has an undo toast, a day save none
       (undo would delete the earlier rating it replaced); search bead and quick mixer
       hide for body/day; Misty asks the first unrated day area.
-- [ ] `mind`: after the first pour Misty asks "where does it come from?" with beads
+- [x] `mind`: after the first pour Misty asks "where does it come from?" with beads
       body / partner / family / surroundings / the day / don't know; the answer sets the
       entry's life areas (body -> health, partner -> partner, family -> family, around ->
       work/friends/community chosen in a second bubble, day -> health). Replaces the
       "with whom or what" context drop; where/body/note drops stay.
+      Done: `SOURCES`, `chooseSource`, `chooseArea`, `AROUND_AREAS` in `domain/composer.ts`;
+      the `relation` and `more` drops and `COMPOSER_AREAS` are gone. Decisions: the first
+      feeling poured marks the `source` context drop itself (back leaves it unanswered,
+      later pours do not ask again); one answer at a time, the same answer again clears
+      it to `self`; around areas toggle together and replace an earlier answer; the
+      source itself is composer state only (the entry keeps areas); the bubble chip names
+      the answer ("My body"), for around the areas. Kids keep their own areas behind the
+      same "where from" drop, without sources; the sandbox never asks.
 - [ ] Day: a row per chosen area, ten digit beads 0-9 (one tap), a note bead opening one
       line; it opens on today's record when one exists, with a date step back for a
       missed day. Fine-tuning gets the area list.

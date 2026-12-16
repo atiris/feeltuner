@@ -7,6 +7,8 @@ test('mark chest + tight while composing a feeling, see it in the journal', asyn
   await page.emulateMedia({ reducedMotion: 'reduce' });
 
   const dialog = await pourFeeling(page, 'worry');
+  // Misty asks where it comes from; back leaves it unanswered.
+  await dialog.locator('[data-role="back"]').click();
   await dialog.locator('[data-drop="context:body"]').click();
   await dialog.locator('[data-region="chest"]').click();
   await dialog.locator('[data-sensation="tight"]').click();

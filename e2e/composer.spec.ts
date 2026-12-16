@@ -36,17 +36,24 @@ test('the composer unfolds a family, pours a feeling into Misty and saves the en
   // Misty asks for it in his bubble, shows "+" and takes the marked feeling into the mixer.
   await expect(dialog.locator('[data-role="misty-says"]')).toContainText('Pour it into me?');
   await page.getByRole('button', { name: 'Pour into Misty' }).click();
-  await expect(marked).toHaveCount(0);
+  await expect(marked).toHaveAttribute('data-drop', 'context:source');
   await expect(dialog.locator('[data-role="mixed"][data-drop="concept:grief"]')).toBeVisible();
   await expect(confirm).toBeEnabled();
 
-  // The context drops come first after the pour; whom defaults to "Myself", shown in Misty's bubble.
+  // After the first pour Misty asks where it comes from; the area defaults to "Myself", shown in his bubble.
   const chips = dialog.locator('[data-role="chips"]');
+  await expect(dialog.locator('[data-role="misty-says"]')).toContainText('Where does it come from?');
   await expect(chips).toContainText('Myself');
-  await dialog.locator('[data-drop="context:relation"]').click();
+  await dialog.locator('[data-drop="source:partner"]').click();
+  await expect(chips).toContainText('Partner');
+  // Around asks which part of it; its areas replace the earlier answer.
+  await dialog.locator('[data-drop="context:source"]').click();
+  await dialog.locator('[data-drop="source:around"]').click();
   await dialog.locator('[data-drop="area:work"]').click();
   await expect(dialog.locator('[data-drop="area:work"]')).toHaveAttribute('aria-pressed', 'true');
   await expect(chips).toContainText('Work or school');
+  await expect(chips).not.toContainText('Partner');
+  await dialog.locator('[data-role="back"]').click();
   await dialog.locator('[data-role="back"]').click();
   await dialog.locator('[data-drop="context:place"]').click();
   await dialog.locator('[data-drop="place:home"]').click();

@@ -1,4 +1,4 @@
-import { COMPOSER_AREAS, KID_AREAS, MAIN_AREAS, MORE_AREAS, PLACES, type AreaId, type PlaceId } from './area';
+import { KID_AREAS, PLACES, type AreaId, type PlaceId } from './area';
 import { cleanMarks, type BodyMark } from './body';
 import { clampIntensity, cleanBodyLog, INTENSITY_DEFAULT, type Entry, type EntryKind, type Feeling } from './entry';
 import { childrenOf, model as defaultModel, ringNeighbours, similarOf, type Model, type RingSection } from './model';
@@ -15,26 +15,49 @@ export type DropRef =
   | { kind: 'concept'; id: string }
   | { kind: 'body'; id: string }
   | { kind: 'context'; id: ContextId }
+  | { kind: 'source'; id: SourceId }
   | { kind: 'area'; id: AreaId }
   | { kind: 'place'; id: PlaceId };
 
 /**
- * The context drops that join the start ring once a feeling is poured (plan 45):
- * `relation` and `place` open choices, `body` and `note` open an overlay, `more` shows
- * the rest of the areas.
+ * The context drops that join the start ring once a feeling is poured (plans 45, 53):
+ * `source` and `place` open choices, `body` and `note` open an overlay.
  */
-export const CONTEXT_IDS = ['relation', 'place', 'body', 'note', 'more'] as const;
+export const CONTEXT_IDS = ['source', 'place', 'body', 'note'] as const;
 export type ContextId = (typeof CONTEXT_IDS)[number];
 
-/** The entry's optional context, chosen in the composer. */
+/** Misty's answers to "where does it come from?"; `around` asks a second time, which part of it. */
+export const SOURCES = ['body', 'partner', 'family', 'around', 'day', 'unknown'] as const;
+export type SourceId = (typeof SOURCES)[number];
+
+/** The life areas a source sets on the entry. */
+const SOURCE_AREAS: Record<Exclude<SourceId, 'around'>, AreaId[]> = {
+  body: ['health'],
+  partner: ['partner'],
+  family: ['family'],
+  day: ['health'],
+  unknown: ['unknown'],
+};
+
+/** The second bubble behind `around`: any of these, together. */
+export const AROUND_AREAS = ['work', 'friends', 'community'] as const satisfies readonly AreaId[];
+const isAround = (id: AreaId): boolean => (AROUND_AREAS as readonly AreaId[]).includes(id);
+
+/** The entry's optional context, chosen in the composer; `source` is the answer the areas came from. */
 export interface ComposerContext {
+  source: SourceId | null;
   areas: AreaId[];
   place: PlaceId | null;
   body: BodyMark[];
   note: string;
 }
 
-export const emptyContext = (): ComposerContext => ({ areas: ['self'], place: null, body: [], note: '' });
+export const emptyContext = (): ComposerContext => ({ source: null, areas: ['self'], place: null, body: [], note: '' });
+
+/** One answer to "where does it come from?": it sets the areas; the same answer again clears it. */
+export function chooseSource(ctx: ComposerContext, id: Exclude<SourceId, 'around'>): ComposerContext {
+  return ctx.source === id ? { ...ctx, source: null, areas: ['self'] } : { ...ctx, source: id, areas: [...SOURCE_AREAS[id]] };
+}
 
 /** The areas after a tap: the untouched default `self` gives way to the first other choice, and never ends up empty. */
 export function toggleArea(areas: readonly AreaId[], id: AreaId): AreaId[] {
@@ -43,25 +66,37 @@ export function toggleArea(areas: readonly AreaId[], id: AreaId): AreaId[] {
   return next.length ? next : ['self'];
 }
 
+/**
+ * Toggles an area. A child's areas toggle freely; an adult picks one behind `around`,
+ * which makes `around` the source and keeps only around areas, back to no answer when
+ * the last one goes.
+ */
+export function chooseArea(ctx: ComposerContext, id: AreaId, aud: Audience): ComposerContext {
+  if (aud === 'kid' || !isAround(id)) return { ...ctx, areas: toggleArea(ctx.areas, id) };
+  const from = ctx.source === 'around' ? ctx.areas : [];
+  const next = from.includes(id) ? from.filter((a) => a !== id) : [...from, id];
+  return next.length ? { ...ctx, source: 'around', areas: next } : { ...ctx, source: null, areas: ['self'] };
+}
+
 export interface LayerOptions {
   /** A feeling is poured: the context drops join the start ring. */
   context?: boolean;
-  /** The rest of the areas are shown behind "more". */
-  moreAreas?: boolean;
   /** Feelings the search found: the arc shows only these, and a marked one keeps the rest beside it. */
   found?: readonly string[];
 }
 
 const contextDrop = (id: ContextId): DropRef => ({ kind: 'context', id });
+const area = (a: AreaId): DropRef => ({ kind: 'area', id: a });
 
-/** What a context drop opens: areas or places as choices; body and note open an overlay instead. */
-function contextChoices(id: ContextId, aud: Audience, moreAreas: boolean): DropRef[] {
-  if (id === 'place') return PLACES.map((p): DropRef => ({ kind: 'place', id: p }));
-  if (id !== 'relation') return [];
-  const area = (a: AreaId): DropRef => ({ kind: 'area', id: a });
+/** What a context or source drop opens: answers or places as choices; body and note open an overlay instead. */
+function contextChoices(ref: DropRef, aud: Audience): DropRef[] {
+  if (ref.kind === 'source') return ref.id === 'around' ? AROUND_AREAS.map(area) : [];
+  if (ref.kind !== 'context') return [];
+  if (ref.id === 'place') return PLACES.map((p): DropRef => ({ kind: 'place', id: p }));
+  if (ref.id !== 'source') return [];
+  // A child answers with its own words for the areas.
   if (aud === 'kid') return KID_AREAS.map(area);
-  const rest = [...MAIN_AREAS, ...MORE_AREAS, 'unknown' as const].filter((a) => !COMPOSER_AREAS.includes(a));
-  return moreAreas ? [...COMPOSER_AREAS, ...rest].map(area) : [...COMPOSER_AREAS.map(area), contextDrop('more')];
+  return SOURCES.map((s): DropRef => ({ kind: 'source', id: s }));
 }
 
 export type Audience = 'adult' | 'kid';
@@ -121,7 +156,8 @@ export function childrenDrops(ref: DropRef, aud: Audience, m: Model = defaultMod
 /** One layer up: a feeling's parent feeling or its family section, a body state's section; null at the top. */
 export function parentDrop(ref: DropRef, aud: Audience, m: Model = defaultModel): DropRef | null {
   if (ref.kind === 'section' || ref.kind === 'context') return null;
-  if (ref.kind === 'area') return contextDrop('relation');
+  if (ref.kind === 'source') return contextDrop('source');
+  if (ref.kind === 'area') return aud === 'kid' ? contextDrop('source') : { kind: 'source', id: 'around' };
   if (ref.kind === 'place') return contextDrop('place');
   if (ref.kind === 'body') return section('body');
   const c = m.concepts.find((x) => x.id === ref.id);
@@ -144,14 +180,14 @@ function correctionsOf(ref: DropRef, aud: Audience, m: Model): DropRef[] {
 export function layerOf(marked: DropRef | null, aud: Audience, m: Model = defaultModel, opts: LayerOptions = {}): Layer {
   const found = (opts.found ?? []).filter(visible(aud, m)).map(concept);
   if (found.length && (!marked || (marked.kind === 'concept' && found.some((d) => sameDrop(d, marked))))) {
-    const context = !marked && opts.context ? CONTEXT_IDS.filter((id) => id !== 'more').map(contextDrop) : [];
+    const context = !marked && opts.context ? CONTEXT_IDS.map(contextDrop) : [];
     return { marked, choices: [...found.filter((d) => !sameDrop(d, marked)), ...context], corrections: [] };
   }
   if (!marked) {
-    const context = opts.context ? CONTEXT_IDS.filter((id) => id !== 'more').map(contextDrop) : [];
+    const context = opts.context ? CONTEXT_IDS.map(contextDrop) : [];
     return { marked: null, choices: [...startDrops(aud, m), ...context], corrections: [] };
   }
-  if (marked.kind === 'context') return { marked, choices: contextChoices(marked.id, aud, !!opts.moreAreas), corrections: [] };
+  if (marked.kind === 'context' || marked.kind === 'source') return { marked, choices: contextChoices(marked, aud), corrections: [] };
   const below = childrenDrops(marked, aud, m);
   const parent = parentDrop(marked, aud, m);
   const choices = below.length

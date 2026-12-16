@@ -35,9 +35,6 @@ export const PLACES = ['home', 'outside', 'school', 'work', 'community', 'road',
 export type PlaceId = (typeof PLACES)[number];
 export const isPlace = (v: unknown): v is PlaceId => (PLACES as readonly unknown[]).includes(v);
 
-/** The composer's first choices for "with whom or what"; the other areas wait behind "more". */
-export const COMPOSER_AREAS: readonly AreaId[] = ['self', 'partner', 'work', 'family', 'friends', 'pets', 'nature'];
-
 /** The longest free text behind `other`. */
 export const AREA_OTHER_MAX = 40;
 

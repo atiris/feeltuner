@@ -6,13 +6,16 @@ import {
   pour,
   pourable,
   RECORD_KINDS,
-  toggleArea,
+  canConfirm,
+  chooseArea,
+  chooseSource,
   type BodyLog,
   type BodyStep,
   type ComposerContext,
   type DropRef,
   type Poured,
   type RecordKind,
+  type SourceId,
 } from '../domain/composer';
 import { dayKeyOf, type DayArea, type DayRating } from '../domain/day';
 import type { AreaId, PlaceId } from '../domain/area';
@@ -44,10 +47,8 @@ export const composer = $state<{
   poured: Poured[];
   /** The entry is saved and its optional steps show: Misty is back home. */
   after: boolean;
-  /** Whom, where, body and note, chosen with the context drops. */
+  /** Where it comes from, where I am, body and note, chosen with the context drops. */
   context: ComposerContext;
-  /** The rest of the areas are shown. */
-  moreAreas: boolean;
   /** The overlay that is open over the picker. */
   panel: 'body' | 'note' | 'search' | 'meaning' | null;
   /** The search panel's tab when it opens. */
@@ -72,7 +73,6 @@ export const composer = $state<{
   poured: [],
   after: false,
   context: emptyContext(),
-  moreAreas: false,
   panel: null,
   search: 'questions',
   found: [],
@@ -103,7 +103,6 @@ const fresh = () => ({
   poured: [],
   after: false,
   context: emptyContext(),
-  moreAreas: false,
   panel: null,
   search: 'questions' as SearchMode,
   found: [],
@@ -158,8 +157,15 @@ export function dropLab(ref: DropRef): Lab {
 }
 
 /** Toggles a life area of the entry. */
-export function chooseArea(id: AreaId): void {
-  composer.context.areas = toggleArea(composer.context.areas, id);
+export function pickArea(id: AreaId): void {
+  composer.context = chooseArea(composer.context, id, dock.kids ? 'kid' : 'adult');
+}
+
+/** Answers "where does it come from?"; `around` asks which part of it, any other answer is the whole answer. */
+export function pickSource(id: SourceId): void {
+  if (id === 'around') return mark({ kind: 'source', id });
+  composer.context = chooseSource(composer.context, id);
+  mark(null);
 }
 
 /** Sets the place, or clears it when it is the one already set. */
@@ -171,9 +177,12 @@ export function choosePlace(id: PlaceId): void {
 export function pourMarked(): boolean {
   const ref = composer.marked;
   if (!ref || !pourable(ref)) return false;
+  const first = !canConfirm(composer.poured);
   composer.poured = pour(composer.poured, ref, composer.intensity);
   currentStage()?.pour(layout.marked.x, layout.marked.y, dropLab(ref));
-  mark(null);
+  // After the first feeling Misty asks where it comes from; the sandbox has no context.
+  const ask = first && canConfirm(composer.poured) && !composer.sandbox && !composer.context.source;
+  mark(ask ? { kind: 'context', id: 'source' } : null);
   return true;
 }
 

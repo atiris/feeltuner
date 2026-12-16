@@ -14,7 +14,7 @@ test('the sandbox pours two feelings, shows their blend and saves nothing', asyn
   await dialog.locator('[data-drop="section:approach"]').click();
   await dialog.locator('[data-drop="concept:joy"]').click();
   await page.getByRole('button', { name: 'Pour into Misty' }).click();
-  await expect(dialog.locator('[data-drop="context:relation"]')).toHaveCount(0);
+  await expect(dialog.locator('[data-drop="context:source"]')).toHaveCount(0);
   await dialog.locator('[data-drop="section:threat"]').click();
   await dialog.locator('[data-drop="concept:fear"]').click();
   await page.getByRole('button', { name: 'Pour into Misty' }).click();

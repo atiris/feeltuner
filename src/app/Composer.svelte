@@ -16,7 +16,7 @@
   import { besideMarked, BUBBLE_H, LABEL_W, MARKED_R, pickerRoom, pickerSlots } from './composer-math';
   import { dockPoint, type Point } from './dock-math';
   import {
-    chooseArea,
+    pickArea,
     choosePlace,
     closeComposer,
     composer,
@@ -25,6 +25,7 @@
     kindsOffered,
     mark,
     openDay,
+    pickSource,
     pourMarked,
   } from './composer-state.svelte';
   import { logBody, logDay } from './record-log';
@@ -83,7 +84,6 @@
   const layer = $derived(
     layerOf(composer.marked, audience, undefined, {
       context: hasFeeling && !composer.sandbox,
-      moreAreas: composer.moreAreas,
       found: composer.found,
     }),
   );
@@ -142,6 +142,8 @@
         return msg(`body.${ref.id}.label`);
       case 'context':
         return msg(`composer.ctx.${ref.id}`);
+      case 'source':
+        return msg(`composer.source.${ref.id}`);
       case 'area':
         return msg(`area.${ref.id}`);
       case 'place':
@@ -154,9 +156,11 @@
   /** Whether a context drop already holds a choice: it is drawn with a ring. */
   function chosen(ref: DropRef): boolean {
     const c = composer.context;
+    if (ref.kind === 'source') return c.source === ref.id;
     if (ref.kind === 'area') return c.areas.includes(ref.id);
     if (ref.kind === 'place') return c.place === ref.id;
-    if (ref.kind === 'context') return (ref.id === 'body' && c.body.length > 0) || (ref.id === 'note' && !!c.note);
+    if (ref.kind === 'context')
+      return (ref.id === 'source' && !!c.source) || (ref.id === 'body' && c.body.length > 0) || (ref.id === 'note' && !!c.note);
     return false;
   }
 
@@ -180,7 +184,9 @@
       case 'section':
         return { say: ref.id === 'body' ? t('composer.say.body') : msg(`family.${ref.id}.gloss`) };
       case 'context':
-        return { say: msg(`composer.say.${ref.id === 'place' ? 'place' : 'relation'}`), chips };
+        return { say: msg(`composer.say.${ref.id === 'place' ? 'place' : 'source'}`), chips };
+      case 'source':
+        return { say: t('composer.say.around'), chips };
       default:
         return { say: nameOf(ref) };
     }
@@ -193,7 +199,7 @@
     if (!hasFeeling || composer.after) return [];
     const c = composer.context;
     return [
-      ...c.areas.map((a) => msg(`area.${a}`)),
+      ...(c.source && c.source !== 'around' ? [msg(`composer.source.${c.source}`)] : c.areas.map((a) => msg(`area.${a}`))),
       ...(c.place ? [msg(`composer.place.${c.place}`)] : []),
       ...(c.body.length ? [msg('composer.ctx.bodyCount').replace('{n}', String(c.body.length))] : []),
       ...(c.note ? [msg('composer.ctx.note')] : []),
@@ -376,9 +382,9 @@
   // ---- Taps.
 
   function pick(ref: DropRef): void {
-    if (ref.kind === 'area') chooseArea(ref.id);
+    if (ref.kind === 'area') pickArea(ref.id);
+    else if (ref.kind === 'source') pickSource(ref.id);
     else if (ref.kind === 'place') choosePlace(ref.id);
-    else if (ref.kind === 'context' && ref.id === 'more') composer.moreAreas = true;
     else if (ref.kind === 'context' && (ref.id === 'body' || ref.id === 'note')) {
       composer.panel = ref.id;
       void tick().then(() => root?.querySelector<HTMLElement>('.panel input, .panel button')?.focus());
@@ -572,7 +578,7 @@
         class="drop"
         class:faint={s.faint}
         class:chosen={chosen(s.ref)}
-        aria-pressed={s.ref.kind === 'area' || s.ref.kind === 'place' ? chosen(s.ref) : undefined}
+        aria-pressed={s.ref.kind === 'area' || s.ref.kind === 'place' || s.ref.kind === 'source' ? chosen(s.ref) : undefined}
         data-role={s.faint ? 'correction' : 'choice'}
         data-drop={keyOf(s.ref)}
         style:--x="{s.at.x}px"

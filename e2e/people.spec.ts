@@ -116,7 +116,7 @@ test('an area on a quick log shows in stats and as "about work" for the partner'
   await gotoSettings(a);
   await a.getByTestId('share-settings').locator('[data-level="feeling"]').click();
   const dialog = await pourFeeling(a, 'anger');
-  await dialog.locator('[data-drop="context:relation"]').click();
+  await dialog.locator('[data-drop="source:around"]').click();
   await dialog.locator('[data-drop="area:work"]').click();
   await expect(dialog.locator('[data-drop="area:work"]')).toHaveAttribute('aria-pressed', 'true');
   await confirmEntry(dialog);
