@@ -16,7 +16,7 @@ test('parent logs for a child; guest mode keeps the owner journal out and wipes 
 
   // Settings: add a child and log a feeling for them.
   await gotoMe(page);
-  await page.getByLabel('Name').fill('Mia');
+  await page.getByTestId('profiles').getByLabel('Name').fill('Mia');
   await page.getByRole('button', { name: 'Add child' }).click();
   await page.getByRole('button', { name: 'Log for Mia' }).click();
   await page.locator('[data-testid="kid-log"] .face').first().click();
@@ -70,7 +70,7 @@ test('parent logs for a child; guest mode keeps the owner journal out and wipes 
 test('a parent logs for a child from home in two taps and sees who is in use', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await gotoMe(page);
-  await page.getByLabel('Name').fill('Mia');
+  await page.getByTestId('profiles').getByLabel('Name').fill('Mia');
   await page.getByRole('button', { name: 'Add child' }).click();
 
   await page.goto('/#/');

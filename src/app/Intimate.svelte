@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onDestroy, onMount } from 'svelte';
+  import { onMount } from 'svelte';
   import { getDb } from '../data/db';
   import { deleteIntimate, listIntimate, saveIntimate, wipeIntimate } from '../data/intimate';
   import { listPeers, type Peer } from '../data/peers';
@@ -20,9 +20,6 @@
   import { currentLang, t, type MessageKey } from './i18n.svelte';
   import NoteCount from './NoteCount.svelte';
   import { NOTE_MAX } from '../domain/entry';
-  import { diary, lockDiary, unlockDiary } from './intimate-state.svelte';
-  import PinPad from './PinPad.svelte';
-  import { ownerHasPin } from './profile-state.svelte';
   import { routeHref } from './routes';
   import { session } from './session.svelte';
 
@@ -34,12 +31,11 @@
     ['tiredness', 'stress'],
   ] as const;
 
-  /** Only the owner with a PIN, outside kid mode, may open the diary. */
-  const allowed = $derived(session.profile.id === OWNER_ID && ownerHasPin() && !dock.kids);
+  /** Only the owner outside kid mode may open the diary; the profile lock guards it. */
+  const allowed = $derived(session.profile.id === OWNER_ID && !dock.kids);
 
   let entries = $state<IntimateEntry[]>([]);
   let draft = $state<IntimateEntry | null>(null);
-  let asking = $state(false);
   let confirmWipe = $state(false);
   let confirmId = $state<string | null>(null);
   let error = $state(false);
@@ -51,39 +47,27 @@
   let sharePeers = $state<Peer[]>([]);
   const shared = $state<Record<string, string>>({});
 
-  async function load(key: CryptoKey): Promise<void> {
+  async function load(): Promise<void> {
     const db = await getDb();
-    entries = await listIntimate(db, key);
+    entries = await listIntimate(db, activeId());
     sharePeers = (await listPeers(db, activeId())).filter(reachable);
-  }
-
-  onMount(() => {
-    if (allowed && !diary.key) asking = true;
-  });
-  onDestroy(lockDiary);
-
-  $effect(() => {
-    const key = diary.key;
-    if (key) void load(key).catch(() => (error = true));
-    else entries = [];
-  });
-
-  function padClosed(): void {
-    asking = false;
-    if (!diary.key) location.hash = routeHref('settings');
   }
 
   const fresh = (): IntimateEntry => blankIntimate(crypto.randomUUID(), Date.now());
 
+  onMount(() => {
+    if (allowed) void load().catch(() => (error = true));
+  });
+
   async function save(): Promise<void> {
-    if (!draft || !diary.key) return;
+    if (!draft) return;
     error = false;
     const entry = { ...$state.snapshot(draft), note: draft.note.trim() };
     for (const s of INTIMATE_SCALES) entry[s] = clampRating(entry[s]);
     try {
-      await saveIntimate(await getDb(), diary.key, entry);
+      await saveIntimate(await getDb(), activeId(), entry);
       draft = null;
-      await load(diary.key);
+      await load();
     } catch {
       error = true;
     }
@@ -113,15 +97,13 @@
   }
 
   async function remove(id: string): Promise<void> {
-    if (!diary.key) return;
     await deleteIntimate(await getDb(), id);
     confirmId = null;
-    await load(diary.key);
+    await load();
   }
 
   async function wipe(): Promise<void> {
-    await wipeIntimate(await getDb());
-    lockDiary();
+    await wipeIntimate(await getDb(), activeId());
     location.hash = routeHref('settings');
   }
 
@@ -132,7 +114,7 @@
 
 {#if !allowed}
   <p class="muted" data-testid="intimate-denied">{t('intimate.denied')}</p>
-{:else if diary.key}
+{:else}
   <section class="diary" data-testid="intimate">
     <p class="muted">{t('intimate.privacy')}</p>
     {#if draft}
@@ -180,7 +162,6 @@
         <button type="button" class="btn" data-testid="intimate-new" onclick={() => (draft = fresh())}>
           {t('intimate.new')}
         </button>
-        <button type="button" class="btn soft" onclick={lockDiary}>{t('intimate.lock')}</button>
       </div>
       {#if error}<p class="error" role="alert">{t('tune.error.save')}</p>{/if}
       {#if !entries.length}<p class="muted">{t('intimate.empty')}</p>{/if}
@@ -238,12 +219,6 @@
       </div>
     {/if}
   </section>
-{:else if !asking}
-  <button type="button" class="btn" onclick={() => (asking = true)}>{t('intimate.unlock')}</button>
-{/if}
-
-{#if asking}
-  <PinPad title={t('intimate.pin')} lockOf={OWNER_ID} submit={unlockDiary} onclose={padClosed} />
 {/if}
 
 <style>

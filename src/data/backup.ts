@@ -3,19 +3,19 @@ import { cleanMarks } from '../domain/body';
 import { cleanRatings, dayEntryId, isDayArea, isDayKey } from '../domain/day';
 import { cleanBodyLog, cutText, isComplete, isEntryKind, type Entry, type Feeling, type KeyEvent } from '../domain/entry';
 import { cleanAtmosphere, cleanPerson, isCircle, type Person } from '../domain/people';
-import { GUEST_ID, OWNER_ID, type Profile } from '../domain/profile';
+import { GUEST_ID, OWNER_ID, isLockMinutes, type Profile } from '../domain/profile';
 import { cleanNeeds, isShareLevel, type NeedsStatus } from '../domain/share';
 import { b64, keyFromSecret, open, randomBytes, seal, unb64 } from './crypto';
 import { statusKey, type Db } from './db';
 import { latestMood, storeMood } from './entries';
-import { exportIntimate, importIntimate, type IntimateBundle } from './intimate';
+import { dropKey, exportPrivate, hasKey, isPrivateKind, type Box, type PrivateRecord } from './private-store';
 import { getNeedsStatus } from './share';
 
 /**
  * Backup and device transfer. A backup holds profiles (with their PIN hashes), entries,
- * key events, the "what helps me now" status and, only on request, the sealed intimate
- * diary. Pairing keys never leave a device (they are not extractable), so paired people
- * pair again on the new phone.
+ * key events, the "what helps me now" status and, only on request, the private records
+ * as stored (sealed with the profile PIN key when the profile has a PIN). Pairing keys
+ * never leave a device (they are not extractable), so paired people pair again on the new phone.
  */
 
 export interface BackupData {
@@ -25,13 +25,13 @@ export interface BackupData {
   /** The people and groups of the profiles' family and around records. */
   people: Person[];
   needs: Record<string, NeedsStatus>;
-  /** Present only when the owner asked for the diary; it stays sealed with the owner's PIN. */
-  intimate?: IntimateBundle;
+  /** Present only when asked for; sealed records open only with their profile's PIN. */
+  private?: PrivateRecord[];
 }
 
 const ENCRYPTED = 'feeltuner-backup';
 const PLAIN = 'feeltuner-export';
-const VERSION = 2;
+const VERSION = 3;
 export const BACKUP_ROUNDS = 210_000;
 export const MIN_PASSWORD = 8;
 /** Bounds for the cost a file may ask for, so a hostile file cannot stall the device. */
@@ -40,8 +40,8 @@ const ROUNDS_RANGE = [100_000, 2_000_000] as const;
 export interface BackupScope {
   /** The one profile to export; every profile on the device when absent. */
   profileId?: string;
-  /** Add the sealed intimate diary (whole-device backups only). */
-  intimate?: boolean;
+  /** Add the private records (whole-device backups only). */
+  private?: boolean;
 }
 
 /** Everything of the scope, read from the database; the guest is never part of it. */
@@ -57,8 +57,8 @@ export async function collectBackup(db: Db, scope: BackupScope = {}): Promise<Ba
     const status = await getNeedsStatus(db, p.id);
     if (status) needs[p.id] = status;
   }
-  const intimate = scope.intimate && !scope.profileId ? await exportIntimate(db) : null;
-  return { profiles, entries, events, people, needs, ...(intimate ? { intimate } : {}) };
+  const priv = scope.private && !scope.profileId ? await exportPrivate(db, ids) : [];
+  return { profiles, entries, events, people, needs, ...(priv.length ? { private: priv } : {}) };
 }
 
 export async function encryptBackup(data: BackupData, password: string): Promise<string> {
@@ -70,8 +70,11 @@ export async function encryptBackup(data: BackupData, password: string): Promise
   return JSON.stringify({ format: ENCRYPTED, v: VERSION, rounds: BACKUP_ROUNDS, salt: b64(salt), ...sealed });
 }
 
-/** The readable export never carries PIN material: a short PIN falls to a guess from its hash. */
-export const plainExport = (data: BackupData): string => {
+/**
+ * The readable export never carries PIN material (a short PIN falls to a guess from its hash)
+ * nor private records, which would be readable or unopenable without the PIN.
+ */
+export const plainExport = ({ private: _private, ...data }: BackupData): string => {
   const profiles = data.profiles.map(({ pin: _pin, ...rest }) => rest);
   return JSON.stringify({ format: PLAIN, v: VERSION, ...data, profiles }, null, 2);
 };
@@ -128,7 +131,10 @@ function cleanProfile(raw: unknown): Profile | null {
   if (!isObject(raw) || !str(raw.id) || !str(raw.name) || !num(raw.hue) || !num(raw.createdAt) || raw.id === GUEST_ID) return null;
   const kind = (['owner', 'adult', 'child'] as const).find((k) => k === raw.kind);
   if (!kind || (kind === 'owner') !== (raw.id === OWNER_ID)) return null;
-  const pin = isObject(raw.pin) && str(raw.pin.salt) && str(raw.pin.hash) ? { salt: raw.pin.salt, hash: raw.pin.hash } : undefined;
+  const pin =
+    isObject(raw.pin) && str(raw.pin.salt) && str(raw.pin.hash) && str(raw.pin.keySalt)
+      ? { salt: raw.pin.salt, hash: raw.pin.hash, keySalt: raw.pin.keySalt }
+      : undefined;
   return {
     id: raw.id,
     name: raw.name.slice(0, 40),
@@ -137,6 +143,7 @@ function cleanProfile(raw: unknown): Profile | null {
     level: raw.level === 'core' ? 'core' : 'full',
     ...(raw.language === 'auto' || raw.language === 'en' || raw.language === 'sk' ? { language: raw.language } : {}),
     ...(pin ? { pin } : {}),
+    ...(pin && isLockMinutes(raw.lockMinutes) ? { lockMinutes: raw.lockMinutes } : {}),
     ...(isShareLevel(raw.shareDefault) ? { shareDefault: raw.shareDefault } : {}),
     ...(Array.isArray(raw.dayAreas) ? { dayAreas: [...new Set(raw.dayAreas.filter(isDayArea))] } : {}),
     createdAt: raw.createdAt,
@@ -200,14 +207,17 @@ function cleanEvent(raw: unknown): KeyEvent | null {
   };
 }
 
-function cleanBundle(raw: unknown): IntimateBundle | undefined {
-  if (!isObject(raw) || !isObject(raw.key)) return undefined;
-  const { salt, iv, data } = raw.key;
-  if (!str(salt) || !str(iv) || !str(data)) return undefined;
-  const records = list(raw.records).flatMap((r) =>
-    isObject(r) && str(r.id) && str(r.iv) && str(r.data) ? [{ id: r.id, iv: r.iv, data: r.data }] : [],
-  );
-  return { key: { salt, iv, data }, records };
+function cleanBox(raw: unknown): Box | null {
+  if (!isObject(raw)) return null;
+  if (isObject(raw.sealed) && str(raw.sealed.iv) && str(raw.sealed.data)) return { sealed: { iv: raw.sealed.iv, data: raw.sealed.data } };
+  // A plain record is checked again by its kind's parser whenever it is read.
+  return 'plain' in raw ? { plain: raw.plain } : null;
+}
+
+function cleanPrivate(raw: unknown): PrivateRecord | null {
+  if (!isObject(raw) || !str(raw.id) || !str(raw.profileId) || !isPrivateKind(raw.kind)) return null;
+  const box = cleanBox(raw.box);
+  return box ? { id: raw.id, profileId: raw.profileId, kind: raw.kind, box } : null;
 }
 
 /** Keeps only what the app knows, in the shape it expects; anything else is dropped. */
@@ -218,14 +228,14 @@ function cleanBackup(raw: Record<string, unknown>): BackupData {
       if (isObject(s) && num(s.time)) needs[id] = { needs: cleanNeeds(strings(s.needs)), time: s.time };
     }
   }
-  const intimate = cleanBundle(raw.intimate);
+  const priv = list(raw.private).flatMap((r) => cleanPrivate(r) ?? []);
   return {
     profiles: list(raw.profiles).flatMap((p) => cleanProfile(p) ?? []),
     entries: list(raw.entries).flatMap((e) => cleanEntry(e) ?? []),
     events: list(raw.events).flatMap((e) => cleanEvent(e) ?? []),
     people: list(raw.people).flatMap((p) => cleanPerson(p) ?? []),
     needs,
-    ...(intimate ? { intimate } : {}),
+    ...(priv.length ? { private: priv } : {}),
   };
 }
 
@@ -233,8 +243,28 @@ export interface ImportSummary {
   added: number;
   updated: number;
   skipped: number;
-  /** `imported`: the sealed diary came along; `skipped`: this device has a diary already. */
+  /** `imported`: private records came along; `skipped`: they would clash with the device's own. */
   diary: 'none' | 'imported' | 'skipped';
+}
+
+/**
+ * Which profiles' private records the backup restores, and with which PIN. A profile's records
+ * come along only when the device has none of its own and the PIN they need does not take
+ * protection away: sealed records bring the PIN they were sealed with, plain ones only go
+ * to a profile without a PIN on either side.
+ */
+async function restorablePrivate(db: Db, data: BackupData): Promise<{ records: PrivateRecord[]; adopt: Map<string, Profile> }> {
+  const records: PrivateRecord[] = [];
+  const adopt = new Map<string, Profile>();
+  const local = await db.getAll('private');
+  for (const p of data.profiles) {
+    const mine = (data.private ?? []).filter((r) => r.profileId === p.id && ('sealed' in r.box) === (p.pin !== undefined));
+    if (!mine.length || local.some((r) => r.profileId === p.id)) continue;
+    if (!p.pin && (await db.get('profiles', p.id))?.pin) continue;
+    records.push(...mine);
+    adopt.set(p.id, p);
+  }
+  return { records, adopt };
 }
 
 const stable = (v: unknown): string =>
@@ -250,22 +280,27 @@ const stable = (v: unknown): string =>
 export async function mergeBackup(db: Db, data: BackupData): Promise<ImportSummary> {
   const sum: ImportSummary = { added: 0, updated: 0, skipped: 0, diary: 'none' };
 
-  if (data.intimate) {
-    const stored = await importIntimate(db, data.intimate);
-    sum.diary = stored ? 'imported' : 'skipped';
-    if (stored) sum.added += data.intimate.records.length;
-  }
+  const restore = await restorablePrivate(db, data);
+  if (data.private?.length) sum.diary = restore.records.length ? 'imported' : 'skipped';
 
-  const tx = db.transaction(['profiles', 'entries', 'events', 'people', 'settings'], 'readwrite');
+  const tx = db.transaction(['profiles', 'entries', 'events', 'people', 'settings', 'private'], 'readwrite');
+  for (const rec of restore.records) {
+    await tx.objectStore('private').put(rec);
+    sum.added++;
+  }
   for (const p of data.profiles) {
     const before = await tx.objectStore('profiles').get(p.id);
-    // A restored diary opens only with the PIN it was sealed with: the owner's PIN comes along.
-    const adopt = p.id === OWNER_ID && sum.diary === 'imported' && p.pin !== undefined;
+    // Restored private records open only with the PIN they were sealed with: that PIN comes along.
+    const adopt = restore.adopt.has(p.id) && p.pin !== undefined;
     if (before && !adopt) {
       sum.skipped++;
       continue;
     }
-    await tx.objectStore('profiles').put(before && p.pin ? { ...before, pin: p.pin } : p);
+    if (before && p.pin) {
+      await tx.objectStore('profiles').put({ ...before, pin: p.pin });
+      // The new PIN may differ from the one whose key is held: the profile locks.
+      if (hasKey(p.id)) dropKey();
+    } else await tx.objectStore('profiles').put(p);
     if (before) sum.updated++;
     else sum.added++;
   }

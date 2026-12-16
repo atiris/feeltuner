@@ -1,13 +1,11 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
-  import { getDb } from '../data/db';
-  import { hasIntimate } from '../data/intimate';
-  import { OWNER_ID, type Profile } from '../domain/profile';
+  import { DEFAULT_LOCK_MINUTES, LOCK_MINUTES, OWNER_ID, type Profile } from '../domain/profile';
   import { t } from './i18n.svelte';
   import KidLog from './KidLog.svelte';
   import PinPad from './PinPad.svelte';
   import {
     addProfile,
+    chooseLockMinutes,
     clearPin,
     enterGuest,
     exitGuest,
@@ -40,15 +38,6 @@
     renaming = null;
   }
   let logFor = $state<Profile | null>(null);
-  /** The owner's PIN locks the intimate diary, so it stays while a diary exists. */
-  let diaryExists = $state(false);
-
-  onMount(() => {
-    void getDb()
-      .then(hasIntimate)
-      .then((has) => (diaryExists = has))
-      .catch(() => {});
-  });
 
   /** A child's own session offers no way to manage people. */
   const manage = $derived(!dock.kids);
@@ -62,7 +51,7 @@
     name = '';
   }
 
-  /** `oldPin` is the verified current PIN of a change; the owner's diary key moves to the new one. */
+  /** `oldPin` is the verified current PIN of a change; the profile's private records move to the new key. */
   const choosePin = (p: Profile, oldPin?: string): Pad => ({
     title: t('pin.new'),
     confirm: true,
@@ -88,7 +77,7 @@
     askCurrent(p, (current) => {
       pad = choosePin(p, current);
     });
-  const removePin = (p: Profile): Pad => askCurrent(p, async () => void (await clearPin(p.id)));
+  const removePin = (p: Profile): Pad => askCurrent(p, async (current) => void (await clearPin(p.id, current)));
 
   const leaveGuest = (): Pad => ({ title: t('guest.exitPin'), lockOf: OWNER_ID, submit: exitGuest });
 </script>
@@ -133,13 +122,7 @@
               {/if}
               {#if p.pin}
                 <button type="button" class="btn soft" onclick={() => (pad = changePin(p))}>{t('profiles.pinChange')}</button>
-                <button
-                  type="button"
-                  class="btn soft"
-                  disabled={p.id === OWNER_ID && diaryExists}
-                  title={p.id === OWNER_ID && diaryExists ? t('profiles.pinDiary') : undefined}
-                  onclick={() => (pad = removePin(p))}>{t('profiles.pinClear')}</button
-                >
+                <button type="button" class="btn soft" onclick={() => (pad = removePin(p))}>{t('profiles.pinClear')}</button>
               {:else}
                 <button type="button" class="btn soft" onclick={() => (pad = choosePin(p))}>{t('profiles.pinSet')}</button>
               {/if}
@@ -164,6 +147,17 @@
         </li>
       {/each}
     </ul>
+    {#if session.profile.pin}
+      {@const delay = session.profile.lockMinutes ?? DEFAULT_LOCK_MINUTES}
+      <div class="actions" role="group" aria-label={t('profiles.lockAfter')} data-testid="lock-minutes">
+        <span class="muted">{t('profiles.lockAfter')}</span>
+        {#each LOCK_MINUTES as m (m)}
+          <button type="button" class="btn soft" aria-pressed={m === delay} onclick={() => void chooseLockMinutes(m)}
+            >{t('profiles.lockMinutes').replace('{n}', String(m))}</button
+          >
+        {/each}
+      </div>
+    {/if}
     <button type="button" class="btn" onclick={() => (switcher.open = true)}>{t('profiles.switch')}</button>
     <p class="muted">{t('profiles.openHint')}</p>
     {#if manage && !ownerHasPin() && roster.profiles.some((p) => p.kind === 'child')}
@@ -240,6 +234,10 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 0.5rem;
+  }
+  .actions [aria-pressed='true'] {
+    border-color: var(--c-calm);
+    color: var(--text);
   }
   .drop {
     width: 1.6rem;

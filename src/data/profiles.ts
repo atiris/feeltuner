@@ -8,8 +8,8 @@ import {
   type PinRecord,
   type Profile,
 } from '../domain/profile';
-import { b64, unb64 } from './crypto';
-import { hasIntimate, rewrappedKey } from './intimate';
+import { b64, randomBytes, unb64 } from './crypto';
+import { deriveKey, dropKey, hasKey, holdKey, reboxed } from './private-store';
 import { deleteSetting, getSetting, identityKey, moodKey, relayDeviceKey, reminderKey, setSetting, statusKey, type Db } from './db';
 
 const ACTIVE = 'activeProfile';
@@ -22,9 +22,12 @@ async function derive(pin: string, salt: Uint8Array<ArrayBuffer>): Promise<strin
 }
 
 export async function hashPin(pin: string): Promise<PinRecord> {
-  const salt = crypto.getRandomValues(new Uint8Array(16));
-  return { salt: b64(salt), hash: await derive(pin, salt) };
+  const salt = randomBytes(16);
+  return { salt: b64(salt), hash: await derive(pin, salt), keySalt: b64(randomBytes(16)) };
 }
+
+const pinMatches = async (record: PinRecord, pin: string): Promise<boolean> =>
+  (await derive(pin, unb64(record.salt))) === record.hash;
 
 export async function listProfiles(db: Db): Promise<Profile[]> {
   return (await db.getAll('profiles')).sort((a, b) => a.createdAt - b.createdAt);
@@ -48,8 +51,11 @@ export const setActiveProfile = (db: Db, id: string): Promise<void> => setSettin
 
 /** Removes a profile with every entry, event, peer, received snapshot, talk message and setting it owns. */
 export async function wipeProfile(db: Db, id: string): Promise<void> {
-  const tx = db.transaction(['entries', 'events', 'peers', 'snapshots', 'talks', 'people', 'settings', 'profiles'], 'readwrite');
-  for (const store of ['entries', 'events', 'peers', 'snapshots', 'talks', 'people'] as const) {
+  const tx = db.transaction(
+    ['entries', 'events', 'peers', 'snapshots', 'talks', 'people', 'private', 'settings', 'profiles'],
+    'readwrite',
+  );
+  for (const store of ['entries', 'events', 'peers', 'snapshots', 'talks', 'people', 'private'] as const) {
     for (const rec of await tx.objectStore(store).getAll()) {
       if (rec.profileId === id) await tx.objectStore(store).delete(rec.id);
     }
@@ -72,30 +78,46 @@ interface LockState {
 }
 
 /**
- * Sets a PIN. Changing the owner's PIN passes the old one: the intimate diary key is then
- * rewrapped and stored in the same transaction as the new hash, so the two never disagree.
+ * Stores a profile's new PIN (or none) together with all its private records re-boxed from
+ * the old key to the new one, in one transaction, so key and data never disagree. A key held
+ * for the profile follows to the new one.
  */
-export async function setPin(db: Db, id: string, pin: string, oldPin?: string): Promise<boolean> {
-  const profile = await getProfile(db, id);
-  if (!profile || !isValidPin(pin)) return false;
-  const pinRecord = await hashPin(pin);
-  const wrapped = id === OWNER_ID && oldPin ? await rewrappedKey(db, oldPin, pin) : null;
-  const tx = db.transaction(['profiles', 'settings'], 'readwrite');
-  await tx.objectStore('profiles').put({ ...profile, pin: pinRecord });
-  await tx.objectStore('settings').delete(lockKey(id));
-  if (wrapped) await tx.objectStore('settings').put(wrapped);
+async function changePin(db: Db, profile: Profile, from: CryptoKey | null, next: PinRecord | null, to: CryptoKey | null): Promise<void> {
+  const { put, drop } = await reboxed(db, profile.id, from, to);
+  const { pin: _pin, ...rest } = profile;
+  const tx = db.transaction(['profiles', 'settings', 'private'], 'readwrite');
+  await tx.objectStore('profiles').put(next ? { ...rest, pin: next } : rest);
+  await tx.objectStore('settings').delete(lockKey(profile.id));
+  for (const rec of put) await tx.objectStore('private').put(rec);
+  for (const recId of drop) await tx.objectStore('private').delete(recId);
   await tx.done;
-  return true;
+  if (hasKey(profile.id)) {
+    if (to) holdKey(profile.id, to);
+    else dropKey();
+  }
 }
 
-/** Removes a PIN; false when the owner's PIN still locks an intimate diary. */
-export async function clearPin(db: Db, id: string): Promise<boolean> {
+/**
+ * Sets a PIN; a profile that has one must pass it as `oldPin`. Returns the new private key
+ * (the caller holds it when the profile is in use), or null when refused.
+ */
+export async function setPin(db: Db, id: string, pin: string, oldPin?: string): Promise<CryptoKey | null> {
   const profile = await getProfile(db, id);
-  if (!profile) return true;
-  if (id === OWNER_ID && (await hasIntimate(db))) return false;
-  const { pin: _pin, ...rest } = profile;
-  await saveProfile(db, rest);
-  await deleteSetting(db, lockKey(id));
+  if (!profile || !isValidPin(pin)) return null;
+  if (profile.pin && (oldPin === undefined || !(await pinMatches(profile.pin, oldPin)))) return null;
+  const from = profile.pin && oldPin !== undefined ? await deriveKey(oldPin, profile.pin) : null;
+  const next = await hashPin(pin);
+  const to = await deriveKey(pin, next);
+  await changePin(db, profile, from, next, to);
+  return to;
+}
+
+/** Removes a PIN when `pin` is the current one; the private records become plain. */
+export async function clearPin(db: Db, id: string, pin: string): Promise<boolean> {
+  const profile = await getProfile(db, id);
+  if (!profile?.pin) return true;
+  if (!(await pinMatches(profile.pin, pin))) return false;
+  await changePin(db, profile, await deriveKey(pin, profile.pin), null, null);
   return true;
 }
 
@@ -113,8 +135,7 @@ export async function checkPin(db: Db, id: string, pin: string, now = Date.now()
   if (!profile?.pin) return { ok: true };
   const lock = (await getSetting<LockState>(db, lockKey(id))) ?? { fails: 0, until: 0 };
   if (lock.until > now) return { ok: false, lockedUntil: lock.until, triesLeft: 0 };
-  const hash = await derive(pin, unb64(profile.pin.salt));
-  if (hash === profile.pin.hash) {
+  if (await pinMatches(profile.pin, pin)) {
     await deleteSetting(db, lockKey(id));
     return { ok: true };
   }
@@ -122,6 +143,14 @@ export async function checkPin(db: Db, id: string, pin: string, now = Date.now()
   const until = lockoutMs(fails) > 0 ? now + lockoutMs(fails) : 0;
   await setSetting(db, lockKey(id), { fails, until });
   return { ok: false, lockedUntil: until, triesLeft: Math.max(0, FREE_TRIES - fails) };
+}
+
+/** Checks a PIN like `checkPin`; when right, the profile's private key is derived and held in memory. */
+export async function unlockProfile(db: Db, id: string, pin: string, now = Date.now()): Promise<PinCheck> {
+  const check = await checkPin(db, id, pin, now);
+  const record = (await getProfile(db, id))?.pin;
+  if (check.ok && record) holdKey(id, await deriveKey(pin, record));
+  return check;
 }
 
 /** Starts guest mode with fresh fictional data; needs the owner's PIN to be set. */
@@ -140,9 +169,9 @@ export async function startGuest(db: Db, eventTitle: string, now = Date.now()): 
   return guest;
 }
 
-/** Ends guest mode when the owner's PIN is right: the guest's data is wiped. */
+/** Ends guest mode when the owner's PIN is right: the guest's data is wiped and the owner unlocked. */
 export async function endGuest(db: Db, ownerPin: string, now = Date.now()): Promise<PinCheck> {
-  const check = await checkPin(db, OWNER_ID, ownerPin, now);
+  const check = await unlockProfile(db, OWNER_ID, ownerPin, now);
   if (!check.ok) return check;
   await wipeProfile(db, GUEST_ID);
   await setActiveProfile(db, OWNER_ID);

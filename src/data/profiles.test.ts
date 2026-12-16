@@ -67,8 +67,8 @@ describe('profile scoping', () => {
 describe('pin', () => {
   it('accepts the right pin, locks after five wrong tries and clears', async () => {
     const db = await openDb('t-pin');
-    expect(await setPin(db, OWNER_ID, '12')).toBe(false);
-    expect(await setPin(db, OWNER_ID, '1234')).toBe(true);
+    expect(await setPin(db, OWNER_ID, '12')).toBeNull();
+    expect(await setPin(db, OWNER_ID, '1234')).not.toBeNull();
     const stored = (await getProfile(db, OWNER_ID))?.pin;
     expect(stored?.hash).not.toContain('1234');
     expect((await checkPin(db, OWNER_ID, '1234', 1000)).ok).toBe(true);
@@ -78,7 +78,7 @@ describe('pin', () => {
     // Even the right pin is refused while locked, and accepted after the delay.
     expect((await checkPin(db, OWNER_ID, '1234', 2000)).ok).toBe(false);
     expect((await checkPin(db, OWNER_ID, '1234', 40_000)).ok).toBe(true);
-    await clearPin(db, OWNER_ID);
+    expect(await clearPin(db, OWNER_ID, '1234')).toBe(true);
     expect((await getProfile(db, OWNER_ID))?.pin).toBeUndefined();
     db.close();
   });

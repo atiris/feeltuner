@@ -14,9 +14,11 @@
     submit: (pin: string) => Promise<PinCheck>;
     /** The profile whose PIN is asked, so a running lockout shows at once. */
     lockOf?: string;
+    /** Replaces the cancel key, e.g. "switch profile" on the lock screen. */
+    alt?: { label: string; action: () => void };
     onclose: () => void;
   }
-  let { title, confirm = false, submit, lockOf, onclose }: Props = $props();
+  let { title, confirm = false, submit, lockOf, alt, onclose }: Props = $props();
 
   const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
   let digits = $state('');
@@ -102,7 +104,7 @@
       {#each KEYS as d (d)}
         <button type="button" class="key" disabled={locked} onclick={() => press(d)}>{d}</button>
       {/each}
-      <button type="button" class="key soft" onclick={onclose}>{t('pin.cancel')}</button>
+      <button type="button" class="key soft" onclick={alt?.action ?? onclose}>{alt?.label ?? t('pin.cancel')}</button>
       <button type="button" class="key" disabled={locked} onclick={() => press('0')}>0</button>
       <button type="button" class="key soft" aria-label={t('pin.erase')} onclick={erase}>&#9003;</button>
     </div>

@@ -15,7 +15,15 @@ export interface PinRecord {
   /** Base64 salt and PBKDF2 hash of the PIN. */
   salt: string;
   hash: string;
+  /** Base64 salt of the private key derived from the same PIN; never the hash salt. */
+  keySalt: string;
 }
+
+/** Minutes without input after which a profile with a PIN locks itself. */
+export const LOCK_MINUTES = [1, 5, 15, 60] as const;
+export type LockMinutes = (typeof LOCK_MINUTES)[number];
+export const DEFAULT_LOCK_MINUTES: LockMinutes = 5;
+export const isLockMinutes = (v: unknown): v is LockMinutes => LOCK_MINUTES.some((m) => m === v);
 
 export interface Profile {
   id: string;
@@ -26,6 +34,8 @@ export interface Profile {
   level: ProfileLevel;
   language?: 'auto' | 'en' | 'sk';
   pin?: PinRecord;
+  /** Auto-lock delay of a profile with a PIN; `DEFAULT_LOCK_MINUTES` when unset. */
+  lockMinutes?: LockMinutes;
   /** Share level new entries start with; private when unset. */
   shareDefault?: ShareLevel;
   /** Features the profile switched off; everything is on when unset. */

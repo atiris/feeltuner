@@ -113,6 +113,9 @@
           onchange={(on) => void setFeature(feature, on)}
         />
       </div>
+      {#if feature === 'intimate' && featureOn(feature) && !session.profile.pin}
+        <p class="muted" data-testid="intimate-plain">{t('me.feature.intimate.plain')}</p>
+      {/if}
     {/each}
     <p class="label">{t('me.dayAreas')}</p>
     <p class="muted">{t('me.dayAreas.hint')}</p>

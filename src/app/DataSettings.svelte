@@ -11,7 +11,7 @@
     type ImportSummary,
   } from '../data/backup';
   import { getDb } from '../data/db';
-  import { hasIntimate } from '../data/intimate';
+  import { hasPrivate } from '../data/private-store';
   import { eraseAll, getLastExport, isStorageProtected, markExported } from '../data/keep';
   import { OWNER_ID } from '../domain/profile';
   import { currentLang, t } from './i18n.svelte';
@@ -41,7 +41,7 @@
   let wiping = $state(false);
 
   $effect(() => {
-    if (isOwner) void getDb().then(hasIntimate).then((v) => (hasDiary = v)).catch(() => {});
+    if (isOwner) void getDb().then((db) => hasPrivate(db)).then((v) => (hasDiary = v)).catch(() => {});
     void getDb().then(getLastExport).then((v) => (lastExport = v)).catch(() => {});
     void isStorageProtected().then((v) => (protectedStore = v));
   });
@@ -112,7 +112,7 @@
 
   async function exportEncrypted(): Promise<void> {
     try {
-      const data = await collectBackup(await getDb(), isOwner ? { intimate: diary } : { profileId: session.profile.id });
+      const data = await collectBackup(await getDb(), isOwner ? { private: diary } : { profileId: session.profile.id });
       await deliver(backupFileName(true), await encryptBackup(data, password));
       password = '';
       await exported();

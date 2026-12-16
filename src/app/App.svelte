@@ -8,6 +8,8 @@
   import { firstRun } from './first-run.svelte';
   import ProfileSwitcher from './ProfileSwitcher.svelte';
   import { switcher } from './profile-state.svelte';
+  import { lock, startAutoLock, unlock } from './lock-state.svelte';
+  import PinPad from './PinPad.svelte';
   import { isGuest, session } from './session.svelte';
   import { getDb } from '../data/db';
   import { protectStorage } from '../data/keep';
@@ -56,7 +58,12 @@
       .then(async (db) => ((await db.count('entries')) > 0 ? protectStorage() : undefined))
       .catch(() => {});
     void scheduleReminders();
-    return startNews();
+    const stopLock = startAutoLock();
+    const stopNews = startNews();
+    return () => {
+      stopLock();
+      stopNews();
+    };
   });
 
   /** Desktop letter shortcuts; never while typing or while a modal sheet is open (Esc closes those). */
@@ -91,7 +98,7 @@
 <CanvasLayer />
 <ScrollThumb />
 
-<div class="ui" class:veiled={firstRun.open} class:composing={composer.open} inert={composer.open}>
+<div class="ui" class:veiled={firstRun.open || lock.locked} class:composing={composer.open} inert={composer.open}>
   <!-- The name and tagline greet on home; other views start with their own title. -->
   <header class:compact={currentRoute() !== ''}>
     {#if currentRoute() !== ''}
@@ -105,7 +112,7 @@
   <!-- A profile switch rebuilds the views so none keeps the previous profile's data.
        The welcome shows its own pond on the bare canvas, so no view runs behind it
        and the shell is veiled. -->
-  {#if !firstRun.open}
+  {#if !firstRun.open && !lock.locked}
   {#key `${session.profile.id}:${currentVisit()}`}
   <main data-route={currentRoute() || 'home'} data-tab={currentRoute() === 'journal' ? currentJournalTab() : undefined}>
     <h2 tabindex="-1" class:sr-only={currentRoute() === '' || currentRoute() === 'sandbox'}>{t(titleKey[currentRoute()])}</h2>
@@ -117,7 +124,7 @@
   {/if}
 </div>
 
-{#if currentRoute() !== 'lab' && !firstRun.open}
+{#if currentRoute() !== 'lab' && !firstRun.open && !lock.locked}
   <Dock />
   {#if composer.open}
     {#await import('./Composer.svelte') then { default: Composer }}
@@ -128,6 +135,16 @@
 <MistyNotice />
 <Toast />
 <RewardMoment />
+{#if lock.locked && !switcher.open}
+  <!-- The lock cannot be dismissed: the right PIN or another profile ends it. -->
+  <PinPad
+    title={t('lock.title')}
+    lockOf={session.profile.id}
+    submit={unlock}
+    alt={{ label: t('lock.switch'), action: () => (switcher.open = true) }}
+    onclose={() => {}}
+  />
+{/if}
 {#if switcher.open && !isGuest()}
   <ProfileSwitcher />
 {/if}

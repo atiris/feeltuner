@@ -2,11 +2,12 @@ import { getDb } from '../data/db';
 import { latestMood } from '../data/entries';
 import * as store from '../data/profiles';
 import { dayAreasOf, type DayArea } from '../domain/day';
-import { GUEST_ID, OWNER_ID, isKidMode, type Feature, type Profile } from '../domain/profile';
+import { GUEST_ID, OWNER_ID, isKidMode, type Feature, type LockMinutes, type Profile } from '../domain/profile';
 import type { ShareLevel } from '../domain/share';
 import { dock } from './dock-state.svelte';
 import { applyLangSetting, t, type LangSetting } from './i18n.svelte';
-import { lockDiary } from './intimate-state.svelte';
+import { dropKey, holdKey } from '../data/private-store';
+import { settleLock } from './lock-state.svelte';
 import { isGuest, session } from './session.svelte';
 
 /** Every profile on the device except the guest. */
@@ -16,10 +17,14 @@ async function refresh(): Promise<void> {
   roster.profiles = (await store.listProfiles(await getDb())).filter((p) => p.kind !== 'guest');
 }
 
-/** Makes a profile the one in use: its language, level and drop mood take over the screen. */
+/**
+ * Makes a profile the one in use: its language, level and drop mood take over the screen.
+ * Only a key just unlocked for it stays in memory; with a PIN and no key it starts locked.
+ */
 async function activate(profile: Profile): Promise<void> {
-  lockDiary();
+  dropKey(profile.id);
   session.profile = profile;
+  settleLock();
   dock.kids = isKidMode(profile);
   await applyLangSetting(profile.language ?? 'auto');
   dock.mood = await latestMood(await getDb(), profile.id);
@@ -96,7 +101,7 @@ export async function switchProfile(id: string, pin = ''): Promise<store.PinChec
   const db = await getDb();
   const target = await store.getProfile(db, id);
   if (!target || target.kind === 'guest') return { ok: true };
-  const check = await store.checkPin(db, id, pin);
+  const check = await store.unlockProfile(db, id, pin);
   if (!check.ok) return check;
   await store.setActiveProfile(db, id);
   await activate(target);
@@ -135,19 +140,36 @@ export async function removeProfile(id: string): Promise<void> {
   await refresh();
 }
 
-/** Sets a PIN; changing the owner's PIN passes the old one so the intimate diary key moves along. */
+/** The active profile as stored, so the session sees a PIN change. */
+async function reloadActive(id: string): Promise<void> {
+  const stored = await store.getProfile(await getDb(), id);
+  if (stored && session.profile.id === id) {
+    session.profile = stored;
+    settleLock();
+  }
+}
+
+/**
+ * Sets a PIN; changing one passes the old one, and the profile's private records are
+ * re-encrypted with the new key. The profile in use stays unlocked with it.
+ */
 export async function setPin(id: string, pin: string, oldPin?: string): Promise<boolean> {
-  const ok = await store.setPin(await getDb(), id, pin, oldPin);
+  const key = await store.setPin(await getDb(), id, pin, oldPin);
+  if (key && id === session.profile.id) holdKey(id, key);
   await refresh();
+  await reloadActive(id);
+  return key !== null;
+}
+
+/** Removes a PIN when `pin` is the current one; the private records become plain. */
+export async function clearPin(id: string, pin: string): Promise<boolean> {
+  const ok = await store.clearPin(await getDb(), id, pin);
+  await refresh();
+  await reloadActive(id);
   return ok;
 }
 
-/** Removes a PIN; false when the owner's PIN still locks a diary. */
-export async function clearPin(id: string): Promise<boolean> {
-  const ok = await store.clearPin(await getDb(), id);
-  await refresh();
-  return ok;
-}
+export const chooseLockMinutes = (minutes: LockMinutes): Promise<void> => patchActive({ lockMinutes: minutes });
 
 export const ownerHasPin = (): boolean => roster.profiles.some((p) => p.id === OWNER_ID && p.pin);
 

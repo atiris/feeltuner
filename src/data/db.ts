@@ -1,21 +1,17 @@
 import { openDB, type DBSchema, type IDBPDatabase, type IDBPTransaction, type StoreNames } from 'idb';
 import type { Entry, KeyEvent } from '../domain/entry';
 import { OWNER_ID, type Profile } from '../domain/profile';
-import type { Sealed } from './crypto';
+import type { PrivateRecord } from './private-store';
 import type { Person } from '../domain/people';
 import type { Peer, ReceivedSnapshot } from './peers';
 import type { TalkMessage } from './talks';
 
 export const DB_NAME = 'feeltuner';
-export const DB_VERSION = 11;
+export const DB_VERSION = 12;
 
 export interface SettingRecord {
   key: string;
   value: unknown;
-}
-
-interface IdRecord {
-  id: string;
 }
 
 export interface FeelTunerDB extends DBSchema {
@@ -23,8 +19,8 @@ export interface FeelTunerDB extends DBSchema {
   entries: { key: string; value: Entry; indexes: { byTime: number } };
   events: { key: string; value: KeyEvent; indexes: { byTime: number } };
   settings: { key: string; value: SettingRecord };
-  /** Intimate diary entries, each an AES-GCM sealed JSON; nothing readable outside. */
-  intimate: { key: string; value: IdRecord & Sealed };
+  /** Private records of a profile (`private-store.ts`), sealed with its PIN key when it has a PIN. */
+  private: { key: string; value: PrivateRecord };
   /** Paired people of a profile, keyed `<profileId>:<peerId>`. */
   peers: { key: string; value: Peer };
   /** The latest snapshot received from each peer, keyed like the peer. */
@@ -47,7 +43,7 @@ function recreate(db: Db, tx: Upgrade): void {
   db.createObjectStore('entries', { keyPath: 'id' }).createIndex('byTime', 'time');
   db.createObjectStore('events', { keyPath: 'id' }).createIndex('byTime', 'time');
   db.createObjectStore('settings', { keyPath: 'key' });
-  db.createObjectStore('intimate', { keyPath: 'id' });
+  db.createObjectStore('private', { keyPath: 'id' });
   db.createObjectStore('peers', { keyPath: 'id' });
   db.createObjectStore('snapshots', { keyPath: 'id' });
   db.createObjectStore('talks', { keyPath: 'id' });

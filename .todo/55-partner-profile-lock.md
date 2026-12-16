@@ -16,15 +16,28 @@ Touches: `src/domain/intimate.ts`, `src/data/intimate.ts`, `src/app/intimate-sta
 routes, tests, specs.
 
 ### Step 1 - Auto-lock and the key from the profile PIN [opus]
-- [ ] Profile with a PIN: unlocked by the PIN once, locks after N minutes without
+- [x] Profile with a PIN: unlocked by the PIN once, locks after N minutes without
       input (pointer, key, touch) and after N minutes hidden; N in settings 1/5/15/60,
       default 5. Locked = the PIN pad over everything, the profile switcher reachable.
-- [ ] The private key derives from the profile PIN at unlock (existing KDF and salt
+      Done: `src/app/lock-state.svelte.ts`; hidden time counts as no input (one clock,
+      `lastInput`), checked every 5 s and on return to visible; a reload starts locked.
+      N is `Profile.lockMinutes`, chosen under Profiles for the active profile.
+- [x] The private key derives from the profile PIN at unlock (existing KDF and salt
       handling), is held in memory only, dropped on lock and on profile switch. PIN
       change re-encrypts all private data. Expose it as one module
       (`src/data/private-store.ts`: `seal(profileId, data)`, `open(...)`) so the
       diary (59) and parked thoughts (62) reuse it. No PIN: private data unencrypted,
       Fine-tuning says so next to "record sex". Alpha: bump DB version, no migration.
+      Done (DB 12, backup format v3): key = PBKDF2(PIN, `PinRecord.keySalt`), a salt
+      separate from the hash salt (the same salt would make the stored hash the key).
+      API takes `db` (data-layer convention): `seal(db, profileId, data)`,
+      `open(profileId, box)`, plus `putPrivate`/`listPrivate`/`deletePrivate`; every
+      private record lives in the `private` store so `setPin`/`clearPin` re-box them all
+      in the PIN's transaction (records the old key cannot open are dropped). The old
+      diary wrap key and its separate unlock are gone; the interim `#/intimate` view
+      uses the profile key until step 2 removes it. Restore: a profile's private records
+      come along only when the device has none of its own; sealed ones bring their PIN.
+      The readable export never carries private records.
 - [ ] Review subagent on the diff; fix confirmed findings; crypto round-trip tests.
 
 ### Step 2 - Relationship needs, the partner and intimate types

@@ -6,11 +6,12 @@ import { collectBackup, encryptBackup, isEncryptedBackup, mergeBackup, plainExpo
 import { openDb, type Db } from './db';
 import { saveEntry, saveRecord, setEntryDeleted } from './entries';
 import { dayRecord } from '../domain/day';
-import { listIntimate, saveIntimate, unlockIntimate } from './intimate';
+import { listIntimate, saveIntimate } from './intimate';
+import { dropKey } from './private-store';
 import { setNeedsStatus } from './share';
 import { savePerson } from './people';
 import { blankIntimate } from '../domain/intimate';
-import { saveProfile, setPin } from './profiles';
+import { saveProfile, setPin, unlockProfile } from './profiles';
 
 let n = 0;
 const fresh = (): Promise<Db> => openDb(`t-backup-${n++}`);
@@ -87,10 +88,10 @@ describe('backup', () => {
 
   it('plain export of one profile has no other profile and never the diary', async () => {
     const db = await seeded();
-    const data = await collectBackup(db, { profileId: 'kid', intimate: true });
+    const data = await collectBackup(db, { profileId: 'kid', private: true });
     expect(data.profiles.map((p) => p.id)).toEqual(['kid']);
     expect(data.entries.map((e) => e.id)).toEqual(['b']);
-    expect(data.intimate).toBeUndefined();
+    expect(data.private).toBeUndefined();
     const read = await readBackup(plainExport(data));
     expect(read).toMatchObject({ ok: true });
   });
@@ -104,7 +105,7 @@ describe('backup', () => {
   it('drops unknown shapes while reading', async () => {
     const text = JSON.stringify({
       format: 'feeltuner-export',
-      v: 2,
+      v: 3,
       profiles: [{ id: 'guest', name: 'x', kind: 'guest', hue: 1, createdAt: 1 }, 42],
       entries: [{ id: 'x' }, { ...entry('ok', 'p', 1), shareLevel: 'bogus', body: 'no' }],
       events: 'no',
@@ -118,7 +119,7 @@ describe('backup', () => {
 
   it('reads an entry without a kind as mind and a bogus kind the same', async () => {
     const { kind: _, ...old } = entry('old', 'p', 1);
-    const text = JSON.stringify({ format: 'feeltuner-export', v: 2, profiles: [], entries: [old, { ...entry('odd', 'p', 2), kind: 'dream' }], events: [] });
+    const text = JSON.stringify({ format: 'feeltuner-export', v: 3, profiles: [], entries: [old, { ...entry('odd', 'p', 2), kind: 'dream' }], events: [] });
     const read = await readBackup(text);
     if (!read.ok) throw new Error('unreadable');
     expect(read.data.entries.map((e) => e.kind)).toEqual(['mind', 'mind']);
@@ -127,20 +128,24 @@ describe('backup', () => {
   it('carries the sealed diary and the owner PIN to a device without one, and never twice', async () => {
     const from = await seeded();
     await setPin(from, OWNER_ID, '1234');
-    const key = await unlockIntimate(from, '1234');
-    await saveIntimate(from, key, blankIntimate('d1', 10));
-    const withDiary = await collectBackup(from, { intimate: true });
-    expect(withDiary.intimate?.records).toHaveLength(1);
-    expect(JSON.stringify(withDiary.intimate)).not.toContain('"note"');
+    await unlockProfile(from, OWNER_ID, '1234');
+    await saveIntimate(from, OWNER_ID, blankIntimate('d1', 10));
+    dropKey();
+    const withDiary = await collectBackup(from, { private: true });
+    expect(withDiary.private).toHaveLength(1);
+    expect(JSON.stringify(withDiary.private)).not.toContain('"note"');
+    expect(plainExport(withDiary)).not.toContain('"d1"');
 
     const to = await fresh();
     await addTestProfile(to, OWNER_ID, 'owner');
     expect(await mergeBackup(to, withDiary)).toMatchObject({ diary: 'imported' });
-    expect(await listIntimate(to, await unlockIntimate(to, '1234'))).toHaveLength(1);
+    expect((await unlockProfile(to, OWNER_ID, '1234')).ok).toBe(true);
+    expect(await listIntimate(to, OWNER_ID)).toHaveLength(1);
+    dropKey();
     expect(await mergeBackup(to, withDiary)).toMatchObject({ diary: 'skipped' });
 
     const without = await collectBackup(from);
-    expect(without.intimate).toBeUndefined();
+    expect(without.private).toBeUndefined();
   });
 
   it('carries the kinds, body and day data, and the day areas through an export', async () => {
