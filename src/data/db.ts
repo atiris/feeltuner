@@ -109,6 +109,9 @@ export const relayDeviceKey = (profileId: string): string => `relayDevice:${prof
 /** Settings key of a profile's pairing key pair. */
 export const identityKey = (profileId: string): string => `syncIdentity:${profileId}`;
 
+/** Settings key of a profile's gentle daily reminder (`Reminder` in `reminder.ts`); absent when off. */
+export const reminderKey = (profileId: string): string => `reminder:${profileId}`;
+
 export function openDb(name: string = DB_NAME): Promise<Db> {
   return openDB<FeelTunerDB>(name, DB_VERSION, {
     async upgrade(db, oldVersion, newVersion, tx) {

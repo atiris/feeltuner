@@ -10,7 +10,7 @@ import {
 } from '../domain/profile';
 import { b64, unb64 } from './crypto';
 import { hasIntimate, rewrappedKey } from './intimate';
-import { deleteSetting, getSetting, identityKey, moodKey, relayDeviceKey, setSetting, statusKey, type Db } from './db';
+import { deleteSetting, getSetting, identityKey, moodKey, relayDeviceKey, reminderKey, setSetting, statusKey, type Db } from './db';
 
 const ACTIVE = 'activeProfile';
 const PBKDF2_ROUNDS = 210_000;
@@ -59,6 +59,7 @@ export async function wipeProfile(db: Db, id: string): Promise<void> {
   await tx.objectStore('settings').delete(lockKey(id));
   await tx.objectStore('settings').delete(identityKey(id));
   await tx.objectStore('settings').delete(relayDeviceKey(id));
+  await tx.objectStore('settings').delete(reminderKey(id));
   await tx.objectStore('profiles').delete(id);
   await tx.done;
 }

@@ -3,9 +3,9 @@ import { clientsClaim } from 'workbox-core';
 import { cleanupOutdatedCaches, createHandlerBoundToURL, precacheAndRoute } from 'workbox-precaching';
 import { NavigationRoute, registerRoute } from 'workbox-routing';
 import { CacheFirst } from 'workbox-strategies';
-import en from './content/locales/en.json';
-import sk from './content/locales/sk.json';
+import { noticeTexts, REMINDER_SYNC, showReminder } from './app/notice';
 import { DB_NAME, type FeelTunerDB } from './data/db';
+import { claimDue } from './data/reminder';
 
 /** The parts of the service worker scope this file uses (the page's DOM typings stay in force). */
 interface WorkerScope {
@@ -25,12 +25,14 @@ interface PushLike extends Waitable {
   data: { json(): unknown } | null;
 }
 interface ClickLike extends Waitable {
-  notification: { close(): void };
+  notification: { close(): void; data?: { route?: string } };
+}
+interface PeriodicSyncLike extends Waitable {
+  tag: string;
 }
 
 /** Shadows the page's `self` type; the build looks for the literal `self.__WB_MANIFEST`. */
 declare const self: WorkerScope;
-const catalogs: Record<'en' | 'sk', Record<string, string>> = { en, sk };
 
 void self.skipWaiting();
 clientsClaim();
@@ -57,8 +59,7 @@ async function showPush(raw: unknown): Promise<void> {
   const peer = (await db.getAll('peers')).find((p) => p.relay?.device === payload.from);
   const language = peer ? (await db.get('profiles', peer.profileId))?.language : undefined;
   db.close();
-  const lang = language === 'sk' || language === 'en' ? language : (navigator.language ?? 'en').toLowerCase().startsWith('sk') ? 'sk' : 'en';
-  const texts = catalogs[lang];
+  const texts = noticeTexts(language);
   const body = peer ? (texts[`push.${payload.event}`] ?? '').replace('{name}', peer.name) : (texts['push.unknown'] ?? '');
   await self.registration.showNotification(texts['push.title'] ?? 'FeelTuner', {
     body,
@@ -72,9 +73,20 @@ self.addEventListener('push', (event: PushLike) => {
   event.waitUntil(showPush(event.data?.json()).catch(() => undefined));
 });
 
+/** The gentle reminder when the browser wakes the worker (Periodic Background Sync, installed app only). */
+async function remind(): Promise<void> {
+  const db = await openDB<FeelTunerDB>(DB_NAME);
+  const languages = await claimDue(db, Date.now()).finally(() => db.close());
+  for (const language of languages) await showReminder(self.registration, language);
+}
+
+self.addEventListener('periodicsync', (event: PeriodicSyncLike) => {
+  if (event.tag === REMINDER_SYNC) event.waitUntil(remind().catch(() => undefined));
+});
+
 self.addEventListener('notificationclick', (event: ClickLike) => {
   event.notification.close();
-  const target = new URL('#/people', self.registration.scope).href;
+  const target = new URL(`#/${event.notification.data?.route ?? 'people'}`, self.registration.scope).href;
   event.waitUntil(
     (async () => {
       const [open] = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });

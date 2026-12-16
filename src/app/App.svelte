@@ -9,6 +9,7 @@
   import ProfileSwitcher from './ProfileSwitcher.svelte';
   import { switcher } from './profile-state.svelte';
   import { isGuest, session } from './session.svelte';
+  import { scheduleReminders } from './reminder';
   import { loadSound } from './sound';
   import RewardMoment from './RewardMoment.svelte';
   import Toast from './Toast.svelte';
@@ -32,7 +33,10 @@
     settings: () => import('./Settings.svelte'),
   };
 
-  onMount(() => void loadSound());
+  onMount(() => {
+    void loadSound();
+    void scheduleReminders();
+  });
 
   /** Desktop letter shortcuts; never while typing or while a modal sheet is open (Esc closes those). */
   function shortcut(e: KeyboardEvent): void {

@@ -104,3 +104,9 @@ joy to touch: the whole experience is built from living liquid, not from buttons
   Rewards are derived from the entries every time (never stored), so an import, an
   edit or a deleted entry keeps the collection right, and a gap is simply no drop.
   Left out: a weekly story (a replay is a feature of its own, not a daily reward).
+- **Gentle reminder**, off by default: each profile may choose one local notification
+  a day at its own time, only on a day without a log, with an inviting text and no
+  name on it (a shared device shows it to anyone). Why: some people want a nudge to
+  come back, but the app never counts what was missed. A web app can only show it
+  while open in the background, or when an installed app is woken by the browser;
+  a reminder pushed by the relay would need the server to keep a schedule.

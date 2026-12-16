@@ -47,9 +47,19 @@ are local, visible and lasting; missing days costs nothing.
       collection (no blend in it). The jar shows the week's stickers. The window
       layer inside `City.svelte` is left for the backlog: the lights show in the
       collection, linking to the city.
-- [ ] Optional gentle reminder: off by default, one local notification at a chosen
+- [x] Optional gentle reminder: off by default, one local notification at a chosen
       time (relay push only if enabled), text invites, never scolds.
-- [ ] e2e: three logged days with a gap give three rewards and the gap costs nothing.
+      Done: per profile (`reminder:<id>` setting, wiped with the profile, not in the
+      backup), only on a day without a log, generic text without a name (shared
+      device). The web has no scheduled local notification, so a page timer shows it
+      while the app is open in the background (skipped when the app is in front) and an
+      installed app registers Periodic Background Sync, whose service worker runs the
+      same `claimDue` (marks the day shown, so both never fire). Hidden in kids mode.
+      Relay push left out: the server would need a schedule (private repo).
+- [x] e2e: three logged days with a gap give three rewards and the gap costs nothing.
+      Done: `e2e/rewards.spec.ts` (fixed clock per day, plus the reminder switch).
+      Found: the reward moment's `role="status"` region made `getByRole('status')`
+      ambiguous in six specs; it stays an `aria-live` region without the role.
 
 ## Finish
 `npm run check`, `npm test`, `npm run e2e`, `git diff --check`; Playwright MCP at

@@ -9,6 +9,7 @@
   import LookSettings from './LookSettings.svelte';
   import Profiles from './Profiles.svelte';
   import RelaySettings from './RelaySettings.svelte';
+  import ReminderSettings from './ReminderSettings.svelte';
   import ShareSettings from './ShareSettings.svelte';
   import SoundSettings from './SoundSettings.svelte';
   import { routeHref } from './routes';
@@ -22,6 +23,9 @@
   <details class="fold glass-card" data-testid="fold-sound">
     <summary><DropDot concepts={['calm']} size={16} />{t('settings.fold.sound')}</summary>
     <SoundSettings />
+    {#if !dock.kids}
+      <ReminderSettings />
+    {/if}
     <AiSettings />
   </details>
   {#if !dock.kids}
