@@ -43,10 +43,10 @@ without a log" cannot hold) - delete both lines in step 2. Specs updated: produc
 static shell), competitors.md (round 5).
 
 ### Step 2 - Implement the decided improvements
-- [ ] Implement the decision list top-down, plus the focus backlog entries; tick each
+- [x] Implement the decision list top-down, plus the focus backlog entries; tick each
       item in `.research/improve-5.md`. EN and SK texts written natively.
-- [ ] One e2e for the most important new path; unit tests for any new pure logic.
-- [ ] Re-run the audit rows rated poorly or missing with the Playwright MCP; each
+- [x] One e2e (`e2e/whole.spec.ts`) for the most important new path; unit tests for any new pure logic.
+- [x] Re-run the audit rows (axe e2e clean, offline e2e green; see research notes) rated poorly or missing with the Playwright MCP; each
       must now be met, or the reason it is not goes into the research file.
 
 ## Finish

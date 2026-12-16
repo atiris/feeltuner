@@ -17,6 +17,7 @@ export const HELP_TOPICS = [
   'profiles',
   'sharing',
   'data',
+  'install',
   'language',
 ] as const;
 export type HelpTopic = (typeof HELP_TOPICS)[number];

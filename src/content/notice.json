@@ -1,0 +1,20 @@
+{
+  "en": {
+    "reminder.notice.title": "A moment for you",
+    "reminder.notice.body": "How does today feel? One drop is enough.",
+    "push.title": "FeelTuner",
+    "push.talk": "{name} wants to talk",
+    "push.help": "{name} asked for help",
+    "push.state": "{name} shared a new state",
+    "push.unknown": "Someone you paired with sent something"
+  },
+  "sk": {
+    "reminder.notice.title": "Chvíľka pre teba",
+    "reminder.notice.body": "Aký je dnešok? Stačí jedna kvapka.",
+    "push.title": "FeelTuner",
+    "push.talk": "{name} sa chce porozprávať",
+    "push.help": "{name} potrebuje pomoc",
+    "push.state": "{name} zdieľa nový stav",
+    "push.unknown": "Niekto, s kým si sa spároval, niečo poslal"
+  }
+}

@@ -1,5 +1,4 @@
-import en from '../content/locales/en.json';
-import sk from '../content/locales/sk.json';
+import notice from '../content/notice.json';
 
 /** What both the page and the service worker need to show a notification. */
 export interface Shower {
@@ -10,7 +9,8 @@ export interface Shower {
 /** The Periodic Background Sync tag that wakes the service worker for the reminder. */
 export const REMINDER_SYNC = 'feeltuner-reminder';
 
-const catalogs: Record<'en' | 'sk', Record<string, string>> = { en, sk };
+/** The few texts a notification needs (also used by the service worker), kept apart from the language files. */
+const catalogs: Record<'en' | 'sk', Record<string, string>> = notice;
 
 /** The texts of a profile's chosen language, else of the browser's. */
 export function noticeTexts(language: string | undefined): Record<string, string> {

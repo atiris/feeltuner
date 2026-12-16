@@ -77,14 +77,14 @@ evicted by the browser, an accessibility review of a web mood tracker.
 Ranked; each keeps local first, no guilt mechanics, no therapy claims, liquid as the
 interface, EN and SK written natively.
 
-1. [ ] **A way home, and knowing where you are.** WHAT: on every view but home the
+1. [x] **A way home, and knowing where you are.** WHAT: on every view but home the
    compact header shows a small home link (a drop and "Domov" / "Home", 44 px) top-left;
    after a route change focus moves to the view's heading and the document title becomes
    "Denník · FeelTuner". WHY: way home missing (installed iOS has no back), screen reader
    landing met poorly. Keeps: the drop stays the main navigation; no ninth bud (8 already
    fill the arc at 45 px spacing). Files: `App.svelte`, locales. Check: e2e journal -> home
    link -> home, title changes; MCP at 390x844 and 1440x900.
-2. [ ] **The journal stays on this phone.** WHAT: after the first saved entry the app asks
+2. [x] **The journal stays on this phone.** WHAT: after the first saved entry the app asks
    the browser for persistent storage (`navigator.storage.persist()`, no prompt in most
    browsers); "Tvoje dáta" shows whether the storage is protected and the date of the last
    export ("Posledná záloha: 12. decembra" / "Zatiaľ žiadna záloha"), never a warning on
@@ -92,32 +92,32 @@ interface, EN and SK written natively.
    "data probably lost without a backup". Keeps: no nagging, nothing leaves the device.
    Files: `data/` (setting for the last export), `DataSettings.svelte`, a small persist
    helper, locales. Check: MCP, the line updates after an export.
-3. [ ] **Delete everything here.** WHAT: "Vymazať všetko v tomto zariadení" at the end of
+3. [x] **Delete everything here.** WHAT: "Vymazať všetko v tomto zariadení" at the end of
    "Tvoje dáta" (owner only, owner PIN when set, a confirmation that names what goes:
    all profiles, journals, diary, pairings, settings, the AI model); it deletes the
    database and caches and reloads into the first run. WHY: delete missing; voice "only
    28 % offer in-app deletion". Keeps: owner only, so a child or guest cannot wipe.
    Files: `DataSettings.svelte`, `data/db.ts`, locales. Check: e2e log, delete all,
    first run shows, journal empty (the most important new path).
-4. [ ] **Install as an app.** WHAT: a settings section "FeelTuner ako aplikácia" with the
+4. [x] **Install as an app.** WHAT: a settings section "FeelTuner ako aplikácia" with the
    browser's install prompt where offered (`beforeinstallprompt`), else short steps for
    iOS ("Zdieľať, potom Pridať na plochu") and other browsers; hidden once running
    installed; a help topic "Inštalácia a offline" (works offline, installing keeps the
    journal safer and lets the reminder come while closed). WHY: install missing (brief).
    Keeps: no banner on home, no repeated asking. Files: a small install state module,
    `Settings.svelte`, `Help.svelte` topics, locales. Check: MCP, the section shows steps.
-5. [ ] **A lighter start on weak phones.** WHAT: only the active language loads at start,
+5. [x] **A lighter start on weak phones.** WHAT: only the active language loads at start,
    the other on a switch; `index.html` carries a tiny static shell (background, app name)
    so the first paint is not blank while the JS loads. WHY: weak-phone first start met
    poorly, backlog "Mobile Lighthouse performance" (LCP waits for the JS). Keeps: offline
    (both files precached), EN and SK complete. Files: `i18n.svelte.ts`, `main.ts`,
    `index.html`. Check: build shows the main chunk about 135 kB smaller; unit tests;
    e2e language switch.
-6. [ ] **Desktop keys you can see.** WHAT: on a fine pointer the menu labels show their
+6. [x] **Desktop keys you can see.** WHAT: on a fine pointer the menu labels show their
    letter (T, Q, J, C) and the buds carry `aria-keyshortcuts`; help "Ako FeelTuner
    funguje" names the keys. WHY: desktop met poorly, shortcuts invisible. Files:
    `Dock.svelte`, locales. Check: MCP at 1440x900.
-7. [ ] **Small accessibility fixes.** WHAT: Tune and Sandbox render inside a `main`
+7. [x] **Small accessibility fixes.** WHAT: Tune and Sandbox render inside a `main`
    landmark; the city "?" link and the liquid toggles get a 44 px hit area. WHY: axe
    moderate findings, 44 px rule (`liquid-interaction.md`). Files: `App.svelte`,
    `HelpLink.svelte`, `LiquidToggle.svelte`. Check: the axe probe is clean at all impacts.
@@ -134,3 +134,12 @@ Rejected
 - A watch app or native desktop wrapper: the installable PWA covers desktop; a watch app
   is a native project.
 - Streak freezes or weekly-review pushes others use: guilt mechanics.
+
+## Implementation notes (2026-12-16)
+
+All seven decisions shipped. Deviations: the liquid toggles already reach 44 px through a
+pseudo-element hit area, so only the city "?" link got one; the persistent-storage request
+runs at app start once the journal has an entry (not at the save itself); the reminder and
+push texts moved to `src/content/notice.json` so the main chunk no longer holds a language
+file (main chunk 485 kB to 226 kB, `en` and `sk` load as separate chunks, both precached).
+Check: `npm run check`, 222 unit tests, 62 e2e (axe clean on every view) pass.

@@ -26,6 +26,13 @@
     font-size: var(--fs-0);
     font-weight: 600;
     text-decoration: none;
+    position: relative;
+  }
+  /* A 44 px touch target around the small mark. */
+  .help::before {
+    content: '';
+    position: absolute;
+    inset: -0.6rem;
   }
   .help:hover,
   .help:focus-visible {

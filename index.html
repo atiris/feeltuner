@@ -7,9 +7,27 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/icons/icon-192.png" />
     <title>FeelTuner</title>
+    <!-- The first paint before any script runs: the ink background and the name. -->
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: oklch(0.22 0.045 280);
+        color: oklch(0.96 0.01 280);
+        font-family: system-ui, sans-serif;
+      }
+      .boot {
+        margin: 0;
+        padding: 1.25rem;
+        font-size: 1.5rem;
+        font-weight: 650;
+        letter-spacing: -0.02em;
+      }
+    </style>
   </head>
   <body>
-    <div id="app"></div>
+    <div id="app"><p class="boot">FeelTuner</p></div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

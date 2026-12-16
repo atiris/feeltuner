@@ -12,8 +12,9 @@
   } from '../data/backup';
   import { getDb } from '../data/db';
   import { hasIntimate } from '../data/intimate';
+  import { eraseAll, getLastExport, isStorageProtected, markExported } from '../data/keep';
   import { OWNER_ID } from '../domain/profile';
-  import { t } from './i18n.svelte';
+  import { currentLang, t } from './i18n.svelte';
   import LiquidToggle from './LiquidToggle.svelte';
   import PinPad from './PinPad.svelte';
   import { initProfiles, ownerHasPin, verifyPin } from './profile-state.svelte';
@@ -35,9 +36,40 @@
   let importPassword = $state('');
   let summary = $state<ImportSummary | null>(null);
 
+  let lastExport = $state<number | undefined>();
+  let protectedStore = $state(false);
+  let wiping = $state(false);
+
   $effect(() => {
     if (isOwner) void getDb().then(hasIntimate).then((v) => (hasDiary = v)).catch(() => {});
+    void getDb().then(getLastExport).then((v) => (lastExport = v)).catch(() => {});
+    void isStorageProtected().then((v) => (protectedStore = v));
   });
+
+  const lastExportText = $derived(
+    lastExport === undefined
+      ? t('data.last.none')
+      : t('data.last').replace(
+          '{date}',
+          new Date(lastExport).toLocaleDateString(currentLang(), { day: 'numeric', month: 'long' }),
+        ),
+  );
+
+  async function wipe(): Promise<void> {
+    try {
+      await eraseAll(await getDb());
+      location.hash = '';
+      location.reload();
+    } catch {
+      say(t('data.error'), true);
+    }
+  }
+
+  async function exported(): Promise<void> {
+    const now = Date.now();
+    await markExported(await getDb(), now);
+    lastExport = now;
+  }
 
   function say(text: string, bad = false): void {
     message = text;
@@ -83,6 +115,7 @@
       const data = await collectBackup(await getDb(), isOwner ? { intimate: diary } : { profileId: session.profile.id });
       await deliver(backupFileName(true), await encryptBackup(data, password));
       password = '';
+      await exported();
       say(t('data.export.done'));
     } catch {
       say(t('data.error'), true);
@@ -92,6 +125,7 @@
   async function exportPlain(): Promise<void> {
     try {
       await deliver(backupFileName(false), plainExport(await collectBackup(await getDb(), { profileId: session.profile.id })));
+      await exported();
       say(t('data.export.done'));
     } catch {
       say(t('data.error'), true);
@@ -127,6 +161,7 @@
 <section class="block" data-testid="data-settings" aria-labelledby="data-title">
   <h3 id="data-title">{t('data.title')}</h3>
   <p class="muted">{isOwner ? t('data.hint.owner') : t('data.hint.own')}</p>
+  <p class="muted" data-testid="data-last">{lastExportText} · {protectedStore ? t('data.kept') : t('data.kept.no')}</p>
 
   <label class="field">
     <span>{t('data.password')}</span>
@@ -195,6 +230,20 @@
         {t('data.import.added')} {summary.added} · {t('data.import.updated')} {summary.updated} · {t('data.import.skipped')} {summary.skipped}
         {#if summary.diary === 'imported'}· {t('data.import.diary')}{:else if summary.diary === 'skipped'}· {t('data.import.diarySkipped')}{/if}
       </p>
+    {/if}
+  {/if}
+
+  {#if isOwner}
+    <h4>{t('data.wipe.title')}</h4>
+    <p class="muted">{t('data.wipe.hint')}</p>
+    {#if wiping}
+      <div class="confirm" role="group" aria-label={t('data.wipe.title')}>
+        <p>{t('data.wipe.confirm')}</p>
+        <button type="button" class="btn" data-testid="wipe-confirm" onclick={() => gate(wipe)}>{t('data.wipe.yes')}</button>
+        <button type="button" class="btn soft" onclick={() => (wiping = false)}>{t('data.cancel')}</button>
+      </div>
+    {:else}
+      <button type="button" class="btn soft" data-testid="wipe" onclick={() => (wiping = true)}>{t('data.wipe.title')}</button>
     {/if}
   {/if}
 

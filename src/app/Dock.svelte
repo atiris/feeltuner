@@ -2,7 +2,7 @@
   import { onMount, tick } from 'svelte';
   import { t, type MessageKey } from './i18n.svelte';
   import { currentRoute } from './router.svelte';
-  import { routeHref, type Route } from './routes';
+  import { routeHref, shortcutKey, type Route } from './routes';
   import { currentStage, gfx } from './stage.svelte';
   import { dock, markOpened } from './dock-state.svelte';
   import { chooseSide } from './profile-state.svelte';
@@ -417,6 +417,7 @@
         tabindex="-1"
         href={routeHref(item.route)}
         aria-current={currentRoute() === item.route ? 'page' : undefined}
+        aria-keyshortcuts={shortcutKey(item.route)}
         style:--cx="{home.x - BUD_SIZE / 2}px"
         style:--cy="{home.y - BUD_SIZE / 2}px"
         style:--bx="{buds[i]!.x - BUD_SIZE / 2}px"
@@ -429,7 +430,7 @@
         onclick={(e) => choose(e, item)}
       >
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d={item.icon} /></svg>
-        <span class="label" bind:this={labelEls[i]}>{t(item.key)}</span>
+        <span class="label" bind:this={labelEls[i]}>{t(item.key)}{#if shortcutKey(item.route)}<kbd aria-hidden="true">{shortcutKey(item.route)}</kbd>{/if}</span>
       </a>
     {/each}
   </div>
@@ -653,6 +654,22 @@
     white-space: nowrap;
     opacity: 0;
     transition: opacity var(--dur-fast) linear;
+  }
+  /* The letter shortcut shows only where a keyboard is likely. */
+  kbd {
+    display: none;
+    margin-left: 0.45rem;
+    padding: 0 0.35rem;
+    border: 1px solid rgb(255 255 255 / 0.35);
+    border-radius: 0.35rem;
+    font: inherit;
+    font-size: 0.8em;
+    color: var(--text-dim);
+  }
+  @media (pointer: fine) {
+    kbd {
+      display: inline;
+    }
   }
   .open .label {
     opacity: 1;

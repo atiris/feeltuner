@@ -9,13 +9,16 @@
   import ProfileSwitcher from './ProfileSwitcher.svelte';
   import { switcher } from './profile-state.svelte';
   import { isGuest, session } from './session.svelte';
+  import { getDb } from '../data/db';
+  import { protectStorage } from '../data/keep';
   import { startNews } from './people-news.svelte';
   import { scheduleReminders } from './reminder';
   import { loadSound } from './sound';
   import RewardMoment from './RewardMoment.svelte';
   import Toast from './Toast.svelte';
 
-  import { onMount, type Component } from 'svelte';
+  import DropDot from './DropDot.svelte';
+  import { onMount, tick, type Component } from 'svelte';
 
   /** Views load on first visit, so the initial bundle only holds the shell. */
   const views: Record<Route, () => Promise<{ default: Component }>> = {
@@ -34,8 +37,24 @@
     settings: () => import('./Settings.svelte'),
   };
 
+  /** A view change moves focus to the new view's heading and names the document after it. */
+  let landed = false;
+  $effect(() => {
+    const route = currentRoute();
+    document.title = route === '' ? t('app.name') : `${t(titleKey[route])} · ${t('app.name')}`;
+    if (!landed) {
+      landed = true;
+      return;
+    }
+    void tick().then(() => document.querySelector<HTMLElement>('main h2')?.focus({ preventScroll: true }));
+  });
+
   onMount(() => {
     void loadSound();
+    // Once there is a journal, ask the browser not to evict it (a quiet request in most browsers).
+    void getDb()
+      .then(async (db) => ((await db.count('entries')) > 0 ? protectStorage() : undefined))
+      .catch(() => {});
     void scheduleReminders();
     return startNews();
   });
@@ -74,6 +93,9 @@
 <div class="ui" class:veiled={firstRun.open}>
   <!-- The name and tagline greet on home; other views start with their own title. -->
   <header class:compact={currentRoute() !== ''}>
+    {#if currentRoute() !== ''}
+      <a class="home" href={routeHref('')} data-testid="home-link"><DropDot concepts={['calm']} size={18} />{t('nav.home')}</a>
+    {/if}
     <h1 class:sr-only={currentRoute() !== ''}>{t('app.name')}</h1>
     {#if currentRoute() === ''}<p class="tagline">{t('app.tagline')}</p>{/if}
     {#if isGuest()}<p class="guest" data-testid="guest-banner">{t('guest.banner')}</p>{/if}
@@ -85,12 +107,14 @@
   {#if !firstRun.open}
   {#key session.profile.id}
   {#if currentRoute() === 'tune' || currentRoute() === 'sandbox'}
-    {#await views[currentRoute()]() then { default: View }}
-      <View />
-    {/await}
+    <main class="bare" data-route={currentRoute()}>
+      {#await views[currentRoute()]() then { default: View }}
+        <View />
+      {/await}
+    </main>
   {:else}
     <main data-route={currentRoute() || 'home'}>
-      <h2 class:sr-only={currentRoute() === ''}>{t(titleKey[currentRoute()])}</h2>
+      <h2 tabindex="-1" class:sr-only={currentRoute() === ''}>{t(titleKey[currentRoute()])}</h2>
       {#await views[currentRoute()]() then { default: View }}
         <View />
       {/await}
@@ -159,6 +183,27 @@
     margin: 0;
     color: var(--text-dim);
   }
+  .home {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding-right: 0.6rem;
+    color: var(--text-dim);
+    text-decoration: none;
+  }
+  .home:hover,
+  .home:focus-visible {
+    color: var(--text);
+  }
+  h2:focus {
+    outline: none;
+  }
+  main.bare {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+  }
   main {
     flex: 1;
     /* Room for the docked drop below the content. */
@@ -176,6 +221,9 @@
       width: 100%;
       max-width: 48rem;
       margin-inline: auto;
+    }
+    main.bare {
+      max-width: none;
     }
     .ui:has(main[data-route='city']) header,
     main[data-route='city'] {

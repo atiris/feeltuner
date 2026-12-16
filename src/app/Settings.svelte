@@ -4,6 +4,7 @@
   import DropDot from './DropDot.svelte';
   import DataSettings from './DataSettings.svelte';
   import { dock } from './dock-state.svelte';
+  import InstallSettings from './InstallSettings.svelte';
   import { openFirstRun } from './first-run.svelte';
   import { t } from './i18n.svelte';
   import LookSettings from './LookSettings.svelte';
@@ -50,6 +51,7 @@
 {/if}
 
 {#if !isGuest()}
+  <InstallSettings />
   <section class="block glass-card" data-testid="help-settings" aria-labelledby="help-title">
     <h3 id="help-title"><DropDot concepts={['hope']} size={16} />{t('nav.help')}</h3>
     <p><a href={routeHref('help')}>{t('nav.help')}</a></p>

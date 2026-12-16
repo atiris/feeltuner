@@ -22,7 +22,7 @@ async function activate(profile: Profile): Promise<void> {
   session.profile = profile;
   dock.kids = isKidMode(profile);
   dock.side = profile.handedness ?? 'right';
-  applyLangSetting(profile.language ?? 'auto');
+  await applyLangSetting(profile.language ?? 'auto');
   dock.mood = await latestMood(await getDb(), profile.id);
 }
 
@@ -34,7 +34,7 @@ export async function initProfiles(): Promise<void> {
     await activate(await store.getActiveProfile(db));
   } catch {
     // Storage unavailable (private mode): the unsaved owner stands.
-    applyLangSetting('auto');
+    await applyLangSetting('auto');
   }
 }
 
@@ -63,9 +63,9 @@ export const chooseKids = (kids: boolean): Promise<void> => {
 
 export const chooseShareDefault = (level: ShareLevel): Promise<void> => patchActive({ shareDefault: level });
 
-export const chooseLanguage = (setting: LangSetting): Promise<void> => {
-  applyLangSetting(setting);
-  return patchActive({ language: setting });
+export const chooseLanguage = async (setting: LangSetting): Promise<void> => {
+  await applyLangSetting(setting);
+  await patchActive({ language: setting });
 };
 
 /** Whether the profile switcher sheet is open. */
