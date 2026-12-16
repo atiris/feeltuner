@@ -65,7 +65,11 @@ export async function encryptBackup(data: BackupData, password: string): Promise
   return JSON.stringify({ format: ENCRYPTED, v: VERSION, rounds: BACKUP_ROUNDS, salt: b64(salt), ...sealed });
 }
 
-export const plainExport = (data: BackupData): string => JSON.stringify({ format: PLAIN, v: VERSION, ...data }, null, 2);
+/** The readable export never carries PIN material: a short PIN falls to a guess from its hash. */
+export const plainExport = (data: BackupData): string => {
+  const profiles = data.profiles.map(({ pin: _pin, ...rest }) => rest);
+  return JSON.stringify({ format: PLAIN, v: VERSION, ...data, profiles }, null, 2);
+};
 
 export type ReadResult = { ok: true; data: BackupData } | { ok: false; reason: 'invalid' | 'password' };
 

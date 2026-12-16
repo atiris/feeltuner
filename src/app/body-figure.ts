@@ -34,7 +34,7 @@ const ADULT: Record<Side, Shape[]> = {
     ...ADULT_LIMBS,
     { region: 'throat', d: rr(90, 72, 20, 20, 6) },
     { region: 'heart', d: ell(113, 116, 10, 10) },
-    { region: 'face', d: ell(100, 48, 19, 22) },
+    { region: 'face', d: ell(100, 61, 18, 14) },
   ],
   back: [{ region: 'back', d: rr(67, 92, 66, 140, 22) }, ...ADULT_LIMBS],
 };

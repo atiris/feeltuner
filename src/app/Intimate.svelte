@@ -8,6 +8,7 @@
   import { reachable } from './share-out';
   import { activeId } from './session.svelte';
   import {
+    INTIMATE_ACTIVITIES,
     INTIMATE_SCALES,
     RATING_MAX,
     blankIntimate,
@@ -149,13 +150,25 @@
             </div>
           {/each}
         </div>
+        <div class="activity" role="group" aria-label={t('intimate.activity')}>
+          <span class="muted">{t('intimate.activity')}</span>
+          {#each INTIMATE_ACTIVITIES as a (a)}
+            <button
+              type="button"
+              class="btn soft"
+              data-activity={a}
+              aria-pressed={draft.activity === a}
+              onclick={() => (draft!.activity = draft!.activity === a ? undefined : a)}
+            >{t(`intimate.activity.${a}` as MessageKey)}</button>
+          {/each}
+        </div>
         <label class="note">
           {t('tune.note.label')}
           <textarea bind:value={draft.note} rows="4" maxlength="2000"></textarea>
         </label>
         {#if error}<p class="error" role="alert">{t('tune.error.save')}</p>{/if}
         <div class="actions">
-          <button type="submit" class="btn">{t('entry.save')}</button>
+          <button type="submit" class="btn">{t(entries.some((e) => e.id === draft?.id) ? 'entry.save' : 'intimate.save')}</button>
           <button type="button" class="btn soft" onclick={() => (draft = null)}>{t('pin.cancel')}</button>
         </div>
       </form>
@@ -177,6 +190,7 @@
                 <span class="mini" style:--s={`${0.5 + e[s as 'closeness' | 'desire'] * 0.22}rem`} data-glance={s}></span>
               {/each}
             </span>
+            {#if e.activity}<span class="muted">{t(`intimate.activity.${e.activity}` as MessageKey)}</span>{/if}
             {#if e.note}<p>{e.note}</p>{/if}
             {#if sharing === e.id}
               <div class="actions" role="group" aria-label={t('intimate.shareWith')} data-testid="intimate-share-to">
@@ -265,6 +279,19 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 0.5rem;
+  }
+  .activity {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .activity .btn[aria-pressed='true'] {
+    background: rgb(255 255 255 / 0.16);
+    border-color: var(--c-calm);
+  }
+  .activity .muted {
+    flex-basis: 100%;
   }
   .glance {
     display: flex;

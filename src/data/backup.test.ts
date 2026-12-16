@@ -92,6 +92,12 @@ describe('backup', () => {
     expect(read).toMatchObject({ ok: true });
   });
 
+  it('plain export carries no PIN salt or hash', async () => {
+    const db = await seeded();
+    await setPin(db, OWNER_ID, '1234');
+    expect(plainExport(await collectBackup(db))).not.toContain('"pin"');
+  });
+
   it('drops unknown shapes while reading', async () => {
     const text = JSON.stringify({
       format: 'feeltuner-export',

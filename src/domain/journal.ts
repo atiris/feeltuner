@@ -82,6 +82,13 @@ export function searchConcepts(
   return hits.sort((a, b) => b.rank - a.rank).map((h) => h.id);
 }
 
+/** Body states (tired, hungry, ...) whose label starts or contains the query. */
+export function searchBodyStates(query: string, text: (key: string) => string, m: Model = defaultModel): string[] {
+  const q = fold(query);
+  if (!q) return [];
+  return m.bodyStates.filter((b) => b.kind === 'body' && fold(text(`body.${b.id}.label`)).includes(q)).map((b) => b.id);
+}
+
 export interface JournalFilter {
   family?: FamilyId;
   conceptId?: string;

@@ -4,7 +4,7 @@
   import { activeId } from './session.svelte';
   import { listEntries } from '../data/entries';
   import { INTENSITY_DEFAULT, clampIntensity } from '../domain/entry';
-  import { searchConcepts, suggestConcepts } from '../domain/journal';
+  import { searchBodyStates, searchConcepts, suggestConcepts } from '../domain/journal';
   import { model } from '../domain/model';
   import { dock } from './dock-state.svelte';
   import AfterLog from './AfterLog.svelte';
@@ -39,6 +39,10 @@
   const shown = $derived(
     query.trim() ? searchConcepts(query, audience, (k) => msg(k)).slice(0, SEARCH_LIMIT) : usual,
   );
+
+  /** A body state the word names (tired, hungry): it is no feeling, so the page says which feeling to pick. */
+  const bodyHit = $derived(query.trim() && !shown.length ? searchBodyStates(query, (k) => msg(k))[0] : undefined);
+  const tiles = $derived(bodyHit ? usual : shown);
 
   /** Whether the profile has logged anything: "your usual" is only true then. */
   let hasHistory = $state(false);
@@ -132,9 +136,12 @@
   <p class="hint">{t('log.hint')}</p>
   <h3>{query.trim() ? t('log.matches') : t(hasHistory ? 'log.usual' : 'log.start')}</h3>
   {#if error}<p class="error" role="alert">{t('log.error')}</p>{/if}
-  {#if shown.length}
+  {#if bodyHit}
+    <p class="none" data-testid="log-body-hit">{msg(`body.${bodyHit}.label`)}: {msg(`body.${bodyHit}.gloss`)} {t('log.bodyHint')}</p>
+  {/if}
+  {#if tiles.length}
     <ul class="tiles">
-      {#each shown as id (id)}
+      {#each tiles as id (id)}
         {@const level = drag?.id === id ? drag.intensity : INTENSITY_DEFAULT}
         <li>
           <button
@@ -164,7 +171,7 @@
         </li>
       {/if}
     </ul>
-  {:else}
+  {:else if !bodyHit}
     <p class="none">{t('log.none')}</p>
   {/if}
   {/if}

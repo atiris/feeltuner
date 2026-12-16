@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import en from '../content/locales/en.json';
 import sk from '../content/locales/sk.json';
 import type { Entry, KeyEvent } from './entry';
-import { countConcepts, filterEntries, groupByDay, searchConcepts, suggestConcepts } from './journal';
+import { countConcepts, filterEntries, groupByDay, searchBodyStates, searchConcepts, suggestConcepts } from './journal';
 import { model } from './model';
 
 const entry = (id: string, time: number, conceptIds: string[], tag = ''): Entry => ({
@@ -62,6 +62,14 @@ describe('searchConcepts', () => {
   it('ignores accents', () => {
     expect(searchConcepts('uzkost', 'adult', textOf(sk))[0]).toBe('anxiety');
     expect(searchConcepts('ÚZKOSŤ', 'adult', textOf(sk))[0]).toBe('anxiety');
+  });
+});
+
+describe('searchBodyStates', () => {
+  it('finds a body state by its word, without accents', () => {
+    expect(searchBodyStates('unav', textOf(sk))).toEqual(['tired']);
+    expect(searchBodyStates('tire', textOf(en))).toEqual(['tired']);
+    expect(searchBodyStates('', textOf(en))).toEqual([]);
   });
 });
 

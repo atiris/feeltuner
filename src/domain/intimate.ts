@@ -14,12 +14,17 @@ export const INTIMATE_SCALES = [
 ] as const;
 export type IntimateScale = (typeof INTIMATE_SCALES)[number];
 
+/** What happened, optional: nothing special, closeness or touch, sex. */
+export const INTIMATE_ACTIVITIES = ['none', 'touch', 'sex'] as const;
+export type IntimateActivity = (typeof INTIMATE_ACTIVITIES)[number];
+
 /** One private diary moment; lives only encrypted, never in the plain entry store. */
 export interface IntimateEntry extends Record<IntimateScale, number> {
   id: string;
   /** Epoch milliseconds. */
   time: number;
   note: string;
+  activity?: IntimateActivity;
 }
 
 export const clampRating = (v: number): number => Math.min(RATING_MAX, Math.max(RATING_MIN, Math.round(v)));
@@ -36,6 +41,8 @@ export function parseIntimate(raw: unknown): IntimateEntry | null {
   if (typeof r.id !== 'string' || typeof r.time !== 'number') return null;
   const base = blankIntimate(r.id, r.time);
   for (const s of INTIMATE_SCALES) if (typeof r[s] === 'number') base[s] = clampRating(r[s]);
+  const activity = INTIMATE_ACTIVITIES.find((a) => a === r.activity);
+  if (activity) base.activity = activity;
   if (typeof r.note === 'string') base.note = r.note.slice(0, 2000);
   return base;
 }

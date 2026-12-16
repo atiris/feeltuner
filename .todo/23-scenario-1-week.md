@@ -106,16 +106,18 @@ notifications blocked, finished at once). Console: no errors.
       the pointer). Cause: Tune.svelte had its own inline sheet inside the app root's
       stacking context (z 6 under the dock's 5 on body). Fixed: Tune uses `Sheet.svelte`
       (portalled to body, z 61; scrim tap now closes it like "Ešte nie").
-- [ ] F02 P3 - Quick log search "únava" (tiredness, also "unava") says "Také slovo sme
+- [x] F02 2 P3 - Quick log search "únava" (tiredness, also "unava") says "Také slovo sme
       nenašli": a tired person's first word is a body state, not a feeling, and the
       search dead-ends. Expected: body-state words (únava, hlad, zahltenie, ...) are
       found and lead somewhere (log the body state, or suggest the feelings that sit
       with it). Where: quick log search, `src/app/QuickLog.svelte` / `src/app/quick-log.ts`.
-- [ ] F03 gap - The intimate diary cannot record whether there was sexual activity: its
+      Fixed (session 5): a body-state word with no feeling hit shows the state, its gloss and "which feeling goes with it" above your usual tiles (`searchBodyStates`).
+- [x] F03 3 gap - The intimate diary cannot record whether there was sexual activity: its
       scales are mood/energy before-after, closeness, desire, tiredness, stress and a
       note (`src/domain/intimate.ts` `INTIMATE_SCALES`); the brief names a "sexual diary"
       and the story asks for it. Expected: an optional, private "what happened" choice
       (e.g. none / closeness or touch / sex), kept encrypted like the rest, never shared.
+      Fixed (session 5): optional "what happened" (nothing special / closeness or touch / sex) in the sealed entry, shown in the diary list only.
 - [x] F04 P3 - Opening "Ladenie" from the menu while the tune result screen is shown
       keeps the old result instead of starting a new tuning (seen after a half-finished
       tune). Fixed (session 2): the menu and the letter shortcuts go through
@@ -139,19 +141,22 @@ notifications blocked, finished at once). Console: no errors.
       Strata...) and the adult body map, while the kid quick-log area step uses kid
       areas. Fixed: Tune's sheet passes `kid={dock.kids}` to AreaChips and BodyMap and
       asks "O čom to je?". Seen working (session 3).
-- [ ] F09 P3 - A new intimate diary entry is saved with "Uložiť zmeny" (save changes):
+- [x] F09 9 P3 - A new intimate diary entry is saved with "Uložiť zmeny" (save changes):
       the form reuses `entry.save`. Expected: "Uložiť zápis" for a new one.
-- [ ] F10 P2 - The plain JSON export ("Exportovať moje záznamy ako čistý JSON") carries
+      Fixed (session 5): new entry saves with "Uložiť zápis", an edit keeps "Uložiť zmeny".
+- [x] F10 0 P2 - The plain JSON export ("Exportovať moje záznamy ako čistý JSON") carries
       the owner's PIN salt and hash: a 4-digit PIN falls to 10 000 tries, and the PIN
       guards the diary and profiles. Expected: no PIN material in the plain export
       (`DataSettings.svelte` / the export builder); the encrypted backup may keep it.
+      Fixed (session 5): `plainExport` strips `pin` from every profile; the encrypted backup keeps it.
 - [ ] F11 gap P2 - "Čo mi teraz pomáha" (People, own side) is bare chips: no age of the
       own status, no note, no alternative offered next to a chosen need (A10; the story
       wants needs and notes with alternatives per situation). Where: `People.svelte`
       `my-needs`, `NeedChips.svelte`, `NeedsStatus` in `src/domain/share.ts`.
-- [ ] F12 P3 - Help "Zdieľanie s partnerom a rodinou" (`help.sharing`) says there is no
+- [x] F12 2 P3 - Help "Zdieľanie s partnerom a rodinou" (`help.sharing`) says there is no
       server between the two and everything travels as a QR code or a file; the opt-in
       relay exists. Check EN too.
+      Fixed (session 5): help text now names the optional relay.
 - [ ] F13 gap P2 - A talk topic and its answer exist only through the relay: with the relay
       off the whole "Rozhovor" block (topic field, "Poprosiť o rozhovor", and the history of
       earlier requests and answers) disappears on both sides, and the file path carries only
@@ -160,11 +165,12 @@ notifications blocked, finished at once). Console: no errors.
       history stays visible with the relay off; a topic and an answer ride in the state
       file (`Poslať môj stav`) like the rest; the partner's home shows a talk wish that
       came by file. Where: `People.svelte` talk block, `src/sync/` state file, home news.
-- [ ] F14 P3 - Body map: the head is tappable only on a ~10 px rim; the face shape lies on
+- [x] F14 4 P3 - Body map: the head is tappable only on a ~10 px rim; the face shape lies on
       its centre (`body-figure.ts` adult front: `face` drawn after `head`), so a tap on the
       head marks the face (same pattern as the shoulders under the shared limb shapes).
       Expected: head and face both reachable with a 44 px target, e.g. the face only on
       the front's lower head half, or head taps outside the face's centre.
+      Fixed (session 5): the face shape is the lower head half only, the upper half is the head.
 
 ## Finish
 `npm run check`, `npm test`, `npm run build`, `npm run e2e`, `git diff --check`;
