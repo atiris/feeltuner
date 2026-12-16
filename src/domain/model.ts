@@ -59,6 +59,10 @@ export interface Concept {
   arousal: number;
   tags: Tags;
   level: Level;
+  /** The broader feeling of the same family this one refines; absent for a family's top feelings. */
+  parent?: string;
+  /** 1-4 feelings of any family a person might confuse this one with. */
+  similar: string[];
   /** The nearest neighbor the `contrast` text compares against. */
   contrast: string;
   /** Negative concepts only: the positive concept that is a realistic next step out of it. */
@@ -66,6 +70,12 @@ export interface Concept {
   /** Optional per-concept nudge on top of the derived color. */
   shift?: Partial<Oklch>;
 }
+
+/** A section of the family ring: a family, or the body and need states. */
+export type RingSection = FamilyId | 'body';
+
+/** Levels a feeling may sit below its family: top, finer, finest. */
+export const MAX_DEPTH = 3;
 
 export type BodyKind = 'body' | 'need';
 export interface BodyState {
@@ -170,6 +180,8 @@ export interface Model {
   version: number;
   families: Family[];
   concepts: Concept[];
+  /** Every family and `body` once, around a circle by valence and arousal. */
+  ring: RingSection[];
   bodyStates: BodyState[];
   roots: { adult: string; kid: string };
   questions: Question[];
@@ -224,6 +236,38 @@ export function districtOf(model: Model, c: Concept): District | undefined {
   return model.districts.find((d) => matches(d.match, c));
 }
 
+/** The finer feelings directly below a concept, or a family's top feelings. */
+export function childrenOf(model: Model, parent: { concept: string } | { family: FamilyId }): Concept[] {
+  return 'concept' in parent
+    ? model.concepts.filter((c) => c.parent === parent.concept)
+    : model.concepts.filter((c) => c.family === parent.family && c.parent === undefined);
+}
+
+/** Feelings a person might confuse this one with, in model order of `similar`. */
+export function similarOf(model: Model, id: string): Concept[] {
+  const c = model.concepts.find((x) => x.id === id);
+  return (c?.similar ?? []).map((s) => model.concepts.find((x) => x.id === s)!);
+}
+
+/** The two sections beside one in the family ring: [previous, next]. */
+export function ringNeighbours(model: Model, section: RingSection): [RingSection, RingSection] {
+  const i = model.ring.indexOf(section);
+  if (i < 0) throw new Error(`unknown ring section "${section}"`);
+  const n = model.ring.length;
+  return [model.ring[(i - 1 + n) % n]!, model.ring[(i + 1) % n]!];
+}
+
+/** Levels below the family: 1 for a top feeling; Infinity on a cycle or a broken parent. */
+export function conceptDepth(model: Model, c: Concept): number {
+  let depth = 1;
+  for (let at = c; at.parent !== undefined; depth++) {
+    const up = model.concepts.find((x) => x.id === at.parent);
+    if (!up || depth > model.concepts.length) return Infinity;
+    at = up;
+  }
+  return depth;
+}
+
 /** Locale keys for every model text; one place so content and code agree. */
 export const textKeys = {
   family: (id: string) => [`family.${id}.name`, `family.${id}.gloss`],
@@ -235,6 +279,7 @@ export const textKeys = {
     `concept.${c.id}.aliases`,
     ...(c.level === 'core' ? [`concept.${c.id}.kid`, `concept.${c.id}.kidLabel`] : []),
   ],
+  ringBody: ['ring.body.name'],
   body: (id: string) => [`body.${id}.label`, `body.${id}.gloss`],
   question: (q: Question) => [
     `question.${q.id}.text`,
@@ -260,6 +305,7 @@ export function modelTextKeys(model: Model): string[] {
   return [
     ...model.families.flatMap((f) => textKeys.family(f.id)),
     ...model.concepts.flatMap(textKeys.concept),
+    ...textKeys.ringBody,
     ...model.bodyStates.flatMap((b) => textKeys.body(b.id)),
     ...model.questions.flatMap(textKeys.question),
     ...model.blends.flatMap((b) => textKeys.blend(b.id)),
@@ -330,7 +376,20 @@ export function modelErrors(m: Model): string[] {
     const way = m.concepts.find((o) => o.id === c.toward);
     if (c.valence < 0 && (!way || way.valence <= 0)) err(`${at}: toward "${c.toward}" is not a positive concept`);
     if (c.valence >= 0 && c.toward !== undefined) err(`${at}: toward only belongs to negative concepts`);
+    if (c.parent !== undefined) {
+      const up = m.concepts.find((o) => o.id === c.parent);
+      if (!up || up.id === c.id || up.family !== c.family) err(`${at}: parent "${c.parent}" is not a concept of its family`);
+      else if (c.level === 'core' && up.level !== 'core') err(`${at}: a core concept needs a core parent`);
+    }
+    if (conceptDepth(m, c) > MAX_DEPTH) err(`${at}: deeper than ${MAX_DEPTH} below its family, or in a parent cycle`);
+    const sim = c.similar ?? [];
+    if (sim.length < 1 || sim.length > 4 || new Set(sim).size !== sim.length) err(`${at}: needs 1-4 distinct similar`);
+    for (const id of sim) if (id === c.id || !concepts.has(id)) err(`${at}: similar "${id}" invalid`);
   }
+
+  const sections: readonly string[] = [...FAMILY_IDS, 'body'];
+  if (m.ring.length !== sections.length || !sections.every((s) => m.ring.includes(s as RingSection)))
+    err('ring must hold every family and "body" once');
 
   for (const b of m.bodyStates) {
     if (b.kind !== 'body' && b.kind !== 'need') err(`body state "${b.id}": unknown kind`);

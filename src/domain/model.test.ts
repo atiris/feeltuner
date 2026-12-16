@@ -4,9 +4,15 @@ import {
   type Audience,
   type Concept,
   type Model,
+  FAMILY_IDS,
   LEVEL_PRIOR,
+  MAX_DEPTH,
   answerFactor,
+  childrenOf,
+  conceptDepth,
   districtOf,
+  ringNeighbours,
+  similarOf,
   model,
   modelErrors,
   modelTextKeys,
@@ -64,6 +70,61 @@ describe('emotion model', () => {
     const errors = modelErrors(broken);
     expect(errors.some((e) => e.includes('unknown concept "nope"'))).toBe(true);
     expect(errors.some((e) => e.includes('bad neighbor "nowhere"'))).toBe(true);
+  });
+
+  describe('tree', () => {
+    /** Concepts reached by unfolding every family from its top feelings, kid mode keeps core only. */
+    const unfold = (keep: (c: Concept) => boolean) => {
+      const seen = new Set<string>();
+      const visit = (cs: Concept[]) => {
+        for (const c of cs.filter(keep)) {
+          seen.add(c.id);
+          visit(childrenOf(model, { concept: c.id }));
+        }
+      };
+      for (const f of FAMILY_IDS) visit(childrenOf(model, { family: f }));
+      return seen;
+    };
+
+    it('has no cycles and stays within the depth limit', () => {
+      for (const c of model.concepts) expect(conceptDepth(model, c), c.id).toBeLessThanOrEqual(MAX_DEPTH);
+    });
+
+    it('resolves every parent and similar id', () => {
+      const ids = new Set(model.concepts.map((c) => c.id));
+      for (const c of model.concepts) {
+        if (c.parent) expect(ids.has(c.parent), c.id).toBe(true);
+        expect(c.similar.length, c.id).toBeGreaterThanOrEqual(1);
+        expect(similarOf(model, c.id).every(Boolean), c.id).toBe(true);
+      }
+    });
+
+    it('never leaves a parent with a single child', () => {
+      for (const c of model.concepts) expect(childrenOf(model, { concept: c.id }).length, c.id).not.toBe(1);
+    });
+
+    it('reaches every concept by unfolding the families', () => {
+      expect(unfold(() => true).size).toBe(model.concepts.length);
+    });
+
+    it('reaches every core concept in kid mode', () => {
+      const hit = unfold((c) => c.level === 'core');
+      expect(model.concepts.filter((c) => c.level === 'core' && !hit.has(c.id)).map((c) => c.id)).toEqual([]);
+    });
+
+    it('reports a parent cycle', () => {
+      const broken: Model = structuredClone(model);
+      broken.concepts.find((c) => c.id === 'sadness')!.parent = 'dejection';
+      expect(modelErrors(broken).some((e) => e.includes('parent cycle'))).toBe(true);
+    });
+  });
+
+  it('closes the family ring with body beside loss', () => {
+    expect(model.ring).toHaveLength(FAMILY_IDS.length + 1);
+    expect(ringNeighbours(model, 'loss')).toContain('body');
+    const [first, last] = [model.ring[0]!, model.ring.at(-1)!];
+    expect(ringNeighbours(model, first)[0]).toBe(last);
+    expect(ringNeighbours(model, last)[1]).toBe(first);
   });
 
   it('has complete English text', () => {

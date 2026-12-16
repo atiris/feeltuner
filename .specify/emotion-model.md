@@ -6,7 +6,7 @@ language changes.
 
 ## Concepts
 
-About 45 concepts, each with: `id`, `family`, `valence` (-2..2), `arousal` (0..4),
+About 60 concepts, each with: `id`, `family`, `valence` (-2..2), `arousal` (0..4),
 appraisal tags (`control`: high/low, `certainty`: certain/uncertain, `focus`:
 self/act/other/situation, `time`: past/now/future, `social`: alone/public/close),
 `level` (`core` = kids and quick, `extended` = adult default, `deep`), and a color
@@ -19,7 +19,7 @@ Families (from the owner's taxonomy, each with one hue band):
 | threat | Threat and escape | neg / high | anxiety, fear, panic, worry |
 | obstacle | Obstacle and confrontation | neg / high | irritation, frustration, anger, contempt |
 | rejection | Rejection | neg / mid | disgust, aversion |
-| loss | Loss and low energy | neg / low | disappointment, sadness, boredom, hopelessness, loneliness |
+| loss | Loss and low energy | neg / low | sadness, hurt, feeling down, emptiness, despair, worthlessness |
 | social | Social self | neg-mixed / mid | embarrassment, shame, guilt, envy, jealousy |
 | approach | Approach and activation | pos / mid-high | curiosity, anticipation, joy, amusement, enthusiasm, pride |
 | calm | Calm and closeness | pos / low-mid | calm, relief, gratitude, affection, awe, hope, acceptance |
@@ -32,6 +32,35 @@ copy its grouping, wording or artwork (Daylio EULA forbids reuse).
 
 Body and need states (tired, hungry, overloaded, need to be heard) are a separate
 small set that can accompany a feeling, so tiredness is not mistaken for sadness.
+
+## Tree, similar feelings and the family ring
+
+Why: a person rarely knows the precise word first. The composer starts broad and
+unfolds finer feelings in layers (sadness -> feeling down -> emptiness), and offers
+close feelings for a quick correction when the first pick is almost right.
+
+- **Tree.** Every concept either is a top feeling of its family or names a `parent`
+  in the same family. At most three levels below the family (top -> finer ->
+  finest), never a cycle, every concept reachable by unfolding. A parent has at
+  least two children; a feeling without natural siblings stays a top feeling rather
+  than hang alone under another. Kid mode shows only `core` concepts, so every core
+  concept is a top feeling (or has a core parent). Example, loss: sadness ->
+  disappointment, grief, loneliness, hurt, feeling down; feeling down -> emptiness,
+  helplessness, hopelessness, despair, worthlessness.
+- **Feeling down** ("skleslosť") is a feeling, not a diagnosis; its texts say so and
+  its what-now points to a doctor or counselor only when it lasts. Despair and
+  worthlessness carry the same crisis pointer as hopelessness.
+- **Vulnerability** stays in the mixed family: it is open in both directions (could
+  be hurt or held), and the wounded side is `hurt`, which names it as similar.
+- **Similar** (1-4 per concept, any family): feelings a person might confuse it with
+  (emptiness ~ loneliness, feeling down; anger ~ frustration, hurt). It feeds the
+  quick correction; `contrast` stays the one neighbour the contrast text explains.
+- **Family ring.** The families sit around a circle ordered by valence and arousal so
+  neighbours feel close: threat, obstacle, rejection, social, loss, body and needs,
+  calm, connection, approach, mixed, and back to threat (surprise borders fear). A
+  section's neighbours are the two beside it. "Body and needs" is a tenth section
+  beside loss, so tiredness is pickable next to the low feelings it is often
+  mistaken for; its states stay body states, not feelings.
 
 ## Life areas (where it comes from)
 
@@ -120,3 +149,5 @@ concepts, so when the way-out feeling is not core it offers `calm`.
 | inadequacy | confidence | felt_rejected | felt_accepted |
 | felt_overlooked | felt_heard | felt_misunderstood | felt_heard |
 | betrayed | felt_safe | confusion | calm |
+| hurt | felt_heard | dejection | hope |
+| despair | hope | worthlessness | acceptance |
