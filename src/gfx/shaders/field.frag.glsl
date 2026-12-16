@@ -7,7 +7,6 @@ precision highp float;
 
 #define MAX_BALLS 64
 #define MAX_RIPPLES 8
-#define MAX_GLASS 40
 
 uniform sampler2D uBack;
 uniform sampler2D uDye;
@@ -21,8 +20,8 @@ uniform vec4 uLab[MAX_BALLS];  // OKLab L (negated for faint water), a, b, stret
 uniform int uRippleCount;
 uniform vec4 uRipple[MAX_RIPPLES]; // x, y, age 0..1, reach
 uniform float uDyeAmt;
-uniform int uGlassCount;
-uniform vec4 uGlass[MAX_GLASS]; // x, y, radius, floor(stretch * 100) + seed * 0.99
+uniform sampler2D uGlassMap; // see glass.frag.glsl
+uniform float uReach;         // the glass map's largest lens offset, canvas px
 
 out vec4 outColor;
 
@@ -49,42 +48,17 @@ vec3 backAt(vec2 px) {
   return texture(uBack, px / uRes).rgb;
 }
 
-// Water on the glass, under the pools: each drop a small lens with an irregular outline,
-// heavier at the bottom and drawn out upward while it slides. Bright and warm, no sparkle.
+// Water on the glass, under the pools: one texel of the glass map says where the drop's
+// lens looks and how it is lit. Bright and warm, no sparkle.
 vec3 glassOver(vec3 col, vec2 frag) {
-  for (int i = 0; i < MAX_GLASS; i++) {
-    if (i >= uGlassCount) break;
-    vec4 g = uGlass[i];
-    float r = g.z;
-    vec2 q = frag - g.xy;
-    float stretch = floor(g.w) / 100.0;
-    if (abs(q.x) > r * 1.3 || q.y < -r * 1.3 || q.y > r * (1.3 + 3.0 * stretch)) continue;
-    float seed = fract(g.w) / 0.99 * 6.2832;
-    vec2 p = vec2(q.x * (1.0 + stretch * 0.4), q.y > 0.0 ? q.y / (1.0 + stretch * 3.0) : q.y);
-    float len = length(p);
-    float a = atan(p.y, p.x);
-    float rr = r * (1.0 + 0.06 * sin(2.0 * a + seed) + 0.04 * sin(3.0 * a + seed * 2.7) - 0.07 * sin(a));
-    float e = len - rr;
-    if (e > 1.0) continue;
-    float u = clamp(len / rr, 0.0, 1.0);
-    vec2 dir = len > 1e-3 ? p / len : vec2(0.0);
-    // A lens: a flipped, wider view of what lies around the drop, a little lighter and warm.
-    vec3 seen = backAt(g.xy - q * 2.6 + vec2(0.0, r * 0.6)) * 1.07 + vec3(0.05, 0.035, 0.0);
-    // Dark band inside the edge, deeper at the bottom where the light bends away.
-    seen *= 1.0 - smoothstep(0.6, 1.0, u) * (0.14 + 0.08 * max(-dir.y, 0.0));
-    // A warm rim of light on the upper left.
-    float lit = max(dot(dir, vec2(-0.6, 0.8)), 0.0);
-    seen += vec3(1.0, 0.93, 0.78) * smoothstep(0.78, 0.95, u) * (1.0 - smoothstep(0.95, 1.0, u)) * lit * 0.18;
-    // Caustic low inside: the light the drop gathers.
-    vec2 cq = p / rr - vec2(0.12, -0.5);
-    seen += vec3(1.0, 0.95, 0.82) * exp(-dot(cq, cq) * 10.0) * 0.08;
-    // A dim specular, only on the larger drops.
-    vec2 sq = p / rr - vec2(-0.32, 0.42);
-    seen += exp(-dot(sq, sq) * 70.0) * 0.12 * smoothstep(7.0, 10.0, r / uPx);
-    // Unobtrusive: the drop only half replaces what lies behind it.
-    col = mix(col, seen, clamp(0.5 - e, 0.0, 1.0) * 0.55);
-  }
-  return col;
+  vec4 g = texture(uGlassMap, frag / uRes);
+  if (g.a <= 0.0) return col;
+  vec2 off = (g.rg * 2.0 - 1.0) * uReach;
+  float light = g.b - 0.5;
+  // A lens, a little lighter and warm; the band darkens it, rim and caustic add warm light.
+  vec3 seen = (backAt(frag + off) * 1.07 + vec3(0.05, 0.035, 0.0)) * (1.0 + min(light, 0.0));
+  seen += vec3(1.0, 0.94, 0.8) * max(light, 0.0);
+  return mix(col, seen, g.a);
 }
 
 void main() {

@@ -4,6 +4,7 @@ import { DropPass } from './drop';
 import { hitsDrop, type DropParams, type DropPlacement } from './drop-params';
 import { WATER, type Field } from './field';
 import { FieldPass } from './field-pass';
+import { GlassPass } from './glass-pass';
 import { MAX_GLASS, type Glass } from './glass';
 import {
   RenderLoop,
@@ -103,6 +104,7 @@ export function createGlStage(
   let backdrop: Backdrop;
   let dropPass: DropPass;
   let fieldPass: FieldPass;
+  let glassPass: GlassPass;
   let swirl: Swirl;
   let scene: Target | null = null;
   let pourTimer = 0;
@@ -114,6 +116,7 @@ export function createGlStage(
     backdrop = new Backdrop(gl, colors);
     dropPass = new DropPass(gl);
     fieldPass = new FieldPass(gl);
+    glassPass = new GlassPass(gl);
     swirl = new Swirl(gl);
   };
 
@@ -151,10 +154,11 @@ export function createGlStage(
     for (const e of field.drain()) bigMoment(e.x, e.y, e.r, e.lab);
     const back = backdrop.render(width, height, time);
     const dye = swirl.step(dt, width, height);
+    const wet = glassPass.render(width, height, px, glass.drops);
     // The glass is never empty, so the field pass always runs.
     scene = ensureTarget(gl, scene, width, height);
     bindTarget(gl, scene);
-    fieldPass.render(back, dye, swirl.amount(), width, height, px, time, field, glass.drops);
+    fieldPass.render(back, dye, swirl.amount(), width, height, px, time, field, wet);
     bindTarget(gl, null, canvas);
     dropPass.render(scene.tex, width, height, px, place, params, body.shape());
 
@@ -278,6 +282,7 @@ export function createGlStage(
       backdrop.destroy();
       dropPass.destroy();
       fieldPass.destroy();
+      glassPass.destroy();
       swirl.destroy();
       if (scene) deleteTarget(gl, scene);
       probeDone?.([]);

@@ -55,7 +55,7 @@ Touches: `src/gfx/shaders/backdrop.frag.glsl`, `src/gfx/shaders/drop.frag.glsl`,
       straight, slight wander) on own 3-12 s timers and condense again at the pond top.
       Found: Home proxies `pools` (`$state`), so `pools === CLEAR_DROPS` never held and
       the old drift never ran on Home; now a flag. Static draws still faint drops.
-- [ ] Budget (regression found): e2e `dock` and `field` time out under 4 workers on
+- [x] Budget (regression found): e2e `dock` and `field` time out under 4 workers on
       headless software GL (they pass alone; pass with the glass stashed) - the 40-drop
       loop per pixel is too dear there. Fix: a glass map pass (`src/gfx/glass-pass.ts`)
       renders the loop into a cached RGBA8 target only when the glass changed (active,
@@ -64,6 +64,14 @@ Touches: `src/gfx/shaders/backdrop.frag.glsl`, `src/gfx/shaders/drop.frag.glsl`,
       texel and samples `backAt(frag + offset)`. Then `high` 60 fps desktop and mid
       phone, `low` half the drops, idle still sleeps. Measured before the fix: 390x844
       with 4x CPU throttle, median frame 6.1 ms, no long tasks (GPU browser).
+      Done: the map is full canvas size (one texel per field pixel, no filtering
+      blur); it redraws when the packed drop uniforms or the size differ from the last
+      draw (no glass API needed, covers count, fit, slides; a restored context builds a
+      fresh pass). Overlapping drops: the texel keeps the one that covers most (they
+      merge soon anyway). Reach GLASS_REACH 200 CSS px (largest offset ~190 at the
+      biggest stretched drop); the light is one signed scalar with one warm tint, so
+      the white specular is now warm-white. dock + field + drop + home e2e pass with
+      4 workers (10/10, 44 s).
 - [x] Spec: rain-on-glass line in `.specify/liquid-interaction.md` updated.
 - [ ] Checks: `npm run check`, `src/gfx` unit tests, Playwright MCP both viewports,
       a performance trace on 390x844 with 4x CPU throttle (no long tasks from the field).
