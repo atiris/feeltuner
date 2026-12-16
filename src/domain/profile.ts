@@ -8,8 +8,14 @@ export type ProfileKind = 'owner' | 'adult' | 'child' | 'guest';
 export type ProfileLevel = 'core' | 'full';
 
 /** Parts of the app a profile can switch off; each hides its own UI. */
-export const FEATURES = ['sharing', 'areas', 'intimate', 'family', 'sound', 'reminders'] as const;
+export const FEATURES = ['sharing', 'areas', 'sex', 'family', 'sound', 'reminders'] as const;
 export type Feature = (typeof FEATURES)[number];
+/** Features that stay off until a profile switches them on (`Profile.on`); the rest are on until switched off. */
+export const OPT_IN_FEATURES: readonly Feature[] = ['sex'];
+
+/** Whether a profile has a feature on. */
+export const hasFeature = (p: Pick<Profile, 'on' | 'off'>, feature: Feature): boolean =>
+  OPT_IN_FEATURES.includes(feature) ? !!p.on?.includes(feature) : !p.off?.includes(feature);
 
 export interface PinRecord {
   /** Base64 salt and PBKDF2 hash of the PIN. */
@@ -40,6 +46,8 @@ export interface Profile {
   shareDefault?: ShareLevel;
   /** Features the profile switched off; everything is on when unset. */
   off?: Feature[];
+  /** Opt-in features the profile switched on (`OPT_IN_FEATURES`); none when unset. */
+  on?: Feature[];
   /** The areas the day record rates (`dayAreasOf`); the defaults when unset. */
   dayAreas?: DayArea[];
   createdAt: number;

@@ -1,11 +1,18 @@
 import { getDb } from '../data/db';
+import { saveDaySex } from '../data/daysex';
+import { saveIntimate } from '../data/intimate';
+import { savePartner } from '../data/partner';
+import { deletePrivate } from '../data/private-store';
+import { intimateEntry, type IntimateEntry } from '../domain/intimate';
+import { partnerEntry, type PartnerEntry } from '../domain/partner';
 import { saveRecord, setEntryDeleted } from '../data/entries';
 import { bodyEntryData, type BodyLog } from '../domain/composer';
-import { dayRecord, type DayRating } from '../domain/day';
+import { dayRecord, SEX_AREA, type DayRating } from '../domain/day';
 import { moodOf, type Entry, type Feeling } from '../domain/entry';
 import { cleanAtmosphere, type Circle, type CircleLog } from '../domain/people';
 import { cleanNeeds } from '../domain/share';
 import { dock } from './dock-state.svelte';
+import { featureOn } from './profile-state.svelte';
 import { t } from './i18n.svelte';
 import { saveRewarded } from './reward-state.svelte';
 import { activeId } from './session.svelte';
@@ -89,8 +96,42 @@ export async function logCircle(kind: Circle, log: CircleLog, feelings: Feeling[
  * no undo (it would take the earlier rating with it). Throws when the save fails.
  */
 export async function logDay(day: string, ratings: readonly DayRating[]): Promise<Entry> {
-  const entry = dayRecord(activeId(), day, ratings, Date.now());
-  await saveRecord(await getDb(), entry);
+  const db = await getDb();
+  // The sex rating is private: it is stored sealed apart from the plain day record.
+  const sex = ratings.find((r) => r.area === SEX_AREA);
+  if (sex || featureOn('sex')) await saveDaySex(db, activeId(), day, sex);
+  const entry = dayRecord(activeId(), day, ratings.filter((r) => r.area !== SEX_AREA), Date.now());
+  await saveRecord(db, entry);
   showToast({ message: t('log.day'), undo: null });
+  return entry;
+}
+
+/** Undo of a private record: it has no entry row, so the record itself goes. */
+const undoPrivate = (id: string) => ({
+  label: t('toast.undo'),
+  run: async () => deletePrivate(await getDb(), id),
+});
+
+/**
+ * Saves a partner record: private, sealed with the profile key, no reward and no drop mood.
+ * Throws when the save fails or the profile is locked.
+ */
+export async function logPartner(log: {
+  miss: readonly unknown[];
+  give: readonly unknown[];
+  atmosphere: number | null;
+  feelings: readonly Feeling[];
+}): Promise<PartnerEntry> {
+  const entry = partnerEntry(crypto.randomUUID(), Date.now(), log);
+  await savePartner(await getDb(), activeId(), entry);
+  showToast({ message: t('log.partner'), undo: undoPrivate(entry.id) });
+  return entry;
+}
+
+/** Saves an intimate record: private, sealed with the profile key, no reward and no drop mood. */
+export async function logIntimate(log: { desire?: unknown; activity?: unknown; satisfaction?: unknown }): Promise<IntimateEntry> {
+  const entry = intimateEntry(crypto.randomUUID(), Date.now(), log);
+  await saveIntimate(await getDb(), activeId(), entry);
+  showToast({ message: t('log.intimate'), undo: undoPrivate(entry.id) });
   return entry;
 }

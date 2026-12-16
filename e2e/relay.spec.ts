@@ -2,7 +2,7 @@ import { spawn, type ChildProcess } from 'node:child_process';
 import { existsSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { expect, gotoMe, gotoSettings, logFeeling, test, type Page } from './fixtures';
+import { expect, gotoSettings, logFeeling, test, type Page } from './fixtures';
 
 // The relay is the private sibling repository; without it (or its .env) this spec skips.
 const SERVER = resolve('..', 'feeltuner-server');
@@ -151,7 +151,7 @@ test('a share made offline reaches the partner once the phone is back online', a
   await context.close();
 });
 
-test('a flagged entry and one diary note reach the partner without a send tap', async ({ page: a, browser }, info) => {
+test('a flagged entry reaches the partner without a send tap', async ({ page: a, browser }, info) => {
   test.skip(!ready, 'needs ../feeltuner-server with a .env');
   const url = await startRelay(info.project.name === 'mobile' ? 8795 : 8796);
   const context = await browser.newContext({ baseURL: info.project.use.baseURL, viewport: a.viewportSize() });
@@ -179,23 +179,6 @@ test('a flagged entry and one diary note reach the partner without a send tap', 
   await b.reload();
   await expect(b.locator('.peer').filter({ hasText: 'Alex' }).locator('.talk')).toBeVisible({ timeout: 15_000 });
 
-  // One diary note goes to Bea only; it arrives with its text.
-  await gotoMe(a);
-  await a.locator('[data-profile="default"]').getByRole('button', { name: 'Set a PIN' }).click();
-  for (const d of '24682468') await a.getByTestId('pin-pad').getByRole('button', { name: d, exact: true }).click();
-  await gotoSettings(a);
-  await a.getByTestId('open-intimate').click();
-  await a.getByTestId('intimate-new').click();
-  await a.locator('textarea').fill('thank you for tonight');
-  await a.getByRole('button', { name: 'Save entry' }).click();
-  await a.getByTestId('intimate-share').click();
-  await a.getByTestId('intimate-share-to').getByRole('button', { name: 'Bea' }).click();
-  await a.getByTestId('intimate-send').click();
-  await expect(a.getByText('Sent to Bea.')).toBeVisible();
-
-  await b.reload();
-  await expect(b.getByTestId('note-msg')).toBeVisible({ timeout: 15_000 });
-  await expect(b.locator('.peer').filter({ hasText: 'Alex' })).toContainText('thank you for tonight');
   await context.close();
 });
 

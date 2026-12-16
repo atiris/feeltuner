@@ -84,6 +84,30 @@ Design decided (first session of step 2; only `RELATIONSHIP_NEEDS`, `cleanRelati
 - Two sessions: 2a = domain, data, advice, feature switch, sharing wire, removal of the
   old view, unit tests; 2b = composer UI, journal list, day area, e2e, Playwright check,
   specs, review subagent. Mark each bullet below when its part is done.
+- **2a done** (npm run check and all unit tests green): `domain/partner.ts`,
+  rewritten `domain/intimate.ts`, `data/partner.ts`, `data/daysex.ts`, `PRIVATE_KINDS` =
+  intimate, partner, daysex; `ENTRY_KINDS` lost `partner`; `RECORD_KINDS` and
+  `offeredKinds(kid, sandbox, guest, sex)`; `Profile.on` + `hasFeature` +
+  `OPT_IN_FEATURES`, backup keeps `on`/`off`; `dayAreasOf(chosen, sex)`,
+  `offeredDayAreas(sex)`; `logDay` splits the sex rating into `daysex`, `openDay` merges it
+  back (Patterns shows no sex line); `logPartner`/`logIntimate` in `record-log.ts`;
+  TalkBody `note` -> `{type:'record', record:'partner'|'intimate', ...}` (no text),
+  `People.svelte` renders it; `partnerGaps`, `SupportInput.partnerNeeds`, reason `partner`
+  (ranked above `area`), `WhatNow` loads the records, `SupportCards` names the need; locales
+  (`relneed.*` + gloss, `me.feature.sex*`, `people.record*`, `log.partner/intimate`,
+  `composer.kind.partner/intimate`); `Intimate.svelte`, route, `ShareSettings` link,
+  `e2e/intimate.spec.ts` and the diary note half of the relay e2e removed; `wipeIntimate`
+  dropped (nothing used it). Decisions: the reason hit applies to any scenario whose
+  triggers name the `partner` area, not to two hard-coded ids; `partnerGaps` ties break in
+  canonical need order.
+- **2b open**: `kindsOffered()` in `composer-state.svelte.ts` carries a `// TEMP` filter
+  that hides `partner` and `intimate` until their composer steps exist (remove it with
+  them); `PartnerRecord.svelte` and `IntimateRecord.svelte` with `composer.partner`
+  state and `composer.say.partner.*` texts; the private-records list (delete, share) at
+  the top of `JournalEntries`, with the share flow (`sendTalk` `type:'record'`, the relay
+  adapter) and a relay e2e for it; Fine-tuning day area with sex on; e2e, Playwright check,
+  specs (`product.md`, `privacy-sharing.md`, `home-and-records.md`, `wellbeing.md`), help
+  texts, review subagent.
 - [ ] "Love languages" become **Relationship needs** (sk "Vzťahové potreby") in code,
       texts and specs. New set `RELATIONSHIP_NEEDS` in `src/domain/share.ts`: `words`,
       `time_together`, `touch`, `help`, `gifts_attention`, `closeness`, `romance`,

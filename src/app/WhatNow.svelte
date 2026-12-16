@@ -3,7 +3,10 @@
   import { getDb } from '../data/db';
   import { activeId } from './session.svelte';
   import { listEntries, listRecords, updateEntry } from '../data/entries';
+  import { listPartner } from '../data/partner';
   import { risingTension, type Circle } from '../domain/people';
+  import { partnerGaps } from '../domain/partner';
+  import type { RelationshipNeed } from '../domain/share';
   import { cleanAreas } from '../domain/area';
   import { blendOf, type Entry } from '../domain/entry';
   import { model, type Goal } from '../domain/model';
@@ -37,6 +40,7 @@
   let current = $state<Entry | undefined>(untrack(() => entry));
   let all = $state<Entry[]>([]);
   let rising = $state<Circle[]>([]);
+  let gaps = $state<RelationshipNeed[]>([]);
   let historyLoaded = $state(false);
   let active = $state(untrack(() => district ?? concepts[0] ?? ''));
   let tab = $state<'me' | 'close'>(untrack(() => (aboutChild ? 'close' : 'me')));
@@ -66,6 +70,7 @@
     districtId: kind === 'district' ? active : null,
     history: merged,
     risingTension: rising,
+    partnerNeeds: tab === 'me' ? gaps : [],
     audience: tab === 'me' ? 'self' : child ? 'child' : 'close',
   });
   // The rules answer at once; a valid model answer for the same input replaces them when it arrives.
@@ -95,6 +100,8 @@
         const profile = current?.profileId ?? activeId();
         all = await listEntries(db, profile);
         rising = risingTension(await listRecords(db, profile), Date.now());
+        // Partner records are sealed: while the profile is locked there is nothing to read.
+        gaps = partnerGaps(await listPartner(db, profile).catch(() => []), Date.now());
       } catch {
         all = [];
       }
@@ -225,7 +232,7 @@
   {/if}
 
   {#key `${tab}.${child}.${active}`}
-    <SupportCards result={support} />
+    <SupportCards result={support} partnerNeed={gaps[0]} />
   {/key}
   {/if}
 

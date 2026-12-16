@@ -59,6 +59,8 @@ describe('day records', () => {
   it('always rates overall first, then the chosen areas in their order', () => {
     expect(dayAreasOf(undefined)).toEqual(['overall', 'partner', 'kids', 'work', 'around']);
     expect(dayAreasOf(['me', 'work', 'bogus'])).toEqual(['overall', 'work', 'me']);
+    expect(dayAreasOf(['sex', 'work'])).toEqual(['overall', 'work']);
+    expect(dayAreasOf(['sex', 'work'], true)).toEqual(['overall', 'work', 'sex']);
   });
 
   it('draws a line per rated area, oldest day first, deleted days left out', () => {

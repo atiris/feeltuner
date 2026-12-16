@@ -30,7 +30,6 @@
     '': () => import('./Home.svelte'),
     sandbox: () => import('./Sandbox.svelte'),
     lab: () => import('./Lab.svelte'),
-    intimate: () => import('./Intimate.svelte'),
     people: () => import('./People.svelte'),
     journal: () => import('./Journal.svelte'),
     help: () => import('./Help.svelte'),
@@ -88,7 +87,6 @@
     settings: 'nav.settings',
     help: 'nav.help',
     lab: 'lab.title',
-    intimate: 'intimate.title',
     people: 'people.title',
     collection: 'nav.collection',
   };

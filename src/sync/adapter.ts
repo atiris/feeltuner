@@ -37,7 +37,7 @@ export interface SyncAdapter {
   /** A readable-free push: "something new from me" or "I want to talk". False when unavailable. */
   notify(profileId: string, peer: Peer, event: 'state' | 'talk'): Promise<boolean>;
   /** Sends a talk request or answer to one paired person and stores it; null when unavailable. */
-  sendTalk(profileId: string, peer: Peer, body: Extract<TalkBody, { type: 'ask' | 'answer' | 'note' }>): Promise<TalkMessage | null>;
+  sendTalk(profileId: string, peer: Peer, body: Extract<TalkBody, { type: 'ask' | 'answer' | 'record' }>): Promise<TalkMessage | null>;
   /** Asks one paired person for help right now. False when unavailable. */
   callForHelp(profileId: string, peer: Peer): Promise<boolean>;
 }

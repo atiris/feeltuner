@@ -17,17 +17,19 @@ import {
   type RecordKind,
   type SourceId,
 } from '../domain/composer';
-import { dayKeyOf, type DayArea, type DayRating } from '../domain/day';
+import { cleanRatings, dayKeyOf, type DayArea, type DayRating } from '../domain/day';
 import { emptyCircleLog, type CircleLog, type CircleStep } from '../domain/people';
 import type { AreaId, PlaceId } from '../domain/area';
 import type { FilterId } from '../domain/filter';
 import { getDb } from '../data/db';
 import { getDay } from '../data/entries';
+import { getDaySex } from '../data/daysex';
 import { composerLayout, type ComposerLayout } from './composer-math';
 import type { Insets } from './dock-math';
 import { currentRoute, openRoute } from './router.svelte';
 import { dock, markOpened } from './dock-state.svelte';
-import { activeId } from './session.svelte';
+import { featureOn } from './profile-state.svelte';
+import { activeId, isGuest } from './session.svelte';
 import { conceptLab, currentStage, field, gfx } from './stage.svelte';
 import { familyLab, type Lab } from '../gfx/color';
 
@@ -88,7 +90,9 @@ export const composer = $state<{
 });
 
 /** The record types this composer offers. */
-export const kindsOffered = (): readonly RecordKind[] => offeredKinds(dock.kids, composer.sandbox);
+// TEMP: the composer steps of the private records land in plan 55 step 2b; until then they are not offered.
+export const kindsOffered = (): readonly RecordKind[] =>
+  offeredKinds(dock.kids, composer.sandbox, isGuest(), featureOn('sex')).filter((k) => k !== 'partner' && k !== 'intimate');
 
 const layout = $derived(
   composerLayout(composer.screen.vw, composer.screen.vh, gfx.params.radius, composer.screen.safe, kindsOffered().length),
@@ -202,8 +206,12 @@ export function pourMarked(): boolean {
 export async function openDay(key: string): Promise<void> {
   composer.day = { key, ratings: [], note: null };
   try {
-    const saved = await getDay(await getDb(), activeId(), key);
-    if (composer.day.key === key && !composer.day.ratings.length && saved?.ratings) composer.day.ratings = saved.ratings;
+    const db = await getDb();
+    const saved = await getDay(db, activeId(), key);
+    // The private sex rating rejoins the plain ones only while the profile is open.
+    const sex = featureOn('sex') ? await getDaySex(db, activeId(), key).catch(() => undefined) : undefined;
+    const ratings = cleanRatings([...(saved?.ratings ?? []), ...(sex ? [sex] : [])]);
+    if (composer.day.key === key && !composer.day.ratings.length) composer.day.ratings = ratings;
   } catch {
     // Storage unavailable: the day starts empty.
   }

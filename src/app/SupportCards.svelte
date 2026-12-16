@@ -5,10 +5,14 @@
 
   interface Props {
     result: Suggestion;
+    /** The relationship need the `partner` reason names. */
+    partnerNeed?: string;
   }
-  let { result }: Props = $props();
+  let { result, partnerNeed }: Props = $props();
 
   const msg = (key: string): string => t(key as MessageKey);
+  const reason = (code: string): string =>
+    msg(`support.reason.${code}`).replace('{need}', partnerNeed ? msg(`relneed.${partnerNeed}`).toLowerCase() : '');
 
   let openId = $state<string | null>(null);
   let step = $state(1);
@@ -50,7 +54,7 @@
         {#each result.scenarioIds as id, i (id)}
           <li class="card">
             <strong>{msg(`support.${id}.name`)}</strong>
-            <p class="muted">{msg(`support.reason.${result.reasonCodes[i]}`)}</p>
+            <p class="muted">{reason(result.reasonCodes[i]!)}</p>
             <button type="button" class="btn soft small" onclick={() => open(id)} data-scenario={id}>
               {t('support.start')}
             </button>

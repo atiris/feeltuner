@@ -11,7 +11,7 @@
   import { t, type MessageKey } from './i18n.svelte';
   import LiquidToggle from './LiquidToggle.svelte';
   import Profiles from './Profiles.svelte';
-  import { OFFERED_DAY_AREAS, dayAreasOf } from '../domain/day';
+  import { dayAreasOf, offeredDayAreas } from '../domain/day';
   import { chooseDayArea, chooseFeature, featureOn } from './profile-state.svelte';
   import { activeId, isGuest, session } from './session.svelte';
   import { dock } from './dock-state.svelte';
@@ -33,7 +33,7 @@
     if (await addPerson(newName, newCircle, newRole)) newName = '';
   }
 
-  const dayAreas = $derived(dayAreasOf(session.profile.dayAreas));
+  const dayAreas = $derived(dayAreasOf(session.profile.dayAreas, featureOn('sex')));
   const name = $derived(session.profile.id === OWNER_ID && !session.profile.name ? t('profiles.me') : session.profile.name);
 
   /** What the journal says about the profile: entries, the feelings logged most, the district it stands in. */
@@ -113,14 +113,14 @@
           onchange={(on) => void setFeature(feature, on)}
         />
       </div>
-      {#if feature === 'intimate' && featureOn(feature) && !session.profile.pin}
-        <p class="muted" data-testid="intimate-plain">{t('me.feature.intimate.plain')}</p>
+      {#if feature === 'sex' && featureOn(feature) && !session.profile.pin}
+        <p class="muted" data-testid="sex-plain">{t('me.feature.sex.plain')}</p>
       {/if}
     {/each}
     <p class="label">{t('me.dayAreas')}</p>
     <p class="muted">{t('me.dayAreas.hint')}</p>
     <div class="chips" data-testid="me-day-areas">
-      {#each OFFERED_DAY_AREAS as area (area)}
+      {#each offeredDayAreas(featureOn('sex')) as area (area)}
         {@const on = dayAreas.includes(area)}
         <button
           type="button"

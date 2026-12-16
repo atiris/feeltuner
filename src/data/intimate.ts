@@ -14,12 +14,3 @@ export async function listIntimate(db: Db, profileId: string): Promise<IntimateE
 }
 
 export const deleteIntimate = deletePrivate;
-
-/** Erases every intimate entry of a profile. */
-export async function wipeIntimate(db: Db, profileId: string): Promise<void> {
-  const tx = db.transaction('private', 'readwrite');
-  for (const rec of await tx.store.getAll()) {
-    if (rec.profileId === profileId && rec.kind === 'intimate') await tx.store.delete(rec.id);
-  }
-  await tx.done;
-}

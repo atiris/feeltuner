@@ -5,11 +5,12 @@ import { needsSafetyCard, usuallyHelps } from './whatnow';
 
 import { cleanAreas, type AreaId } from './area';
 import type { Circle } from './people';
+import type { RelationshipNeed } from './share';
 
 /** The life areas a circle's tension speaks for. */
 const CIRCLE_AREAS: Record<Circle, readonly AreaId[]> = { family: ['family'], around: ['work', 'friends'] };
 
-export type ReasonCode = 'helped' | 'strong' | 'feeling' | 'body' | 'area' | 'family' | 'district' | 'general';
+export type ReasonCode = 'helped' | 'strong' | 'feeling' | 'body' | 'area' | 'partner' | 'family' | 'district' | 'general';
 export type Urgency = 'none' | 'gentle' | 'safety';
 
 export interface SupportInput {
@@ -25,6 +26,11 @@ export interface SupportInput {
   districtId: string | null;
   /** Circles whose tension has been rising lately (`risingTension`); never a name. */
   risingTension?: readonly Circle[];
+  /**
+   * Relationship needs missed again and again lately (`partnerGaps`), most often first. Rules
+   * only: it never reaches the model prompt.
+   */
+  partnerNeeds?: readonly RelationshipNeed[];
   /** Past entries carrying "did it help?" taps. */
   history: readonly Entry[];
   audience: SupportFor;
@@ -97,6 +103,7 @@ export function reasonHits(s: Scenario, input: SupportInput, m: Model = defaultM
   if (t.areas?.some((id) => input.areas.includes(id))) hits.push([3, 'area']);
   const tense: readonly string[] = (input.risingTension ?? []).flatMap((c) => CIRCLE_AREAS[c]);
   if (t.areas?.some((id) => tense.includes(id))) hits.push([2, 'area']);
+  if (t.areas?.includes('partner') && input.partnerNeeds?.length) hits.push([2.5, 'partner']);
   if (t.areasOften && areaCountThisWeek(input, t.areasOften.areas) >= t.areasOften.min) hits.push([2.5, 'area']);
   if (input.districtId && t.districts?.includes(input.districtId)) hits.push([1.5, 'district']);
 
@@ -114,7 +121,7 @@ function score(s: Scenario, input: SupportInput, m: Model): Scored | null {
   const hits = reasonHits(s, input, m);
   if (!hits.length) return null;
   const total = hits.reduce((sum, [w]) => sum + w, 0);
-  const order: ReasonCode[] = ['helped', 'strong', 'feeling', 'body', 'area', 'family', 'district', 'general'];
+  const order: ReasonCode[] = ['helped', 'strong', 'feeling', 'body', 'partner', 'area', 'family', 'district', 'general'];
   const reason = order.find((r) => hits.some(([, code]) => code === r)) ?? 'general';
   return { scenario: s, score: total, reason };
 }

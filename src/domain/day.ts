@@ -7,11 +7,11 @@ export type DayArea = (typeof DAY_AREAS)[number];
 /** What a profile rates when it has not chosen in Fine-tuning. */
 export const DEFAULT_DAY_AREAS: readonly DayArea[] = ['overall', 'partner', 'kids', 'work', 'around'];
 
-/** Areas offered only once "record sex" exists (plan 55). */
-const LATER_AREAS: readonly DayArea[] = ['sex'];
+/** The area that exists only with "record sex" on; its rating is private. */
+export const SEX_AREA: DayArea = 'sex';
 
 /** The areas Fine-tuning offers to choose from. */
-export const OFFERED_DAY_AREAS: readonly DayArea[] = DAY_AREAS.filter((a) => !LATER_AREAS.includes(a));
+export const offeredDayAreas = (sex: boolean): readonly DayArea[] => DAY_AREAS.filter((a) => sex || a !== SEX_AREA);
 
 export const DAY_VALUE_MAX = 9;
 export const DAY_NOTE_MAX = 280;
@@ -95,9 +95,9 @@ export function cleanRatings(raw: unknown): DayRating[] {
 /** A day is complete once it has an overall digit. */
 export const hasOverall = (ratings: readonly DayRating[]): boolean => ratings.some((r) => r.area === 'overall');
 
-/** The profile's chosen areas, valid and with `overall` first; the defaults when none are set. */
-export function dayAreasOf(chosen: readonly unknown[] | undefined): DayArea[] {
-  const list = (chosen ?? DEFAULT_DAY_AREAS).filter(isDayArea);
+/** The profile's chosen areas, valid and with `overall` first; the defaults when none are set; `sex` only when on. */
+export function dayAreasOf(chosen: readonly unknown[] | undefined, sex = false): DayArea[] {
+  const list = (chosen ?? DEFAULT_DAY_AREAS).filter(isDayArea).filter((a) => sex || a !== SEX_AREA);
   return ['overall', ...DAY_AREAS.filter((a) => a !== 'overall' && list.includes(a))];
 }
 

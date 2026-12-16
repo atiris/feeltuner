@@ -1,5 +1,5 @@
-import { cutText } from '../domain/entry';
-import { clampRating } from '../domain/intimate';
+import { intimateEntry, type IntimateActivity } from '../domain/intimate';
+import { cleanRelationshipNeeds, type RelationshipNeed } from '../domain/share';
 import { envelopeSender, openFrom, sealFor, unb64url } from '../sync/crypto';
 import type { Db } from './db';
 import { getIdentity, type Peer } from './peers';
@@ -19,8 +19,13 @@ export type TalkBody =
   | { type: 'answer'; replyTo: string; answer: TalkAnswer }
   /** "I need you now." */
   | { type: 'help' }
-  /** One diary note for this person only; the sender keeps no copy of its content. */
-  | { type: 'note'; text: string; closeness: number; desire: number };
+  /** One private record shared with this person only; no text, and the sender keeps no copy of its content. */
+  | ({ type: 'record' } & SharedRecord);
+
+/** What of a private record travels: the needs of a partner record, the ratings of an intimate one. */
+export type SharedRecord =
+  | { record: 'partner'; miss: RelationshipNeed[]; give: RelationshipNeed[] }
+  | { record: 'intimate'; desire?: number; satisfaction?: number; activity?: IntimateActivity };
 
 /** A talk message as one profile stores it. */
 export type TalkMessage = TalkBody & {
@@ -51,8 +56,13 @@ function readBody(raw: unknown): (TalkBody & { msgId: string; time: number }) | 
   if (typeof r.id !== 'string' || !ID_RE.test(r.id) || typeof r.time !== 'number' || !Number.isFinite(r.time)) return null;
   const base = { msgId: r.id, time: r.time };
   if (r.type === 'help') return { ...base, type: 'help' };
-  if (r.type === 'note' && typeof r.text === 'string' && typeof r.closeness === 'number' && typeof r.desire === 'number') {
-    return { ...base, type: 'note', text: cutText(r.text), closeness: clampRating(r.closeness), desire: clampRating(r.desire) };
+  if (r.type === 'record' && r.record === 'partner') {
+    const list = (v: unknown): RelationshipNeed[] => cleanRelationshipNeeds(Array.isArray(v) ? v : []);
+    return { ...base, type: 'record', record: 'partner', miss: list(r.miss), give: list(r.give) };
+  }
+  if (r.type === 'record' && r.record === 'intimate') {
+    const { id: _id, time: _time, ...shared } = intimateEntry('', 0, r);
+    return { ...base, type: 'record', record: 'intimate', ...shared };
   }
   if (r.type === 'ask') {
     const topic = typeof r.topic === 'string' ? r.topic.trim().slice(0, TOPIC_MAX) : '';
@@ -111,7 +121,8 @@ export async function sealTalk(
   now = Date.now(),
 ): Promise<{ message: TalkMessage; bytes: Uint8Array<ArrayBuffer> }> {
   const msgId = crypto.randomUUID();
-  const kept: TalkBody = body.type === 'note' ? { type: 'note', text: '', closeness: 1, desire: 1 } : body;
+  const kept: TalkBody =
+    body.type !== 'record' ? body : body.record === 'partner' ? { type: 'record', record: 'partner', miss: [], give: [] } : { type: 'record', record: 'intimate' };
   const message: TalkMessage = { ...kept, id: storeId(profileId, msgId), msgId, profileId, peerId: peer.peerId, dir: 'out', time: now };
   const plain = new TextEncoder().encode(JSON.stringify({ ...body, id: msgId, time: now }));
   return { message, bytes: await sealFor(await getIdentity(db, profileId), unb64url(peer.publicKey), plain) };

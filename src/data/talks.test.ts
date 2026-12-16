@@ -123,15 +123,24 @@ describe('talk messages', () => {
     expect(await receiveTalk(a, 'p', reply.bytes)).toMatchObject({ kind: 'talk', message: { answer: 'coming' } });
   });
 
-  it('delivers a diary note and keeps none of its content on the sender', async () => {
+  it('delivers one private record and keeps none of its content on the sender', async () => {
     const [a, b] = [await openDb('t-talk-f'), await openDb('t-talk-g')];
     await pair(a, b);
     const [toB] = await listPeers(a, 'p');
     if (!toB) throw new Error('not paired');
-    const sent = await sealTalk(a, 'p', toB, { type: 'note', text: 'thank you', closeness: 9, desire: 4 });
-    expect(sent.message).toMatchObject({ type: 'note', text: '', dir: 'out' });
-    const got = await receiveTalk(b, 'p', sent.bytes);
-    expect(got).toMatchObject({ kind: 'talk', message: { type: 'note', text: 'thank you', closeness: 5, desire: 4, dir: 'in' } });
+    const partner = await sealTalk(a, 'p', toB, { type: 'record', record: 'partner', miss: ['romance'], give: ['words', 'touch'] });
+    expect(partner.message).toMatchObject({ type: 'record', record: 'partner', miss: [], give: [], dir: 'out' });
+    expect(await receiveTalk(b, 'p', partner.bytes)).toMatchObject({
+      kind: 'talk',
+      message: { type: 'record', record: 'partner', miss: ['romance'], give: ['words', 'touch'], dir: 'in' },
+    });
+
+    const intimate = await sealTalk(a, 'p', toB, { type: 'record', record: 'intimate', desire: 9, activity: 'touch' });
+    expect(intimate.message).toEqual(expect.not.objectContaining({ desire: expect.anything() }));
+    expect(await receiveTalk(b, 'p', intimate.bytes)).toMatchObject({
+      kind: 'talk',
+      message: { type: 'record', record: 'intimate', desire: 5, activity: 'touch', dir: 'in' },
+    });
     expect(unanswered(await listTalks(b, 'p'))).toEqual([]);
   });
 });

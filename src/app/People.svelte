@@ -63,6 +63,7 @@
   let fileInput = $state<HTMLInputElement>();
 
   const msg = (key: string): string => t(key as MessageKey);
+  const needLabel = (n: string): string => msg(`relneed.${n}`);
   const fill = (text: string, vars: Record<string, string>): string =>
     Object.entries(vars).reduce((s, [k, v]) => s.replace(`{${k}}`, v), text);
   const when = (time: number): string => new Date(time).toLocaleString(currentLang(), { dateStyle: 'medium', timeStyle: 'short' });
@@ -467,14 +468,20 @@
                           {fill(t(m.dir === 'in' ? 'people.youAnswered' : 'people.theyAnswered'), { answer: msg(`people.answer.${a}`) })}
                         </p>
                       {/if}
-                    {:else if m.type === 'note'}
-                      <p class="note-msg" data-testid="note-msg">
-                        {m.dir === 'in' ? t('people.noteIn') : t('people.noteOut')}
+                    {:else if m.type === 'record'}
+                      <p class="note-msg" data-testid="record-msg">
+                        {m.dir === 'in' ? t('people.recordIn') : t('people.recordOut')}
                         <span class="muted">{when(m.time)}</span>
                       </p>
                       {#if m.dir === 'in'}
-                        <p class="note">{m.text}</p>
-                        <p class="muted">{fill(t('people.noteCloseness'), { closeness: String(m.closeness), desire: String(m.desire) })}</p>
+                        {#if m.record === 'partner'}
+                          {#if m.miss.length}<p class="note">{t('people.recordMiss')}: {m.miss.map(needLabel).join(', ')}</p>{/if}
+                          {#if m.give.length}<p class="note">{t('people.recordGive')}: {m.give.map(needLabel).join(', ')}</p>{/if}
+                        {:else}
+                          {#if m.desire}<p class="note">{fill(t('people.recordDesire'), { value: String(m.desire) })}</p>{/if}
+                          {#if m.satisfaction}<p class="note">{fill(t('people.recordSatisfaction'), { value: String(m.satisfaction) })}</p>{/if}
+                          {#if m.activity}<p class="note">{msg(`intimate.activity.${m.activity}`)}</p>{/if}
+                        {/if}
                       {/if}
                     {:else if m.type === 'help'}
                       <p class="help-msg">

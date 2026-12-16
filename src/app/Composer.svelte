@@ -30,6 +30,7 @@
     pourMarked,
   } from './composer-state.svelte';
   import { logBody, logCircle, logDay } from './record-log';
+  import { featureOn } from './profile-state.svelte';
   import { session } from './session.svelte';
   import BodyRecord from './kinds/BodyRecord.svelte';
   import DayRecord from './kinds/DayRecord.svelte';
@@ -67,6 +68,8 @@
     body: 'M12 7.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM6 10l6 1.5 6-1.5M12 11.5V15l-3 6M12 15l3 6',
     day: 'M5 6h14v14H5zM5 10h14M9 3.5V7M15 3.5V7',
     family: 'M4 19v-6l8-7 8 7v6zM10 19v-4h4v4',
+    partner: 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10z',
+    intimate: 'M15 4a8 8 0 1 0 5 12A7 7 0 0 1 15 4z',
     around: 'M8 9m-2.5 0a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0M16.5 9.5m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0M3.5 19c0-3 2.2-4.5 4.5-4.5s4.5 1.5 4.5 4.5M14 15c.8-.4 1.6-.5 2.5-.5 2 0 4 1.2 4 4.5',
   };
 
@@ -76,7 +79,7 @@
   const circleKind = $derived(isCircle(composer.kind) ? composer.kind : null);
   /** Body, day, family and around records hide the feeling picker: their own controls sit above Misty (a circle record's feelings step brings the picker back). */
   const feelingKind = $derived(composer.kind === 'mind' || (circleKind !== null && composer.circle.picking));
-  const dayAreas = $derived(dayAreasOf(session.profile.dayAreas));
+  const dayAreas = $derived(dayAreasOf(session.profile.dayAreas, featureOn('sex')));
 
   function chooseKind(kind: RecordKind): void {
     composer.kind = kind;

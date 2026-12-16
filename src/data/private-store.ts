@@ -3,13 +3,14 @@ import { keyFromSecret, open as openBytes, seal as sealBytes, unb64, type Sealed
 import type { Db } from './db';
 
 /**
- * Private data of a profile: intimate records today, the diary and parked thoughts later.
+ * Private data of a profile: partner and intimate records, the sex rating of a day; the diary
+ * and parked thoughts later.
  * With a PIN every record is sealed with a key derived from that PIN; the key lives only
  * in memory while the profile is unlocked. Without a PIN records stay readable as they are.
  * Every private record lives in the `private` store, so a PIN change can re-encrypt all of them.
  */
 
-export const PRIVATE_KINDS = ['intimate'] as const;
+export const PRIVATE_KINDS = ['intimate', 'partner', 'daysex'] as const;
 export type PrivateKind = (typeof PRIVATE_KINDS)[number];
 export const isPrivateKind = (v: unknown): v is PrivateKind => PRIVATE_KINDS.some((k) => k === v);
 

@@ -8,7 +8,7 @@ import type { ShareLevel } from './share';
 export const INTENSITY_MIN = 1;
 export const INTENSITY_MAX = 5;
 export const INTENSITY_DEFAULT = 3;
-/** The longest note anywhere: entries, events, the intimate diary, imports and shared snapshots. */
+/** The longest note anywhere: entries, events, imports and shared snapshots. */
 export const NOTE_MAX = 2000;
 
 /** The first `max` code units of a text, never ending in half of an emoji (a lone high surrogate). */
@@ -28,7 +28,7 @@ export interface Feeling {
  * What a record is about (`.specify/home-and-records.md`, Record types). Only `mind`
  * needs a feeling; a new type is one more id here and one more row in the composer.
  */
-export const ENTRY_KINDS = ['mind', 'body', 'partner', 'family', 'around', 'day'] as const;
+export const ENTRY_KINDS = ['mind', 'body', 'family', 'around', 'day'] as const;
 export type EntryKind = (typeof ENTRY_KINDS)[number];
 export const isEntryKind = (v: unknown): v is EntryKind => (ENTRY_KINDS as readonly unknown[]).includes(v);
 

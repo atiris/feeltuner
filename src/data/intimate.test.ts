@@ -1,9 +1,12 @@
 import 'fake-indexeddb/auto';
 import { afterEach, describe, expect, it } from 'vitest';
-import { blankIntimate } from '../domain/intimate';
+import { intimateEntry } from '../domain/intimate';
 import { OWNER_ID, type Profile } from '../domain/profile';
 import { openDb } from './db';
-import { deleteIntimate, listIntimate, saveIntimate, wipeIntimate } from './intimate';
+import { deleteIntimate, listIntimate, saveIntimate } from './intimate';
+import { getDaySex, saveDaySex } from './daysex';
+import { listPartner, savePartner } from './partner';
+import { partnerEntry } from '../domain/partner';
 import { LockedError, dropKey, hasKey, hasPrivate } from './private-store';
 import { clearPin, saveProfile, setPin, unlockProfile } from './profiles';
 import { getNeedsStatus, setNeedsStatus } from './share';
@@ -16,23 +19,23 @@ describe('private records', () => {
   it('stay plain without a PIN and are sealed, never readable, with one', async () => {
     const db = await openDb('t-private-plain');
     await saveProfile(db, owner);
-    await saveIntimate(db, OWNER_ID, { ...blankIntimate('a', 10), note: 'secret words', desire: 5 });
-    expect(JSON.stringify(await db.getAll('private'))).toContain('secret words');
+    await saveIntimate(db, OWNER_ID, intimateEntry('a', 10, { desire: 5, activity: 'touch' }));
+    expect(JSON.stringify(await db.getAll('private'))).toContain('touch');
 
     // Setting a PIN seals what was plain; holding the new key is the caller's choice.
     expect(await setPin(db, OWNER_ID, '1234')).not.toBeNull();
-    expect(JSON.stringify(await db.getAll('private'))).not.toContain('secret');
+    expect(JSON.stringify(await db.getAll('private'))).not.toContain('touch');
     expect(hasKey(OWNER_ID)).toBe(false);
     await expect(listIntimate(db, OWNER_ID)).rejects.toBeInstanceOf(LockedError);
-    await expect(saveIntimate(db, OWNER_ID, blankIntimate('b', 20))).rejects.toBeInstanceOf(LockedError);
+    await expect(saveIntimate(db, OWNER_ID, intimateEntry('b', 20, { desire: 1 }))).rejects.toBeInstanceOf(LockedError);
 
     expect((await unlockProfile(db, OWNER_ID, '0000')).ok).toBe(false);
     expect(hasKey(OWNER_ID)).toBe(false);
     expect((await unlockProfile(db, OWNER_ID, '1234')).ok).toBe(true);
-    await saveIntimate(db, OWNER_ID, { ...blankIntimate('b', 20), closeness: 1 });
+    await saveIntimate(db, OWNER_ID, intimateEntry('b', 20, { satisfaction: 1 }));
     const list = await listIntimate(db, OWNER_ID);
     expect(list.map((e) => e.id)).toEqual(['b', 'a']);
-    expect(list[1]).toMatchObject({ note: 'secret words', desire: 5 });
+    expect(list[1]).toMatchObject({ activity: 'touch', desire: 5 });
     await deleteIntimate(db, 'b');
     expect(await listIntimate(db, OWNER_ID)).toHaveLength(1);
     db.close();
@@ -43,7 +46,7 @@ describe('private records', () => {
     await saveProfile(db, owner);
     await setPin(db, OWNER_ID, '1234');
     await unlockProfile(db, OWNER_ID, '1234');
-    await saveIntimate(db, OWNER_ID, { ...blankIntimate('a', 1), note: 'kept' });
+    await saveIntimate(db, OWNER_ID, intimateEntry('a', 1, { activity: 'sex' }));
     const before = JSON.stringify(await db.get('private', 'a'));
 
     expect(await setPin(db, OWNER_ID, '4321')).toBeNull();
@@ -51,16 +54,16 @@ describe('private records', () => {
     expect(await setPin(db, OWNER_ID, '4321', '1234')).not.toBeNull();
     expect(JSON.stringify(await db.get('private', 'a'))).not.toBe(before);
     // The held key followed the change, so the record still reads.
-    expect((await listIntimate(db, OWNER_ID))[0]?.note).toBe('kept');
+    expect((await listIntimate(db, OWNER_ID))[0]?.activity).toBe('sex');
     dropKey();
     expect((await unlockProfile(db, OWNER_ID, '4321')).ok).toBe(true);
-    expect((await listIntimate(db, OWNER_ID))[0]?.note).toBe('kept');
+    expect((await listIntimate(db, OWNER_ID))[0]?.activity).toBe('sex');
 
     expect(await clearPin(db, OWNER_ID, '1234')).toBe(false);
     expect(await clearPin(db, OWNER_ID, '4321')).toBe(true);
     expect(hasKey(OWNER_ID)).toBe(false);
-    expect(JSON.stringify(await db.getAll('private'))).toContain('kept');
-    expect((await listIntimate(db, OWNER_ID))[0]?.note).toBe('kept');
+    expect(JSON.stringify(await db.getAll('private'))).toContain('sex');
+    expect((await listIntimate(db, OWNER_ID))[0]?.activity).toBe('sex');
     db.close();
   });
 
@@ -70,8 +73,8 @@ describe('private records', () => {
     await saveProfile(db, { ...owner, id: 'other', kind: 'adult' });
     await setPin(db, OWNER_ID, '1234');
     await unlockProfile(db, OWNER_ID, '1234');
-    await saveIntimate(db, OWNER_ID, blankIntimate('a', 1));
-    await saveIntimate(db, OWNER_ID, blankIntimate('b', 2));
+    await saveIntimate(db, OWNER_ID, intimateEntry('a', 1, { desire: 2 }));
+    await saveIntimate(db, OWNER_ID, intimateEntry('b', 2, { desire: 3 }));
     const rec = (await db.get('private', 'a'))!;
     if (!('sealed' in rec.box)) throw new Error('not sealed');
     await db.put('private', { ...rec, box: { sealed: { ...rec.box.sealed, data: rec.box.sealed.data.slice(0, -4) + 'AAAA' } } });
@@ -79,9 +82,28 @@ describe('private records', () => {
     // Another profile's record never opens with this key.
     await db.put('private', { ...(await db.get('private', 'b'))!, id: 'c', profileId: 'other' });
     expect(await listIntimate(db, 'other')).toEqual([]);
-    await wipeIntimate(db, OWNER_ID);
-    expect(await hasPrivate(db, OWNER_ID)).toBe(false);
+    await deleteIntimate(db, 'b');
+    expect(await listIntimate(db, OWNER_ID)).toEqual([]);
     expect(await hasPrivate(db, 'other')).toBe(true);
+    db.close();
+  });
+
+  it('keeps partner records and the day sex rating apart from intimate ones', async () => {
+    const db = await openDb('t-private-partner');
+    await saveProfile(db, owner);
+    await setPin(db, OWNER_ID, '1234');
+    await unlockProfile(db, OWNER_ID, '1234');
+    await savePartner(db, OWNER_ID, partnerEntry('p1', 5, { miss: ['romance', 'bogus'], give: ['time_together'], atmosphere: 4, feelings: [] }));
+    await saveIntimate(db, OWNER_ID, intimateEntry('i1', 6, { desire: 4 }));
+    await saveDaySex(db, OWNER_ID, '2026-12-16', { area: 'sex', value: 7 });
+    expect(await listPartner(db, OWNER_ID)).toEqual([{ id: 'p1', time: 5, miss: ['romance'], give: ['time_together'], atmosphere: 4, feelings: [] }]);
+    expect((await listIntimate(db, OWNER_ID)).map((e) => e.id)).toEqual(['i1']);
+    expect(await getDaySex(db, OWNER_ID, '2026-12-16')).toEqual({ area: 'sex', value: 7 });
+    await saveDaySex(db, OWNER_ID, '2026-12-16', undefined);
+    expect(await getDaySex(db, OWNER_ID, '2026-12-16')).toBeUndefined();
+    dropKey();
+    await expect(listPartner(db, OWNER_ID)).rejects.toBeInstanceOf(LockedError);
+    expect(JSON.stringify(await db.getAll('private'))).not.toContain('romance');
     db.close();
   });
 });

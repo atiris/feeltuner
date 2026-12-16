@@ -2,11 +2,10 @@
   import { onMount } from 'svelte';
   import { getDb } from '../data/db';
   import { getNeedsStatus, setNeedsStatus } from '../data/share';
-  import { OWNER_ID } from '../domain/profile';
   import { cleanNeeds, type ShareLevel } from '../domain/share';
   import { t } from './i18n.svelte';
   import NeedChips from './NeedChips.svelte';
-  import { chooseShareDefault, featureOn } from './profile-state.svelte';
+  import { chooseShareDefault } from './profile-state.svelte';
   import { routeHref } from './routes';
   import { shareOut } from './share-out';
   import { activeId, session } from './session.svelte';
@@ -36,9 +35,6 @@
   <p class="muted">{t('share.status.hint')}</p>
   <NeedChips bind:needs onchange={() => void saveNeeds()} />
   <a class="btn" href={routeHref('people')} data-testid="open-people">{t('people.open')}</a>
-  {#if session.profile.id === OWNER_ID && featureOn('intimate')}
-    <a class="btn" href={routeHref('intimate')} data-testid="open-intimate">{t('intimate.open')}</a>
-  {/if}
 </section>
 
 <style>

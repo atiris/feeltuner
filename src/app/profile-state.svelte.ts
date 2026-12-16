@@ -2,7 +2,7 @@ import { getDb } from '../data/db';
 import { latestMood } from '../data/entries';
 import * as store from '../data/profiles';
 import { dayAreasOf, type DayArea } from '../domain/day';
-import { GUEST_ID, OWNER_ID, isKidMode, type Feature, type LockMinutes, type Profile } from '../domain/profile';
+import { GUEST_ID, OPT_IN_FEATURES, OWNER_ID, hasFeature, isKidMode, type Feature, type LockMinutes, type Profile } from '../domain/profile';
 import type { ShareLevel } from '../domain/share';
 import { dock } from './dock-state.svelte';
 import { applyLangSetting, t, type LangSetting } from './i18n.svelte';
@@ -63,17 +63,19 @@ export const chooseKids = (kids: boolean): Promise<void> => {
 export const chooseShareDefault = (level: ShareLevel): Promise<void> => patchActive({ shareDefault: level });
 
 /** Whether the active profile has a feature switched on. */
-export const featureOn = (feature: Feature): boolean => !session.profile.off?.includes(feature);
+export const featureOn = (feature: Feature): boolean => hasFeature(session.profile, feature);
 
 export const chooseFeature = (feature: Feature, on: boolean): Promise<void> => {
-  const rest = (session.profile.off ?? []).filter((f) => f !== feature);
-  return patchActive({ off: on ? rest : [...rest, feature] });
+  const key = OPT_IN_FEATURES.includes(feature) ? 'on' : 'off';
+  const rest = (session.profile[key] ?? []).filter((f) => f !== feature);
+  return patchActive({ [key]: on === (key === 'on') ? [...rest, feature] : rest });
 };
 
 /** Adds or removes an area of the day record; `overall` always stays. */
 export const chooseDayArea = (area: DayArea, on: boolean): Promise<void> => {
-  const rest = dayAreasOf(session.profile.dayAreas).filter((a) => a !== area);
-  return patchActive({ dayAreas: on ? dayAreasOf([...rest, area]) : rest });
+  const sex = featureOn('sex');
+  const rest = dayAreasOf(session.profile.dayAreas, sex).filter((a) => a !== area);
+  return patchActive({ dayAreas: on ? dayAreasOf([...rest, area], sex) : rest });
 };
 
 export const chooseLanguage =async (setting: LangSetting): Promise<void> => {

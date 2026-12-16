@@ -3,7 +3,7 @@ import { cleanMarks } from '../domain/body';
 import { cleanRatings, dayEntryId, isDayArea, isDayKey } from '../domain/day';
 import { cleanBodyLog, cutText, isComplete, isEntryKind, type Entry, type Feeling, type KeyEvent } from '../domain/entry';
 import { cleanAtmosphere, cleanPerson, isCircle, type Person } from '../domain/people';
-import { GUEST_ID, OWNER_ID, isLockMinutes, type Profile } from '../domain/profile';
+import { FEATURES, GUEST_ID, OPT_IN_FEATURES, OWNER_ID, isLockMinutes, type Feature, type Profile } from '../domain/profile';
 import { cleanNeeds, isShareLevel, type NeedsStatus } from '../domain/share';
 import { b64, keyFromSecret, open, randomBytes, seal, unb64 } from './crypto';
 import { statusKey, type Db } from './db';
@@ -137,6 +137,12 @@ function isB64(v: unknown): v is string {
   }
 }
 
+/** A profile's `on` or `off` list: known features of the right sort only, nothing when empty. */
+function featureList(key: 'on' | 'off', raw: unknown, fits: (f: Feature) => boolean): Partial<Record<'on' | 'off', Feature[]>> {
+  const found = FEATURES.filter((f) => fits(f) && list(raw).includes(f));
+  return found.length ? { [key]: found } : {};
+}
+
 function cleanProfile(raw: unknown): Profile | null {
   if (!isObject(raw) || !str(raw.id) || !str(raw.name) || !num(raw.hue) || !num(raw.createdAt) || raw.id === GUEST_ID) return null;
   const kind = (['owner', 'adult', 'child'] as const).find((k) => k === raw.kind);
@@ -155,6 +161,8 @@ function cleanProfile(raw: unknown): Profile | null {
     ...(pin ? { pin } : {}),
     ...(pin && isLockMinutes(raw.lockMinutes) ? { lockMinutes: raw.lockMinutes } : {}),
     ...(isShareLevel(raw.shareDefault) ? { shareDefault: raw.shareDefault } : {}),
+    ...featureList('off', raw.off, (f) => !OPT_IN_FEATURES.includes(f)),
+    ...featureList('on', raw.on, (f) => OPT_IN_FEATURES.includes(f)),
     ...(Array.isArray(raw.dayAreas) ? { dayAreas: [...new Set(raw.dayAreas.filter(isDayArea))] } : {}),
     createdAt: raw.createdAt,
   };

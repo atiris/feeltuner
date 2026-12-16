@@ -1,6 +1,6 @@
 import { KID_AREAS, PLACES, type AreaId, type PlaceId } from './area';
 import { cleanMarks, type BodyMark } from './body';
-import { clampIntensity, cleanBodyLog, INTENSITY_DEFAULT, type Entry, type EntryKind, type Feeling } from './entry';
+import { clampIntensity, cleanBodyLog, INTENSITY_DEFAULT, type Entry, type Feeling } from './entry';
 import { childrenOf, model as defaultModel, ringNeighbours, similarOf, type Model, type RingSection } from './model';
 
 /**
@@ -221,13 +221,18 @@ export const canConfirm = (list: readonly Poured[]): boolean => list.some((p) =>
 /** Takes a drop out of the poured list. */
 export const unpour = (list: readonly Poured[], ref: DropRef): Poured[] => list.filter((p) => !sameDrop(p.ref, ref));
 
-/** The record types the composer offers, in row order; plan 55 adds partner. */
-export const RECORD_KINDS = ['mind', 'body', 'family', 'around', 'day'] as const satisfies readonly EntryKind[];
+/**
+ * The record types the composer offers, in row order. `partner` and `intimate` are private
+ * records, not entries: they live sealed in the private store.
+ */
+export const RECORD_KINDS = ['mind', 'body', 'partner', 'family', 'around', 'day', 'intimate'] as const;
 export type RecordKind = (typeof RECORD_KINDS)[number];
 
-/** Kid views and the sandbox write feelings only. */
-export const offeredKinds = (kid: boolean, sandbox: boolean): readonly RecordKind[] =>
-  kid || sandbox ? RECORD_KINDS.slice(0, 1) : RECORD_KINDS;
+/** What a profile may record: kid views and the sandbox write feelings only, `intimate` needs "record sex". */
+export const offeredKinds = (kid: boolean, sandbox: boolean, guest: boolean, sex: boolean): readonly RecordKind[] =>
+  kid || sandbox
+    ? RECORD_KINDS.slice(0, 1)
+    : RECORD_KINDS.filter((k) => (k === 'partner' ? !guest : k === 'intimate' ? !guest && sex : true));
 
 /** The body record's questions, one at a time. */
 export const BODY_STEPS = ['energy', 'sleep', 'map', 'states'] as const;

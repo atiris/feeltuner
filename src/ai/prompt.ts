@@ -11,7 +11,7 @@ export interface ModelPrompt {
   user: string;
 }
 
-export const REASON_CODES: readonly ReasonCode[] = ['helped', 'strong', 'feeling', 'body', 'area', 'family', 'district', 'general'];
+export const REASON_CODES: readonly ReasonCode[] = ['helped', 'strong', 'feeling', 'body', 'partner', 'area', 'family', 'district', 'general'];
 
 const DAY_MS = 86_400_000;
 const WINDOW_DAYS = 14;
