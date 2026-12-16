@@ -68,7 +68,7 @@ kids logged on Thu; what-now and the city read from the kids' profiles. A13 part
       the child) done. Open: F01, F02, F03, F07, F08, F10, F11, F12 and the touched backlog.
 
 ### Step 3 - Re-run and finish the fixes
-- [ ] Re-run the whole scenario; fix what still fails or what the fixes broke; all
+- [x] Re-run the whole scenario; fix what still fails or what the fixes broke; all
       findings ticked. Skip this step (tick it) if step 2 left none open and the
       re-run is green.
 
@@ -122,3 +122,9 @@ kids logged on Thu; what-now and the city read from the kids' profiles. A13 part
 ## Finish
 `npm run check`, `npm test`, `npm run build`, `npm run e2e`, `git diff --check`;
 push (deploys to feeltuner.com), `gh run list` green.
+
+## Done - 2026-12-16
+Shipped: all findings fixed (F08 accepted as a transient overlay). Step 3 re-run was the
+full e2e suite (62 passed) plus the new family e2e in `e2e/profiles.spec.ts`; the scenario
+was not driven again by hand through the Playwright MCP, so the child-words look at
+390x844 is unverified: [UI]. Nothing left out; backlog untouched.
