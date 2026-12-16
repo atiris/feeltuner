@@ -13,7 +13,7 @@ test('the drop opens the menu, navigates and switches hands by drag', async ({ p
   // Tap opens the menu, tapping outside reabsorbs it.
   await drop.click();
   await expect(drop).toHaveAttribute('aria-expanded', 'true');
-  await expect(page.getByRole('menuitem')).toHaveCount(7);
+  await expect(page.getByRole('menuitem')).toHaveCount(8);
   await page.mouse.click(20, 120);
   await expect(drop).toHaveAttribute('aria-expanded', 'false');
 

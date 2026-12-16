@@ -65,3 +65,20 @@ are local, visible and lasting; missing days costs nothing.
 `npm run check`, `npm test`, `npm run e2e`, `git diff --check`; Playwright MCP at
 390x844 (adult and kid): reward moment, collection, reduced motion; push,
 `gh run list` green.
+
+## Done - 2026-12-16
+Shipped: the reward set in `.specify/product.md` (dew drop, city light, discovered
+blend, kids' sticker), pure `src/domain/rewards.ts` with tests, the reward moment after
+every save, the collection route with the guest's demo collection, the jar's week of
+stickers, and the gentle reminder (per profile, off by default, only on a day without a
+log; page timer plus Periodic Background Sync in an installed app; hidden for child
+profiles only, so an adult on the simple level keeps it). Finish fixes: the reward
+container's `.spot` class collided with the city's `.spot` (renamed `reward-spot`), the
+dock spec counts eight buds. Verified: check, unit tests, full e2e (`drop.spec` desktop
+failed once under load, passes alone - the known backlog flake), Playwright MCP at
+390x844 on a Slovak kids-level profile (sticker moment, static under reduced motion,
+Esc ends it, collection grows), the reminder switch and time, `claimDue` against real
+IndexedDB (silent on a logged day and before the time, once, never twice), and the
+production service worker showing a notification.
+Left out (backlog): the city window layer for the lights; a reminder pushed by the relay.
+Skipped tests for plan 17: unit tests of `src/data/reminder.ts` and the page timer.

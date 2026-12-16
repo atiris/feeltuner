@@ -13,7 +13,7 @@
   import ShareSettings from './ShareSettings.svelte';
   import SoundSettings from './SoundSettings.svelte';
   import { routeHref } from './routes';
-  import { isGuest } from './session.svelte';
+  import { isGuest, session } from './session.svelte';
 
   const ISSUES = 'https://github.com/atiris/feeltuner/issues';
 </script>
@@ -23,7 +23,7 @@
   <details class="fold glass-card" data-testid="fold-sound">
     <summary><DropDot concepts={['calm']} size={16} />{t('settings.fold.sound')}</summary>
     <SoundSettings />
-    {#if !dock.kids}
+    {#if session.profile.kind !== 'child'}
       <ReminderSettings />
     {/if}
     <AiSettings />

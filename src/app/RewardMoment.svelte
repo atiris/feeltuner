@@ -14,7 +14,7 @@
 <svelte:window onkeydown={keys} />
 
 <!-- Never blocks: it floats above the view, fades on its own, and a tap ends it early. -->
-<div class="spot" aria-live="polite">
+<div class="reward-spot" aria-live="polite">
   {#if reward.current}
     {@const m = reward.current}
     <button type="button" class="moment" data-testid="reward-moment" onclick={dismissReward} out:fade={{ duration: 400 }}>
@@ -32,7 +32,7 @@
 </div>
 
 <style>
-  .spot {
+  .reward-spot {
     position: fixed;
     left: 50%;
     top: calc(0.8rem + var(--safe-top));
