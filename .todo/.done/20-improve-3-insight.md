@@ -40,9 +40,13 @@ Reddit threads were not found, so none are cited.
 - [x] Implement the decision list top-down, plus the focus backlog entries; tick each
       item in `.research/improve-3.md`. EN and SK texts written natively.
 - [x] One e2e for the most important new path (city spec: lights, time here, noticing); unit tests for the new pure logic.
-- [ ] Open, needs a fresh session: re-run the audit rows rated poorly or missing with the Playwright MCP; each
+- [x] Done 2026-12-16: re-run the audit rows rated poorly or missing with the Playwright MCP; each
       must now be met, or the reason it is not goes into the research file.
 
 ## Finish
 `npm run check`, `npm test`, `npm run build`, `npm run e2e`, `git diff --check`;
 push (deploys to feeltuner.com), `gh run list` green, the live site opens at 390x844.
+
+## Done - 2026-12-16
+
+Shipped: the seven decisions of `.research/improve-3.md` (city lights, time-here sheet, noticing sentences, readable body figure, area steps, own areas, desktop patterns, honest AI wording); both focus backlog entries removed. Re-audit passed. Nothing added to BACKLOG.md. Not run: AI model download (no WebGPU headless).

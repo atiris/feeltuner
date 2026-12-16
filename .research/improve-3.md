@@ -126,6 +126,14 @@ Guilt and privacy
 Focus backlog taken into step 2: "City light not drawn in the city" (decision 5) and
 "City stats desktop layout" (decision 6); both lines leave `BACKLOG.md` when done.
 
+Re-audit after implementation (2026-12-16), Playwright MCP on seeded fictional entries,
+Slovak UI, 390x844 then 1440x900: city light met (59 lights on the map); district sheet
+met ("Tvoj cas tu", days, last date, what accompanied it); stats met (noticing sentences
+with "n z m" counts and the five-entry floor, own area "Ine: Moje macky"); body figure
+met (sensation and count per place); desktop met (two 616 px columns, no overflow);
+Slovak met (no "(a)" forms left in `src`). Not run: the AI model download (no WebGPU
+headless; unit tests cover parse and fallback).
+
 Rejected
 - AI-written reflections or chat (Rosebud, Day One Gold): a model never writes text the
   user sees (`ai-support.md`); voices find it judgmental and want thoughts off the cloud.
