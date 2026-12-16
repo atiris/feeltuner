@@ -10,6 +10,7 @@
   import { dock } from './dock-state.svelte';
   import DropDot from './DropDot.svelte';
   import { t, type MessageKey } from './i18n.svelte';
+import { conceptLabel } from './concept-label';
   import { activeId, defaultShare } from './session.svelte';
   import { pourIntoDrop } from './stage.svelte';
   import { showToast } from './toast-state.svelte';
@@ -57,7 +58,7 @@
       pourIntoDrop(at, conceptId);
       marks = [];
       showToast({
-        message: `${t('log.logged')}: ${msg(`concept.${conceptId}.label`)}`,
+        message: `${t('log.logged')}: ${conceptLabel(conceptId)}`,
         undo: { label: t('toast.undo'), run: async () => void (dock.mood = await setEntryDeleted(db, entry.id, true)) },
       });
     } catch {
@@ -77,7 +78,7 @@
       <li>
         <button type="button" class="tile" data-concept={id} disabled={!marks.length} onclick={(e) => log(id, e.currentTarget)}>
           <DropDot concepts={[id]} size={40} />
-          <span>{msg(`concept.${id}.label`)}</span>
+          <span>{conceptLabel(id)}</span>
         </button>
       </li>
     {/each}

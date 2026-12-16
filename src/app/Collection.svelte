@@ -10,6 +10,7 @@
   import { dotSize } from './drop-style';
   import DropDot from './DropDot.svelte';
   import { currentLang, t, type MessageKey } from './i18n.svelte';
+import { conceptLabel } from './concept-label';
   import { routeHref } from './routes';
   import { activeId, isGuest } from './session.svelte';
 
@@ -82,7 +83,7 @@
             <strong>{date(picked.key)}</strong>:
             {picked.tint
               .slice(0, 3)
-              .map((x) => msg(`concept.${x.conceptId}.label`))
+              .map((x) => conceptLabel(x.conceptId))
               .join(', ')}
           {:else}
             {t(dock.kids ? 'collection.touch.kid' : 'collection.touch')}

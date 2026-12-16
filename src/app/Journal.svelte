@@ -16,6 +16,7 @@
   import EventSheet from './EventSheet.svelte';
   import WhatNow from './WhatNow.svelte';
   import { currentLang, t, type MessageKey } from './i18n.svelte';
+import { conceptLabel } from './concept-label';
   import Pond, { type PondPool } from './Pond.svelte';
   import { routeHref } from './routes';
   import { shareOut } from './share-out';
@@ -60,7 +61,7 @@
   const tags = $derived([...new Set(entries.map((e) => e.tag).filter(Boolean))].sort());
   const conceptIds = $derived(
     [...new Set(entries.flatMap((e) => e.feelings.map((f) => f.conceptId)))].sort((a, b) =>
-      msg(`concept.${a}.label`).localeCompare(msg(`concept.${b}.label`), currentLang()),
+      conceptLabel(a).localeCompare(conceptLabel(b), currentLang()),
     ),
   );
   const pinnedIds = $derived(new Set(events.map((e) => e.entryId)));
@@ -89,7 +90,7 @@
   const timeLabel = (time: number): string =>
     new Date(time).toLocaleTimeString(currentLang(), { hour: '2-digit', minute: '2-digit' });
 
-  const names = (e: Entry): string => e.feelings.map((f) => msg(`concept.${f.conceptId}.label`)).join(' · ');
+  const names = (e: Entry): string => e.feelings.map((f) => conceptLabel(f.conceptId)).join(' · ');
   const bodyLabel = (e: Entry): string =>
     t('journal.body').replace(
       '{list}',
@@ -210,7 +211,7 @@
         <select bind:value={conceptId}>
           <option value="">{t('journal.filter.any')}</option>
           {#each conceptIds as id (id)}
-            <option value={id}>{msg(`concept.${id}.label`)}</option>
+            <option value={id}>{conceptLabel(id)}</option>
           {/each}
         </select>
       </label>

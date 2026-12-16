@@ -9,6 +9,7 @@
   import BodyAfter from './BodyAfter.svelte';
   import FaceDrop from './FaceDrop.svelte';
   import { t, type MessageKey } from './i18n.svelte';
+import { conceptLabel } from './concept-label';
   import { session } from './session.svelte';
   import Sheet from './Sheet.svelte';
   import { pourIntoDrop } from './stage.svelte';
@@ -50,7 +51,7 @@
       await saveRewarded(db, entry, moodOf(entry.feelings)!);
       pourIntoDrop(at, conceptId);
       showToast({
-        message: `${t('kidlog.saved').replace('{name}', child.name)}: ${msg(`concept.${conceptId}.label`)}`,
+        message: `${t('kidlog.saved').replace('{name}', child.name)}: ${conceptLabel(conceptId, true)}`,
         undo: {
           label: t('toast.undo'),
           run: async () => {
@@ -84,7 +85,7 @@
         <li>
           <button type="button" class="face" data-concept={c.id} onclick={(e) => log(c.id, e.currentTarget)}>
             <FaceDrop concept={c.id} size={64} />
-            <span>{msg(`concept.${c.id}.label`)}</span>
+            <span>{conceptLabel(c.id, true)}</span>
           </button>
         </li>
       {/each}

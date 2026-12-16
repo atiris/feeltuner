@@ -3,6 +3,7 @@ import { setEntryDeleted } from '../data/entries';
 import { moodOf, type Entry } from '../domain/entry';
 import { dock } from './dock-state.svelte';
 import { t, type MessageKey } from './i18n.svelte';
+import { conceptLabel } from './concept-label';
 import { saveRewarded } from './reward-state.svelte';
 import { activeId, defaultShare } from './session.svelte';
 import { pourIntoDrop } from './stage.svelte';
@@ -45,7 +46,7 @@ export async function logFeeling(conceptId: string, intensity: number, from: Ele
   dock.mood = mood;
   pourIntoDrop(at, conceptId);
   showToast({
-    message: `${t('log.logged')}: ${t(`concept.${conceptId}.label` as MessageKey)}`,
+    message: `${t('log.logged')}: ${conceptLabel(conceptId)}`,
     undo: {
       label: t('toast.undo'),
       run: async () => {

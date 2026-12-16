@@ -13,6 +13,7 @@
   import { dotSize } from './drop-style';
   import DropDot from './DropDot.svelte';
   import { t, type MessageKey } from './i18n.svelte';
+import { conceptLabel } from './concept-label';
   import { logFeeling, type Logged } from './quick-log';
 
   /** Vertical finger travel per intensity step, and the travel before a press becomes a drag. */
@@ -122,7 +123,7 @@
         <li>
           <button type="button" class="face" data-concept={c.id} onclick={(e) => log(c.id, INTENSITY_DEFAULT, e.currentTarget)}>
             <FaceDrop concept={c.id} size={72} />
-            <span class="name">{msg(`concept.${c.id}.label`)}</span>
+            <span class="name">{conceptLabel(c.id)}</span>
           </button>
         </li>
       {/each}
@@ -156,7 +157,7 @@
             onclick={(e) => key(e, id)}
           >
             <span class="well"><DropDot concepts={[id]} size={dotSize(level, 34, 66)} /></span>
-            <span class="name">{msg(`concept.${id}.label`)}</span>
+            <span class="name">{conceptLabel(id)}</span>
             <span class="level" aria-hidden={drag?.id !== id}>{drag?.id === id ? `${level}/5` : ''}</span>
           </button>
         </li>

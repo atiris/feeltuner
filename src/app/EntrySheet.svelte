@@ -10,6 +10,7 @@
   import { dotSize } from './drop-style';
   import DropDot from './DropDot.svelte';
   import { t, type MessageKey } from './i18n.svelte';
+import { conceptLabel } from './concept-label';
   import { shareFields, type ShareLevel } from '../domain/share';
   import NeedChips from './NeedChips.svelte';
   import Sheet from './Sheet.svelte';
@@ -109,21 +110,21 @@
       {#each feelings as f, i (f.conceptId)}
         <li>
           <DropDot concepts={[f.conceptId]} size={dotSize(f.intensity, 24, 44)} />
-          <span class="name">{msg(`concept.${f.conceptId}.label`)}</span>
+          <span class="name">{conceptLabel(f.conceptId)}</span>
           <input
             type="range"
             min="1"
             max="5"
             step="1"
             bind:value={f.intensity}
-            aria-label={`${t('entry.strength')}: ${msg(`concept.${f.conceptId}.label`)}`}
+            aria-label={`${t('entry.strength')}: ${conceptLabel(f.conceptId)}`}
           />
           <span class="num">{f.intensity}/5</span>
           <button
             type="button"
             class="x"
             disabled={feelings.length === 1}
-            aria-label={`${t('entry.remove')}: ${msg(`concept.${f.conceptId}.label`)}`}
+            aria-label={`${t('entry.remove')}: ${conceptLabel(f.conceptId)}`}
             onclick={() => feelings.splice(i, 1)}>×</button
           >
         </li>
@@ -137,7 +138,7 @@
       {#if found.length}
         <div class="actions">
           {#each found as id (id)}
-            <button type="button" class="btn soft" onclick={() => add(id)}>+ {msg(`concept.${id}.label`)}</button>
+            <button type="button" class="btn soft" onclick={() => add(id)}>+ {conceptLabel(id)}</button>
           {/each}
         </div>
       {/if}

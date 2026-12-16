@@ -231,7 +231,7 @@ export const textKeys = {
     `concept.${c.id}.example`,
     `concept.${c.id}.contrast`,
     `concept.${c.id}.aliases`,
-    ...(c.level === 'core' ? [`concept.${c.id}.kid`] : []),
+    ...(c.level === 'core' ? [`concept.${c.id}.kid`, `concept.${c.id}.kidLabel`] : []),
   ],
   body: (id: string) => [`body.${id}.label`, `body.${id}.gloss`],
   question: (q: Question) => [

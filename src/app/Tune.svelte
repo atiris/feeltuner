@@ -20,6 +20,7 @@
   import { dock } from './dock-state.svelte';
   import { playCadence, playTone } from './sound';
   import { t, type MessageKey } from './i18n.svelte';
+import { conceptLabel } from './concept-label';
   import HelpLink from './HelpLink.svelte';
   import { routeHref } from './routes';
   import WhatNow from './WhatNow.svelte';
@@ -486,7 +487,7 @@
   const blendInfo = $derived.by(() => {
     if (!blend) return null;
     const curated = blendOf(blend.a, blend.b);
-    const names = `${msg(`concept.${blend.a}.label`)} + ${msg(`concept.${blend.b}.label`)}`;
+    const names = `${conceptLabel(blend.a)} + ${conceptLabel(blend.b)}`;
     return curated
       ? { id: curated.id, name: msg(`blend.${curated.id}.name`), meaning: msg(`blend.${curated.id}.meaning`) }
       : { id: undefined, name: names, meaning: t('tune.blend.both') };
@@ -503,7 +504,7 @@
       for (const cid of shown) {
         if (blend && blendIds().includes(cid)) continue;
         const b = field.get(con.get(cid) ?? -1);
-        if (b) next.push({ key: cid, text: msg(`concept.${cid}.label`), sub: '', x: b.x, y: b.y + b.r + 2, kind: 'concept', on: selected.includes(cid) });
+        if (b) next.push({ key: cid, text: conceptLabel(cid), sub: '', x: b.x, y: b.y + b.r + 2, kind: 'concept', on: selected.includes(cid) });
       }
       if (blend && blendInfo) {
         const balls = blendIds().map((cid) => field.get(con.get(cid) ?? -1)).filter((b) => !!b);
@@ -681,7 +682,7 @@
       <ul class="cards">
         {#each compare.candidates as c (c.id)}
           <li class="card">
-            <h3>{msg(`concept.${c.id}.label`)}</h3>
+            <h3>{conceptLabel(c.id)}</h3>
             <p>{msg(audience === 'kid' ? `concept.${c.id}.kid` : `concept.${c.id}.gloss`)}</p>
             <p><b>{t('tune.compare.example')}:</b> {msg(`concept.${c.id}.example`)}</p>
             <p><b>{t('tune.compare.contrast')}:</b> {msg(`concept.${c.id}.contrast`)}</p>
@@ -694,16 +695,16 @@
       <div class="chips" role="group" aria-label={t('tune.result.title')}>
         {#each results as c (c.id)}
           <button class="chip pick" aria-pressed={selected.includes(c.id)} onclick={() => toggle(c.id)}>
-            {msg(`concept.${c.id}.label`)}
+            {conceptLabel(c.id)}
           </button>
         {/each}
       </div>
       {#if glossOf}
-        <p class="meaning" data-testid="tune-gloss"><b>{msg(`concept.${glossOf}.label`)}</b> - {msg(audience === 'kid' ? `concept.${glossOf}.kid` : `concept.${glossOf}.gloss`)}</p>
+        <p class="meaning" data-testid="tune-gloss"><b>{conceptLabel(glossOf)}</b> - {msg(audience === 'kid' ? `concept.${glossOf}.kid` : `concept.${glossOf}.gloss`)}</p>
       {/if}
       {#if active && selected.includes(active)}
         <label class="strength">
-          <span>{t('tune.strength')}: {msg(`concept.${active}.label`)} {strength[active] ?? INTENSITY_DEFAULT}/5</span>
+          <span>{t('tune.strength')}: {conceptLabel(active)} {strength[active] ?? INTENSITY_DEFAULT}/5</span>
           <input
             type="range"
             min="1"

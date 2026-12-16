@@ -9,6 +9,7 @@
   import DropDot from './DropDot.svelte';
   import FaceDrop from './FaceDrop.svelte';
   import { t, type MessageKey } from './i18n.svelte';
+import { conceptLabel } from './concept-label';
   import { logFeeling, type Logged } from './quick-log';
   import { activeId } from './session.svelte';
 
@@ -85,7 +86,7 @@
       <li class:chosen={chosen === id} class:aside={chosen !== null && chosen !== id} style:--side={side(id)}>
         <button type="button" data-concept={id} disabled={chosen !== null} onclick={(e) => void pick(id, e.currentTarget)}>
           {#if kid}<FaceDrop concept={id} size={50} />{:else}<DropDot concepts={[id]} size={44} />{/if}
-          <span class="name">{t(`concept.${id}.label` as MessageKey)}</span>
+          <span class="name">{conceptLabel(id)}</span>
         </button>
       </li>
     {/each}

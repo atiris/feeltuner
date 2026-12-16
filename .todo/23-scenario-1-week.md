@@ -131,12 +131,13 @@ notifications blocked, finished at once). Console: no errors.
 - [x] F06 P3 - Journal rows do not show the life area (work vs partner is the point of
       this week): `Journal.svelte` meta showed only time, tag and pin. Fixed: the areas
       (or the "other" text) follow the time. Seen working (session 3).
-- [ ] F07 P3 - Kid mode says "Fuj" in the tune pool (family kid word) but the result,
+- [x] F07 P3 - Kid mode says "Fuj" in the tune pool (family kid word) but the result,
       home drop and journal say "Znechutenie" (`concept.disgust.label`); no kid label
       exists for concepts. Expected: one kid word per core concept where the adult label
       is hard (at least disgust; check EN "Disgust" vs "Yuck" too). Also seen: Ema's home
       drops ("Na začiatok": Obavy, Znechutenie; `HomeDrops.svelte`) and her tune result
       ("Obavy" next to the pool's "Strach") use adult concept labels.
+      Fixed (session 5): core concepts have `concept.<id>.kidLabel` (disgust "Fuj"/"Yuck", worry "Starosti"); `conceptLabel()` (`concept-label.ts`) is used where a kid sees a concept (tune, drops, journal, collection, kid log, quick log, entry sheet).
 - [x] F08 P2 - Kid-mode Tune save sheet offered adult areas (Partner, Práca, Peniaze,
       Strata...) and the adult body map, while the kid quick-log area step uses kid
       areas. Fixed: Tune's sheet passes `kid={dock.kids}` to AreaChips and BodyMap and
