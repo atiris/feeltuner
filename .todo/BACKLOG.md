@@ -19,3 +19,5 @@ Search before adding; an entry is worked only when it is named.
 - [P3] Private records not bound to their place - `src/data/private-store.ts` seals without AES-GCM additional data and the `private` store is keyed by id alone, so a box can be swapped between records or a restored id can overwrite another profile's record
 - [P2] journal e2e "long journal" fails on main — e2e/journal.spec.ts:67 "a long journal opens on its newest days and pages back to an old entry" fails in both projects, also without plan 55 changes
 - [P2] Misty 80 px on home - design-rules.md asks for 80 px (talk position about 96); the size comes from `gfx.params.radius` (liquid params, outside plan 90 Touches), still about 108
+
+- [P1] e2e/field.spec.ts home-city test outdated - plan 91 removed my city and the Worry drop from home; rewrite it against the journal city tab, fix e2e/firstrun.spec.ts:98, and drop the HomeCity mention in src/app/tilt.svelte.ts

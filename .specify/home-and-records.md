@@ -14,16 +14,27 @@ corner on desktop and drifted away from the owner's original idea; logging was o
   left/right placement and no handedness; dragging him only wobbles him back. The
   first run lets him gather in the middle and settle at the bottom by himself (no
   "drag me to a corner" step).
-- Until he is tapped, home shows **my city**: the district I am in now (from
-  `emotion-model.md` Districts) as the scene behind him, its name and one line of what
-  it means, the lit windows of the logged days; a tap on the district opens the city
-  tab of the journal. An empty history shows a quiet city with "nothing logged yet".
+- Home is for **logging a feeling at once** (owner, 2026-12-16): the question "Ako sa
+  cítiš?" (26 px) with one short line, the five basic feeling drops (joy, sadness,
+  fear, anger, disgust; later the profile's usual ones) in a 3 + 2 cluster, 76 px with
+  14 px labels, each logged with one tap, and "Iný pocit alebo záznam" opening the
+  composer. A small wordmark top left; no header text. My city is not on home: it lives
+  in the journal (Mesto tab) and Menu > my overview. Why: home is the fastest path to
+  an entry; the city is a place to visit, not a header.
+- The drops are alive, very gently, each family its own way: joy hops (squash, 9 px,
+  about every 5 s), sadness spills (a 7 s widen and sink), disgust shudders (a short
+  5 degree shake about every 8 s), anger broods (a 4.6 s darkening and press), fear
+  glances (its highlight looks left and right over 6 s); the rest breathe quietly.
+  Starts are staggered so they never sync. Off with reduced motion and on the static
+  tier.
+- Until Misty is first tapped, a thin ring leaves his rim and only grows outward
+  (to 1.45 times, every 3.2 s, fading); nothing is drawn under or inside him.
 - Light, always visible access to **help** (`?`), the **filter** and the **search** of
   feelings: three 44 px glass beads in one row with Misty, two left of him (search,
   filter), one right (help). Search and filter open the existing search panel in that
   mode; a found feeling opens the composer with it marked. The menu is a glass drop,
   top right (Menu below).
-- The children's drops, talk requests and help calls stay on home, above the city.
+- The children's drops, talk requests and help calls stay on home, compact, above the drops.
 
 ## Menu
 

@@ -9,7 +9,6 @@
   import { conceptLabel } from './concept-label';
   import { t } from './i18n.svelte';
   import PeopleNews from './PeopleNews.svelte';
-  import HomeCity from './HomeCity.svelte';
   import KidLog from './KidLog.svelte';
   import WhatNow from './WhatNow.svelte';
   import { roster, switcher } from './profile-state.svelte';
@@ -17,13 +16,11 @@
   import { OWNER_ID, type Profile } from '../domain/profile';
 
   /**
-   * Home shows my city behind Misty: the district I am in now, below the profile's usual
-   * feelings as drops that log with one tap and the news of close people.
+   * Home is the fastest path to an entry: the question, the five basic feelings as drops
+   * that log with one tap, and the news and requests of close people above them.
    */
 
   let today = $state<string[]>([]);
-  /** Bumped when a quick log changes the journal, so the city reads it again. */
-  let logged = $state(0);
   let alive = true;
   let logFor = $state<Profile | null>(null);
   const children = $derived(roster.profiles.filter((p) => p.kind === 'child'));
@@ -69,6 +66,7 @@
 </script>
 
 <p class="prompt">{t(dock.kids ? 'home.prompt.kid' : 'home.prompt')}</p>
+<p class="hint">{t('home.hint')}</p>
 {#if today.length}<p class="sr-only">{t('home.today')} {today.join(', ')}</p>{/if}
 {#if !isGuest() && roster.profiles.length > 1}
   <div class="who-row" data-testid="home-who">
@@ -98,16 +96,21 @@
   {/if}
 {/if}
 <PeopleNews />
-<HomeDrops onchange={() => (load(), (logged += 1))} />
+<HomeDrops onchange={() => load()} />
 {#if logFor}<KidLog child={logFor} onclose={() => ((logFor = null), load())} />{/if}
 {#if readFor}<WhatNow concepts={[readFor]} aboutChild onclose={() => (readFor = null)} />{/if}
-{#key logged}<HomeCity />{/key}
 
 <style>
   .prompt {
     margin: 0;
-    font-size: var(--fs-1);
+    font-size: 1.625rem;
+    font-weight: 600;
     color: var(--text);
+  }
+  .hint {
+    margin: 0.2rem 0 0;
+    font-size: var(--fs-0);
+    color: var(--text-dim);
   }
   .who-row {
     display: flex;

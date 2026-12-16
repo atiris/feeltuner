@@ -15,7 +15,6 @@ an earlier open plan waits, so independent plans sit early.
 - [P2] 59-diary-dictation.md - sealed diary with on-device dictation (waits for 70 on db.ts)
 - [P2] 60-day-anchors.md - anchors, wins and gratitude on the day record
 - [P3] 56-need-finder.md - after 58, phrase search for feelings and needs
-- [P2] 91-home-quick-log.md - after 90, home for quick logging, living drops, city off home
 - [P2] 61-sources-boundaries.md - energy tags and boundary cards
 - [P2] 78-relay-push-events.md - after 61 and server plan 02: answer and boundary pushes
 - [P2] 62-load-thought-parking.md - after 59, calm/focus areas and parked thoughts

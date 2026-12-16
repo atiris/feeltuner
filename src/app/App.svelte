@@ -98,13 +98,12 @@
 <ScrollThumb />
 
 <div class="ui" class:veiled={firstRun.open || lock.locked} class:composing={composer.open} inert={composer.open}>
-  <!-- The name and tagline greet on home; other views start with their own title. -->
+  <!-- A small wordmark on home; other views start with their own title. -->
   <header class:compact={currentRoute() !== ''}>
     {#if currentRoute() !== ''}
       <a class="home" href={routeHref('')} data-testid="home-link"><DropDot concepts={['calm']} size={18} />{t('nav.home')}</a>
     {/if}
     <h1 class:sr-only={currentRoute() !== ''}>{t('app.name')}</h1>
-    {#if currentRoute() === ''}<p class="tagline">{t('app.tagline')}</p>{/if}
     {#if isGuest()}<p class="guest" data-testid="guest-banner">{t('guest.banner')}</p>{/if}
   </header>
 
@@ -185,8 +184,9 @@
   }
   h1 {
     margin: 0;
-    font-size: var(--fs-3);
+    font-size: var(--fs-0);
     font-weight: 650;
+    color: var(--text-dim);
     letter-spacing: -0.02em;
   }
   h2 {
@@ -198,10 +198,6 @@
     margin: 0.4rem 0 0;
     font-size: var(--fs-0);
     color: var(--c-calm);
-  }
-  .tagline {
-    margin: 0;
-    color: var(--text-dim);
   }
   .home {
     display: inline-flex;

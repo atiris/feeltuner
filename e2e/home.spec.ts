@@ -8,10 +8,9 @@ test('quick-add from home logs an entry and undo removes it', async ({ page }) =
   // The first log of a day earns a short reward moment; a tap ends it.
   await page.addLocatorHandler(page.getByTestId('reward-moment'), (moment) => moment.click());
 
-  // A new profile sees a few starting drops on home, no menu needed.
+  // Home shows the five basic drops, no menu needed.
   await page.goto('/#/');
   const drops = page.getByTestId('home-drops');
-  await expect(drops.getByRole('heading', { name: 'To start' })).toBeVisible();
   await expect(drops.locator('button[data-concept]')).toHaveCount(5);
   const first = drops.locator('button[data-concept]').first();
   const concept = (await first.getAttribute('data-concept'))!;
@@ -34,10 +33,21 @@ test('quick-add from home logs an entry and undo removes it', async ({ page }) =
   await expect(page.getByRole('status')).toContainText(`Logged: ${label}`);
   await page.getByRole('button', { name: 'Skip' }).click();
   await page.getByRole('button', { name: 'Skip' }).click();
-  await expect(drops.getByRole('heading', { name: 'Your usual' })).toBeVisible();
+  await expect(drops.getByRole('button', { name: 'Another feeling or record' })).toBeVisible();
   await expect(drops.locator(`button[data-concept="${concept}"]`)).toBeEnabled();
   await page.goto('/#/journal');
   await expect(page.locator('.row[data-entry]')).toHaveCount(1);
 
   expect(errors).toEqual([]);
+});
+
+test('a tap on Joy saves an entry on home without opening the composer', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.addLocatorHandler(page.getByTestId('reward-moment'), (moment) => moment.click());
+  await page.goto('/#/');
+  await page.getByTestId('home-drops').getByRole('button', { name: 'Joy' }).click();
+  await expect(page.getByRole('status')).toContainText('Logged: Joy');
+  await expect(page.getByRole('dialog', { name: 'New entry' })).toHaveCount(0);
+  await page.goto('/#/journal');
+  await expect(page.locator('.row[data-entry]')).toHaveCount(1);
 });

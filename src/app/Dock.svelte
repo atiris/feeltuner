@@ -338,6 +338,7 @@
     data-fill={fill}
     style:visibility={covered ? 'hidden' : undefined}
     class:pulse={!dock.opened}
+    style:--rim={(radius * 2) / hit}
     style:width="{hit}px"
     style:height="{hit}px"
     style:transform="translate({x - hit / 2}px, {y - hit / 2}px)"
@@ -416,27 +417,28 @@
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
   }
-  /* Until the drop is first opened, a soft ring keeps leaving it: "touch me". */
+  /* Until the drop is first opened, a thin ring leaves his rim and only grows outward: "touch me". */
   .drop.pulse::before {
     content: '';
     position: absolute;
     inset: 0;
     border-radius: 50%;
-    border: 2px solid rgb(255 255 255 / 0.55);
+    border: 1.5px solid rgb(255 255 255 / 0.55);
     opacity: 0;
     pointer-events: none;
   }
   @media (prefers-reduced-motion: no-preference) {
     .drop.pulse::before {
-      animation: drop-pulse 2.4s var(--ease-out) 1s infinite;
+      animation: drop-pulse 3.2s var(--ease-out) 1s infinite;
     }
+    /* --rim is Misty's diameter over the button's: scale 1 of him is the rim. */
     @keyframes drop-pulse {
       from {
-        transform: scale(0.46);
-        opacity: 0.8;
+        transform: scale(var(--rim));
+        opacity: 0.55;
       }
       to {
-        transform: scale(1.15);
+        transform: scale(calc(var(--rim) * 1.45));
         opacity: 0;
       }
     }
