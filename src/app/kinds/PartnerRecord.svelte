@@ -29,7 +29,7 @@
 <div class="record" data-role="partner-record">
   <div class="steps" role="tablist" aria-label={t('circle.steps')}>
     {#each STEPS as s (s)}
-      <button type="button" role="tab" class="step" class:done={done(s)} data-step={s} aria-selected={step === s} onclick={() => (composer.partner.step = s)}>
+      <button type="button" role="tab" class="chip step" class:done={done(s)} data-step={s} aria-selected={step === s} onclick={() => (composer.partner.step = s)}>
         {msg(`partner.step.${s}`)}
       </button>
     {/each}
@@ -83,8 +83,6 @@
   .beads {
     gap: 0.3rem;
   }
-  .step,
-  .chip,
   .next {
     min-height: 2.75rem;
     padding: 0 0.85rem;
@@ -98,16 +96,6 @@
   }
   .step {
     min-height: 2.25rem;
-    color: var(--text-dim);
-  }
-  .step.done {
-    color: var(--text);
-  }
-  .step[aria-selected='true'],
-  .chip[aria-pressed='true'] {
-    color: var(--text);
-    border-color: var(--c-calm);
-    background: color-mix(in oklab, var(--c-calm) 22%, var(--ink-0));
   }
   .atm {
     display: flex;

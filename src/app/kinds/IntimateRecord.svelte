@@ -43,21 +43,6 @@
     justify-content: center;
     gap: 0.3rem;
   }
-  .chip {
-    min-height: 2.75rem;
-    padding: 0 0.85rem;
-    font: inherit;
-    font-size: var(--fs-0);
-    color: var(--text);
-    border: 1px solid rgb(255 255 255 / 0.22);
-    border-radius: 999px;
-    background: color-mix(in oklab, var(--ink-0) 55%, transparent);
-    cursor: pointer;
-  }
-  .chip[aria-checked='true'] {
-    border-color: var(--c-calm);
-    background: color-mix(in oklab, var(--c-calm) 22%, var(--ink-0));
-  }
   button:focus-visible {
     outline: 2px solid var(--text);
     outline-offset: 2px;

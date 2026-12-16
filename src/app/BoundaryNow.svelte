@@ -69,7 +69,7 @@
           <button type="button" class="chip" aria-pressed={chosen.includes(p.peerId)} data-peer={p.peerId} onclick={() => toggle(p.peerId)}>{p.name}</button>
         {/each}
       </div>
-      <button type="button" class="send" data-role="boundary-send" disabled={!chosen.length} onclick={() => void send()}>{t('boundary.send')}</button>
+      <button type="button" class="btn primary" data-role="boundary-send" disabled={!chosen.length} onclick={() => void send()}>{t('boundary.send')}</button>
       {#if status === 'sent'}<p role="status" data-role="boundary-sent">{t('boundary.sent')}</p>{/if}
       {#if status === 'failed'}<p class="failed" role="status">{t('people.failed')}</p>{/if}
     {/if}
@@ -107,23 +107,6 @@
     display: flex;
     flex-wrap: wrap;
     gap: 0.4rem;
-  }
-  .chip,
-  .send {
-    min-height: 2.75rem;
-    padding: 0 0.9rem;
-    font: inherit;
-    font-size: var(--fs-0);
-    color: var(--text);
-    border-radius: 999px;
-    border: 1px solid rgb(255 255 255 / 0.25);
-    background: rgb(255 255 255 / 0.08);
-    cursor: pointer;
-  }
-  .chip[aria-checked='true'],
-  .send:disabled {
-    opacity: 0.35;
-    cursor: default;
   }
   .field {
     display: flex;

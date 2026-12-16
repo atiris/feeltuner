@@ -47,7 +47,7 @@
       <button
         type="button"
         role="tab"
-        class="step"
+        class="chip step"
         class:done={done(step)}
         data-step={step}
         aria-selected={composer.bodyStep === step}
@@ -104,8 +104,6 @@
     justify-content: center;
     gap: 0.3rem;
   }
-  .step,
-  .chip,
   .wide,
   .next,
   .bead {
@@ -121,12 +119,7 @@
   }
   .step {
     min-height: 2.25rem;
-    color: var(--text-dim);
   }
-  .step.done {
-    color: var(--text);
-  }
-  .step[aria-selected='true'],
   .control {
     display: flex;
     flex-wrap: wrap;
