@@ -1,0 +1,33 @@
+# 54 - People, family and surroundings records
+
+Spec: `.specify/home-and-records.md` (Record types, People, Needs I want from someone).
+
+Depends on: 53-record-kinds.md
+Touches: new `src/domain/people.ts` (+ test), `src/data/` (people store, backup),
+`src/domain/share.ts` (needs list), `src/content/model.json`, locales,
+`src/app/Composer.svelte`, new `src/app/kinds/PeopleRecord.svelte`, `src/app/Me.svelte`
+(people editor), `src/app/City.svelte` patterns, tests.
+
+### Step 1 - People and the two types
+- [ ] `Person { id, profileId, name (max 40), circle: 'family' | 'around', role }`;
+      family roles: mother, father, sibling, child, grandparent, partner's family, other;
+      around roles: boss, colleague, friend, neighbour, teacher, classmate, group, other.
+      Stored per profile; in backup; never in snapshots, never sent to a model.
+      Alpha: bump the DB version.
+- [ ] Needs: extend `NEEDS` with `romance`, `closeness`, `appreciation`, `fairness`,
+      `fun` (texts sk + en, kid mode keeps the old set); `romance` and `closeness` only
+      offered in partner context (plan 55).
+- [ ] `family` and `around` types in the composer row: first a person bead row (defined
+      people of that circle + "the whole family" / "people around" + "add person"
+      inline), then atmosphere scales (warmth, tension, being heard, fairness; 1-5,
+      each optional), what I need from them (needs), optional feelings from the picker.
+- [ ] Me page: "People" list to add, rename, delete (delete keeps entries, shows "a
+      deleted person").
+- [ ] Patterns: per person the average warmth and tension over the last 30 days, only
+      with 3+ entries for that person.
+- [ ] Check: people domain tests, backup round trip, e2e: add mum, log a family entry,
+      see it in the journal; Playwright MCP 390x844.
+
+## Finish
+`npm run check`, `npm test`, `npm run e2e` for touched specs, `git diff --check`; move
+to `.todo/.done/`.

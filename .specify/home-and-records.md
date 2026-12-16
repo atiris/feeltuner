@@ -1,0 +1,91 @@
+# Home, Misty in the middle, record types
+
+The owner's redesign of 2026-12-16. Where `product.md` or `liquid-interaction.md` still
+describe Misty docked in a corner, handedness by dragging, or the composer's arcs toward
+the centre, this file wins; the plans that implement it rewrite those passages.
+
+Why: the corner dock and the side-dependent arcs made the screen lopsided, crowded a
+corner on desktop and drifted away from the owner's original idea; logging was only
+"feelings", while body, partner and family life need their own kind of record.
+
+## Home
+
+- Misty rests **horizontally centred at the bottom** (above the safe area). There is no
+  left/right placement and no handedness; dragging him only wobbles him back. The
+  first run lets him gather in the middle and settle at the bottom by himself (no
+  "drag me to a corner" step).
+- Until he is tapped, home shows **my city**: the district I am in now (from
+  `emotion-model.md` Districts) as the scene behind him, its name and one line of what
+  it means, the lit windows of the logged days; a tap on the district opens the city
+  tab of the journal. An empty history shows a quiet city with "nothing logged yet".
+- Light, always visible access to **help** (`?`), the **filter** and the **search** of
+  feelings: three 44 px glass beads in one row with Misty, two left of him (search,
+  filter), one right (help). Search and filter open the existing search panel in that
+  mode; a found feeling opens the composer with it marked. The menu stays a three-line
+  button, top right.
+- The children's drops, talk requests and help calls stay on home, above the city.
+
+## Tilt
+
+On a device that reports orientation without asking (Android browsers), the background
+answers the phone's tilt: a soft light sheen slides across it and the city layer shifts
+a few pixels (parallax), as if light fell on glass. Small, damped, never more than a
+glance. Where the browser needs a permission (iOS) it is a switch in Look settings,
+off by default. Off with reduced motion and on the still tier. Desktop: the pointer
+moves the sheen a little instead.
+
+## The talk position and the composer
+
+- A tap on Misty glides him up to the **talk position**: centred, a little below the
+  middle of the screen, full size. What he says (questions, the found feeling's
+  meaning, confirmations) appears in a speech bubble **above** him; the city fades.
+- **Above** Misty, at the top: the feeling picker (the layered drops of the emotion
+  tree, `emotion-model.md`) and the **quick mixer**: the poured feelings shown as
+  mixing colours with their strength, the known blend named when two meet. Pouring,
+  strength by dragging, Back/cancel/confirm keep their meaning from `product.md` 3.;
+  the controls sit in one row under the record types.
+- **Below** Misty: the **record type** row. The type decides what the composer asks;
+  the feeling picker shows only where the type has feelings.
+
+## Record types
+
+Every entry has exactly one `kind`. Feelings stay optional where marked.
+
+| kind | what it records | feelings |
+|---|---|---|
+| `mind` (default) | a feeling and where it comes from; Misty keeps asking whether it comes from the body, the partner, the family, the surroundings or the day, and the answer becomes the entry's life areas | required |
+| `body` | the state of the body without a feeling: body map marks (region + sensation), pain with strength, body and need states (tired, hungry, ...) | none |
+| `partner` | partner life: needs toward the partner (communication, closeness, touch, romance, time together, help, space, being heard, sex), desire for closeness and for sex, sexual activity and satisfaction with it, the atmosphere between us | optional |
+| `family` | family life without intimate topics: a person or the whole family, the atmosphere (warmth, tension, being heard, fairness), what I need from them | optional |
+| `around` | the world outside the family: work or school, friends, neighbours, community, society; per person or group like family | optional |
+| `day` | the rhythm of the day: sleep (hours, quality), food, movement, time outside, screen time, energy | none |
+
+- **People.** Family and surroundings entries can name a person or group the profile
+  has defined once (mum, dad, brother, a child; boss, colleagues, friend X). Why: how
+  I am with each person over time is the value of these types, not one more feeling.
+  People are local to the profile, never shared, never sent to a model; patterns can
+  show the atmosphere per person.
+- **Partner and sex.** The sexual part (desire for sex, activity, satisfaction) shows
+  only when the profile turns on "record sex" in Fine-tuning; partner needs work
+  without it. There is no separate PIN: the partner type replaces the separate
+  intimate diary, and its protection is the profile's own PIN. Never shown in kid,
+  guest or shared views unless a single item is shared on purpose with the paired
+  partner (as today's intimate sharing).
+- **Profile lock.** A profile with a PIN stays unlocked while I use the app and locks
+  itself after a period without activity (default 5 minutes, adjustable in settings:
+  1, 5, 15, 60 minutes) and when the app goes to the background for longer than that.
+  Intimate data stays encrypted at rest with a key from the profile PIN; a profile
+  without a PIN keeps it unencrypted, and Fine-tuning says so next to "record sex".
+- **Needs I want from someone.** Some states are a need toward another person, not a
+  feeling to express ("I need romance from my partner"). The partner, family and
+  around types offer needs as their own pickable items, and the search finds them by
+  words; a need can sit next to the feeling behind it (longing, feeling overlooked).
+
+## Finding words with the local model
+
+The search accepts a short phrase ("I need my partner to be romantic"). Plain word
+matching against concept, need and alias texts of the active language always runs; when
+the on-device model is on, it maps the phrase to up to three ids from the given list of
+concepts and needs (the same validated-ids-only rule as `ai-support.md`: the model never
+writes visible text). The phrase stays on the device, is not stored and is not part of
+any entry.

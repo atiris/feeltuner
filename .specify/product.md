@@ -20,6 +20,10 @@ joy to touch: the whole experience is built from living liquid, not from buttons
 
 ## Core experiences (all phase one)
 
+The redesign of 2026-12-16 (`home-and-records.md`) replaces the corner dock,
+handedness, the composer's arcs and the separate intimate diary; where the items below
+differ, it wins until plans 49-56 rewrite them.
+
 1. **The Drop** - a small, round, refractive water droplet (like real rain on glass,
    no gravity sag), lightly tinted by the current mood, docked bottom-right (bottom-left
    for left-handed). Tap opens the composer (3.); dragging it to the other side
