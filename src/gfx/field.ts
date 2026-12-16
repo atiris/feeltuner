@@ -86,6 +86,13 @@ const REST_VEL = 0.5;
 
 const area = (b: Ball): number => b.r * b.r;
 
+/**
+ * Two drops of radii `ra`, `rb` whose centers lie `d` apart touch enough to flow
+ * together: their outlines overlap by a tenth of the smaller radius, where the contact
+ * runs across about 40 % of the smaller drop's width. Water joins at first real contact.
+ */
+export const inContact = (d: number, ra: number, rb: number): boolean => d < ra + rb - 0.1 * Math.min(ra, rb);
+
 export class Field {
   readonly balls: Ball[] = [];
   readonly ripples: Ripple[] = [];
@@ -187,7 +194,7 @@ export class Field {
       // A drying tap drop only joins another; it never waters a lasting pool down.
       if (o === b || o.dry > 0 !== b.dry > 0) continue;
       const d = Math.hypot(o.x - b.x, o.y - b.y);
-      if (d < (o.r + b.r) * 0.75 && d < best) {
+      if (inContact(d, o.r, b.r) && d < best) {
         other = o;
         best = d;
       }

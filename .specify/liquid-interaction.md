@@ -9,6 +9,8 @@ or assets verbatim (check each license before borrowing an idea's implementation
   merge, each on its own timer, never all at once; a bright summer day, never sad
   rain; unobtrusive, the page stays in front). A tap on empty space leaves a drop
   that dries over about a minute and can be dragged, flicked and merged meanwhile.
+  Drops join at first real contact (the touching edge spans a good part of the
+  smaller drop), not only when one lies almost on the other's center.
 - The Drop itself: https://codepen.io/soju22/pen/myVWBGa (lightly tinted to stay visible)
 - Merging and mixing: https://tympanus.net/Tutorials/InteractiveBubbleMetaballs/ ,
   https://codetap.org/project/water-droplets/live-preview ,

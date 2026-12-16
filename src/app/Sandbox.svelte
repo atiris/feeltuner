@@ -8,6 +8,7 @@
   import { FAMILY_IDS, conceptColor, model, type FamilyId } from '../domain/model';
   import { MAX_BLEND, ShakeDetector, blendCard, blendIdOf, trayConcepts } from '../domain/sandbox';
   import { mixLab, oklchToOklab, type Lab } from '../gfx/color';
+  import { inContact } from '../gfx/field';
   import { dock } from './dock-state.svelte';
   import { dotSize } from './drop-style';
   import DropDot from './DropDot.svelte';
@@ -100,7 +101,7 @@
     for (const o of field.pools) {
       if (o.id === id || !holds.has(o.id)) continue;
       const d = Math.hypot(o.x - b.x, o.y - b.y);
-      if (d < (o.r + b.r) * 0.75 && d < bestD) [best, bestD] = [o.id, d];
+      if (inContact(d, o.r, b.r) && d < bestD) [best, bestD] = [o.id, d];
     }
     if (best === null) return null;
     const union = new Set([...holds.get(id)!, ...holds.get(best)!]);

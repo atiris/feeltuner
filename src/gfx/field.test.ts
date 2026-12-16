@@ -95,6 +95,22 @@ describe('Field', () => {
     expect(f.pools).toHaveLength(1);
   });
 
+  it('joins at first real contact, not before', () => {
+    const f = new Field();
+    const a = f.add(0, 0, 30, RED)!;
+    const b = f.add(300, 0, 20, BLUE)!;
+    // Outlines 3 px apart: no join.
+    f.grab(a, 0, 0);
+    f.drag(a, 247, 0);
+    run(f, 1);
+    expect(f.release(a)).toBeNull();
+    // Overlapping by 3 px (contact across ~50 % of the smaller width): they join.
+    f.grab(a, 247, 0);
+    f.drag(a, 253, 0);
+    run(f, 1);
+    expect(f.release(a)).toBe(b);
+  });
+
   it('splits a pool into children of equal total area that spread out', () => {
     const f = new Field();
     const id = f.add(100, 100, 60, BLUE)!;

@@ -73,8 +73,15 @@ Touches: `src/gfx/shaders/backdrop.frag.glsl`, `src/gfx/shaders/drop.frag.glsl`,
       the white specular is now warm-white. dock + field + drop + home e2e pass with
       4 workers (10/10, 44 s).
 - [x] Spec: rain-on-glass line in `.specify/liquid-interaction.md` updated.
-- [ ] Checks: `npm run check`, `src/gfx` unit tests, Playwright MCP both viewports,
+- [x] Checks: `npm run check`, `src/gfx` unit tests, Playwright MCP both viewports,
       a performance trace on 390x844 with 4x CPU throttle (no long tasks from the field).
+      Done: both viewports render the glass drops as before, no console errors; 4x
+      throttle at 390x844 with three taps: median frame 6.1 ms, p95 6.2 ms, no long tasks.
+- [x] Owner live feedback (2026-12-16): drops must join from further away, at first
+      real contact. `inContact(d, ra, rb)` in `field.ts`: d < ra + rb - 0.1 * min(r)
+      (overlap of a tenth of the smaller radius = contact chord ~40 % of its width, the
+      owner's figure); used by `Field.release`, Sandbox's blend target and the glass
+      slide (was 0.75 / 0.75 / 0.85 of the radii sum). Unit test for the boundary.
 
 ## Finish
 `npm run check`, `npm test`, `npm run build`, `npm run e2e`, `git diff --check`; push.

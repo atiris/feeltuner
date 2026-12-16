@@ -7,6 +7,8 @@
  * on the caller's clock.
  */
 
+import { inContact } from './field';
+
 export interface GlassDrop {
   x: number;
   y: number;
@@ -138,7 +140,7 @@ export class Glass {
     d.x = d.x0 + Math.sin((t - d.t0) * 7 + d.seed * 6.3) * d.r * 0.12 * (1 - u);
     for (const o of this.drops) {
       if (o === d || o.state === 'condense') continue;
-      if (Math.hypot(o.x - d.x, o.y - d.y) < (o.r + d.r) * 0.85) {
+      if (inContact(Math.hypot(o.x - d.x, o.y - d.y), o.r, d.r)) {
         // Swallows the other: area adds up, and the extra weight carries it a bit further.
         d.r = Math.min(Math.hypot(d.r, o.r), R_MAX * 1.6);
         d.dist += o.r * 1.5;
