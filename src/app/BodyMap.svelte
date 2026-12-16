@@ -8,7 +8,10 @@
     type BodyRegion,
     type BodySensation,
   } from '../domain/body';
-  import { KID_EYES, KID_OUTLINE, VIEW_H, VIEW_W, regionFill, shapesOf, sideOf, type Side } from './body-figure';
+  import { tick } from 'svelte';
+  import { REDUCED_MOTION } from '../gfx/tiers';
+  import BodyFigure from './BodyFigure.svelte';
+  import { markFills, regionFill, shapesOf, sideOf, type Side } from './body-figure';
   import { t, type MessageKey } from './i18n.svelte';
 
   /**
@@ -31,6 +34,9 @@
   const CHIP_W = 44;
   const CHIP_H = 22;
   const SWIPE = 48;
+  /** Each half of the turn: away to the edge, then back. */
+  const TURN_MS = 140;
+  const NEAR_FILL = 0.3;
 
   const sensations: readonly BodySensation[] = $derived(kid ? KID_SENSATIONS : BODY_SENSATIONS);
   let side = $state<Side>('front');
@@ -38,6 +44,10 @@
   let width = $state(0);
   let height = $state(0);
   let wrap: HTMLElement | undefined = $state();
+  let turner: HTMLElement | undefined = $state();
+  let turning = false;
+  /** The region under the pointer or keyboard focus: it shows faintly before it is marked. */
+  let near = $state<BodyRegion | null>(null);
   let swipe: { x: number; y: number; done: boolean } | null = null;
 
   const markOf = (region: BodyRegion): BodyMark | undefined => marks.find((m) => m.region === region);
@@ -81,9 +91,26 @@
     picking = null;
   }
 
-  function flip(): void {
+  /** Turns the figure around: a short squeeze through its edge, or a fade with reduced motion. */
+  async function flip(): Promise<void> {
     picking = null;
-    side = side === 'front' ? 'back' : 'front';
+    if (turning) return;
+    const next: Side = side === 'front' ? 'back' : 'front';
+    if (!turner) {
+      side = next;
+      return;
+    }
+    turning = true;
+    const [away, toward] = matchMedia(REDUCED_MOTION).matches
+      ? [[{ opacity: 1 }, { opacity: 0 }], [{ opacity: 0 }, { opacity: 1 }]]
+      : [[{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], [{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }]];
+    const out = turner.animate(away, { duration: TURN_MS, easing: 'ease-in', fill: 'forwards' });
+    await out.finished;
+    side = next;
+    await tick();
+    turner.animate(toward, { duration: TURN_MS, easing: 'ease-out' });
+    out.cancel();
+    turning = false;
   }
 
   function keyRegion(e: KeyboardEvent, region: BodyRegion): void {
@@ -101,7 +128,7 @@
     const dx = e.clientX - swipe.x;
     if (Math.abs(dx) > SWIPE && Math.abs(dx) > 2 * Math.abs(e.clientY - swipe.y)) {
       swipe.done = true;
-      flip();
+      void flip();
     }
     // The click that follows a swipe must not mark the region it ended on.
     setTimeout(() => (swipe = null));
@@ -109,6 +136,12 @@
 
   const shown = $derived(marks.filter((m) => sideOf(kid, m.region) === side || m.region === 'whole'));
   const hidden = $derived(marks.length - shown.length);
+  const fills = $derived.by(() => {
+    const out = markFills(marks);
+    if (near && !out[near]) out[near] = NEAR_FILL;
+    if (picking) out[picking.region] = 1;
+    return out;
+  });
 </script>
 
 <div class="map" data-testid="body-map">
@@ -122,32 +155,27 @@
     role="group"
     aria-label={`${t('bodymap.title')}, ${t(side === 'front' ? 'bodymap.front' : 'bodymap.back')}`}
   >
-    <svg viewBox="0 0 {VIEW_W} {VIEW_H}" class="figure" class:kid>
-      {#if markOf('whole')}
-        <ellipse cx="100" cy="200" rx="96" ry="196" class="halo" style:fill={regionFill(hue, 0.5)} />
-      {/if}
-      {#if kid}<path d={KID_OUTLINE} class="outline" />{/if}
-      {#each shapesOf(kid, side) as s (s.region)}
-        {@const mark = markOf(s.region)}
-        <path
-          d={s.d}
-          class="part"
-          class:marked={mark}
-          class:open={picking?.region === s.region}
-          style:fill={mark || picking?.region === s.region ? regionFill(hue) : undefined}
-          role="button"
-          tabindex="0"
-          aria-label={regionLabel(s.region)}
-          aria-pressed={!!mark}
-          data-region={s.region}
-          onclick={(e) => tapRegion(s.region, e.currentTarget, e)}
-          onkeydown={(e) => keyRegion(e, s.region)}
-        />
-      {/each}
-      {#if kid}
-        {#each KID_EYES as [x, y] (x)}<circle cx={x} cy={y} r="5" class="eye" />{/each}
-      {/if}
-    </svg>
+    <div class="turn" bind:this={turner}>
+      <BodyFigure {side} {fills} {hue} {kid} height="min(22rem, 52dvh)">
+        {#each shapesOf(kid, side) as s (s.region)}
+          <path
+            d={s.hit}
+            class="hit"
+            role="button"
+            tabindex="0"
+            aria-label={regionLabel(s.region)}
+            aria-pressed={!!markOf(s.region)}
+            data-region={s.region}
+            onclick={(e) => tapRegion(s.region, e.currentTarget, e)}
+            onkeydown={(e) => keyRegion(e, s.region)}
+            onpointerenter={() => (near = s.region)}
+            onpointerleave={() => (near = null)}
+            onfocus={() => (near = s.region)}
+            onblur={() => (near = null)}
+          />
+        {/each}
+      </BodyFigure>
+    </div>
 
     {#if picking}
       {@const p = picking}
@@ -224,44 +252,20 @@
     touch-action: pan-y;
     user-select: none;
   }
-  .figure {
-    width: auto;
-    height: min(22rem, 52dvh);
-    overflow: visible;
-  }
-  .outline {
-    fill: rgb(255 255 255 / 0.07);
-    stroke: rgb(255 255 255 / 0.4);
-    stroke-width: 2;
-    filter: drop-shadow(0 0 8px rgb(170 210 255 / 0.4));
-  }
-  .part {
-    fill: rgb(255 255 255 / 0.09);
-    stroke: rgb(255 255 255 / 0.4);
-    stroke-width: 1.5;
+  /* The tap targets are invisible: the figure under them glows instead. */
+  .hit {
+    fill: transparent;
     cursor: pointer;
-    transition:
-      fill var(--dur-base) var(--ease-out),
-      stroke var(--dur-fast);
+    -webkit-tap-highlight-color: transparent;
   }
-  .part:hover {
-    stroke: rgb(255 255 255 / 0.55);
-  }
-  .part:focus-visible {
+  .hit:focus {
     outline: none;
+  }
+  .hit:focus-visible {
     stroke: var(--text);
-    stroke-width: 3;
-  }
-  .part.marked,
-  .part.open {
-    stroke: rgb(255 255 255 / 0.6);
-  }
-  .halo {
-    opacity: 0.7;
-  }
-  .eye {
-    fill: var(--ink-0);
-    pointer-events: none;
+    stroke-width: 1.5;
+    stroke-dasharray: 3 3;
+    vector-effect: non-scaling-stroke;
   }
   .scrim {
     position: absolute;
