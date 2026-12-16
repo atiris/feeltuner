@@ -7,6 +7,5 @@ listed here is never run. Lines whose plan has moved to `.todo/.done/` are
 skipped, and the session that finishes a plan removes its line. The order here
 is prose; the runner reads dependencies and slot eligibility from each plan's
 header (`Depends on:`, `Parallel: yes`, `Touches:`).
-- [P1] 28-edges-performance.md - scenario 5 fixes: city, journal and home smooth with 1500 entries
 - [P1] 29-edges-fixes.md - scenario 5 fixes: double tap, note limit, time format, what-now
 - [P1] 30-edges-relay-access.md - scenario 5 fixes: relay down, pulls, focus, touch; then the re-run

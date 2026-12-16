@@ -896,6 +896,7 @@
   "journal.addEvent": "Add a key event",
   "journal.filters": "Filters",
   "journal.clearFilters": "Clear filters",
+  "journal.older": "Older entries",
   "journal.event": "Key event",
   "journal.filter.family": "Family",
   "journal.filter.concept": "Feeling",

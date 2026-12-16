@@ -32,8 +32,13 @@ import { conceptLabel } from './concept-label';
   /** The empty journal's pond: faint, dim water where the first entries will float. */
   const GHOSTS: PondPool[] = [20, 15, 17].map((r) => ({ lab: [0.5, -0.015, -0.045], r }));
 
-  let entries = $state<Entry[]>([]);
-  let events = $state<KeyEvent[]>([]);
+  /** Days rendered at first and added each time the reader nears the end. */
+  const PAGE_DAYS = 30;
+
+  /** Raw: the lists are only replaced, and a deep proxy makes every pass over a long history slow. */
+  let entries = $state.raw<Entry[]>([]);
+  let events = $state.raw<KeyEvent[]>([]);
+  let shown = $state(PAGE_DAYS);
   let loaded = $state(false);
   let failed = $state(false);
   let showFilters = $state(false);
@@ -58,6 +63,22 @@ import { conceptLabel } from './concept-label';
   const visibleEntries = $derived(filterEntries(entries, filter));
   const visibleEvents = $derived(from === undefined ? events : events.filter((e) => e.time >= from));
   const days = $derived(groupByDay(visibleEntries, visibleEvents));
+  const pageDays = $derived(days.slice(0, shown));
+  // A new filter starts again from the newest page.
+  $effect(() => {
+    void filter;
+    shown = PAGE_DAYS;
+  });
+  const showOlder = (): void => {
+    shown += PAGE_DAYS;
+  };
+  /** Pages in the next days as the "older" button comes within a screen of the view. */
+  const nearEnd = (el: HTMLElement) => {
+    void shown;
+    const io = new IntersectionObserver((seen) => seen.some((s) => s.isIntersecting) && showOlder(), { rootMargin: '100% 0px' });
+    io.observe(el);
+    return () => io.disconnect();
+  };
   const tags = $derived([...new Set(entries.map((e) => e.tag).filter(Boolean))].sort());
   const conceptIds = $derived(
     [...new Set(entries.flatMap((e) => e.feelings.map((f) => f.conceptId)))].sort((a, b) =>
@@ -260,7 +281,7 @@ import { conceptLabel } from './concept-label';
   {/if}
 
   <ol class="timeline">
-    {#each days as day (day.key)}
+    {#each pageDays as day (day.key)}
       <li class="day">
         <h3>{dayLabel(day.start)}</h3>
         <ul>
@@ -316,6 +337,9 @@ import { conceptLabel } from './concept-label';
       </li>
     {/each}
   </ol>
+  {#if shown < days.length}
+    <button type="button" class="chip soft older" {@attach nearEnd} onclick={showOlder}>{t('journal.older')}</button>
+  {/if}
 </div>
 
 {#if openEntry}
@@ -398,6 +422,10 @@ import { conceptLabel } from './concept-label';
   }
   .chip.soft {
     background: transparent;
+  }
+  .older {
+    align-self: center;
+    margin: 0.4rem 0 0.8rem;
   }
   .note {
     margin: 0;

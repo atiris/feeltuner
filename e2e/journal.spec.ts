@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures';
+import { expect, gotoSettings, test } from './fixtures';
 
 test('quick log, edit, undo a delete and pin an event', async ({ page }) => {
   const errors: string[] = [];
@@ -50,5 +50,43 @@ test('quick log, edit, undo a delete and pin an event', async ({ page }) => {
   await expect(page.locator('.row[data-event]')).toContainText('Moved house');
   await expect(page.locator('.row[data-entry]').first()).toContainText('key event');
 
+  expect(errors).toEqual([]);
+});
+
+test('a long journal opens on its newest days and pages back to an old entry', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  page.on('pageerror', (e) => errors.push(e.message));
+  const DAY = 86_400_000;
+  const start = Date.now() - 200 * DAY;
+  const entries = Array.from({ length: 200 }, (_, i) => ({
+    id: `long-${String(i).padStart(4, '0')}-0000-4000-8000-000000000000`,
+    profileId: 'default',
+    time: start + i * DAY,
+    feelings: [{ conceptId: i % 2 ? 'calm' : 'joy', intensity: 1 + (i % 5) }],
+    bodyStates: [],
+    body: [],
+    areas: [],
+    tag: '',
+    note: i === 0 ? 'the very first entry' : '',
+    shareLevel: 'private',
+  }));
+  const data = { format: 'feeltuner-export', v: 1, profiles: [], entries };
+
+  await gotoSettings(page);
+  await page.getByTestId('import-file').setInputFiles({ name: 'long.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(data)) });
+  await page.getByTestId('import-run').click();
+  await expect(page.getByTestId('import-summary')).toContainText('Added 200', { timeout: 30_000 });
+
+  await page.goto('/#/journal');
+  const rows = page.locator('.row[data-entry]');
+  await expect(rows.first()).toBeVisible();
+  expect(await rows.count()).toBeLessThan(100);
+
+  // Scrolling down pages in the older days until the first entry is there.
+  const first = page.locator(`.row[data-entry="${entries[0]!.id}"]`);
+  for (let i = 0; i < 100 && !(await first.count()); i++) await page.mouse.wheel(0, 3000);
+  await first.click();
+  await expect(page.getByLabel('A note for yourself')).toHaveValue('the very first entry');
   expect(errors).toEqual([]);
 });

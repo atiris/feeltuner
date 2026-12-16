@@ -896,6 +896,7 @@
   "journal.addEvent": "Pridať dôležitú udalosť",
   "journal.filters": "Filtre",
   "journal.clearFilters": "Zrušiť filtre",
+  "journal.older": "Staršie záznamy",
   "journal.event": "Dôležitá udalosť",
   "journal.filter.family": "Rodina",
   "journal.filter.concept": "Pocit",

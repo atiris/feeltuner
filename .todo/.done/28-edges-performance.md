@@ -26,9 +26,19 @@ Every finding is fixed here: nothing goes to `BACKLOG.md`.
       fix cleared F03: home open and quick-log save show no long task (was 170-180 ms).
 
 ### Step 2 - Journal, home and the save path [opus]
-- [ ] F02 and F03: window or page the journal, trim the home/save path; measure again,
+- [x] F02 and F03: window or page the journal, trim the home/save path; measure again,
       note the numbers here; one e2e that the journal with many entries still opens and
       scrolls to an old entry.
+      The journal renders 30 days and pages in 30 more when an "Older entries" button
+      (also clickable) comes within a screen of the view (IntersectionObserver attachment,
+      re-armed per page); a filter change starts again from the newest page; entries and
+      events in `$state.raw`. Paging, not windowing: rows keep their natural height and the
+      browser's find and scroll position stay simple. Browser, 1500 entries: journal open
+      no long task (was 235-292 ms), scrolling down to a 2025 entry (1135 rows paged in) no
+      long task, the entry opens. F03 needed nothing more (step 1). E2e
+      `journal.spec.ts` "a long journal ...": 200 entries imported, under 100 rows at first,
+      wheel down to the first entry and open it (400 entries timed out the import under the
+      full parallel suite).
 
 ## Findings
 
@@ -43,7 +53,7 @@ by `page.context().browser().contexts()[i]`); desktop CPU, no throttle. Relay fo
       long task (first one 1665 ms), "Play" runs 390 ms tasks back to back, opening
       Patterns ~10 tasks of 400 ms. Where: P01 A02, `City.svelte` / `src/domain/districts.ts`
       or the city layout recomputed over the whole history per week. Expected: < 100 ms.
-- [ ] F02 P2 - Journal renders all 1500 rows at once: opening it is a 235 ms long task.
+- [x] F02 P2 - Journal renders all 1500 rows at once: opening it is a 235 ms long task.
       Where: P01 A02, `Journal.svelte`. Expected: paged or windowed, < 100 ms.
 - [x] F03 P2 - Home open and a quick-log save each cost a 170-180 ms long task with 1500
       entries (on a fast desktop). Where: P01 A02, home (`Home.svelte`/rewards/drops) and
@@ -52,3 +62,10 @@ by `page.context().browser().contexts()[i]`); desktop CPU, no throttle. Relay fo
 ## Finish
 `npm run check`, `npm test`, `npm run build`, `npm run e2e`, `git diff --check`;
 push (deploys to feeltuner.com), `gh run list` green.
+
+## Done - 2026-12-16
+Shipped: one-pass district weights (`districtWeightsAt`) behind city history and rewards, City
+without per-frame rewards, raw state for long lists in City and Journal, stats buckets by Map,
+journal paging by 30 days. With 1500 entries no long task in city, patterns, journal, home or
+quick-log save. Tests: one unit test (carried weights equal fresh sums), one e2e (long
+journal). Skipped for plan 17: none beyond the plan list. Nothing left for the backlog.
