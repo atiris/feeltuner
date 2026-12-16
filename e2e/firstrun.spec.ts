@@ -9,6 +9,10 @@ test('first run on mobile sets the left hand and kid mode and stays closed after
   await page.goto('/');
   const welcome = page.getByRole('dialog', { name: 'Welcome' });
   await expect(welcome).toBeVisible();
+  // The welcome floats on its own pond: no view and no dock run behind it.
+  await expect(welcome.getByTestId('firstrun-pond')).toBeVisible();
+  await expect(page.getByTestId('home-pond')).toHaveCount(0);
+  await expect(page.locator('button.drop')).toHaveCount(0);
   await welcome.getByRole('button', { name: 'Drop on the left' }).click();
   await expect(welcome.getByTestId('side')).toHaveText('Drop on the left');
   await welcome.getByRole('button', { name: 'Next' }).click();

@@ -62,7 +62,7 @@
 
 <CanvasLayer />
 
-<div class="ui">
+<div class="ui" class:veiled={firstRun.open}>
   <!-- The name and tagline greet on home; other views start with their own title. -->
   <header class:compact={currentRoute() !== ''}>
     <h1 class:sr-only={currentRoute() !== ''}>{t('app.name')}</h1>
@@ -70,7 +70,10 @@
     {#if isGuest()}<p class="guest" data-testid="guest-banner">{t('guest.banner')}</p>{/if}
   </header>
 
-  <!-- A profile switch rebuilds the views so none keeps the previous profile's data. -->
+  <!-- A profile switch rebuilds the views so none keeps the previous profile's data.
+       The welcome shows its own pond on the bare canvas, so no view runs behind it
+       and the shell is veiled. -->
+  {#if !firstRun.open}
   {#key session.profile.id}
   {#if currentRoute() === 'tune' || currentRoute() === 'sandbox'}
     {#await views[currentRoute()]() then { default: View }}
@@ -85,9 +88,10 @@
     </main>
   {/if}
   {/key}
+  {/if}
 </div>
 
-{#if currentRoute() !== 'lab'}
+{#if currentRoute() !== 'lab' && !firstRun.open}
   <Dock />
 {/if}
 <Toast />
@@ -106,6 +110,9 @@
     display: flex;
     flex-direction: column;
     padding: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
+  }
+  .ui.veiled {
+    visibility: hidden;
   }
   header,
   main {

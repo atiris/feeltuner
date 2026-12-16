@@ -22,15 +22,24 @@ Decisions:
   and the row clears the drop); the lift is the figure, not the layout.
 
 ### Step 1 - Pond backdrop and empty states [opus]
-- [ ] Extract the home pond's clear drops into a component; home keeps its pools.
-- [ ] First run: the pond behind the card; the hand drops 72 px with the DropDot
+- [x] Extract the home pond's clear drops into a component; home keeps its pools.
+      `Pond.svelte` (`pools: PondPool[] | null`, `CLEAR_DROPS`); a pond only takes
+      touches whose target is its own box (was: anywhere but controls), so cards and
+      modals above it keep theirs and two ponds never fight.
+- [x] First run: the pond behind the card; the hand drops 72 px with the DropDot
       wobble; kids choice as two large glossy drops (plain drop = adult, face drop =
       kid) with their captions; the kids "tap the drop" screen centers the face drop,
       lets it bob and sends a ripple ring out of it (reduced motion: static).
-- [ ] Journal empty: 3 faint ghost pools on the pond and a "Log a feeling" pill
+      While the welcome is open App renders no view and no dock and veils the shell
+      (`visibility: hidden`), so the welcome's pond (lower half) sits on the bare
+      canvas; the content is a glass card. The overlay stays modal.
+- [x] Journal empty: 3 faint ghost pools on the pond and a "Log a feeling" pill
       that opens the quick log. People empty: two ghost drops joined by a liquid
       neck (CSS, as the dock buds) over a "Nobody yet" line, EN + SK natively.
-- [ ] e2e for first run and journal empty follow; check 390x844 then 1440x900.
+      Ghost pools are dim water (OKLab L 0.5), the field has no alpha. People uses
+      only the SVG goo drops (own filter, connection color, 55 % opacity, a slow
+      lean), not the pond: the list sits mid-page between controls.
+- [x] e2e for first run and journal empty follow; check 390x844 then 1440x900.
 
 ### Step 2 - Gloss on the utility screens and the toys
 - [ ] Help topics and people actions get a small family-colored DropDot at the left;

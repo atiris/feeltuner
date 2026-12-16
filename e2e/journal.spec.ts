@@ -6,8 +6,14 @@ test('quick log, edit, undo a delete and pin an event', async ({ page }) => {
   page.on('pageerror', (e) => errors.push(e.message));
   await page.emulateMedia({ reducedMotion: 'reduce' });
 
+  // An empty journal floats a pond and offers the first log.
+  await page.goto('/#/journal');
+  const empty = page.getByTestId('journal-empty');
+  await expect(empty.locator('.pond')).toBeVisible();
+  await empty.getByRole('link', { name: 'Log a feeling' }).click();
+  await expect(page).toHaveURL(/#\/log$/);
+
   // Quick log: search, tap the drop - saved at the default strength, with an undo toast.
-  await page.goto('/#/log');
   await page.getByLabel('Search a feeling').fill('calm');
   await page.locator('.tile[data-concept="calm"]').click();
   await expect(page.getByRole('status')).toContainText('Logged: Calm');

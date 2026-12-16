@@ -16,6 +16,8 @@
   import EventSheet from './EventSheet.svelte';
   import WhatNow from './WhatNow.svelte';
   import { currentLang, t, type MessageKey } from './i18n.svelte';
+  import Pond, { type PondPool } from './Pond.svelte';
+  import { routeHref } from './routes';
   import { pourIntoDrop } from './stage.svelte';
   import { showToast } from './toast-state.svelte';
 
@@ -24,6 +26,9 @@
   type RangeId = (typeof RANGES)[number];
 
   const msg = (key: string): string => t(key as MessageKey);
+
+  /** The empty journal's pond: faint, dim water where the first entries will float. */
+  const GHOSTS: PondPool[] = [20, 15, 17].map((r) => ({ lab: [0.5, -0.015, -0.045], r }));
 
   let entries = $state<Entry[]>([]);
   let events = $state<KeyEvent[]>([]);
@@ -236,8 +241,14 @@
 
   {#if failed}
     <p class="note" role="alert">{t('journal.error')}</p>
+  {:else if loaded && (entries.length || events.length) && !days.length}
+    <p class="note">{t('journal.noMatch')}</p>
   {:else if loaded && !days.length}
-    <p class="note">{entries.length || events.length ? t('journal.noMatch') : t('journal.empty')}</p>
+    <div class="empty" data-testid="journal-empty">
+      <p class="note">{t('journal.empty')}</p>
+      <a class="chip pill" href={routeHref('log')}>{t('journal.logFirst')}</a>
+      <Pond pools={GHOSTS} />
+    </div>
   {/if}
 
   <ol class="timeline">
@@ -383,6 +394,23 @@
   .note {
     margin: 0;
     color: var(--text-dim);
+  }
+  .empty {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.9rem;
+  }
+  .empty :global(.pond) {
+    align-self: stretch;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    font-weight: 600;
+    text-decoration: none;
+    border-color: color-mix(in oklab, var(--c-calm) 60%, transparent);
+    background: color-mix(in oklab, var(--c-calm) 22%, transparent);
   }
   .timeline,
   .timeline ul {

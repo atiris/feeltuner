@@ -865,6 +865,7 @@
   "toast.entryDeleted": "Entry deleted",
   "toast.eventDeleted": "Event deleted",
   "journal.empty": "Nothing here yet. Entries will gather here as you log them.",
+  "journal.logFirst": "Log a feeling",
   "journal.noMatch": "No entries match these filters.",
   "journal.addEvent": "Add a key event",
   "journal.filters": "Filters",

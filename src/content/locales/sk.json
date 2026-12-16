@@ -865,6 +865,7 @@
   "toast.entryDeleted": "Zápis zmazaný",
   "toast.eventDeleted": "Udalosť zmazaná",
   "journal.empty": "Zatiaľ tu nič nie je. Zápisy sa tu budú zbierať, ako ich budeš robiť.",
+  "journal.logFirst": "Zapísať pocit",
   "journal.noMatch": "Týmto filtrom nevyhovuje žiadny zápis.",
   "journal.addEvent": "Pridať dôležitú udalosť",
   "journal.filters": "Filtre",

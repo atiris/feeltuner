@@ -292,7 +292,23 @@
     <section class="block" aria-labelledby="peers-title">
       <h3 id="peers-title">{t('people.list')}</h3>
       {#if !peers.length}
-        <p class="muted">{t('people.empty')}</p>
+        <div class="nobody" data-testid="people-empty">
+          <!-- Two ghost drops joined by a liquid neck, gooey like the dock's buds. -->
+          <svg viewBox="0 0 160 80" aria-hidden="true">
+            <filter id="people-goo">
+              <feGaussianBlur in="SourceGraphic" stdDeviation="5" />
+              <feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -8" />
+            </filter>
+            <g filter="url(#people-goo)">
+              <circle class="a" cx="54" cy="40" r="22" />
+              <rect x="54" y="37" width="52" height="6" />
+              <circle class="b" cx="108" cy="40" r="18" />
+            </g>
+            <ellipse class="a shine" cx="45" cy="30" rx="7" ry="4" />
+            <ellipse class="b shine" cx="101" cy="32" rx="5" ry="3" />
+          </svg>
+          <p class="muted">{t('people.empty')}</p>
+        </div>
       {/if}
       <ul class="list">
         {#each peers as peer (peer.id)}
@@ -463,6 +479,44 @@
   .muted {
     color: var(--text-dim);
     font-size: var(--fs-0);
+  }
+  .nobody {
+    display: grid;
+    justify-items: center;
+    gap: 0.2rem;
+    padding: 0.5rem 0;
+  }
+  .nobody p {
+    margin: 0;
+  }
+  .nobody svg {
+    width: 10rem;
+    height: 5rem;
+    opacity: 0.55;
+    fill: var(--c-connection);
+    overflow: visible;
+  }
+  .nobody .shine {
+    fill: rgb(255 255 255 / 0.6);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .nobody .a,
+    .nobody .b {
+      animation: lean 4.5s ease-in-out infinite alternate;
+    }
+    .nobody .b {
+      animation-name: lean-back;
+    }
+    @keyframes lean {
+      to {
+        transform: translateX(-5px);
+      }
+    }
+    @keyframes lean-back {
+      to {
+        transform: translateX(5px);
+      }
+    }
   }
   .status {
     font-size: var(--fs-0);
