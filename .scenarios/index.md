@@ -17,3 +17,8 @@
   days - an owner with a PIN, two kids logging alone in kid mode, the parent logging for
   them from home, a grandparent as a guest, wrong PINs and the lockout, a language switch
   mid-week, what-now and the city story for the kids. Not destructive; one fresh context.
+- [scenario-4-month.md](scenario-4-month.md) - S5: an adult over 30 simulated days with
+  bursts and gaps (edits, undo, a pinned event, city and stats over a month), a day
+  offline as an installed app with the relay catching up afterwards, a weak phone (4x CPU,
+  static tier), an encrypted backup moved to a new phone and merged, and the live site.
+  Wipes only its own throwaway context; fresh contexts, throwaway relay DB.
