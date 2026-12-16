@@ -22,6 +22,8 @@ form is `.specify/` - read `.specify/index.md` and the files your plan names.
   diary privacy, data migration and import, AI privacy and output validation): run a
   review subagent on a different model or setup than the session, weigh its findings,
   fix the confirmed ones.
+- Alpha (owner, 2026-12-16): the local DB schema may change freely without a migration;
+  bump the DB version and recreate the stores, old local data is dropped.
 - Licenses: code MIT, texts in `src/content/` CC BY 4.0. The server repository is
   private, all rights reserved.
 - No participant research; after release GitHub issues are the only feedback channel.
