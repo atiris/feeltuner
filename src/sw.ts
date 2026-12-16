@@ -42,6 +42,9 @@ registerRoute(new NavigationRoute(createHandlerBoundToURL('index.html')));
 // The AI worker and its runtime are fetched only after the opt-in and then kept, so the model also works offline.
 registerRoute(({ url }) => /\/assets\/(worker-|ort-wasm)/.test(url.pathname), new CacheFirst({ cacheName: 'feeltuner-ai' }));
 
+// A language catalog is fetched when its language is first used and then kept; its hashed name versions it with the build.
+registerRoute(({ url }) => /\/assets\/[^/]+\.json$/.test(url.pathname), new CacheFirst({ cacheName: 'feeltuner-locales' }));
+
 const EVENTS = ['state', 'talk', 'help'] as const;
 type PushKind = (typeof EVENTS)[number];
 

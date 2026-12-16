@@ -2,32 +2,23 @@
   import type { TierSetting } from '../gfx/tiers';
   import { dock } from './dock-state.svelte';
   import DropDot from './DropDot.svelte';
-  import { langSetting, t, type LangSetting, type MessageKey } from './i18n.svelte';
+  import { t, type MessageKey } from './i18n.svelte';
+  import LanguagePicker from './LanguagePicker.svelte';
   import LiquidToggle from './LiquidToggle.svelte';
-  import { chooseKids, chooseLanguage, chooseSide } from './profile-state.svelte';
+  import { chooseKids, chooseSide } from './profile-state.svelte';
   import { session } from './session.svelte';
   import { chooseTier, gfx } from './stage.svelte';
 
   /** A child profile is always in kid mode, so only the others can switch it. */
   const modeChangeable = $derived(session.profile.kind !== 'child' && session.profile.kind !== 'guest');
   const reduced = $derived(gfx.setting === 'static');
-  const LANGS: LangSetting[] = ['auto', 'en', 'sk'];
   const TIERS: TierSetting[] = ['auto', 'high', 'low'];
 </script>
 
 <section class="block glass-card" data-testid="look-settings" aria-labelledby="look-title">
   <h3 id="look-title"><DropDot concepts={['joy']} size={16} />{t('settings.look')}</h3>
 
-  <div class="group" role="group" aria-label={t('settings.language')}>
-    <h4>{t('settings.language')}</h4>
-    <div class="choices">
-      {#each LANGS as l (l)}
-        <button type="button" class="choice" aria-pressed={langSetting() === l} onclick={() => void chooseLanguage(l)}>
-          {t(`settings.language.${l}` as MessageKey)}
-        </button>
-      {/each}
-    </div>
-  </div>
+  <LanguagePicker />
 
   {#if session.profile.kind !== 'guest'}
     {#if modeChangeable}

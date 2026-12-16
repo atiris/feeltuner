@@ -8,4 +8,3 @@ skipped, and the session that finishes a plan removes its line. The order here
 is prose; the runner reads dependencies and slot eligibility from each plan's
 header (`Depends on:`, `Parallel: yes`, `Touches:`).
 
-- [P3] 40-language-picker.md - independent; many languages later

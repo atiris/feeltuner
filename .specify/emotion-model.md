@@ -126,13 +126,13 @@ via acceptance to the harbor, never straight to the bright square).
 
 ## Languages
 
-One file per language (`src/content/locales/en.json`, `sk.json`) holds every UI
+One file per language (`src/content/locales/<code>.json`, registered in `locales/index.ts` with its endonym; a new language is a JSON plus one line) holds every UI
 string, concept label, gloss, kid text, example, question text, blend meaning,
 district text, what-now advice and the markdown help. Slovak is written natively, not
 translated word by word; where meanings differ, the label is the nearest native word
 and the gloss carries the nuance. A language switch is allowed at any time; a
 one-time note says wording may feel slightly different while records stay identical.
-A test enforces key parity and markdown validity.
+Only the active catalog is fetched (never precached; the service worker keeps it after first use), English fills a missing key. The settings language row opens a picker sheet: automatic by the browser first, the browser's languages next, then by endonym, with a filter above 8 languages. A test enforces key parity and markdown validity.
 
 ### Way-out feelings (`toward`)
 

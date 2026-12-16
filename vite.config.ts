@@ -32,8 +32,9 @@ export default defineConfig({
         ],
       },
       // The service worker (src/sw.ts) also handles relay pushes. The AI worker and its runtime are never
-      // precached for everyone: they are fetched only after the opt-in.
-      injectManifest: { globPatterns: ['**/*.{js,css,html,svg,png,woff2,json}'], globIgnores: ['**/worker-*.js'] },
+      // precached for everyone: they are fetched only after the opt-in. Language catalogs (emitted .json) are
+      // not precached either: the worker caches a catalog on first use.
+      injectManifest: { globPatterns: ['**/*.{js,css,html,svg,png,woff2}'], globIgnores: ['**/worker-*.js'] },
     }),
   ],
   worker: { format: 'es' },

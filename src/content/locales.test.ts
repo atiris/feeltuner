@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import en from './locales/en.json';
 import sk from './locales/sk.json';
 import { HELP_TOPICS } from '../domain/help';
+import { LOCALES, matchTag } from './locales';
 
 const catalogs: Record<'en' | 'sk', Record<string, string>> = { en, sk };
 const MODEL_PREFIXES = ['family.', 'concept.', 'body.', 'question.', 'picture.', 'blend.', 'district.', 'advice.'];
@@ -29,6 +30,24 @@ function markdownProblems(text: string): string[] {
   if (/\n{3,}/.test(text)) problems.push('more than one blank line in a row');
   return problems;
 }
+
+const files = import.meta.glob<Record<string, string>>('./locales/*.json', { eager: true, import: 'default' });
+
+describe('registry', () => {
+  it('lists exactly the catalog files, each with the keys of en.json', () => {
+    const codes = Object.keys(files).map((f) => /([^/]+)\.json$/.exec(f)![1]!);
+    expect(codes.sort()).toEqual(LOCALES.map((l) => l.code).sort());
+    for (const [file, cat] of Object.entries(files)) {
+      expect(Object.keys(cat).sort(), file).toEqual(Object.keys(en).sort());
+    }
+  });
+
+  it('matches the full browser tag, then its base', () => {
+    expect(matchTag('sk-SK')).toBe('sk');
+    expect(matchTag('EN')).toBe('en');
+    expect(matchTag('de-DE')).toBeUndefined();
+  });
+});
 
 describe('slovak catalog', () => {
   it('replaces every English model placeholder', () => {
