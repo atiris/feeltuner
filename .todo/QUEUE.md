@@ -8,7 +8,6 @@ skipped, and the session that finishes a plan removes its line. The order here
 is prose; the runner reads dependencies and slot eligibility from each plan's
 header (`Depends on:`, `Parallel: yes`, `Touches:`).
 
-- [P1] 43-menu-restructure.md - after 41; frees Misty's tap for the composer
 - [P2] 48-body-figure.md - new figure before the composer uses it in 45
 - [P1] 44-composer-core.md - after 42, 43; the new way to log
 - [P1] 45-composer-context.md - after 44, 48; whom, where, body, note

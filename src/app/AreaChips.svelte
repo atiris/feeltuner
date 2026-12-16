@@ -4,6 +4,7 @@
   import { listEntries } from '../data/entries';
   import { AREA_OTHER_MAX, KID_AREAS, adultPicker, orderAreas, otherKey, ownAreas, type AreaId } from '../domain/area';
   import { t, type MessageKey } from './i18n.svelte';
+  import { featureOn } from './profile-state.svelte';
 
   /** Small chips for "where does it come from", most used first; unknown is always a valid answer. */
   interface Props {
@@ -67,6 +68,7 @@
   </button>
 {/snippet}
 
+{#if featureOn('areas')}
 <div class="areas" role="group" aria-label={t('area.title')} data-testid="areas">
   {#each own as o (o.key)}
     {@const on = areas.includes('other') && otherKey(other) === o.key}
@@ -93,6 +95,7 @@
     />
   {/if}
 </div>
+{/if}
 
 <style>
   .areas {

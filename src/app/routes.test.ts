@@ -1,19 +1,19 @@
 import { describe, expect, it } from 'vitest';
-import { helpTopic, parseHash, shortcutRoute } from './routes';
+import { helpTopic, journalHref, journalTab, parseHash, shortcutRoute } from './routes';
 
 describe('shortcutRoute', () => {
   const key = (k: string, mod: Partial<KeyboardEvent> = {}) => ({ key: k, ctrlKey: false, metaKey: false, altKey: false, ...mod });
   it('maps the letter keys to views, in either case', () => {
-    expect(shortcutRoute(key('t'))).toBe('tune');
-    expect(shortcutRoute(key('Q'))).toBe('log');
-    expect(shortcutRoute(key('j'))).toBe('journal');
-    expect(shortcutRoute(key('c'))).toBe('city');
+    expect(shortcutRoute(key('n'))).toBe('tune');
+    expect(shortcutRoute(key('J'))).toBe('journal');
+    expect(shortcutRoute(key('m'))).toBe('me');
   });
   it('ignores other keys and any modifier', () => {
     expect(shortcutRoute(key('x'))).toBeNull();
+    expect(shortcutRoute(key('c'))).toBeNull();
     expect(shortcutRoute(key('Escape'))).toBeNull();
-    expect(shortcutRoute(key('c', { ctrlKey: true }))).toBeNull();
-    expect(shortcutRoute(key('t', { metaKey: true }))).toBeNull();
+    expect(shortcutRoute(key('m', { ctrlKey: true }))).toBeNull();
+    expect(shortcutRoute(key('n', { metaKey: true }))).toBeNull();
   });
 });
 
@@ -31,5 +31,14 @@ describe('parseHash', () => {
     expect(helpTopic('#/help/city')).toBe('city');
     expect(helpTopic('#/help')).toBe('');
     expect(helpTopic('#/city/help')).toBe('');
+  });
+
+  it('reads the journal tab only on the journal route', () => {
+    expect(journalTab('#/journal')).toBe('entries');
+    expect(journalTab('#/journal/stats')).toBe('stats');
+    expect(journalTab('#/journal/city')).toBe('city');
+    expect(journalTab('#/me/city')).toBe('entries');
+    expect(journalHref('city')).toBe('#/journal/city');
+    expect(journalHref('entries')).toBe('#/journal');
   });
 });

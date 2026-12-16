@@ -1,49 +1,70 @@
 import { expect, test } from './fixtures';
 
-test('the drop opens the menu, navigates and switches hands by drag', async ({ page }) => {
+test('the menu button cascades the three places; Misty opens the Tune and switches hands by drag', async ({ page }) => {
   const errors: string[] = [];
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   page.on('pageerror', (e) => errors.push(e.message));
 
   await page.goto('/');
-  const drop = page.getByRole('button', { name: 'Menu' });
-  await expect(drop).toHaveAttribute('data-side', 'right');
-  await expect(drop).toHaveAttribute('aria-expanded', 'false');
+  const misty = page.getByRole('button', { name: 'Misty' });
+  const menu = page.getByRole('button', { name: 'Menu' });
+  await expect(misty).toHaveAttribute('data-side', 'right');
+  await expect(menu).toHaveAttribute('aria-expanded', 'false');
 
-  // Tap opens the menu, tapping outside reabsorbs it.
-  await drop.click();
-  await expect(drop).toHaveAttribute('aria-expanded', 'true');
-  await expect(page.getByRole('menuitem')).toHaveCount(8);
-  await page.mouse.click(20, 120);
-  await expect(drop).toHaveAttribute('aria-expanded', 'false');
+  // The button opens the cascade, tapping outside closes it.
+  await menu.click();
+  await expect(menu).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.getByRole('menuitem')).toHaveCount(3);
+  await page.mouse.click(20, 400);
+  await expect(menu).toHaveAttribute('aria-expanded', 'false');
 
   // Keyboard: Enter opens, arrows move, Escape closes.
-  await drop.focus();
+  await menu.focus();
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('menuitem', { name: 'Tune' })).toBeFocused();
+  await expect(page.getByRole('menuitem').first()).toBeFocused();
   await page.keyboard.press('ArrowDown');
-  await expect(page.getByRole('menuitem', { name: 'Quick log' })).toBeFocused();
+  await expect(page.getByRole('menuitem', { name: 'Journal' })).toBeFocused();
   await page.keyboard.press('Escape');
-  await expect(drop).toBeFocused();
+  await expect(menu).toBeFocused();
 
-  // Choosing a bud floods into the view.
-  await drop.click();
+  // Choosing an item opens its view; the journal holds the city.
+  await menu.click();
   await page.getByRole('menuitem', { name: 'Journal' }).click();
   await expect(page).toHaveURL(/#\/journal$/);
   await expect(page.getByRole('heading', { name: 'Journal' })).toBeVisible();
+  await page.getByRole('tab', { name: 'City' }).click();
+  await expect(page).toHaveURL(/#\/journal\/city$/);
 
-  // Dragging past the middle docks the drop on the other side and remembers it.
-  const box = (await drop.boundingBox())!;
+  // Until the composer arrives a tap on Misty opens the Tune.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await misty.click();
+  await expect(page).toHaveURL(/#\/tune$/);
+
+  // Dragging past the middle docks Misty and the menu button on the other side and remembers it.
+  const box = (await misty.boundingBox())!;
   const from = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
   await page.mouse.move(from.x, from.y);
   await page.mouse.down();
   await page.mouse.move(from.x - 120, from.y - 60, { steps: 6 });
   await page.mouse.move(60, from.y - 120, { steps: 8 });
   await page.mouse.up();
-  await expect(drop).toHaveAttribute('data-side', 'left');
-  await expect(drop).toHaveAttribute('aria-expanded', 'false');
+  await expect(misty).toHaveAttribute('data-side', 'left');
+  expect((await menu.boundingBox())!.x).toBeLessThan(100);
 
   await page.reload();
-  await expect(page.getByRole('button', { name: 'Menu' })).toHaveAttribute('data-side', 'left');
+  await expect(page.getByRole('button', { name: 'Misty' })).toHaveAttribute('data-side', 'left');
   expect(errors).toEqual([]);
+});
+
+test('the profile page keeps a feature switched off hidden', async ({ page }) => {
+  await page.goto('/#/me');
+  await page.getByTestId('me-tuning').locator('summary').click();
+  await page.getByRole('switch', { name: 'Sharing with a partner' }).click();
+  await page.goto('/#/settings');
+  await expect(page.getByTestId('fold-share')).toHaveCount(0);
+  await page.goto('/#/me');
+  await page.getByTestId('me-tuning').locator('summary').click();
+  await page.getByRole('switch', { name: 'Sharing with a partner' }).click();
+  await page.goto('/#/settings');
+  await expect(page.getByTestId('fold-share')).toHaveCount(1);
 });

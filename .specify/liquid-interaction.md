@@ -24,12 +24,11 @@ or assets verbatim (check each license before borrowing an idea's implementation
   nearby cursor (desktop), idle breathing whose rhythm follows mood arousal.
 - Docked bottom-right in the thumb zone (bottom-left for left-handed). Drag anywhere;
   release past the middle docks it on the other side and sets handedness.
-- Tap: the drop opens a liquid menu (Tune, Quick log, Journal, City, Sandbox,
-  Settings) whose items bud off the drop one after another as smaller droplets,
-  blending into each other like mixing drops (the goo filter), in a loose cascade
-  climbing the screen edge above the drop (small fixed jitter, at least 64 px apart,
-  a new column further inward on a short screen). Long-press: quick log of the last
-  used feeling.
+- Tap: the drop starts an entry (the Tune until the composer exists). The menu is a
+  separate 44 px three-line button in the top corner on the drop's side; its three
+  items (profile, Journal, Sandbox) drop one after another in a vertical cascade
+  below it, a round colored bud with a label beside it. Long-press: quick log of the
+  last used feeling.
 - Kids mode: eyes that follow the pointer and a mouth whose shape follows the mood.
 - The drop is Misty, an empathetic friend and explorer of emotions. On a fresh
   device he arrives as liquid: several clear droplets spread over the screen drift

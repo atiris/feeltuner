@@ -5,15 +5,13 @@
   import DataSettings from './DataSettings.svelte';
   import { dock } from './dock-state.svelte';
   import InstallSettings from './InstallSettings.svelte';
-  import { openFirstRun } from './first-run.svelte';
   import { t } from './i18n.svelte';
   import LookSettings from './LookSettings.svelte';
-  import Profiles from './Profiles.svelte';
+  import { featureOn } from './profile-state.svelte';
   import RelaySettings from './RelaySettings.svelte';
   import ReminderSettings from './ReminderSettings.svelte';
   import ShareSettings from './ShareSettings.svelte';
   import SoundSettings from './SoundSettings.svelte';
-  import { routeHref } from './routes';
   import { isGuest, session } from './session.svelte';
 
   const ISSUES = 'https://github.com/atiris/feeltuner/issues';
@@ -23,40 +21,29 @@
 {#if !isGuest()}
   <details class="fold glass-card" data-testid="fold-sound">
     <summary><DropDot concepts={['calm']} size={16} />{t('settings.fold.sound')}</summary>
-    <SoundSettings />
+    {#if featureOn('sound')}<SoundSettings />{/if}
     {#if session.profile.kind !== 'child'}
-      <ReminderSettings />
+      {#if featureOn('reminders')}<ReminderSettings />{/if}
       <AiSettings />
     {/if}
   </details>
-  {#if !dock.kids}
+  {#if !dock.kids && featureOn('sharing')}
     <details class="fold glass-card" data-testid="fold-share">
       <summary><DropDot concepts={['affection']} size={16} />{t('settings.fold.share')}</summary>
       <ShareSettings />
       <RelaySettings />
     </details>
   {/if}
-  <details class="fold glass-card" data-testid="fold-people">
-    <summary><DropDot concepts={['curiosity']} size={16} />{t('settings.fold.people')}</summary>
-    <Profiles />
-  </details>
   {#if !dock.kids}
     <details class="fold glass-card" data-testid="fold-data">
       <summary><DropDot concepts={['relief']} size={16} />{t('settings.fold.data')}</summary>
       <DataSettings />
     </details>
   {/if}
-{:else}
-  <Profiles />
 {/if}
 
 {#if !isGuest()}
   <InstallSettings />
-  <section class="block glass-card" data-testid="help-settings" aria-labelledby="help-title">
-    <h3 id="help-title"><DropDot concepts={['hope']} size={16} />{t('nav.help')}</h3>
-    <p><a href={routeHref('help')}>{t('nav.help')}</a></p>
-    <p><button type="button" class="link" onclick={openFirstRun}>{t('settings.welcome')}</button></p>
-  </section>
 {/if}
 
 <section class="block glass-card" data-testid="about" aria-labelledby="about-title">
@@ -131,15 +118,5 @@
   }
   dt {
     color: var(--text-dim);
-  }
-  .link {
-    font: inherit;
-    color: var(--text);
-    min-height: 2.75rem;
-    padding: 0;
-    background: none;
-    border: 0;
-    text-decoration: underline;
-    cursor: pointer;
   }
 </style>

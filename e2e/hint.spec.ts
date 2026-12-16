@@ -23,7 +23,7 @@ test('Misty dragged onto a Tune drop tells about it; a tap still selects it', as
     return { x: r.left + r.width / 2, y: r.top - 43 };
   });
 
-  const misty = page.getByRole('button', { name: 'Menu' });
+  const misty = page.getByRole('button', { name: 'Misty' });
   const box = (await misty.boundingBox())!;
   const side = await misty.getAttribute('data-side');
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);

@@ -6,6 +6,10 @@ export type ProfileKind = 'owner' | 'adult' | 'child' | 'guest';
 /** `core` shows the small kid-friendly set of feelings, `full` the whole model. */
 export type ProfileLevel = 'core' | 'full';
 
+/** Parts of the app a profile can switch off; each hides its own UI. */
+export const FEATURES = ['sharing', 'areas', 'intimate', 'family', 'sound', 'reminders'] as const;
+export type Feature = (typeof FEATURES)[number];
+
 export interface PinRecord {
   /** Base64 salt and PBKDF2 hash of the PIN. */
   salt: string;
@@ -24,6 +28,8 @@ export interface Profile {
   pin?: PinRecord;
   /** Share level new entries start with; private when unset. */
   shareDefault?: ShareLevel;
+  /** Features the profile switched off; everything is on when unset. */
+  off?: Feature[];
   createdAt: number;
 }
 

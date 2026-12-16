@@ -22,8 +22,15 @@ joy to touch: the whole experience is built from living liquid, not from buttons
 
 1. **The Drop** - a small, round, refractive water droplet (like real rain on glass,
    no gravity sag), lightly tinted by the current mood, docked bottom-right (bottom-left
-   for left-handed). Tap opens the menu; dragging it to the other side switches
-   handedness at once. Reacts softly to the cursor on desktop. Kids mode: the same drop
+   for left-handed). Tap starts an entry (until the composer, the Tune); dragging it to the other side
+   switches handedness at once. The **menu** is a three-line button in the top corner
+   on Misty's side; it opens a vertical cascade of three items: the profile name
+   (`#/me`), the journal (`#/journal`) and the sandbox (`#/sandbox`). Why: Misty's tap is
+   for logging, so the menu lives apart from him and stays short. `#/me` holds About me,
+   Edit profile, Fine-tuning (per-profile switches for partner sharing, life areas, the
+   intimate diary, family mode, sound and reminders; each hides its UI when off), the
+   Collection, Settings and Help. The journal has tabs Entries / Patterns / City
+   (`#/journal`, `#/journal/stats`, `#/journal/city`). Reacts softly to the cursor on desktop. Kids mode: the same drop
    with eyes and a smile. The drop has a name and a character: **Misty** (the same
    name in English and Slovak, "on" in Slovak), an empathetic friend and explorer of
    emotions. The first run is his introduction: he gathers from clear droplets in the
@@ -150,5 +157,5 @@ joy to touch: the whole experience is built from living liquid, not from buttons
 - **Installable, and said so**: settings offer the browser's install prompt or short
   steps where there is none, and help explains that the app works offline and that
   installing keeps the journal safer and lets the reminder come while closed; no banner.
-- **Desktop keys**: T, Q, J, C open Tune, quick log, journal and city; the menu shows
+- **Desktop keys**: N, J, M open a new entry, the journal and the profile page; the menu shows
   the letters on a fine pointer.

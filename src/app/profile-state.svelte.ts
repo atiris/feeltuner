@@ -1,7 +1,7 @@
 import { getDb } from '../data/db';
 import { latestMood } from '../data/entries';
 import * as store from '../data/profiles';
-import { GUEST_ID, OWNER_ID, isKidMode, type Profile } from '../domain/profile';
+import { GUEST_ID, OWNER_ID, isKidMode, type Feature, type Profile } from '../domain/profile';
 import type { ShareLevel } from '../domain/share';
 import type { Side } from './dock-math';
 import { dock } from './dock-state.svelte';
@@ -62,6 +62,14 @@ export const chooseKids = (kids: boolean): Promise<void> => {
 };
 
 export const chooseShareDefault = (level: ShareLevel): Promise<void> => patchActive({ shareDefault: level });
+
+/** Whether the active profile has a feature switched on. */
+export const featureOn = (feature: Feature): boolean => !session.profile.off?.includes(feature);
+
+export const chooseFeature = (feature: Feature, on: boolean): Promise<void> => {
+  const rest = (session.profile.off ?? []).filter((f) => f !== feature);
+  return patchActive({ off: on ? rest : [...rest, feature] });
+};
 
 export const chooseLanguage = async (setting: LangSetting): Promise<void> => {
   await applyLangSetting(setting);

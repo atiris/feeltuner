@@ -1,4 +1,4 @@
-import { expect, gotoSettings, openFolds, test, type Page } from './fixtures';
+import { expect, gotoMe, gotoSettings, openMe, test, type Page } from './fixtures';
 
 async function pin(page: Page, digits: string): Promise<void> {
   for (const d of digits) await page.getByTestId('pin-pad').getByRole('button', { name: d, exact: true }).click();
@@ -17,7 +17,7 @@ test('parent logs for a child; guest mode keeps the owner journal out and wipes 
   await expect(page.getByRole('status')).toContainText('Logged: Calm');
 
   // Settings: add a child and log a feeling for them.
-  await gotoSettings(page);
+  await gotoMe(page);
   await page.getByLabel('Name').fill('Mia');
   await page.getByRole('button', { name: 'Add child' }).click();
   await page.getByRole('button', { name: 'Log for Mia' }).click();
@@ -36,13 +36,13 @@ test('parent logs for a child; guest mode keeps the owner journal out and wipes 
   await page.keyboard.press('Escape');
 
   // Back to the owner, who sets a PIN and starts guest mode.
-  await gotoSettings(page);
+  await gotoMe(page);
   await page.getByRole('button', { name: 'Switch profile' }).click();
   await page.locator('[data-testid="profile-switcher"] [data-profile="default"]').click();
   // The view is rebuilt for the new profile; open its sections once it is.
   const setPin = page.locator('[data-profile="default"]').getByRole('button', { name: 'Set a PIN' });
   await expect(async () => {
-    await openFolds(page);
+    await openMe(page);
     await expect(setPin).toBeVisible({ timeout: 500 });
   }).toPass();
   await setPin.click();
@@ -56,7 +56,7 @@ test('parent logs for a child; guest mode keeps the owner journal out and wipes 
   await expect(page.locator('.row[data-entry]')).toHaveCount(7);
 
   // A wrong PIN keeps the guest in; the right one leaves and the guest's data is gone.
-  await gotoSettings(page);
+  await gotoMe(page);
   await expect(page.getByTestId('profiles')).toHaveCount(0);
   await page.getByRole('button', { name: 'Leave guest mode' }).click();
   await pin(page, '9999');
@@ -71,7 +71,7 @@ test('parent logs for a child; guest mode keeps the owner journal out and wipes 
 
 test('a parent logs for a child from home in two taps and sees who is in use', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await gotoSettings(page);
+  await gotoMe(page);
   await page.getByLabel('Name').fill('Mia');
   await page.getByRole('button', { name: 'Add child' }).click();
 
@@ -94,7 +94,7 @@ test('a parent logs for a child from home in two taps and sees who is in use', a
   await page.getByTestId('home-who-me').click();
   await page.locator('[data-testid="profile-switcher"] [data-profile]:not([data-profile="default"])').click();
   await expect(page.getByTestId('home-who-me')).toHaveText('Mia');
-  await page.goto('/#/city');
+  await page.goto('/#/journal/city');
   await expect(page.getByTestId('city-story')).toContainText('This week your feelings walked through');
   await gotoSettings(page);
   await expect(page.getByTestId('ai-settings')).toHaveCount(0);

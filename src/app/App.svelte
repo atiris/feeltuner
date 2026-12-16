@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { currentRoute, currentVisit, openRoute } from './router.svelte';
+  import { currentJournalTab, currentRoute, currentVisit, openRoute } from './router.svelte';
   import { routeHref, shortcutRoute, type Route } from './routes';
   import { t, type MessageKey } from './i18n.svelte';
   import CanvasLayer from './CanvasLayer.svelte';
@@ -34,7 +34,7 @@
     people: () => import('./People.svelte'),
     journal: () => import('./Journal.svelte'),
     help: () => import('./Help.svelte'),
-    city: () => import('./City.svelte'),
+    me: () => import('./Me.svelte'),
     collection: () => import('./Collection.svelte'),
     settings: () => import('./Settings.svelte'),
   };
@@ -77,7 +77,7 @@
     log: 'nav.log',
     body: 'nav.body',
     journal: 'nav.journal',
-    city: 'nav.city',
+    me: 'nav.me',
     sandbox: 'nav.sandbox',
     settings: 'nav.settings',
     help: 'nav.help',
@@ -116,7 +116,7 @@
       {/await}
     </main>
   {:else}
-    <main data-route={currentRoute() || 'home'}>
+    <main data-route={currentRoute() || 'home'} data-tab={currentRoute() === 'journal' ? currentJournalTab() : undefined}>
       <h2 tabindex="-1" class:sr-only={currentRoute() === ''}>{t(titleKey[currentRoute()])}</h2>
       {#await views[currentRoute()]() then { default: View }}
         <View />
@@ -229,8 +229,8 @@
     main.bare {
       max-width: none;
     }
-    .ui:has(main[data-route='city']) header,
-    main[data-route='city'] {
+    .ui:has(main[data-tab='city']) header,
+    main[data-tab='city'] {
       max-width: 80rem;
     }
   }

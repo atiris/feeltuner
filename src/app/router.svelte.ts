@@ -1,8 +1,9 @@
-import { helpTopic, parseHash, routeHref, type Route } from './routes';
+import { helpTopic, journalTab, parseHash, routeHref, type JournalTab, type Route } from './routes';
 
-const state = $state<{ route: Route; topic: string; visit: number }>({
+const state = $state<{ route: Route; topic: string; tab: JournalTab; visit: number }>({
   route: parseHash(location.hash),
   topic: helpTopic(location.hash),
+  tab: journalTab(location.hash),
   visit: 0,
 });
 
@@ -12,6 +13,7 @@ window.addEventListener('hashchange', () => {
   if (route !== state.route) scrollTo(0, 0);
   state.route = route;
   state.topic = helpTopic(location.hash);
+  state.tab = journalTab(location.hash);
 });
 
 export const currentRoute = (): Route => state.route;
@@ -27,3 +29,5 @@ export function openRoute(route: Route): void {
 }
 /** The help topic named after `#/help/`, or an empty string. */
 export const currentTopic = (): string => state.topic;
+/** The journal tab named after `#/journal/`. */
+export const currentJournalTab = (): JournalTab => state.tab;

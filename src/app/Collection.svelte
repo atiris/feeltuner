@@ -11,7 +11,7 @@
   import DropDot from './DropDot.svelte';
   import { currentLang, t, type MessageKey } from './i18n.svelte';
 import { conceptLabel } from './concept-label';
-  import { routeHref } from './routes';
+  import { journalHref } from './routes';
   import { activeId, isGuest } from './session.svelte';
 
   const msg = (key: string): string => t(key as MessageKey);
@@ -118,7 +118,7 @@ import { conceptLabel } from './concept-label';
 
       {#if lights.length}
         <section aria-labelledby="lights-title">
-          <h3 id="lights-title"><a href={routeHref('city')}>{t('collection.lights')}</a></h3>
+          <h3 id="lights-title"><a href={journalHref('city')}>{t('collection.lights')}</a></h3>
           <p class="hint">{t('collection.lights.hint')}</p>
           <ul class="lights">
             {#each lights as l (l.id)}

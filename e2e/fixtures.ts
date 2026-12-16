@@ -14,6 +14,18 @@ export async function openFolds(page: Page): Promise<void> {
   await page.locator('details.fold').evaluateAll((all) => all.forEach((d) => ((d as HTMLDetailsElement).open = true)));
 }
 
+/** Opens the profile page with every row expanded. */
+export async function gotoMe(page: Page): Promise<void> {
+  await page.goto('/#/me');
+  await openMe(page);
+}
+
+/** Expands every collapsed row of the profile page. */
+export async function openMe(page: Page): Promise<void> {
+  await page.getByTestId('me-header').waitFor();
+  await page.locator('details.row').evaluateAll((all) => all.forEach((d) => ((d as HTMLDetailsElement).open = true)));
+}
+
 /** Every spec but the first-run one skips the welcome overlay when it appears. */
 export const test = base.extend({
   page: async ({ page }, use) => {

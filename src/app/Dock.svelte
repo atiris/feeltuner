@@ -6,38 +6,22 @@
   import { currentStage, gfx } from './stage.svelte';
   import { dock, markOpened, readSafeInsets } from './dock-state.svelte';
   import { chooseSide } from './profile-state.svelte';
-  import {
-    menuLayout,
-    clampToScreen,
-    dockPoint,
-    eyeOffset,
-    mouthPath,
-    placeLabels,
-    rubberBand,
-    sideAfterRelease,
-    type Insets,
-  } from './dock-math';
+  import { OWNER_ID } from '../domain/profile';
+  import { session } from './session.svelte';
+  import { clampToScreen, dockPoint, eyeOffset, mouthPath, rubberBand, sideAfterRelease, type Insets } from './dock-math';
   import { DUR, EASE } from '../gfx/motion';
   import { stepSpring, type SpringState } from '../gfx/spring';
   import { REDUCED_MOTION } from '../gfx/tiers';
-  import { seedOf, unit } from '../gfx/variation';
-  import { dropShape } from './drop-style';
   import { chooserOf, conceptAt, conceptOfFocus, hint, type HintTarget } from './concept-hint.svelte';
   import ConceptCard from './ConceptCard.svelte';
 
-  const ITEMS: { route: Route; key: MessageKey; color: string; icon: string }[] = [
+  /** The menu: the profile, the journal, the sandbox, top to bottom. */
+  const ITEMS: { route: Route; key: MessageKey | null; color: string; icon: string }[] = [
     {
-      route: 'tune',
-      key: 'nav.tune',
+      route: 'me',
+      key: null,
       color: 'var(--c-calm)',
-      icon: 'M4 8h9m4 0h3M4 16h3m4 0h9M16 8m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0M8 16m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0',
-    },
-    { route: 'log', key: 'nav.log', color: 'var(--c-approach)', icon: 'M12 5v14M5 12h14' },
-    {
-      route: 'body',
-      key: 'nav.body',
-      color: 'var(--c-obstacle)',
-      icon: 'M12 5.5m-2.5 0a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0M7 11h10M12 10v6M12 16l-3 5M12 16l3 5',
+      icon: 'M12 8m-3.5 0a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0M5 20c0-4 3.2-6 7-6s7 2 7 6',
     },
     {
       route: 'journal',
@@ -45,37 +29,23 @@
       color: 'var(--c-connection)',
       icon: 'M6 4h11a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H6zM6 4v16M10 9h5M10 13h5',
     },
-    { route: 'city', key: 'nav.city', color: 'var(--c-loss)', icon: 'M4 20V10h6v10M10 20V4h6v16M16 20v-8h4v8M3 20h18' },
-    {
-      route: 'collection',
-      key: 'nav.collection',
-      color: 'var(--c-rejection)',
-      icon: 'M3 19h18M8 8c-1.6 2-2.5 3.6-2.5 4.8a2.5 2.5 0 0 0 5 0C10.5 11.6 9.6 10 8 8zM16 5c-1.6 2-2.5 3.6-2.5 4.8a2.5 2.5 0 0 0 5 0C18.5 8.6 17.6 7 16 5z',
-    },
     {
       route: 'sandbox',
       key: 'nav.sandbox',
       color: 'var(--c-mixed)',
       icon: 'M9 12m-5 0a5 5 0 1 0 10 0a5 5 0 1 0-10 0M15 12m-5 0a5 5 0 1 0 10 0a5 5 0 1 0-10 0',
     },
-    {
-      route: 'settings',
-      key: 'nav.settings',
-      color: 'var(--c-social)',
-      icon: 'M12 15a3 3 0 1 0 0-6a3 3 0 0 0 0 6zM12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1',
-    },
   ];
+
+  /** The first item names the profile in use. */
+  const labelOf = (key: MessageKey | null): string =>
+    key ? t(key) : session.profile.id === OWNER_ID && !session.profile.name ? t('profiles.me') : session.profile.name;
 
   /** Finger travel before a press becomes a drag, and the hold that becomes a long press. */
   const DRAG_SLOP = 8;
   const LONG_PRESS_MS = 500;
-  const BUD_SIZE = 46;
-  /** Each bud keeps its own outline and a slight size change (never under a 44 px target). */
-  const BUD_LOOK = ITEMS.map((item) => {
-    const seed = seedOf(item.route);
-    return { shape: dropShape(seed), scale: 1 + unit(seed, 7) * 0.08 };
-  });
-  const BUD_SCALES = BUD_LOOK.map((l) => l.scale);
+  /** Gap between the menu button and the screen edge, CSS px. */
+  const MENU_INSET = 8;
 
   /**
    * The screen Misty lives on: the layout width and the small viewport
@@ -92,8 +62,7 @@
   let blink = $state(false);
   let dropButton: HTMLButtonElement | undefined = $state();
   let menu: HTMLElement | undefined = $state();
-  const labelEls: HTMLElement[] = $state([]);
-  let labelSizes = $state<{ w: number; h: number }[]>([]);
+  let menuButton: HTMLButtonElement | undefined = $state();
 
   const sx: SpringState = { x: 0, v: 0 };
   const sy: SpringState = { x: 0, v: 0 };
@@ -101,7 +70,7 @@
   let dragging = false;
   let grab = { x: 0, y: 0 };
   let press: { x: number; y: number; moved: boolean; long: boolean; timer: number } | null = null;
-  /** The click that follows a drag or a long press must not toggle the menu. */
+  /** The click that follows a drag or a long press must not open the Tune. */
   let swallowClick = false;
   /** The feeling under the dragged drop. */
   let over: HintTarget | null = null;
@@ -113,21 +82,6 @@
   const radius = $derived(gfx.params.radius);
   const hit = $derived(Math.max(radius * 2.2, 48));
   const home = $derived(dockPoint(dock.side, vw, vh, radius, safe));
-  const layout = $derived(menuLayout(dock.side, BUD_SCALES, home, safe.top));
-  const buds = $derived(layout.map((b) => b.at));
-  /** Label offsets from their buds: outward, then pushed apart so none collide or clip. */
-  const labelOffsets = $derived.by(() => {
-    if (labelSizes.length !== ITEMS.length) return null;
-    const budBoxes = buds.map((b, i) => ({ ...b, w: BUD_SIZE * layout[i]!.scale, h: BUD_SIZE * layout[i]!.scale }));
-    // A label scales with its bud (the offset too): place it at its drawn size, undo the scale on the offset.
-    const s = (i: number): number => layout[i]!.scale;
-    const labels = labelSizes.map(({ w, h }, i) => ({ bud: budBoxes[i]!, dir: layout[i]!.dir, w: w * s(i), h: h * s(i) }));
-    const obstacles = [...budBoxes, { ...home, w: radius * 2, h: radius * 2 }];
-    return placeLabels(labels, obstacles, vw, vh).map((p, i) => ({
-      x: (p.x - buds[i]!.x) / s(i),
-      y: (p.y - buds[i]!.y) / s(i),
-    }));
-  });
   const eyes = $derived(eyeOffset(pointer.x - x, pointer.y - y, radius * 0.1));
 
   const reduced = (): boolean => matchMedia(REDUCED_MOTION).matches;
@@ -249,19 +203,19 @@
     follow(dockPoint(side, vw, vh, radius, safe));
   }
 
+  /** Until the composer arrives a tap on Misty opens the Tune. */
   function click(): void {
     if (swallowClick) {
       swallowClick = false;
       return;
     }
-    if (dock.open) closeMenu();
-    else void openMenu();
+    markOpened();
+    goTo('tune', { x, y }, 'var(--c-calm)');
   }
 
-  async function openMenu(): Promise<void> {
-    labelSizes = labelEls.map((el) => ({ w: el.offsetWidth, h: el.offsetHeight }));
+  async function toggleMenu(): Promise<void> {
+    if (dock.open) return closeMenu();
     dock.open = true;
-    markOpened();
     await tick();
     menu?.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
   }
@@ -269,7 +223,7 @@
   function closeMenu(refocus = false): void {
     if (!dock.open) return;
     dock.open = false;
-    if (refocus) dropButton?.focus();
+    if (refocus) menuButton?.focus();
   }
 
   /** Long press on the drop opens the quick log. */
@@ -279,7 +233,7 @@
     goTo('log', { x, y }, 'var(--c-approach)');
   }
 
-  /** The chosen bud grows and floods the screen, the view changes under it, the liquid drains. */
+  /** Misty grows and floods the screen, the view changes under it, the liquid drains. */
   function goTo(route: Route, from: { x: number; y: number }, color: string): void {
     closeMenu();
     if (reduced()) {
@@ -292,7 +246,7 @@
     document.body.append(el);
     const reach = Math.hypot(Math.max(from.x, vw - from.x), Math.max(from.y, vh - from.y)) + 24;
     const clip = (r: number): string => `circle(${r}px at ${from.x}px ${from.y}px)`;
-    el.animate([{ clipPath: clip(BUD_SIZE / 2) }, { clipPath: clip(reach) }], {
+    el.animate([{ clipPath: clip(radius) }, { clipPath: clip(reach) }], {
       duration: DUR.pour,
       easing: EASE.inOut,
       fill: 'forwards',
@@ -308,8 +262,8 @@
   function choose(e: MouseEvent, item: (typeof ITEMS)[number]): void {
     if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
-    const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
-    goTo(item.route, { x: r.left + r.width / 2, y: r.top + r.height / 2 }, item.color);
+    closeMenu();
+    openRoute(item.route);
   }
 
   function menuKeys(e: KeyboardEvent): void {
@@ -365,7 +319,7 @@
 
   function menuFocusOut(e: FocusEvent): void {
     const next = e.relatedTarget as Node | null;
-    if (next && !menu?.contains(next) && next !== dropButton) closeMenu();
+    if (next && !menu?.contains(next) && next !== menuButton) closeMenu();
   }
 
   function track(e: PointerEvent): void {
@@ -424,13 +378,6 @@
   });
 </script>
 
-<svg class="defs" width="0" height="0" aria-hidden="true" focusable="false">
-  <filter id="dock-goo">
-    <feGaussianBlur in="SourceGraphic" stdDeviation="6" />
-    <feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -9" />
-  </filter>
-</svg>
-
 <div class="probe" bind:this={probe} aria-hidden="true"></div>
 
 <div class="dock" data-side={dock.side} class:open={dock.open}>
@@ -438,55 +385,52 @@
     <div class="scrim" onpointerdown={() => closeMenu()} aria-hidden="true"></div>
   {/if}
 
-  <div class="goo" aria-hidden="true">
-    {#each ITEMS as item, i (item.route)}
-      <span
-        class="blob"
-        style:--cx="{home.x - BUD_SIZE / 2}px"
-        style:--cy="{home.y - BUD_SIZE / 2}px"
-        style:--bx="{buds[i]!.x - BUD_SIZE / 2}px"
-        style:--by="{buds[i]!.y - BUD_SIZE / 2}px"
-        style:--i={i}
-        style:--shape={BUD_LOOK[i]!.shape}
-        style:--s={layout[i]!.scale}
-        style:background={item.color}
-      ></span>
-    {/each}
-  </div>
-
   <div
-    class="menu"
-    id="dock-menu"
-    role="menu"
-    aria-label={t('app.name')}
-    tabindex="-1"
-    bind:this={menu}
-    onkeydown={menuKeys}
-    onfocusout={menuFocusOut}
+    class="corner"
+    data-side={dock.side}
+    style:top="{safe.top + MENU_INSET}px"
+    style:left={dock.side === 'left' ? `${safe.left + MENU_INSET}px` : undefined}
+    style:right={dock.side === 'right' ? `${safe.right + MENU_INSET}px` : undefined}
   >
-    {#each ITEMS as item, i (item.route)}
-      <a
-        class="bud"
-        role="menuitem"
-        tabindex="-1"
-        href={routeHref(item.route)}
-        aria-current={currentRoute() === item.route ? 'page' : undefined}
-        aria-keyshortcuts={shortcutKey(item.route)}
-        style:--cx="{home.x - BUD_SIZE / 2}px"
-        style:--cy="{home.y - BUD_SIZE / 2}px"
-        style:--bx="{buds[i]!.x - BUD_SIZE / 2}px"
-        style:--by="{buds[i]!.y - BUD_SIZE / 2}px"
-        style:--i={i}
-        style:--shape={BUD_LOOK[i]!.shape}
-        style:--s={layout[i]!.scale}
-        style:--ox="{labelOffsets?.[i]?.x ?? 0}px"
-        style:--oy="{labelOffsets?.[i]?.y ?? 0}px"
-        onclick={(e) => choose(e, item)}
-      >
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d={item.icon} /></svg>
-        <span class="label" bind:this={labelEls[i]}>{t(item.key)}{#if shortcutKey(item.route)}<kbd aria-hidden="true">{shortcutKey(item.route)}</kbd>{/if}</span>
-      </a>
-    {/each}
+    <button
+      class="burger"
+      type="button"
+      bind:this={menuButton}
+      aria-label={t('menu.label')}
+      aria-haspopup="menu"
+      aria-expanded={dock.open}
+      aria-controls="dock-menu"
+      onclick={() => void toggleMenu()}
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+    </button>
+
+    <div
+      class="menu"
+      id="dock-menu"
+      role="menu"
+      aria-label={t('menu.label')}
+      tabindex="-1"
+      bind:this={menu}
+      onkeydown={menuKeys}
+      onfocusout={menuFocusOut}
+    >
+      {#each ITEMS as item, i (item.route)}
+        <a
+          class="item"
+          role="menuitem"
+          tabindex="-1"
+          href={routeHref(item.route)}
+          aria-current={currentRoute() === item.route ? 'page' : undefined}
+          aria-keyshortcuts={shortcutKey(item.route)}
+          style:--i={i}
+          onclick={(e) => choose(e, item)}
+        >
+          <span class="bud" style:background={item.color}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={item.icon} /></svg></span>
+          <span class="label">{labelOf(item.key)}{#if shortcutKey(item.route)}<kbd aria-hidden="true">{shortcutKey(item.route)}</kbd>{/if}</span>
+        </a>
+      {/each}
+    </div>
   </div>
 
   <button
@@ -494,9 +438,6 @@
     type="button"
     bind:this={dropButton}
     aria-label={t('dock.label')}
-    aria-haspopup="menu"
-    aria-expanded={dock.open}
-    aria-controls="dock-menu"
     data-side={dock.side}
     class:pulse={!dock.opened}
     style:width="{hit}px"
@@ -533,10 +474,6 @@
 {/if}
 
 <style>
-  /* Out of the flow: an inline svg, even 0x0, adds a line below the page and a scrollbar. */
-  .defs {
-    position: absolute;
-  }
   .probe {
     position: fixed;
     top: 0;
@@ -641,88 +578,100 @@
     pointer-events: none;
   }
 
-  .goo {
+  /* The menu button sits in the top corner on Misty's side; the cascade opens below it. */
+  .corner {
     position: absolute;
-    inset: 0;
-    filter: url(#dock-goo);
-    visibility: hidden;
-    transition: visibility 0s linear calc(var(--dur-pour) + 90ms);
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
   }
-  .open .goo {
-    visibility: visible;
-    transition-delay: 0s;
+  .corner[data-side='right'] {
+    align-items: flex-end;
   }
-  .blob,
-  .bud {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 46px;
-    height: 46px;
-    border-radius: var(--shape);
-    transform: translate(var(--cx), var(--cy)) scale(0.3);
-    opacity: 0;
-    transition:
-      transform var(--dur-pour) var(--ease-spring) calc((7 - var(--i)) * 18ms),
-      opacity var(--dur-fast) linear calc((7 - var(--i)) * 18ms);
+  .burger {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    display: grid;
+    place-items: center;
+    border: 1px solid rgb(255 255 255 / 0.3);
+    border-radius: 50%;
+    background: color-mix(in oklab, var(--ink-0) 60%, transparent);
+    color: var(--text);
+    pointer-events: auto;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
   }
-  .open .blob,
-  .open .bud {
-    transform: translate(var(--bx), var(--by)) scale(var(--s));
-    opacity: 1;
-    transition-delay: calc(var(--i) * 45ms);
+  svg {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
   .menu {
-    position: absolute;
-    inset: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
     outline: none;
     visibility: hidden;
-    transition: visibility 0s linear calc(var(--dur-pour) + 90ms);
+    transition: visibility 0s linear calc(var(--dur-base) + 120ms);
   }
   .open .menu {
     visibility: visible;
     transition-delay: 0s;
   }
+  .item {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 44px;
+    color: var(--text);
+    text-decoration: none;
+    pointer-events: auto;
+    -webkit-tap-highlight-color: transparent;
+    opacity: 0;
+    transform: translateY(-10px) scale(0.9);
+    transition:
+      transform var(--dur-base) var(--ease-spring) calc((2 - var(--i)) * 40ms),
+      opacity var(--dur-fast) linear calc((2 - var(--i)) * 40ms);
+  }
+  .corner[data-side='right'] .item {
+    flex-direction: row-reverse;
+  }
+  .open .item {
+    opacity: 1;
+    transform: none;
+    transition-delay: calc(var(--i) * 60ms);
+  }
   .bud {
     display: grid;
     place-items: center;
-    /* White icons with a soft dark shade read on every bud tint, light or deep. */
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    /* White icons with a soft dark shade read on every tint, light or deep. */
     color: #fff;
-    text-decoration: none;
-    pointer-events: auto;
-    background:
+    background-image:
       radial-gradient(circle at 32% 26%, rgb(255 255 255 / 0.75) 0 9%, transparent 22%),
       radial-gradient(circle at 50% 60%, transparent 55%, rgb(255 255 255 / 0.35) 100%);
     box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.35);
-    -webkit-tap-highlight-color: transparent;
   }
   .bud svg {
-    width: 22px;
-    height: 22px;
-    fill: none;
-    stroke: currentColor;
     filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / 0.55));
-    stroke-width: 1.9;
-    stroke-linecap: round;
-    stroke-linejoin: round;
   }
-  .bud[aria-current='page'] {
+  .item[aria-current='page'] .bud {
     box-shadow: inset 0 0 0 2.5px var(--text);
   }
   .label {
-    position: absolute;
-    /* Placed by placeLabels: outward from the drop, never colliding or clipped. */
-    left: 50%;
-    top: 50%;
-    translate: calc(-50% + var(--ox)) calc(-50% + var(--oy));
     padding: 0.2rem 0.6rem;
     border-radius: 999px;
     background: color-mix(in oklab, var(--ink-0) 72%, transparent);
-    color: var(--text);
     font-size: var(--fs-0);
     white-space: nowrap;
-    opacity: 0;
-    transition: opacity var(--dur-fast) linear;
   }
   /* The letter shortcut shows only where a keyboard is likely. */
   kbd {
@@ -740,16 +689,9 @@
       display: inline;
     }
   }
-  .open .label {
-    opacity: 1;
-    transition-duration: var(--dur-base);
-    transition-delay: calc(var(--i) * 45ms + var(--dur-fast));
-  }
 
   @media (prefers-reduced-motion: reduce) {
-    .blob,
-    .bud,
-    .label,
+    .item,
     .pupils {
       transition-duration: 0.01s !important;
       transition-delay: 0s !important;

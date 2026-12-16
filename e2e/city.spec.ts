@@ -49,11 +49,11 @@ test('the city shows where I live, moves along the scrubber and lists patterns',
   await page.emulateMedia({ reducedMotion: 'reduce' });
 
   // Empty city invites instead of nagging.
-  await page.goto('/#/city');
+  await page.goto('/#/journal/city');
   await expect(page.getByRole('link', { name: 'Log a feeling' })).toBeVisible();
 
   await seed(page);
-  await page.goto('/#/city');
+  await page.goto('/#/journal/city');
   await page.reload();
   await expect(page.locator('.spot')).toHaveCount(6);
   await expect(page.getByTestId('city-me')).toBeVisible();

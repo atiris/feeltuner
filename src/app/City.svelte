@@ -30,6 +30,8 @@
   /** Entries needed before the patterns panel has something to say. */
   const SPARSE = 5;
   const PLAY_MS = 150;
+  /** The journal tab this view fills: the city map, or its patterns. */
+  let { view }: { view: 'map' | 'stats' } = $props();
   const msg = (key: string): string => t(key as MessageKey);
 
   interface Spot {
@@ -44,7 +46,6 @@
   let events = $state.raw<KeyEvent[]>([]);
   let loaded = $state(false);
   let failed = $state(false);
-  let tab = $state<'map' | 'stats'>('map');
   let frame = $state(0);
   let playing = $state(false);
   let open = $state<string | null>(null);
@@ -216,7 +217,7 @@
   }
 
   $effect(() => {
-    if (tab !== 'map' || !loaded || failed) return;
+    if (view !== 'map' || !loaded || failed) return;
     layout();
     raf = requestAnimationFrame(tick);
     const relayout = () => layout();
@@ -275,19 +276,11 @@
 <svelte:window onpointerdown={holdStart} onpointerup={holdEnd} onpointercancel={holdEnd} />
 
 <div class="city">
-  <div class="tabs">
-    {#if !dock.kids}
-      <div class="tablist" role="tablist">
-        <button type="button" role="tab" aria-selected={tab === 'map'} onclick={() => (tab = 'map')}>{t('city.tab.map')}</button>
-        <button type="button" role="tab" aria-selected={tab === 'stats'} onclick={() => (tab = 'stats')}>{t('city.tab.stats')}</button>
-      </div>
-    {/if}
-    <HelpLink topic="city" />
-  </div>
+  <HelpLink topic="city" />
 
   {#if failed}
     <p class="note" role="alert">{t('city.error')}</p>
-  {:else if tab === 'stats'}
+  {:else if view === 'stats'}
     <Stats {entries} sparse={sparse} />
   {:else}
     <div class="head" aria-live="polite">
@@ -418,12 +411,6 @@
     font-size: var(--fs-1);
     line-height: 1.4;
   }
-  .tabs,
-  .tablist {
-    display: flex;
-    gap: 0.4rem;
-  }
-  .tabs button,
   .chip {
     font: inherit;
     color: var(--text);
@@ -433,11 +420,6 @@
     border: 1px solid rgb(255 255 255 / 0.25);
     background: rgb(255 255 255 / 0.08);
     cursor: pointer;
-  }
-  .tabs button[aria-selected='true'] {
-    border-color: var(--text);
-    background: rgb(255 255 255 / 0.25);
-    font-weight: 600;
   }
   .light {
     position: absolute;

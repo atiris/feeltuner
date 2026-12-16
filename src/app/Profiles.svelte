@@ -11,6 +11,7 @@
     clearPin,
     enterGuest,
     exitGuest,
+    featureOn,
     ownerHasPin,
     removeProfile,
     renameProfile,
@@ -51,6 +52,8 @@
 
   /** A child's own session offers no way to manage people. */
   const manage = $derived(!dock.kids);
+  /** New people and guests are offered only with family mode on. */
+  const family = $derived(manage && featureOn('family'));
   const label = (p: Profile): string => (p.id === OWNER_ID && !p.name ? t('profiles.me') : p.name);
 
   async function add(kind: 'adult' | 'child'): Promise<void> {
@@ -168,7 +171,7 @@
     {/if}
     <p class="muted"><a href={helpHref('profiles')}>{t('profiles.help')}</a></p>
 
-    {#if manage}
+    {#if family}
       <label class="field">
         {t('profiles.name')}
         <input type="text" bind:value={name} maxlength="30" autocomplete="off" />
@@ -180,7 +183,7 @@
     {/if}
   </section>
 
-  {#if manage}
+  {#if family}
     <section class="block" data-testid="guest-start" aria-labelledby="guest-title">
       <h3 id="guest-title">{t('guest.title')}</h3>
       <p class="muted">{t('guest.body')}</p>

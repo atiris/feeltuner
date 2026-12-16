@@ -141,7 +141,7 @@ test('first run on mobile sets the left hand and kid mode and stays closed after
   expect(box).not.toBeNull();
   expect(box!.x + box!.width / 2).toBeLessThan(200);
 
-  await page.goto('/#/settings');
+  await page.goto('/#/me');
   await page.getByRole('button', { name: 'Show the welcome again' }).click();
   await expect(welcome).toBeVisible();
   await welcome.getByTestId('firstrun-skip').click();

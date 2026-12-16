@@ -124,7 +124,7 @@ test('an area on a quick log shows in stats and as "about work" for the partner'
   await expect(a.getByTestId('area-after').locator('[data-area="work"]')).toHaveAttribute('aria-pressed', 'true');
   await a.getByTestId('area-after').getByRole('button', { name: 'Done' }).click();
 
-  await a.goto('/#/city');
+  await a.goto('/#/journal/city');
   await a.getByRole('tab', { name: 'Patterns' }).click();
   await expect(a.getByTestId('stats-areas').locator('li[data-area="work"]')).toContainText('Anger 1');
 

@@ -1,4 +1,4 @@
-import { expect, gotoSettings, test, type Page } from './fixtures';
+import { expect, gotoMe, gotoSettings, test, type Page } from './fixtures';
 
 async function pin(page: Page, digits: string): Promise<void> {
   for (const d of digits) await page.getByTestId('pin-pad').getByRole('button', { name: d, exact: true }).click();
@@ -9,9 +9,11 @@ test('intimate diary is PIN locked, encrypted at rest and absent from the journa
   await gotoSettings(page);
   await expect(page.getByTestId('open-intimate')).toHaveCount(0);
 
+  await gotoMe(page);
   await page.locator('[data-profile="default"]').getByRole('button', { name: 'Set a PIN' }).click();
   await pin(page, '2468');
   await pin(page, '2468');
+  await gotoSettings(page);
   await page.getByTestId('open-intimate').click();
 
   await pin(page, '2468');
