@@ -599,7 +599,8 @@
   .bud {
     display: grid;
     place-items: center;
-    color: var(--ink-0);
+    /* White icons with a soft dark shade read on every bud tint, light or deep. */
+    color: #fff;
     text-decoration: none;
     pointer-events: auto;
     background:
@@ -613,6 +614,7 @@
     height: 22px;
     fill: none;
     stroke: currentColor;
+    filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / 0.55));
     stroke-width: 1.9;
     stroke-linecap: round;
     stroke-linejoin: round;

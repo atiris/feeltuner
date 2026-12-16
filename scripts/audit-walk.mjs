@@ -91,11 +91,11 @@ for (const [lang, locale] of Object.entries(LOCALES)) {
   const welcome = page.getByRole('dialog');
   const next = lang === 'en' ? 'Next' : 'Ďalej';
   await welcome.getByRole('button', { name: next }).click();
-  await welcome.getByRole('button', { name: next }).click();
   await record(page, `${lang}-kids-choice`);
   await welcome.getByRole('button', { name: lang === 'en' ? /A kid/ : /Pre dieťa/ }).click();
-  for (let i = 0; i < 3; i++) await welcome.getByRole('button', { name: next }).click();
-  await page.getByTestId('firstrun-skip').click().catch(() => {});
+  await welcome.getByRole('button', { name: next }).click();
+  await record(page, `${lang}-kids-drop`);
+  await page.getByTestId('firstrun-drop').click({ force: true }); // it pulses, never "stable"
   for (const r of KID_ROUTES) {
     await page.goto(`${base}/#/${r}`);
     await record(page, `${lang}-kids-${r || 'home'}`);

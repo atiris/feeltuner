@@ -25,9 +25,13 @@
     background:
       radial-gradient(circle at 32% 26%, rgb(255 255 255 / 0.55), transparent 38%),
       var(--fill);
+    /* The tune bubbles' gloss: a lit rim on top, a darker belly, a soft shade below. */
     box-shadow:
+      inset 0 1.5px 0 rgb(255 255 255 / 0.45),
+      inset 0 0 0 1px rgb(255 255 255 / 0.22),
       inset -4px -6px 10px rgb(0 0 0 / 0.18),
-      0 0 18px -4px var(--glow);
+      0 0 18px -4px var(--glow),
+      0 4px 10px rgb(0 0 0 / 0.22);
     transition:
       width var(--dur-fast) var(--ease-spring),
       height var(--dur-fast) var(--ease-spring);

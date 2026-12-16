@@ -66,7 +66,14 @@ the way. Nothing goes to `BACKLOG.md`; every finding is fixed here.
       screen the districts stay one cluster instead of stretching across 1100 px. A
       tap spills at the district and swells it 1.18x; the radius follows a per-frame
       spring (k 0.12, x0.78) that wobbles back and also eases weight changes.
-- [ ] Decisions 10-11 (kids faces, gloss and dock icons).
+- [x] Decisions 10-11 (kids faces, gloss and dock icons). `faceOf(family, valence)`
+      (`face.ts`, unit test: the 8 core faces are all distinct) drives `FaceDrop`: wide
+      shiny eyes for threat (fear gapes, worry presses its lips), angry brows, a wavy
+      disgust mouth, sad brows and frown, closed arcs for calm, gaping surprise. The
+      dock's own face keeps its valence-only mouth: a mood has no family. Sandbox chips
+      already shared the tune chip CSS; DropDot gained the rim, top light and shade.
+      Dock bud icons are white with a drop shadow. The audit walk follows the 3-screen
+      first run (adds a `kids-drop` shot).
 - [ ] Re-run the audit into `.e2e/play/after/`; every view scores >= 4 on V and P,
       or the reason it cannot yet goes under `## Decisions`.
 
