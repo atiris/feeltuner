@@ -60,7 +60,13 @@ the way. Nothing goes to `BACKLOG.md`; every finding is fixed here.
       the entry sheet passes `e.submitter`'s rect with `onsave`. Seen at 390x844: the
       droplets leave the tile in its color and reach the drop at ~220 ms. The dock e2e
       flakes under the parallel run with and without this change (passes alone).
-- [ ] Decisions 9-11 (touchable city, kids faces, gloss and dock icons).
+- [x] Decision 9 (touchable city): the cluster is 1.3x, capped so the widest district
+      at its largest stays within 12 px past the field side (1.24x at 390 px). The
+      map spread is now the same on both axes (the smaller side), so on a wide
+      screen the districts stay one cluster instead of stretching across 1100 px. A
+      tap spills at the district and swells it 1.18x; the radius follows a per-frame
+      spring (k 0.12, x0.78) that wobbles back and also eases weight changes.
+- [ ] Decisions 10-11 (kids faces, gloss and dock icons).
 - [ ] Re-run the audit into `.e2e/play/after/`; every view scores >= 4 on V and P,
       or the reason it cannot yet goes under `## Decisions`.
 

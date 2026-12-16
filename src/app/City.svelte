@@ -99,6 +99,8 @@
 
   /** District pools are the field's balls: they rest on the stylized map and breathe with the weights. */
   const balls = new Map<string, number>();
+  /** Radius velocity per district, px per frame. */
+  const swell = new Map<string, number>();
   let holdTimer = 0;
   /** A press-and-hold on the "me" drop opens the profile switcher. */
   const holdStart = (e: PointerEvent): void => {
@@ -112,16 +114,38 @@
     const r = fieldEl?.getBoundingClientRect();
     return r ?? new DOMRect(0, 120, innerWidth, 300);
   };
-  const baseRadius = (b: DOMRect): number => Math.max(34, Math.min(b.width * 0.2, b.height * 0.21));
   /** The districts' map positions do not span 0..1 symmetrically; this shift centres the cluster in the field. */
   const centring = (axis: 'x' | 'y'): number => {
     const v = model.districts.map((d) => d.position[axis]);
     return 0.5 - (Math.min(...v) + Math.max(...v)) / 2;
   };
   const shift = { x: centring('x'), y: centring('y') };
+  const halfX = (() => {
+    const v = model.districts.map((d) => d.position.x);
+    return (Math.max(...v) - Math.min(...v)) / 2;
+  })();
+  /** The cluster is drawn up to this much larger than the field's own unit, spilling past it. */
+  const CLUSTER = 1.3;
+  /** Px the widest pool may reach past the field's side (into the page padding). */
+  const BLEED = 12;
+  const unitRadius = (b: DOMRect): number => Math.max(34, Math.min(b.width * 0.2, b.height * 0.21));
+  /** Unscaled px per unit of map position, the same on both axes so a wide screen keeps one cluster. */
+  const unitSpan = (b: DOMRect): number => {
+    const r = unitRadius(b);
+    return Math.min(b.width - 2 * r, b.height - 2 * r);
+  };
+  /** CLUSTER, or less where the widest district at its largest (1.15 x base) would leave the screen. */
+  const scale = (b: DOMRect): number =>
+    Math.min(CLUSTER, (b.width / 2 + BLEED) / (halfX * unitSpan(b) + 1.15 * unitRadius(b)));
+  const baseRadius = (b: DOMRect): number => unitRadius(b) * scale(b);
+  /** Px per unit of map position. */
+  const span = (b: DOMRect): { w: number; h: number } => {
+    const s = unitSpan(b) * scale(b);
+    return { w: s, h: s };
+  };
   const place = (b: DOMRect, x: number, y: number) => {
-    const r = baseRadius(b);
-    return { x: b.left + r + (x + shift.x) * (b.width - 2 * r), y: b.top + r + (y + shift.y) * (b.height - 2 * r) };
+    const s = span(b);
+    return { x: b.left + b.width / 2 + (x + shift.x - 0.5) * s.w, y: b.top + b.height / 2 + (y + shift.y - 0.5) * s.h };
   };
   const targetRadius = (id: string, base: number): number =>
     base * (0.7 + 0.45 * (peak ? (at?.weights.get(id) ?? 0) / peak : 0));
@@ -151,10 +175,13 @@
       const ball = field.get(balls.get(d.id) ?? -1);
       if (!ball) continue;
       const goal = targetRadius(d.id, base);
-      if (Math.abs(ball.r - goal) > 0.2) {
-        ball.r += (goal - ball.r) * 0.12;
+      // A per-frame spring on the radius: it grows with the weights and wobbles after a tap.
+      const v = ((swell.get(d.id) ?? 0) + (goal - ball.r) * 0.12) * 0.78;
+      if (Math.abs(ball.r - goal) > 0.2 || Math.abs(v) > 0.05) {
+        ball.r += v;
+        swell.set(d.id, v);
         currentStage()?.touchField();
-      }
+      } else swell.delete(d.id);
       next.push({ id: d.id, x: ball.x, y: ball.y, r: ball.r });
     }
     const moved = next.length !== spots.length || next.some((s, i) => Math.hypot(s.x - spots[i]!.x, s.y - spots[i]!.y) > 0.4 || Math.abs(s.r - spots[i]!.r) > 0.2);
@@ -178,10 +205,19 @@
       removeEventListener('scroll', relayout);
       field.clear();
       balls.clear();
+      swell.clear();
       spots = [];
       currentStage()?.touchField();
     };
   });
+
+  /** A tapped district ripples and swells for a moment (`tick` eases it back), then opens. */
+  function tapDistrict(s: Spot): void {
+    const ball = field.get(balls.get(s.id) ?? -1);
+    if (ball) ball.r *= 1.18;
+    currentStage()?.spill(s.x, s.y);
+    open = s.id;
+  }
 
   const spotOf = (id: string): Spot | undefined => spots.find((s) => s.id === id);
   const dropAt = $derived.by(() => {
@@ -190,9 +226,8 @@
     const pos = dropPosition(at.weights);
     const dm = model.districts.find((d) => d.id === here);
     if (!home || !pos || !dm) return null;
-    const b = bounds();
-    const r = baseRadius(b);
-    return { x: home.x + (pos.x - dm.position.x) * (b.width - 2 * r), y: home.y + (pos.y - dm.position.y) * (b.height - 2 * r) };
+    const s = span(bounds());
+    return { x: home.x + (pos.x - dm.position.x) * s.w, y: home.y + (pos.y - dm.position.y) * s.h };
   });
   const paths = $derived(
     here && dropAt
@@ -262,7 +297,7 @@
           style:top="{s.y}px"
           style:width="{s.r * 1.6}px"
           style:height="{s.r * 1.6}px"
-          onclick={() => (open = s.id)}
+          onclick={() => tapDistrict(s)}
         >
           <span>{nameOf(s.id)}</span>
         </button>
