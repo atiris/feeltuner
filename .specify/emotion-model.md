@@ -26,9 +26,10 @@ Families (from the owner's taxonomy, each with one hue band):
 | connection | Being with others | both poles | felt loved, accepted, heard, safe / rejected, overlooked, misunderstood |
 | mixed | Borderline and mixed | context | surprise, confusion, nostalgia, ambivalence |
 
-Coverage cross-check (owner's pointer): the emotion overview image on
-https://daylio.net/how-to-track-moods/ - use it only to spot missing concepts; never
-copy its grouping, wording or artwork (Daylio EULA forbids reuse).
+Coverage base (owner, 2026-12-16): the words and categories of the common feelings
+wheel (e.g. the emotion-wheel image on https://daylio.net/how-to-track-moods/) may be
+used as a base for our vocabulary; its artwork and exact arrangement are not copied.
+Target size and additions: `wellbeing.md` (Emotion vocabulary).
 
 Body and need states (tired, hungry, overloaded, need to be heard) are a separate
 small set that can accompany a feeling, so tiredness is not mistaken for sadness.

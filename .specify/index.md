@@ -12,6 +12,8 @@ WHAT and WHY of FeelTuner. Plans in `.todo/` point here; read the files a plan n
   exchange, backup, backend seam
 - [home-and-records.md](home-and-records.md) - redesign 2026-12-16: Misty centred,
   city home, tilt, talk position, record types, profile lock, need finder
+- [wellbeing.md](wellbeing.md) - owner's decisions 2026-12-16: emotion vocabulary,
+  relationship needs, diary, anchors, sources, mental load, values, scenario library
 - [ai-support.md](ai-support.md) - support scenarios, rule engine, on-device model
 - [architecture.md](architecture.md) - stack, layout, checks, assets
 - [competitors.md](competitors.md) - direct competitors, prices, licenses, user asks
