@@ -2,6 +2,7 @@ import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
 import { openDb } from '../data/db';
 import { b64url, unb64url } from './crypto';
+import { pushFor } from './relay';
 import { getRelayDevice, RelayClient, RelayError } from './relay-client';
 
 const VERIFY = { name: 'ECDSA', hash: 'SHA-256' } as const;
@@ -100,5 +101,15 @@ describe('relay client', () => {
     await client.register();
     expect(seen).toHaveLength(2);
     db.close();
+  });
+});
+
+describe('pushFor', () => {
+  it('names the push per talk message type', () => {
+    expect(pushFor({ type: 'answer', replyTo: 'x', answer: 'now' })).toBe('answer');
+    expect(pushFor({ type: 'boundary', until: 1 })).toBe('boundary');
+    expect(pushFor({ type: 'boundary-end', replyTo: 'x' })).toBe('none');
+    expect(pushFor({ type: 'ask' })).toBe('talk');
+    expect(pushFor({ type: 'record', record: 'intimate' })).toBe('talk');
   });
 });

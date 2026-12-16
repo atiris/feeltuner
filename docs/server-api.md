@@ -70,9 +70,10 @@ Replaces carrying a pairing card by hand; the card itself is still the client's 
 
 - `PUT /v1/snapshots/{recipient}` body `{ "blob": "<base64url>" }` - the latest sealed
   snapshot for one paired device; it replaces the previous one from this sender. `204`.
-- `POST /v1/talk/{recipient}` body `{ "blob": "<base64url>" }` - a sealed talk request or
-  its answer ("now / later today / not now"); kept beside earlier ones and announced with
-  a `talk` push. `202`.
+- `POST /v1/talk/{recipient}` body `{ "blob": "<base64url>", "push"?: "talk" | "answer" | "boundary" | "none" }` - a
+  sealed talk request, answer or boundary card; kept beside earlier ones and announced with
+  the push the sender names (`talk` by default; `none` stores without a push; anything else
+  `400 bad_event`). The stored kind stays `talk`. `202`.
 - `POST /v1/help/{recipient}` body `{ "blob": "<base64url>" }` - a sealed "I need you now"
   message, kept beside earlier ones and announced with a high-urgency `help` push. `202`.
 - `GET /v1/snapshots` answers `200 { "items": [{ "id", "kind", "from", "blob", "sentAt" }] }`,
@@ -90,10 +91,10 @@ The recipient must be a registered device, else `404`.
   whose endpoint is on a known push service (FCM, Mozilla, Windows, Apple) on port 443,
   else `400`; it replaces the device's earlier one. `204`.
   `DELETE /v1/push` removes it (`204`).
-- `POST /v1/notify/{recipient}` body `{ "event": "state" | "talk" }` - the server sends a
+- `POST /v1/notify/{recipient}` body `{ "event": "state" | "talk" | "answer" | "boundary" }` - the server sends a
   Web Push. `202`, also when the recipient has no subscription.
 
-Every push payload is JSON `{ "event": "state" | "talk" | "help", "from": "<sender device id>" }`,
+Every push payload is JSON `{ "event": "state" | "talk" | "answer" | "boundary" | "help", "from": "<sender device id>" }`,
 encrypted for the subscription per the Push API (RFC 8291); the client resolves the
 name locally. A subscription the push service reports gone (`404`/`410`) is deleted.
 

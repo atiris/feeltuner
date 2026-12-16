@@ -7,6 +7,20 @@ import type { Assembled } from './qr';
 import { b64url, unb64url } from './crypto';
 import { getRelayDevice, RelayClient } from './relay-client';
 
+/** What the recipient's phone says for a talk blob: the relay sees only this word, never the content. */
+export function pushFor(body: TalkBody): 'talk' | 'answer' | 'boundary' | 'none' {
+  switch (body.type) {
+    case 'answer':
+      return 'answer';
+    case 'boundary':
+      return 'boundary';
+    case 'boundary-end':
+      return 'none';
+    default:
+      return 'talk';
+  }
+}
+
 interface InboxItem {
   id: string;
   kind: 'state' | 'talk' | 'help';
@@ -151,7 +165,7 @@ export class RelayAdapter implements SyncAdapter {
     if (!to) return null;
     const db = await getDb();
     const { message, bytes } = await sealTalk(db, profileId, peer, body);
-    await (await this.client(db, profileId)).call('POST', `/v1/${route}/${to}`, { blob: b64url(bytes) });
+    await (await this.client(db, profileId)).call('POST', `/v1/${route}/${to}`, route === 'talk' ? { blob: b64url(bytes), push: pushFor(body) } : { blob: b64url(bytes) });
     await saveTalk(db, message);
     return message;
   }
