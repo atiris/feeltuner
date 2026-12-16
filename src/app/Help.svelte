@@ -113,6 +113,7 @@
   }
   .list a.topic {
     flex-direction: row;
+    justify-content: flex-start;
     align-items: center;
     gap: 0.7rem;
   }
@@ -132,10 +133,10 @@
     font: inherit;
     color: var(--text);
     min-height: 2.75rem;
-    padding: 0;
+    padding: 0 1.1rem;
+    border-radius: 999px;
+    border: 1px solid rgb(255 255 255 / 0.18);
     background: none;
-    border: 0;
-    text-decoration: underline;
     cursor: pointer;
   }
   .none {

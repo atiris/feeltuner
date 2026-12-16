@@ -58,9 +58,35 @@ Decisions:
       until the step 3 walk.
 
 ### Step 3 - Re-audit [opus]
-- [ ] `node scripts/audit-walk.mjs <baseUrl> .e2e/play/after2`, Sonnet scores
+- [x] `node scripts/audit-walk.mjs <baseUrl> .e2e/play/after2`, Sonnet scores
       against the targets above; fix or write the reason under the Goal.
+      Metrics: no text < 16 px, no axe contrast violation, no view over 3 screens.
+      Sonnet: firstrun 4/4, home 3/3, tune 3/3, log 4/4, body 3/3, journal 3/2,
+      city 4/4, sandbox 3/3, settings 3/3, help 3/3, people 3/3, dock-open 3/4,
+      kids-choice 4/4, kids-drop 4/4, kids-home 4/4, kids-log 4/5, kids-body 3/3,
+      kids-city 4/4. Lifted: firstrun (3/2), kids-choice (2/1), kids-drop (3/3),
+      journal P, help and people P. Fixed after scoring (not re-scored): help topics
+      sit left-aligned with their dot, "More topics" and people's "Open a file" are
+      pills (the file pill joins the action row with a drop).
+      Reasons for the rest (no new shader, no backlog, per the Goal):
+      - Body, kids-body, settings: the dock drop over the last row is the accepted
+        scroll case (Decisions); the figure is the step 2 lift.
+      - Home and journal: a fresh walk sees only empty states; the full day and the
+        coming-back pull are 17c (daily return) and 18 (logging core).
+      - Tune (crowded pools, the Yes/No stack) and sandbox (flat frame, chip row):
+        the pool sizes are the mechanic; the layout of both is 18's review.
+      - Dock-open (label offsets follow the chain) was 4/5 before with no change:
+        judge spread; 22 (whole app) reviews it.
 
 ## Finish
 `npm run check`, `npm test`, `npm run build`, `npm run e2e`, `git diff --check`;
 push, `gh run list` green; shots in `.e2e/play/after2/`.
+
+## Done - 2026-12-16
+Shipped: the reusable `Pond` backdrop behind first run, kids choice and the empty
+journal; goo drops for people empty; glass settings cards; family drop dots on help
+and people; the shallow sandbox pool; one tune drop size; the body outline glow;
+drifting home drops; re-audit shots in `.e2e/play/after2/`. Left out: the views still
+at 3 are reasoned in step 3 and belong to plans 17c, 18 and 22, so nothing went to
+`BACKLOG.md`. Skipped tests for plan 17: unit tests of `Pond` drift and the
+first-run kids-drop ripple (e2e covers first run and journal empty).

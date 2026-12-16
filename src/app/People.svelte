@@ -245,11 +245,11 @@
       <div class="actions">
         <button type="button" class="btn" data-testid="people-mine" onclick={() => void showMine()}><DropDot concepts={['affection']} size={16} />{t('people.myCode')}</button>
         <button type="button" class="btn" onclick={() => ((showing = { kind: 'scan' }), (status = ''))}><DropDot concepts={['curiosity']} size={16} />{t('people.scan')}</button>
+        <label class="btn soft file">
+          <DropDot concepts={['calm']} size={16} />{t('people.openFile')}
+          <input bind:this={fileInput} type="file" accept=".txt,text/plain" data-testid="people-file" onchange={() => void openFile()} />
+        </label>
       </div>
-      <label class="file">
-        {t('people.openFile')}
-        <input bind:this={fileInput} type="file" accept=".txt,text/plain" data-testid="people-file" onchange={() => void openFile()} />
-      </label>
       {#if status}<p class="status" role="status" data-testid="people-status">{status}</p>{/if}
     </section>
 
@@ -632,12 +632,6 @@
   }
   .file {
     position: relative;
-    align-self: flex-start;
-    display: inline-flex;
-    align-items: center;
-    min-height: 2.75rem;
-    text-decoration: underline;
-    cursor: pointer;
   }
   .file:focus-within {
     outline: 2px solid var(--text);
