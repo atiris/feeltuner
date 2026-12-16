@@ -2,7 +2,7 @@ import { familyHue, oklchToSrgb, type Family, type Rgb } from './color';
 import { bindTarget, createProgram, drawFullscreen, ensureTarget, deleteTarget, type Target } from './gl';
 import frag from './shaders/backdrop.frag.glsl?raw';
 
-/** The family hues the backdrop's color fields use, softly dimmed for the ink. */
+/** The family hues the backdrop's color fields use, bright enough to keep the ink cheerful. */
 const FIELD_FAMILIES: readonly Family[] = ['calm', 'connection', 'mixed', 'loss', 'approach'];
 
 export interface BackdropColors {
@@ -12,8 +12,8 @@ export interface BackdropColors {
 
 export function backdropColors(): BackdropColors {
   return {
-    ink: oklchToSrgb(0.15, 0.02, 265),
-    fields: FIELD_FAMILIES.map((f) => oklchToSrgb(0.42, 0.1, familyHue(f))),
+    ink: oklchToSrgb(0.22, 0.045, 280),
+    fields: FIELD_FAMILIES.map((f) => oklchToSrgb(0.58, 0.12, familyHue(f))),
   };
 }
 

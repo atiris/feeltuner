@@ -5,6 +5,7 @@
   import type { Entry } from '../domain/entry';
   import { countConcepts } from '../domain/journal';
   import { dock } from './dock-state.svelte';
+  import HomeDrops from './HomeDrops.svelte';
   import { t, type MessageKey } from './i18n.svelte';
   import Pond, { CLEAR_DROPS, type PondPool } from './Pond.svelte';
   import { activeId } from './session.svelte';
@@ -12,19 +13,20 @@
 
   /**
    * Home is a small playground: today's entries float as pools in their feelings' colors
-   * (a few drops of clear water on an empty day). Nothing here changes any entry.
+   * (a few drops of clear water on an empty day), and the profile's usual feelings wait
+   * above as drops that log with one tap.
    */
 
   const MAX_POOLS = 12;
 
   let today = $state<string[]>([]);
   let pools = $state<PondPool[] | null>(null);
+  let alive = true;
 
   const lead = (e: Entry): string =>
     e.feelings.reduce((a, b) => (b.intensity > a.intensity ? b : a)).conceptId;
 
-  onMount(() => {
-    let alive = true;
+  function load(): void {
     const day = new Date();
     day.setHours(0, 0, 0, 0);
     void getDb()
@@ -42,6 +44,10 @@
             })
           : CLEAR_DROPS;
       });
+  }
+
+  onMount(() => {
+    load();
     return () => {
       alive = false;
     };
@@ -50,6 +56,7 @@
 
 <p class="prompt">{t(dock.kids ? 'home.prompt.kid' : 'home.prompt')}</p>
 {#if today.length}<p class="sr-only">{t('home.today')} {today.join(', ')}</p>{/if}
+<HomeDrops onchange={load} />
 <div class="room"><Pond {pools} testid="home-pond" /></div>
 
 <style>

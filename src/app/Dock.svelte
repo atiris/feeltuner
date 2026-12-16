@@ -20,6 +20,8 @@
   import { DUR, EASE } from '../gfx/motion';
   import { stepSpring, type SpringState } from '../gfx/spring';
   import { REDUCED_MOTION } from '../gfx/tiers';
+  import { seedOf, unit } from '../gfx/variation';
+  import { dropShape } from './drop-style';
 
   const ITEMS: { route: Route; key: MessageKey; color: string; icon: string }[] = [
     {
@@ -66,6 +68,11 @@
   const DRAG_SLOP = 8;
   const LONG_PRESS_MS = 500;
   const BUD_SIZE = 46;
+  /** Each bud keeps its own outline and a slight size change (never under a 44 px target). */
+  const BUD_LOOK = ITEMS.map((item) => {
+    const seed = seedOf(item.route);
+    return { shape: dropShape(seed), scale: 1 + unit(seed, 7) * 0.08 };
+  });
 
   let vw = $state(document.documentElement.clientWidth);
   let vh = $state(innerHeight);
@@ -386,6 +393,8 @@
         style:--bx="{buds[i]!.x - BUD_SIZE / 2}px"
         style:--by="{buds[i]!.y - BUD_SIZE / 2}px"
         style:--i={i}
+        style:--shape={BUD_LOOK[i]!.shape}
+        style:--s={BUD_LOOK[i]!.scale}
         style:background={item.color}
       ></span>
     {/each}
@@ -413,6 +422,8 @@
         style:--bx="{buds[i]!.x - BUD_SIZE / 2}px"
         style:--by="{buds[i]!.y - BUD_SIZE / 2}px"
         style:--i={i}
+        style:--shape={BUD_LOOK[i]!.shape}
+        style:--s={BUD_LOOK[i]!.scale}
         style:--ox="{labelOffsets?.[i]?.x ?? 0}px"
         style:--oy="{labelOffsets?.[i]?.y ?? 0}px"
         onclick={(e) => choose(e, item)}
@@ -578,7 +589,7 @@
     top: 0;
     width: 46px;
     height: 46px;
-    border-radius: 50%;
+    border-radius: var(--shape);
     transform: translate(var(--cx), var(--cy)) scale(0.3);
     opacity: 0;
     transition:
@@ -587,7 +598,7 @@
   }
   .open .blob,
   .open .bud {
-    transform: translate(var(--bx), var(--by)) scale(1);
+    transform: translate(var(--bx), var(--by)) scale(var(--s));
     opacity: 1;
     transition-delay: calc(var(--i) * 45ms);
   }
@@ -636,7 +647,7 @@
     translate: calc(-50% + var(--ox)) calc(-50% + var(--oy));
     padding: 0.2rem 0.6rem;
     border-radius: 999px;
-    background: oklch(0.15 0.02 265 / 0.72);
+    background: color-mix(in oklab, var(--ink-0) 72%, transparent);
     color: var(--text);
     font-size: var(--fs-0);
     white-space: nowrap;

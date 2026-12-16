@@ -1,22 +1,19 @@
 <script lang="ts">
-  import { saveRewarded } from './reward-state.svelte';
   import { onMount } from 'svelte';
   import { getDb } from '../data/db';
-  import { activeId, defaultShare } from './session.svelte';
-  import { listEntries, setEntryDeleted } from '../data/entries';
-  import { INTENSITY_DEFAULT, clampIntensity, moodOf, type Entry } from '../domain/entry';
+  import { activeId } from './session.svelte';
+  import { listEntries } from '../data/entries';
+  import { INTENSITY_DEFAULT, clampIntensity } from '../domain/entry';
   import { searchConcepts, suggestConcepts } from '../domain/journal';
   import { model } from '../domain/model';
   import { dock } from './dock-state.svelte';
-  import AreaAfter from './AreaAfter.svelte';
-  import BodyAfter from './BodyAfter.svelte';
+  import AfterLog from './AfterLog.svelte';
   import FaceDrop from './FaceDrop.svelte';
   import Jar from './Jar.svelte';
   import { dotSize } from './drop-style';
   import DropDot from './DropDot.svelte';
   import { t, type MessageKey } from './i18n.svelte';
-  import { pourIntoDrop } from './stage.svelte';
-  import { showToast } from './toast-state.svelte';
+  import { logFeeling, type Logged } from './quick-log';
 
   /** Vertical finger travel per intensity step, and the travel before a press becomes a drag. */
   const STEP_PX = 22;
@@ -34,9 +31,7 @@
   let usual = $state<string[]>([]);
   let error = $state(false);
   /** The entry just logged, waiting for its optional body marks. */
-  let after = $state<{ entry: Entry; hue: number } | null>(null);
-  /** The optional steps after a save: body marks, then life areas. */
-  let step = $state<'body' | 'area'>('body');
+  let after = $state<Logged | null>(null);
   /** The tile under a finger and the strength it would be logged at. */
   let drag = $state<{ id: string; intensity: number } | null>(null);
   let press: { id: string; y: number; moved: boolean } | null = null;
@@ -66,40 +61,16 @@
   }
 
   async function log(conceptId: string, intensity: number, from: Element): Promise<void> {
-    const at = from.getBoundingClientRect();
-    const entry: Entry = {
-      id: crypto.randomUUID(),
-      profileId: activeId(),
-      time: Date.now(),
-      feelings: [{ conceptId, intensity }],
-      bodyStates: [],
-      body: [],
-      tag: '',
-      note: '',
-      shareLevel: defaultShare(),
-    };
     error = false;
     try {
-      const mood = moodOf(entry.feelings)!;
-      const db = await getDb();
-      await saveRewarded(db, entry, mood);
-      dock.mood = mood;
-      pourIntoDrop(at, conceptId);
-      saved += 1;
-      step = 'body';
-      after = { entry, hue: mood.hue };
-      showToast({
-        message: `${t('log.logged')}: ${msg(`concept.${conceptId}.label`)}`,
-        undo: {
-          label: t('toast.undo'),
-          run: async () => {
-            // A body mark written after the undo would bring the entry back.
-            if (after?.entry.id === entry.id) after = null;
-            dock.mood = await setEntryDeleted(db, entry.id, true);
-            saved += 1;
-          },
+      after = await logFeeling(conceptId, intensity, from, {
+        // A body mark written after the undo would bring the entry back.
+        undoing: (entry) => {
+          if (after?.entry.id === entry.id) after = null;
         },
+        undone: () => (saved += 1),
       });
+      saved += 1;
     } catch {
       error = true;
     }
@@ -137,11 +108,7 @@
 <div class="quick">
   {#if after}
     {#key after.entry.id}
-      {#if step === 'body'}
-        <BodyAfter entry={after.entry} hue={after.hue} kid={dock.kids} onsaved={(e) => (after = after && { ...after, entry: e })} ondone={() => (step = 'area')} />
-      {:else}
-        <AreaAfter entry={after.entry} kid={dock.kids} onsaved={(e) => (after = after && { ...after, entry: e })} ondone={finishAfter} />
-      {/if}
+      <AfterLog entry={after.entry} hue={after.hue} kid={dock.kids} ondone={finishAfter} />
     {/key}
   {:else if dock.kids}
     <h3>{t('kid.ask')}</h3>

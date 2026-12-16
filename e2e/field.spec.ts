@@ -39,7 +39,7 @@ test('home is a playground: pools drag and flick, a tap splashes', async ({ page
   page.on('pageerror', (e) => errors.push(e.message));
 
   await page.goto('/');
-  await expect(page.getByText('How do you feel? Tap the drop.')).toBeVisible();
+  await expect(page.getByText('How do you feel? Tap a drop.')).toBeVisible();
   await expect(page.locator('canvas')).toHaveAttribute('data-tier', /high|low|static/);
   const pond = (await page.getByTestId('home-pond').boundingBox())!;
   // An empty day floats three drops of clear water in a ring; the first sits at the top.

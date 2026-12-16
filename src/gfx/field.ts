@@ -1,4 +1,5 @@
 import { mixLab, type Lab } from './color';
+import { unit } from './variation';
 
 /**
  * The liquid field: colored pools (metaballs) that drift to their targets, push softly
@@ -54,6 +55,8 @@ export const BLEND = 36;
 /** Speed (px/s) at which a ball is stretched by 1/3 along its motion. */
 const STRETCH_SPEED = 1500;
 const MAX_STRETCH = 0.35;
+/** Most a resting ball is drawn out into an oval. */
+const REST_STRETCH = 0.09;
 
 /** Clear water for a spill far from any pool. */
 export const WATER: Lab = [0.86, -0.02, -0.04];
@@ -413,12 +416,23 @@ export class Field {
   }
 }
 
-/** A ball's stretch along its motion: direction times amount (0..MAX_STRETCH). */
-export function stretchOf(b: Pick<Ball, 'vx' | 'vy'>): [number, number] {
+/**
+ * A ball's stretch: direction times amount. Each ball rests as a slight oval of its own
+ * (from its id), and stretches further along its motion, up to MAX_STRETCH.
+ */
+export function stretchOf(b: Pick<Ball, 'id' | 'vx' | 'vy'>): [number, number] {
+  const ang = unit(b.id) * Math.PI;
+  const rest = REST_STRETCH * (0.4 + 0.6 * unit(b.id, 1));
+  let sx = Math.cos(ang) * rest;
+  let sy = Math.sin(ang) * rest;
   const speed = Math.hypot(b.vx, b.vy);
-  if (speed < 1) return [0, 0];
-  const s = Math.min(speed / STRETCH_SPEED, MAX_STRETCH);
-  return [(b.vx / speed) * s, (b.vy / speed) * s];
+  if (speed >= 1) {
+    const s = Math.min(speed / STRETCH_SPEED, MAX_STRETCH);
+    sx += (b.vx / speed) * s;
+    sy += (b.vy / speed) * s;
+  }
+  const len = Math.hypot(sx, sy);
+  return len > MAX_STRETCH ? [(sx / len) * MAX_STRETCH, (sy / len) * MAX_STRETCH] : [sx, sy];
 }
 
 export interface FieldSample {

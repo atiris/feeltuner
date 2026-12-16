@@ -15,6 +15,7 @@
   import { onMount } from 'svelte';
   import { dock } from './dock-state.svelte';
   import { currentStage, field } from './stage.svelte';
+  import { sizeJitter } from '../gfx/variation';
 
   /**
    * A pond of liquid pools on the shared field, drawn on the canvas below: they can be
@@ -58,7 +59,8 @@
     const r = bounds();
     pools.forEach((p, i) => {
       const at = spot(i, pools.length, r);
-      const id = field.add(at.x, at.y, p.r, [...p.lab]);
+      // Each pool a touch larger or smaller than its strength alone would make it.
+      const id = field.add(at.x, at.y, p.r * sizeJitter(i + 1, 0.1), [...p.lab]);
       if (id !== null) ids.push(id);
     });
     currentStage()?.touchField();

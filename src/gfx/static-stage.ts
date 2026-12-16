@@ -101,7 +101,7 @@ const FIELD_SPOTS: readonly [number, number, number][] = [
 function drawBackdrop(ctx: CanvasRenderingContext2D, w: number, h: number, ink: Rgb, fields: Rgb[]): void {
   const base = ctx.createLinearGradient(0, 0, 0, h);
   base.addColorStop(0, toCss(ink.map((c) => c * 1.2) as Rgb));
-  base.addColorStop(1, toCss(ink.map((c) => c * 0.8) as Rgb));
+  base.addColorStop(1, toCss(ink));
   ctx.fillStyle = base;
   ctx.fillRect(0, 0, w, h);
   const span = Math.max(w, h);

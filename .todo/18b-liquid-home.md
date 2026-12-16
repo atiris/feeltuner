@@ -16,13 +16,29 @@ all change the field and Drop shaders and the home stage; splitting them would j
 the look three times.
 
 ### Step 1 - Brighter field, livelier home [opus]
-- [ ] Owner P1: brighter, more positive background and field; dock drop smaller;
+- [x] Owner P1: brighter, more positive background and field; dock drop smaller;
       home shows a few quick-add feeling drops (the profile's usual, `suggestConcepts`)
       without opening the menu - tap one: the rest shift aside and new options appear
       (body, area, done), the log path of `QuickLog.svelte` reused, not duplicated;
       every drop (field, dock, menu, result drops) gets slight random size and shape
       variation, stable per drop.
-- [ ] One e2e: quick-add from home logs an entry and undo removes it.
+- [x] One e2e: quick-add from home logs an entry and undo removes it (`e2e/home.spec.ts`).
+
+Decisions (step 1):
+- Stays a dark theme: ink lifted from L 0.15 to 0.22 and moved to a violet-indigo
+  (`oklch(0.22 0.045 280)`, PWA theme `#17182f`), backdrop color fields from L 0.42 to
+  0.58. A light theme would break every card and chip contrast built on ink.
+- Dock drop radius 64 -> 50 (`DROP_DEFAULTS`).
+- The save, the dock tint, the pour and the undo toast moved to `src/app/quick-log.ts`
+  (`logFeeling`), and the body + area steps to `AfterLog.svelte`; `QuickLog` and the new
+  `HomeDrops` both use them. Home shows 5 drops (`suggestConcepts(…, 5)`), face drops in kid mode,
+  and reloads its pond after a log or an undo.
+- Variation comes from `src/gfx/variation.ts` (stable hashes): field pools rest as a
+  slight oval from their id (`stretchOf`, so the shader and `sampleField` agree, which covers
+  the Tune result pools too), pond pools get ±10 % size, `DropDot` gets a shape, a wobble
+  target and ±6 % size from its seed or its concepts, Dock buds get a shape and a 0-8 %
+  larger scale (never under the 44 px target). Tune pools keep their exact radius,
+  because there size is the strength.
 
 ### Step 2 - Refraction and merged pool [opus]
 - [ ] P2 Drop refraction: backdrop structure or a stronger lens in

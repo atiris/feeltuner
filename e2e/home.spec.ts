@@ -1,0 +1,43 @@
+import { expect, test } from './fixtures';
+
+test('quick-add from home logs an entry and undo removes it', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  // The first log of a day earns a short reward moment; a tap ends it.
+  await page.addLocatorHandler(page.getByTestId('reward-moment'), (moment) => moment.click());
+
+  // A new profile sees a few starting drops on home, no menu needed.
+  await page.goto('/#/');
+  const drops = page.getByTestId('home-drops');
+  await expect(drops.getByRole('heading', { name: 'To start' })).toBeVisible();
+  await expect(drops.locator('button[data-concept]')).toHaveCount(5);
+  const first = drops.locator('button[data-concept]').first();
+  const concept = (await first.getAttribute('data-concept'))!;
+  const label = (await first.textContent())!.trim();
+
+  // A tap logs it: the others step aside, the body step opens, the toast offers undo.
+  await drops.locator(`button[data-concept="${concept}"]`).click();
+  await expect(page.getByRole('status')).toContainText(`Logged: ${label}`);
+  await expect(drops.locator('li.aside')).toHaveCount(4);
+  await expect(page.getByTestId('body-after')).toBeVisible();
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(page.getByTestId('body-after')).toHaveCount(0);
+  await expect(drops.locator('li.aside')).toHaveCount(0);
+  await page.goto('/#/journal');
+  await expect(page.getByTestId('journal-empty')).toBeVisible();
+
+  // Logged again and the optional steps skipped: the entry stays, the row comes back.
+  await page.goto('/#/');
+  await drops.locator(`button[data-concept="${concept}"]`).click();
+  await expect(page.getByRole('status')).toContainText(`Logged: ${label}`);
+  await page.getByRole('button', { name: 'Skip' }).click();
+  await page.getByRole('button', { name: 'Skip' }).click();
+  await expect(drops.getByRole('heading', { name: 'Your usual' })).toBeVisible();
+  await expect(drops.locator(`button[data-concept="${concept}"]`)).toBeEnabled();
+  await page.goto('/#/journal');
+  await expect(page.locator('.row[data-entry]')).toHaveCount(1);
+
+  expect(errors).toEqual([]);
+});

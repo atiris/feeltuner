@@ -21,7 +21,7 @@ void main() {
   vec2 p = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);
   float span = max(aspect, 1.0);
 
-  vec3 col = uInk * mix(0.8, 1.2, uv.y);
+  vec3 col = uInk * mix(1.0, 1.2, uv.y);
 
   for (int i = 0; i < 5; i++) {
     float fi = float(i);
@@ -30,7 +30,7 @@ void main() {
       sin(uTime * (0.031 + 0.007 * fi) + fi * 2.1),
       cos(uTime * (0.026 + 0.006 * fi) + fi * 1.7)
     ) * vec2(0.22 * span, 0.18);
-    float r = 0.32 + 0.12 * hash(fi + 3.3);
+    float r = 0.4 + 0.14 * hash(fi + 3.3);
     float d = length(p - home - drift) / r;
     col = mix(col, uHues[i], exp(-d * d * 1.4) * 0.62);
   }

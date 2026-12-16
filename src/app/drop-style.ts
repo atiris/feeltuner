@@ -1,5 +1,6 @@
 import { INTENSITY_MAX, INTENSITY_MIN } from '../domain/entry';
 import { conceptColor, model, type Oklch } from '../domain/model';
+import { unit } from '../gfx/variation';
 
 const concepts = new Map(model.concepts.map((c) => [c.id, c]));
 
@@ -9,6 +10,12 @@ const css = (o: Oklch): string => `oklch(${o.l.toFixed(3)} ${o.c.toFixed(3)} ${o
 export function conceptCss(id: string): string {
   const c = concepts.get(id);
   return c ? css(conceptColor(model, c)) : 'oklch(0.7 0.02 265)';
+}
+
+/** A drop's own resting outline: four corner pairs from the seed, each 40-60 %. */
+export function dropShape(seed: number): string {
+  const [a, b, c, d] = [0, 1, 2, 3].map((k) => Math.round(40 + unit(seed, k) * 20)) as [number, number, number, number];
+  return `${a}% ${100 - a}% ${b}% ${100 - b}% / ${c}% ${d}% ${100 - d}% ${100 - c}%`;
 }
 
 /** Drop diameter in px for an intensity, growing linearly between the two sizes. */
