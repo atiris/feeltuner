@@ -1,4 +1,46 @@
-import { expect, gotoMe, gotoSettings, test } from './fixtures';
+import { expect, gotoMe, gotoSettings, logFeeling, test } from './fixtures';
+
+test('the backup goes to own storage, and a wiped phone restores it on first run', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await logFeeling(page, 'calm');
+  await expect(page.getByRole('status')).toContainText('Logged: Calm');
+
+  await gotoSettings(page);
+  await page.getByTestId('storage-connect-dropbox').click();
+  await page.getByRole('switch', { name: 'Back up to my storage' }).click();
+  await page.getByTestId('storage-password').fill('short');
+  await expect(page.getByTestId('storage-submit')).toBeDisabled();
+  await page.getByTestId('storage-password').fill('misty-pond-42');
+  await page.getByTestId('storage-submit').click();
+  await expect(page.getByTestId('storage-last')).toContainText('Last backup:');
+
+  // A wipe clears localStorage, the fake cloud too: the test keeps the cloud, as a real account does.
+  const key = 'feeltuner.fakeStorage.dropbox';
+  const cloud = await page.evaluate((k) => localStorage.getItem(k)!, key);
+  expect(JSON.parse(cloud).files['feeltuner-backup']).toBeTruthy();
+  await page.getByTestId('wipe').click();
+  await page.removeLocatorHandler(page.getByTestId('firstrun-skip'));
+  await page.getByTestId('wipe-confirm').click();
+  await page.waitForURL(/#\/?$/);
+  await page.evaluate(([k, v]) => localStorage.setItem(k!, v!), [key, cloud]);
+  await page.reload();
+
+  // Still connected and no backup on this device: the welcome opens the restore at once.
+  const form = page.getByTestId('storage-form-restore');
+  await expect(form).toBeVisible();
+  await page.getByTestId('storage-password').fill('wrong-password');
+  await page.getByTestId('storage-submit').click();
+  await expect(page.getByTestId('storage-message')).toContainText('does not open the backup');
+  await page.getByTestId('storage-password').fill('misty-pond-42');
+  await page.getByTestId('storage-submit').click();
+  await expect(page.getByTestId('firstrun-skip')).toHaveCount(0);
+
+  await page.goto('/#/journal');
+  await expect(page.locator('.row[data-entry]')).toHaveCount(1);
+  // The restored device goes on backing up with the same password.
+  await gotoSettings(page);
+  await expect(page.getByTestId('storage-last')).toBeVisible();
+});
 
 // The e2e build sets VITE_STORAGE_FAKE=1: every provider is the in-memory fake.
 test('the owner connects own storage, sees the account and disconnects', async ({ page }) => {

@@ -1,4 +1,4 @@
-import { openDB, type DBSchema, type IDBPDatabase, type IDBPTransaction, type StoreNames } from 'idb';
+import { openDB, unwrap, type DBSchema, type IDBPDatabase, type IDBPTransaction, type StoreNames } from 'idb';
 import { parseCompass, type CompassRecord } from '../domain/compass';
 import type { Entry, KeyEvent } from '../domain/entry';
 import { OWNER_ID, type Profile } from '../domain/profile';
@@ -119,8 +119,35 @@ let shared: Promise<Db> | undefined;
 
 /** The device-wide database, opened once. */
 export function getDb(): Promise<Db> {
-  shared ??= openDb();
+  shared ??= openDb().then(watchWrites);
   return shared;
+}
+
+type WriteListener = (stores: string[]) => void;
+const writeListeners = new Set<WriteListener>();
+
+/** Calls the listener after each completed write to the device-wide database, with the stores it wrote. */
+export function onWrite(listener: WriteListener): () => void {
+  writeListeners.add(listener);
+  return () => writeListeners.delete(listener);
+}
+
+/**
+ * Every write, the `db.put` shortcuts included, opens its transaction through `transaction`:
+ * an own method on the native database reports each one that completes.
+ */
+function watchWrites(db: Db): Db {
+  const begin = IDBDatabase.prototype.transaction;
+  const raw = unwrap(db);
+  raw.transaction = function (this: IDBDatabase, ...args: Parameters<typeof begin>): IDBTransaction {
+    const tx = begin.apply(this, args);
+    if (tx.mode !== 'readonly') {
+      const stores = [...tx.objectStoreNames];
+      tx.addEventListener('complete', () => writeListeners.forEach((fn) => fn(stores)));
+    }
+    return tx;
+  };
+  return db;
 }
 
 export async function getSetting<T>(db: Db, key: string): Promise<T | undefined> {

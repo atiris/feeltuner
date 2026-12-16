@@ -3,7 +3,7 @@
   import { dock } from './dock-state.svelte';
   import { closeFirstRun } from './first-run.svelte';
   import { gfx } from './stage.svelte';
-  import { addProfile, chooseKids, renameProfile, switchProfile } from './profile-state.svelte';
+  import { addProfile, chooseKids, initProfiles, renameProfile, switchProfile } from './profile-state.svelte';
   import { ai, enableAi, initAi } from './ai-state.svelte';
   import { currentLang } from './i18n.svelte';
   import { session } from './session.svelte';
@@ -12,12 +12,35 @@
   import FaceDrop from './FaceDrop.svelte';
   import MistyIntro from './MistyIntro.svelte';
   import Pond, { CLEAR_DROPS } from './Pond.svelte';
+  import StorageSettings from './StorageSettings.svelte';
+  import { storageProviders } from '../storage';
+  import { backupStatus, connectedStorage } from '../storage/backup-sync';
   import { onMount } from 'svelte';
 
   /** Misty arrives, says hello and goes home first; the rest he asks from there. The AI question only when the device can run one. */
   const STEPS = ['home', 'who', 'ai'] as const;
   let step = $state(0);
-  onMount(() => void initAi());
+  /** A new phone restores its backup from the person's own storage instead of starting blank. */
+  const canRestore = storageProviders().length > 0;
+  let restoring = $state(false);
+  onMount(() => {
+    void initAi();
+    // Back from the provider's consent page: a connected storage with the backup off resumes the restore.
+    if (canRestore)
+      void Promise.all([connectedStorage(), backupStatus()])
+        .then(([found, status]) => {
+          if (found && !status.on) {
+            step = 1;
+            restoring = true;
+          }
+        })
+        .catch(() => {});
+  });
+
+  async function restored(): Promise<void> {
+    await initProfiles();
+    closeFirstRun();
+  }
   const askAi = $derived(ai.ready && ai.runtime !== null && !ai.enabled);
   const last = $derived(STEPS[step] === 'ai' || (STEPS[step] === 'who' && !askAi));
   /** What the person wants to be called; a child's nickname makes a child profile, an adult's renames the owner. */
@@ -67,7 +90,8 @@
     else step += 1;
   }
   function back(): void {
-    if (step > 0) step -= 1;
+    if (restoring) restoring = false;
+    else if (step > 0) step -= 1;
   }
 
   function portal(node: HTMLElement): { destroy(): void } {
@@ -90,7 +114,9 @@
 
       <div class="body">
         <div class="card">
-          {#if STEPS[step] === 'who'}
+          {#if restoring}
+            <StorageSettings restore ondone={() => void restored()} />
+          {:else if STEPS[step] === 'who'}
             <h2>{t('firstrun.who.title')}</h2>
             <div class="choices">
               {#each [false, true] as kid (kid)}
@@ -128,6 +154,9 @@
               </div>
             </form>
             {#if dock.kids}<p class="hint">{t('firstrun.kid.hint')}</p>{/if}
+            {#if canRestore}
+              <button class="btn soft restore" data-testid="firstrun-restore" onclick={() => (restoring = true)}>{t('storage.restore')}</button>
+            {/if}
           {:else}
             <h2>{t('firstrun.ai.title')}</h2>
             <p class="hint" data-testid="firstrun-ai-body">{aiBody}</p>
@@ -146,7 +175,7 @@
       <nav style:--misty="{gfx.params.radius * 2 + 16}px">
         <button class="btn soft" onclick={back}>{t('firstrun.back')}</button>
         <span class="spacer"></span>
-        {#if STEPS[step] !== 'ai'}
+        {#if STEPS[step] !== 'ai' && !restoring}
           <button class="btn" onclick={next}>{last ? t('firstrun.done') : t('firstrun.next')}</button>
         {/if}
       </nav>
@@ -404,5 +433,8 @@
   .btn.soft {
     background: transparent;
     font-weight: 500;
+  }
+  .restore {
+    align-self: flex-start;
   }
 </style>

@@ -89,13 +89,30 @@ export async function collectBackup(db: Db, scope: BackupScope = {}): Promise<Ba
   };
 }
 
+/** A key derived from a backup password, with the salt and rounds a file needs to derive it again. */
+export interface BackupKey {
+  key: CryptoKey;
+  salt: string;
+  rounds: number;
+}
+
+/** Derives a non-extractable key; a fresh salt unless the one of an existing file is given. */
+export async function deriveBackupKey(
+  password: string,
+  salt: Uint8Array<ArrayBuffer> = randomBytes(16),
+  rounds = BACKUP_ROUNDS,
+): Promise<BackupKey> {
+  return { key: await keyFromSecret(password, salt, rounds), salt: b64(salt), rounds };
+}
+
+/** The encrypted format with a key derived earlier, so a later backup needs no password. */
+export async function encryptBackupWith(data: BackupData, { key, salt, rounds }: BackupKey): Promise<string> {
+  const sealed = await seal(key, new TextEncoder().encode(JSON.stringify(data)));
+  return JSON.stringify({ format: ENCRYPTED, v: VERSION, rounds, salt, ...sealed });
+}
+
 export async function encryptBackup(data: BackupData, password: string): Promise<string> {
-  const salt = randomBytes(16);
-  const sealed = await seal(
-    await keyFromSecret(password, salt, BACKUP_ROUNDS),
-    new TextEncoder().encode(JSON.stringify(data)),
-  );
-  return JSON.stringify({ format: ENCRYPTED, v: VERSION, rounds: BACKUP_ROUNDS, salt: b64(salt), ...sealed });
+  return encryptBackupWith(data, await deriveBackupKey(password));
 }
 
 /**
@@ -107,7 +124,8 @@ export const plainExport = ({ private: _private, ...data }: BackupData): string 
   return JSON.stringify({ format: PLAIN, v: VERSION, ...data, profiles }, null, 2);
 };
 
-export type ReadResult = { ok: true; data: BackupData } | { ok: false; reason: 'invalid' | 'password' };
+/** An encrypted backup that opened also gives its key, so backing up can go on with the same password. */
+export type ReadResult = { ok: true; data: BackupData; key?: BackupKey } | { ok: false; reason: 'invalid' | 'password' };
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 const str = (v: unknown): v is string => typeof v === 'string';
@@ -142,14 +160,16 @@ export async function readBackup(text: string, password = ''): Promise<ReadResul
   }
   if (!str(salt) || !str(iv) || !str(data)) return { ok: false, reason: 'invalid' };
   let plain: Uint8Array<ArrayBuffer>;
+  let key: BackupKey;
   try {
-    plain = await open(await keyFromSecret(password, unb64(salt), rounds), { iv, data });
+    key = await deriveBackupKey(password, unb64(salt), rounds);
+    plain = await open(key.key, { iv, data });
   } catch {
     return { ok: false, reason: 'password' };
   }
   try {
     const inner: unknown = JSON.parse(new TextDecoder().decode(plain));
-    return isObject(inner) ? { ok: true, data: cleanBackup(inner) } : { ok: false, reason: 'invalid' };
+    return isObject(inner) ? { ok: true, data: cleanBackup(inner), key } : { ok: false, reason: 'invalid' };
   } catch {
     return { ok: false, reason: 'invalid' };
   }
@@ -343,13 +363,16 @@ const stable = (v: unknown): string =>
 /**
  * Merges by id. A record that is new is added; one that differs from the local copy is
  * replaced by the backup's (a local delete stays deleted); an equal one is skipped. A profile
- * already on the device is kept as it is.
+ * already on the device is kept as it is, unless `fresh`: a new device restoring its backup
+ * takes the backup's profiles (name, PIN, settings) in place of its untouched defaults.
  */
-export async function mergeBackup(db: Db, data: BackupData): Promise<ImportSummary> {
+export async function mergeBackup(db: Db, data: BackupData, { fresh = false } = {}): Promise<ImportSummary> {
   const sum: ImportSummary = { added: 0, updated: 0, skipped: 0, diary: 'none' };
 
   const restore = await restorablePrivate(db, data);
   if (data.private?.length) sum.diary = restore.records.length ? 'imported' : 'skipped';
+  // Private records already here keep the PIN state they were stored under.
+  const ownPrivate = new Set((await db.getAll('private')).map((r) => r.profileId));
 
   const tx = db.transaction(['profiles', 'entries', 'events', 'people', 'settings', 'private'], 'readwrite');
   for (const rec of restore.records) {
@@ -360,11 +383,13 @@ export async function mergeBackup(db: Db, data: BackupData): Promise<ImportSumma
     const before = await tx.objectStore('profiles').get(p.id);
     // Restored private records open only with the PIN they were sealed with: that PIN comes along.
     const adopt = restore.adopt.has(p.id) && p.pin !== undefined;
-    if (before && !adopt) {
+    // A PIN set on this device is never replaced or removed by a file.
+    const replace = fresh && !before?.pin && (!p.pin || !ownPrivate.has(p.id));
+    if (before && !adopt && !replace) {
       sum.skipped++;
       continue;
     }
-    if (before && p.pin) {
+    if (before && p.pin && !replace) {
       await tx.objectStore('profiles').put({ ...before, pin: p.pin });
       // The new PIN may differ from the one whose key is held: the profile locks.
       if (hasKey(p.id)) dropKey();

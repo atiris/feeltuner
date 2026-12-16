@@ -2,7 +2,16 @@ import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
 import type { Entry } from '../domain/entry';
 import { OWNER_ID } from '../domain/profile';
-import { collectBackup, encryptBackup, isEncryptedBackup, mergeBackup, plainExport, readBackup } from './backup';
+import {
+  collectBackup,
+  deriveBackupKey,
+  encryptBackup,
+  encryptBackupWith,
+  isEncryptedBackup,
+  mergeBackup,
+  plainExport,
+  readBackup,
+} from './backup';
 import { openDb, type Db } from './db';
 import { saveEntry, saveRecord, setEntryDeleted } from './entries';
 import { dayRecord } from '../domain/day';
@@ -71,6 +80,38 @@ describe('backup', () => {
     expect(await readBackup('not json')).toEqual({ ok: false, reason: 'invalid' });
     const cheap = JSON.stringify({ ...JSON.parse(text), rounds: 1 });
     expect(await readBackup(cheap, 'long enough password')).toEqual({ ok: false, reason: 'invalid' });
+  });
+
+  it('encrypts with a key kept from the password; the file opens with the password and gives the key back', async () => {
+    const key = await deriveBackupKey('long enough password');
+    const data = await collectBackup(await seeded());
+    const text = await encryptBackupWith(data, key);
+    expect(text).not.toContain('first');
+    expect(JSON.parse(text)).toMatchObject({ salt: key.salt, rounds: key.rounds });
+    expect(await readBackup(text, 'another password!')).toEqual({ ok: false, reason: 'password' });
+
+    const read = await readBackup(text, 'long enough password');
+    if (!read.ok || !read.key) throw new Error('unreadable');
+    expect(read.data.entries.map((e) => e.id).sort()).toEqual(['a', 'b']);
+    // The key that opened the file encrypts the next one under the same password.
+    const again = await readBackup(await encryptBackupWith(data, read.key), 'long enough password');
+    expect(again.ok).toBe(true);
+  });
+
+  it('a fresh device takes the backup profiles, but never loses its own PIN', async () => {
+    const read = await readBackup(await encryptBackup(await collectBackup(await seeded()), 'long enough password'), 'long enough password');
+    if (!read.ok) throw new Error('unreadable');
+    const to = await fresh();
+    expect((await to.get('profiles', OWNER_ID))?.name).toBe('');
+    await mergeBackup(to, read.data, { fresh: true });
+    expect((await to.get('profiles', OWNER_ID))?.name).toBe(OWNER_ID);
+
+    const pinned = await fresh();
+    await setPin(pinned, OWNER_ID, '2468');
+    await mergeBackup(pinned, read.data, { fresh: true });
+    const owner = await pinned.get('profiles', OWNER_ID);
+    expect(owner?.name).toBe('');
+    expect(owner?.pin).toBeTruthy();
   });
 
   it('merges by id: equal skipped, changed updated, a local delete stays', async () => {
