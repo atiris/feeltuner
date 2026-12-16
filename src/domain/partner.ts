@@ -57,6 +57,19 @@ export function parsePartner(raw: unknown): PartnerEntry | null {
   });
 }
 
+/** The partner record's steps, one question each: what I miss, what I give, the air, feelings. */
+export const PARTNER_STEPS = ['miss', 'give', 'atmosphere', 'feelings'] as const;
+export type PartnerStep = (typeof PARTNER_STEPS)[number];
+
+/** What the composer holds of a partner record; `atmosphere` 0 is not given. */
+export interface PartnerLog {
+  miss: RelationshipNeed[];
+  give: RelationshipNeed[];
+  atmosphere: number;
+}
+
+export const emptyPartnerLog = (): PartnerLog => ({ miss: [], give: [], atmosphere: 0 });
+
 const GAP_DAYS = 14;
 /** The same need missed in this many records within the window is a gap. */
 export const GAP_MIN = 3;

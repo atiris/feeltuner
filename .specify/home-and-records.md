@@ -69,6 +69,8 @@ Every entry has exactly one `kind`. Feelings stay optional where marked.
 | `mind` (default) | a feeling and where it comes from; Misty keeps asking whether it comes from the body, the partner, the family, the surroundings or the day, and the answer becomes the entry's life areas | required |
 | `body` | the state of the body without a feeling: body map marks (region + sensation), pain with strength, body and need states (tired, hungry, ...), sleep (hours, quality) and energy | none |
 | `partner` | partner life: needs toward the partner (communication, closeness, touch, romance, time together, help, space, being heard, sex), desire for closeness and for sex, sexual activity and satisfaction with it, the atmosphere between us | optional |
+| `partner` | adults only: what I miss and what I would like to give (up to three relationship needs each), the air between us 1-5, feelings; sealed with the profile PIN, no reward | one tap |
+| `intimate` | only with "record sex": desire, what happened, satisfaction, all 1-5 or a choice; sealed like `partner` | any one |
 | `family` | family life without intimate topics: a person or the whole family, the atmosphere (warmth, tension, being heard, fairness), what I need from them | optional |
 | `around` | the world outside the family: work or school, friends, neighbours, community, society; per person or group like family | optional |
 | `day` | the rating of a day: a number 0-9 overall and per area, each with an optional short note | none |
@@ -92,7 +94,7 @@ Every entry has exactly one `kind`. Feelings stay optional where marked.
   without it. There is no separate PIN: the partner type replaces the separate
   intimate diary, and its protection is the profile's own PIN. Never shown in kid,
   guest or shared views unless a single item is shared on purpose with the paired
-  partner (as today's intimate sharing).
+  partner, from the private list at the top of the journal (needs or ratings only, no text).
 - **Profile lock.** A profile with a PIN stays unlocked while I use the app and locks
   itself after a period without activity (default 5 minutes, adjustable in settings:
   1, 5, 15, 60 minutes) and when the app goes to the background for longer than that.

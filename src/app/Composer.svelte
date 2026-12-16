@@ -29,12 +29,16 @@
     pickSource,
     pourMarked,
   } from './composer-state.svelte';
-  import { logBody, logCircle, logDay } from './record-log';
+  import { logBody, logCircle, logDay, logIntimate, logPartner } from './record-log';
   import { featureOn } from './profile-state.svelte';
   import { session } from './session.svelte';
   import BodyRecord from './kinds/BodyRecord.svelte';
   import DayRecord from './kinds/DayRecord.svelte';
   import PeopleRecord from './kinds/PeopleRecord.svelte';
+  import PartnerRecord from './kinds/PartnerRecord.svelte';
+  import IntimateRecord from './kinds/IntimateRecord.svelte';
+  import { partnerLogged } from '../domain/partner';
+  import { intimateLogReady } from '../domain/intimate';
   import DropScale from './DropScale.svelte';
   import { dock } from './dock-state.svelte';
   import { currentStage, field, gfx } from './stage.svelte';
@@ -78,12 +82,15 @@
   const kinds = $derived(kindsOffered());
   const circleKind = $derived(isCircle(composer.kind) ? composer.kind : null);
   /** Body, day, family and around records hide the feeling picker: their own controls sit above Misty (a circle record's feelings step brings the picker back). */
-  const feelingKind = $derived(composer.kind === 'mind' || (circleKind !== null && composer.circle.picking));
+  const feelingKind = $derived(
+    composer.kind === 'mind' || (circleKind !== null && composer.circle.picking) || (composer.kind === 'partner' && composer.partner.picking),
+  );
   const dayAreas = $derived(dayAreasOf(session.profile.dayAreas, featureOn('sex')));
 
   function chooseKind(kind: RecordKind): void {
     composer.kind = kind;
     composer.circle.picking = false;
+    composer.partner.picking = false;
     composer.panel = null;
     mark(null);
     if (kind === 'day' && !composer.day.ratings.length) void openDay(composer.day.key);
@@ -181,6 +188,8 @@
       const step = composer.circle.step;
       return { say: msg(step === 'who' ? `composer.say.circle.who.${circleKind}` : `composer.say.circle.${step}`) };
     }
+    if (composer.kind === 'partner' && !composer.partner.picking) return { say: msg(`composer.say.partner.${composer.partner.step}`) };
+    if (composer.kind === 'intimate') return { say: t('composer.say.intimate') };
     if (composer.kind === 'day') {
       // One area at a time: the first without a digit.
       const open = dayAreas.find((a) => !composer.day.ratings.some((r) => r.area === a));
@@ -486,7 +495,11 @@
         ? hasOverall(composer.day.ratings)
         : circleKind
           ? circleLogged(composer.circle, entryParts(composer.poured).feelings.length)
-          : canConfirm(composer.poured),
+          : composer.kind === 'partner'
+            ? partnerLogged(composer.partner)
+            : composer.kind === 'intimate'
+              ? intimateLogReady(composer.intimate)
+              : canConfirm(composer.poured),
   );
 
   /** Saves a body or day record; it has no share step, so the composer closes. */
@@ -496,6 +509,8 @@
     try {
       if (composer.kind === 'body') await logBody($state.snapshot(composer.body));
       else if (circleKind) await logCircle(circleKind, $state.snapshot(composer.circle), entryParts(composer.poured).feelings);
+      else if (composer.kind === 'partner') await logPartner({ ...$state.snapshot(composer.partner), feelings: entryParts(composer.poured).feelings });
+      else if (composer.kind === 'intimate') await logIntimate($state.snapshot(composer.intimate));
       else await logDay(composer.day.key, $state.snapshot(composer.day.ratings));
       closeComposer();
     } catch {
@@ -507,7 +522,7 @@
 
   async function confirm(): Promise<void> {
     if (saving || !canSave || !confirmEl) return;
-    if (!feelingKind || circleKind) return saveRecord();
+    if (composer.kind !== 'mind') return saveRecord();
     if (composer.sandbox) {
       composer.panel = 'meaning';
       void tick().then(() => root?.querySelector<HTMLElement>('.panel button')?.focus());
@@ -727,6 +742,10 @@
           <BodyRecord onmap={() => pick({ kind: 'context', id: 'body' })} />
         {:else if circleKind}
           <PeopleRecord circle={circleKind} />
+        {:else if composer.kind === 'partner'}
+          <PartnerRecord />
+        {:else if composer.kind === 'intimate'}
+          <IntimateRecord />
         {:else}
           <DayRecord areas={dayAreas} />
         {/if}

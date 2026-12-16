@@ -1926,5 +1926,17 @@
   "relneed.heard": "Being heard",
   "relneed.heard.gloss": "Someone listens without fixing or arguing.",
   "relneed.fun": "Fun together",
-  "relneed.fun.gloss": "Laughing, playing, doing something light."
+  "relneed.fun.gloss": "Laughing, playing, doing something light.",
+  "partner.step.miss": "I miss",
+  "partner.step.give": "I give",
+  "partner.step.atmosphere": "Air",
+  "partner.step.feelings": "Feelings",
+  "partner.atmosphere": "The air between us",
+  "composer.say.partner.miss": "What would please you most from your partner? Up to three.",
+  "composer.say.partner.give": "What would you like to give them? Up to three.",
+  "composer.say.partner.atmosphere": "How is the air between you two? Only if you want to.",
+  "composer.say.partner.feelings": "Any feelings with it?",
+  "composer.say.intimate": "Only what you want to note. Every part is optional.",
+  "private.title": "Private records",
+  "private.share": "Share"
 }

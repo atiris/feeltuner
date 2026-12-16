@@ -85,6 +85,44 @@ test('a talk request goes through the relay and is answered', async ({ page: a, 
   await context.close();
 });
 
+test('one private partner record is shared on purpose and arrives as needs only', async ({ page: a, browser }, info) => {
+  test.skip(!ready, 'needs ../feeltuner-server with a .env');
+  const url = await startRelay(info.project.name === 'mobile' ? 8793 : 8794);
+  const context = await browser.newContext({ baseURL: info.project.use.baseURL, viewport: a.viewportSize() });
+  const b = await context.newPage();
+  await b.addLocatorHandler(b.getByTestId('firstrun-skip'), (skip) => skip.click());
+  for (const p of [a, b]) await p.emulateMedia({ reducedMotion: 'reduce' });
+
+  await enableRelay(a, url);
+  await enableRelay(b, url);
+  for (const p of [a, b]) await p.goto('/#/people');
+  await a.getByTestId('people-mine').click();
+  await addPeer(b, await saveCode(a), 'Alex');
+  await b.getByTestId('people-mine').click();
+  await addPeer(a, await saveCode(b), 'Bea');
+
+  await a.goto('/#/');
+  await a.getByRole('button', { name: 'Misty' }).click();
+  const dialog = a.getByRole('dialog', { name: 'New entry' });
+  await dialog.locator('[data-kind="partner"]').click();
+  await dialog.locator('[data-role="partner-record"] [data-need="romance"]').click();
+  await dialog.locator('[data-role="confirm"]').click();
+  await expect(dialog).toHaveCount(0);
+
+  await a.goto('/#/journal');
+  const list = a.getByTestId('private-records');
+  await list.locator('[data-role="private-toggle"]').click();
+  await list.locator('[data-role="private-share"]').click();
+  await expect(list.getByRole('status')).toHaveText('Sent.');
+
+  await b.goto('/#/people');
+  await b.reload();
+  const fromAlex = b.locator('.peer').filter({ hasText: 'Alex' });
+  await expect(fromAlex.getByTestId('record-msg')).toBeVisible({ timeout: 15_000 });
+  await expect(fromAlex).toContainText('Romance');
+  await context.close();
+});
+
 test('a help call shows on the other home and is answered from there', async ({ page: a, browser }, info) => {
   test.skip(!ready, 'needs ../feeltuner-server with a .env');
   const url = await startRelay(info.project.name === 'mobile' ? 8793 : 8794);

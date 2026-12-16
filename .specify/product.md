@@ -40,7 +40,7 @@ diary; where the items below differ, it wins until plans 53-57 rewrite them.
    tap is for logging, so the menu lives apart from him; a familiar grouped menu is
    found without learning. `#/me` holds About me,
    Edit profile and Fine-tuning (per-profile switches for partner sharing, life areas, the
-   intimate diary, family mode, sound and reminders; each hides its UI when off). The journal has tabs Entries / Patterns / City
+   record sex, family mode, sound and reminders; each hides its UI when off). The journal has tabs Entries / Patterns / City
    (`#/journal`, `#/journal/stats`, `#/journal/city`). Reacts softly to the cursor on desktop. Kids mode: the same drop
    with eyes and a smile. The drop has a name and a character: **Misty** (the same
    name in English and Slovak, "on" in Slovak), an empathetic friend and explorer of
@@ -117,8 +117,8 @@ diary; where the items below differ, it wins until plans 53-57 rewrite them.
    a lockable guest mode so anyone can try the app without reaching my profile.
 10. **Partner and family** - per-entry and default share levels (private / district
     only / feeling + intensity / full + "let's talk about this"), "what helps me now"
-    (love-language style needs), a separate PIN-locked intimate diary never shown in
-    shared or child views. Locally exchanged through encrypted QR codes or files.
+    (needs shift with the situation), private partner and intimate records sealed with the
+    profile PIN and never shown in shared or child views. Locally exchanged through encrypted QR codes or files.
 11. **Help** - one markdown help center explaining the system of emotions, why things
     are tracked, and the metaphor; every text, advice and help lives in one JSON file
     per language.

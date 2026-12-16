@@ -13,6 +13,7 @@
   import { dotSize } from './drop-style';
   import DropDot from './DropDot.svelte';
   import EntrySheet from './EntrySheet.svelte';
+  import PrivateRecords from './PrivateRecords.svelte';
   import EventSheet from './EventSheet.svelte';
   import WhatNow from './WhatNow.svelte';
   import { currentLang, t, type MessageKey } from './i18n.svelte';
@@ -258,6 +259,7 @@ import { conceptLabel } from './concept-label';
 {/snippet}
 
 <div class="journal">
+  <PrivateRecords />
   {#if entries.length}
     <div class="bar">
       <button type="button" class="chip" aria-expanded={showFilters} onclick={() => (showFilters = !showFilters)}>

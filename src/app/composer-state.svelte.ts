@@ -19,6 +19,8 @@ import {
 } from '../domain/composer';
 import { cleanRatings, dayKeyOf, type DayArea, type DayRating } from '../domain/day';
 import { emptyCircleLog, type CircleLog, type CircleStep } from '../domain/people';
+import { emptyIntimateLog, type IntimateLog } from '../domain/intimate';
+import { emptyPartnerLog, type PartnerLog, type PartnerStep } from '../domain/partner';
 import type { AreaId, PlaceId } from '../domain/area';
 import type { FilterId } from '../domain/filter';
 import { getDb } from '../data/db';
@@ -67,6 +69,10 @@ export const composer = $state<{
   day: { key: string; ratings: DayRating[]; note: DayArea | null };
   /** The family or around record being written; `picking` shows the feeling picker in its place. */
   circle: CircleLog & { picking: boolean; step: CircleStep };
+  /** The partner record being written; `picking` shows the feeling picker in its place. */
+  partner: PartnerLog & { picking: boolean; step: PartnerStep };
+  /** The intimate record being written. */
+  intimate: IntimateLog;
   /** The screen Misty lives on, as the dock measures it. */
   screen: { vw: number; vh: number; safe: Insets };
 }>({
@@ -86,13 +92,14 @@ export const composer = $state<{
   bodyStep: 'energy',
   day: { key: '', ratings: [], note: null },
   circle: { ...emptyCircleLog(), picking: false, step: 'who' as CircleStep },
+  partner: { ...emptyPartnerLog(), picking: false, step: 'miss' as PartnerStep },
+  intimate: emptyIntimateLog(),
   screen: { vw: 0, vh: 0, safe: { top: 0, right: 0, bottom: 0, left: 0 } },
 });
 
 /** The record types this composer offers. */
-// TEMP: the composer steps of the private records land in plan 55 step 2b; until then they are not offered.
 export const kindsOffered = (): readonly RecordKind[] =>
-  offeredKinds(dock.kids, composer.sandbox, isGuest(), featureOn('sex')).filter((k) => k !== 'partner' && k !== 'intimate');
+  offeredKinds(dock.kids, composer.sandbox, isGuest(), featureOn('sex'));
 
 const layout = $derived(
   composerLayout(composer.screen.vw, composer.screen.vh, gfx.params.radius, composer.screen.safe, kindsOffered().length),
@@ -119,6 +126,8 @@ const fresh = () => ({
   bodyStep: 'energy' as BodyStep,
   day: { key: dayKeyOf(Date.now()), ratings: [], note: null },
   circle: { ...emptyCircleLog(), picking: false, step: 'who' as CircleStep },
+  partner: { ...emptyPartnerLog(), picking: false, step: 'miss' as PartnerStep },
+  intimate: emptyIntimateLog(),
 });
 
 /** Opens the composer over the current view; the view's pools are veiled until it closes. */

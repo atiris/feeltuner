@@ -31,6 +31,17 @@ export function intimateEntry(id: string, time: number, log: { desire?: unknown;
   };
 }
 
+/** What the composer holds of an intimate record; a rating of 0 and no activity are not given. */
+export interface IntimateLog {
+  desire: number;
+  activity: IntimateActivity | null;
+  satisfaction: number;
+}
+
+export const emptyIntimateLog = (): IntimateLog => ({ desire: 0, activity: null, satisfaction: 0 });
+
+export const intimateLogReady = (log: IntimateLog): boolean => log.desire > 0 || log.satisfaction > 0 || log.activity !== null;
+
 /** An intimate record is worth saving once it holds anything. */
 export const intimateLogged = (e: IntimateEntry): boolean => e.desire !== undefined || e.activity !== undefined || e.satisfaction !== undefined;
 

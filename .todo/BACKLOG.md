@@ -17,3 +17,4 @@ Search before adding; an entry is worked only when it is named.
 - [P3] Desktop home top row off-axis — at 1440x900 `src/app/Home.svelte` keeps the prompt and today's drops left-aligned in the column while the city and Misty are centred at the screen's middle (visual review, plan 50)
 - [P2] Language switch e2e fails — `e2e/hardening.spec.ts:4` waits for a "Slovak" button in `look-settings` that no longer exists (language moved to `LanguagePicker.svelte`?); fails on main before plan 53 step 3
 - [P3] Private records not bound to their place - `src/data/private-store.ts` seals without AES-GCM additional data and the `private` store is keyed by id alone, so a box can be swapped between records or a restored id can overwrite another profile's record
+- [P2] journal e2e "long journal" fails on main — e2e/journal.spec.ts:67 "a long journal opens on its newest days and pages back to an old entry" fails in both projects, also without plan 55 changes

@@ -4,7 +4,7 @@
 
 - Profile kinds: `owner` (the main adult), `adult`, `child` (kid mode forced),
   `guest` (ephemeral).
-- Optional PIN per profile; the owner profile PIN also locks the intimate diary.
+- Optional PIN per profile; the PIN seals the profile's private partner and intimate records and locks the profile after inactivity.
 - A child profile can be logged into quickly from the owner profile ("log for
   Ema") without leaving the owner's session.
 - Guest mode: started from the owner profile, locked by the owner PIN; the guest sees a
@@ -22,10 +22,10 @@
 
 Per entry, with a per-profile default: `private` (default), `district` (only the city
 district and its changes), `feeling` (feelings + intensity, no note), `full` (also the
-note, and an optional "let's talk about this" flag). Intimate diary entries are
-always private unless one entry's note, closeness and desire are sent, explicitly and sealed,
-to one partner through the relay (the sender keeps no copy of the content among the
-people, the receiver sees it as "a note just for you"), and never appear in stats,
+note, and an optional "let's talk about this" flag). Partner and intimate records are
+always private unless one record's needs (partner) or ratings (intimate) are sent, explicitly
+and sealed, to one partner through the relay (no text travels, the sender keeps no copy of the
+content among the people, the receiver sees it as "a private record just for you"), and never appear in stats,
 the city, child views or exports without a separate confirmation.
 
 An entry's `place` (where the person was) never leaves the device at any level: not in
@@ -85,8 +85,8 @@ and an unanswered help call or talk request shows on home, so it is seen without
 push. A help call is answered ("on my way", "I'll call", "can't now, I'll get back"),
 and the caller sees the answer.
 
-An intimate diary entry can be shared on purpose with one paired partner: its note and
-closeness/desire travel sealed for that person only (relay or file/QR), never inside a
+A partner or intimate record can be shared on purpose with one paired partner from the
+private list at the top of the journal: its needs or ratings travel sealed for that person only (relay or file/QR), never inside a
 snapshot.
 
 ## Backend seam

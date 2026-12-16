@@ -100,40 +100,43 @@ Design decided (first session of step 2; only `RELATIONSHIP_NEEDS`, `cleanRelati
   dropped (nothing used it). Decisions: the reason hit applies to any scenario whose
   triggers name the `partner` area, not to two hard-coded ids; `partnerGaps` ties break in
   canonical need order.
-- **2b open**: `kindsOffered()` in `composer-state.svelte.ts` carries a `// TEMP` filter
-  that hides `partner` and `intimate` until their composer steps exist (remove it with
-  them); `PartnerRecord.svelte` and `IntimateRecord.svelte` with `composer.partner`
-  state and `composer.say.partner.*` texts; the private-records list (delete, share) at
-  the top of `JournalEntries`, with the share flow (`sendTalk` `type:'record'`, the relay
-  adapter) and a relay e2e for it; Fine-tuning day area with sex on; e2e, Playwright check,
-  specs (`product.md`, `privacy-sharing.md`, `home-and-records.md`, `wellbeing.md`), help
-  texts, review subagent.
-- [ ] "Love languages" become **Relationship needs** (sk "Vzťahové potreby") in code,
+- **2b done**: composer steps (`PartnerRecord`, `IntimateRecord`, `composer.partner`/`intimate`), `PrivateRecords.svelte` (collapsed list at the top of the journal, delete, one-item share to relay-reachable peers, cleared while locked), relay + private-records e2e (auto-lock via fake clock), specs. Not driven by Playwright MCP (it failed to connect); the e2e ran at the mobile and desktop projects. Pre-existing: journal.spec "long journal" fails without my change (backlog).
+- [x] "Love languages" become **Relationship needs** (sk "Vzťahové potreby") in code,
       texts and specs. New set `RELATIONSHIP_NEEDS` in `src/domain/share.ts`: `words`,
       `time_together`, `touch`, `help`, `gifts_attention`, `closeness`, `romance`,
       `space`, `heard`, `fun`; sk + en labels and a one-line gloss each, written natively.
-- [ ] Kind `partner` (adult profiles only; hidden in kid and guest): two bead rows from
+- [x] Kind `partner` (adult profiles only; hidden in kid and guest): two bead rows from
       the same set, **what would please me most** (what I miss, max 3) and **what I
       would like to give** (max 3), one tap each; optional atmosphere between us 1-5 and
       optional feelings. Nothing is required beyond one tap; Misty asks one row at a time.
-- [ ] Kind `intimate`, its own type in the row only with "record sex" on: desire 1-5,
+- [x] Kind `intimate`, its own type in the row only with "record sex" on: desire 1-5,
       activity (none / touch / sex, existing), satisfaction 1-5, all optional.
-- [ ] Both kinds' data is sealed with the profile key (`private-store`); never in kid,
+- [x] Both kinds' data is sealed with the profile key (`private-store`); never in kid,
       guest, shared views or snapshots, never sent to a model; one item can be shared on
       purpose with the paired partner (today's intimate sharing flow, moved here).
-- [ ] "Record sex" also offers `sex` as a day rating area (plan 53's `dayAreas`); its
+- [x] "Record sex" also offers `sex` as a day rating area (plan 53's `dayAreas`); its
       rating follows the intimate privacy.
-- [ ] Advice (rules only, no model input): the same relationship need missed in 3+
+- [x] Advice (rules only, no model input): the same relationship need missed in 3+
       partner entries within 14 days adds a `partner` reason code to `partner_needs`
       and `partner_talk_request`, whose texts name the need. Unit test.
-- [ ] The `#/intimate` view and route go; old intimate data is dropped with the alpha
+- [x] The `#/intimate` view and route go; old intimate data is dropped with the alpha
       DB bump. Specs: rewrite the partner and intimate passages of `product.md`,
       `privacy-sharing.md` and `home-and-records.md` (record types table: `partner` and
       `intimate` rows) to match `wellbeing.md`.
-- [ ] Check: e2e: turn on "record sex", log a partner entry (miss romance, give time
+- [x] Check: e2e: turn on "record sex", log a partner entry (miss romance, give time
       together) and an intimate entry, lock by waiting (fake clock), unlock with PIN,
       both readable; Playwright MCP 390x844.
 
 ## Finish
 `npm run check`, `npm test`, `npm run e2e` for touched specs, `git diff --check`; move
 to `.todo/.done/`.
+
+## Done - 2026-12-16
+Shipped: auto-lock and profile-key private store (step 1); partner and intimate private
+records with the record-sex switch, advice reason, sharing wire (2a); composer steps, the
+private list at the top of the journal (delete, share to one chosen relay-reachable peer, cleared
+while locked), relay and private-records e2e, specs (2b). Review subagent (Opus) found two
+issues, both fixed: a share went to every reachable peer (now one chosen), and a load running
+during a lock could put the list back (epoch guard). Patterns shows no sex line (privacy).
+Left for plan 17: unit tests of the composer steps, Playwright MCP check at 390x844 (MCP did not
+connect; the e2e ran in the mobile and desktop projects). Backlog: failing journal e2e "long journal".

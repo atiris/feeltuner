@@ -8,7 +8,6 @@ skipped, and the session that finishes a plan removes its line. The order here
 is prose; the runner reads dependencies and slot eligibility from each plan's
 header (`Depends on:`, `Parallel: yes`, `Touches:`).
 
-- [P2] 55-partner-profile-lock.md - after 54, relationship needs, partner and intimate types, profile auto-lock and the shared private key
 - [P2] 58-emotion-vocabulary.md - before 56, about 135 concepts the phrase search matches against
 - [P3] 56-need-finder.md - after 55 and 58, phrase search for feelings and needs
 - [P2] 59-diary-dictation.md - after 55, sealed diary with on-device dictation

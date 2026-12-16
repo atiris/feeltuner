@@ -1926,5 +1926,17 @@
   "relneed.heard": "Vypočutie",
   "relneed.heard.gloss": "Niekto počúva a hneď neradí ani sa nehádá.",
   "relneed.fun": "Zábava spolu",
-  "relneed.fun.gloss": "Smiech, hra, niečo ľahké a príjemné."
+  "relneed.fun.gloss": "Smiech, hra, niečo ľahké a príjemné.",
+  "partner.step.miss": "Chýba mi",
+  "partner.step.give": "Chcem dať",
+  "partner.step.atmosphere": "Ovzdušie",
+  "partner.step.feelings": "Pocity",
+  "partner.atmosphere": "Ovzdušie medzi nami",
+  "composer.say.partner.miss": "Čo by ťa vo vzťahu potešilo najviac? Až tri veci.",
+  "composer.say.partner.give": "Čo máš chuť dať druhému? Až tri veci.",
+  "composer.say.partner.atmosphere": "Aké je ovzdušie medzi vami? Len ak chceš.",
+  "composer.say.partner.feelings": "Nejaké pocity k tomu?",
+  "composer.say.intimate": "Zapíš len to, čo chceš. Každá časť je voliteľná.",
+  "private.title": "Súkromné záznamy",
+  "private.share": "Zdieľať"
 }
