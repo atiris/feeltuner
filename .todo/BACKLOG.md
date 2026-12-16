@@ -6,3 +6,4 @@ Search before adding; an entry is worked only when it is named.
 - [P3] Family hues defined twice - `src/app/theme.css` (`--hue-*`) and `src/gfx/color.ts` (`FAMILIES`) duplicate the family colors and ids now in `src/content/model.json`; derive both from the model
 - [P2] Relay push notification untested in a real browser — needs a manual check with granted notification permission (plan 14b finish)
 - [P3] Visual regression and coverage report missing - no screenshot snapshots of key views at 390x844 and no `@vitest/coverage-v8` for `src/domain` and `src/data`; left out of plan 17
+- [P3] Leaving a fully paged journal is slow - with all 1500 rows shown (scrolled two years back), navigating away from `src/app/Journal.svelte` costs two ~125 ms long tasks on a fast desktop (unmount of ~3000 DropDot/BodyFigure); window or drop far rows (scenario 5 re-run, plan 30)

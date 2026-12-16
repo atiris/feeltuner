@@ -15,7 +15,7 @@ Fix the findings F08-F13 of scenario 5 by root cause, then re-run the whole scen
       to a file) and F11 (focus returns to the opener); tick each.
 
 ### Step 2 - Re-run and finish the fixes [opus]
-- [ ] Re-run the whole scenario (P01-P05, run log and drivers in plan 29); fix what still
+- [x] Re-run the whole scenario (P01-P05, run log and drivers in plan 29); fix what still
       fails or what the fixes broke; all findings of plans 28-30 ticked.
 
 ## Findings
@@ -85,3 +85,22 @@ push (deploys to feeltuner.com), `gh run list` green.
 
 ## Progress
 - Step 1 done. Decisions: pulls are serialised per profile in `RelayAdapter` (handed-in files never wait for the queue); `receive` got kind `foreign` (envelope-shaped but not for me; malformed stays `invalid`, `isEnvelope` in crypto); send falls back to QR/file only when the server never answered (a `RelayError` keeps "went wrong"); help mark, toggle (now 44 px tall, bigger pill), area chips and remove button got real 44 px boxes. Review subagent (opus) findings fixed. e2e added: relay-unreachable send, focus returns to journal row. Not fixed: `pullNews` ignores `invalid` items (status only on the People page).
+- Step 2 done (re-run 2026-12-16, relay on 8795, fixture `s6-1500.json`). A01-A16 hold; F01-F13 re-checked
+  fine (city/journal/patterns/quick-log save without long tasks, double tap one entry, one
+  what-now prompt per open, pulls without 404, relay-down send falls back to the file, foreign
+  word, focus back on the journal row, 44 px boxes). Found and fixed F14 (preview mid-emoji,
+  import cap) and F15 (dropped relay item told whichever pull took it); no second view for F15:
+  status plumbing only, sealing and parsing untouched. Drivers updated to the app as it is now
+  (journal pages by days, quick log ends with two skips, "Yes, remove", the preselected tune
+  drop, Save opens the sheet); probes `s7-*.js`. Judged fine, not defects: body-map parts show
+  focus by stroke and the date field by its native segment highlight (the driver checks only
+  outline/box-shadow); the 42 px "inputs" are invisible file inputs inside 44 px labels; 20 px
+  links sit inline in sentences. One full e2e had one relay test time out under load; it did
+  not repeat (one full run, 3 serial repeats green).
+
+## Done - 2026-12-16
+Shipped: F08-F15 - serialised relay pulls, send falls back to the file when the relay is down,
+"meant for someone else", focus returns to the opener, 44 px targets, a dropped relay item is
+told on the People page whichever pull took it, notes cut without splitting an emoji and capped
+on import. Scenario 5 re-run green. Skipped for plan 17: an e2e for the dropped-item word (the
+scenario driver covers it). Backlog: leaving a fully paged journal (P3).
