@@ -65,9 +65,15 @@ Progress / decisions (step 1):
   Home), not this pass.
 
 ### Step 2 - Desktop and weak devices
+- [x] Keyboard shortcuts (T tune, Q quick log, J journal, C city, Esc close).
 - [ ] Desktop 1440x900: centered phone-like column for flows, the field and city use
-      the full width, cursor reactions, keyboard shortcuts (T tune, Q quick log, J
-      journal, C city, Esc close).
+      the full width, cursor reactions.
+
+Progress / decisions (step 2):
+- Shortcuts: `shortcutRoute` in `routes.ts` (pure, tested) and one window listener in
+  `App.svelte`; ignored with a modifier, on key repeat, while focus is in a form field
+  and while any `aria-modal` sheet is open. Esc already closes every sheet, the dock
+  menu and the first run, so Esc does not also leave the view.
 - [ ] 4x CPU throttle and `static` tier walk: every feature usable, no jank > 100 ms
       on input; Lighthouse performance and accessibility >= 90 on mobile preset;
       bundle budget: initial JS <= 150 kB gzip.

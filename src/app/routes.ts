@@ -16,3 +16,11 @@ export const helpTopic = (hash: string): string => {
 };
 
 export const helpHref = (topic: string): string => `#/help/${topic}`;
+
+const SHORTCUTS: Readonly<Record<string, Route>> = { t: 'tune', q: 'log', j: 'journal', c: 'city' };
+
+/** The route a plain letter key opens (T tune, Q quick log, J journal, C city); never with a modifier. */
+export function shortcutRoute(e: Pick<KeyboardEvent, 'key' | 'ctrlKey' | 'metaKey' | 'altKey'>): Route | null {
+  if (e.ctrlKey || e.metaKey || e.altKey) return null;
+  return SHORTCUTS[e.key.toLowerCase()] ?? null;
+}

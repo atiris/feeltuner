@@ -1,6 +1,6 @@
 <script lang="ts">
   import { currentRoute } from './router.svelte';
-  import type { Route } from './routes';
+  import { routeHref, shortcutRoute, type Route } from './routes';
   import { t, type MessageKey } from './i18n.svelte';
   import CanvasLayer from './CanvasLayer.svelte';
   import City from './City.svelte';
@@ -27,6 +27,16 @@
 
   onMount(() => void loadSound());
 
+  /** Desktop letter shortcuts; never while typing or while a modal sheet is open (Esc closes those). */
+  function shortcut(e: KeyboardEvent): void {
+    const to = e.repeat ? null : shortcutRoute(e);
+    if (to === null) return;
+    const el = e.target instanceof HTMLElement ? e.target : null;
+    if (el?.closest('input, textarea, select, [contenteditable]') || document.querySelector('[aria-modal="true"]')) return;
+    e.preventDefault();
+    location.hash = routeHref(to);
+  }
+
   const titleKey: Record<Route, MessageKey> = {
     '': 'nav.home',
     tune: 'nav.tune',
@@ -42,6 +52,8 @@
     people: 'people.title',
   };
 </script>
+
+<svelte:window onkeydown={shortcut} />
 
 <CanvasLayer />
 
