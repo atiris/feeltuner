@@ -22,3 +22,12 @@ header (`Depends on:`, `Parallel: yes`, `Touches:`).
 - [P2] 67-recommendation-log.md - after 66, the log, feedback and weighting
 - [P3] 68-scenario-evaluation.md - after 67, dev-only model eval of the fixtures
 - [P2] 69-desired-state.md - after 68, advice from the person's own history
+- [P2] 70-storage-providers.md - after 69, Drive/Dropbox/OneDrive layer with the cross-account spike
+- [P2] 71-storage-settings.md - after 70, "My storage" settings, benefit/cost text, spec
+- [P2] 72-cloud-backup.md - after 71, automatic encrypted backup to own storage and restore
+- [P2] 73-pairings-in-backup.md - after 72, pairing keys and peers travel in the encrypted backup
+- [P2] 74-outbox-exchange.md - after 73, per-member outboxes as a serverless exchange
+- [P2] 75-exchange-ui.md - after 74, link pairing, news since the last look, last looked
+- [P3] 76-exchange-background.md - after 75, best-effort periodic pull on installed Android
+- [P2] 77-relay-backup.md - relay phase, after 73 and server plan 01: backup by login name
+- [P2] 78-relay-push-events.md - relay phase, after server plan 02: answer and boundary pushes

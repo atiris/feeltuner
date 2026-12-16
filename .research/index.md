@@ -15,5 +15,7 @@ and WHY a change was chosen or rejected; accepted points are folded into `.speci
   accessibility, install and offline, reminders, data ownership, desktop
 - [backend-backup-sharing.md](backend-backup-sharing.md) - relay vs plans 53-69, gaps for a
   server backup by name + password, alternatives without an own server (Drive, serverless)
+- [own-storage-exchange.md](own-storage-exchange.md) - own Drive/Dropbox/OneDrive as backup and
+  serverless exchange: outbox per member (after a Fable review), plans 70-78
 - [home-layout.md](home-layout.md) - home arrangement proposal (Fable, 2026-12-16): one
   centre axis, reading on top and doing at the bottom, composer handover; open questions Q1-Q7

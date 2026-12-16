@@ -1,65 +1,55 @@
-# Own storage as backup and exchange (draft for plans)
+# Own storage as backup and exchange
 
 Owner, 2026-12-16: besides the relay, a person may connect their own cloud storage
-(Google Drive, Dropbox, OneDrive - all three in the first phase). One private file is the
-backup; a shared file is the exchange with a partner or family. Benefit to say in the UI:
-no data goes anywhere but the people's own storage. Cost to say: no push; the app learns
-news only when opened (or, installed on Android, when the browser wakes it).
-The relay stays for partner and family; its backup and push fixes are the next phase.
+(Google Drive, Dropbox, OneDrive, all three in the first phase): one private file is the
+backup, and the exchange with a partner or family needs no server. UI benefit: no data
+goes anywhere but the people's own storage. UI cost: no push; news arrives when the app
+is opened. The relay stays; its backup and push fixes are the next phase. Plans: client
+70-78, server `feeltuner-server/.todo/01-02`.
 
-## Concepts (UI names)
+## Decision: an outbox per member, not one shared file (review by Fable, 2026-12-16)
 
-- **My storage**: one provider account per device owner, connected in Settings ->
-  "Your data". Holds `feeltuner-backup` (the existing encrypted backup format).
-- **Shared exchange**: a file on one person's storage, shared by them with chosen people
-  (partner, family). Each member appends what they send and their `lastSeen`; everyone
-  pulls only what is newer than their own last look, stores it locally (IndexedDB), and
-  then works offline with it. Records older than 30 days are removed by whoever writes.
+The first draft had one shared file that every member read, merged and wrote. Rejected:
+Drive v3 documents no conditional write, so concurrent writers lose records; any member
+could delete others' records, forge `lastSeen` or swap a card; reading files another
+account shares needs broader scopes. Chosen instead:
 
-## Exchange file (JSON, one per group)
+- Each person writes only `feeltuner-outbox.json` in their own app folder and shares it
+  read-only by link. Peers only read it. No merge, no conflict, members may use
+  different providers (a Drive user reads a Dropbox user's outbox).
+- Outbox: `{ v, from (key id), records: [{ to (key id), blob }], seen: { [peerKeyId]:
+  { seq, at } } }`. `id`, `at`, `kind` and a per-sender `seq` live inside the sealed
+  payload (today's `sealFor` authenticates only version and key ids), so a record
+  cannot be replayed, re-dated or reordered unnoticed. `seen` is the owner's ack: what
+  they took from each peer and when they last looked ("Lucia looked 17 h ago").
+- Pull: for each peer read their outbox, take records to me with `seq` above my cursor,
+  store them locally (IndexedDB, the existing talk and snapshot stores), advance the
+  cursor, then write my `seen`. The owner prunes records acked by the recipient or
+  older than 30 days.
+- Joining is pairing: the pairing card (QR, or a link with the card in the URL
+  fragment) also carries the outbox link; the six-digit safety code stays mandatory.
 
-`{ v, group, members: { [memberId]: { card, lastSeen } }, records: [{ id, from, to,
-kind: 'state'|'talk'|'help', at, blob }] }`
-- `blob` is sealed per recipient with the existing pairing keys (ECDH + AES-GCM), exactly
-  the relay payload; a family message is one record per recipient. Names never in the file.
-- Pull: records with `to == me` and `at > cursor - 5 min` (clock skew), dedupe by id.
-- Write: read with revision, merge (union by id, prune > 30 days, set own `lastSeen`),
-  conditional write on the revision where the provider has one; else write, re-read,
-  retry if own records are missing.
-- The client implements `SyncAdapter` over it (`ExchangeAdapter`), so talk, help,
-  snapshots and plan 61's boundary card work unchanged.
+## Provider facts (verify in plan 70's spike)
 
-## Joining
-
-The owner creates the group file, enters the member's account e-mail (provider share
-API), and shows an invitation (QR or link) carrying the pairing card, provider and file
-reference. The member connects the same provider and opens the file (Drive: Picker,
-which grants `drive.file` access); both cards end in each other's pairing list.
-
-## Provider scopes (to verify against primary docs in the first plan)
-
-- Drive: `drive.appdata` (backup) + `drive.file` (exchange, Picker for files shared with me).
-  Google's browser token model has no refresh token: no background sync.
-- Dropbox: PKCE with refresh token; app-folder scope may not reach files shared by another
-  account - verify, else full Dropbox scope.
-- OneDrive: MSAL SPA (refresh token 24 h); `Files.ReadWrite.AppFolder` + shared items scope.
-- Client ids from build env (`VITE_*_CLIENT_ID`); a provider without an id is hidden.
+- Drive: `drive.appdata` + `drive.file` (non-sensitive, brand verification only); the
+  token model has no refresh token, so sessions re-confirm about hourly with a tap.
+- Dropbox: app folder + `sharing.write`; PKCE with an offline refresh token; development
+  apps are capped at 500 users and need a production review after 50.
+- OneDrive: `Files.ReadWrite` (least privilege for `/shares`); SPA refresh tokens die
+  24 h after the interactive sign-in.
+- Not verified: reading another account's link-shared file from the browser (Drive with
+  an API key, Dropbox `get_shared_link_file`, OneDrive `/shares`) and CORS on each.
 
 ## Background
 
-Open app: pull on start, on focus, every minute. Installed on Android (Chromium): Periodic
-Background Sync, interval set by the browser (about daily at best); with a refresh token
-the worker pulls and shows a local notification "news from Lucia". iOS and Drive: none.
+Pull on start, on focus and every minute while open. Periodic Background Sync exists
+only for an installed Chromium app, gated by engagement, at best about every 12 h, and
+needs a refresh token in the worker (realistically Dropbox only): a late, optional plan
+(76) that the UI never promises.
 
 ## Backup
 
-Automatic upload of the encrypted backup after changes (debounced, at most hourly) and on
-demand; the key is derived once from the backup password and kept as a non-extractable
-CryptoKey. The backup also carries the pairings (peer cards, own pairing keys wrapped with
-the backup key), so a restore keeps partners and the exchange.
-
-## Relay phase (next)
-
-Server: zero-knowledge backup by login name (name + `authKey` hash; versions; own size
-cap), a push event per message type (`answer`, `boundary`). Client: relay backup UI,
-remote pairing via relay codes, push texts per event.
+The encrypted backup goes automatically to the private file (debounced, at most hourly)
+with a key derived once from the backup password and kept as a non-extractable
+CryptoKey. Pairing identity keys become extractable and are wrapped with the backup key,
+so a restore keeps partners (existing pairs pair again once).
