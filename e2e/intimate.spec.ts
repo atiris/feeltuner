@@ -17,7 +17,7 @@ test('intimate diary is PIN locked, encrypted at rest and absent from the journa
   await pin(page, '2468');
   await page.getByTestId('intimate-new').click();
   await page.locator('textarea').fill('quiet evening notes');
-  await page.getByRole('button', { name: 'Save changes' }).click();
+  await page.getByRole('button', { name: 'Save entry' }).click();
   await expect(page.locator('[data-intimate]')).toHaveCount(1);
 
   // At rest nothing readable is stored.

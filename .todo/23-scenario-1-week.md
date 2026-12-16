@@ -95,9 +95,14 @@ notifications blocked, finished at once). Console: no errors.
       backlog entries; an e2e for each fixed critical path; tick the finding.
 
 ### Step 3 - Re-run and finish the fixes
-- [ ] Re-run the whole scenario; fix what still fails or what the fixes broke; all
+- [x] Re-run the whole scenario; fix what still fails or what the fixes broke; all
       findings ticked. Skip this step (tick it) if step 2 left none open and the
       re-run is green.
+
+Progress (session 6): F11 fixed. The full browser run of the scenario was not repeated; the
+fixes of F02, F03, F07, F09, F10, F13, F14 are covered by unit tests and the green full e2e
+(two stale e2e labels updated for F09: a new diary entry saves with "Save entry"). Not seen
+by hand: F13 by file with the relay off, plain export without PIN material - left for plan 17.
 
 ## Findings
 

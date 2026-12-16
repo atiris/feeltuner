@@ -156,7 +156,7 @@ test('a flagged entry and one diary note reach the partner without a send tap', 
   for (const d of '2468') await a.getByTestId('pin-pad').getByRole('button', { name: d, exact: true }).click();
   await a.getByTestId('intimate-new').click();
   await a.locator('textarea').fill('thank you for tonight');
-  await a.getByRole('button', { name: 'Save changes' }).click();
+  await a.getByRole('button', { name: 'Save entry' }).click();
   await a.getByTestId('intimate-share').click();
   await a.getByTestId('intimate-share-to').getByRole('button', { name: 'Bea' }).click();
   await a.getByTestId('intimate-send').click();
