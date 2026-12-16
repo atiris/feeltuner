@@ -20,17 +20,25 @@ joy to touch: the whole experience is built from living liquid, not from buttons
 
 ## Core experiences (all phase one)
 
-The redesign of 2026-12-16 (`home-and-records.md`) replaces the corner dock,
-handedness, the composer's arcs and the separate intimate diary; where the items below
-differ, it wins until plans 49-56 rewrite them.
+The redesign of 2026-12-16 (`home-and-records.md`) replaces the composer's arcs and
+the separate intimate diary; where the items below differ, it wins until plans 51-57
+rewrite them.
 
 1. **The Drop** - a small, round, refractive water droplet (like real rain on glass,
-   no gravity sag), lightly tinted by the current mood, docked bottom-right (bottom-left
-   for left-handed). Tap opens the composer (3.); dragging it to the other side
-   switches handedness at once. The **menu** is a three-line button in the top corner
-   on Misty's side; it opens a vertical cascade of three items: the profile name
-   (`#/me`), the journal (`#/journal`) and the sandbox (`#/sandbox`). Why: Misty's tap is
-   for logging, so the menu lives apart from him and stays short. `#/me` holds About me,
+   no gravity sag), lightly tinted by the current mood, resting horizontally centred at
+   the bottom above the safe area. Tap opens the composer (3.); dragging him only wobbles
+   him back home (there is no left/right placement). Why: one centred place keeps the
+   screen balanced and reachable with either thumb. Behind him home shows **my city**:
+   the district I am in now (`emotion-model.md` Districts) as a pool of its family
+   colour with the lit windows of the logged days, its name and one line of what it
+   means; a tap opens the city tab of the journal, an empty history shows clear water
+   and "nothing logged yet". Children's drops, talk requests and help calls stay above
+   it. In Misty's row sit three 44 px glass beads: search and filter on his left (they
+   open the composer's search panel in that mode), help (`#/help`) on his right.
+   The **menu** is a three-line button top right; it opens a vertical cascade of three
+   items: the profile name (`#/me`), the journal (`#/journal`) and the sandbox
+   (`#/sandbox`). Why: Misty's tap is for logging, so the menu lives apart from him and
+   stays short. `#/me` holds About me,
    Edit profile, Fine-tuning (per-profile switches for partner sharing, life areas, the
    intimate diary, family mode, sound and reminders; each hides its UI when off), the
    Collection, Settings and Help. The journal has tabs Entries / Patterns / City
@@ -38,10 +46,9 @@ differ, it wins until plans 49-56 rewrite them.
    with eyes and a smile. The drop has a name and a character: **Misty** (the same
    name in English and Slovak, "on" in Slovak), an empathetic friend and explorer of
    emotions. The first run is his introduction: he gathers from clear droplets in the
-   middle of the screen, says who he is in a speech bubble and asks to be dragged to
-   the bottom-left or bottom-right corner, his home; letting him go in a corner is the
-   choice (no button), anywhere else he floats back and asks again. Arrow keys and
-   Enter do the same, and a small Skip leaves the welcome at any time. He then asks
+   middle of the screen, says who he is in a speech bubble and then glides to the
+   bottom centre by himself (a tap or Enter on him sends him at once); a small Skip
+   leaves the welcome at any time. He then asks
    who will use him, an adult or a child, each with an optional name (an adult's name
    renames the owner profile, a child's name makes a child profile; a drop beside the
    name confirms it without closing the keyboard) and offers the on-device AI
@@ -112,7 +119,7 @@ differ, it wins until plans 49-56 rewrite them.
 12. **Smart suggestions** - support scenarios picked from the state and history by a
     rule engine, optionally by a small AI model running only on the device
     (`ai-support.md`).
-13. **Settings** - language, handedness, mode (adult / kid), motion level, sound
+13. **Settings** - language, mode (adult / kid), motion level, sound
     (optional tones per feeling via Web Audio, off by default), data export/import,
     a liquid-feeling toggle style throughout.
 14. **Body map** - a small figure (front and back; the kids drop-character style in

@@ -76,5 +76,5 @@ The last step of the first run, spoken by Misty, offers the opt-in when the devi
 run a model and it is not on yet: what it does, that it runs only on the device and
 nothing leaves it, the model's name and real download size (or, with the browser's
 own model, that nothing has to be downloaded), and two choices, download or not now.
-The download goes on after the welcome closes; Misty says once, in a short bubble at
-his corner, when it is ready, or calmly that it failed and where to retry (settings).
+The download goes on after the welcome closes; Misty says once, in a short bubble
+above him, when it is ready, or calmly that it failed and where to retry (settings).

@@ -47,9 +47,12 @@ Touches: `src/app/dock-math.ts` (+ test), `src/app/Dock.svelte`, `src/app/dock-s
       (`composer.search` holds the tab); `focusFirst` focuses an open panel first.
       e2e: dock.spec bead test. `composer-search.spec` fails on mobile already before
       this change (panel over the found drops since step 1) - backlog P2, plan 52.
-- [ ] Specs: rewrite `product.md` 1. and `liquid-interaction.md` The Drop for the centred
+- [x] Specs: rewrite `product.md` 1. and `liquid-interaction.md` The Drop for the centred
       dock; remove the backlog lines about the menu covering home drops and the composer
       crowding the corner if this fixes them.
+      Done: also `ai-support.md` (bubble above him) and Settings without handedness.
+      Corner-crowding line removed (no corner; the desktop width cap is plan 52's);
+      the menu-cover line stays for plan 57, which names it.
 - [ ] Check: unit tests of dock-math, `e2e/dock.spec.ts` updated, Playwright MCP at
       390x844 and 1440x900 (home, first run, search from home), screenshots judged by a
       subagent against the spec.
