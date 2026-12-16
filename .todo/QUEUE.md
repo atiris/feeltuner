@@ -7,7 +7,6 @@ listed here is never run. Lines whose plan has moved to `.todo/.done/` are
 skipped, and the session that finishes a plan removes its line. The order here
 is prose; the runner reads dependencies and slot eligibility from each plan's
 header (`Depends on:`, `Parallel: yes`, `Touches:`).
-- [P3] 17b-play-and-ease.md - simple, readable, beautiful, playful
 - [P3] 17b2-lift-views.md - the 17b re-audit views below 4, lifted
 - [P3] 17c-daily-return.md - rewards for coming back, no guilt
 - [P3] 18-improve-1-logging.md - review + user research + improve: logging core

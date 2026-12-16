@@ -29,9 +29,10 @@ test('two devices pair and exchange a snapshot through files', async ({ page: a,
   await b.getByTestId('people-mine').click();
   await addPeer(a, await saveCode(b), 'Bea');
   // Both sides show the same safety code.
-  const code = (p: Page): Promise<string> => p.locator('.peer .code').first().innerText();
-  expect(await code(a)).toMatch(/^\d{3} \d{3}$/);
-  expect(await code(a)).toBe(await code(b));
+  // The code is derived asynchronously, so wait for it before reading it.
+  const code = (p: Page) => p.locator('.peer .code').first();
+  await expect(code(a)).toHaveText(/^\d{3} \d{3}$/);
+  await expect(code(b)).toHaveText(await code(a).innerText());
 
   // Alex shares a feeling in full with a talk request and a need.
   await gotoSettings(a);

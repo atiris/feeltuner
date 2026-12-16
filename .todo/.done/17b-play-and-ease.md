@@ -131,3 +131,19 @@ Kept: "mláka" stays the SK word for a pool (natural and already the concept mod
 ## Finish
 `npm run check`, `npm test`, `npm run build`, `npm run e2e`, `git diff --check`;
 push, `gh run list` green; before/after screenshots in `.e2e/play/`.
+
+## Done - 2026-12-16
+Shipped: a larger root type scale (body copy >= 16 px), app name only on home, a
+3-screen first run, fewer choices per screen (settings folds, sandbox "More
+feelings", help topics), shorter prose EN + SK, tune answers as a 2x2 grid clear of
+the drop, the home playground pond, saves that pour into the drop, a touchable city,
+kids faces by family, glossy drop dots and white dock icons. Audit shots in
+`.e2e/play/before/` and `.e2e/play/after/` (no text < 16 px, no axe contrast
+violation). Finish run: check, 193 unit tests, build, e2e 50/50 twice; the e2e
+flakes under the parallel run were cold starts over the 5 s expect timeout (now
+15 s in `playwright.config.ts`) and a safety-code read before it was derived in
+`people.spec.ts` (now a retrying assertion).
+Left out: the views still below 4 in the re-audit went to `17b2-lift-views.md`
+(queued next), not to the backlog. Tests skipped (essential-only rule, for plan
+17): e2e for the save pour, the city wobble and the home pool drag/flick beyond
+`field.spec.ts`; unit tests for `Stage.pour`'s swirl timing.
