@@ -904,6 +904,8 @@
   "district.harbor.kidLine": "Pokoj a ľudia, ktorí ťa majú radi.",
   "district.crossroads.kidLine": "Prekvapenia a pomiešané pocity.",
   "home.bead.filter": "Filtrovať pocity",
+  "finder.count": "{n} z {total} pocitov sedí",
+  "finder.clear": "Zrušiť",
   "advice.concept.worry.tells": "Na niečom ti záleží a nie si si istý, či to dobre dopadne.",
   "advice.concept.worry.why": "Obavy sú užitočné, keď vedú k plánu; krúženie dokola ťa len vyčerpáva.",
   "advice.concept.worry.step.body": "Päťkrát pomaly vydýchni, dlhšie, než sa nadychuješ.",

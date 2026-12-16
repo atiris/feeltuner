@@ -2,11 +2,9 @@
   import { Tune, maxQuestions, type DontKnow } from '../domain/tune';
   import { FILTER_GROUPS, filterConcepts, toggleFilter, type FilterId } from '../domain/filter';
   import type { Question } from '../domain/model';
-  import { isCircle } from '../domain/people';
-  import { matchPhrase, PHRASE_MAX, type PhraseKind, type PhraseOptions, type PhraseRef } from '../domain/phrase-match';
-  import { RELATIONSHIP_NEEDS_MAX, type RelationshipNeed } from '../domain/share';
-  import { modelAsk } from './ai-state.svelte';
-  import { composer, kindsOffered, mark, type SearchMode } from './composer-state.svelte';
+  import { PHRASE_MAX, type PhraseRef } from '../domain/phrase-match';
+  import { composer, mark, placeFound, placeNeed, type SearchMode } from './composer-state.svelte';
+  import { PhraseSearch } from './phrase-search.svelte';
   import { dock } from './dock-state.svelte';
   import { conceptLabel } from './concept-label';
   import DropDot from './DropDot.svelte';
@@ -62,84 +60,21 @@
     }
   }
 
-  // ---- Phrase: the person's own words. The phrase lives only in this field: never stored, logged or saved.
-  let phrase = $state('');
-  let refs = $state<PhraseRef[]>([]);
-  /** The model is asked once typing pauses; word matching answers at once. */
-  const MODEL_PAUSE_MS = 600;
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  let asking: AbortController | null = null;
+  // ---- Phrase: the person's own words, never stored.
+  const words = new PhraseSearch();
+  $effect(() => () => words.stop());
 
-  /** The active language's text; undefined for a key it lacks, so a key is never matched as words. */
-  const textOf = (key: string): string | undefined => {
-    const v = msg(key);
-    return v === key ? undefined : v;
-  };
-  const phraseOptions = (): PhraseOptions => {
-    const offered = kindsOffered();
-    const kinds: PhraseKind[] = ['concept'];
-    if (offered.includes('family')) kinds.push('need');
-    if (offered.includes('partner')) kinds.push('relneed');
-    return { audience, kinds };
-  };
-
-  function search(): void {
-    clearTimeout(timer);
-    asking?.abort();
-    asking = null;
-    const opts = phraseOptions();
-    refs = matchPhrase(phrase, textOf, opts).map(({ kind, id }) => ({ kind, id }));
-    const ask = modelAsk();
-    if (!ask || !phrase.trim()) return;
-    const words = phrase;
-    timer = setTimeout(async () => {
-      const cancel = new AbortController();
-      asking = cancel;
-      // Loaded only when the model is on: the prompt module carries the English labels.
-      const { findByPhrase } = await import('../ai/suggest');
-      if (cancel.signal.aborted) return;
-      const found = await findByPhrase(words, textOf, opts, ask, undefined, undefined, cancel.signal);
-      if (!cancel.signal.aborted) refs = found.refs;
-    }, MODEL_PAUSE_MS);
-  }
-
-  $effect(() => () => {
-    clearTimeout(timer);
-    asking?.abort();
-  });
-
-  const feelings = $derived(refs.filter((r) => r.kind === 'concept'));
-  const needs = $derived(refs.filter((r) => r.kind !== 'concept'));
+  const feelings = $derived(words.refs.filter((r) => r.kind === 'concept'));
+  const needs = $derived(words.refs.filter((r) => r.kind !== 'concept'));
   const needLabel = (r: PhraseRef): string => msg(r.kind === 'need' ? `need.${r.id}` : `relneed.${r.id}`);
 
-  /** A found feeling is marked in the picker, the other found feelings beside it. */
   function pickFeeling(id: string): void {
-    if (composer.kind === 'partner') composer.partner.picking = true;
-    else if (isCircle(composer.kind)) composer.circle.picking = true;
-    else composer.kind = 'mind';
-    composer.filter = [];
-    composer.found = [id, ...feelings.map((r) => r.id).filter((x) => x !== id)];
-    mark({ kind: 'concept', id });
+    placeFound([id, ...feelings.map((r) => r.id).filter((x) => x !== id)]);
     onclose();
   }
 
-  /** A relationship need opens the partner record with it in "what I miss"; a general need opens the family record with it. */
   function pickNeed(r: PhraseRef): void {
-    if (r.kind === 'relneed') {
-      const id = r.id as RelationshipNeed;
-      const miss = composer.partner.miss;
-      Object.assign(composer.partner, {
-        picking: false,
-        step: 'miss',
-        miss: miss.includes(id) || miss.length >= RELATIONSHIP_NEEDS_MAX ? miss : [...miss, id],
-      });
-      composer.kind = 'partner';
-    } else {
-      const needs = composer.circle.needs;
-      Object.assign(composer.circle, { picking: false, step: 'needs', needs: needs.includes(r.id) ? needs : [...needs, r.id] });
-      composer.kind = 'family';
-    }
-    mark(null);
+    placeNeed(r);
     onclose();
   }
 
@@ -161,10 +96,10 @@
     spellcheck="false"
     aria-label={t('composer.search.phrase')}
     placeholder={t('composer.search.phrase')}
-    bind:value={phrase}
-    oninput={search}
+    bind:value={words.phrase}
+    oninput={() => words.run()}
   />
-  {#if phrase.trim()}
+  {#if words.phrase.trim()}
     <div class="found" aria-live="polite">
       {#if feelings.length}
         <div class="chips" role="group" aria-label={t('composer.search.phrase.feelings')}>
@@ -184,7 +119,7 @@
           {/each}
         </div>
       {/if}
-      {#if !refs.length}<p class="hint">{t('composer.search.phrase.none')}</p>{/if}
+      {#if !words.refs.length}<p class="hint">{t('composer.search.phrase.none')}</p>{/if}
     </div>
   {:else}
     <p class="hint">{t('composer.search.phrase.hint')}</p>

@@ -11,7 +11,7 @@
   import type { Entry } from '../domain/entry';
   import { BEAD, beadPoints, clampToScreen, dockPoint, eyeOffset, mouthPath, rubberBand, type Insets } from './dock-math';
   import { stepSpring, type SpringState } from '../gfx/spring';
-  import { composer, composerGeometry, composing, openComposer, openSearch, pourMarked } from './composer-state.svelte';
+  import { composer, composerGeometry, composing, finder, openComposer, pourMarked, toggleFinder } from './composer-state.svelte';
   import { pourable } from '../domain/composer';
   import { chooserOf, conceptAt, conceptOfFocus, hint, type HintTarget } from './concept-hint.svelte';
   import ConceptCard from './ConceptCard.svelte';
@@ -19,9 +19,10 @@
   import MenuDrop from './MenuDrop.svelte';
   import MenuDrawer from './MenuDrawer.svelte';
   import BoundaryNow from './BoundaryNow.svelte';
+  import FinderSheet from './FinderSheet.svelte';
   import { boundaryUi } from './boundary-state.svelte';
 
-  /** Glass beads in Misty's row on home: two ways into the search panel, and help. */
+  /** Glass beads in Misty's row on home: the search and the filter, docked above it, and help. */
   const BEADS = [
     { id: 'search', key: 'composer.search.label', icon: 'M10.5 10.5m-6 0a6 6 0 1 0 12 0a6 6 0 1 0-12 0M15 15l5 5' },
     { id: 'filter', key: 'home.bead.filter', icon: 'M4 6h16M7 12h10M10 18h4' },
@@ -79,8 +80,13 @@
   function bead(id: (typeof BEADS)[number]['id']): void {
     closeMenu();
     if (id === 'help') openRoute('help');
-    else openSearch(id === 'search' ? 'questions' : 'filter');
+    else toggleFinder(id);
   }
+
+  // The finder belongs to home.
+  $effect(() => {
+    if (!onHome) finder.mode = null;
+  });
 
   /** Misty asks to be filled while a pourable drop is marked. */
   const fill = $derived(composing() && pourable(composer.marked));
@@ -325,7 +331,13 @@
   {#if !composer.open && onHome}
     {#each BEADS as b (b.id)}
       <div class="corner" style:left="{beads[b.id].x - BEAD / 2}px" style:top="{beads[b.id].y - BEAD / 2}px">
-        <GlassBead label={t(b.key)} data-bead={b.id} onclick={() => bead(b.id)}>
+        <GlassBead
+          label={t(b.key)}
+          data-bead={b.id}
+          pressed={finder.mode === b.id}
+          aria-pressed={b.id === 'help' ? undefined : finder.mode === b.id}
+          onclick={() => bead(b.id)}
+        >
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d={b.icon} /></svg>
         </GlassBead>
       </div>
@@ -376,6 +388,8 @@
     />
   {/if}
 </div>
+
+{#if finder.mode && onHome}<FinderSheet above={vh - (dockPoint(vw, vh, radius, safe).y - radius) + 12} />{/if}
 
 {#if boundaryUi.open}<BoundaryNow />{/if}
 

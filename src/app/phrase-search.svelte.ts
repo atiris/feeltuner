@@ -1,0 +1,69 @@
+import { matchPhrase, type PhraseKind, type PhraseOptions, type PhraseRef } from '../domain/phrase-match';
+import { modelAsk } from './ai-state.svelte';
+import { kindsOffered } from './composer-state.svelte';
+import { dock } from './dock-state.svelte';
+import { t, type MessageKey } from './i18n.svelte';
+
+/** The model is asked once typing pauses; word matching answers at once. */
+const MODEL_PAUSE_MS = 600;
+
+/** The active language's text; undefined for a key it lacks, so a key is never matched as words. */
+const textOf = (key: string): string | undefined => {
+  const v = t(key as MessageKey);
+  return v === key ? undefined : v;
+};
+
+/**
+ * The person's own words, matched to feelings and needs. The phrase lives only in the field
+ * that owns this object: never stored, logged or saved.
+ */
+export class PhraseSearch {
+  phrase = $state('');
+  refs = $state<PhraseRef[]>([]);
+  private timer: ReturnType<typeof setTimeout> | undefined;
+  private asking: AbortController | null = null;
+
+  private options(): PhraseOptions {
+    const offered = kindsOffered();
+    const kinds: PhraseKind[] = ['concept'];
+    if (offered.includes('family')) kinds.push('need');
+    if (offered.includes('partner')) kinds.push('relneed');
+    return { audience: dock.kids ? 'kid' : 'adult', kinds };
+  }
+
+  /** Matches the phrase now; with the on-device model on, asks it again once typing pauses. */
+  run(): void {
+    this.stop();
+    const opts = this.options();
+    this.refs = matchPhrase(this.phrase, textOf, opts).map(({ kind, id }) => ({ kind, id }));
+    const ask = modelAsk();
+    if (!ask || !this.phrase.trim()) return;
+    const words = this.phrase;
+    this.timer = setTimeout(async () => {
+      const cancel = new AbortController();
+      this.asking = cancel;
+      // Loaded only when the model is on: the prompt module carries the English labels.
+      const { findByPhrase } = await import('../ai/suggest');
+      if (cancel.signal.aborted) return;
+      const found = await findByPhrase(words, textOf, opts, ask, undefined, undefined, cancel.signal);
+      if (!cancel.signal.aborted) this.refs = found.refs;
+    }, MODEL_PAUSE_MS);
+  }
+
+  /** Cancels a pending or running model question. */
+  stop(): void {
+    clearTimeout(this.timer);
+    this.asking?.abort();
+    this.asking = null;
+  }
+
+  /** Forgets the words. */
+  clear(): void {
+    this.stop();
+    this.phrase = '';
+    this.refs = [];
+  }
+}
+
+/** The finder's own words on home; forgotten when the finder closes. */
+export const finderWords = new PhraseSearch();

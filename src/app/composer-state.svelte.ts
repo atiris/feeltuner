@@ -20,7 +20,9 @@ import {
   type SourceId,
 } from '../domain/composer';
 import { cleanRatings, dayKeyOf, type DayArea, type DayRating } from '../domain/day';
-import { emptyCircleLog, type CircleLog, type CircleStep } from '../domain/people';
+import { emptyCircleLog, isCircle, type CircleLog, type CircleStep } from '../domain/people';
+import type { PhraseRef } from '../domain/phrase-match';
+import { RELATIONSHIP_NEEDS_MAX, type RelationshipNeed } from '../domain/share';
 import { emptyIntimateLog, type IntimateLog } from '../domain/intimate';
 import { emptyPartnerLog, type PartnerLog, type PartnerStep } from '../domain/partner';
 import type { AreaId, PlaceId } from '../domain/area';
@@ -156,6 +158,50 @@ const fresh = () => ({
   intimate: emptyIntimateLog(),
 });
 
+/** The finder docked at the bottom of home: the filter chips or the search field, acting on the drops above. */
+export const finder = $state<{ mode: 'filter' | 'search' | null; filter: FilterId[] }>({ mode: null, filter: [] });
+
+/** Opens the finder, or closes it when the same one is open; its chips start over. */
+export function toggleFinder(mode: 'filter' | 'search'): void {
+  finder.mode = finder.mode === mode ? null : mode;
+  finder.filter = [];
+}
+
+/** Opens the composer with the found feelings in the picker and the first of them marked. */
+export function showFound(ids: string[]): void {
+  open(false);
+  placeFound(ids);
+}
+
+/** A found feeling is marked in the picker, the other found feelings beside it; the composer is already open. */
+export function placeFound(ids: string[]): void {
+  if (composer.kind === 'partner') composer.partner.picking = true;
+  else if (isCircle(composer.kind)) composer.circle.picking = true;
+  else composer.kind = 'mind';
+  composer.filter = [];
+  composer.found = ids;
+  mark({ kind: 'concept', id: ids[0]! });
+}
+
+/** A relationship need opens the partner record with it in "what I miss"; a general need opens the family record with it. */
+export function placeNeed(r: PhraseRef): void {
+  if (r.kind === 'relneed') {
+    const id = r.id as RelationshipNeed;
+    const miss = composer.partner.miss;
+    Object.assign(composer.partner, {
+      picking: false,
+      step: 'miss',
+      miss: miss.includes(id) || miss.length >= RELATIONSHIP_NEEDS_MAX ? miss : [...miss, id],
+    });
+    composer.kind = 'partner';
+  } else {
+    const needs = composer.circle.needs;
+    Object.assign(composer.circle, { picking: false, step: 'needs', needs: needs.includes(r.id) ? needs : [...needs, r.id] });
+    composer.kind = 'family';
+  }
+  mark(null);
+}
+
 /** Opens the composer over the current view; the view's pools are veiled until it closes. */
 export const openComposer = (): void => open(false);
 
@@ -177,6 +223,7 @@ export const openSandbox = (): void => open(true);
 
 function open(sandbox: boolean): void {
   if (composer.open) return;
+  finder.mode = null;
   markOpened();
   field.veil();
   Object.assign(composer, { ...fresh(), open: true, sandbox });

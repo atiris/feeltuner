@@ -6,6 +6,8 @@
   import type { Entry } from '../domain/entry';
   import { countConcepts } from '../domain/journal';
   import { dock } from './dock-state.svelte';
+  import { finder } from './composer-state.svelte';
+  import FinderDrops from './FinderDrops.svelte';
   import HomeDrops from './HomeDrops.svelte';
   import { conceptLabel } from './concept-label';
   import { t } from './i18n.svelte';
@@ -147,7 +149,8 @@
   <a class="bead" data-testid="compass-bead" href={routeHref('compass')}>{t('compass.bead')}</a>
 {/if}
 <PeopleNews />
-<HomeDrops onchange={() => load()} />
+{#if finder.mode}<div class="finder-room"><FinderDrops /></div>{/if}
+<div hidden={finder.mode !== null}><HomeDrops onchange={() => load()} /></div>
 {#if logFor}<KidLog child={logFor} onclose={() => ((logFor = null), load())} />{/if}
 {#if readFor}<WhatNow concepts={[readFor]} aboutChild onclose={() => (readFor = null)} />{/if}
 
@@ -157,6 +160,10 @@
     font-size: 1.625rem;
     font-weight: 600;
     color: var(--text);
+  }
+  /* Room under the drops for the sheet docked above the beads. */
+  .finder-room {
+    padding-bottom: 14rem;
   }
   .hint {
     margin: 0.2rem 0 0;

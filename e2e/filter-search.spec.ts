@@ -1,0 +1,47 @@
+import { expect, test } from './fixtures';
+
+test('the filter and the search live at the bottom and act on the drops above', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+
+  await page.goto('/#/');
+  const filterBead = page.locator('[data-bead="filter"]');
+  await filterBead.click();
+
+  // The composer stays closed; the sheet and the drops show, the bead is pressed.
+  await expect(filterBead).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('dialog', { name: 'New entry' })).toHaveCount(0);
+  const sheet = page.locator('[data-finder="filter"]');
+  await expect(sheet).toBeVisible();
+  const drops = page.getByTestId('finder-drops');
+  await expect(drops.locator('[data-finder-drop]')).toHaveCount(12);
+
+  // "Pleasant" fades sadness and keeps joy; the count line follows.
+  await sheet.locator('[data-filter="pleasant"]').click();
+  await expect(drops.locator('[data-finder-drop="sadness"]')).toHaveAttribute('data-fits', 'false');
+  await expect(drops.locator('[data-finder-drop="joy"]')).toHaveAttribute('data-fits', 'true');
+  await expect(sheet.locator('[data-role="finder-count"]')).toContainText('of 12 feelings fit');
+  await sheet.locator('[data-role="finder-clear"]').click();
+  await expect(drops.locator('[data-fits="false"]')).toHaveCount(0);
+
+  // A tapped matching drop opens the composer with it marked.
+  await sheet.locator('[data-filter="pleasant"]').click();
+  await drops.locator('[data-finder-drop="joy"]').click();
+  const dialog = page.getByRole('dialog', { name: 'New entry' });
+  await expect(dialog.locator('[data-role="marked"]')).toHaveAttribute('data-drop', 'concept:joy');
+
+  // The search: a phrase shows the matching drop with its family name under the label.
+  await page.reload();
+  await page.locator('[data-bead="search"]').click();
+  await page.locator('[data-finder="search"] [data-role="phrase"]').fill('afraid');
+  const found = page.getByTestId('finder-found');
+  await expect(found.locator('[data-finder-drop="fear"]')).toBeVisible();
+  await expect(found.locator('[data-finder-drop="fear"]')).toContainText('Threat and escape');
+
+  // The bead again closes it.
+  await page.locator('[data-bead="search"]').click();
+  await expect(page.locator('[data-finder]')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});

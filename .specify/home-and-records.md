@@ -31,9 +31,17 @@ corner on desktop and drifted away from the owner's original idea; logging was o
   (to 1.45 times, every 3.2 s, fading); nothing is drawn under or inside him.
 - Light, always visible access to **help** (`?`), the **filter** and the **search** of
   feelings: three 44 px glass beads in one row with Misty, two left of him (search,
-  filter), one right (help). Search and filter open the existing search panel in that
-  mode; a found feeling opens the composer with it marked. The menu is a glass drop,
-  top right (Menu below).
+  filter), one right (help). Search and filter never open the composer and never cover
+  the top: each bead toggles (pressed while open) a floating glass sheet docked right
+  above the bead row, and the drops above it react so the feelings stay visible. The
+  filter sheet holds the chips (they combine with AND) and a count line with a clear
+  action; home shows twelve everyday feelings (nine for a child) and those that do not
+  fit fade and shrink live. The search sheet is one glass pill field that rides above
+  the on-screen keyboard; the feelings it finds appear above as drops with their
+  family name under the label. A tapped matching drop opens the composer with it
+  marked. The sheet closes with its bead, Escape or a tap outside. The composer keeps
+  its own search panel (questions and filter). The menu is a glass drop, top right
+  (Menu below).
 - The children's drops, talk requests and help calls stay on home, compact, above the drops.
 
 ## Menu
