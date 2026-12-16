@@ -15,6 +15,7 @@
   import { pourable } from '../domain/composer';
   import { chooserOf, conceptAt, conceptOfFocus, hint, type HintTarget } from './concept-hint.svelte';
   import ConceptCard from './ConceptCard.svelte';
+  import GlassBead from './GlassBead.svelte';
   import MenuDrop from './MenuDrop.svelte';
   import MenuDrawer from './MenuDrawer.svelte';
 
@@ -29,8 +30,6 @@
   const DRAG_SLOP = 8;
   /** Gap between the menu drop and the screen edge, CSS px. */
   const MENU_INSET = 8;
-  /** The menu drop's radius, CSS px. */
-  const MENU_RADIUS = 22;
 
   /**
    * The screen Misty lives on: the layout width and the small viewport
@@ -46,7 +45,7 @@
   let pointer = $state({ x: 0, y: 0 });
   let blink = $state(false);
   let dropButton: HTMLButtonElement | undefined = $state();
-  let menuButton: HTMLButtonElement | undefined = $state();
+  let menuButton: HTMLElement | undefined = $state();
 
   const sx: SpringState = { x: 0, v: 0 };
   const sy: SpringState = { x: 0, v: 0 };
@@ -69,6 +68,11 @@
   const home = $derived(composing() ? composerGeometry().misty : dockPoint(vw, vh, radius, safe));
   const eyes = $derived(eyeOffset(pointer.x - x, pointer.y - y, radius * 0.1));
   const beads = $derived(beadPoints(dockPoint(vw, vh, radius, safe), radius, vw, safe));
+  const onHome = $derived(currentRoute() === '');
+  /** The menu bead sits in Misty's row on home, top right on every other page. */
+  const menuAt = $derived(
+    onHome ? beads.menu : { x: vw - safe.right - MENU_INSET - BEAD / 2, y: safe.top + MENU_INSET + BEAD / 2 },
+  );
 
   function bead(id: (typeof BEADS)[number]['id']): void {
     closeMenu();
@@ -311,28 +315,18 @@
 <div class="dock">
   <!-- The composer has its own controls: the menu steps aside while it is open. -->
   {#if !composer.open}
-  <div
-    class="corner"
-    style:top="{safe.top + MENU_INSET}px"
-    style:right="{safe.right + MENU_INSET}px"
-  >
-    <MenuDrop bind:el={menuButton} expanded={dock.open} controls="menu-drawer" onclick={toggleMenu} />
-  </div>
+    <div class="corner" style:left="{menuAt.x - BEAD / 2}px" style:top="{menuAt.y - BEAD / 2}px">
+      <MenuDrop bind:el={menuButton} expanded={dock.open} controls="menu-drawer" onclick={toggleMenu} />
+    </div>
   {/if}
 
-  {#if !composer.open && currentRoute() === ''}
+  {#if !composer.open && onHome}
     {#each BEADS as b (b.id)}
-      <button
-        class="bead"
-        type="button"
-        data-bead={b.id}
-        aria-label={t(b.key)}
-        style:left="{beads[b.id].x - BEAD / 2}px"
-        style:top="{beads[b.id].y - BEAD / 2}px"
-        onclick={() => bead(b.id)}
-      >
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d={b.icon} /></svg>
-      </button>
+      <div class="corner" style:left="{beads[b.id].x - BEAD / 2}px" style:top="{beads[b.id].y - BEAD / 2}px">
+        <GlassBead label={t(b.key)} data-bead={b.id} onclick={() => bead(b.id)}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d={b.icon} /></svg>
+        </GlassBead>
+      </div>
     {/each}
   {/if}
 
@@ -373,7 +367,7 @@
 
   {#if dock.open && !composer.open}
     <MenuDrawer
-      origin={{ top: safe.top + MENU_INSET + MENU_RADIUS, right: safe.right + MENU_INSET + MENU_RADIUS }}
+      origin={{ top: menuAt.y, right: vw - menuAt.x }}
       onclose={closeMenu}
       onwhatnow={() => void openWhatNow()}
     />
@@ -503,35 +497,9 @@
   .eyes.blink ellipse {
     transform: scaleY(0.12);
   }
-  /* The menu drop sits top right; the drawer grows out of it. */
+  /* Holds one bead; the menu drawer grows out of the menu's. */
   .corner {
     position: absolute;
-  }
-  .bead {
-    position: absolute;
-    width: 44px;
-    height: 44px;
-    padding: 0;
-    display: grid;
-    place-items: center;
-    border: 1px solid rgb(255 255 255 / 0.3);
-    border-radius: 50%;
-    background: color-mix(in oklab, var(--ink-0) 35%, transparent);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25);
-    backdrop-filter: blur(6px);
-    color: var(--text);
-    pointer-events: auto;
-    cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
-  }
-  svg {
-    width: 22px;
-    height: 22px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.9;
-    stroke-linecap: round;
-    stroke-linejoin: round;
   }
   @media (prefers-reduced-motion: reduce) {
     .pupils {

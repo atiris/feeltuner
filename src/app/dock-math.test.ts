@@ -18,20 +18,20 @@ describe('dock', () => {
     expect(dockPoint(390, 844, 32, { ...NO_INSETS, bottom: 20, left: 10, right: 30 })).toEqual({ x: 185, y: 776 });
   });
 
-  it.each([360, 390, 1440])('keeps the beads in his row, on screen, clear of him and of each other at %i px', (vw) => {
+  it.each([360, 390, 1440])('keeps the four beads mirrored in his row, on screen and 60 px apart at %i px', (vw) => {
     const radius = 50;
     const dock = dockPoint(vw, 844, radius, NO_INSETS);
-    const { search, filter, help } = beadPoints(dock, radius, vw, NO_INSETS);
-    expect(search.x).toBeLessThan(filter.x);
-    expect(filter.x).toBeLessThan(dock.x);
-    expect(help.x).toBeGreaterThan(dock.x);
-    for (const b of [search, filter, help]) {
+    const { search, filter, help, menu } = beadPoints(dock, radius, vw, NO_INSETS);
+    expect(dock.x - search.x).toBeCloseTo(menu.x - dock.x);
+    expect(dock.x - filter.x).toBeCloseTo(help.x - dock.x);
+    expect(filter.x - search.x).toBe(BEAD_GAP);
+    expect(menu.x - help.x).toBe(BEAD_GAP);
+    for (const b of [search, filter, help, menu]) {
       expect(b.y).toBe(dock.y);
       expect(b.x - BEAD / 2).toBeGreaterThanOrEqual(0);
       expect(b.x + BEAD / 2).toBeLessThanOrEqual(vw);
-      expect(Math.abs(b.x - dock.x)).toBeGreaterThanOrEqual(radius + BEAD / 2);
     }
-    expect(filter.x - search.x).toBeGreaterThanOrEqual(BEAD_GAP);
+    expect(help.x - dock.x).toBeGreaterThanOrEqual(radius + BEAD / 2);
   });
 
   it('keeps a dragged drop on screen', () => {

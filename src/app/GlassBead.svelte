@@ -1,0 +1,116 @@
+<script lang="ts">
+  import type { Snippet } from 'svelte';
+  import type { HTMLButtonAttributes } from 'svelte/elements';
+
+  /**
+   * The one round control (`.specify/design-rules.md`): clear glass, a highlight, a soft
+   * shadow; solid white with dark ink while pressed or open (the caller sets the aria state). A link when `href` is given.
+   */
+  type Props = {
+    label: string;
+    pressed?: boolean;
+    disabled?: boolean;
+    href?: string;
+    onclick?: (e: MouseEvent) => void;
+    el?: HTMLElement;
+    children: Snippet;
+  } & Omit<HTMLButtonAttributes, 'children' | 'onclick' | 'disabled'>;
+
+  let { label, pressed, disabled = false, href, onclick, el = $bindable(), children, ...rest }: Props = $props();
+
+  /** Set on a press, cleared when the wobble ends, so every press wobbles again. */
+  let wobble = $state(false);
+</script>
+
+{#if href && !disabled}
+  <a
+    class="bead"
+    class:wobble
+    class:on={pressed}
+    {href}
+    bind:this={el}
+    aria-label={label}
+    onpointerdown={() => (wobble = true)}
+    onanimationend={() => (wobble = false)}
+    {onclick}
+    {...rest as object}
+  >
+    {@render children()}
+  </a>
+{:else}
+  <button
+    class="bead"
+    class:wobble
+    class:on={pressed}
+    type="button"
+    bind:this={el}
+    aria-label={label}
+    {disabled}
+    onpointerdown={() => (wobble = true)}
+    onanimationend={() => (wobble = false)}
+    {onclick}
+    {...rest}
+  >
+    {@render children()}
+  </button>
+{/if}
+
+<style>
+  .bead {
+    width: var(--bead);
+    height: var(--bead);
+    padding: 0;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--glass-line);
+    border-radius: 50%;
+    color: var(--text);
+    background:
+      radial-gradient(circle at 32% 26%, rgb(255 255 255 / 0.5) 0 6%, transparent 22%),
+      var(--glass-fill);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.3),
+      0 3px 8px rgb(0 0 0 / 0.28);
+    backdrop-filter: blur(10px);
+    pointer-events: auto;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .bead.on {
+    border-color: transparent;
+    background: var(--glass-strong);
+    color: var(--glass-ink);
+  }
+  .bead:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+  .bead :global(svg) {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .wobble {
+    animation: wobble 480ms cubic-bezier(0.3, 0.7, 0.4, 1);
+  }
+  @keyframes wobble {
+    20% {
+      transform: scale(1.12, 0.88);
+    }
+    45% {
+      transform: scale(0.94, 1.06);
+    }
+    70% {
+      transform: scale(1.03, 0.97);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .wobble {
+      animation: none;
+    }
+  }
+</style>

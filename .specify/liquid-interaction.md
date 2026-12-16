@@ -25,13 +25,11 @@ or assets verbatim (check each license before borrowing an idea's implementation
 - Rests horizontally centred at the bottom, above the safe area. Drag anywhere; a
   release springs him back home with a wobble.
 - Tap: the drop opens the composer (`product.md` 3.). The menu is a
-  separate 44 px refractive glass droplet top right (Misty's rim and highlight, three
-  soft lines inside) that wobbles on press. Opening, it stretches into a frosted drawer
-  from the right in one ~300 ms liquid motion (a circle growing out of the drop;
+  glass bead in Misty's home row (`design-rules.md`) that wobbles on press. Opening, it
+  stretches into a frosted drawer from the right in one ~300 ms liquid motion (a circle growing out of the drop;
   opacity only with reduced motion); a swipe right carries the drawer along and closes it.
-- Home beads: search, filter (left) and help (right) are 44 px colourless glass beads
-  in Misty's row, the nearest 20 px clear of his edge, 64 px apart; on a narrow
-  screen the left pair slides in rather than off the edge.
+- Home beads: search, filter (left), help and menu (right) are colourless glass beads
+  in Misty's row, sized and spaced by `design-rules.md`.
 - Composer: the drop springs, full size, to the talk position (centred, 58% down
   the safe height) and back home on close; the view behind fades and the field's own
   pools are veiled. His speech bubble (at most three lines) sits right above him.
@@ -42,7 +40,7 @@ or assets verbatim (check each license before borrowing an idea's implementation
   sits in the middle of the first row. The quick mixer at the top shows the poured
   feelings as overlapping drops on a pool whose colour is mixed in OKLab. The record
   type beads and then back, cancel and confirm are colourless glass beads in rows
-  below him; every target is 44 px, 64 px apart. Pouring flows the marked pool into
+  below him; every target is a 48 px bead (`design-rules.md`). Pouring flows the marked pool into
   Misty, where up to three poured colours keep swirling as small streams.
 - Kids mode: eyes that follow the pointer and a mouth whose shape follows the mood.
 - The drop is Misty, an empathetic friend and explorer of emotions. On a fresh

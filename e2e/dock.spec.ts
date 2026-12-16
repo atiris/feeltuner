@@ -74,11 +74,21 @@ test('the beads in Misty\'s row open search, filter and help', async ({ page }) 
   await page.goto('/');
   const misty = (await page.getByRole('button', { name: 'Misty' }).boundingBox())!;
   const row = misty.y + misty.height / 2;
-  for (const name of ['Find a feeling', 'Filter feelings', 'Help']) {
+  const centres: number[] = [];
+  for (const name of ['Find a feeling', 'Filter feelings', 'Help', 'Menu']) {
     const box = (await page.getByRole('button', { name, exact: true }).boundingBox())!;
-    expect(Math.abs(box.y + box.height / 2 - row)).toBeLessThan(1);
-    expect(box.width).toBe(44);
+    expect(Math.abs(box.y + box.height / 2 - row)).toBeLessThan(2);
+    expect(box.width).toBe(48);
+    expect(box.height).toBe(48);
+    centres.push(box.x + box.width / 2);
   }
+  // Five slots, symmetric around Misty: search, filter | Misty | help, menu.
+  const mid = misty.x + misty.width / 2;
+  const [search, filter, help, menu] = centres as [number, number, number, number];
+  expect(Math.abs(mid - search - (menu - mid))).toBeLessThan(2);
+  expect(Math.abs(mid - filter - (help - mid))).toBeLessThan(2);
+  expect(Math.abs(filter - search - 60)).toBeLessThan(2);
+  expect(Math.abs(menu - help - 60)).toBeLessThan(2);
 
   await page.getByRole('button', { name: 'Filter feelings' }).click();
   const dialog = page.getByRole('dialog', { name: 'New entry' });

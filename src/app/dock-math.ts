@@ -23,12 +23,12 @@ export function dockPoint(vw: number, vh: number, radius: number, safe: Insets):
   };
 }
 
-/** A bead's touch target, CSS px. */
-export const BEAD = 44;
-/** Least distance between two bead centres. */
-export const BEAD_GAP = 64;
+/** A bead's touch target, CSS px (`--bead`). */
+export const BEAD = 48;
+/** Distance between two bead centres in the row. */
+export const BEAD_GAP = 60;
 /** Clear room between Misty's edge and the nearest bead's edge. */
-const BEAD_ROOM = 20;
+const BEAD_ROOM = 16;
 /** Least room between a bead's edge and the screen edge. */
 const BEAD_EDGE = 12;
 
@@ -36,23 +36,23 @@ export interface Beads {
   search: Point;
   filter: Point;
   help: Point;
+  menu: Point;
 }
 
 /**
- * The three glass beads in Misty's row: search and filter left of him (filter nearest),
- * help right. On a narrow screen the left pair slides in toward him rather than off the
- * edge; it never comes closer to him than his radius.
+ * The four glass beads in Misty's row, mirrored around him: search, filter | Misty | help,
+ * menu. On a narrow screen the pairs slide in toward him, both sides alike, rather than
+ * off the edge.
  */
 export function beadPoints(dock: Point, radius: number, vw: number, safe: Insets): Beads {
-  const near = radius + BEAD_ROOM + BEAD / 2;
-  const least = safe.left + BEAD_EDGE + BEAD / 2;
-  const search = Math.max(dock.x - near - BEAD_GAP, least);
-  const filter = Math.max(dock.x - near, search + BEAD_GAP);
-  const help = Math.min(dock.x + near, vw - safe.right - BEAD_EDGE - BEAD / 2);
+  const reach = (safe.left + vw - safe.right) / 2 - BEAD_EDGE - BEAD / 2;
+  const near = Math.min(radius + BEAD_ROOM + BEAD / 2, reach - BEAD_GAP);
+  const at = (dx: number): Point => ({ x: dock.x + dx, y: dock.y });
   return {
-    search: { x: search, y: dock.y },
-    filter: { x: Math.min(filter, dock.x - radius - BEAD / 2), y: dock.y },
-    help: { x: help, y: dock.y },
+    search: at(-near - BEAD_GAP),
+    filter: at(-near),
+    help: at(near),
+    menu: at(near + BEAD_GAP),
   };
 }
 

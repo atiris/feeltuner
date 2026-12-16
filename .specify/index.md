@@ -8,6 +8,8 @@ WHAT and WHY of FeelTuner. Plans in `.todo/` point here; read the files a plan n
   districts, languages
 - [liquid-interaction.md](liquid-interaction.md) - the Drop, liquid field, tiers,
   visual references, mobile first
+- [design-rules.md](design-rules.md) - one design system: glass bead, home row, surfaces,
+  buttons, type, motion
 - [privacy-sharing.md](privacy-sharing.md) - profiles, guest, share levels, partner
   exchange, backup, backend seam
 - [home-and-records.md](home-and-records.md) - redesign 2026-12-16: Misty centred,
