@@ -24,7 +24,13 @@ joy to touch: the whole experience is built from living liquid, not from buttons
    no gravity sag), lightly tinted by the current mood, docked bottom-right (bottom-left
    for left-handed). Tap opens the menu; dragging it to the other side switches
    handedness at once. Reacts softly to the cursor on desktop. Kids mode: the same drop
-   with eyes and a smile.
+   with eyes and a smile. The drop has a name and a character: **Misty** (the same
+   name in English and Slovak, "on" in Slovak), an empathetic friend and explorer of
+   emotions. The first run is his introduction: he gathers from clear droplets in the
+   middle of the screen, says who he is in a speech bubble and asks to be dragged to
+   the bottom-left or bottom-right corner, his home; letting him go in a corner is the
+   choice (no button), anywhere else he floats back and asks again. Arrow keys and
+   Enter do the same, and a small Skip leaves the welcome at any time.
 2. **Tune** - progressive questions (yes / no / maybe / don't know) refine a vague
    feeling to a concrete one. Each answer pours, splits and blends colored liquid pools
    of the emotion families on screen, so the narrowing is *seen*. When a person cannot

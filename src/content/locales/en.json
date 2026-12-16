@@ -996,8 +996,6 @@
   "firstrun.next": "Next",
   "firstrun.back": "Back",
   "firstrun.done": "Let us begin",
-  "firstrun.hand.title": "Which hand holds your phone?",
-  "firstrun.hand.hint": "Hold your phone in one hand and tap the drop that is easy to reach.",
   "firstrun.hand.left": "Drop on the left",
   "firstrun.hand.right": "Drop on the right",
   "firstrun.mode.title": "Who is it for?",
@@ -1662,11 +1660,14 @@
   "pin.saved": "PIN is set",
   "profiles.pinForKids": "Set a PIN for your own profile, so a child cannot open your journal.",
   "profiles.help": "How profiles, PIN and guest mode work",
-  "firstrun.hand.title.desk": "Which side do you want the drop on?",
-  "firstrun.hand.hint.desk": "The drop waits in the corner you choose, and the menu opens from it.",
   "firstrun.city": "Your entries grow into a city, a map of where you live emotionally.",
   "firstrun.city.kid": "Your feelings build a little town.",
   "firstrun.kid.name": "The child's name (optional)",
   "firstrun.kid.hint": "A nickname is enough. With a name the child gets their own profile, and your journal stays yours: lock it with a PIN in Settings.",
-  "help.profiles": "# Profiles, PIN and guest mode\n\n## Profiles\n\nEveryone who uses this phone can have their own profile with their own journal, city and settings. Add people in Settings. A child profile is simple mode only and has no people management. On the home screen your name shows next to the drop; tap it to switch.\n\n## Logging for a child\n\nWith a child profile on the device, the children appear on home under **For the kids**. Tap a name, tap a face, and the feeling is saved in the child's own journal.\n\n## The PIN\n\nA PIN keeps a profile closed to the others on this phone. Your own PIN also locks your intimate diary. The PIN is four digits. After five wrong tries the pad waits 30 seconds.\n\n**There is no account and no server, so a forgotten PIN cannot be recovered.** Choose one you will remember. Set a PIN on your own profile before you add a child, so the child cannot open your journal.\n\n## Guest mode\n\nGuest mode is for showing the app to someone. It needs your PIN to start. The guest sees a demo person with made-up entries; your own data stays locked. Whatever the guest taps is wiped when guest mode ends, and only your PIN ends it."
+  "help.profiles": "# Profiles, PIN and guest mode\n\n## Profiles\n\nEveryone who uses this phone can have their own profile with their own journal, city and settings. Add people in Settings. A child profile is simple mode only and has no people management. On the home screen your name shows next to the drop; tap it to switch.\n\n## Logging for a child\n\nWith a child profile on the device, the children appear on home under **For the kids**. Tap a name, tap a face, and the feeling is saved in the child's own journal.\n\n## The PIN\n\nA PIN keeps a profile closed to the others on this phone. Your own PIN also locks your intimate diary. The PIN is four digits. After five wrong tries the pad waits 30 seconds.\n\n**There is no account and no server, so a forgotten PIN cannot be recovered.** Choose one you will remember. Set a PIN on your own profile before you add a child, so the child cannot open your journal.\n\n## Guest mode\n\nGuest mode is for showing the app to someone. It needs your PIN to start. The guest sees a demo person with made-up entries; your own data stays locked. Whatever the guest taps is wiped when guest mode ends, and only your PIN ends it.",
+  "misty.name": "Misty",
+  "firstrun.misty.hello": "Hi, I am Misty. I like to explore feelings, the light ones and the heavy ones, and I will be here for yours.",
+  "firstrun.misty.home": "Where should I live? Drag me to the bottom-left or bottom-right corner. You can move me any time.",
+  "firstrun.misty.home.desk": "Where should I live? Drag me to the bottom-left or bottom-right corner of the window. You can move me any time.",
+  "firstrun.misty.keys": "Arrow left or right picks a corner, Enter settles me there."
 }

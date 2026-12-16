@@ -1,19 +1,20 @@
 <script lang="ts">
-  import { t, type MessageKey } from './i18n.svelte';
+  import { t } from './i18n.svelte';
   import { dock } from './dock-state.svelte';
   import { closeFirstRun } from './first-run.svelte';
-  import { addProfile, chooseKids, chooseSide, switchProfile } from './profile-state.svelte';
+  import { gfx } from './stage.svelte';
+  import { addProfile, chooseKids, switchProfile } from './profile-state.svelte';
   import DropDot from './DropDot.svelte';
   import FaceDrop from './FaceDrop.svelte';
+  import MistyIntro from './MistyIntro.svelte';
   import Pond, { CLEAR_DROPS } from './Pond.svelte';
 
-  const STEPS = ['hand', 'mode', 'drop'] as const;
+  /** Misty arrives and is dragged home first; the cards follow while he sits in his corner. */
+  const STEPS = ['home', 'mode', 'drop'] as const;
   let step = $state(0);
   const last = $derived(step === STEPS.length - 1);
   /** The child's nickname; with one, finishing creates a child profile and leaves the owner an adult. */
   let kidName = $state('');
-  /** At a desk the drop sits on a side of the window; no hand is involved. */
-  const desk = matchMedia('(hover: hover) and (pointer: fine)').matches;
 
   async function finish(): Promise<void> {
     const name = kidName.trim();
@@ -48,70 +49,63 @@
 
 <div use:portal>
   <div class="firstrun" role="dialog" aria-modal="true" aria-label={t('firstrun.label')} data-step={STEPS[step]}>
-    <!-- The app shell is hidden while the welcome shows, so its pond floats on the bare canvas. -->
-    <div class="pond"><Pond pools={CLEAR_DROPS} testid="firstrun-pond" /></div>
+    <button class="skip" data-testid="firstrun-skip" onclick={closeFirstRun}>{t('firstrun.skip')}</button>
 
-    <div class="body">
-      <div class="card">
-        {#if STEPS[step] === 'hand'}
-          <h2>{t(desk ? 'firstrun.hand.title.desk' : 'firstrun.hand.title')}</h2>
-          <p class="hint">{t(desk ? 'firstrun.hand.hint.desk' : 'firstrun.hand.hint')}</p>
-          <p class="side" data-testid="side">{t(`firstrun.hand.${dock.side}` as MessageKey)}</p>
-        {:else if STEPS[step] === 'mode'}
-          <h2>{t('firstrun.mode.title')}</h2>
-          <div class="choices">
-            {#each [false, true] as kid (kid)}
-              <button class="choice" aria-pressed={dock.kids === kid} onclick={() => chooseKids(kid)}>
-                {#if kid}<FaceDrop concept="joy" size={84} />{:else}<DropDot concepts={['calm']} size={84} />{/if}
-                <strong>{t(kid ? 'firstrun.mode.kid' : 'firstrun.mode.adult')}</strong>
-                <span>{t(kid ? 'firstrun.mode.kid.hint' : 'firstrun.mode.adult.hint')}</span>
-              </button>
-            {/each}
-          </div>
-          {#if dock.kids}
-            <label class="kidname">
-              {t('firstrun.kid.name')}
-              <input type="text" bind:value={kidName} maxlength="30" autocomplete="off" data-testid="firstrun-kid-name" />
-            </label>
-            <p class="hint">{t('firstrun.kid.hint')}</p>
-          {/if}
-        {:else}
-          <h2>{t('firstrun.drop.title')}</h2>
-          <p class="hint">{t(dock.kids ? 'firstrun.drop.hint.kid' : 'firstrun.drop.hint')}</p>
-          <p class="hint">{t(dock.kids ? 'firstrun.city.kid' : 'firstrun.city')}</p>
-          <button
-            class="bigdrop"
-            class:kid={dock.kids}
-            aria-label={t('firstrun.drop.title')}
-            data-testid="firstrun-drop"
-            onclick={() => void finish()}
-          >
+    <MistyIntro asking={STEPS[step] === 'home'} onhome={() => (step = 1)} />
+
+    {#if STEPS[step] !== 'home'}
+      <!-- The app shell is hidden while the welcome shows, so its pond floats on the bare canvas. -->
+      <div class="pond"><Pond pools={CLEAR_DROPS} testid="firstrun-pond" /></div>
+
+      <div class="body">
+        <div class="card">
+          {#if STEPS[step] === 'mode'}
+            <h2>{t('firstrun.mode.title')}</h2>
+            <div class="choices">
+              {#each [false, true] as kid (kid)}
+                <button class="choice" aria-pressed={dock.kids === kid} onclick={() => chooseKids(kid)}>
+                  {#if kid}<FaceDrop concept="joy" size={84} />{:else}<DropDot concepts={['calm']} size={84} />{/if}
+                  <strong>{t(kid ? 'firstrun.mode.kid' : 'firstrun.mode.adult')}</strong>
+                  <span>{t(kid ? 'firstrun.mode.kid.hint' : 'firstrun.mode.adult.hint')}</span>
+                </button>
+              {/each}
+            </div>
             {#if dock.kids}
-              <span class="ring" aria-hidden="true"></span>
-              <FaceDrop concept="joy" size={128} />
-            {:else}
-              <DropDot concepts={['calm']} size={128} />
+              <label class="kidname">
+                {t('firstrun.kid.name')}
+                <input type="text" bind:value={kidName} maxlength="30" autocomplete="off" data-testid="firstrun-kid-name" />
+              </label>
+              <p class="hint">{t('firstrun.kid.hint')}</p>
             {/if}
-          </button>
-        {/if}
+          {:else}
+            <h2>{t('firstrun.drop.title')}</h2>
+            <p class="hint">{t(dock.kids ? 'firstrun.drop.hint.kid' : 'firstrun.drop.hint')}</p>
+            <p class="hint">{t(dock.kids ? 'firstrun.city.kid' : 'firstrun.city')}</p>
+            <button
+              class="bigdrop"
+              class:kid={dock.kids}
+              aria-label={t('firstrun.drop.title')}
+              data-testid="firstrun-drop"
+              onclick={() => void finish()}
+            >
+              {#if dock.kids}
+                <span class="ring" aria-hidden="true"></span>
+                <FaceDrop concept="joy" size={128} />
+              {:else}
+                <DropDot concepts={['calm']} size={128} />
+              {/if}
+            </button>
+          {/if}
+        </div>
       </div>
-    </div>
 
-    {#if STEPS[step] === 'hand'}
-      <button class="corner left" aria-label={t('firstrun.hand.left')} aria-pressed={dock.side === 'left'} onclick={() => chooseSide('left')}>
-        <DropDot concepts={['calm']} size={72} />
-      </button>
-      <button class="corner right" aria-label={t('firstrun.hand.right')} aria-pressed={dock.side === 'right'} onclick={() => chooseSide('right')}>
-        <DropDot concepts={['calm']} size={72} />
-      </button>
+      <!-- The buttons keep clear of Misty in his corner. -->
+      <nav style:--misty="{gfx.params.radius * 2 + 16}px" data-side={dock.side}>
+        <button class="btn soft" onclick={back}>{t('firstrun.back')}</button>
+        <span class="spacer"></span>
+        <button class="btn" onclick={next}>{last ? t('firstrun.done') : t('firstrun.next')}</button>
+      </nav>
     {/if}
-
-    <nav>
-      <button class="btn soft" data-testid="firstrun-skip" onclick={closeFirstRun}>{t('firstrun.skip')}</button>
-      <span class="spacer"></span>
-      {#if step > 0}<button class="btn soft" onclick={back}>{t('firstrun.back')}</button>{/if}
-      <button class="btn" onclick={next}>{last ? t('firstrun.done') : t('firstrun.next')}</button>
-    </nav>
   </div>
 </div>
 
@@ -122,7 +116,7 @@
     z-index: 80;
     display: flex;
     flex-direction: column;
-    padding: calc(var(--safe-top) + 1.5rem) calc(var(--safe-right) + var(--space)) calc(var(--safe-bottom) + var(--space))
+    padding: calc(var(--safe-top) + 3.5rem) calc(var(--safe-right) + var(--space)) calc(var(--safe-bottom) + var(--space))
       calc(var(--safe-left) + var(--space));
   }
   /* The lower half is open water: the clear drops can be dragged and tapped there. */
@@ -212,32 +206,22 @@
     border-color: var(--c-calm);
     background: color-mix(in oklab, var(--c-calm) 18%, transparent);
   }
-  .side {
-    margin: 0.5rem 0 0;
-    font-size: var(--fs-2);
-    font-weight: 600;
-  }
-  .corner {
+  /* Small and out of the way, for the whole welcome. */
+  .skip {
     position: absolute;
-    bottom: calc(var(--safe-bottom) + 5.5rem);
-    width: 5.5rem;
-    height: 5.5rem;
-    display: grid;
-    place-items: center;
-    padding: 0;
-    border-radius: 50%;
-    border: 2px solid transparent;
-    background: none;
-    cursor: pointer;
-  }
-  .corner.left {
-    left: calc(var(--safe-left) + 0.5rem);
-  }
-  .corner.right {
+    top: calc(var(--safe-top) + 0.5rem);
     right: calc(var(--safe-right) + 0.5rem);
-  }
-  .corner[aria-pressed='true'] {
-    border-color: var(--c-calm);
+    z-index: 3;
+    min-height: 2.75rem;
+    padding: 0 0.9rem;
+    font: inherit;
+    font-size: var(--fs-0);
+    color: var(--text-dim);
+    border: 0;
+    background: none;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
   }
   .bigdrop {
     position: relative;
@@ -297,6 +281,12 @@
     max-width: 32rem;
     width: 100%;
     margin: 0 auto;
+  }
+  nav[data-side='left'] {
+    padding-left: var(--misty);
+  }
+  nav[data-side='right'] {
+    padding-right: var(--misty);
   }
   .spacer {
     flex: 1;

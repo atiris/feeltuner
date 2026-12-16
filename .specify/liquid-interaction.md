@@ -32,6 +32,11 @@ or assets verbatim (check each license before borrowing an idea's implementation
   Settings) whose items bud off the drop as smaller droplets in an arc toward the
   screen center. Long-press: quick log of the last used feeling.
 - Kids mode: eyes that follow the pointer and a mouth whose shape follows the mood.
+- The drop is Misty, an empathetic friend and explorer of emotions. On a fresh
+  device he arrives as liquid: several clear droplets spread over the screen drift
+  to the center and merge into him in about two seconds. On the still tier or with
+  reduced motion he simply appears in the middle. His home corners glow softly while
+  he asks where to live.
 
 ## The liquid field
 

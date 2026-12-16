@@ -996,8 +996,6 @@
   "firstrun.next": "Ďalej",
   "firstrun.back": "Späť",
   "firstrun.done": "Poďme na to",
-  "firstrun.hand.title": "V ktorej ruke držíš telefón?",
-  "firstrun.hand.hint": "Drž telefón v jednej ruke a ťukni na kvapku, ktorú dočiahneš ľahko.",
   "firstrun.hand.left": "Kvapka vľavo",
   "firstrun.hand.right": "Kvapka vpravo",
   "firstrun.mode.title": "Pre koho to je?",
@@ -1662,11 +1660,14 @@
   "pin.saved": "PIN je nastavený",
   "profiles.pinForKids": "Nastav PIN na svoj profil, aby dieťa nemohlo otvoriť tvoj denník.",
   "profiles.help": "Ako fungujú profily, PIN a hosť",
-  "firstrun.hand.title.desk": "Na ktorej strane chceš kvapku?",
-  "firstrun.hand.hint.desk": "Kvapka čaká v rohu, ktorý si vyberieš, a z nej sa otvára ponuka.",
   "firstrun.city": "Z tvojich zápisov vyrastie mesto, mapa toho, kde citovo žiješ.",
   "firstrun.city.kid": "Z tvojich pocitov vyrastie mestečko.",
   "firstrun.kid.name": "Meno dieťaťa (nepovinné)",
   "firstrun.kid.hint": "Stačí prezývka. S menom dostane dieťa vlastný profil a tvoj denník ostane tvoj: zamkni ho PIN-om v Nastaveniach.",
-  "help.profiles": "# Profily, PIN a hosť\n\n## Profily\n\nKto telefón používa, môže mať vlastný profil s vlastným denníkom, mestom a nastaveniami. Ľudí pridáš v Nastaveniach. Detský profil má len detský režim a nespravuje ľudí. Na domovskej obrazovke vidíš pri kvapke svoje meno; ťukni naň a prepneš profil.\n\n## Zápis za dieťa\n\nKeď je v zariadení detský profil, deti sa ukážu na domovskej obrazovke pod nápisom **Za deti**. Ťukni na meno, potom na tvár a pocit sa uloží do denníka dieťaťa.\n\n## PIN\n\nPIN drží profil zatvorený pred ostatnými na tomto telefóne. Tvoj PIN zamyká aj intímny denník. PIN má štyri číslice. Po piatich zlých pokusoch čaká číselník 30 sekúnd.\n\n**Nie je tu účet ani server, takže zabudnutý PIN sa obnoviť nedá.** Vyber si taký, ktorý si zapamätáš. PIN na svoj profil nastav skôr, než pridáš dieťa, aby dieťa nemohlo otvoriť tvoj denník.\n\n## Režim hosť\n\nRežim hosť je na ukázanie aplikácie niekomu. Na spustenie treba tvoj PIN. Hosť vidí vymyslenú demo osobu s vymyslenými zápismi; tvoje dáta ostanú zamknuté. Všetko, čo hosť ťukne, sa po skončení režimu zmaže a ukončí ho len tvoj PIN."
+  "help.profiles": "# Profily, PIN a hosť\n\n## Profily\n\nKto telefón používa, môže mať vlastný profil s vlastným denníkom, mestom a nastaveniami. Ľudí pridáš v Nastaveniach. Detský profil má len detský režim a nespravuje ľudí. Na domovskej obrazovke vidíš pri kvapke svoje meno; ťukni naň a prepneš profil.\n\n## Zápis za dieťa\n\nKeď je v zariadení detský profil, deti sa ukážu na domovskej obrazovke pod nápisom **Za deti**. Ťukni na meno, potom na tvár a pocit sa uloží do denníka dieťaťa.\n\n## PIN\n\nPIN drží profil zatvorený pred ostatnými na tomto telefóne. Tvoj PIN zamyká aj intímny denník. PIN má štyri číslice. Po piatich zlých pokusoch čaká číselník 30 sekúnd.\n\n**Nie je tu účet ani server, takže zabudnutý PIN sa obnoviť nedá.** Vyber si taký, ktorý si zapamätáš. PIN na svoj profil nastav skôr, než pridáš dieťa, aby dieťa nemohlo otvoriť tvoj denník.\n\n## Režim hosť\n\nRežim hosť je na ukázanie aplikácie niekomu. Na spustenie treba tvoj PIN. Hosť vidí vymyslenú demo osobu s vymyslenými zápismi; tvoje dáta ostanú zamknuté. Všetko, čo hosť ťukne, sa po skončení režimu zmaže a ukončí ho len tvoj PIN.",
+  "misty.name": "Misty",
+  "firstrun.misty.hello": "Ahoj, ja som Misty. Rád skúmam pocity, tie ľahké aj tie ťažké, a pri tých tvojich budem s tebou.",
+  "firstrun.misty.home": "Kde mám bývať? Potiahni ma do ľavého alebo pravého dolného rohu. Presťahovať ma môžeš kedykoľvek.",
+  "firstrun.misty.home.desk": "Kde mám bývať? Potiahni ma do ľavého alebo pravého dolného rohu okna. Presťahovať ma môžeš kedykoľvek.",
+  "firstrun.misty.keys": "Šípkou doľava alebo doprava vyberieš roh, Enterom ma tam usadíš."
 }

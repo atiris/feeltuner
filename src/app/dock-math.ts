@@ -29,6 +29,18 @@ export function dockPoint(side: Side, vw: number, vh: number, radius: number, sa
   };
 }
 
+/**
+ * The home corner a drop released at (x, y) on a vw x vh screen settles in: about the
+ * outer quarter of the width and the lower third, generous by the drop's radius; null
+ * anywhere else.
+ */
+export function homeZone(x: number, y: number, vw: number, vh: number, radius: number): Side | null {
+  if (y + radius < (vh * 2) / 3) return null;
+  if (x - radius < vw / 4) return 'left';
+  if (x + radius > (vw * 3) / 4) return 'right';
+  return null;
+}
+
 /** Which side a released drop docks on: past the middle, flick velocity (px/s) included. */
 export function sideAfterRelease(x: number, vx: number, vw: number): Side {
   return x + vx * FLICK_SECONDS > vw / 2 ? 'right' : 'left';

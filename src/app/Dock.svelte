@@ -4,7 +4,7 @@
   import { currentRoute, openRoute } from './router.svelte';
   import { routeHref, shortcutKey, type Route } from './routes';
   import { currentStage, gfx } from './stage.svelte';
-  import { dock, markOpened } from './dock-state.svelte';
+  import { dock, markOpened, readSafeInsets } from './dock-state.svelte';
   import { chooseSide } from './profile-state.svelte';
   import {
     MENU_REACH,
@@ -118,22 +118,6 @@
   const eyes = $derived(eyeOffset(pointer.x - x, pointer.y - y, radius * 0.1));
 
   const reduced = (): boolean => matchMedia(REDUCED_MOTION).matches;
-
-  function readSafe(): Insets {
-    const probe = document.createElement('div');
-    probe.style.cssText =
-      'position:fixed;visibility:hidden;padding:var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left)';
-    document.body.append(probe);
-    const s = getComputedStyle(probe);
-    const insets = {
-      top: parseFloat(s.paddingTop) || 0,
-      right: parseFloat(s.paddingRight) || 0,
-      bottom: parseFloat(s.paddingBottom) || 0,
-      left: parseFloat(s.paddingLeft) || 0,
-    };
-    probe.remove();
-    return insets;
-  }
 
   const publish = (): void => {
     x = sx.x;
@@ -323,7 +307,7 @@
   }
 
   onMount(() => {
-    safe = readSafe();
+    safe = readSafeInsets();
     const home0 = dockPoint(dock.side, vw, vh, radius, safe);
     sx.x = home0.x;
     sy.x = home0.y;
@@ -333,7 +317,7 @@
     const resize = (): void => {
       vw = document.documentElement.clientWidth;
       vh = innerHeight;
-      safe = readSafe();
+      safe = readSafeInsets();
     };
     const leave = (): void => currentStage()?.pointerLeave();
     addEventListener('resize', resize);

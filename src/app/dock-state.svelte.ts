@@ -1,5 +1,22 @@
 import type { Mood } from '../domain/entry';
-import type { Side } from './dock-math';
+import type { Insets, Side } from './dock-math';
+
+/** The screen's safe-area insets in CSS px, as the theme's `--safe-*` variables resolve them. */
+export function readSafeInsets(): Insets {
+  const probe = document.createElement('div');
+  probe.style.cssText =
+    'position:fixed;visibility:hidden;padding:var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left)';
+  document.body.append(probe);
+  const s = getComputedStyle(probe);
+  const insets = {
+    top: parseFloat(s.paddingTop) || 0,
+    right: parseFloat(s.paddingRight) || 0,
+    bottom: parseFloat(s.paddingBottom) || 0,
+    left: parseFloat(s.paddingLeft) || 0,
+  };
+  probe.remove();
+  return insets;
+}
 
 const OPENED_KEY = 'feeltuner.dropOpened';
 
