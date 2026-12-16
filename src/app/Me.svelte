@@ -374,18 +374,6 @@
   .adder {
     margin-top: 0.5rem;
   }
-  input,
-  select {
-    min-height: 2.75rem;
-    min-width: 0;
-    padding: 0 0.8rem;
-    font: inherit;
-    font-size: var(--fs-0);
-    color: var(--text);
-    border-radius: 999px;
-    border: 1px solid rgb(255 255 255 / 0.22);
-    background: rgb(255 255 255 / 0.07);
-  }
   .welcome {
     display: block;
     min-height: 2.75rem;

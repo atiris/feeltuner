@@ -164,6 +164,24 @@ h3 {
   color: var(--text-dim);
 }
 
+/* A text field: a glass pill. */
+input:not([type='radio'], [type='checkbox'], [type='range'], [type='file'], [type='color']),
+select {
+  min-height: var(--tap);
+  min-width: 0;
+  padding: 0 var(--s-4);
+  border-radius: 999px;
+  border: 1px solid var(--glass-line);
+  background: var(--glass-fill);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-body);
+}
+input:disabled,
+select:disabled {
+  opacity: 0.6;
+}
+
 /* Buttons: primary is a solid pill, secondary a glass pill. */
 .btn {
   display: inline-flex;

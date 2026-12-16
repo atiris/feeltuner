@@ -727,15 +727,6 @@
     font-size: var(--fs-0);
     color: var(--text-dim);
   }
-  input:not([type='file']) {
-    font: inherit;
-    color: var(--text);
-    min-height: 2.75rem;
-    padding: 0 0.8rem;
-    border-radius: 0.9rem;
-    border: 1px solid rgb(255 255 255 / 0.2);
-    background: rgb(255 255 255 / 0.06);
-  }
   .actions {
     display: flex;
     flex-wrap: wrap;

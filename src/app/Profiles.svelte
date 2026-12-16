@@ -247,14 +247,6 @@
     font-size: var(--fs-0);
     color: var(--text-dim);
   }
-  input {
-    font: inherit;
-    color: var(--text);
-    padding: 0.7rem 0.9rem;
-    border-radius: 999px;
-    border: 1px solid rgb(255 255 255 / 0.2);
-    background: rgb(255 255 255 / 0.06);
-  }
   .btn.danger {
     color: var(--c-threat);
   }

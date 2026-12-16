@@ -296,15 +296,6 @@
     font-size: var(--fs-0);
     align-self: stretch;
   }
-  input[type='password'] {
-    min-height: 2.75rem;
-    padding: 0 0.8rem;
-    font: inherit;
-    color: var(--text);
-    border-radius: 0.8rem;
-    border: 1px solid rgb(255 255 255 / 0.3);
-    background: rgb(255 255 255 / 0.08);
-  }
   .row {
     display: flex;
     align-items: center;
