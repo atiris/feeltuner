@@ -54,15 +54,27 @@ export function clampToScreen(p: Point, vw: number, vh: number, radius: number):
   };
 }
 
+/** Stable pseudo-random value in [-1, 1) per bud index and channel. */
+const jitter = (i: number, channel: number): number => {
+  const s = Math.sin((i + 1) * 12.9898 + channel * 78.233) * 43758.5453;
+  return (s - Math.floor(s)) * 2 - 1;
+};
+
 /**
- * Centers of `count` menu buds on a quarter arc around the drop, from straight toward
- * the screen's other side up to straight up: the arc always bends toward screen center.
+ * Centers of `count` menu buds on two staggered quarter arcs around the drop (inner and
+ * outer radius alternate: a zig-zag), each nudged by a small fixed per-index jitter so
+ * the layout looks poured, not drawn. The arc runs from toward the screen's other side
+ * up to straight up and always bends toward screen center; the left side mirrors the
+ * right one exactly.
  */
 export function budPositions(side: Side, count: number, center: Point, reach = MENU_REACH): Point[] {
+  const inset = 0.1;
   return Array.from({ length: count }, (_, i) => {
-    const a = Math.PI + (count > 1 ? i / (count - 1) : 0) * (Math.PI / 2);
+    const t = count > 1 ? i / (count - 1) : 0.5;
+    const a = Math.PI + inset + t * (Math.PI / 2 - 2 * inset) + jitter(i, 0) * 0.03;
+    const r = reach * (i % 2 === 0 ? 0.85 : 1.15) + jitter(i, 1) * 6;
     const dx = Math.cos(a) * (side === 'left' ? -1 : 1);
-    return { x: center.x + dx * reach, y: center.y + Math.sin(a) * reach };
+    return { x: center.x + dx * r, y: center.y + Math.sin(a) * r };
   });
 }
 

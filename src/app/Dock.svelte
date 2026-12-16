@@ -7,7 +7,6 @@
   import { dock, markOpened, readSafeInsets } from './dock-state.svelte';
   import { chooseSide } from './profile-state.svelte';
   import {
-    MENU_REACH,
     budPositions,
     clampToScreen,
     dockPoint,
@@ -112,12 +111,12 @@
   const labelOffsets = $derived.by(() => {
     if (labelSizes.length !== ITEMS.length) return null;
     const budBoxes = buds.map((b) => ({ ...b, w: BUD_SIZE, h: BUD_SIZE }));
-    const labels = labelSizes.map(({ w, h }, i) => ({
-      bud: budBoxes[i]!,
-      dir: { x: (buds[i]!.x - home.x) / MENU_REACH, y: (buds[i]!.y - home.y) / MENU_REACH },
-      w,
-      h,
-    }));
+    const labels = labelSizes.map(({ w, h }, i) => {
+      const dx = buds[i]!.x - home.x;
+      const dy = buds[i]!.y - home.y;
+      const d = Math.hypot(dx, dy);
+      return { bud: budBoxes[i]!, dir: { x: dx / d, y: dy / d }, w, h };
+    });
     const obstacles = [...budBoxes, { ...home, w: radius * 2, h: radius * 2 }];
     return placeLabels(labels, obstacles, vw, vh).map((p, i) => ({ x: p.x - buds[i]!.x, y: p.y - buds[i]!.y }));
   });

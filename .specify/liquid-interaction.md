@@ -29,8 +29,10 @@ or assets verbatim (check each license before borrowing an idea's implementation
 - Docked bottom-right in the thumb zone (bottom-left for left-handed). Drag anywhere;
   release past the middle docks it on the other side and sets handedness.
 - Tap: the drop opens a radial liquid menu (Tune, Quick log, Journal, City, Sandbox,
-  Settings) whose items bud off the drop as smaller droplets in an arc toward the
-  screen center. Long-press: quick log of the last used feeling.
+  Settings) whose items bud off the drop one after another as smaller droplets,
+  blending into each other like mixing drops (the goo filter), in a loose zig-zag
+  (two staggered arcs, small fixed jitter, at least 64 px apart) toward the screen
+  center. Long-press: quick log of the last used feeling.
 - Kids mode: eyes that follow the pointer and a mouth whose shape follows the mood.
 - The drop is Misty, an empathetic friend and explorer of emotions. On a fresh
   device he arrives as liquid: several clear droplets spread over the screen drift

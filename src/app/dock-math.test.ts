@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import {
-  MENU_REACH,
   budPositions,
   clampToScreen,
   dockPoint,
@@ -46,11 +45,34 @@ describe('menu buds', () => {
     }
   });
 
-  it('keeps neighbours at least a thumb apart', () => {
+  it('zig-zags: every pair of buds is at least 64 px apart', () => {
     const buds = budPositions('right', 7, center);
-    for (let i = 1; i < buds.length; i++) {
-      expect(Math.hypot(buds[i]!.x - buds[i - 1]!.x, buds[i]!.y - buds[i - 1]!.y)).toBeGreaterThan(46);
+    for (let i = 0; i < buds.length; i++) {
+      for (let j = i + 1; j < buds.length; j++) {
+        expect(Math.hypot(buds[i]!.x - buds[j]!.x, buds[i]!.y - buds[j]!.y)).toBeGreaterThanOrEqual(64);
+      }
     }
+    const r = (i: number): number => Math.hypot(buds[i]!.x - center.x, buds[i]!.y - center.y);
+    expect(r(1)).toBeGreaterThan(r(0) + 40);
+    expect(r(1)).toBeGreaterThan(r(2) + 40);
+  });
+
+  it('keeps every bud fully on screen on a small phone and a desktop, both sides', () => {
+    for (const [vw, vh] of [[360, 740], [1440, 900]] as const) {
+      for (const side of ['left', 'right'] as const) {
+        const home = dockPoint(side, vw, vh, 32, NO_INSETS);
+        for (const b of budPositions(side, 7, home)) {
+          expect(b.x).toBeGreaterThanOrEqual(23);
+          expect(b.x).toBeLessThanOrEqual(vw - 23);
+          expect(b.y).toBeGreaterThanOrEqual(23);
+          expect(b.y).toBeLessThanOrEqual(vh - 23);
+        }
+      }
+    }
+  });
+
+  it('is stable between calls', () => {
+    expect(budPositions('right', 7, center)).toEqual(budPositions('right', 7, center));
   });
 
   it('mirrors for a left-hand drop', () => {
@@ -84,12 +106,10 @@ describe('kids face', () => {
     const centers = budPositions('right', 7, home);
     const buds: Box[] = centers.map((c) => ({ ...c, w: 46, h: 46 }));
     const widths = [86, 118, 100, 80, 70, 112, 104];
-    const labels = buds.map((bud, i) => ({
-      bud,
-      dir: { x: (bud.x - home.x) / MENU_REACH, y: (bud.y - home.y) / MENU_REACH },
-      w: widths[i]!,
-      h: 28,
-    }));
+    const labels = buds.map((bud, i) => {
+      const d = Math.hypot(bud.x - home.x, bud.y - home.y);
+      return { bud, dir: { x: (bud.x - home.x) / d, y: (bud.y - home.y) / d }, w: widths[i]!, h: 28 };
+    });
     const obstacles = [...buds, { ...home, w: 64, h: 64 }];
     const boxes = placeLabels(labels, obstacles, 360, 740).map((p, i) => ({ ...p, w: widths[i]!, h: 28 }));
     const hit = (a: Box, b: Box): boolean =>
