@@ -32,7 +32,10 @@ It holds what people expect in a journal app, grouped: the profile (switch, lock
 guest), record (new entry, rate the day), my overview (journal, patterns, city,
 collection), close people, help me (find a feeling, what now, sandbox), settings by
 section, and help and about. Features turned off in Fine-tuning hide their items; kid
-mode shows a short list. Why: three buds were poor and hid settings and help two levels
+mode shows a short list (profile, new entry, journal, city, collection, help). It
+closes on the scrim, Escape, a swipe right or a chosen item; the focus stays inside
+while it is open and returns to the drop. Settings items open their section of
+`#/settings` directly. Rate the day, Lock and the family list join when they exist. Why: three buds were poor and hid settings and help two levels
 deep on the profile page; a familiar grouped menu is found without learning.
 
 ## Tilt

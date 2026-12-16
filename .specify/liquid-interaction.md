@@ -25,9 +25,10 @@ or assets verbatim (check each license before borrowing an idea's implementation
 - Rests horizontally centred at the bottom, above the safe area. Drag anywhere; a
   release springs him back home with a wobble.
 - Tap: the drop opens the composer (`product.md` 3.). The menu is a
-  separate 44 px three-line button top right; its three
-  items (profile, Journal, Sandbox) drop one after another in a vertical cascade
-  below it, a round colored bud with a label beside it.
+  separate 44 px refractive glass droplet top right (Misty's rim and highlight, three
+  soft lines inside) that wobbles on press. Opening, it stretches into a frosted drawer
+  from the right in one ~300 ms liquid motion (a circle growing out of the drop;
+  opacity only with reduced motion); a swipe right carries the drawer along and closes it.
 - Home beads: search, filter (left) and help (right) are 44 px colourless glass beads
   in Misty's row, the nearest 20 px clear of his edge, 64 px apart; on a narrow
   screen the left pair slides in rather than off the edge.

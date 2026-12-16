@@ -29,7 +29,7 @@ export const journalHref = (tab: JournalTab): string => (tab === 'entries' ? '#/
 export const helpHref = (topic: string): string => `#/help/${topic}`;
 
 /** The sections of `#/settings` the menu opens directly. */
-export const SETTINGS_SECTIONS = ['look', 'language', 'reminders', 'sound', 'privacy', 'data', 'ai', 'install'] as const;
+export const SETTINGS_SECTIONS = ['look', 'language', 'reminders', 'sound', 'privacy', 'data', 'ai', 'install', 'about'] as const;
 export type SettingsSection = (typeof SETTINGS_SECTIONS)[number];
 
 /** The settings section named after `#/settings/`, else null (the page's top). */

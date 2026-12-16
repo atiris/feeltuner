@@ -48,5 +48,6 @@ describe('parseHash', () => {
     expect(settingsSection('#/settings/nope')).toBeNull();
     expect(settingsSection('#/me/data')).toBeNull();
     expect(settingsHref('data')).toBe('#/settings/data');
+    expect(settingsSection('#/settings/about')).toBe('about');
   });
 });

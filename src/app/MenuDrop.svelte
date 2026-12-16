@@ -20,7 +20,7 @@
   data-testid="menu-drop"
   bind:this={el}
   aria-label={t('menu.label')}
-  aria-haspopup="menu"
+  aria-haspopup="dialog"
   aria-expanded={expanded}
   aria-controls={controls}
   onpointerdown={() => (pressed = true)}

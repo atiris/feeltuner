@@ -1,12 +1,14 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
-  import { t, type MessageKey } from './i18n.svelte';
+  import { t } from './i18n.svelte';
   import { currentRoute, openRoute } from './router.svelte';
-  import { routeHref, shortcutKey, type Route } from './routes';
+  import { helpHref } from './routes';
   import { currentStage, gfx } from './stage.svelte';
   import { dock, readSafeInsets } from './dock-state.svelte';
-  import { OWNER_ID } from '../domain/profile';
-  import { session } from './session.svelte';
+  import { activeId } from './session.svelte';
+  import { getDb } from '../data/db';
+  import { listEntries } from '../data/entries';
+  import type { Entry } from '../domain/entry';
   import { BEAD, beadPoints, clampToScreen, dockPoint, eyeOffset, mouthPath, rubberBand, type Insets } from './dock-math';
   import { stepSpring, type SpringState } from '../gfx/spring';
   import { MISTY_SCALE } from './composer-math';
@@ -15,28 +17,7 @@
   import { chooserOf, conceptAt, conceptOfFocus, hint, type HintTarget } from './concept-hint.svelte';
   import ConceptCard from './ConceptCard.svelte';
   import MenuDrop from './MenuDrop.svelte';
-
-  /** The menu: the profile, the journal, the sandbox, top to bottom. */
-  const ITEMS: { route: Route; key: MessageKey | null; color: string; icon: string }[] = [
-    {
-      route: 'me',
-      key: null,
-      color: 'var(--c-calm)',
-      icon: 'M12 8m-3.5 0a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0M5 20c0-4 3.2-6 7-6s7 2 7 6',
-    },
-    {
-      route: 'journal',
-      key: 'nav.journal',
-      color: 'var(--c-connection)',
-      icon: 'M6 4h11a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H6zM6 4v16M10 9h5M10 13h5',
-    },
-    {
-      route: 'sandbox',
-      key: 'nav.sandbox',
-      color: 'var(--c-mixed)',
-      icon: 'M9 12m-5 0a5 5 0 1 0 10 0a5 5 0 1 0-10 0M15 12m-5 0a5 5 0 1 0 10 0a5 5 0 1 0-10 0',
-    },
-  ];
+  import MenuDrawer from './MenuDrawer.svelte';
 
   /** Glass beads in Misty's row on home: two ways into the search panel, and help. */
   const BEADS = [
@@ -45,14 +26,12 @@
     { id: 'help', key: 'nav.help', icon: 'M9.2 9a2.9 2.9 0 1 1 3.9 2.7c-.7.3-1.1.9-1.1 1.6v.7M12 17.5v.01' },
   ] as const;
 
-  /** The first item names the profile in use. */
-  const labelOf = (key: MessageKey | null): string =>
-    key ? t(key) : session.profile.id === OWNER_ID && !session.profile.name ? t('profiles.me') : session.profile.name;
-
   /** Finger travel before a press becomes a drag. */
   const DRAG_SLOP = 8;
-  /** Gap between the menu button and the screen edge, CSS px. */
+  /** Gap between the menu drop and the screen edge, CSS px. */
   const MENU_INSET = 8;
+  /** The menu drop's radius, CSS px. */
+  const MENU_RADIUS = 22;
 
   /**
    * The screen Misty lives on: the layout width and the small viewport
@@ -68,7 +47,6 @@
   let pointer = $state({ x: 0, y: 0 });
   let blink = $state(false);
   let dropButton: HTMLButtonElement | undefined = $state();
-  let menu: HTMLElement | undefined = $state();
   let menuButton: HTMLButtonElement | undefined = $state();
 
   const sx: SpringState = { x: 0, v: 0 };
@@ -230,11 +208,9 @@
     } else if (pourMarked()) navigator.vibrate?.(10);
   }
 
-  async function toggleMenu(): Promise<void> {
-    if (dock.open) return closeMenu();
-    dock.open = true;
-    await tick();
-    menu?.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
+  function toggleMenu(): void {
+    if (dock.open) closeMenu(true);
+    else dock.open = true;
   }
 
   function closeMenu(refocus = false): void {
@@ -243,28 +219,13 @@
     if (refocus) menuButton?.focus();
   }
 
-  function choose(e: MouseEvent, item: (typeof ITEMS)[number]): void {
-    if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
-    e.preventDefault();
-    closeMenu();
-    openRoute(item.route);
-  }
+  /** What now from the menu reads the latest entry's feelings; without one, its help page. */
+  let whatNow = $state<Entry | null>(null);
 
-  function menuKeys(e: KeyboardEvent): void {
-    const list = [...(menu?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])];
-    const at = list.indexOf(document.activeElement as HTMLElement);
-    const to = (i: number): void => {
-      e.preventDefault();
-      list[(i + list.length) % list.length]?.focus();
-    };
-    if (e.key === 'ArrowDown' || e.key === 'ArrowRight') to(at + 1);
-    else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') to(at - 1);
-    else if (e.key === 'Home') to(0);
-    else if (e.key === 'End') to(list.length - 1);
-    else if (e.key === 'Escape') {
-      e.preventDefault();
-      closeMenu(true);
-    }
+  async function openWhatNow(): Promise<void> {
+    const [latest] = await listEntries(await getDb(), activeId());
+    if (latest) whatNow = latest;
+    else location.hash = helpHref('what_now');
   }
 
   let card = $state<{ id: string; choose: (() => void) | null } | null>(null);
@@ -291,7 +252,6 @@
 
   function windowKeys(e: KeyboardEvent): void {
     swallowClick = false;
-    if (e.key === 'Escape' && dock.open) closeMenu(true);
     if (e.key === '?' && !card && !(e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement)) {
       const target = conceptOfFocus(document.activeElement);
       if (target) {
@@ -299,11 +259,6 @@
         openCard(target, false);
       }
     }
-  }
-
-  function menuFocusOut(e: FocusEvent): void {
-    const next = e.relatedTarget as Node | null;
-    if (next && !menu?.contains(next) && next !== menuButton) closeMenu();
   }
 
   function track(e: PointerEvent): void {
@@ -363,11 +318,7 @@
 
 <div class="probe" bind:this={probe} aria-hidden="true"></div>
 
-<div class="dock" class:open={dock.open}>
-  {#if dock.open}
-    <div class="scrim" onpointerdown={() => closeMenu()} aria-hidden="true"></div>
-  {/if}
-
+<div class="dock">
   <!-- The composer has its own controls: the menu steps aside while it is open. -->
   {#if !composer.open}
   <div
@@ -375,34 +326,7 @@
     style:top="{safe.top + MENU_INSET}px"
     style:right="{safe.right + MENU_INSET}px"
   >
-    <MenuDrop bind:el={menuButton} expanded={dock.open} controls="dock-menu" onclick={() => void toggleMenu()} />
-
-    <div
-      class="menu"
-      id="dock-menu"
-      role="menu"
-      aria-label={t('menu.label')}
-      tabindex="-1"
-      bind:this={menu}
-      onkeydown={menuKeys}
-      onfocusout={menuFocusOut}
-    >
-      {#each ITEMS as item, i (item.route)}
-        <a
-          class="item"
-          role="menuitem"
-          tabindex="-1"
-          href={routeHref(item.route)}
-          aria-current={currentRoute() === item.route ? 'page' : undefined}
-          aria-keyshortcuts={shortcutKey(item.route)}
-          style:--i={i}
-          onclick={(e) => choose(e, item)}
-        >
-          <span class="bud" style:background={item.color}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={item.icon} /></svg></span>
-          <span class="label">{labelOf(item.key)}{#if shortcutKey(item.route)}<kbd aria-hidden="true">{shortcutKey(item.route)}</kbd>{/if}</span>
-        </a>
-      {/each}
-    </div>
+    <MenuDrop bind:el={menuButton} expanded={dock.open} controls="menu-drawer" onclick={toggleMenu} />
   </div>
   {/if}
 
@@ -455,7 +379,21 @@
     {/if}
     {#if fill}<span class="plus" aria-hidden="true">+</span>{/if}
   </button>
+
+  {#if dock.open && !composer.open}
+    <MenuDrawer
+      origin={{ top: safe.top + MENU_INSET + MENU_RADIUS, right: safe.right + MENU_INSET + MENU_RADIUS }}
+      onclose={closeMenu}
+      onwhatnow={() => void openWhatNow()}
+    />
+  {/if}
 </div>
+
+{#if whatNow}
+  {#await import('./WhatNow.svelte') then { default: WhatNow }}
+    <WhatNow concepts={whatNow.feelings.map((f) => f.conceptId)} entry={whatNow} onclose={() => (whatNow = null)} />
+  {/await}
+{/if}
 
 {#if card}
   {#key card.id}
@@ -574,20 +512,9 @@
   .eyes.blink ellipse {
     transform: scaleY(0.12);
   }
-  .scrim {
-    position: absolute;
-    inset: 0;
-    pointer-events: auto;
-    background: oklch(0.1 0.02 265 / 0.25);
-  }
-
-  /* The menu button sits top right; the cascade opens below it. */
+  /* The menu drop sits top right; the drawer grows out of it. */
   .corner {
     position: absolute;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 0.6rem;
   }
   .bead {
     position: absolute;
@@ -615,85 +542,7 @@
     stroke-linecap: round;
     stroke-linejoin: round;
   }
-  .menu {
-    display: flex;
-    flex-direction: column;
-    gap: 0.6rem;
-    outline: none;
-    visibility: hidden;
-    transition: visibility 0s linear calc(var(--dur-base) + 120ms);
-  }
-  .open .menu {
-    visibility: visible;
-    transition-delay: 0s;
-  }
-  .item {
-    display: flex;
-    flex-direction: row-reverse;
-    align-items: center;
-    gap: 0.6rem;
-    min-height: 44px;
-    color: var(--text);
-    text-decoration: none;
-    pointer-events: auto;
-    -webkit-tap-highlight-color: transparent;
-    opacity: 0;
-    transform: translateY(-10px) scale(0.9);
-    transition:
-      transform var(--dur-base) var(--ease-spring) calc((2 - var(--i)) * 40ms),
-      opacity var(--dur-fast) linear calc((2 - var(--i)) * 40ms);
-  }
-  .open .item {
-    opacity: 1;
-    transform: none;
-    transition-delay: calc(var(--i) * 60ms);
-  }
-  .bud {
-    display: grid;
-    place-items: center;
-    flex: none;
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-    /* White icons with a soft dark shade read on every tint, light or deep. */
-    color: #fff;
-    background-image:
-      radial-gradient(circle at 32% 26%, rgb(255 255 255 / 0.75) 0 9%, transparent 22%),
-      radial-gradient(circle at 50% 60%, transparent 55%, rgb(255 255 255 / 0.35) 100%);
-    box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.35);
-  }
-  .bud svg {
-    filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / 0.55));
-  }
-  .item[aria-current='page'] .bud {
-    box-shadow: inset 0 0 0 2.5px var(--text);
-  }
-  .label {
-    padding: 0.2rem 0.6rem;
-    border-radius: 999px;
-    background: color-mix(in oklab, var(--ink-0) 72%, transparent);
-    font-size: var(--fs-0);
-    white-space: nowrap;
-  }
-  /* The letter shortcut shows only where a keyboard is likely. */
-  kbd {
-    display: none;
-    margin-left: 0.45rem;
-    padding: 0 0.35rem;
-    border: 1px solid rgb(255 255 255 / 0.35);
-    border-radius: 0.35rem;
-    font: inherit;
-    font-size: 0.8em;
-    color: var(--text-dim);
-  }
-  @media (pointer: fine) {
-    kbd {
-      display: inline;
-    }
-  }
-
   @media (prefers-reduced-motion: reduce) {
-    .item,
     .pupils {
       transition-duration: 0.01s !important;
       transition-delay: 0s !important;

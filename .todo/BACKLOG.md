@@ -10,7 +10,6 @@ Search before adding; an entry is worked only when it is named.
 - [P3] Leaving a fully paged journal is slow - with all 1500 rows shown (scrolled two years back), navigating away from `src/app/Journal.svelte` costs two ~125 ms long tasks on a fast desktop (unmount of ~3000 DropDot/BodyFigure); window or drop far rows (scenario 5 re-run, plan 30)
 - [P2] e2e/hint.spec.ts fails on desktop even on the unchanged baseline — the Tune hint halo is not visible while Misty is dragged onto a drop
 - [P3] Stale profile hint — `profiles.openHint` says "press and hold Misty to switch profile", but Misty has no long press (plan 44 removed it)
-- [P2] Open menu covers the home feeling drops on a phone — at 390x844 the top bud (Settings) of the cascade in `src/app/dock-math.ts` `menuLayout` lands on the "Na začiatok" drops and their labels; for plan 43's menu restructure
 - [P2] Composer search panel overlaps the arc at 390x844 - with Misty centred (plan 50) the found drops sit under `src/app/SearchPanel.svelte` and intercept its filter chips, so `e2e/composer-search.spec.ts` fails on mobile; plan 52 moves the composer, check it there (plan 46, 50)
 - [P3] Entry saved right after a full reload gets share level private - `defaultShare()` may read the profile before it has loaded; found by e2e that reloaded and logged at once.
 - [P2] Backup import accepts only en/sk as a profile language — `src/data/backup.ts` line ~134 hardcodes the codes; use the locale registry `src/content/locales` (plan 40)

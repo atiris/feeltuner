@@ -29,6 +29,7 @@
     data: 'fold-data',
     ai: 'ai-settings',
     install: 'install',
+    about: 'about',
   };
 
   // `#/settings/<section>` unfolds the section's fold and brings it into view.
@@ -82,6 +83,7 @@
     <dt>{t('settings.about.license')}</dt>
     <dd>{t('settings.about.licenseText')}</dd>
   </dl>
+  <p>{t('settings.about.notTherapy')}</p>
   <p><a href={ISSUES} target="_blank" rel="noopener noreferrer">{t('settings.about.issues')}</a></p>
 </section>
 

@@ -8,7 +8,6 @@ skipped, and the session that finishes a plan removes its line. The order here
 is prose; the runner reads dependencies and slot eligibility from each plan's
 header (`Depends on:`, `Parallel: yes`, `Touches:`).
 
-- [P1] 57-menu-drawer.md - after 50, the menu as a glass drop and a full grouped drawer
 - [P2] 51-backdrop-tilt.md - after 50, the tilt sheen lives on the new home
 - [P1] 52-talk-composer.md - after 50, the composer in the talk position
 - [P1] 53-record-kinds.md - after 52, kind field with mind, body, day

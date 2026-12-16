@@ -35,13 +35,13 @@ rewrite them.
    and "nothing logged yet". Children's drops, talk requests and help calls stay above
    it. In Misty's row sit three 44 px glass beads: search and filter on his left (they
    open the composer's search panel in that mode), help (`#/help`) on his right.
-   The **menu** is a three-line button top right; it opens a vertical cascade of three
-   items: the profile name (`#/me`), the journal (`#/journal`) and the sandbox
-   (`#/sandbox`). Why: Misty's tap is for logging, so the menu lives apart from him and
-   stays short. `#/me` holds About me,
-   Edit profile, Fine-tuning (per-profile switches for partner sharing, life areas, the
-   intimate diary, family mode, sound and reminders; each hides its UI when off), the
-   Collection, Settings and Help. The journal has tabs Entries / Patterns / City
+   The **menu** is a glass drop top right that stretches into a grouped drawer from
+   the right (`home-and-records.md`, Menu): profile, record, my overview, close people,
+   help me, settings by section (`#/settings/<section>`), help and about. Why: Misty's
+   tap is for logging, so the menu lives apart from him; a familiar grouped menu is
+   found without learning. `#/me` holds About me,
+   Edit profile and Fine-tuning (per-profile switches for partner sharing, life areas, the
+   intimate diary, family mode, sound and reminders; each hides its UI when off). The journal has tabs Entries / Patterns / City
    (`#/journal`, `#/journal/stats`, `#/journal/city`). Reacts softly to the cursor on desktop. Kids mode: the same drop
    with eyes and a smile. The drop has a name and a character: **Misty** (the same
    name in English and Slovak, "on" in Slovak), an empathetic friend and explorer of

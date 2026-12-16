@@ -1,42 +1,50 @@
 import { expect, test } from './fixtures';
 
-test('Misty rests centred, the menu button top right cascades the three places, a drag springs back', async ({ page }) => {
+test('Misty rests centred, the menu drop top right opens the grouped drawer, a drag springs back', async ({ page }) => {
   const errors: string[] = [];
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   page.on('pageerror', (e) => errors.push(e.message));
 
   await page.goto('/');
   const misty = page.getByRole('button', { name: 'Misty' });
-  const menu = page.getByRole('button', { name: 'Menu' });
+  const menu = page.getByRole('button', { name: 'Menu', exact: true });
+  const drawer = page.getByRole('dialog', { name: 'Menu' });
   const { width } = page.viewportSize()!;
   const at = (await misty.boundingBox())!;
   expect(Math.abs(at.x + at.width / 2 - width / 2)).toBeLessThan(2);
   expect((await menu.boundingBox())!.x).toBeGreaterThan(width / 2);
   await expect(menu).toHaveAttribute('aria-expanded', 'false');
 
-  // The button opens the cascade, tapping outside closes it.
+  // The drop opens the drawer with its groups; a tap on the scrim closes it.
   await menu.click();
   await expect(menu).toHaveAttribute('aria-expanded', 'true');
-  await expect(page.getByRole('menuitem')).toHaveCount(3);
-  await page.mouse.click(20, 400);
-  await expect(menu).toHaveAttribute('aria-expanded', 'false');
+  for (const group of ['Record', 'My overview', 'Help me', 'Settings', 'Help and about']) {
+    await expect(drawer.getByRole('heading', { name: group })).toBeAttached();
+  }
+  await page.mouse.click(10, 400);
+  await expect(drawer).toHaveCount(0);
 
-  // Keyboard: Enter opens, arrows move, Escape closes.
+  // Keyboard: Enter opens with the focus inside, Tab stays inside, Escape hands the focus back.
   await menu.focus();
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('menuitem').first()).toBeFocused();
-  await page.keyboard.press('ArrowDown');
-  await expect(page.getByRole('menuitem', { name: 'Journal' })).toBeFocused();
+  await expect(drawer).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(drawer.getByRole('link').first()).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(drawer.locator(':focus')).toHaveCount(1);
   await page.keyboard.press('Escape');
+  await expect(drawer).toHaveCount(0);
   await expect(menu).toBeFocused();
 
-  // Choosing an item opens its view; the journal holds the city.
+  // Choosing an item opens its view: Patterns, then Settings > Language.
   await menu.click();
-  await page.getByRole('menuitem', { name: 'Journal' }).click();
-  await expect(page).toHaveURL(/#\/journal$/);
-  await expect(page.getByRole('heading', { name: 'Journal' })).toBeVisible();
-  await page.getByRole('tab', { name: 'City' }).click();
-  await expect(page).toHaveURL(/#\/journal\/city$/);
+  await drawer.getByRole('link', { name: 'Patterns' }).click();
+  await expect(page).toHaveURL(/#\/journal\/stats$/);
+  await expect(drawer).toHaveCount(0);
+  await menu.click();
+  await drawer.getByRole('link', { name: 'Language' }).click();
+  await expect(page).toHaveURL(/#\/settings\/language$/);
+  await expect(page.getByTestId('language-picker')).toBeInViewport();
 
   // A tap on Misty opens the composer; Escape closes it.
   await page.emulateMedia({ reducedMotion: 'reduce' });
