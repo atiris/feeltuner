@@ -1480,7 +1480,7 @@
   "area.other": "Something else",
   "journal.filter.area": "Comes from",
   "stats.areas": "Where it comes from",
-  "stats.areas.row": "{n} entries, {share}% of those with an area",
+  "stats.areas.row": "Entries: {n}, {share}% of those with an area",
   "stats.areas.mood": "Mean mood: unpleasant on the left, pleasant on the right",
   "stats.areas.note": "Over the last {n} days. The bar shows the mean mood of the entries, the line below the feelings that came most often.",
   "stats.areas.empty": "When you say where a feeling comes from, this shows which parts of life carry which feelings.",
