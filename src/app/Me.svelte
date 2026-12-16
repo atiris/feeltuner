@@ -15,12 +15,23 @@
   import { chooseDayArea, chooseFeature, featureOn } from './profile-state.svelte';
   import { activeId, isGuest, session } from './session.svelte';
   import { dock } from './dock-state.svelte';
+  import { CIRCLES, PERSON_NAME_MAX, rolesOf, type Circle } from '../domain/people';
+  import { addPerson, loadPeople, people, removePerson, renamePerson } from './people-list.svelte';
 
   const ICONS = {
     home: 'M4 11l8-7 8 7M6 10v10h12V10M10 20v-6h4v6',
     person: 'M12 8m-3.5 0a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0M5 20c0-4 3.2-6 7-6s7 2 7 6',
+    people: 'M9 8m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0M3.5 19c0-3.5 2.5-5 5.5-5s5.5 1.5 5.5 5M17 9a2.5 2.5 0 1 0 0-5M17.5 14c2 .3 3.5 1.7 3.5 5',
     tune: 'M4 8h9m4 0h3M4 16h3m4 0h9M16 8m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0M8 16m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0',
   };
+
+  let newCircle = $state<Circle>('family');
+  let newName = $state('');
+  let newRole = $state('other');
+
+  async function addNew(): Promise<void> {
+    if (await addPerson(newName, newCircle, newRole)) newName = '';
+  }
 
   const dayAreas = $derived(dayAreasOf(session.profile.dayAreas));
   const name = $derived(session.profile.id === OWNER_ID && !session.profile.name ? t('profiles.me') : session.profile.name);
@@ -29,6 +40,7 @@
   let about = $state<{ count: number; frequent: string[]; district: string | null } | null>(null);
 
   onMount(() => {
+    void loadPeople();
     void (async () => {
       try {
         const entries = await listEntries(await getDb(), activeId());
@@ -118,6 +130,37 @@
         >
       {/each}
     </div>
+  </details>
+
+  <details class="row glass-card" data-testid="me-people">
+    <summary>{@render icon(ICONS.people)}{t('me.people')}</summary>
+    <p class="muted">{t('me.people.hint')}</p>
+    {#if !people.list.length}<p class="muted">{t('me.people.empty')}</p>{/if}
+    <ul class="people">
+      {#each people.list as p (p.id)}
+        <li data-person={p.id}>
+          <input
+            aria-label={t('me.people.rename')}
+            maxlength={PERSON_NAME_MAX}
+            value={p.name}
+            onchange={(e) => void renamePerson(p, e.currentTarget.value)}
+          />
+          <span class="muted">{t(`circle.role.${p.role}` as MessageKey)}</span>
+          <button type="button" class="chip" data-role="person-delete" aria-label={`${t('me.people.delete')}: ${p.name}`} onclick={() => void removePerson(p.id)}>×</button>
+        </li>
+      {/each}
+    </ul>
+    {#if people.list.length}<p class="muted">{t('me.people.deleteHint')}</p>{/if}
+    <form class="adder" onsubmit={(e) => { e.preventDefault(); void addNew(); }}>
+      <select data-role="new-circle" aria-label={t('composer.kinds')} bind:value={newCircle} onchange={() => (newRole = 'other')}>
+        {#each CIRCLES as c (c)}<option value={c}>{t(`composer.kind.${c}` as MessageKey)}</option>{/each}
+      </select>
+      <input data-role="new-name" aria-label={t('circle.name')} placeholder={t('circle.name')} maxlength={PERSON_NAME_MAX} bind:value={newName} />
+      <select data-role="new-role" aria-label={t('circle.role')} bind:value={newRole}>
+        {#each rolesOf(newCircle) as r (r)}<option value={r}>{t(`circle.role.${r}` as MessageKey)}</option>{/each}
+      </select>
+      <button type="submit" class="chip" data-role="new-save" disabled={!newName.trim()}>{t('circle.save')}</button>
+    </form>
   </details>
 
   <button type="button" class="welcome" onclick={openFirstRun}>{t('settings.welcome')}</button>
@@ -215,6 +258,36 @@
   .chip:disabled {
     cursor: default;
     opacity: 0.75;
+  }
+  .people {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    margin: 0.5rem 0;
+    padding: 0;
+    list-style: none;
+  }
+  .people li,
+  .adder {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .adder {
+    margin-top: 0.5rem;
+  }
+  input,
+  select {
+    min-height: 2.75rem;
+    min-width: 0;
+    padding: 0 0.8rem;
+    font: inherit;
+    font-size: var(--fs-0);
+    color: var(--text);
+    border-radius: 999px;
+    border: 1px solid rgb(255 255 255 / 0.22);
+    background: rgb(255 255 255 / 0.07);
   }
   .welcome {
     display: block;

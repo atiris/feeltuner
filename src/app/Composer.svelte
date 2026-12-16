@@ -11,6 +11,7 @@
     type DropRef,
     type RecordKind,
   } from '../domain/composer';
+  import { circleLogged, isCircle } from '../domain/people';
   import { withPain } from '../domain/body';
   import { dayAreasOf, hasOverall } from '../domain/day';
   import { besideMarked, BUBBLE_H, LABEL_W, MARKED_R, pickerRoom, pickerSlots } from './composer-math';
@@ -28,10 +29,11 @@
     pickSource,
     pourMarked,
   } from './composer-state.svelte';
-  import { logBody, logDay } from './record-log';
+  import { logBody, logCircle, logDay } from './record-log';
   import { session } from './session.svelte';
   import BodyRecord from './kinds/BodyRecord.svelte';
   import DayRecord from './kinds/DayRecord.svelte';
+  import PeopleRecord from './kinds/PeopleRecord.svelte';
   import DropScale from './DropScale.svelte';
   import { dock } from './dock-state.svelte';
   import { currentStage, field, gfx } from './stage.svelte';
@@ -64,17 +66,21 @@
     mind: 'M12 4c3 4 5.5 7 5.5 10a5.5 5.5 0 0 1-11 0C6.5 11 9 8 12 4z',
     body: 'M12 7.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM6 10l6 1.5 6-1.5M12 11.5V15l-3 6M12 15l3 6',
     day: 'M5 6h14v14H5zM5 10h14M9 3.5V7M15 3.5V7',
+    family: 'M4 19v-6l8-7 8 7v6zM10 19v-4h4v4',
+    around: 'M8 9m-2.5 0a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0M16.5 9.5m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0M3.5 19c0-3 2.2-4.5 4.5-4.5s4.5 1.5 4.5 4.5M14 15c.8-.4 1.6-.5 2.5-.5 2 0 4 1.2 4 4.5',
   };
 
   const audience = $derived(dock.kids ? 'kid' : 'adult');
   const geo = $derived(composerGeometry());
   const kinds = $derived(kindsOffered());
-  /** Body and day records hide the feeling picker: their own controls sit above Misty. */
-  const feelingKind = $derived(composer.kind === 'mind');
+  const circleKind = $derived(isCircle(composer.kind) ? composer.kind : null);
+  /** Body, day, family and around records hide the feeling picker: their own controls sit above Misty (a circle record's feelings step brings the picker back). */
+  const feelingKind = $derived(composer.kind === 'mind' || (circleKind !== null && composer.circle.picking));
   const dayAreas = $derived(dayAreasOf(session.profile.dayAreas));
 
   function chooseKind(kind: RecordKind): void {
     composer.kind = kind;
+    composer.circle.picking = false;
     composer.panel = null;
     mark(null);
     if (kind === 'day' && !composer.day.ratings.length) void openDay(composer.day.key);
@@ -83,7 +89,7 @@
   const hasFeeling = $derived(canConfirm(composer.poured));
   const layer = $derived(
     layerOf(composer.marked, audience, undefined, {
-      context: hasFeeling && !composer.sandbox,
+      context: hasFeeling && !composer.sandbox && composer.kind === 'mind',
       found: composer.found,
     }),
   );
@@ -168,6 +174,10 @@
   const says = $derived.by((): { say: string; ask?: string; tag?: string; chips?: string[] } => {
     const tag = composer.sandbox ? t('composer.sandbox') : '';
     if (composer.kind === 'body') return { say: msg(`composer.say.body.${composer.bodyStep}`) };
+    if (circleKind && !composer.circle.picking) {
+      const step = composer.circle.step;
+      return { say: msg(step === 'who' ? `composer.say.circle.who.${circleKind}` : `composer.say.circle.${step}`) };
+    }
     if (composer.kind === 'day') {
       // One area at a time: the first without a digit.
       const open = dayAreas.find((a) => !composer.day.ratings.some((r) => r.area === a));
@@ -471,7 +481,9 @@
       ? bodyLogged(composer.body)
       : composer.kind === 'day'
         ? hasOverall(composer.day.ratings)
-        : canConfirm(composer.poured),
+        : circleKind
+          ? circleLogged(composer.circle, entryParts(composer.poured).feelings.length)
+          : canConfirm(composer.poured),
   );
 
   /** Saves a body or day record; it has no share step, so the composer closes. */
@@ -480,6 +492,7 @@
     error = false;
     try {
       if (composer.kind === 'body') await logBody($state.snapshot(composer.body));
+      else if (circleKind) await logCircle(circleKind, $state.snapshot(composer.circle), entryParts(composer.poured).feelings);
       else await logDay(composer.day.key, $state.snapshot(composer.day.ratings));
       closeComposer();
     } catch {
@@ -491,7 +504,7 @@
 
   async function confirm(): Promise<void> {
     if (saving || !canSave || !confirmEl) return;
-    if (!feelingKind) return saveRecord();
+    if (!feelingKind || circleKind) return saveRecord();
     if (composer.sandbox) {
       composer.panel = 'meaning';
       void tick().then(() => root?.querySelector<HTMLElement>('.panel button')?.focus());
@@ -709,6 +722,8 @@
       >
         {#if composer.kind === 'body'}
           <BodyRecord onmap={() => pick({ kind: 'context', id: 'body' })} />
+        {:else if circleKind}
+          <PeopleRecord circle={circleKind} />
         {:else}
           <DayRecord areas={dayAreas} />
         {/if}

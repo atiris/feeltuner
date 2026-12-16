@@ -221,8 +221,8 @@ export const canConfirm = (list: readonly Poured[]): boolean => list.some((p) =>
 /** Takes a drop out of the poured list. */
 export const unpour = (list: readonly Poured[], ref: DropRef): Poured[] => list.filter((p) => !sameDrop(p.ref, ref));
 
-/** The record types the composer offers, in row order; plans 54 and 55 add family, around and partner. */
-export const RECORD_KINDS = ['mind', 'body', 'day'] as const satisfies readonly EntryKind[];
+/** The record types the composer offers, in row order; plan 55 adds partner. */
+export const RECORD_KINDS = ['mind', 'body', 'family', 'around', 'day'] as const satisfies readonly EntryKind[];
 export type RecordKind = (typeof RECORD_KINDS)[number];
 
 /** Kid views and the sandbox write feelings only. */

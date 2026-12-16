@@ -7,6 +7,8 @@
   import { sideOf, type Side } from './body-figure';
   import { dock } from './dock-state.svelte';
   import { areaStats, conceptTagTable, familyShares, intensityTrend, topConcepts, type Bucket } from '../domain/stats';
+  import { personAverages } from '../domain/people';
+  import { loadPeople, personName } from './people-list.svelte';
   import { DAY_VALUE_MAX, dayKeyOf, dayLines, shiftDay } from '../domain/day';
   import { conceptCss } from './drop-style';
   import { currentLang, t, type MessageKey } from './i18n.svelte';
@@ -16,10 +18,12 @@
     entries: Entry[];
     /** The day records, for a line per rated area. */
     days: Entry[];
+    /** The family and around records, for the per person averages. */
+    circles: Entry[];
     /** Too few entries for patterns: show an invitation instead. */
     sparse: boolean;
   }
-  let { entries, days, sparse }: Props = $props();
+  let { entries, days, circles, sparse }: Props = $props();
 
   const msg = (key: string): string => t(key as MessageKey);
   const W = 320;
@@ -137,6 +141,19 @@
     }));
   });
   const maxTop =$derived(Math.max(1, ...top.map((c) => c.count)));
+  /** Per person (or whole circle) the 30-day warmth and tension, once there are enough records. */
+  const peopleRows = $derived(
+    personAverages(circles, Date.now()).map((a) => {
+      const one = (v: number | undefined): string => (v === undefined ? '–' : v.toLocaleString(currentLang(), { maximumFractionDigits: 1 }));
+      return {
+        key: `${a.circle}:${a.personId ?? ''}`,
+        name: a.personId === null ? msg(`circle.whole.${a.circle}`) : (personName(a.personId) ?? t('circle.deleted')),
+        warmth: one(a.warmth),
+        tension: one(a.tension),
+      };
+    }),
+  );
+  $effect(() => void loadPeople());
 </script>
 
 {#snippet dayChart()}
@@ -160,12 +177,30 @@
   {/if}
 {/snippet}
 
+{#snippet peopleChart()}
+  {#if peopleRows.length}
+    <section data-testid="stats-people">
+      <h3>{t('stats.people')}</h3>
+      <ul class="people-lines">
+        {#each peopleRows as row (row.key)}
+          <li data-person={row.key}>
+            <span class="day-name">{row.name}</span>
+            <span>{t('stats.people.row').replace('{w}', row.warmth).replace('{t}', row.tension)}</span>
+          </li>
+        {/each}
+      </ul>
+      <p class="note">{t('stats.people.note')}</p>
+    </section>
+  {/if}
+{/snippet}
+
 {#if sparse}
   <div class="invite">
     <p>{t('stats.sparse')}</p>
     <button type="button" class="chip" onclick={openComposer}>{t('city.empty.cta')}</button>
   </div>
   {@render dayChart()}
+  {@render peopleChart()}
 {:else}
   <div class="stats">
     <div class="range" role="group" aria-label={t('stats.range')}>
@@ -184,6 +219,7 @@
     {/if}
 
     {@render dayChart()}
+    {@render peopleChart()}
 
     <section>
       <h3>{t('stats.shares')}</h3>
@@ -437,7 +473,8 @@
     font-size: 9px;
     fill: var(--text-dim);
   }
-  .day-lines {
+  .day-lines,
+  .people-lines {
     display: flex;
     flex-direction: column;
     gap: 0.4rem;
@@ -445,6 +482,12 @@
     margin: 0;
     padding: 0;
     list-style: none;
+  }
+  .people-lines li {
+    display: grid;
+    grid-template-columns: 8rem 1fr;
+    gap: 0.5rem;
+    font-size: var(--fs-0);
   }
   .day-lines li {
     display: grid;

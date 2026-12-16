@@ -58,12 +58,16 @@ export function cleanPerson(raw: unknown): Person | null {
   return newPerson(r.profileId, cleanPersonName(r.name), r.circle, String(r.role), r.id);
 }
 
+/** The questions of a family or around record, one at a time. */
+export const CIRCLE_STEPS = ['who', 'atmosphere', 'needs', 'feelings'] as const;
+export type CircleStep = (typeof CIRCLE_STEPS)[number];
+
 /** What a family or around record is being written with. */
 export interface CircleLog {
   /** The person or group; null is the whole circle. */
   personId: string | null;
   atmosphere: Atmosphere;
-  needs: readonly string[];
+  needs: string[];
 }
 
 export const emptyCircleLog = (): CircleLog => ({ personId: null, atmosphere: {}, needs: [] });

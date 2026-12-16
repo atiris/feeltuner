@@ -20,13 +20,13 @@ Touches: new `src/domain/people.ts` (+ test), `src/data/` (people store, backup)
       kid mode keeps the old set). Partner needs (romance, closeness, ...) are not
       added here: plan 55 brings them as the separate Relationship needs set
       (`.specify/wellbeing.md`).
-- [ ] `family` and `around` types in the composer row: first a person bead row (defined
+- [x] `family` and `around` types in the composer row: first a person bead row (defined
       people of that circle + "the whole family" / "people around" + "add person"
       inline), then atmosphere scales (warmth, tension, being heard, fairness; 1-5,
       each optional), what I need from them (needs), optional feelings from the picker.
-- [ ] Me page: "People" list to add, rename, delete (delete keeps entries, shows "a
+- [x] Me page: "People" list to add, rename, delete (delete keeps entries, shows "a
       deleted person").
-- [ ] Patterns: per person the average warmth and tension over the last 30 days, only
+- [x] Patterns: per person the average warmth and tension over the last 30 days, only
       with 3+ entries for that person.
 - [x] Advice (`wellbeing.md` rule 1): the rule engine input (`src/domain/support.ts`)
       gets per circle the tension trend of the last 14 days (rising = the last 3
@@ -35,7 +35,7 @@ Touches: new `src/domain/people.ts` (+ test), `src/data/` (people store, backup)
       (e.g. `say_boundary`, `talk_to_colleague`). Names never enter the input, only
       the circle; the model summary gets one line "tension rising in family|around".
       Unit test for the trend.
-- [ ] Check: people domain tests, backup round trip, e2e: add mum, log a family entry,
+- [x] Check: people domain tests, backup round trip, e2e: add mum, log a family entry,
       see it in the journal; Playwright MCP 390x844.
 
 ## Finish
@@ -53,3 +53,13 @@ to `.todo/.done/`.
   Left: composer UI (feelings via a `composer.circle.picking` toggle that shows the picker
   in place of the panel; `logCircle` in `record-log.ts`, saved private, with feelings
   through `saveRewarded`), Me people list, Patterns per person, locales, e2e + MCP check.
+
+## Done - 2026-12-16
+Shipped: `family` and `around` record types (PeopleRecord with who / air / needs / feelings steps; the
+feelings step swaps in the picker via `composer.circle.picking`, tapping a kind bead returns), `logCircle`
+(private; with feelings it earns the reward and sets the drop mood), Me "People and groups" editor
+(add, rename, delete), journal rows (person, scales, needs, feelings), Patterns per-person warmth and
+tension (3+ entries in 30 days), locales sk + en, `e2e/circle.spec.ts`; checked at 390x844 with
+screenshots. Decisions: new keys use the `circle.*`/`atmosphere.*` prefixes because `people.*` is the
+pairing screen; circle records get no context drops (source, place, note) in the picker.
+Left out for plan 17: unit tests of `logCircle`, e2e of the feelings step and of Me rename/delete.

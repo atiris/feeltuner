@@ -20,6 +20,8 @@ import { conceptLabel } from './concept-label';
   import Pond, { type PondPool } from './Pond.svelte';
   import { composer, openComposer, openDayRecord } from './composer-state.svelte';
   import { shareOut } from './share-out';
+  import { ATMOSPHERE, isCircle, type Circle } from '../domain/people';
+  import { loadPeople, personName } from './people-list.svelte';
   import { pourIntoDrop } from './stage.svelte';
   import { showToast } from './toast-state.svelte';
 
@@ -99,7 +101,10 @@ import { conceptLabel } from './concept-label';
     loaded = true;
   }
 
-  onMount(() => void load());
+  onMount(() => {
+    void load();
+    void loadPeople();
+  });
   // An entry composed while the journal is showing joins the list when the composer closes.
   let wasOpen = false;
   $effect(() => {
@@ -126,13 +131,24 @@ import { conceptLabel } from './concept-label';
   /** The life areas said for an entry, the free text standing in for "other". */
   const areaNames = (e: Entry): string =>
     (e.areas ?? []).map((a) => (a === 'other' && e.areaOther ? e.areaOther : msg(`area.${a}`))).join(', ');
-  /** The one line a body or day record shows: a day its digits, a body its energy, sleep and pain. */
+  /** A family or around record: who it is about, the scales given, the needs and the feelings. */
+  function circleParts(e: Entry, circle: Circle): string[] {
+    return [
+      e.personId ? (personName(e.personId) ?? t('circle.deleted')) : msg(`circle.whole.${circle}`),
+      ...ATMOSPHERE.flatMap((id) => (e.atmosphere?.[id] ? [`${msg(`atmosphere.${id}`)} ${e.atmosphere[id]}`] : [])),
+      ...(e.needs ?? []).map((n) => msg(`need.${n}`)),
+      ...e.feelings.map((f) => conceptLabel(f.conceptId)),
+    ];
+  }
+  /** The one line a non-feeling record shows: a day its digits, a body its energy, sleep and pain, a circle its people. */
   function recordSummary(e: Entry): string {
     const fill = (key: string, from: string, to: string | number): string => msg(key).replace(from, String(to));
     const parts =
       e.kind === 'day'
         ? (e.ratings ?? []).map((r) => `${msg(`day.area.${r.area}`)} ${r.value}`)
-        : [
+        : isCircle(e.kind)
+          ? circleParts(e, e.kind)
+          : [
             ...(e.energy !== undefined ? [fill('journal.record.energy', '{n}', e.energy)] : []),
             ...(e.sleepHours !== undefined ? [fill('journal.record.sleep', '{h}', e.sleepHours.toLocaleString(currentLang()))] : []),
             ...(e.sleepQuality !== undefined ? [fill('journal.record.sleepQuality', '{n}', e.sleepQuality)] : []),

@@ -148,7 +148,7 @@ describe('composer pour', () => {
 
 describe('composer record kinds', () => {
   it('offers body and day to adults only, outside the sandbox', () => {
-    expect(offeredKinds(false, false)).toEqual(['mind', 'body', 'day']);
+    expect(offeredKinds(false, false)).toEqual(['mind', 'body', 'family', 'around', 'day']);
     expect(offeredKinds(true, false)).toEqual(['mind']);
     expect(offeredKinds(false, true)).toEqual(['mind']);
   });
