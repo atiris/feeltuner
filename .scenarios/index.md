@@ -8,3 +8,8 @@
   event; a kid profile and a child logged by the parent; the intimate diary checked for
   leaks; needs in changing situations; a talk topic answered by the paired partner
   through the relay and by file. Not destructive; two fresh contexts, throwaway relay DB.
+- [scenario-2-couple.md](scenario-2-couple.md) - S3: a paired couple (EN and SK phones)
+  over five simulated days - conflict, distance, repair: share levels changing from
+  private to full, a help call, talk requests answered both ways, "from our position"
+  advice, an intimate diary with one entry shared on purpose, body map under stress in
+  stats. Not destructive; two fresh contexts, throwaway relay DB.
