@@ -13,3 +13,5 @@ and WHY a change was chosen or rejected; accepted points are folded into `.speci
   Slovak; audit, user voices, decision list
 - [improve-5.md](improve-5.md) - round 5: whole app: navigation, weak phones,
   accessibility, install and offline, reminders, data ownership, desktop
+- [home-layout.md](home-layout.md) - home arrangement proposal (Fable, 2026-12-16): one
+  centre axis, reading on top and doing at the bottom, composer handover; open questions Q1-Q7

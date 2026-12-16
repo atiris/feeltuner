@@ -32,13 +32,17 @@ or assets verbatim (check each license before borrowing an idea's implementation
 - Home beads: search, filter (left) and help (right) are 44 px colourless glass beads
   in Misty's row, the nearest 20 px clear of his edge, 64 px apart; on a narrow
   screen the left pair slides in rather than off the edge.
-- Composer: the drop springs ~30% of the way to the centre and to 3/4 of its size;
-  the view behind fades and the field's own pools are veiled. Every drop of a layer
-  is a field pool spilled from the marked drop beside Misty and drained back into
-  him when the layer changes, so unfolding reads as liquid budding, not buttons
-  appearing. Choices rest on arcs straight above him (labels never cover another
-  drop); back, cancel and confirm are colourless glass beads in a row below him;
-  every target is 44 px, 64 px apart. Pouring flows the marked pool into
+- Composer: the drop springs, full size, to the talk position (centred, 58% down
+  the safe height) and back home on close; the view behind fades and the field's own
+  pools are veiled. His speech bubble (at most three lines) sits right above him.
+  Every drop of a layer is a field pool spilled from the marked drop and drained back
+  into Misty when the layer changes, so unfolding reads as liquid budding, not
+  buttons appearing. Choices rest in rows above the bubble (at most 720 px wide on
+  desktop, labels never cover another drop); the marked drop (pool at most 26 px)
+  sits in the middle of the first row. The quick mixer at the top shows the poured
+  feelings as overlapping drops on a pool whose colour is mixed in OKLab. The record
+  type beads and then back, cancel and confirm are colourless glass beads in rows
+  below him; every target is 44 px, 64 px apart. Pouring flows the marked pool into
   Misty, where up to three poured colours keep swirling as small streams.
 - Kids mode: eyes that follow the pointer and a mouth whose shape follows the mood.
 - The drop is Misty, an empathetic friend and explorer of emotions. On a fresh

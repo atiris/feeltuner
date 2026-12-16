@@ -20,9 +20,8 @@ joy to touch: the whole experience is built from living liquid, not from buttons
 
 ## Core experiences (all phase one)
 
-The redesign of 2026-12-16 (`home-and-records.md`) replaces the composer's arcs and
-the separate intimate diary; where the items below differ, it wins until plans 51-57
-rewrite them.
+The redesign of 2026-12-16 (`home-and-records.md`) replaces the separate intimate
+diary; where the items below differ, it wins until plans 53-57 rewrite them.
 
 1. **The Drop** - a small, round, refractive water droplet (like real rain on glass,
    no gravity sag), lightly tinted by the current mood, resting horizontally centred at
@@ -66,23 +65,30 @@ rewrite them.
    live. The found feeling is marked in the composer, ready to pour. Two poured
    feelings that form a known "crossroad" show its own meaning when confirmed in the sandbox.
 3. **Composer** - the one way to log, on one screen over the faded view: a tap on Misty
-   glides him a little toward the middle and shrinks him, and feeling drops bud off
-   him on arcs toward the centre. The layers unfold from wide to precise: the ring of
-   ten families (kids: the core feelings in kid words), then a family's top feelings,
-   then a feeling's finer children; the tapped drop moves beside Misty with its name
-   and the layer beside it stays as faint correction drops (ring neighbours, similar
-   feelings) for a near miss. Back goes one layer up. Dragging the marked drop up or
-   down sets its strength (1-5, its size). Misty shows "+" while a feeling is marked;
-   a tap pours it into him and the ring starts over, so one entry holds several
-   feelings in the order they were poured, swirling inside him. Confirm saves the
+   glides him, full size, to the talk position (centred, a little below the middle)
+   and he says each step in a speech bubble above him ("What do you feel?", the marked
+   feeling's short meaning, "Pour it into me?", saved). Above the bubble the feeling
+   picker lays the drops out in rows, with the quick mixer and the search bead on top.
+   The layers unfold from wide to precise: the ten families (kids: the core feelings in
+   kid words), then a family's top feelings, then a feeling's finer children; the
+   tapped drop is marked in the middle of the first row and the drops beside it stay as
+   faint corrections (neighbours, similar feelings) for a near miss. A layer larger than
+   the picker pages with a "more" bead. Back goes one layer up. Dragging the marked drop
+   up or down sets its strength (1-5, its size). Misty shows "+" while a feeling is
+   marked; a tap pours it into him and the families start over, so one entry holds
+   several feelings in the order they were poured. The quick mixer shows them as
+   overlapping drops sized by strength, their colours mixed and a known blend named; a
+   tap on one takes it out. Below Misty the record type row (feelings now, more in
+   `home-and-records.md`) and one row of back / cancel / confirm. Confirm saves the
    entry, cancel drops it. Why: people who know the word log in 2-3 taps, people who
-   do not narrow it down by seeing the shades, in the same gesture; whom, where, body
-   and a note join, and the lupa finds a feeling by questions or filter.
+   do not narrow it down by seeing the shades, in the same gesture; Misty talking at
+   eye level makes logging a conversation; whom, where, body and a note join, and the
+   lupa finds a feeling by questions or filter.
 4. **Journal** - entries (one or more feelings with intensity, optional event tag, note,
    share level), pinned key events, timeline, edit and undo. Edit reaches everything
    an entry holds, the time included (never in the future), because people log late
    and fix details afterwards; a pinned entry shows its pin in the timeline.
-   The composer shows a found feeling's short meaning in its card, so a
+   Misty says a marked feeling's short meaning in his bubble, so a
    person confirms a word they understand.
 5. **My city** - "the city is me": long-term districts (zones of experience) computed
    from recent entries; moves between districts are events; stats over long time.

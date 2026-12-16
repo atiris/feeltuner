@@ -5,7 +5,7 @@
   import { districtFamily, districtHistory, dominant } from '../domain/districts';
   import type { Entry } from '../domain/entry';
   import { cityLights, rewards } from '../domain/rewards';
-  import { familyLab } from '../gfx/color';
+  import { familyLab, type Lab } from '../gfx/color';
   import { WATER } from '../gfx/field';
   import CityLights from './CityLights.svelte';
   import { dock } from './dock-state.svelte';
@@ -69,12 +69,20 @@
 
   $effect(() => {
     if (!box || !entries) return;
-    const at = measure();
-    const id = field.add(at.x, at.y, at.r, here ? familyLab(districtFamily(here)) : [...WATER], !here);
+    const lab: Lab = here ? familyLab(districtFamily(here)) : [...WATER];
+    const faint = !here;
+    // The tilt only retargets the pool (the effect below): re-adding it would also
+    // drop the veil a composer opened over home.
+    const id = untrack(() => {
+      const at = measure();
+      const added = field.add(at.x, at.y, at.r, lab, faint);
+      if (added === null) return null;
+      live = { id: added, at };
+      field.setTarget(added, at.x + shiftX, at.y + shiftY);
+      pool = at;
+      return added;
+    });
     if (id === null) return;
-    live = { id, at };
-    field.setTarget(id, at.x + shiftX, at.y + shiftY);
-    pool = at;
     currentStage()?.touchField();
     const relayout = (): void => {
       const next = measure();

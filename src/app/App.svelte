@@ -147,13 +147,10 @@
   .ui.veiled {
     visibility: hidden;
   }
-  /* The view rests under the composer, faded and out of reach. */
+  /* The view fades out under the composer, so nothing of it sits behind the picker. */
   .ui.composing {
-    opacity: 0.1;
-    filter: blur(2px);
-    transition:
-      opacity var(--dur-base) var(--ease-out),
-      filter var(--dur-base) var(--ease-out);
+    opacity: 0;
+    transition: opacity var(--dur-base) var(--ease-out);
   }
   header,
   main {

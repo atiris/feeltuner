@@ -26,7 +26,7 @@ new `src/app/QuickMixer.svelte`, `src/app/SearchPanel.svelte`, locales, `e2e/com
       one; tap one to remove it from the pour.
 - [x] Glide: Misty springs from the dock to the talk position and back on close; the
       city fades with the existing veil. Search bead moves into the picker's top row.
-- [ ] Specs rewritten; e2e composer path updated (family -> feeling -> pour -> confirm
+- [x] Specs rewritten; e2e composer path updated (family -> feeling -> pour -> confirm
       -> journal); Playwright MCP 390x844, 360x740, 1440x900; screenshots judged by a
       subagent against the spec.
 
@@ -56,3 +56,27 @@ Decisions:
 ## Finish
 `npm run check`, `npm test`, `npm run e2e` for touched specs, `git diff --check`; move
 to `.todo/.done/`.
+
+Progress (2026-12-16, session 2): bullet 5 shipped. Layout measured in the browser at
+390x844, 360x740 and 1440x900: no overlapping targets (only the intended 10 px mixer
+overlap), all 44 px, nothing off screen, desktop picker 660 px centred, cancel glides
+Misty home. The screenshot review's "corrections not beside the marked drop" was a
+misread (the first row is the one nearest Misty; sadness has no corrections); the dim
+correction labels are the spec's faint drops and keep their dark halo.
+Decisions:
+- The owner found the composer cluttered ("one on top of another"). Two causes, fixed:
+  the city pool's setup effect in `HomeCity.svelte` read the tilt, so every tilt change
+  re-added the pool unveiled under the composer (now untracked; the parallax effect
+  only retargets); and the home UI stayed at 10 % opacity with blur behind the picker,
+  now it fades fully out (`.ui.composing` opacity 0).
+- The owner asked for a Fable proposal for the home arrangement: written to
+  `.research/home-layout.md` (questions Q1-Q7 open for the owner, nothing applied).
+
+## Done - 2026-12-16
+Shipped: composer in the talk position (`composerLayout` rows, `MistySays` bubble,
+`QuickMixer`, record type row, glide to and from the dock), specs `product.md` 3. and
+`liquid-interaction.md` Composer rewritten, composer e2e on the new path, city pool and
+home ghost no longer show under the composer. Tests skipped for plan 17: unit tests of
+`MistySays`/`QuickMixer` rendering, an e2e for paging with the "more" bead and for
+removing a drop from the mixer. Left out: the home re-arrangement (proposal only, in
+`.research/home-layout.md`, waiting for the owner's answers).
