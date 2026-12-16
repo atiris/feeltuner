@@ -48,6 +48,8 @@ export interface LayerOptions {
   context?: boolean;
   /** The rest of the areas are shown behind "more". */
   moreAreas?: boolean;
+  /** Feelings the search found: the arc shows only these, and a marked one keeps the rest beside it. */
+  found?: readonly string[];
 }
 
 const contextDrop = (id: ContextId): DropRef => ({ kind: 'context', id });
@@ -140,6 +142,11 @@ function correctionsOf(ref: DropRef, aud: Audience, m: Model): DropRef[] {
 
 /** What the composer shows with `marked` beside Misty. A leaf keeps its siblings on the arc. */
 export function layerOf(marked: DropRef | null, aud: Audience, m: Model = defaultModel, opts: LayerOptions = {}): Layer {
+  const found = (opts.found ?? []).filter(visible(aud, m)).map(concept);
+  if (found.length && (!marked || (marked.kind === 'concept' && found.some((d) => sameDrop(d, marked))))) {
+    const context = !marked && opts.context ? CONTEXT_IDS.filter((id) => id !== 'more').map(contextDrop) : [];
+    return { marked, choices: [...found.filter((d) => !sameDrop(d, marked)), ...context], corrections: [] };
+  }
   if (!marked) {
     const context = opts.context ? CONTEXT_IDS.filter((id) => id !== 'more').map(contextDrop) : [];
     return { marked: null, choices: [...startDrops(aud, m), ...context], corrections: [] };

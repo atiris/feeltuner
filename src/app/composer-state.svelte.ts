@@ -1,6 +1,7 @@
 import { INTENSITY_DEFAULT } from '../domain/entry';
 import { emptyContext, pour, pourable, toggleArea, type ComposerContext, type DropRef, type Poured } from '../domain/composer';
 import type { AreaId, PlaceId } from '../domain/area';
+import type { FilterId } from '../domain/filter';
 import { composerLayout, type ComposerLayout } from './composer-math';
 import type { Insets } from './dock-math';
 import { dock, markOpened } from './dock-state.svelte';
@@ -22,7 +23,11 @@ export const composer = $state<{
   /** The rest of the areas are shown. */
   moreAreas: boolean;
   /** The overlay that is open over the arc. */
-  panel: 'body' | 'note' | null;
+  panel: 'body' | 'note' | 'search' | null;
+  /** Feelings the search found; the arc shows only these while any. */
+  found: string[];
+  /** The filter chips chosen in the search panel. */
+  filter: FilterId[];
   /** The screen Misty lives on, as the dock measures it. */
   screen: { vw: number; vh: number; safe: Insets };
 }>({
@@ -34,6 +39,8 @@ export const composer = $state<{
   context: emptyContext(),
   moreAreas: false,
   panel: null,
+  found: [],
+  filter: [],
   screen: { vw: 0, vh: 0, safe: { top: 0, right: 0, bottom: 0, left: 0 } },
 });
 
@@ -55,6 +62,8 @@ const fresh = () => ({
   context: emptyContext(),
   moreAreas: false,
   panel: null,
+  found: [],
+  filter: [],
 });
 
 /** Opens the composer over the current view; the view's pools are veiled until it closes. */

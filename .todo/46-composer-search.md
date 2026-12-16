@@ -8,18 +8,17 @@ Touches: `src/app/Composer.svelte`, `src/app/composer.svelte.ts`, `src/app/Tune.
 `src/app/tune-math.ts`, `src/domain/tune.ts`, new `src/domain/filter.ts` (+ test),
 `src/content/locales/*.json`, `.specify/product.md`.
 
-### Step 1 - Questions and filter in one panel
-- [ ] The search drop opens a bottom sheet with two tabs: **Otázky** and **Filter**.
-- [ ] Otázky: Tune's question flow (yes / no / maybe / don't know) reused without its
-      own page; the result marks that feeling in the composer (layers unfolded to it),
-      ready for the "+" on Misty. Tune's page and route go away; its liquid pools are
-      not needed (the composer shows the result).
-- [ ] Filter: toggle chips from the appraisal tags in plain words (pleasant /
-      unpleasant, calm / tense, about me / about someone / about the situation, past /
-      now / future, alone / with others). The choice drops show only the matching
-      feelings live; tapping one marks it; "+" pours it as usual.
-- [ ] Check: unit test of the filter, one e2e (filter to a feeling and pour it),
-      `npm run check`, Playwright MCP at 390x844.
+### Step 1 - Questions and filter in one panel (done)
+- [x] Search control (lupa) at `layout.search`; `SearchPanel.svelte` is a top panel (not a
+      bottom sheet) so the arc stays visible while the filter narrows it. Tabs Questions /
+      Filter; Tune engine reused; `domain/filter.ts` + test; `composer.found` feeds
+      `layerOf(..., {found})`; e2e `composer-search.spec.ts`. Unverified: look at 390x844.
+
+### Step 2 - Remove the Tune page
+- [ ] Delete `Tune.svelte`, route `tune`, its nav/hint/home links, `tune-math.ts` (+ test),
+      `e2e/tune.spec.ts` and Tune-only locale keys; fix `e2e/hint.spec.ts` and other specs
+      that visit `#/tune`; update `.specify/product.md` and the help text; look at the
+      search panel at 390x844 with the Playwright MCP.
 
 ## Finish
 `npm run check`, `npm test`, `npm run build`, `npm run e2e`, `git diff --check`; push.

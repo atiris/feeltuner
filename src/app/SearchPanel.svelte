@@ -1,0 +1,219 @@
+<script lang="ts">
+  import { Tune, maxQuestions, type DontKnow } from '../domain/tune';
+  import { FILTER_GROUPS, filterConcepts, toggleFilter, type FilterId } from '../domain/filter';
+  import type { Question } from '../domain/model';
+  import { composer, mark } from './composer-state.svelte';
+  import { dock } from './dock-state.svelte';
+  import { conceptLabel } from './concept-label';
+  import { t, type MessageKey } from './i18n.svelte';
+
+  interface Props {
+    /** Closes the panel; the found feelings stay on the arc. */
+    onclose: () => void;
+  }
+  let { onclose }: Props = $props();
+
+  const msg = (key: string): string => t(key as MessageKey);
+  const audience = $derived(dock.kids ? 'kid' : 'adult');
+
+  let tab = $state<'questions' | 'filter'>(composer.filter.length ? 'filter' : 'questions');
+
+  // ---- Questions: the Tune engine, one answer at a time.
+  // svelte-ignore state_referenced_locally
+  const tune = new Tune(audience);
+  let question = $state<Question | null>(tune.next());
+  let asked = $state(0);
+  let compare = $state<DontKnow | null>(null);
+
+  const pictureOf = (q: Question | null, i: 0 | 1): string => (q?.pictures ? msg(`picture.${q.pictures[i]}`) : '');
+
+  /** The feelings the questions led to go on the arc, the leading one marked. */
+  function show(ids: string[]): void {
+    composer.filter = [];
+    composer.found = ids;
+    mark({ kind: 'concept', id: ids[0]! });
+    onclose();
+  }
+
+  function answer(a: 'yes' | 'no' | 'maybe' | 'dont_know'): void {
+    const dk = tune.answer(a);
+    if (dk) {
+      compare = dk;
+      return;
+    }
+    asked = tune.asked;
+    if (tune.done) show(tune.result().map((c) => c.concept.id));
+    else question = tune.next();
+  }
+
+  function back(): void {
+    if (compare) compare = null;
+    else if (tune.back()) {
+      asked = tune.asked;
+      question = tune.next();
+    }
+  }
+
+  // ---- Filter: chips narrow the feelings on the arc live.
+  function toggle(id: FilterId): void {
+    composer.filter = toggleFilter(composer.filter, id);
+    composer.found = filterConcepts(composer.filter, audience).map((c) => c.id);
+    mark(null);
+  }
+</script>
+
+<div class="panel search" role="group" aria-label={t('composer.search.label')}>
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" aria-selected={tab === 'questions'} onclick={() => (tab = 'questions')}>
+      {t('composer.search.questions')}
+    </button>
+    <button type="button" role="tab" aria-selected={tab === 'filter'} onclick={() => (tab = 'filter')}>
+      {t('composer.search.filter')}
+    </button>
+    <button type="button" class="close" data-role="panel-done" aria-label={t('composer.body.done')} onclick={onclose}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" /></svg>
+    </button>
+  </div>
+
+  {#if tab === 'questions'}
+    {#if compare}
+      <p class="q">{audience === 'kid' ? t('tune.compare.hint.kid') : msg(compare.textKey)}</p>
+      <div class="chips" role="group" aria-label={t('tune.compare.title')}>
+        {#each compare.candidates as c (c.id)}
+          <button type="button" class="chip" data-role="compare" onclick={() => show([c.id])}>{conceptLabel(c.id)}</button>
+        {/each}
+        <button type="button" class="chip soft" onclick={back}>{t('tune.answer.back')}</button>
+      </div>
+    {:else if question}
+      <p class="q">{msg(`question.${question.id}.text`)}</p>
+      <p class="hint">{t('tune.step').replace('{n}', String(asked + 1)).replace('{max}', String(maxQuestions(audience)))}</p>
+      <div class="chips" role="group" aria-label={msg(`question.${question.id}.text`)}>
+        <button type="button" class="chip" onclick={() => answer('yes')}>
+          {audience === 'kid' ? pictureOf(question, 0) : t('tune.answer.yes')}
+        </button>
+        <button type="button" class="chip" onclick={() => answer('no')}>
+          {audience === 'kid' ? pictureOf(question, 1) : t('tune.answer.no')}
+        </button>
+        <button type="button" class="chip" onclick={() => answer('maybe')}>
+          {t(audience === 'kid' ? 'tune.answer.both' : 'tune.answer.maybe')}
+        </button>
+        <button type="button" class="chip soft" onclick={() => answer('dont_know')}>{t('tune.answer.dont_know')}</button>
+        <button type="button" class="chip soft" onclick={back} disabled={asked === 0}>{t('tune.answer.back')}</button>
+      </div>
+    {/if}
+  {:else}
+    <div class="groups">
+      {#each FILTER_GROUPS as g (g.id)}
+        <div class="chips" role="group" aria-label={msg(`composer.filter.${g.id}`)}>
+          {#each g.options as o (o)}
+            <button
+              type="button"
+              class="chip"
+              data-filter={o}
+              aria-pressed={composer.filter.includes(o)}
+              onclick={() => toggle(o)}
+            >
+              {msg(`composer.filter.${o}`)}
+            </button>
+          {/each}
+        </div>
+      {/each}
+    </div>
+    <p class="hint" aria-live="polite">
+      {composer.filter.length ? t('composer.filter.count').replace('{n}', String(composer.found.length)) : t('composer.filter.hint')}
+    </p>
+  {/if}
+</div>
+
+<style>
+  .search {
+    top: 0;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    gap: 0.5rem;
+    max-height: 46dvh;
+    overflow-y: auto;
+    padding: calc(var(--safe-top) + 0.6rem) calc(var(--safe-right) + var(--space)) 0.8rem calc(var(--safe-left) + var(--space));
+    border-radius: 0 0 1.4rem 1.4rem;
+  }
+  .tabs {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .tabs [role='tab'] {
+    min-height: 2.5rem;
+    padding: 0 1rem;
+    font: inherit;
+    color: var(--text);
+    border: 1px solid rgb(255 255 255 / 0.25);
+    border-radius: 999px;
+    background: transparent;
+    cursor: pointer;
+  }
+  .tabs [role='tab'][aria-selected='true'] {
+    color: var(--ink-0);
+    background: var(--text);
+  }
+  .close {
+    margin-left: auto;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    color: var(--text);
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    cursor: pointer;
+  }
+  .close svg {
+    width: 1.4rem;
+    height: 1.4rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+  .q {
+    margin: 0;
+    font-size: 1.05rem;
+  }
+  .hint {
+    margin: 0;
+    font-size: 0.8rem;
+    opacity: 0.7;
+  }
+  .groups {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .chip {
+    min-height: 2.5rem;
+    padding: 0 0.95rem;
+    font: inherit;
+    color: var(--text);
+    border: 1px solid rgb(255 255 255 / 0.3);
+    border-radius: 999px;
+    background: transparent;
+    cursor: pointer;
+  }
+  .chip.soft {
+    opacity: 0.75;
+  }
+  .chip[aria-pressed='true'] {
+    color: var(--ink-0);
+    background: var(--text);
+  }
+  .chip:disabled {
+    opacity: 0.35;
+  }
+</style>

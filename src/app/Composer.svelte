@@ -29,6 +29,7 @@
   import { logEntry, type Logged } from './quick-log';
   import BodyMap from './BodyMap.svelte';
   import ShareAfter from './ShareAfter.svelte';
+  import SearchPanel from './SearchPanel.svelte';
   import { news } from './people-news.svelte';
   import { REDUCED_MOTION } from '../gfx/tiers';
 
@@ -47,7 +48,11 @@
   /** Once a feeling is poured, the context drops join the ring. */
   const hasFeeling = $derived(canConfirm(composer.poured));
   const layer = $derived(
-    layerOf(composer.marked, audience, undefined, { context: hasFeeling, moreAreas: composer.moreAreas }),
+    layerOf(composer.marked, audience, undefined, {
+      context: hasFeeling,
+      moreAreas: composer.moreAreas,
+      found: composer.found,
+    }),
   );
 
   interface Shown {
@@ -312,9 +317,16 @@
     keyboard = vv ? Math.max(0, window.innerHeight - vv.height - vv.offsetTop) : 0;
   }
 
+  function openSearch(): void {
+    composer.panel = 'search';
+    void tick().then(() => root?.querySelector<HTMLElement>('.panel button')?.focus());
+  }
+
   function back(): void {
-    if (!composer.marked) return;
-    mark(parentDrop(composer.marked, audience));
+    const marked = composer.marked;
+    if (!marked) return;
+    // A found feeling goes back to the found drops, not up to its family.
+    mark(marked.kind === 'concept' && composer.found.includes(marked.id) ? null : parentDrop(marked, audience));
     void focusFirst();
   }
 
@@ -502,6 +514,18 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
     </button>
 
+    <button
+      type="button"
+      class="control"
+      data-role="search"
+      aria-label={t('composer.search')}
+      style:--x="{geo.search.x}px"
+      style:--y="{geo.search.y}px"
+      onclick={openSearch}
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5" /><path d="M15 15l5 5" /></svg>
+    </button>
+
     {#if chips.length}
       <ul
         class="chips"
@@ -513,7 +537,9 @@
       </ul>
     {/if}
 
-    {#if composer.panel === 'body'}
+    {#if composer.panel === 'search'}
+      <SearchPanel onclose={closePanel} />
+    {:else if composer.panel === 'body'}
       <div class="panel body" role="group" aria-label={t('composer.body.label')}>
         <BodyMap
           marks={composer.context.body}
