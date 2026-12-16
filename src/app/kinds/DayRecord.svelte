@@ -152,8 +152,7 @@
           {@const on = day.env.includes(chip)}
           <button
             type="button"
-            class="env-chip"
-            class:on
+            class="chip"
             aria-pressed={on}
             data-env={chip}
             onclick={() => (composer.day.env = toggleEnv(composer.day.env, chip))}>{msg(`env.${chip}`)}</button
@@ -168,7 +167,7 @@
         <div class="kept" data-row={row}>
           <span class="name">{msg(`day.row.${row}.name`)}</span>
           {#each textsOf(row) as text, i (i)}
-            <span class="chip" data-role="anchor-text">
+            <span class="tag" data-role="anchor-text">
               {text}
               <button type="button" aria-label={`${t('day.row.remove')}: ${text}`} onclick={() => remove(row, i)}>×</button>
             </span>
@@ -187,8 +186,8 @@
           />
         </label>
         <div class="buttons">
-          <button type="button" class="pill" data-role="anchor-add" disabled={!draft.trim()} onclick={() => add(current)}>{t('day.row.add')}</button>
-          <button type="button" class="pill" data-role="anchor-skip" onclick={() => skip(current)}>
+          <button type="button" class="btn" data-role="anchor-add" disabled={!draft.trim()} onclick={() => add(current)}>{t('day.row.add')}</button>
+          <button type="button" class="btn" data-role="anchor-skip" onclick={() => skip(current)}>
             {t(textsOf(current).length ? 'day.row.done' : 'day.row.skip')}
           </button>
         </div>
@@ -213,26 +212,6 @@
     flex-wrap: wrap;
     gap: 0.4rem;
   }
-  .env-chip {
-    min-height: 2.75rem;
-    padding: 0 0.9rem;
-    font: inherit;
-    font-size: var(--fs-0);
-    color: var(--text);
-    border-radius: 999px;
-    border: 1px solid rgb(255 255 255 / 0.22);
-    background: rgb(255 255 255 / 0.07);
-    cursor: pointer;
-  }
-  .env-chip.on {
-    color: var(--ink-0);
-    background: var(--c-calm);
-    border-color: transparent;
-  }
-  .env-chip:focus-visible {
-    outline: 2px solid var(--text);
-    outline-offset: 2px;
-  }
   .anchors {
     display: flex;
     flex-direction: column;
@@ -251,16 +230,16 @@
     flex-direction: column;
     gap: 0.25rem;
   }
-  .chip {
+  .tag {
     display: inline-flex;
     align-items: center;
     gap: 0.3rem;
     padding: 0.2rem 0.3rem 0.2rem 0.7rem;
     border-radius: 999px;
-    border: 1px solid rgb(255 255 255 / 0.22);
-    background: color-mix(in oklab, var(--ink-0) 55%, transparent);
+    border: 1px solid var(--glass-line);
+    background: var(--glass-fill);
   }
-  .chip button {
+  .tag button {
     min-width: 2rem;
     min-height: 2rem;
     padding: 0;
@@ -270,20 +249,6 @@
     border-radius: 50%;
     background: none;
     cursor: pointer;
-  }
-  .pill {
-    min-height: 2.75rem;
-    padding: 0 1.1rem;
-    font: inherit;
-    color: var(--text);
-    border: 1px solid rgb(255 255 255 / 0.3);
-    border-radius: 999px;
-    background: color-mix(in oklab, var(--ink-0) 55%, transparent);
-    cursor: pointer;
-  }
-  .pill:disabled {
-    opacity: 0.35;
-    cursor: default;
   }
   .record {
     display: flex;
@@ -374,15 +339,6 @@
     stroke: currentColor;
     stroke-width: 2;
     stroke-linejoin: round;
-  }
-  input {
-    min-height: 2.5rem;
-    padding: 0 0.9rem;
-    font: inherit;
-    color: var(--text);
-    border: 1px solid rgb(255 255 255 / 0.3);
-    border-radius: 999px;
-    background: color-mix(in oklab, var(--ink-0) 70%, transparent);
   }
   button:focus-visible {
     outline: 2px solid var(--text);
