@@ -18,21 +18,57 @@ export const nextDay = (start: number): number => {
   return new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1).getTime();
 };
 
-/** District weight at a moment: intensity-weighted feelings of earlier entries, decaying exponentially. */
-export function districtWeights(entries: readonly Entry[], at: number, m: Model = defaultModel): Map<string, number> {
-  const byId = new Map(m.concepts.map((c) => [c.id, c]));
-  const weights = new Map<string, number>();
-  for (const e of entries) {
-    if (e.time > at || e.deletedAt !== undefined) continue;
-    const decay = Math.exp(-(at - e.time) / DAY_MS / DECAY_DAYS);
-    for (const f of e.feelings) {
-      const c = byId.get(f.conceptId);
-      const d = c && districtOf(m, c);
-      if (d) weights.set(d.id, (weights.get(d.id) ?? 0) + f.intensity * decay);
+const conceptDistricts = new WeakMap<Model, Map<string, string>>();
+
+/** The district of every concept that has one, built once per model. */
+function districtsOf(m: Model): Map<string, string> {
+  let map = conceptDistricts.get(m);
+  if (!map) {
+    map = new Map();
+    for (const c of m.concepts) {
+      const d = districtOf(m, c);
+      if (d) map.set(c.id, d.id);
     }
+    conceptDistricts.set(m, map);
   }
-  return weights;
+  return map;
 }
+
+const decay = (ms: number): number => Math.exp(-ms / DAY_MS / DECAY_DAYS);
+
+/**
+ * District weights at each of the ascending moments: intensity-weighted feelings of
+ * earlier entries, decaying exponentially. One pass over the entries: the weights of
+ * one moment decay into the next, so a long history costs entries + moments, not their product.
+ */
+export function districtWeightsAt(entries: readonly Entry[], moments: readonly number[], m: Model = defaultModel): Map<string, number>[] {
+  const of = districtsOf(m);
+  const sorted = entries.filter((e) => e.deletedAt === undefined).sort((a, b) => a.time - b.time);
+  const out: Map<string, number>[] = [];
+  const weights = new Map<string, number>();
+  let i = 0;
+  let prev: number | null = null;
+  for (const at of moments) {
+    if (prev !== null) {
+      const k = decay(at - prev);
+      for (const [d, w] of weights) weights.set(d, w * k);
+    }
+    for (; i < sorted.length && sorted[i]!.time <= at; i++) {
+      const e = sorted[i]!;
+      const k = decay(at - e.time);
+      for (const f of e.feelings) {
+        const d = of.get(f.conceptId);
+        if (d) weights.set(d, (weights.get(d) ?? 0) + f.intensity * k);
+      }
+    }
+    prev = at;
+    out.push(new Map(weights));
+  }
+  return out;
+}
+
+export const districtWeights = (entries: readonly Entry[], at: number, m: Model = defaultModel): Map<string, number> =>
+  districtWeightsAt(entries, [at], m)[0]!;
 
 /** The heaviest district; the model order breaks a tie. Null without any entry. */
 export function dominant(weights: ReadonlyMap<string, number>, m: Model = defaultModel): string | null {
@@ -103,8 +139,15 @@ export function districtHistory(entries: readonly Entry[], now: number, m: Model
   let stay = '';
   let candidate: { id: string; since: number; count: number } | null = null;
   const end = dayStart(now);
-  for (let day = dayStart(Math.min(...live.map((e) => e.time))); day <= end; day = nextDay(day)) {
-    const weights = districtWeights(live, Math.min(nextDay(day) - 1, now), m);
+  const starts: number[] = [];
+  for (let day = dayStart(Math.min(...live.map((e) => e.time))); day <= end; day = nextDay(day)) starts.push(day);
+  const all = districtWeightsAt(
+    live,
+    starts.map((day) => Math.min(nextDay(day) - 1, now)),
+    m,
+  );
+  for (const [n, day] of starts.entries()) {
+    const weights = all[n]!;
     const district = dominant(weights, m);
     if (!district) continue;
     if (!stay) stay = district;

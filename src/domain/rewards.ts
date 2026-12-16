@@ -1,6 +1,6 @@
 import { areaUse, type AreaId } from './area';
 import { topConcepts } from './stats';
-import { currentDistrict, nextDay } from './districts';
+import { districtWeightsAt, dominant, nextDay } from './districts';
 import type { Entry } from './entry';
 import { dayKey } from './journal';
 import { model as defaultModel, type FamilyId, type Model } from './model';
@@ -53,20 +53,24 @@ export function rewards(entries: readonly Entry[], m: Model = defaultModel): Rew
     const key = dayKey(e.time);
     byDay.set(key, [...(byDay.get(key) ?? []), e]);
   }
-  const days: DayReward[] = [];
-  for (const [key, list] of byDay) {
+  const groups = [...byDay];
+  const ends = districtWeightsAt(
+    live,
+    groups.map(([, list]) => nextDay(list[0]!.time) - 1),
+    m,
+  );
+  const days: DayReward[] = groups.map(([key, list], i) => {
     const sums = new Map<string, number>();
     for (const e of list) for (const f of e.feelings) sums.set(f.conceptId, (sums.get(f.conceptId) ?? 0) + f.intensity);
     const tint = [...sums].map(([conceptId, weight]) => ({ conceptId, weight })).sort((a, b) => b.weight - a.weight);
-    const end = nextDay(list[0]!.time) - 1;
-    days.push({
+    return {
       key,
       tint,
       face: family.get(tint[0]!.conceptId) ?? m.families[0]!.id,
-      district: currentDistrict(live, end, m),
+      district: dominant(ends[i]!, m),
       seed: seedOf(key),
-    });
-  }
+    };
+  });
   const seen = new Set<string>();
   const blends: BlendFind[] = [];
   for (const e of live) {

@@ -3,6 +3,7 @@ import {
   currentDistrict,
   districtHistory,
   districtWeights,
+  districtWeightsAt,
   dominant,
   dropPosition,
   nextDistricts,
@@ -77,6 +78,23 @@ describe('district history', () => {
     expect(h.moves[0]!.from).toBe('storm');
     expect(h.moves[0]!.to).toBe('harbor');
     expect(h.days.at(-1)!.settled).toBe('harbor');
+  });
+
+  it('carries weights from day to day as if each day were summed afresh', () => {
+    const concepts = ['anger', 'calm', 'sadness', 'joy', 'relief', 'fear'];
+    const es = Array.from({ length: 120 }, (_, i) =>
+      entry(String(i), day(Math.floor(i / 2), 8 + (i % 2) * 6), [[concepts[(i * 7) % 6]!, 1 + (i % 5)]]),
+    );
+    const moments = Array.from({ length: 70 }, (_, n) => day(n, 23));
+    const carried = districtWeightsAt(es, moments);
+    moments.forEach((at, n) => {
+      const fresh = new Map<string, number>();
+      for (const e of es.filter((x) => x.time <= at)) {
+        for (const [d, w] of districtWeightsAt([e], [at])[0]!) fresh.set(d, (fresh.get(d) ?? 0) + w);
+      }
+      expect([...carried[n]!.keys()].sort()).toEqual([...fresh.keys()].sort());
+      for (const [d, w] of fresh) expect(carried[n]!.get(d)).toBeCloseTo(w, 9);
+    });
   });
 
   it('is empty without entries', () => {

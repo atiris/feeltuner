@@ -39,8 +39,9 @@
     r: number;
   }
 
-  let entries = $state<Entry[]>([]);
-  let events = $state<KeyEvent[]>([]);
+  /** Raw: the lists are only replaced, and a deep proxy makes every pass over a long history slow. */
+  let entries = $state.raw<Entry[]>([]);
+  let events = $state.raw<KeyEvent[]>([]);
   let loaded = $state(false);
   let failed = $state(false);
   let tab = $state<'map' | 'stats'>('map');
@@ -57,7 +58,6 @@
   const last = $derived(Math.max(0, days.length - 1));
   const at = $derived(days[Math.min(frame, last)]);
   const here = $derived(at ? dominant(at.weights) : null);
-  const total = $derived(at ? [...at.weights.values()].reduce((a, b) => a + b, 0) : 0);
   const peak = $derived(at ? Math.max(...at.weights.values()) : 0);
   const lastMove = $derived([...history.moves].reverse().find((mv) => at && mv.at <= at.day));
   const sparse = $derived(entries.length < SPARSE);
@@ -68,7 +68,8 @@
   });
 
   /** One light per logged day up to the scrubber, in the district that led it. */
-  const lights = $derived(cityLights(rewards(entries).days, at ? at.day + 86_400_000 - 1 : now));
+  const rewardDays = $derived(rewards(entries).days);
+  const lights = $derived(cityLights(rewardDays, at ? at.day + 86_400_000 - 1 : now));
   const placedLights = $derived(
     lights.flatMap((l) => {
       const s = spotOf(l.district);
@@ -101,7 +102,7 @@
     } catch {
       failed = true;
     }
-    frame = Math.max(0, districtHistory(entries, now).days.length - 1);
+    frame = Math.max(0, history.days.length - 1);
     loaded = true;
   }
 

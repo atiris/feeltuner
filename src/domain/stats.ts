@@ -42,7 +42,8 @@ function buckets(entries: readonly Entry[], bucket: Bucket): { start: number; en
   const last = bucketStart(Math.max(...all.map((e) => e.time)), bucket);
   const out: { start: number; entries: Entry[] }[] = [];
   for (let s = first; s <= last; s = nextBucket(s, bucket)) out.push({ start: s, entries: [] });
-  for (const e of all) out[out.findIndex((b) => b.start === bucketStart(e.time, bucket))]!.entries.push(e);
+  const at = new Map(out.map((b) => [b.start, b]));
+  for (const e of all) at.get(bucketStart(e.time, bucket))!.entries.push(e);
   return out;
 }
 
