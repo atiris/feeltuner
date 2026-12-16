@@ -26,11 +26,10 @@ EntrySheet, Sheet), `src/app/kinds/*`, `src/app/theme.css`, `e2e/`.
       fields still local); cards open (global `.glass-card` exists, many local card copies remain).
 - [ ] One selected state (primary look) - drop the teal and white-0.25 variants (chips done;
       toggles, tabs, Dock/menu rows, BodyMap, PinPad, Compass open).
-- [ ] Known defects, all done except the Settings last fold behind the bead row (check live,
-      bottom padding = bead row height): Me lists "Ja" twice (header card removed); Settings fold titles bigger than the page title
+- [ ] Known defects, all done (Settings last fold ends at y=699 of 844 when scrolled to the bottom, clear of the bead row): Me lists "Ja" twice (header card removed); Settings fold titles bigger than the page title
       and the last fold hidden behind the bead row (bottom padding = bead row height);
       Help topic icons of different sizes; Stats `font-size: 9px`; Journal empty state CTA
       uses another button style; People action pills wrap unevenly.
-- [ ] axe check on each page (existing helper), no new contrast failures.
+- [x] axe check on each page: hardening.spec.ts now also covers stats, collection and me; no serious violations (desktop and mobile).
 
 ## Done
