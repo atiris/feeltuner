@@ -34,7 +34,11 @@ joy to touch: the whole experience is built from living liquid, not from buttons
 3. **Quick log** - an adult who knows what they feel logs it in 2-3 taps (recent and
    frequent feelings first), done within ~10 s.
 4. **Journal** - entries (one or more feelings with intensity, optional event tag, note,
-   share level), pinned key events, timeline, edit and undo.
+   share level), pinned key events, timeline, edit and undo. Edit reaches everything
+   an entry holds, the time included (never in the future), because people log late
+   and fix details afterwards; a pinned entry shows its pin in the timeline.
+   The Tune result shows the chosen feeling's short meaning before it is saved, so a
+   person confirms a word they understand.
 5. **My city** - "the city is me": long-term districts (zones of experience) computed
    from recent entries; moves between districts are events; stats over long time.
    Adults get the metaphor explained once; kids get it as the main story.

@@ -22,6 +22,20 @@ definitions; never copy a competitor's curated content.
 - Want other languages and better body-sensation matching (Animi reviews).
 - Backup is not sync; people want both, clearly named.
 
+## Logging core facts (round 1, accessed 16 December 2026)
+
+- How We Feel added body-sensation mapping to check-ins on iOS only
+  ([blog, 2025-06-23](https://howwefeel.substack.com/p/when-sensations-speak)); CSV export
+  that re-imports on a new device and PDF export ([App Store](https://apps.apple.com/us/app/how-we-feel/id1562706384)).
+- Apple State of Mind separates a momentary emotion from a daily mood, with context
+  categories ([watchOS guide](https://support.apple.com/guide/watch/apd7de0f5610/watchos)).
+- Animi is built around alexithymia; data local unless cloud backup is on; Premium
+  USD 4.99/month or 39.99/year in the US ([App Store](https://apps.apple.com/app/id6443638345)).
+- eMoods logs one entry a day with daily extremes only ([Play](https://play.google.com/store/apps/details?id=my.tracker)).
+- Bearable stores data encrypted on its servers, not local only ([Play](https://play.google.com/store/apps/details?id=com.bearable)).
+- Review asks: edit time and details after saving, an easy-to-find second feeling in
+  one entry, an easy skip for the "reason" step (`.research/improve-1.md`).
+
 ## FeelTuner's edge
 
 Progressive narrowing made visible as liquid, mixed feelings as first-class blends,
