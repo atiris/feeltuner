@@ -11,7 +11,6 @@
   import type { Entry } from '../domain/entry';
   import { BEAD, beadPoints, clampToScreen, dockPoint, eyeOffset, mouthPath, rubberBand, type Insets } from './dock-math';
   import { stepSpring, type SpringState } from '../gfx/spring';
-  import { MISTY_SCALE } from './composer-math';
   import { composer, composerGeometry, composing, openComposer, openSearch, pourMarked } from './composer-state.svelte';
   import { pourable } from '../domain/composer';
   import { chooserOf, conceptAt, conceptOfFocus, hint, type HintTarget } from './concept-hint.svelte';
@@ -51,8 +50,6 @@
 
   const sx: SpringState = { x: 0, v: 0 };
   const sy: SpringState = { x: 0, v: 0 };
-  /** Misty's size: shrinks while the composer is open. */
-  const ss: SpringState = { x: 1, v: 0 };
   let target = { x: 0, y: 0 };
   let dragging = false;
   let grab = { x: 0, y: 0 };
@@ -67,8 +64,8 @@
   let lastFrame = 0;
 
   const radius = $derived(gfx.params.radius);
-  const hit = $derived(Math.max(radius * 2.2 * (composing() ? MISTY_SCALE : 1), 48));
-  /** While the composer is open Misty glides toward the centre. */
+  const hit = $derived(Math.max(radius * 2.2, 48));
+  /** While the composer is open Misty springs up to the talk position. */
   const home = $derived(composing() ? composerGeometry().misty : dockPoint(vw, vh, radius, safe));
   const eyes = $derived(eyeOffset(pointer.x - x, pointer.y - y, radius * 0.1));
   const beads = $derived(beadPoints(dockPoint(vw, vh, radius, safe), radius, vw, safe));
@@ -81,6 +78,8 @@
 
   /** Misty asks to be filled while a pourable drop is marked. */
   const fill = $derived(composing() && pourable(composer.marked));
+  /** A full-screen composer panel covers the talk position: Misty steps out of its way. */
+  const covered = $derived(composer.panel === 'body' || composer.panel === 'meaning');
 
   $effect(() => {
     composer.screen = { vw, vh, safe };
@@ -90,7 +89,6 @@
     x = sx.x;
     y = sy.x;
     gfx.place = { visible: true, x, y };
-    gfx.shrink = ss.x;
   };
 
   /** Spring follow: stiff while a finger holds the drop, loose and jelly once it is let go. */
@@ -100,28 +98,20 @@
     lastFrame = now;
     const k = dragging ? 520 : 120;
     const c = 2 * (dragging ? 0.85 : 0.5) * Math.sqrt(k);
-    const size = composing() ? MISTY_SCALE : 1;
     for (let i = 0; i < 4; i++) {
       stepSpring(sx, target.x, k, c, dt / 4);
       stepSpring(sy, target.y, k, c, dt / 4);
-      stepSpring(ss, size, 120, 2 * 0.6 * Math.sqrt(120), dt / 4);
       // A fling stretches only a little past the edge: the band eats the outward speed.
       const band = rubberBand({ x: sx.x, y: sy.x }, vw, vh, radius);
       if (band.x !== sx.x) [sx.x, sx.v] = [band.x, (band.x - sx.x) * sx.v > 0 ? sx.v : 0];
       if (band.y !== sy.x) [sy.x, sy.v] = [band.y, (band.y - sy.x) * sy.v > 0 ? sy.v : 0];
     }
     publish();
-    const settled =
-      Math.hypot(sx.x - target.x, sy.x - target.y) < 0.2 &&
-      Math.hypot(sx.v, sy.v) < 2 &&
-      Math.abs(ss.x - size) < 0.002 &&
-      Math.abs(ss.v) < 0.01 &&
-      !dragging;
+    const settled = Math.hypot(sx.x - target.x, sy.x - target.y) < 0.2 && Math.hypot(sx.v, sy.v) < 2 && !dragging;
     if (settled) {
       sx.x = target.x;
       sy.x = target.y;
-      ss.x = size;
-      sx.v = sy.v = ss.v = 0;
+      sx.v = sy.v = 0;
       publish();
     } else {
       raf = requestAnimationFrame(frame);
@@ -352,6 +342,7 @@
     bind:this={dropButton}
     aria-label={fill ? t('composer.pour') : t('dock.label')}
     data-fill={fill}
+    style:visibility={covered ? 'hidden' : undefined}
     class:pulse={!dock.opened}
     style:width="{hit}px"
     style:height="{hit}px"

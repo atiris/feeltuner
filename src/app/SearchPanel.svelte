@@ -129,7 +129,13 @@
 </div>
 
 <style>
+  /* Over the picker's top rows and the search bead, below Misty's bubble. */
   .search {
+    position: absolute;
+    z-index: 2;
+    display: flex;
+    touch-action: auto;
+    background: color-mix(in oklab, var(--ink-0) 88%, transparent);
     top: 0;
     left: 0;
     right: 0;

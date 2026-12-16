@@ -181,3 +181,10 @@ export function entryParts(list: readonly Poured[]): { feelings: Feeling[]; body
 }
 
 export const canConfirm = (list: readonly Poured[]): boolean => list.some((p) => p.ref.kind === 'concept');
+
+/** Takes a drop out of the poured list. */
+export const unpour = (list: readonly Poured[], ref: DropRef): Poured[] => list.filter((p) => !sameDrop(p.ref, ref));
+
+/** The record types the composer offers, in row order; plan 53 adds body, partner, family, around and day. */
+export const RECORD_KINDS = ['mind'] as const;
+export type RecordKind = (typeof RECORD_KINDS)[number];

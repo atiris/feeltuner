@@ -1,87 +1,118 @@
-import { dockPoint, type Insets, type Point } from './dock-math';
+import type { Insets, Point } from './dock-math';
 
-/** Pure geometry of the composer (plan 44): where Misty, the control drops and the arc of choices sit. */
+/** Pure geometry of the composer in the talk position (plan 52). */
 
 /** Every drop's touch target, CSS px. */
 export const TARGET = 44;
 /** Least distance between the centres of two targets. */
 export const GAP = 64;
-/** Room between two choices on one arc, and between two arcs: a drop and its label. */
-export const CHOICE_GAP = 84;
-/** How far Misty glides up from his dock toward the centre, and how much he shrinks. */
-export const MISTY_PULL = 0.3;
-export const MISTY_SCALE = 0.75;
-/** Room kept below a choice for its label (two lines), and the label's width. */
-const LABEL_ROOM = 28;
+/** A picker label's width; it hangs below its drop in up to two lines. */
 export const LABEL_W = 84;
+const LABEL_ROOM = 28;
+/** Picker steps: across, a label and a little air; up, a target, its label and air. */
+export const COL = 88;
+export const ROW = 76;
+/** Misty's height in the talk position, as a share of the safe height. */
+export const MISTY_AT = 0.58;
+/** The widest the picker grows on a large screen. */
+export const PICKER_W = 720;
+/** Misty's speech bubble zone: three lines and its padding. */
+export const BUBBLE_H = 70;
+/** A record type bead's one-line label. */
+export const KIND_LABEL_W = 62;
+const KIND_LABEL = 18;
+/** The marked drop's largest pool radius; its label hangs below that. */
+export const MARKED_R = 26;
 const EDGE = TARGET / 2 + 4;
-const MAX_ARCS = 5;
-/** The arc of choices reaches this many degrees to each side of the centre's direction. */
-const ARC_SPAN = 100;
-const DEG = Math.PI / 180;
+const AIR = 8;
 
-export interface ComposerLayout {
-  misty: Point;
-  mistyR: number;
-  /** In a row below Misty. */
-  back: Point;
-  cancel: Point;
-  confirm: Point;
-  /** On the free side, opposite the controls. */
-  search: Point;
-  /** The marked drop straight above Misty. */
-  marked: Point;
-  /** Direction from Misty to the choices: straight up, radians. */
-  aim: number;
-}
-
-interface Rect {
+export interface Rect {
   left: number;
   top: number;
   right: number;
   bottom: number;
 }
 
-const inside = (p: Point, r: Rect): boolean => p.x >= r.left && p.x <= r.right && p.y >= r.top && p.y <= r.bottom;
-const at = (c: Point, radius: number, angle: number): Point => ({
-  x: c.x + radius * Math.cos(angle),
-  y: c.y + radius * Math.sin(angle),
-});
+export interface ComposerLayout {
+  misty: Point;
+  mistyR: number;
+  /** Misty's bubble: centred on `x`, its bottom edge just above him. */
+  bubble: { x: number; bottom: number; width: number };
+  /** The quick mixer strip across the top, left of the search bead. */
+  mixer: Rect;
+  search: Point;
+  /** The marked drop: the middle of the picker's first row. */
+  marked: Point;
+  /** The picker's rows, from the first (nearest Misty) up. */
+  rows: number[];
+  /** Centre and width of the picker. */
+  picker: { x: number; width: number };
+  /** The record type beads below Misty, in list order. */
+  kinds: Point[];
+  /** In one row under the record types. */
+  back: Point;
+  cancel: Point;
+  confirm: Point;
+}
 
-const screenRect = (vw: number, vh: number, safe: Insets, below = 0): Rect => ({
-  left: safe.left + EDGE,
-  top: safe.top + EDGE,
-  right: vw - safe.right - EDGE,
-  bottom: vh - safe.bottom - EDGE - below,
-});
+/** `n` centres `step` apart around `x`. */
+const across = (x: number, n: number, step: number): number[] =>
+  Array.from({ length: n }, (_, i) => x + (i - (n - 1) / 2) * step);
+
+/** How many drops of `step` fit across `width` with the edge room kept. */
+const fit = (width: number, step: number): number => Math.max(1, Math.floor((width - 2 * EDGE) / step) + 1);
 
 /**
- * Misty glides up from his dock toward the centre; the choices arc above him, the
- * controls sit in a row below him. Plan 52 replaces this with the talk position.
+ * The talk position: Misty centred at 58 % of the safe height, his bubble above him,
+ * the feeling picker in rows above that up to the mixer strip and the search bead at
+ * the top; below him the record types (`kinds` beads, in balanced rows) and one row of
+ * back, cancel and confirm.
  */
-export function composerLayout(vw: number, vh: number, radius: number, safe: Insets): ComposerLayout {
-  const home = dockPoint(vw, vh, radius, safe);
-  const centre = { x: (safe.left + vw - safe.right) / 2, y: (safe.top + vh - safe.bottom) / 2 };
-  const misty = { x: home.x, y: home.y + (centre.y - home.y) * MISTY_PULL };
-  const mistyR = radius * MISTY_SCALE;
-  const ring = Math.max(mistyR + TARGET / 2 + 20, GAP);
-  const rect = screenRect(vw, vh, safe);
-  const row = Math.min(misty.y + ring, rect.bottom);
-  const back = { x: misty.x - GAP, y: row };
-  const cancel = { x: misty.x, y: row };
-  const confirm = { x: misty.x + GAP, y: row };
-  const aim = -Math.PI / 2;
-  const marked = at(misty, ring, aim);
-  // The free side: the spot on the ring farthest from the controls and the marked drop.
-  const taken = [back, cancel, confirm, marked];
-  let search = marked;
-  let room = -1;
-  for (let d = 0; d < 360; d++) {
-    const p = at(misty, ring, d * DEG);
-    const near = Math.min(...taken.map((q) => Math.hypot(p.x - q.x, p.y - q.y)));
-    if (inside(p, rect) && near > room) [search, room] = [p, near];
+export function composerLayout(vw: number, vh: number, radius: number, safe: Insets, kinds = 1): ComposerLayout {
+  const left = safe.left;
+  const right = vw - safe.right;
+  const top = safe.top;
+  const bottom = vh - safe.bottom;
+  const cx = (left + right) / 2;
+  const misty = { x: cx, y: top + (bottom - top) * MISTY_AT };
+  const width = Math.min(right - left, PICKER_W);
+
+  const bubbleBottom = misty.y - radius - 6;
+  const bubble = { x: cx, bottom: bubbleBottom, width: Math.min(width - 2 * AIR, 360) };
+
+  const strip = top + EDGE;
+  const search = { x: cx + width / 2 - EDGE, y: strip };
+  const mixer = { left: cx - width / 2 + AIR, top: strip - TARGET / 2, right: search.x - TARGET / 2 - AIR, bottom: strip + TARGET / 2 };
+
+  // The first row's label (the marked drop's at full strength) clears the bubble; the last row stays a gap below the strip.
+  const rows: number[] = [];
+  for (let y = bubbleBottom - BUBBLE_H - AIR / 2 - MARKED_R - 2 - LABEL_ROOM; y >= strip + GAP; y -= ROW) rows.push(y);
+
+  const perRow = fit(right - left, GAP);
+  const kindRows = Math.ceil(kinds / perRow);
+  const inRow = Math.ceil(kinds / kindRows);
+  const kindPoints: Point[] = [];
+  let y = misty.y + radius + AIR + TARGET / 2;
+  for (let r = 0; r < kindRows; r++, y += TARGET + KIND_LABEL + AIR) {
+    const n = Math.min(inRow, kinds - kindPoints.length);
+    kindPoints.push(...across(cx, n, GAP).map((x) => ({ x, y })));
   }
-  return { misty, mistyR, back, cancel, confirm, search, marked, aim };
+  const row = Math.min(y, bottom - EDGE);
+
+  return {
+    misty,
+    mistyR: radius,
+    bubble,
+    mixer,
+    search,
+    marked: { x: cx, y: rows[0] ?? bubbleBottom - BUBBLE_H },
+    rows,
+    picker: { x: cx, width },
+    kinds: kindPoints,
+    back: { x: cx - GAP, y: row },
+    cancel: { x: cx, y: row },
+    confirm: { x: cx + GAP, y: row },
+  };
 }
 
 /** What a choice at `p` covers: its target and the label hanging below it. */
@@ -97,49 +128,32 @@ const meets = (a: Rect, b: Rect): boolean => a.left < b.right && b.left < a.righ
 /** Whether two choices, labels included, run into each other. */
 export const collide = (p: Point, q: Point): boolean => footprint(p).some((a) => footprint(q).some((b) => meets(a, b)));
 
-/**
- * Resting spots of `n` choice drops (corrections included, at the ends): arcs around
- * Misty toward the centre, the nearest arc filled first from the middle out, each spot
- * clear of the screen edges, of every other target, and with its label clear of the
- * choices on the inner arcs.
- */
-export function arcSlots(n: number, layout: ComposerLayout, vw: number, vh: number, safe: Insets): Point[] {
-  const rect = screenRect(vw, vh, safe, LABEL_ROOM);
-  const { misty, aim } = layout;
-  const fixed = [layout.back, layout.cancel, layout.confirm, layout.search, layout.marked];
+/** Spots beside the marked drop in the first row, nearest first, alternating sides. */
+export function besideMarked(layout: ComposerLayout): Point[] {
+  const { marked, picker } = layout;
   const out: Point[] = [];
-  const clear = (p: Point): boolean =>
-    inside(p, rect) &&
-    Math.hypot(p.x - misty.x, p.y - misty.y) >= layout.mistyR + GAP &&
-    fixed.every((f) => Math.hypot(p.x - f.x, p.y - f.y) >= CHOICE_GAP) &&
-    out.every((q) => !collide(p, q));
-  const base = Math.hypot(layout.marked.x - misty.x, layout.marked.y - misty.y) + CHOICE_GAP;
-  for (let k = 0; k < MAX_ARCS && out.length < n; k++) {
-    const radius = base + k * CHOICE_GAP;
-    // The run of free angles through `aim`, else the longest one, within the wide arc.
-    const through = (r: [number, number]): boolean => r[0] <= 0 && r[1] >= 0;
-    let best: [number, number] | null = null;
-    let run: [number, number] | null = null;
-    for (let d = -ARC_SPAN; d <= ARC_SPAN; d++) {
-      if (clear(at(misty, radius, aim + d * DEG))) {
-        run = run ? [run[0], d] : [d, d];
-        const longer = !best || run[1] - run[0] > best[1] - best[0];
-        if (!best || (through(run) && (through(best) || longer)) || (!through(best) && longer)) best = [...run];
-      } else run = null;
-    }
-    if (!best) continue;
-    const [lo, hi] = best;
-    const mid = (lo + hi) / 2;
-    const spread = (fit: number, step: number): Point[] =>
-      Array.from({ length: fit }, (_, i) => at(misty, radius, aim + (mid + (i - (fit - 1) / 2) * step) * DEG));
-    // Neighbours on one arc are a chord apart, wider where a label would hang onto the next drop.
-    let step = (2 * Math.asin(Math.min(1, CHOICE_GAP / 2 / radius))) / DEG;
-    let pts = spread(Math.min(n - out.length, Math.floor((hi - lo) / step) + 1), step);
-    while (pts.some((p, i) => i > 0 && collide(pts[i - 1]!, p))) {
-      step += 1;
-      pts = spread(Math.min(n - out.length, Math.floor((hi - lo) / step) + 1), step);
-    }
-    out.push(...pts);
+  for (let k = 1; marked.x + k * COL <= picker.x + picker.width / 2 - EDGE; k++)
+    out.push({ x: marked.x - k * COL, y: marked.y }, { x: marked.x + k * COL, y: marked.y });
+  return out;
+}
+
+/** How many choices the picker holds: every row, or all but the first while a drop is marked. */
+export function pickerRoom(layout: ComposerLayout, marked: boolean): number {
+  return (layout.rows.length - (marked ? 1 : 0)) * fit(layout.picker.width, COL);
+}
+
+/**
+ * Resting spots of `n` choices (at most `pickerRoom`): rows from the first up (the first
+ * left to the marked drop and its corrections while one is marked), full rows of
+ * `fit` columns, the last row centred.
+ */
+export function pickerSlots(layout: ComposerLayout, n: number, marked: boolean): Point[] {
+  const cols = fit(layout.picker.width, COL);
+  const out: Point[] = [];
+  for (const y of layout.rows.slice(marked ? 1 : 0)) {
+    const k = Math.min(cols, n - out.length);
+    if (k <= 0) break;
+    out.push(...across(layout.picker.x, k, COL).map((x) => ({ x, y })));
   }
   return out;
 }

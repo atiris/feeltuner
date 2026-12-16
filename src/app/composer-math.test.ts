@@ -1,63 +1,83 @@
 import { describe, expect, it } from 'vitest';
-import { arcSlots, collide, composerLayout, GAP, MISTY_PULL, MISTY_SCALE, TARGET } from './composer-math';
-import { dockPoint, type Point } from './dock-math';
+import {
+  besideMarked,
+  BUBBLE_H,
+  collide,
+  composerLayout,
+  GAP,
+  MISTY_AT,
+  PICKER_W,
+  pickerRoom,
+  pickerSlots,
+  TARGET,
+} from './composer-math';
+import type { Point } from './dock-math';
 
 const SAFE = { top: 0, right: 0, bottom: 0, left: 0 };
 const RADIUS = 50;
 const SCREENS: [number, number][] = [
-  [360, 640],
+  [360, 740],
   [390, 844],
   [1440, 900],
 ];
-/** The start ring (10) with two corrections: the most drops a layer shows. */
-const MOST = 12;
+/** The record types plan 53 brings. */
+const KINDS = 6;
 
 describe.each(SCREENS)('composer layout at %ix%i', (vw, vh) => {
-  {
-    const layout = composerLayout(vw, vh, RADIUS, SAFE);
-    const slots = arcSlots(MOST, layout, vw, vh, SAFE);
-    const targets: Point[] = [layout.back, layout.cancel, layout.confirm, layout.search, layout.marked, ...slots];
+  const layout = composerLayout(vw, vh, RADIUS, SAFE, KINDS);
+  const free = pickerSlots(layout, pickerRoom(layout, false), false);
+  const beside = besideMarked(layout).slice(0, 2);
+  const below = pickerSlots(layout, pickerRoom(layout, true), true);
+  const fixed: Point[] = [layout.search, ...layout.kinds, layout.back, layout.cancel, layout.confirm];
 
-    it('glides Misty straight up part of the way to the centre and shrinks him', () => {
-      const home = dockPoint(vw, vh, RADIUS, SAFE);
-      expect(layout.misty.x).toBeCloseTo(vw / 2);
-      expect(layout.misty.y).toBeCloseTo(home.y + (vh / 2 - home.y) * MISTY_PULL);
-      expect(layout.mistyR).toBe(RADIUS * MISTY_SCALE);
-    });
+  it('puts Misty centred at 58 % of the height, full size', () => {
+    expect(layout.misty).toEqual({ x: vw / 2, y: vh * MISTY_AT });
+    expect(layout.mistyR).toBe(RADIUS);
+  });
 
-    it('fits every drop of the fullest layer', () => {
-      expect(slots).toHaveLength(MOST);
-    });
+  it('holds the fullest marked layer and the start ring', () => {
+    // Eight children and two corrections beside the marked drop; ten families with nothing marked.
+    expect(below.length).toBeGreaterThanOrEqual(8);
+    expect(besideMarked(layout).length).toBeGreaterThanOrEqual(2);
+    expect(free.length).toBeGreaterThanOrEqual(10);
+    expect(layout.kinds).toHaveLength(KINDS);
+  });
 
-    it('keeps every target on screen', () => {
-      for (const p of targets) {
-        expect(p.x - TARGET / 2).toBeGreaterThanOrEqual(0);
-        expect(p.x + TARGET / 2).toBeLessThanOrEqual(vw);
-        expect(p.y - TARGET / 2).toBeGreaterThanOrEqual(0);
-        expect(p.y + TARGET / 2).toBeLessThanOrEqual(vh);
-      }
-    });
+  it('keeps every target on screen', () => {
+    for (const p of [...free, ...below, layout.marked, ...beside, ...fixed]) {
+      expect(p.x - TARGET / 2).toBeGreaterThanOrEqual(0);
+      expect(p.x + TARGET / 2).toBeLessThanOrEqual(vw);
+      expect(p.y - TARGET / 2).toBeGreaterThanOrEqual(0);
+      expect(p.y + TARGET / 2).toBeLessThanOrEqual(vh);
+    }
+  });
 
-    it('keeps targets 64 px apart and clear of Misty', () => {
-      targets.forEach((a, i) => {
-        expect(Math.hypot(a.x - layout.misty.x, a.y - layout.misty.y)).toBeGreaterThanOrEqual(layout.mistyR + TARGET / 2);
-        for (const b of targets.slice(i + 1)) expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThanOrEqual(GAP - 0.01);
-      });
+  it.each([
+    ['nothing marked', () => free],
+    ['a drop marked', () => [layout.marked, ...beside, ...below]],
+  ])('keeps targets 64 px apart and labels clear with %s', (_, picked) => {
+    const shown = picked();
+    const all = [...shown, ...fixed];
+    all.forEach((a, i) => {
+      for (const b of all.slice(i + 1)) expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThanOrEqual(GAP - 0.01);
     });
+    shown.forEach((a, i) => {
+      for (const b of shown.slice(i + 1)) expect(collide(a, b)).toBe(false);
+    });
+  });
 
-    it('keeps every label clear of the other choices', () => {
-      slots.forEach((a, i) => {
-        for (const b of slots.slice(i + 1)) expect(collide(a, b)).toBe(false);
-      });
-    });
+  it('stacks mixer, picker, bubble, Misty, types and controls from the top', () => {
+    const { misty, bubble, mixer, rows, kinds, cancel } = layout;
+    expect(mixer.bottom).toBeLessThan(rows.at(-1)! - TARGET / 2);
+    expect(rows[0]! + TARGET / 2).toBeLessThan(bubble.bottom - BUBBLE_H);
+    expect(bubble.bottom).toBeLessThan(misty.y - layout.mistyR);
+    expect(kinds[0]!.y - TARGET / 2).toBeGreaterThan(misty.y + layout.mistyR);
+    expect(cancel.y).toBeGreaterThan(kinds.at(-1)!.y);
+    expect(layout.back.x).toBeLessThan(cancel.x);
+    expect(cancel.x).toBeLessThan(layout.confirm.x);
+  });
 
-    it('puts the controls in a row below Misty and the choices above him', () => {
-      expect(layout.back.y).toBe(layout.cancel.y);
-      expect(layout.confirm.y).toBe(layout.cancel.y);
-      expect(layout.back.x).toBeLessThan(layout.cancel.x);
-      expect(layout.cancel.x).toBeLessThan(layout.confirm.x);
-      expect(layout.cancel.y).toBeGreaterThan(layout.misty.y);
-      expect(slots[0]!.y).toBeLessThan(layout.misty.y);
-    });
-  }
+  it('keeps the picker at most 720 px wide, centred', () => {
+    for (const p of [...free, layout.search]) expect(Math.abs(p.x - vw / 2)).toBeLessThanOrEqual(PICKER_W / 2);
+  });
 });

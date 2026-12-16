@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canConfirm, emptyContext, entryParts, layerOf, parentDrop, pour, startDrops, toggleArea, type DropRef } from './composer';
+import { canConfirm, emptyContext, entryParts, layerOf, parentDrop, pour, startDrops, toggleArea, unpour, type DropRef } from './composer';
 import { model } from './model';
 
 const c = (id: string): DropRef => ({ kind: 'concept', id });
@@ -105,5 +105,10 @@ describe('composer pour', () => {
     expect(canConfirm([])).toBe(false);
     expect(canConfirm(pour([], { kind: 'body', id: 'tired' }))).toBe(false);
     expect(canConfirm(pour([], c('joy')))).toBe(true);
+  });
+
+  it('takes one poured drop out and keeps the rest in order', () => {
+    const list = pour(pour(pour([], c('joy')), c('worry')), { kind: 'body', id: 'tired' });
+    expect(unpour(list, c('worry')).map((p) => p.ref.id)).toEqual(['joy', 'tired']);
   });
 });

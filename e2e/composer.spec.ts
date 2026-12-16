@@ -33,13 +33,14 @@ test('the composer unfolds a family, pours a feeling into Misty and saves the en
   await page.keyboard.press('ArrowUp');
   await expect(marked).toHaveAccessibleName(/strength 4 of 5/);
 
-  // Misty shows "+" and takes the marked feeling; the ring resets to the families.
+  // Misty asks for it in his bubble, shows "+" and takes the marked feeling into the mixer.
+  await expect(dialog.locator('[data-role="misty-says"]')).toContainText('Pour it into me?');
   await page.getByRole('button', { name: 'Pour into Misty' }).click();
   await expect(marked).toHaveCount(0);
-  await expect(dialog.locator('[data-drop="section:loss"]')).toBeVisible();
+  await expect(dialog.locator('[data-role="mixed"][data-drop="concept:grief"]')).toBeVisible();
   await expect(confirm).toBeEnabled();
 
-  // The context drops join the ring after the pour; whom defaults to "Myself".
+  // The context drops come first after the pour; whom defaults to "Myself", shown in Misty's bubble.
   const chips = dialog.locator('[data-role="chips"]');
   await expect(chips).toContainText('Myself');
   await dialog.locator('[data-drop="context:relation"]').click();

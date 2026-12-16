@@ -1,5 +1,15 @@
 import { INTENSITY_DEFAULT } from '../domain/entry';
-import { emptyContext, pour, pourable, toggleArea, type ComposerContext, type DropRef, type Poured } from '../domain/composer';
+import {
+  emptyContext,
+  pour,
+  pourable,
+  RECORD_KINDS,
+  toggleArea,
+  type ComposerContext,
+  type DropRef,
+  type Poured,
+  type RecordKind,
+} from '../domain/composer';
 import type { AreaId, PlaceId } from '../domain/area';
 import type { FilterId } from '../domain/filter';
 import { composerLayout, type ComposerLayout } from './composer-math';
@@ -12,27 +22,29 @@ import { familyLab, type Lab } from '../gfx/color';
 /** The search panel's two ways to a feeling. */
 export type SearchMode = 'questions' | 'filter';
 
-/** The composer's reactive state (plan 44); its layers live in `domain/composer`, its geometry in `composer-math`. */
+/** The composer's reactive state (plans 44, 52); its layers live in `domain/composer`, its geometry in `composer-math`. */
 export const composer = $state<{
   open: boolean;
   /** A sandbox composer never saves: confirm shows what the poured feelings mean. */
   sandbox: boolean;
-  /** The drop beside Misty, null on the start ring. */
+  /** The record type being written. */
+  kind: RecordKind;
+  /** The marked drop in the picker's first row, null on the start ring. */
   marked: DropRef | null;
   /** The strength the marked drop would pour at, 1-5. */
   intensity: number;
   poured: Poured[];
-  /** The entry is saved and its optional steps show: Misty is back home at full size. */
+  /** The entry is saved and its optional steps show: Misty is back home. */
   after: boolean;
   /** Whom, where, body and note, chosen with the context drops. */
   context: ComposerContext;
   /** The rest of the areas are shown. */
   moreAreas: boolean;
-  /** The overlay that is open over the arc. */
+  /** The overlay that is open over the picker. */
   panel: 'body' | 'note' | 'search' | 'meaning' | null;
   /** The search panel's tab when it opens. */
   search: SearchMode;
-  /** Feelings the search found; the arc shows only these while any. */
+  /** Feelings the search found; the picker shows only these while any. */
   found: string[];
   /** The filter chips chosen in the search panel. */
   filter: FilterId[];
@@ -41,6 +53,7 @@ export const composer = $state<{
 }>({
   open: false,
   sandbox: false,
+  kind: RECORD_KINDS[0],
   marked: null,
   intensity: INTENSITY_DEFAULT,
   poured: [],
@@ -55,16 +68,17 @@ export const composer = $state<{
 });
 
 const layout = $derived(
-  composerLayout(composer.screen.vw, composer.screen.vh, gfx.params.radius, composer.screen.safe),
+  composerLayout(composer.screen.vw, composer.screen.vh, gfx.params.radius, composer.screen.safe, RECORD_KINDS.length),
 );
 
-/** Where Misty, the controls and the marked drop sit while the composer is open. */
+/** Where Misty, his bubble, the picker and the controls sit while the composer is open. */
 export const composerGeometry = (): ComposerLayout => layout;
 
-/** Misty sits in the composer, shrunk, and takes pours. */
+/** Misty sits in the talk position and takes pours. */
 export const composing = (): boolean => composer.open && !composer.after;
 
 const fresh = () => ({
+  kind: RECORD_KINDS[0] as RecordKind,
   marked: null,
   intensity: INTENSITY_DEFAULT,
   poured: [],

@@ -7,10 +7,12 @@
     layerOf,
     parentDrop,
     pourable,
+    RECORD_KINDS,
     type DropRef,
+    type RecordKind,
   } from '../domain/composer';
-  import { arcSlots, LABEL_W } from './composer-math';
-  import type { Point } from './dock-math';
+  import { besideMarked, LABEL_W, MARKED_R, pickerRoom, pickerSlots } from './composer-math';
+  import { dockPoint, type Point } from './dock-math';
   import {
     chooseArea,
     choosePlace,
@@ -24,7 +26,7 @@
   import { dock } from './dock-state.svelte';
   import { currentStage, field, gfx } from './stage.svelte';
   import { t, type MessageKey } from './i18n.svelte';
-  import { conceptLabel } from './concept-label';
+  import { conceptGloss, conceptLabel } from './concept-label';
   import { dotSize } from './drop-style';
   import { logEntry, type Logged } from './quick-log';
   import { blendCard } from '../domain/sandbox';
@@ -33,6 +35,8 @@
   import ShareAfter from './ShareAfter.svelte';
   import SearchPanel from './SearchPanel.svelte';
   import { news } from './people-news.svelte';
+  import MistySays from './MistySays.svelte';
+  import QuickMixer from './QuickMixer.svelte';
   import { REDUCED_MOTION } from '../gfx/tiers';
 
   /** Pool radii, CSS px: a family, a feeling, a faint correction; the marked one grows with its strength. */
@@ -44,6 +48,9 @@
   const SLOP = 6;
   /** Most poured feelings that swirl inside Misty. */
   const STREAMS = 3;
+
+  /** Each record type's bead icon. */
+  const KIND_ICON: Record<RecordKind, string> = { mind: 'M12 4c3 4 5.5 7 5.5 10a5.5 5.5 0 0 1-11 0C6.5 11 9 8 12 4z' };
 
   const audience = $derived(dock.kids ? 'kid' : 'adult');
   const geo = $derived(composerGeometry());
@@ -63,26 +70,44 @@
     at: Point;
   }
 
-  /** The arc: corrections at its two ends, the choices between; corrections give way when room runs out. */
-  const shown = $derived.by((): Shown[] => {
-    const { vw, vh, safe } = composer.screen;
-    const half = Math.ceil(layer.corrections.length / 2);
-    const choice = (ref: DropRef) => ({ ref, faint: false });
-    const correction = (ref: DropRef) => ({ ref, faint: true });
-    let list = [
-      ...layer.corrections.slice(0, half).map(correction),
-      ...layer.choices.map(choice),
-      ...layer.corrections.slice(half).map(correction),
-    ];
-    let slots = arcSlots(list.length, geo, vw, vh, safe);
-    if (slots.length < list.length) {
-      list = layer.choices.map(choice);
-      slots = arcSlots(list.length, geo, vw, vh, safe);
-    }
-    return list.slice(0, slots.length).map((d, i) => ({ ...d, at: slots[i]! }));
-  });
+  /** After a pour the context drops come first, nearest Misty: they are the next step. */
+  const choices = $derived(
+    layer.marked ? layer.choices : [...layer.choices.filter((d) => d.kind === 'context'), ...layer.choices.filter((d) => d.kind !== 'context')],
+  );
+  /** The page of a layer too big for the picker; a new layer starts on its first page. */
+  let paging = $state({ layer: '', page: 0 });
+  const layerKey = $derived(`${composer.marked ? keyOf(composer.marked) : ''}|${choices.map(keyOf).join()}`);
+  const page = $derived(paging.layer === layerKey ? paging.page : 0);
 
-  const keyOf = (ref: DropRef): string => `${ref.kind}:${ref.id}`;
+  /**
+   * The picker: the corrections beside the marked drop in the first row, the choices in
+   * the rows above (from the first row while nothing is marked). A layer bigger than
+   * the picker pages, its last slot the "more" bead.
+   */
+  const picked = $derived.by((): { drops: Shown[]; more: Point | null; pages: number } => {
+    const marked = !!layer.marked;
+    const room = pickerRoom(geo, marked);
+    const per = choices.length > room ? Math.max(1, room - 1) : room;
+    const pages = Math.max(1, Math.ceil(choices.length / per));
+    const list = choices.slice((page % pages) * per, (page % pages) * per + per);
+    const slots = pickerSlots(geo, list.length + (pages > 1 ? 1 : 0), marked);
+    const drops: Shown[] = list.slice(0, slots.length).map((ref, i) => ({ ref, faint: false, at: slots[i]! }));
+    if (marked) {
+      const beside = besideMarked(geo);
+      drops.push(...layer.corrections.slice(0, beside.length).map((ref, i) => ({ ref, faint: true, at: beside[i]! })));
+    }
+    return { drops, more: pages > 1 ? (slots[list.length] ?? null) : null, pages };
+  });
+  const shown = $derived(picked.drops);
+
+  function nextPage(): void {
+    paging = { layer: layerKey, page: (page + 1) % picked.pages };
+    void focusFirst();
+  }
+
+  function keyOf(ref: DropRef): string {
+    return `${ref.kind}:${ref.id}`;
+  }
   const msg = (key: string): string => t(key as MessageKey);
   const nameOf = (ref: DropRef): string => {
     switch (ref.kind) {
@@ -110,7 +135,29 @@
     return false;
   }
 
-  /** The small chips under Misty: every choice made so far. */
+  /** What Misty says above him at this step; the poured feelings and context ride along as chips. */
+  const says = $derived.by((): { say: string; ask?: string; tag?: string; chips?: string[] } => {
+    const tag = composer.sandbox ? t('composer.sandbox') : '';
+    const ref = composer.marked;
+    const pour = t('composer.say.pour');
+    if (!ref) return hasFeeling ? { say: t(composer.sandbox ? 'composer.say.mix' : 'composer.say.more'), chips, tag } : { say: t('composer.say.ask'), tag };
+    switch (ref.kind) {
+      case 'concept':
+        return { say: conceptGloss(ref.id), ask: pour };
+      case 'body':
+        return { say: msg(`body.${ref.id}.gloss`), ask: pour };
+      case 'section':
+        return { say: ref.id === 'body' ? t('composer.say.body') : msg(`family.${ref.id}.gloss`) };
+      case 'context':
+        return { say: msg(`composer.say.${ref.id === 'place' ? 'place' : 'relation'}`), chips };
+      default:
+        return { say: nameOf(ref) };
+    }
+  });
+  /** After saving, Misty is home: his bubble sits above his dock. */
+  const home = $derived(dockPoint(composer.screen.vw, composer.screen.vh, geo.mistyR, composer.screen.safe));
+
+  /** The small chips in Misty's bubble: every choice made so far. */
   const chips = $derived.by((): string[] => {
     if (!hasFeeling || composer.after) return [];
     const c = composer.context;
@@ -130,7 +177,7 @@
     return Math.max(safe.left + 2 - (x - half), Math.min(0, vw - safe.right - 2 - (x + half)));
   }
 
-  const markedR = $derived(dotSize(composer.intensity, 30, 60) / 2);
+  const markedR = $derived(dotSize(composer.intensity, 30, MARKED_R * 2) / 2);
   const reduced = (): boolean => matchMedia(REDUCED_MOTION).matches;
 
   // ---- The pools: one field ball per shown drop, spilled from the marked drop, drained on change.
@@ -456,6 +503,7 @@
   <p class="sr-only" id="composer-hint">{t('composer.hint')}</p>
 
   {#if logged && composer.after}
+    <MistySays at={{ x: home.x, bottom: home.y - geo.mistyR - 6, width: geo.bubble.width }} say={t('composer.say.saved')} />
     <div class="after">
       {#key logged.entry.id}
         <ShareAfter entry={logged.entry} onsaved={(e: Entry) => logged && (logged = { ...logged, entry: e })} ondone={closeComposer} />
@@ -499,7 +547,7 @@
         onpointercancel={up}
         onclick={tapMarked}
       >
-        <span class="name" aria-hidden="true">{nameOf(composer.marked)}{#if dragging}<b>{composer.intensity}/5</b>{/if}</span>
+        <span class="name" aria-hidden="true">{nameOf(composer.marked)}{#if dragging} <b>{composer.intensity}/5</b>{/if}</span>
       </button>
     {/if}
 
@@ -552,18 +600,40 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5" /><path d="M15 15l5 5" /></svg>
     </button>
 
-    {#if chips.length}
-      <ul
-        class="chips"
-        data-role="chips"
-        style:--x="{Math.min(Math.max(geo.misty.x, composer.screen.safe.left + 80), composer.screen.vw - composer.screen.safe.right - 80)}px"
-        style:--y="{geo.misty.y - geo.mistyR - 8}px"
+    {#if picked.more}
+      <button
+        type="button"
+        class="control"
+        data-role="more"
+        aria-label={t('composer.more')}
+        style:--x="{picked.more.x}px"
+        style:--y="{picked.more.y}px"
+        onclick={nextPage}
       >
-        {#each chips as chip (chip)}<li>{chip}</li>{/each}
-      </ul>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h.01M12 12h.01M18 12h.01" /></svg>
+      </button>
     {/if}
 
-    {#if composer.sandbox}<p class="tag" data-role="sandbox-tag">{t('composer.sandbox')}</p>{/if}
+    <div class="kinds" role="group" aria-label={t('composer.kinds')}>
+      {#each RECORD_KINDS as kind, i (kind)}
+        <button
+          type="button"
+          class="control kind"
+          data-role="kind"
+          data-kind={kind}
+          aria-pressed={composer.kind === kind}
+          style:--x="{geo.kinds[i]?.x ?? geo.misty.x}px"
+          style:--y="{geo.kinds[i]?.y ?? geo.misty.y}px"
+          onclick={() => (composer.kind = kind)}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d={KIND_ICON[kind]} /></svg>
+          <span class="name kind-name">{t(`composer.kind.${kind}`)}</span>
+        </button>
+      {/each}
+    </div>
+
+    <MistySays at={geo.bubble} {...says} />
+    <QuickMixer at={geo.mixer} {nameOf} />
 
     {#if composer.panel === 'search'}
       <SearchPanel mode={composer.search} onclose={closePanel} />
@@ -679,7 +749,7 @@
     left: 50%;
     width: 84px;
     margin-left: calc(-42px + var(--shift, 0px));
-    /* Capped: the arc geometry keeps two lines of this size in an 84 px label. */
+    /* Capped: the picker geometry keeps two lines of this size in an 84 px label. */
     font-size: min(0.78rem, 12.5px);
     line-height: 1.15;
     text-align: center;
@@ -695,18 +765,25 @@
   .faint .name {
     color: var(--text-dim);
   }
+  /* As wide as its neighbours' labels in the first row, below the pool at any strength. */
   .marked .name {
-    top: calc(50% + var(--r) + 4px);
-    width: 120px;
-    margin-left: -60px;
-    font-size: var(--fs-0);
+    top: calc(50% + var(--r) + 2px);
     font-weight: 600;
   }
   .marked .name b {
-    display: block;
     font-weight: 500;
     color: var(--text-dim);
     font-variant-numeric: tabular-nums;
+  }
+  .kind-name {
+    width: 62px;
+    margin-left: -31px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .kind[aria-pressed='true'] {
+    border-color: var(--text);
   }
   /* The controls are glass beads: no color of their own. */
   .control {
@@ -728,29 +805,6 @@
     inset: 3px;
     border-radius: 50%;
     border: 2px solid var(--text);
-  }
-  .chips {
-    position: absolute;
-    left: 0;
-    top: 0;
-    z-index: 1;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.25rem;
-    width: 160px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    transform: translate(calc(var(--x) - 80px), calc(var(--y) - 100%));
-    pointer-events: none;
-  }
-  .chips li {
-    padding: 0.1rem 0.5rem;
-    font-size: 0.72rem;
-    border-radius: 999px;
-    background: color-mix(in oklab, var(--ink-0) 70%, transparent);
-    border: 1px solid rgb(255 255 255 / 0.25);
   }
   .panel {
     position: absolute;
@@ -777,17 +831,6 @@
     border-radius: 999px;
     background: var(--text);
     cursor: pointer;
-  }
-  .tag {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: calc(var(--safe-top) + 0.5rem);
-    margin: 0;
-    font-size: var(--fs-0);
-    text-align: center;
-    color: var(--text-dim);
-    pointer-events: none;
   }
   .panel.meaning {
     inset: 0;
