@@ -18,6 +18,7 @@
   import { cityLights, rewards, timeHere } from '../domain/rewards';
   import { familyLab } from '../gfx/color';
   import { conceptLabel } from './concept-label';
+  import CityLights from './CityLights.svelte';
   import DropDot from './DropDot.svelte';
   import HelpLink from './HelpLink.svelte';
   import { currentLang, t, type MessageKey } from './i18n.svelte';
@@ -71,12 +72,6 @@
   /** One light per logged day up to the scrubber, in the district that led it. */
   const rewardDays = $derived(rewards(entries).days);
   const lights = $derived(cityLights(rewardDays, at ? at.day + 86_400_000 - 1 : now));
-  const placedLights = $derived(
-    lights.flatMap((l) => {
-      const s = spotOf(l.district);
-      return s ? [{ ...l, x: s.x + l.dx * s.r * 0.8, y: s.y + l.dy * s.r * 0.8 }] : [];
-    }),
-  );
   const mine = $derived(open ? timeHere(entries, open, now) : null);
   const nameOf = (id: string): string => msg(`district.${id}.${dock.kids ? 'kidName' : 'name'}`);
   /** A child's story of the week: the districts its feelings of the last 7 days walked through, oldest first. */
@@ -325,9 +320,7 @@
           <span>{nameOf(s.id)}</span>
         </button>
       {/each}
-      {#each placedLights as l (l.key)}
-        <i class="light" data-testid="city-light" style:left="{l.x}px" style:top="{l.y}px" style:--glow={l.glow}></i>
-      {/each}
+      <CityLights {lights} poolOf={spotOf} />
       {#if dropAt}
         <span class="me" data-testid="city-me" style:left="{dropAt.x}px" style:top="{dropAt.y}px">
           <DropDot concepts={lead ? [lead] : []} size={34} />
@@ -420,17 +413,6 @@
     border: 1px solid rgb(255 255 255 / 0.25);
     background: rgb(255 255 255 / 0.08);
     cursor: pointer;
-  }
-  .light {
-    position: absolute;
-    width: 6px;
-    height: 6px;
-    margin: -3px 0 0 -3px;
-    border-radius: 50%;
-    background: oklch(0.96 0.08 95);
-    opacity: calc(0.35 + 0.65 * var(--glow));
-    box-shadow: 0 0 calc(4px + 6px * var(--glow)) oklch(0.9 0.12 95 / 0.8);
-    pointer-events: none;
   }
   .head {
     display: flex;

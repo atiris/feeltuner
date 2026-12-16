@@ -9,24 +9,21 @@
   import { conceptLabel } from './concept-label';
   import { t } from './i18n.svelte';
   import PeopleNews from './PeopleNews.svelte';
-  import Pond, { CLEAR_DROPS, type PondPool } from './Pond.svelte';
+  import HomeCity from './HomeCity.svelte';
   import KidLog from './KidLog.svelte';
   import WhatNow from './WhatNow.svelte';
   import { roster, switcher } from './profile-state.svelte';
   import { activeId, isGuest, session } from './session.svelte';
-  import { conceptLab } from './stage.svelte';
   import { OWNER_ID, type Profile } from '../domain/profile';
 
   /**
-   * Home is a small playground: today's entries float as pools in their feelings' colors
-   * (a few drops of clear water on an empty day), and the profile's usual feelings wait
-   * above as drops that log with one tap.
+   * Home shows my city behind Misty: the district I am in now, below the profile's usual
+   * feelings as drops that log with one tap and the news of close people.
    */
 
-  const MAX_POOLS = 12;
-
   let today = $state<string[]>([]);
-  let pools = $state<PondPool[] | null>(null);
+  /** Bumped when a quick log changes the journal, so the city reads it again. */
+  let logged = $state(0);
   let alive = true;
   let logFor = $state<Profile | null>(null);
   const children = $derived(roster.profiles.filter((p) => p.kind === 'child'));
@@ -60,12 +57,6 @@
         today = countConcepts(entries.map(lead)).map(
           ({ id, count }) => conceptLabel(id) + (count > 1 ? ` ×${count}` : ''),
         );
-        pools = entries.length
-          ? entries.slice(0, MAX_POOLS).map((e) => {
-              const strength = Math.max(...e.feelings.map((f) => f.intensity));
-              return { lab: conceptLab(lead(e)), r: 18 + strength * 4 };
-            })
-          : CLEAR_DROPS;
       });
   }
 
@@ -107,10 +98,10 @@
   {/if}
 {/if}
 <PeopleNews />
-<HomeDrops onchange={load} />
+<HomeDrops onchange={() => (load(), (logged += 1))} />
 {#if logFor}<KidLog child={logFor} onclose={() => ((logFor = null), load())} />{/if}
 {#if readFor}<WhatNow concepts={[readFor]} aboutChild onclose={() => (readFor = null)} />{/if}
-<div class="room"><Pond {pools} testid="home-pond" /></div>
+{#key logged}<HomeCity />{/key}
 
 <style>
   .prompt {
@@ -148,12 +139,6 @@
     height: 1.3rem;
     border-radius: 58% 42% 52% 48% / 50% 56% 44% 50%;
     background: radial-gradient(circle at 32% 26%, rgb(255 255 255 / 0.55), transparent 40%), hsl(var(--hue) 70% 62%);
-  }
-  .room {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    margin-top: 0.5rem;
   }
   .sr-only {
     position: absolute;

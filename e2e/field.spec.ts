@@ -33,22 +33,22 @@ test('a pool dragged onto another merges with it', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test('home is a playground: pools drag and flick, a tap splashes', async ({ page }) => {
+test('home shows my city: quiet water before the first log, the district after, a tap opens the city', async ({ page }) => {
   const errors: string[] = [];
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   page.on('pageerror', (e) => errors.push(e.message));
 
   await page.goto('/');
-  await expect(page.getByText('How do you feel? Tap a drop.')).toBeVisible();
-  await expect(page.locator('canvas')).toHaveAttribute('data-tier', /high|low|static/);
-  const pond = (await page.getByTestId('home-pond').boundingBox())!;
-  // An empty day floats three drops of clear water in a ring; the first sits at the top.
-  const top = { x: pond.x + pond.width / 2, y: pond.y + pond.height / 2 - Math.min(pond.width, pond.height) * 0.36 };
-  await page.mouse.move(top.x, top.y);
-  await page.mouse.down();
-  for (let i = 1; i <= 8; i++) await page.mouse.move(top.x - i * 8, top.y + i * 16);
-  await page.mouse.up();
-  await page.mouse.click(pond.x + pond.width - 30, pond.y + 30);
+  const city = page.getByTestId('home-city');
+  await expect(city).toContainText('Nothing logged yet');
+  await page.getByTestId('home-drops').getByRole('button', { name: 'Worry' }).click();
+  await expect(page.getByRole('button', { name: 'Skip' })).toBeVisible();
+  await page.goto('/');
+  await expect(page.getByTestId('home-city-here')).toHaveText('Storm quarter');
+  await expect(page.getByTestId('city-light')).toHaveCount(1);
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBe(0);
+  await city.click();
+  await expect(page).toHaveURL(/#\/journal\/city$/);
+  await expect(page.getByTestId('city-here')).toHaveText('Storm quarter');
   expect(errors).toEqual([]);
 });

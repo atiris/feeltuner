@@ -95,7 +95,7 @@ test('first run on mobile settles Misty at the bottom centre, sets kid mode and 
   // Misty introduces himself in the middle; no view and no dock run behind the welcome.
   const misty = welcome.getByTestId('misty');
   await expect(welcome.getByTestId('misty-bubble')).toContainText('I am Misty');
-  await expect(page.getByTestId('home-pond')).toHaveCount(0);
+  await expect(page.getByTestId('home-city')).toHaveCount(0);
   await expect(page.locator('button.drop')).toHaveCount(0);
   // After his hello he goes to the bottom centre by himself, and the welcome goes on.
   const { width, height } = page.viewportSize()!;

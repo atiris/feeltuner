@@ -27,12 +27,17 @@ Touches: `src/app/dock-math.ts` (+ test), `src/app/Dock.svelte`, `src/app/dock-s
   Misty with 20 px clear room from his edge, search 64 px further left, help mirrored;
   on a narrow screen the left pair slides in rather than off the edge. Use it for the
   beads below.
-- [ ] `HomeCity.svelte`: the current district scene (reuse City's drawing of one
+- [x] `HomeCity.svelte`: the current district scene (reuse City's drawing of one
       district and its lit windows; extract a shared component, no copy), its name and
       one-line meaning, tap opens `#/journal/city`; empty history: quiet city + "nothing
       logged yet" text. Sits behind Misty in the lower two thirds; children's drops,
       talk requests and help calls stay above it. Today's pools/HomeDrops: keep only
       what still fits without crowding; decide by the 390x844 look.
+      Done: shared `CityLights.svelte` (City and home); the district is one field pool
+      of its family colour (clear faint water when empty) below the label, r <= 150 px.
+      New keys `district.*.line`/`kidLine`, `home.city.*`. Home's today pond is gone
+      (its pools would merge into the district pool on the shared field); HomeDrops stay.
+      A quick log re-keys HomeCity. e2e: field.spec's pond test became the home-city test.
 - [ ] Beads in Misty's row: search and filter left, help right (44 px glass, 64 px
       apart from Misty's edge). Search/filter open `SearchPanel` in that mode (add a
       `mode` prop); a found feeling opens the composer with it marked. Help opens `#/help`.

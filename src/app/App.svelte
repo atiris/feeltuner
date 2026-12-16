@@ -211,7 +211,7 @@
     /* Room for the docked drop below the content. */
     padding-bottom: 9rem;
   }
-  /* Home's pond takes the room left between its prompt and the drop. */
+  /* Home's city takes the room left between its prompt and the drop. */
   main[data-route='home'] {
     display: flex;
     flex-direction: column;
