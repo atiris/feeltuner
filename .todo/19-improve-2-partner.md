@@ -18,21 +18,28 @@ fix it in step 2 and delete its line. Earlier rounds' `.research/improve-*.md` a
 read first so no improvement is repeated or undone.
 
 ### Step 1 - Audit and research [opus]
-- [ ] Requirement audit: for each requirement in the focus (brief + specs) drive the
+- [x] Requirement audit: for each requirement in the focus (brief + specs) drive the
       app with the Playwright MCP at 390x844 (then 1440x900) as a real user and rate
       it: met / met poorly / missing, with the concrete reason (taps, time, clarity,
       liquid feel, SK wording, privacy).
-- [ ] User voices: WebSearch (several queries in one turn) and read reviews, Reddit
+- [x] User voices: WebSearch (several queries in one turn) and read reviews, Reddit
       and forum threads, app store review summaries and articles about couple and relationship apps (Paired, Lasting, Agape, Between, Love Nudge, Gottman Card Decks, Desire and similar);
       collect at least 15 distinct wishes / complaints with dated source links.
       New competitor facts go to `.specify/competitors.md` with dated sources.
-- [ ] Write `.research/improve-2.md` (create `.research/index.md` if missing,
+- [x] Write `.research/improve-2.md` (create `.research/index.md` if missing,
       structured like `.specify/`): audit table, user voices grouped by theme, and
       a ranked decision list of 4-8 improvements, each with WHAT, WHY (requirement or
       user voice), how it keeps every requirement, the files it touches and its
       check. Reject ideas that break a principle (local first, no guilt mechanics,
       no therapy claims, liquid is the interface) and say why in one line.
-- [ ] Update `.specify/` with the accepted WHAT/WHY so later rounds build on it.
+- [x] Update `.specify/` with the accepted WHAT/WHY so later rounds build on it.
+
+Progress (step 1, 2026-12-16): decision list of 8 in `.research/improve-2.md`. Focus
+backlog for step 2: "Intimate diary entry shared to one partner" (decision 7), "Relay
+push notification untested in a real browser" and "Relay devices never expire"
+(decision 8; the latter is a migration in `../feeltuner-server`, committed there).
+Audit relay: `PORT=8795 DB_PATH=<scratch>/relay.db node --env-file .env src/main.ts`
+in `../feeltuner-server`; the dev server may already run on 5180 (reuse it).
 
 ### Step 2 - Implement the decided improvements
 - [ ] Implement the decision list top-down, plus the focus backlog entries; tick each

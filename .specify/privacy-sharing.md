@@ -20,6 +20,15 @@ note, and an optional "let's talk about this" flag). Intimate diary entries are
 always private unless shared explicitly to one partner, and never appear in stats,
 the city, child views or exports without a separate confirmation.
 
+The quick log offers the share chips in its last step once someone is paired (the
+brief's "check-in + optional share switch"); a person who never paired sees none of it.
+
+"What helps me now" is about now: needs shift with the situation (research finds no
+single primary love language), so the status carries its time, the partner reads how
+old it is, and one older than a day is not sent. Besides presence, touch, words, help,
+time together, space and being heard there is reassurance ("we are fine"), because a
+wish for space is often read as rejection; the partner's view of space says so.
+
 ## Partner and family exchange without a server
 
 - Pairing: two devices exchange public keys (ECDH P-256 via WebCrypto) by scanning
@@ -45,6 +54,18 @@ from Peter") whose payload carries no readable content. Off by default; enabled 
 settings with a server URL, after which it is the only runtime call besides the AI
 model download. No accounts and no payment yet; blobs expire after delivery or 30
 days. The relay never sees plain content, names or keys.
+
+With the relay on, sharing goes out by itself: a saved entry with a shared level or a
+changed needs status sends a sealed snapshot to every paired person on the relay,
+silently; only a "let's talk" entry, a talk request and a help call wake the partner.
+The open app checks the relay on start, when it comes to the front and every minute,
+and an unanswered help call or talk request shows on home, so it is seen without a
+push. A help call is answered ("on my way", "I'll call", "can't now, I'll get back"),
+and the caller sees the answer.
+
+An intimate diary entry can be shared on purpose with one paired partner: its note and
+closeness/desire travel sealed for that person only (relay or file/QR), never inside a
+snapshot.
 
 ## Backend seam
 

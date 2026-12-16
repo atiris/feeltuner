@@ -36,6 +36,26 @@ definitions; never copy a competitor's curated content.
 - Review asks: edit time and details after saving, an easy-to-find second feeling in
   one entry, an easy skip for the "reason" step (`.research/improve-1.md`).
 
+## Couple apps (round 2, accessed 16 December 2026)
+
+- Paired: free tier is one daily question; premium GBP 9.99/month or 49.99/year in 2020
+  ([HuffPost UK, 2020-11-27](https://huffingtonpost.co.uk/entry/paired-app-review-relationships-advice_uk_5fbd3010c5b68ca87f7f0f54));
+  store range USD 12.99-74.99 ([reviews](https://justuseapp.com/en/app/1469609343/paired-relationship-couples/reviews)).
+- Lasting: USD 29.99/month, invite by text or email, the partner creates an account
+  ([ChoosingTherapy, 2026-07-29](https://www.choosingtherapy.com/lasting-app-review/)).
+- Love Nudge (5 Love Languages): free, online only, assessment rate limited
+  ([reviews](https://justuseapp.com/en/app/495326842/love-nudge/reviews)).
+- Flamme: USD 12.99/month or 44.99/year ([App Store](https://apps.apple.com/app/id1583601044)).
+- Desire: free with in-app purchases, dares, points, chat; tracks identifiers
+  ([reviews](https://justuseapp.com/en/app/923073855/desire-couples-game/reviews)).
+- Honeydue: per-account partner visibility (all / balance only / hidden)
+  ([Experian](https://www.experian.com/blogs/ask-experian/honeydue-app-review/)).
+- Love languages: no evidence for one primary language or for matching
+  ([U of T News, 2024-01-04](https://www.utoronto.ca/news/little-evidence-linking-five-love-languages-healthy-relationships-researchers-say)).
+- Common asks: see what the partner sent without hunting for it, reminders only when
+  unanswered, no paywall for the second partner, private notes beside shared data
+  (`.research/improve-2.md`).
+
 ## FeelTuner's edge
 
 Progressive narrowing made visible as liquid, mixed feelings as first-class blends,
