@@ -8,7 +8,6 @@ skipped, and the session that finishes a plan removes its line. The order here
 is prose; the runner reads dependencies and slot eligibility from each plan's
 header (`Depends on:`, `Parallel: yes`, `Touches:`).
 
-- [P1] 49-logo-body-marker.md - owner asked why the new logo and body marker are missing; small, first
 - [P1] 50-home-centred.md - redesign base: Misty centred, city home; everything below builds on it
 - [P1] 57-menu-drawer.md - after 50, the menu as a glass drop and a full grouped drawer
 - [P2] 51-backdrop-tilt.md - after 50, the tilt sheen lives on the new home

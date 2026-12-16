@@ -5,7 +5,7 @@
 
   /**
    * The figure as frosted glass: a translucent body with a fine bright rim and a faint
-   * inner shadow; regions glow softly in the feeling's color, kept inside the body.
+   * inner shadow; regions glow softly in the feeling's color with a bright inner edge, kept inside the body.
    * Still on its own (the journal thumbnail, the stats heat figure); the body map lays
    * its tap targets over it as `children`.
    */
@@ -52,6 +52,14 @@
     <filter id="{uid}-glow" x="-50%" y="-50%" width="200%" height="200%">
       <feGaussianBlur stdDeviation="5" />
     </filter>
+    <filter id="{uid}-edge" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+      <feMorphology in="SourceAlpha" operator="erode" radius="2" result="inside" />
+      <feComposite in="SourceAlpha" in2="inside" operator="out" result="ring" />
+      <feGaussianBlur in="ring" stdDeviation="0.7" result="soft" />
+      <feFlood flood-color="#e4ffff" result="light" />
+      <feComposite in="light" in2="soft" operator="in" result="outline" />
+      <feMerge><feMergeNode in="SourceGraphic" /><feMergeNode in="outline" /></feMerge>
+    </filter>
   </defs>
 
   {#if whole > 0}
@@ -64,6 +72,7 @@
     <path d={outline} class="inner" filter="url(#{uid}-soft)" />
     {#each lit as s (s.region)}
       <path d={s.d} fill={regionFill(hue, fills[s.region])} filter="url(#{uid}-glow)" />
+      <path d={s.d} fill={regionFill(hue, fills[s.region])} filter="url(#{uid}-edge)" />
     {/each}
   </g>
   <path d={outline} class="rim" />
