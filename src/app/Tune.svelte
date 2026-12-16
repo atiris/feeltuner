@@ -819,6 +819,8 @@
   .field {
     flex: 1;
     min-height: 9rem;
+    /* Two lines of pool labels hang below the lowest pools, clear of the answers. */
+    margin-bottom: 2.5rem;
   }
   .labels {
     position: fixed;

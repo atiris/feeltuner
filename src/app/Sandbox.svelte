@@ -476,7 +476,8 @@
     display: flex;
     flex-direction: column;
     min-height: 0;
-    padding: var(--space) var(--space) 6rem;
+    /* The bottom row stays above the resting drop, as on tune. */
+    padding: var(--space) var(--space) 10rem;
   }
   h2 {
     margin: 0 0 0.25rem;
