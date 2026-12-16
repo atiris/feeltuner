@@ -1,4 +1,4 @@
-import { expect, gotoSettings, test } from './fixtures';
+import { expect, gotoSettings, logFeeling, test } from './fixtures';
 
 test('home link and titles, last backup line, delete everything returns to the first run', async ({ page }) => {
   const errors: string[] = [];
@@ -7,9 +7,7 @@ test('home link and titles, last backup line, delete everything returns to the f
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.addInitScript(() => Object.defineProperty(navigator, 'canShare', { value: undefined }));
 
-  await page.goto('/#/log');
-  await page.getByLabel('Search a feeling').fill('calm');
-  await page.locator('.tile[data-concept="calm"]').click();
+  await logFeeling(page, 'calm');
   await expect(page.getByRole('status')).toContainText('Logged: Calm');
 
   await page.goto('/#/journal');

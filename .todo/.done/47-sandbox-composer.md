@@ -24,3 +24,7 @@ Touches: `src/app/Sandbox.svelte`, `src/domain/sandbox.ts`, `src/app/QuickLog.sv
 
 ## Finish
 `npm run check`, `npm test`, `npm run build`, `npm run e2e`, `git diff --check`; push.
+
+## Done - 2026-12-16
+`#/sandbox` opens the composer with `sandbox: true` (`Sandbox.svelte` only opens it): same layers and search, no context drops; confirm opens a meaning panel (glosses, curated blends, what-now sheet, "Empty Misty", "Keep mixing"); nothing is saved. Closing returns home. Removed: QuickLog and BodyNow views, routes `log`/`body`, the old sandbox view (tray, shake, `trayConcepts`, `ShakeDetector`, `blendIdOf`) and their texts; help texts describe the composer. The Tune page was already gone. e2e specs that logged through `#/log` now use `logFeeling`/`pourFeeling` (fixtures) through the composer.
+Left out: entries from the composer do not record `blendId` (the collection's blends stay empty); not planned here.

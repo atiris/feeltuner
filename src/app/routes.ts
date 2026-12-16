@@ -1,4 +1,4 @@
-export const ROUTES = ['', 'log', 'body', 'journal', 'me', 'sandbox', 'settings', 'help', 'lab', 'intimate', 'people', 'collection'] as const;
+export const ROUTES = ['', 'journal', 'me', 'sandbox', 'settings', 'help', 'lab', 'intimate', 'people', 'collection'] as const;
 export type Route = (typeof ROUTES)[number];
 
 /** Maps a location hash to a known route; anything else is home. */

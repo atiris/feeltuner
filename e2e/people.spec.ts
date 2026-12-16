@@ -1,4 +1,4 @@
-import { expect, gotoSettings, test, type Page } from './fixtures';
+import { expect, gotoSettings, confirmEntry, logFeeling, pourFeeling, test, type Page } from './fixtures';
 
 /** Saves the code on screen as a file and returns its path. */
 async function saveCode(page: Page): Promise<string> {
@@ -38,9 +38,7 @@ test('two devices pair and exchange a snapshot through files', async ({ page: a,
   await gotoSettings(a);
   await a.getByTestId('share-settings').locator('[data-level="full"]').click();
   await a.getByTestId('share-settings').locator('[data-need="touch"]').click();
-  await a.goto('/#/log');
-  await a.getByLabel('Search a feeling').fill('calm');
-  await a.locator('.tile[data-concept="calm"]').click();
+  await logFeeling(a, 'calm');
   await a.goto('/#/journal');
   await a.locator('.row[data-entry]').first().click();
   await a.getByLabel("Let's talk about this").check();
@@ -116,13 +114,11 @@ test('an area on a quick log shows in stats and as "about work" for the partner'
   });
   await gotoSettings(a);
   await a.getByTestId('share-settings').locator('[data-level="feeling"]').click();
-  await a.goto('/#/log');
-  await a.getByLabel('Search a feeling').fill('anger');
-  await a.locator('.tile[data-concept="anger"]').click();
-  await a.getByTestId('body-after').getByRole('button', { name: 'Skip' }).click();
-  await a.getByTestId('area-after').locator('[data-area="work"]').click();
-  await expect(a.getByTestId('area-after').locator('[data-area="work"]')).toHaveAttribute('aria-pressed', 'true');
-  await a.getByTestId('area-after').getByRole('button', { name: 'Done' }).click();
+  const dialog = await pourFeeling(a, 'anger');
+  await dialog.locator('[data-drop="context:relation"]').click();
+  await dialog.locator('[data-drop="area:work"]').click();
+  await expect(dialog.locator('[data-drop="area:work"]')).toHaveAttribute('aria-pressed', 'true');
+  await confirmEntry(dialog);
 
   await a.goto('/#/journal/city');
   await a.getByRole('tab', { name: 'Patterns' }).click();

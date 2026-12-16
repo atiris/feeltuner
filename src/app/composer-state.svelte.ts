@@ -4,6 +4,7 @@ import type { AreaId, PlaceId } from '../domain/area';
 import type { FilterId } from '../domain/filter';
 import { composerLayout, type ComposerLayout } from './composer-math';
 import type { Insets } from './dock-math';
+import { currentRoute, openRoute } from './router.svelte';
 import { dock, markOpened } from './dock-state.svelte';
 import { conceptLab, currentStage, field, gfx } from './stage.svelte';
 import { familyLab, type Lab } from '../gfx/color';
@@ -11,6 +12,8 @@ import { familyLab, type Lab } from '../gfx/color';
 /** The composer's reactive state (plan 44); its layers live in `domain/composer`, its geometry in `composer-math`. */
 export const composer = $state<{
   open: boolean;
+  /** A sandbox composer never saves: confirm shows what the poured feelings mean. */
+  sandbox: boolean;
   /** The drop beside Misty, null on the start ring. */
   marked: DropRef | null;
   /** The strength the marked drop would pour at, 1-5. */
@@ -23,7 +26,7 @@ export const composer = $state<{
   /** The rest of the areas are shown. */
   moreAreas: boolean;
   /** The overlay that is open over the arc. */
-  panel: 'body' | 'note' | 'search' | null;
+  panel: 'body' | 'note' | 'search' | 'meaning' | null;
   /** Feelings the search found; the arc shows only these while any. */
   found: string[];
   /** The filter chips chosen in the search panel. */
@@ -32,6 +35,7 @@ export const composer = $state<{
   screen: { vw: number; vh: number; safe: Insets };
 }>({
   open: false,
+  sandbox: false,
   marked: null,
   intensity: INTENSITY_DEFAULT,
   poured: [],
@@ -67,17 +71,24 @@ const fresh = () => ({
 });
 
 /** Opens the composer over the current view; the view's pools are veiled until it closes. */
-export function openComposer(): void {
+export const openComposer = (): void => open(false);
+
+/** Opens the composer in the sandbox mode: it never saves. */
+export const openSandbox = (): void => open(true);
+
+function open(sandbox: boolean): void {
   if (composer.open) return;
   markOpened();
   field.veil();
-  Object.assign(composer, { ...fresh(), open: true });
+  Object.assign(composer, { ...fresh(), open: true, sandbox });
 }
 
-/** Closes the composer; nothing poured is kept. */
+/** Closes the composer; nothing poured is kept. Closing the sandbox leaves its view. */
 export function closeComposer(): void {
   if (!composer.open) return;
-  Object.assign(composer, { ...fresh(), open: false });
+  const leave = composer.sandbox && currentRoute() === 'sandbox';
+  Object.assign(composer, { ...fresh(), open: false, sandbox: false });
+  if (leave) openRoute('');
   field.unveil();
 }
 

@@ -1,10 +1,9 @@
-import { expect, gotoSettings, test } from './fixtures';
+import { expect, gotoSettings, logFeeling, pourFeeling, test } from './fixtures';
 
-test('a double tap on a quick-log tile saves one entry', async ({ page }) => {
+test('a double tap on the confirm drop saves one entry', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/#/log');
-  await page.getByLabel('Search a feeling').fill('worry');
-  await page.locator('.tile[data-concept="worry"]').dblclick();
+  const dialog = await pourFeeling(page, 'worry');
+  await dialog.locator('[data-role="confirm"]').dblclick();
   await expect(page.getByRole('status')).toContainText('Logged');
   await page.goto('/#/journal');
   await expect(page.locator('.row[data-entry]')).toHaveCount(1);
@@ -105,9 +104,7 @@ test('a long journal opens on its newest days and pages back to an old entry', a
 
 test('closing the entry sheet returns focus to the journal row', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/#/log');
-  await page.getByLabel('Search a feeling').fill('calm');
-  await page.locator('.tile[data-concept="calm"]').click();
+  await logFeeling(page, 'calm');
   await page.goto('/#/journal');
   const row = page.locator('.row[data-entry]').first();
   await row.focus();

@@ -1,49 +1,37 @@
 import { expect, test } from './fixtures';
 
-test('merge two drops in the sandbox and read the blend card', async ({ page }) => {
+test('the sandbox pours two feelings, shows their blend and saves nothing', async ({ page }) => {
   const errors: string[] = [];
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+
   await page.goto('/#/sandbox');
-  const field = page.getByTestId('sandbox-field');
-  await expect(field).toBeVisible();
-  const box = (await field.boundingBox())!;
+  const dialog = page.getByRole('dialog', { name: 'New entry' });
+  await expect(dialog.locator('[data-role="sandbox-tag"]')).toContainText('nothing is saved');
 
-  // Drag two tray drops onto the same spot of the pool: they blend.
-  const centre = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
-  for (const id of ['joy', 'fear']) {
-    const chip = page.locator(`[data-concept="${id}"]`);
-    await chip.scrollIntoViewIfNeeded();
-    const c = (await chip.boundingBox())!;
-    await page.mouse.move(c.x + c.width / 2, c.y + c.height / 2);
-    await page.mouse.down();
-    await page.mouse.move(centre.x, centre.y, { steps: 8 });
-    await page.mouse.up();
-    await page.waitForTimeout(300);
-  }
+  // Joy, then fear: two pours; no context drops in the sandbox.
+  await dialog.locator('[data-drop="section:approach"]').click();
+  await dialog.locator('[data-drop="concept:joy"]').click();
+  await page.getByRole('button', { name: 'Pour into Misty' }).click();
+  await expect(dialog.locator('[data-drop="context:relation"]')).toHaveCount(0);
+  await dialog.locator('[data-drop="section:threat"]').click();
+  await dialog.locator('[data-drop="concept:fear"]').click();
+  await page.getByRole('button', { name: 'Pour into Misty' }).click();
 
-  const card = page.getByTestId('blend-card');
-  await expect(card).toHaveCount(1);
-  await expect(card).toContainText('Stage fright');
-  await expect(card).toContainText('fearing it at the same time');
+  // Confirm shows the meaning and the known blend instead of saving.
+  await dialog.locator('[data-role="confirm"]').click();
+  const meaning = dialog.locator('[data-role="meaning"]');
+  await expect(meaning.locator('[data-role="blend"]')).toContainText('Stage fright');
+  await expect(meaning).toContainText('fearing it at the same time');
 
-  // Logging opens the save sheet and writes one entry with the curated blend.
-  await card.getByRole('button', { name: 'Log this' }).click();
-  await page.getByRole('button', { name: 'Save feeling' }).click();
-  await expect(page.getByTestId('sandbox')).toBeVisible();
-  const entries = await page.evaluate(
-    () =>
-      new Promise<{ blendId?: string; feelings: unknown[] }[]>((resolve, reject) => {
-        const open = indexedDB.open('feeltuner');
-        open.onerror = () => reject(open.error);
-        open.onsuccess = () => {
-          const all = open.result.transaction('entries').objectStore('entries').getAll();
-          all.onsuccess = () => resolve(all.result);
-        };
-      }),
-  );
-  expect(entries).toHaveLength(1);
-  expect(entries[0]!.blendId).toBe('stage_fright');
+  // Empty starts over; nothing was written to the journal.
+  await meaning.locator('[data-role="empty"]').click();
+  await expect(dialog.locator('[data-role="confirm"]')).toBeDisabled();
+  await dialog.locator('[data-role="cancel"]').click();
+  await expect(dialog).toHaveCount(0);
+  await expect(page).toHaveURL(/#\/$/);
+  await page.goto('/#/journal');
+  await expect(page.locator('.row[data-entry]')).toHaveCount(0);
   expect(errors).toEqual([]);
 });

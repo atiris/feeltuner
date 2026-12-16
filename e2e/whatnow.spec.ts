@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures';
+import { expect, logFeeling, test } from './fixtures';
 
 test('what now from the journal remembers what helped; the help center searches', async ({ page }) => {
   const errors: string[] = [];
@@ -6,9 +6,7 @@ test('what now from the journal remembers what helped; the help center searches'
   page.on('pageerror', (e) => errors.push(e.message));
   await page.emulateMedia({ reducedMotion: 'reduce' });
 
-  await page.goto('/#/log');
-  await page.getByLabel('Search a feeling').fill('hopeless');
-  await page.locator('.tile[data-concept="hopelessness"]').click();
+  await logFeeling(page, 'hopelessness');
   await expect(page.getByRole('status')).toContainText('Logged');
 
   await page.goto('/#/journal');
@@ -16,7 +14,7 @@ test('what now from the journal remembers what helped; the help center searches'
   await page.getByRole('button', { name: 'What now' }).click();
   const dialog = page.getByRole('dialog', { name: 'What now' });
   await expect(dialog.getByTestId('safety')).toBeVisible();
-  await dialog.locator('.step').first().getByRole('button', { name: 'It helped' }).click();
+  await dialog.getByRole('button', { name: 'It helped' }).first().click();
   await dialog.getByTestId('support').getByRole('button', { name: 'Try it' }).first().click();
   await expect(dialog.getByTestId('support-step')).not.toBeEmpty();
   await dialog.getByRole('button', { name: 'Next' }).click();

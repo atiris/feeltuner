@@ -1,11 +1,9 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from './fixtures';
+import { expect, logFeeling, test } from './fixtures';
 
 test('language switch keeps the history and translates the views', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/#/log');
-  await page.getByLabel('Search a feeling').fill('calm');
-  await page.locator('.tile[data-concept="calm"]').click();
+  await logFeeling(page, 'calm');
   await expect(page.getByRole('status')).toContainText('Logged: Calm');
 
   await page.goto('/#/settings');
@@ -22,7 +20,7 @@ test('language switch keeps the history and translates the views', async ({ page
 });
 
 // Views that render without a second profile or a permission; the lab is a developer view.
-const VIEWS = ['', 'log', 'body', 'journal', 'city', 'sandbox', 'settings', 'help', 'people'];
+const VIEWS = ['', 'journal', 'city', 'sandbox', 'settings', 'help', 'people'];
 
 test('no view has a serious accessibility violation', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });

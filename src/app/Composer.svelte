@@ -27,6 +27,8 @@
   import { conceptLabel } from './concept-label';
   import { dotSize } from './drop-style';
   import { logEntry, type Logged } from './quick-log';
+  import { blendCard } from '../domain/sandbox';
+  import WhatNow from './WhatNow.svelte';
   import BodyMap from './BodyMap.svelte';
   import ShareAfter from './ShareAfter.svelte';
   import SearchPanel from './SearchPanel.svelte';
@@ -49,7 +51,7 @@
   const hasFeeling = $derived(canConfirm(composer.poured));
   const layer = $derived(
     layerOf(composer.marked, audience, undefined, {
-      context: hasFeeling,
+      context: hasFeeling && !composer.sandbox,
       moreAreas: composer.moreAreas,
       found: composer.found,
     }),
@@ -378,6 +380,11 @@
 
   async function confirm(): Promise<void> {
     if (saving || !canConfirm(composer.poured) || !confirmEl) return;
+    if (composer.sandbox) {
+      composer.panel = 'meaning';
+      void tick().then(() => root?.querySelector<HTMLElement>('.panel button')?.focus());
+      return;
+    }
     saving = true;
     error = false;
     const { feelings, bodyStates } = entryParts(composer.poured);
@@ -413,6 +420,22 @@
   }
 
   const poured = $derived(composer.poured.map((p) => nameOf(p.ref)).join(', '));
+
+  // ---- Sandbox: what the poured feelings mean; nothing is saved.
+
+  const pouredConcepts = $derived([
+    ...new Set(composer.poured.flatMap((p) => (p.ref.kind === 'concept' ? [p.ref.id] : []))),
+  ]);
+  const blends = $derived(blendCard(pouredConcepts).curated);
+  let whatNow = $state(false);
+
+  /** Starts the sandbox over with an empty Misty. */
+  function empty(): void {
+    composer.poured = [];
+    composer.panel = null;
+    mark(null);
+    void focusFirst();
+  }
 </script>
 
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
@@ -504,7 +527,7 @@
       type="button"
       class="control confirm"
       data-role="confirm"
-      aria-label={t('composer.confirm')}
+      aria-label={t(composer.sandbox ? 'composer.meaning.show' : 'composer.confirm')}
       disabled={!canConfirm(composer.poured)}
       bind:this={confirmEl}
       style:--x="{geo.confirm.x}px"
@@ -537,8 +560,31 @@
       </ul>
     {/if}
 
+    {#if composer.sandbox}<p class="tag" data-role="sandbox-tag">{t('composer.sandbox')}</p>{/if}
+
     {#if composer.panel === 'search'}
       <SearchPanel onclose={closePanel} />
+    {:else if composer.panel === 'meaning'}
+      <div class="panel meaning" role="group" aria-label={t('composer.meaning')} data-role="meaning">
+        {#each pouredConcepts as id (id)}
+          <p class="gloss"><b>{conceptLabel(id)}:</b> {msg(`concept.${id}.gloss`)}</p>
+        {/each}
+        {#each blends as b (b.id)}
+          <div class="blend" data-role="blend">
+            <h3>{msg(`blend.${b.id}.name`)}</h3>
+            <p>{msg(`blend.${b.id}.meaning`)}</p>
+          </div>
+        {/each}
+        {#if pouredConcepts.length > 1 && !blends.length}<p class="gloss">{t('composer.meaning.together')}</p>{/if}
+        <div class="row">
+          {#if pouredConcepts.length}
+            <button type="button" class="done" data-role="what-now" onclick={() => (whatNow = true)}>{t('composer.meaning.whatnow')}</button>
+          {/if}
+          <button type="button" class="done" data-role="empty" onclick={empty}>{t('composer.meaning.empty')}</button>
+          <button type="button" class="done" data-role="panel-done" onclick={closePanel}>{t('composer.meaning.back')}</button>
+        </div>
+      </div>
+      {#if whatNow}<WhatNow concepts={pouredConcepts} onclose={() => (whatNow = false)} />{/if}
     {:else if composer.panel === 'body'}
       <div class="panel body" role="group" aria-label={t('composer.body.label')}>
         <BodyMap
@@ -728,6 +774,41 @@
     border-radius: 999px;
     background: var(--text);
     cursor: pointer;
+  }
+  .tag {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(var(--safe-top) + 0.5rem);
+    margin: 0;
+    font-size: var(--fs-0);
+    text-align: center;
+    color: var(--text-dim);
+    pointer-events: none;
+  }
+  .panel.meaning {
+    inset: 0;
+    background: color-mix(in oklab, var(--ink-0) 97%, transparent);
+    flex-direction: column;
+    gap: 0.6rem;
+    padding: calc(var(--safe-top) + 2.5rem) calc(var(--safe-right) + var(--space)) calc(var(--safe-bottom) + var(--space))
+      calc(var(--safe-left) + var(--space));
+    overflow-y: auto;
+  }
+  .panel.meaning > :global(*) {
+    width: 100%;
+    max-width: 44rem;
+    margin-inline: auto;
+  }
+  .panel.meaning p,
+  .panel.meaning h3 {
+    margin: 0;
+  }
+  .meaning .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    justify-content: center;
   }
   .panel.note {
     left: 0;

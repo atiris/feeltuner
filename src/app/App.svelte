@@ -28,8 +28,6 @@
     '': () => import('./Home.svelte'),
     sandbox: () => import('./Sandbox.svelte'),
     lab: () => import('./Lab.svelte'),
-    log: () => import('./QuickLog.svelte'),
-    body: () => import('./BodyNow.svelte'),
     intimate: () => import('./Intimate.svelte'),
     people: () => import('./People.svelte'),
     journal: () => import('./Journal.svelte'),
@@ -76,8 +74,6 @@
 
   const titleKey: Record<Route, MessageKey> = {
     '': 'nav.home',
-    log: 'nav.log',
-    body: 'nav.body',
     journal: 'nav.journal',
     me: 'nav.me',
     sandbox: 'nav.sandbox',
@@ -111,20 +107,12 @@
        and the shell is veiled. -->
   {#if !firstRun.open}
   {#key `${session.profile.id}:${currentVisit()}`}
-  {#if currentRoute() === 'sandbox'}
-    <main class="bare" data-route={currentRoute()}>
-      {#await views[currentRoute()]() then { default: View }}
-        <View />
-      {/await}
-    </main>
-  {:else}
-    <main data-route={currentRoute() || 'home'} data-tab={currentRoute() === 'journal' ? currentJournalTab() : undefined}>
-      <h2 tabindex="-1" class:sr-only={currentRoute() === ''}>{t(titleKey[currentRoute()])}</h2>
-      {#await views[currentRoute()]() then { default: View }}
-        <View />
-      {/await}
-    </main>
-  {/if}
+  <main data-route={currentRoute() || 'home'} data-tab={currentRoute() === 'journal' ? currentJournalTab() : undefined}>
+    <h2 tabindex="-1" class:sr-only={currentRoute() === '' || currentRoute() === 'sandbox'}>{t(titleKey[currentRoute()])}</h2>
+    {#await views[currentRoute()]() then { default: View }}
+      <View />
+    {/await}
+  </main>
   {/key}
   {/if}
 </div>
@@ -218,11 +206,6 @@
   h2:focus {
     outline: none;
   }
-  main.bare {
-    display: flex;
-    flex-direction: column;
-    padding: 0;
-  }
   main {
     flex: 1;
     /* Room for the docked drop below the content. */
@@ -240,9 +223,6 @@
       width: 100%;
       max-width: 48rem;
       margin-inline: auto;
-    }
-    main.bare {
-      max-width: none;
     }
     .ui:has(main[data-tab='city']) header,
     main[data-tab='city'] {

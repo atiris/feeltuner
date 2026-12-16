@@ -1,4 +1,4 @@
-import { test as base, type Page } from '@playwright/test';
+import { expect, test as base, type Locator, type Page } from '@playwright/test';
 
 export { expect, type Page } from '@playwright/test';
 
@@ -24,6 +24,39 @@ export async function gotoMe(page: Page): Promise<void> {
 export async function openMe(page: Page): Promise<void> {
   await page.getByTestId('me-header').waitFor();
   await page.locator('details.row').evaluateAll((all) => all.forEach((d) => ((d as HTMLDetailsElement).open = true)));
+}
+
+/** The drops from the family ring down to a feeling, for the composer. */
+const FEELING_PATH: Readonly<Record<string, string[]>> = {
+  worry: ['section:threat', 'concept:worry'],
+  calm: ['section:calm', 'concept:calm'],
+  anger: ['section:obstacle', 'concept:anger'],
+  hopelessness: ['section:loss', 'concept:sadness', 'concept:dejection', 'concept:hopelessness'],
+};
+
+/** Opens the composer from home and pours one feeling into Misty; the confirm is left to the caller. */
+export async function pourFeeling(page: Page, concept: keyof typeof FEELING_PATH & string): Promise<Locator> {
+  await page.goto('/#/');
+  await page.getByRole('button', { name: 'Misty' }).click();
+  const dialog = page.getByRole('dialog', { name: 'New entry' });
+  for (const drop of FEELING_PATH[concept]!) await dialog.locator(`[data-drop="${drop}"]`).click();
+  await page.getByRole('button', { name: 'Pour into Misty' }).click();
+  return dialog;
+}
+
+/** Confirms the composer and closes the share step that follows when a partner is paired. */
+export async function confirmEntry(dialog: Locator): Promise<void> {
+  await dialog.locator('[data-role="confirm"]').click();
+  await expect(async () => {
+    if ((await dialog.count()) === 0) return;
+    await dialog.getByRole('button', { name: 'Done' }).click({ timeout: 1000 });
+    await expect(dialog).toHaveCount(0, { timeout: 1000 });
+  }).toPass();
+}
+
+/** Logs one feeling through the composer and waits until it is saved. */
+export async function logFeeling(page: Page, concept: keyof typeof FEELING_PATH & string): Promise<void> {
+  await confirmEntry(await pourFeeling(page, concept));
 }
 
 /** Every spec but the first-run one skips the welcome overlay when it appears. */

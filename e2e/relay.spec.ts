@@ -2,7 +2,7 @@ import { spawn, type ChildProcess } from 'node:child_process';
 import { existsSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { expect, gotoMe, gotoSettings, test, type Page } from './fixtures';
+import { expect, gotoMe, gotoSettings, logFeeling, test, type Page } from './fixtures';
 
 // The relay is the private sibling repository; without it (or its .env) this spec skips.
 const SERVER = resolve('..', 'feeltuner-server');
@@ -137,9 +137,7 @@ test('a share made offline reaches the partner once the phone is back online', a
   await a.getByTestId('share-settings').locator('[data-level="full"]').click();
 
   // Alex flags a shared entry while offline; nothing can be sent yet.
-  await a.goto('/#/log');
-  await a.getByLabel('Search a feeling').fill('calm');
-  await a.locator('.tile[data-concept="calm"]').click();
+  await logFeeling(a, 'calm');
   await a.goto('/#/journal');
   await a.context().setOffline(true);
   await a.locator('.row[data-entry]').first().click();
@@ -172,9 +170,7 @@ test('a flagged entry and one diary note reach the partner without a send tap', 
   // Alex logs a feeling, shares it in full with "let's talk"; Bea sees the ask without any send tap.
   await gotoSettings(a);
   await a.getByTestId('share-settings').locator('[data-level="full"]').click();
-  await a.goto('/#/log');
-  await a.getByLabel('Search a feeling').fill('calm');
-  await a.locator('.tile[data-concept="calm"]').click();
+  await logFeeling(a, 'calm');
   await a.goto('/#/journal');
   await a.locator('.row[data-entry]').first().click();
   await a.getByLabel("Let's talk about this").check();

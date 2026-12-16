@@ -52,8 +52,8 @@ joy to touch: the whole experience is built from living liquid, not from buttons
    a panel: progressive questions (yes / no / maybe / don't know) refine a vague feeling
    to a concrete one, with short explaining texts when shades are hard to tell apart; or
    plain-word filter chips (pleasant, calm, about me, past, alone ...) narrow the drops
-   live. The found feeling is marked in the composer, ready to pour. The sandbox keeps
-   merging two drops into a mixed feeling (a "crossroad") with its own meaning.
+   live. The found feeling is marked in the composer, ready to pour. Two poured
+   feelings that form a known "crossroad" show its own meaning when confirmed in the sandbox.
 3. **Composer** - the one way to log, on one screen over the faded view: a tap on Misty
    glides him a little toward the middle and shrinks him, and feeling drops bud off
    him on arcs toward the centre. The layers unfold from wide to precise: the ring of
@@ -87,7 +87,7 @@ joy to touch: the whole experience is built from living liquid, not from buttons
    useful), 2-3 concrete steps by goal (calm the body, understand, express / set a
    boundary, redirect), and for a positive state what to anchor. Also "what can I do"
    when the feeling belongs to someone close.
-7. **Sandbox** - free mixing of feelings to explore what blends mean.
+7. **Sandbox** - the composer in a mode that never saves: pour feelings, confirm shows what they mean, the blend of two and what now, "Empty" starts over; nothing reaches the journal, stats, collection or rewards.
 8. **Kids** - 6-8 core feelings, simple words, body and situation anchors, a friendly
    drop asking simple questions ("more like a storm or a fog?"); a parent can quickly
    log a child's feeling in the child's profile. Everything a child reads in kid mode is

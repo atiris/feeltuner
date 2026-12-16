@@ -1,4 +1,4 @@
-import { expect, gotoMe, gotoSettings, openMe, test, type Page } from './fixtures';
+import { expect, gotoMe, gotoSettings, logFeeling, openMe, test, type Page } from './fixtures';
 
 async function pin(page: Page, digits: string): Promise<void> {
   for (const d of digits) await page.getByTestId('pin-pad').getByRole('button', { name: d, exact: true }).click();
@@ -11,9 +11,7 @@ test('parent logs for a child; guest mode keeps the owner journal out and wipes 
   await page.emulateMedia({ reducedMotion: 'reduce' });
 
   // The owner has one entry of their own.
-  await page.goto('/#/log');
-  await page.getByLabel('Search a feeling').fill('calm');
-  await page.locator('.tile[data-concept="calm"]').click();
+  await logFeeling(page, 'calm');
   await expect(page.getByRole('status')).toContainText('Logged: Calm');
 
   // Settings: add a child and log a feeling for them.

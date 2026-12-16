@@ -1,10 +1,8 @@
-import { expect, gotoSettings, test, type Page } from './fixtures';
+import { expect, gotoSettings, logFeeling, test, type Page } from './fixtures';
 
 /** Logs worry and opens what-now on it from the journal. */
 async function openWhatNow(page: Page) {
-  await page.goto('/#/log');
-  await page.getByLabel('Search a feeling').fill('worry');
-  await page.locator('.tile[data-concept="worry"]').click();
+  await logFeeling(page, 'worry');
   await expect(page.getByRole('status')).toContainText('Logged');
   await page.goto('/#/journal');
   await page.locator('.row[data-entry]').first().click();

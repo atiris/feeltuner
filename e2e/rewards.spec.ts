@@ -1,16 +1,10 @@
-import { expect, gotoSettings, test, type Page } from './fixtures';
+import { expect, gotoSettings, logFeeling, test, type Page } from './fixtures';
 
 const day = (d: number): Date => new Date(2026, 2, d, 10, 0);
 
 async function logCalm(page: Page): Promise<void> {
-  await page.goto('/#/log');
-  await page.getByLabel('Search a feeling').fill('calm');
-  await page.locator('.tile[data-concept="calm"]').click();
+  await logFeeling(page, 'calm');
   await expect(page.getByRole('status')).toContainText('Logged: Calm');
-  // The body and life-area questions after a save are optional.
-  await page.getByRole('button', { name: 'Skip' }).click();
-  await page.getByRole('button', { name: 'Skip' }).click();
-  await expect(page.getByLabel('Search a feeling')).toBeVisible();
 }
 
 test('three logged days with a gap give three drops, and the gap costs nothing', async ({ page, context }) => {

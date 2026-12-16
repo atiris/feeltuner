@@ -1,4 +1,4 @@
-import { expect, gotoMe, gotoSettings, test, type Page } from './fixtures';
+import { expect, gotoMe, gotoSettings, logFeeling, test, type Page } from './fixtures';
 
 async function pin(page: Page, digits: string): Promise<void> {
   for (const d of digits) await page.getByTestId('pin-pad').getByRole('button', { name: d, exact: true }).click();
@@ -50,9 +50,7 @@ test('share level and needs are chosen in the save sheet', async ({ page }) => {
   await gotoSettings(page);
   await page.getByTestId('share-settings').locator('[data-level="feeling"]').click();
   await page.getByTestId('share-settings').locator('[data-need="words"]').click();
-  await page.goto('/#/log');
-  await page.getByLabel('Search a feeling').fill('calm');
-  await page.locator('.tile[data-concept="calm"]').click();
+  await logFeeling(page, 'calm');
   await page.goto('/#/journal');
   await page.locator('.row[data-entry]').first().click();
   await expect(page.locator('[data-level="feeling"]')).toHaveAttribute('aria-checked', 'true');

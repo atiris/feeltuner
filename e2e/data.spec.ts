@@ -1,4 +1,4 @@
-import { expect, gotoSettings, test } from './fixtures';
+import { expect, gotoSettings, logFeeling, test } from './fixtures';
 
 test('encrypted export, a wiped journal, import restores it; a wrong password is refused', async ({ page }) => {
   const errors: string[] = [];
@@ -8,9 +8,7 @@ test('encrypted export, a wiped journal, import restores it; a wrong password is
   // The share sheet is not testable: the export falls back to a download.
   await page.addInitScript(() => Object.defineProperty(navigator, 'canShare', { value: undefined }));
 
-  await page.goto('/#/log');
-  await page.getByLabel('Search a feeling').fill('calm');
-  await page.locator('.tile[data-concept="calm"]').click();
+  await logFeeling(page, 'calm');
   await expect(page.getByRole('status')).toContainText('Logged: Calm');
 
   await gotoSettings(page);
