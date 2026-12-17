@@ -28,8 +28,10 @@
   import { getNeedsStatus, setNeedsStatus } from '../data/share';
   import { cleanNeeds } from '../domain/share';
   import { news, notePulled, refreshNews } from './people-news.svelte';
+  import GlassBead from './GlassBead.svelte';
   import QrCode from './QrCode.svelte';
   import QrScan from './QrScan.svelte';
+  import Sheet from './Sheet.svelte';
   import { activeId, isGuest, session } from './session.svelte';
 
   /** Kid and guest sessions never share. */
@@ -59,6 +61,8 @@
   /** Safety codes of the paired people, by peer id. */
   let codes = $state<Record<string, string>>({});
   let removing = $state<string | null>(null);
+  /** The "pair again" person whose remove sheet is open. */
+  let removingAgain = $state<Peer | null>(null);
   let status = $state('');
   /** My own "what helps me now" status. */
   let myNeeds = $state<string[]>([]);
@@ -268,6 +272,7 @@
   async function remove(peer: Peer): Promise<void> {
     await deletePeer(await getDb(), peer.id);
     removing = null;
+    removingAgain = null;
     await load();
   }
 
@@ -542,25 +547,31 @@
             {/if}
           </li>
         {/each}
-        {#each again as peer (peer.id)}
-          <li class="peer glass-card" data-pair-again={peer.peerId}>
-            <h4><span class="dot" style:background={dot(peer.hue)}></span>{peer.name}</h4>
-            <!-- TEMP: reuses the pairing hint until a dedicated "pair again" text lands in the locales (backlog). -->
-            <p class="muted">{t('people.pair.hint')}</p>
-            {#if removing === peer.id}
-              <div class="actions">
-                <span>{fill(t('people.removeConfirm'), { name: peer.name })}</span>
-                <button type="button" class="btn" onclick={() => void remove(peer)}>{t('people.removeYes')}</button>
-                <button type="button" class="btn" onclick={() => (removing = null)}>{t('people.cancel')}</button>
-              </div>
-            {:else}
-              <div class="actions">
-                <button type="button" class="btn" onclick={() => (removing = peer.id)}>{t('people.remove')}</button>
-              </div>
-            {/if}
-          </li>
-        {/each}
       </ul>
+      {#if again.length}
+        <ul class="again glass-card">
+          {#each again as peer (peer.id)}
+            <li data-pair-again={peer.peerId}>
+              <div class="who">
+                <h4><span class="dot" style:background={dot(peer.hue)}></span>{peer.name}</h4>
+                <!-- TEMP: reuses the pairing hint until a dedicated "pair again" text lands in the locales (backlog). -->
+                <p class="muted">{t('people.pair.hint')}</p>
+              </div>
+              <GlassBead label={`${t('people.remove')}: ${peer.name}`} data-testid="people-again-remove" onclick={() => (removingAgain = peer)}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /></svg>
+              </GlassBead>
+            </li>
+          {/each}
+        </ul>
+      {/if}
+      {#if removingAgain}
+        <Sheet label={t('people.remove')} title={removingAgain.name} onclose={() => (removingAgain = null)}>
+          <p class="muted">{fill(t('people.removeConfirm'), { name: removingAgain.name })}</p>
+          <div class="actions">
+            <button type="button" class="btn" data-testid="people-again-confirm" onclick={() => void remove(removingAgain!)}>{t('people.remove')}</button>
+          </div>
+        </Sheet>
+      {/if}
     </section>
   </div>
 {/if}
@@ -672,6 +683,22 @@
     display: flex;
     flex-direction: column;
     gap: 0.8rem;
+  }
+  .again {
+    list-style: none;
+    margin: 0.8rem 0 0;
+    padding: 0 var(--s-4);
+  }
+  .again li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-3);
+    min-height: 56px;
+    padding: var(--s-2) 0;
+  }
+  .again li + li {
+    border-top: 1px solid rgb(255 255 255 / 0.12);
   }
   .peer {
     display: flex;

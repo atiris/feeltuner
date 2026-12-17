@@ -39,3 +39,4 @@ Search before adding; an entry is worked only when it is named.
 - [P3] Visual pass of journal, stats, city, what-now after design-fix-3 - Playwright MCP at 390x844 and 1440x900 not done; only e2e ran
 - [P3] Body spot choice panel lists "Patrím sem" twice - `#/body` spot `ChoicePanel`: two concepts share the Slovak label; give one its own native name in `src/content/`
 - [P3] Menu drawer ignores Escape when focus is outside it - `MenuDrawer.svelte` listens for keydown only on the panel (l.230); a click on the scrim area or page leaves Escape dead
+- [P2] e2e private-records mobile fails — the partner record kind button is intercepted by the dock's Misty drop (e2e/private-records.spec.ts:25), fails also before design-fix-6

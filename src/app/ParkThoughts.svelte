@@ -5,6 +5,8 @@
   import { listParked, saveParked } from '../data/parking';
   import { LockedError } from '../data/private-store';
   import { PARK_MAX, closeThought, dueThoughts, isOpen, openThoughts, parkedThought, returnChoices, withReturn, type ParkedThought } from '../domain/parking';
+  import GlassBead from './GlassBead.svelte';
+  import Sheet from './Sheet.svelte';
   import { dictation, dictationSupport, startDictation, stopDictation, type DictationSupport } from './dictation.svelte';
   import { currentLang, t } from './i18n.svelte';
   import { parkDue, parkHref } from './routes';
@@ -25,7 +27,9 @@
   let text = $state('');
   let now = $state(Date.now());
   let due = $state(parkDue(location.hash));
-  let picking = $state<string | null>(null);
+  /** The thought whose sheet is open. */
+  let opened = $state<string | null>(null);
+  let picking = $state(false);
   let pickValue = $state('');
   let input: HTMLTextAreaElement | undefined = $state();
   let support = $state<DictationSupport>(null);
@@ -34,6 +38,7 @@
   /** Writes run one after another, so an older state never lands after a newer one. */
   let queue: Promise<void> = Promise.resolve();
 
+  const sheetOf = $derived(list.find((p) => p.id === opened));
   const shown = $derived(due ? dueThoughts(list, now) : openThoughts(list));
 
   const timeLabel = (at: number): string =>
@@ -72,16 +77,24 @@
   }
 
   const comeBack = (p: ParkedThought, at: number | null): Promise<void> => {
-    picking = null;
+    closeSheet();
     return put(p.id, (latest) => (latest && isOpen(latest) ? withReturn(latest, at) : null));
   };
-  const close = (p: ParkedThought, state: 'done' | 'let_go'): Promise<void> => put(p.id, (latest) => (latest && isOpen(latest) ? closeThought(latest, state, Date.now()) : null));
+  const close = (p: ParkedThought, state: 'done' | 'let_go'): Promise<void> => {
+    closeSheet();
+    return put(p.id, (latest) => (latest && isOpen(latest) ? closeThought(latest, state, Date.now()) : null));
+  };
+
+  function closeSheet(): void {
+    opened = null;
+    picking = false;
+  }
 
   function pickTime(p: ParkedThought): void {
     const at = new Date(p.returnAt ?? Date.now() + 3_600_000);
     at.setMinutes(at.getMinutes() - at.getTimezoneOffset());
     pickValue = at.toISOString().slice(0, 16);
-    picking = p.id;
+    picking = true;
   }
 
   function insert(phrase: string): void {
@@ -157,27 +170,27 @@
       ></textarea>
       <div class="row">
         {#if support}
-          <button
-            type="button"
-            class="btn"
+          <GlassBead
             data-testid="park-mic"
+            label={t(dictation.listening ? 'park.dictate.stop' : 'park.dictate')}
+            pressed={dictation.listening}
             aria-pressed={dictation.listening}
             onpointerdown={(e) => e.preventDefault()}
             onclick={() => void toggleDictation()}
           >
-            {t(dictation.listening ? 'park.dictate.stop' : 'park.dictate')}
-          </button>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0v-5a3 3 0 0 1 3-3zM6 11.5a6 6 0 0 0 12 0M12 17.5v3" /></svg>
+          </GlassBead>
         {/if}
-        <button type="submit" class="btn" data-testid="park-add" disabled={!text.trim()}>{t('park.add')}</button>
+        <button type="submit" class="btn primary" data-testid="park-add" disabled={!text.trim()}>{t('park.add')}</button>
       </div>
       {#if dictation.listening}<p class="note" aria-live="polite">{dictation.interim}</p>{/if}
       {#if dictationFailed}<p class="note" role="alert">{t('diary.dictation.failed')}</p>{/if}
     </form>
 
-    {#if failed}<p class="error" role="alert">{t('park.error')}</p>{/if}
+    {#if failed}<p class="note" role="alert">{t('park.error')}</p>{/if}
 
     {#if due}
-      <h3>{t('park.due')}</h3>
+      <h3 class="group-label">{t('park.due')}</h3>
       <a class="btn" href={parkHref()}>{t('park.all')}</a>
     {/if}
 
@@ -185,43 +198,45 @@
       <p class="note" data-testid="park-empty">{t(due ? 'park.emptyDue' : 'park.empty')}</p>
     {/if}
 
-    <ul class="thoughts">
-      {#each shown as p (p.id)}
-        <li class="thought glass-card" data-testid="park-row" out:dissolve>
-          <p class="body">{p.text}</p>
-          {#if p.returnAt !== undefined}
-            <p class="note" data-testid="park-back">{t('park.back.set').replace('{time}', timeLabel(p.returnAt))}</p>
-          {/if}
+    {#if shown.length}
+      <ul class="thoughts glass-card">
+        {#each shown as p (p.id)}
+          <li data-testid="park-row" out:dissolve>
+            <button type="button" class="thought" data-testid="park-open" onclick={() => (opened = p.id)}>
+              <span class="body">{p.text}</span>
+              {#if p.returnAt !== undefined}
+                <span class="note" data-testid="park-back">{t('park.back.set').replace('{time}', timeLabel(p.returnAt))}</span>
+              {/if}
+            </button>
+          </li>
+        {/each}
+      </ul>
+    {/if}
+    {#if sheetOf}
+      <Sheet label={t('park.title')} title={sheetOf.text} onclose={closeSheet}>
+        <div class="actions">
+          <button type="button" class="btn" data-testid="park-done" onclick={() => void close(sheetOf, 'done')}>{t('park.done')}</button>
+          <button type="button" class="btn" data-testid="park-letgo" onclick={() => void close(sheetOf, 'let_go')}>{t('park.letgo')}</button>
+        </div>
+        <div class="row" role="group" aria-label={t('park.back')}>
+          <span class="note">{t('park.back')}:</span>
+          {#each Object.entries(returnChoices(now)) as [id, at] (id)}
+            <button type="button" class="chip" data-testid={`park-back-${id}`} onclick={() => void comeBack(sheetOf, at)}>
+              {t(`park.back.${id as 'evening' | 'tomorrow'}`)}
+            </button>
+          {/each}
+          <button type="button" class="chip" data-testid="park-back-pick" aria-pressed={picking} onclick={() => pickTime(sheetOf)}>{t('park.back.pick')}</button>
+        </div>
+        {#if picking}
           <div class="row">
-            <button type="button" class="btn small" data-testid="park-done" onclick={() => void close(p, 'done')}>{t('park.done')}</button>
-            <button type="button" class="btn small" data-testid="park-letgo" onclick={() => void close(p, 'let_go')}>{t('park.letgo')}</button>
+            <input type="datetime-local" bind:value={pickValue} data-testid="park-time" aria-label={t('park.back.pick')} />
+            <button type="button" class="btn" data-testid="park-time-set" disabled={!pickValue} onclick={() => void comeBack(sheetOf, new Date(pickValue).getTime())}>
+              {t('park.back.confirm')}
+            </button>
           </div>
-          <div class="row" role="group" aria-label={t('park.back')}>
-            <span class="note">{t('park.back')}:</span>
-            {#each Object.entries(returnChoices(now)) as [id, at] (id)}
-              <button type="button" class="btn small" data-testid={`park-back-${id}`} onclick={() => void comeBack(p, at)}>
-                {t(`park.back.${id as 'evening' | 'tomorrow'}`)}
-              </button>
-            {/each}
-            <button type="button" class="btn small" data-testid="park-back-pick" onclick={() => pickTime(p)}>{t('park.back.pick')}</button>
-          </div>
-          {#if picking === p.id}
-            <div class="row">
-              <input type="datetime-local" bind:value={pickValue} data-testid="park-time" aria-label={t('park.back.pick')} />
-              <button
-                type="button"
-                class="btn small"
-                data-testid="park-time-set"
-                disabled={!pickValue}
-                onclick={() => void comeBack(p, new Date(pickValue).getTime())}
-              >
-                {t('park.back.confirm')}
-              </button>
-            </div>
-          {/if}
-        </li>
-      {/each}
-    </ul>
+        {/if}
+      </Sheet>
+    {/if}
   {/if}
 </div>
 
@@ -241,15 +256,6 @@
     color: var(--text-dim);
     font-size: var(--fs-meta);
   }
-  .error {
-    margin: 0;
-    color: var(--c-threat);
-    font-size: var(--fs-meta);
-  }
-  h3 {
-    margin: 0.4rem 0 0;
-    font-size: var(--fs-1);
-  }
   .write {
     display: flex;
     flex-direction: column;
@@ -264,7 +270,7 @@
   }
   textarea:focus-visible,
   input:focus-visible {
-    outline: 2px solid var(--text);
+    outline: 2px solid var(--c-calm);
     outline-offset: 2px;
   }
   .row {
@@ -276,21 +282,37 @@
   .thoughts {
     list-style: none;
     margin: 0;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 0.6rem;
+    padding: 0 var(--s-4);
+  }
+  .thoughts li + li {
+    border-top: 1px solid rgb(255 255 255 / 0.12);
   }
   .thought {
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    justify-content: center;
+    gap: 0.15rem;
+    width: 100%;
+    min-height: 56px;
+    padding: var(--s-2) 0;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    font-size: var(--fs-body);
+    text-align: left;
+    cursor: pointer;
+  }
+  .thought:focus-visible {
+    outline: 2px solid var(--c-calm);
+    outline-offset: 2px;
   }
   .body {
     overflow-wrap: anywhere;
   }
-  .small {
-    min-height: 2.75rem;
-    font-size: var(--fs-meta);
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
   }
 </style>

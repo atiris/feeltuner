@@ -35,18 +35,18 @@ Depends on: ds-21-audit-articles-talk-park-compass.md
   ďalej" (`panel-done`) stays primary; "Čo teraz?" and "Vyprázdniť" -> secondary.
 
 ### Step 2 - Park and row actions [sonnet]
-- [ ] `ParkThoughts.svelte` (`#/park`): the thoughts -> one card, rows >= 56 px with
+- [x] `ParkThoughts.svelte` (`#/park`): the thoughts -> one card, rows >= 56 px with
   hairlines, text 15, the return time 13 meta; a tap on a row opens a `Sheet` of that
   thought (title row = the thought) holding "Hotovo" and "Pustiť" as secondary pills
   and "Vráť sa" as chips "Dnes večer" / "Zajtra" / "Vybrať čas" (the time input shows
   under the chips on the last one). The five pills under each thought go away.
-- [ ] Same file: `.error` -> Message; focus outline -> calm ring; the due `h3` -> 13 caps
+- [x] Same file: `.error` -> Message; focus outline -> calm ring; the due `h3` -> 13 caps
   label; "Diktovať" text pill -> `GlassBead` mic, listening = selected (Writing sheet);
   "Odložiť" -> `btn primary`.
-- [ ] `People.svelte` "pair again" rows (l.546, audited in ds-19): no card per peer;
+- [x] `People.svelte` "pair again" rows (l.546, audited in ds-19): no card per peer;
   rows in one card; the remove pill -> one row bead whose tap opens a confirm sheet
   (secondary "Odstrániť" pill, title names the peer); the inline two-pill confirm goes.
-- [ ] Update `e2e/parking.spec.ts` to open the thought's sheet before done / let go /
+- [x] Update `e2e/parking.spec.ts` to open the thought's sheet before done / let go /
   snooze; `e2e/people*.spec.ts` where they remove a peer.
 
 ## Finish
@@ -54,3 +54,6 @@ Depends on: ds-21-audit-articles-talk-park-compass.md
 --check`; Playwright MCP: `#/articles`, an article, `#/help` search, `#/talk`, `#/park`
 (sheet open), `#/compass`, `#/collection`, `#/sandbox` meaning, `#/people` at 390 and
 1440. Commit with hooks, push, move to `.todo/.done/`.
+
+## Done - 2026-12-17
+Shipped: articles/help search pill and one-card lists, reading-page header and `skipTitle`, talk segmented tabs, compass on `Scale`, collection cards and labels, composer meaning buttons, park thoughts as one card with a per-thought sheet, mic bead, People "pair again" rows with a remove sheet. Decisions: the picked collection day uses the solid glass look; the pair-again remove bead is a minus icon. Not visually screenshot-judged, only layout-checked (no overflow at 390/1440). Left out: `e2e/private-records` mobile failure (pre-existing) put in BACKLOG.

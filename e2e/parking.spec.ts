@@ -22,13 +22,14 @@ test('thoughts are parked, one comes back as a bead, one is let go and one is do
 
   // The newest is first: give it a time to come back in a minute.
   const first = page.getByTestId('park-row').first();
-  await first.getByTestId('park-back-pick').click();
-  await first.getByTestId('park-time').fill(await page.evaluate(() => {
+  await first.getByTestId('park-open').click();
+  await page.getByTestId('park-back-pick').click();
+  await page.getByTestId('park-time').fill(await page.evaluate(() => {
     const at = new Date(Date.now() + 60_000);
     at.setMinutes(at.getMinutes() - at.getTimezoneOffset());
     return at.toISOString().slice(0, 16);
   }));
-  await first.getByTestId('park-time-set').click();
+  await page.getByTestId('park-time-set').click();
   await expect(first.getByTestId('park-back')).toBeVisible();
 
   await page.goto('/#/');
@@ -41,10 +42,12 @@ test('thoughts are parked, one comes back as a bead, one is let go and one is do
   await expect(page.getByTestId('park-row')).toContainText('Is the report good enough');
 
   // Let it go, then mark the other done.
+  await page.getByTestId('park-open').click();
   await page.getByTestId('park-letgo').click();
   await expect(page.getByTestId('park-empty')).toBeVisible();
   await page.goto('/#/park');
   await expect(page.getByTestId('park-row')).toHaveCount(1);
+  await page.getByTestId('park-open').click();
   await page.getByTestId('park-done').click();
   await expect(page.getByTestId('park-empty')).toBeVisible();
 
