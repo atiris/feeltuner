@@ -179,8 +179,7 @@
     display: flex;
     flex-direction: column;
     gap: var(--s-4);
-    max-width: 40rem;
-    margin: 0 auto;
+    margin: 0;
     padding: var(--s-4) var(--s-4) calc(var(--dock-top) + var(--s-5) + var(--safe-bottom));
   }
   .intro,

@@ -13,13 +13,11 @@
     place: string;
     /** The link and name at the left; `back` draws the back bead, otherwise the logo. */
     bead: { href: string; label: string; back: boolean; onclick?: (e: MouseEvent) => void };
-    /** The city map uses a wider column on desktop. */
-    wide?: boolean;
   }
-  let { context, place, bead, wide = false }: Props = $props();
+  let { context, place, bead }: Props = $props();
 </script>
 
-<header class="frame" class:wide>
+<header class="frame">
   <div class="row">
     <GlassBead href={bead.href} label={bead.label} onclick={bead.onclick} data-testid={bead.back ? 'home-link' : 'site-mark'}>
       {#if bead.back}
@@ -82,11 +80,8 @@
   }
   @media (min-width: 900px) {
     .row {
-      max-width: 48rem;
+      max-width: var(--page-w);
       margin-inline: auto;
-    }
-    .wide .row {
-      max-width: 80rem;
     }
   }
 </style>

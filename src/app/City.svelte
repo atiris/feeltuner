@@ -429,9 +429,12 @@
   .note {
     margin: 0;
     color: var(--text-dim);
-    font-size: var(--fs-0);
+    font-size: var(--fs-meta);
   }
+  /* The map breaks out of the page column; its tabs and text stay on it. */
   .field {
+    width: min(100vw - 2 * var(--space), 80rem);
+    margin-inline: calc(50% - min(50vw - var(--space), 40rem));
     height: calc(100dvh - 28rem);
     min-height: 14rem;
   }
@@ -494,7 +497,6 @@
     }
   }
   .scrub {
-    max-width: 44rem;
     display: flex;
     align-items: center;
     gap: 0.6rem;
@@ -523,7 +525,7 @@
   .when {
     min-width: 6.5rem;
     text-align: right;
-    font-size: var(--fs-0);
+    font-size: var(--fs-meta);
     color: var(--text-dim);
   }
   h4 {

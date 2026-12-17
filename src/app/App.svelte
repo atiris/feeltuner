@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { currentArticle, currentJournalTab, currentRoute, currentTopic, currentVisit, openRoute } from './router.svelte';
+  import { currentArticle, currentRoute, currentTopic, currentVisit, openRoute } from './router.svelte';
   import { newKind, routeHref, shortcutRoute, type Route } from './routes';
   import { t, type MessageKey } from './i18n.svelte';
   import CanvasLayer from './CanvasLayer.svelte';
@@ -174,7 +174,6 @@
     context={t('app.name')}
     place={placeText()}
     bead={headerBead()}
-    wide={(currentRoute() === 'journal' && currentJournalTab() === 'city') || currentRoute() === 'body'}
   />
 </div>
 
@@ -187,7 +186,6 @@
   {#key `${session.profile.id}:${currentVisit()}`}
   <main
     data-route={currentRoute() || 'home'}
-    data-tab={currentRoute() === 'journal' ? currentJournalTab() : undefined}
     inert={composer.open}
   >
     {#if isGuest()}<p class="guest" data-testid="guest-banner">{t('guest.banner')}</p>{/if}
@@ -262,16 +260,12 @@
     display: flex;
     flex-direction: column;
   }
-  /* Desktop: flows sit in a centred column, the city map uses the full width. The padding is outside the header row's width, so the content and the back bead share a left edge. */
+  /* Desktop: flows sit in a centred column (--page-w). The padding is outside the header row's width, so the content and the back bead share a left edge. */
   @media (min-width: 900px) {
     main {
       width: 100%;
-      max-width: calc(48rem + 2 * var(--space));
+      max-width: calc(var(--page-w) + 2 * var(--space));
       margin-inline: auto;
-    }
-    main[data-tab='city'],
-    main[data-route='body'] {
-      max-width: calc(80rem + 2 * var(--space));
     }
   }
 </style>

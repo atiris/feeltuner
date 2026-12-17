@@ -239,12 +239,12 @@
   }
   .note {
     color: var(--text-dim);
-    font-size: var(--fs-0);
+    font-size: var(--fs-meta);
   }
   .error {
     margin: 0;
     color: var(--c-threat);
-    font-size: var(--fs-0);
+    font-size: var(--fs-meta);
   }
   h3 {
     margin: 0.4rem 0 0;
@@ -292,6 +292,6 @@
   }
   .small {
     min-height: 2.75rem;
-    font-size: var(--fs-0);
+    font-size: var(--fs-meta);
   }
 </style>

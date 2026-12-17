@@ -232,7 +232,7 @@
   }
   .muted {
     color: var(--text-dim);
-    font-size: var(--fs-0);
+    font-size: var(--fs-meta);
   }
   .people {
     list-style: none;
@@ -280,7 +280,7 @@
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
-    font-size: var(--fs-0);
+    font-size: var(--fs-meta);
     color: var(--text-dim);
   }
   .btn.danger {

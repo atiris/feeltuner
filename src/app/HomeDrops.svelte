@@ -150,7 +150,7 @@
     cursor: default;
   }
   .name {
-    font-size: 0.875rem;
+    font-size: var(--fs-meta);
     line-height: 1.2;
     text-align: center;
     letter-spacing: -0.015em;

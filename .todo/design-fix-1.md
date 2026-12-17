@@ -19,7 +19,8 @@ Depends on: ds-16-audit-whole-app.md
 - Native `<select>` in the journal filter sheet are left for ds-18 (its area).
 
 ### Step 1 - Type, radii, page column [sonnet]
-- [ ] Type: `src/app/theme.css` - `html` keeps `font-size: var(--fs-1)`, `body` gets
+Progress: hint/meta text uses the `--fs-meta` token (no global `.meta` class: it would be dead code). `Collection` `button.day` radius -> 999px (tall capsule). `BodyPage` desktop two-column grid dropped (600px figure does not fit the 48rem column): one column, figure 30rem centred. Left-edge check at 1440 was done by construction (row and main share `--page-w`); first-run veil blocked a live walk, so the Finish walk repeats it.
+- [x] Type: `src/app/theme.css` - `html` keeps `font-size: var(--fs-1)`, `body` gets
   `var(--fs-body)`; add `.meta { font-size: var(--fs-meta); color: var(--text-dim) }`
   and `button, input, select, textarea { font: inherit }`. Replace per-page hint/meta
   sizes with the class or the token where they used `--fs-0`/inherit: `Me`, `Settings`
@@ -29,10 +30,10 @@ Depends on: ds-16-audit-whole-app.md
   `HomeDrops` names -> `--fs-meta` (drop label 12-14 rule: 13), `Composer` names
   12.5 -> `--fs-label`, `MistySays` `p.say` 14.5 -> `--fs-body`, `p.tag` 12.1 ->
   `--fs-label`, `Design` `p.hint` -> `--fs-meta`, `Collection` `button.day` -> inherit.
-- [ ] Radii: `JournalEntries` `.row` 1.1rem, `Collection` `ul.shelf` 1.2rem,
+- [x] Radii: `JournalEntries` `.row` 1.1rem, `Collection` `ul.shelf` 1.2rem,
   `ProfileList` `.who` 1.2rem -> `var(--r-card)`; `Collection` `button.day` 0.8rem ->
   `999px` (it is a pill-shaped day chip) or 50% if square - pick by its shape.
-- [ ] Page column: `--page-w: 48rem` in `theme.css`; `App.svelte` `main` max-width
+- [x] Page column: `--page-w: 48rem` in `theme.css`; `App.svelte` `main` max-width
   `calc(var(--page-w) + 2 * var(--space))`, the city/body 80rem rule removed;
   `PageHeader.svelte` `.row` `var(--page-w)`, the `.wide` rule removed. Drop the own
   column widths in `ArticlesPage` (44rem), `Help` (44rem), `QuestionGame` (44rem),
@@ -40,7 +41,7 @@ Depends on: ds-16-audit-whole-app.md
   every page), `City` text (44rem). Wide pictures: `City` map and `BodyPage` figure
   break out of the column (`width: min(100vw - 2 * var(--space), 80rem)` centred with
   `margin-inline: calc(50% - ...)`), their tabs and text stay on it.
-- [ ] Check at 1440x900 that the back bead, title and first content line share one left
+- [x] Check at 1440x900 that the back bead, title and first content line share one left
   edge on home, journal + city, body, people, articles, help, talk, `#/design`.
 
 ### Step 2 - Controls to the manual [sonnet]

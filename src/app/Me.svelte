@@ -387,7 +387,7 @@
     grid-template-columns: auto 1fr;
     gap: 0.3rem 1rem;
     margin: 0.5rem 0;
-    font-size: var(--fs-0);
+    font-size: var(--fs-meta);
   }
   dt {
     color: var(--text-dim);
@@ -398,7 +398,7 @@
   }
   .muted {
     color: var(--text-dim);
-    font-size: var(--fs-0);
+    font-size: var(--fs-meta);
   }
   .switch {
     display: flex;

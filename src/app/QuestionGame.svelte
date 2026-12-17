@@ -109,12 +109,11 @@
     flex-direction: column;
     gap: 0.7rem;
     margin-top: 0.4rem;
-    max-width: 44rem;
   }
   .hint {
     margin: 0;
     color: var(--text-dim);
-    font-size: var(--fs-0);
+    font-size: var(--fs-meta);
     line-height: 1.5;
   }
   .modes,
@@ -127,7 +126,7 @@
   .label {
     width: 100%;
     color: var(--text-dim);
-    font-size: var(--fs-0);
+    font-size: var(--fs-meta);
   }
   .card {
     display: flex;
@@ -137,7 +136,7 @@
   }
   .who {
     color: var(--text-dim);
-    font-size: var(--fs-0);
+    font-size: var(--fs-meta);
   }
   .question {
     margin: 0;

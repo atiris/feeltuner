@@ -67,7 +67,6 @@
     flex-direction: column;
     gap: 0.6rem;
     margin-top: 0.4rem;
-    max-width: 44rem;
   }
   .search {
     display: flex;
@@ -106,7 +105,7 @@
   }
   .list span {
     color: var(--text-dim);
-    font-size: var(--fs-0);
+    font-size: var(--fs-meta);
   }
   /* Every topic mark sits in the same box, whatever its drop's own size. */
   .mark {

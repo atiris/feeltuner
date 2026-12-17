@@ -574,7 +574,6 @@
   }
   .people {
     gap: 1.4rem;
-    max-width: 40rem;
   }
   .show {
     align-items: flex-start;
@@ -605,11 +604,11 @@
   }
   .muted {
     color: var(--text-dim);
-    font-size: var(--fs-0);
+    font-size: var(--fs-meta);
   }
   .alt {
     margin: 0.4rem 0 0;
-    font-size: var(--fs-0);
+    font-size: var(--fs-meta);
     color: var(--text-dim);
   }
   .nobody {
@@ -651,7 +650,7 @@
     }
   }
   .status {
-    font-size: var(--fs-0);
+    font-size: var(--fs-meta);
     color: var(--c-calm);
   }
   .talk {
@@ -721,7 +720,7 @@
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
-    font-size: var(--fs-0);
+    font-size: var(--fs-meta);
     color: var(--text-dim);
   }
   .actions {

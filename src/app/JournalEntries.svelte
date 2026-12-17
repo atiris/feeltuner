@@ -609,7 +609,7 @@ import { conceptLabel } from './concept-label';
     font: inherit;
     text-align: left;
     color: var(--text);
-    border-radius: 1.1rem;
+    border-radius: var(--r-card);
     border: 1px solid transparent;
     background: var(--glass-fill);
     cursor: pointer;
@@ -679,7 +679,7 @@ import { conceptLabel } from './concept-label';
   }
   .meta,
   .preview {
-    font-size: var(--fs-0);
+    font-size: var(--fs-meta);
     color: var(--text-dim);
     overflow-wrap: anywhere;
   }

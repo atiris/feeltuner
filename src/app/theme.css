@@ -45,6 +45,8 @@
   --safe-left: env(safe-area-inset-left, 0px);
 
   --space: 1rem;
+  /* The one page column on desktop: App main and the page header row share it. */
+  --page-w: 48rem;
 
   /* Design rules (.specify/design-rules.md): one bead, one card, one sheet, one pill */
   --bead: 48px;
@@ -111,10 +113,24 @@ body {
   background: var(--ink-0);
   color: var(--text);
   font-family: var(--font);
-  font-size: var(--fs-1);
   line-height: 1.5;
   -webkit-text-size-adjust: 100%;
   overscroll-behavior: none;
+}
+
+/* html carries the fluid rem base for spacing; body text is the body step. */
+html {
+  font-size: var(--fs-1);
+}
+body {
+  font-size: var(--fs-body);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
 }
 
 /* Inner scroll areas keep a thin, rounded, translucent native bar. */

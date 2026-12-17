@@ -884,7 +884,7 @@
     width: 84px;
     margin-left: calc(-42px + var(--shift, 0px));
     /* Capped: the picker geometry keeps two lines of this size in an 84 px label. */
-    font-size: min(0.78rem, 12.5px);
+    font-size: var(--fs-label);
     line-height: 1.15;
     text-align: center;
     letter-spacing: -0.01em;

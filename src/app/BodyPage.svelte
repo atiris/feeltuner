@@ -342,20 +342,4 @@
     outline: 2px solid var(--text);
     outline-offset: 2px;
   }
-  @media (min-width: 900px) {
-    .body-page {
-      display: grid;
-      grid-template-columns: 600px 1fr;
-      gap: 64px;
-      align-items: start;
-    }
-    .figure-col {
-      max-width: none;
-      margin: 0;
-    }
-    .save {
-      width: auto;
-      align-self: flex-end;
-    }
-  }
 </style>

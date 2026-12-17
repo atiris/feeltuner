@@ -170,7 +170,7 @@ import { conceptLabel } from './concept-label';
     /* Rows exactly one ledge tall, so every row of drops sits on its line. */
     gap: 0 0.2rem;
     padding: 0.6rem;
-    border-radius: 1.2rem;
+    border-radius: var(--r-card);
     background:
       repeating-linear-gradient(
         to bottom,
@@ -189,7 +189,7 @@ import { conceptLabel } from './concept-label';
     height: 3.6rem;
     padding: 0 0 3px;
     border: 0;
-    border-radius: 0.8rem;
+    border-radius: 999px;
     background: transparent;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
@@ -240,14 +240,14 @@ import { conceptLabel } from './concept-label';
   .card p {
     margin: 0.2rem 0;
     color: var(--text-dim);
-    font-size: var(--fs-0);
+    font-size: var(--fs-meta);
   }
   .card small {
     color: var(--text-dim);
   }
   .hint {
     margin-bottom: 0.6rem;
-    font-size: var(--fs-0);
+    font-size: var(--fs-meta);
   }
   .lights {
     display: grid;
@@ -272,7 +272,7 @@ import { conceptLabel } from './concept-label';
     box-shadow: 0 0 8px -1px var(--lit);
   }
   .count {
-    font-size: var(--fs-0);
+    font-size: var(--fs-meta);
     color: var(--text-dim);
   }
 </style>

@@ -53,7 +53,7 @@
     background: var(--sheet-fill);
     box-shadow: 0 18px 40px -18px rgb(0 0 0 / 0.6);
     backdrop-filter: blur(18px);
-    font-size: min(0.9rem, 14.5px);
+    font-size: var(--fs-body);
     line-height: 1.25;
     text-align: center;
     transform: translate(calc(var(--x) - 50%), calc(var(--y) - 100%));
@@ -78,7 +78,7 @@
     font-weight: 600;
   }
   .tag {
-    font-size: 0.75rem;
+    font-size: var(--fs-label);
     color: var(--text-dim);
   }
   .chips {

@@ -65,7 +65,7 @@
     gap: 0.4rem;
     font: inherit;
     color: var(--text);
-    border-radius: 1.2rem;
+    border-radius: var(--r-card);
     border: 1px solid rgb(255 255 255 / 0.14);
     background: rgb(255 255 255 / 0.05);
     cursor: pointer;
