@@ -39,6 +39,7 @@
   import { activeId, isGuest } from './session.svelte';
   import { dock } from './dock-state.svelte';
   import { GROUPS, KID_GROUPS, PERSON_NAME_MAX } from '../domain/people';
+  import ChoicePanel from './ChoicePanel.svelte';
   import { addGroup, addPerson, groupName, loadPeople, movePerson, people, removeGroup, removePerson, renameGroup, renamePerson } from './people-list.svelte';
 
   const ICONS = {
@@ -53,6 +54,8 @@
 
   /** The groups of the tree: the built-in ones of the mode, then the profile's own. */
   const groupIds = $derived([...(dock.kids ? KID_GROUPS : GROUPS), ...people.groups.map((g) => g.id)]);
+  const groupOptions = $derived(groupIds.map((id) => ({ id, label: groupName(id) ?? id })));
+  const dayOptions = [1, 2, 3, 4, 5, 6, 0].map((d) => ({ id: String(d), label: new Date(2024, 0, 7 + d).toLocaleDateString(currentLang(), { weekday: 'long' }) }));
   let newGroupId = $state<string>('family');
   let newName = $state('');
   let newGroupName = $state('');
@@ -232,14 +235,17 @@
       {#if valuesMissing(chosenValues)}
         <p class="muted" data-testid="values-missing">{t('me.values.missing').replace('{n}', String(valuesMissing(chosenValues)))}</p>
       {/if}
-      <label class="need">
-        <span class="label">{t('me.compassDay')}</span>
-        <select data-role="compass-day" value={session.profile.compassDay ?? DEFAULT_COMPASS_DAY} onchange={(e) => void chooseCompassDay(Number(e.currentTarget.value))}>
-          {#each [1, 2, 3, 4, 5, 6, 0] as d (d)}
-            <option value={d}>{new Date(2024, 0, 7 + d).toLocaleDateString(currentLang(), { weekday: 'long' })}</option>
-          {/each}
-        </select>
-      </label>
+      <div class="need">
+        <ChoicePanel
+          label={t('me.compassDay')}
+          options={dayOptions}
+          value={[String(session.profile.compassDay ?? DEFAULT_COMPASS_DAY)]}
+          summary={dayOptions.find((o) => o.id === String(session.profile.compassDay ?? DEFAULT_COMPASS_DAY))?.label ?? ''}
+          searchLabel={t('choice.search')}
+          onconfirm={([id]) => void chooseCompassDay(Number(id))}
+          testid="compass-day"
+        />
+      </div>
       <p class="muted">{t('me.compassDay.hint')}</p>
     </details>
   {/if}
@@ -262,9 +268,15 @@
             {#each members as p (p.id)}
               <li data-person={p.id}>
                 <input aria-label={t('me.people.rename')} maxlength={PERSON_NAME_MAX} value={p.name} onchange={(e) => void renamePerson(p, e.currentTarget.value)} />
-                <select data-role="person-move" aria-label={`${t('me.people.move')}: ${p.name}`} value={p.group} onchange={(e) => void movePerson(p, e.currentTarget.value)}>
-                  {#each groupIds as target (target)}<option value={target}>{groupName(target)}</option>{/each}
-                </select>
+                <ChoicePanel
+                  label={`${t('me.people.move')}: ${p.name}`}
+                  options={groupOptions}
+                  value={[p.group]}
+                  summary={groupName(p.group) ?? p.group}
+                  searchLabel={t('choice.search')}
+                  onconfirm={([id]) => void movePerson(p, id!)}
+                  testid="person-move"
+                />
                 <button type="button" class="chip" data-role="person-delete" aria-label={`${t('me.people.delete')}: ${p.name}`} onclick={() => void removePerson(p.id)}>×</button>
               </li>
             {/each}
@@ -274,9 +286,15 @@
     </ul>
     {#if people.list.length}<p class="muted">{t('me.people.deleteHint')}</p>{/if}
     <form class="adder" onsubmit={(e) => { e.preventDefault(); void addNew(); }}>
-      <select data-role="new-group" aria-label={t('peoplerec.group')} bind:value={newGroupId}>
-        {#each groupIds as g (g)}<option value={g}>{groupName(g)}</option>{/each}
-      </select>
+      <ChoicePanel
+        label={t('peoplerec.group')}
+        options={groupOptions}
+        value={[newGroupId]}
+        summary={groupName(newGroupId) ?? newGroupId}
+        searchLabel={t('choice.search')}
+        onconfirm={([id]) => (newGroupId = id!)}
+        testid="new-group"
+      />
       <input data-role="new-name" aria-label={t('peoplerec.name')} placeholder={t('peoplerec.name')} maxlength={PERSON_NAME_MAX} bind:value={newName} />
       <button type="submit" class="chip" data-role="new-save" disabled={!newName.trim()}>{t('peoplerec.save')}</button>
     </form>
@@ -310,7 +328,7 @@
     </details>
   {/if}
 
-  <button type="button" class="welcome" onclick={openFirstRun}>{t('settings.welcome')}</button>
+  <button type="button" class="btn" onclick={openFirstRun}>{t('settings.welcome')}</button>
 {/if}
 
 <style>
@@ -466,17 +484,5 @@
   }
   .adder {
     margin-top: 0.5rem;
-  }
-  .welcome {
-    display: block;
-    min-height: 2.75rem;
-    margin-top: 0.8rem;
-    padding: 0;
-    font: inherit;
-    color: var(--text-dim);
-    background: none;
-    border: 0;
-    text-decoration: underline;
-    cursor: pointer;
   }
 </style>

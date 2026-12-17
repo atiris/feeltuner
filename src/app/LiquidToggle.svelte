@@ -30,26 +30,34 @@
 
 <style>
   .toggle {
-    --w: 4.4rem;
-    --h: 2.75rem;
-    --d: 2.1rem;
+    --w: 52px;
+    --h: 32px;
+    --d: 24px;
     position: relative;
     flex: none;
     width: var(--w);
-    height: var(--h);
+    height: var(--tap);
     padding: 0;
-    border-radius: 999px;
-    border: 1px solid rgb(255 255 255 / 0.22);
-    background: rgb(255 255 255 / 0.07);
-    box-shadow: inset 0 1px 3px rgb(0 0 0 / 0.35);
+    border: 0;
+    background: none;
     cursor: pointer;
-    transition:
-      background var(--dur-pour) var(--ease-out),
-      border-color var(--dur-pour) var(--ease-out);
+    -webkit-tap-highlight-color: transparent;
   }
-  .toggle.on {
-    background: color-mix(in oklab, var(--c-calm) 42%, transparent);
-    border-color: color-mix(in oklab, var(--c-calm) 70%, white 10%);
+  /* The track: clear glass off, solid glass on; the hit area around it is the full tap height. */
+  .toggle::before {
+    content: '';
+    position: absolute;
+    inset: calc((var(--tap) - var(--h)) / 2) 0;
+    border-radius: 999px;
+    border: 1px solid var(--glass-line);
+    background: var(--glass-fill);
+    transition:
+      background var(--dur-base) var(--ease-out),
+      border-color var(--dur-base) var(--ease-out);
+  }
+  .toggle.on::before {
+    border-color: transparent;
+    background: var(--glass-strong);
   }
   .toggle:disabled {
     opacity: 0.45;
@@ -61,23 +69,24 @@
   }
   .drop {
     position: absolute;
-    top: calc((var(--h) - var(--d)) / 2 - 1px);
-    left: calc((var(--h) - var(--d)) / 2 - 1px);
+    top: calc((var(--tap) - var(--d)) / 2);
+    left: calc((var(--h) - var(--d)) / 2);
     width: var(--d);
     height: var(--d);
     border-radius: 50%;
-    background: radial-gradient(circle at 35% 30%, white, oklch(0.86 0.03 230) 55%, oklch(0.7 0.06 230));
-    box-shadow:
-      0 2px 6px rgb(0 0 0 / 0.35),
-      inset 0 -2px 3px rgb(0 0 0 / 0.15);
-    transition: transform var(--dur-pour) var(--ease-out);
+    background: #fff;
+    box-shadow: 0 2px 6px rgb(0 0 0 / 0.35);
+    transition:
+      transform var(--dur-base) var(--ease-out),
+      background var(--dur-base) var(--ease-out);
   }
   .moved .drop {
     transform-origin: right center;
-    animation: flow-a var(--dur-pour) var(--ease-out);
+    animation: flow-a var(--dur-base) var(--ease-out);
   }
   .on .drop {
     transform: translateX(calc(var(--w) - var(--h)));
+    background: var(--glass-ink);
   }
   .moved.on .drop {
     transform-origin: left center;

@@ -145,6 +145,5 @@
   }
   .btn {
     align-self: flex-start;
-    min-height: 2.75rem;
   }
 </style>

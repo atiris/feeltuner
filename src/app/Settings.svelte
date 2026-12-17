@@ -86,7 +86,7 @@
   </dl>
   <p>{t('settings.about.notTherapy')}</p>
   <p><a href={ISSUES} target="_blank" rel="noopener noreferrer">{t('settings.about.issues')}</a></p>
-  <p><a href="#/design" data-testid="about-design">{t('settings.about.design')}</a></p>
+  <p><a class="btn" href="#/design" data-testid="about-design">{t('settings.about.design')}</a></p>
 </section>
 
 <style>

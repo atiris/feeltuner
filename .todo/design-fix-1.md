@@ -45,28 +45,28 @@ Progress: hint/meta text uses the `--fs-meta` token (no global `.meta` class: it
   edge on home, journal + city, body, people, articles, help, talk, `#/design`.
 
 ### Step 2 - Controls to the manual [sonnet]
-- [ ] Toggle: `src/app/LiquidToggle.svelte` -> 52x32 track, 24 px knob; off = clear
+- [x] Toggle: `src/app/LiquidToggle.svelte` -> 52x32 track, 24 px knob; off = clear
   glass (fill 0.09, border 0.34), white knob; on = `--glass-strong` track, `--glass-ink`
   knob, no calm tint; the knob still flows (`--dur-base`, reduced motion instant).
   Hit area 48 tall. Used on me and every `*Settings`.
-- [ ] Single-select chip groups: `Profiles.svelte` 132-133 adult/kid mode and 176 lock
+- [x] Single-select chip groups: `Profiles.svelte` 132-133 adult/kid mode and 176 lock
   minutes -> `.chip` in `role="radiogroup"` with `role="radio"` + `aria-checked`
   (solid when picked). `ArticlesPage` tag filter `btn small` -> the same chip
   radiogroup (40 px). `JournalEntries` "Filtre" chip: remove whatever raises it to
   48 px (chip = 40). `QuestionGame` `.btn` min-height 2.75rem -> remove (button = 48).
-- [ ] i18n: add `articles.tag.{communication,conflict,partner,conversation,loneliness,friends}`
+- [x] i18n: add `articles.tag.{communication,conflict,partner,conversation,loneliness,friends}`
   to `src/content/locales/en.json` and `sk.json` (Slovak written natively); add a unit
   test that every tag in `src/content/articles/**` has a locale key in every locale.
-- [ ] Underlined text buttons -> secondary pills (`.btn`): `Me` `.welcome`;
+- [x] Underlined text buttons -> secondary pills (`.btn`): `Me` `.welcome`;
   `Settings` "Dizajnový manuál" link (`a.btn` inside About); `Collection` lights
   heading link -> a plain `h3` and a secondary pill link under the section.
-- [ ] `HelpLink.svelte`: the 26 px ring -> the glass bead recipe at 32 px inside the
+- [x] `HelpLink.svelte`: the 26 px ring -> the glass bead recipe at 32 px inside the
   44 px hit area (the search pill's clear-bead size), `?` icon in ink of the bead.
-- [ ] `Profiles.svelte` colour picks `.drop.pick` 1.6rem -> feeling drops 40 px with
+- [x] `Profiles.svelte` colour picks `.drop.pick` 1.6rem -> feeling drops 40 px with
   the picked white ring (Feeling drop), hit area 48.
-- [ ] `Me.svelte` selects (`compass-day`, `person-move`, `new-group`) -> `ChoicePanel`
+- [x] `Me.svelte` selects (`compass-day`, `person-move`, `new-group`) -> `ChoicePanel`
   with a secondary pill trigger (value + chevron), `tap` confirm mode.
-- [ ] Strike the fixed lines in `design-rules.md` `## Inventory` (Type, Radii, Page
+- [x] Strike the fixed lines in `design-rules.md` `## Inventory` (Type, Radii, Page
   columns, Toggle, `Me` `.welcome`, `HelpLink`).
 
 ## Finish

@@ -303,12 +303,12 @@ Later plans replace these and strike them here.
   `kinds/BodyRecord`, `kinds/PartnerRecord`, `kinds/PeopleRecord` (`.chip.step`
   2.25rem), `Stats` (aria-pressed chips). Only `Journal` uses `.seg`.
 - **Own round buttons instead of the glass bead**: `kinds/DiaryRecord` `.bead` 44px,
-  `MenuDrawer` `.close` 44px, `FirstRun` `.confirm`, `HelpLink` 2.75rem, `EntrySheet`
+  `MenuDrawer` `.close` 44px, `FirstRun` `.confirm`, `EntrySheet`
   `.x`, `SearchPanel` `.close`, `JournalEntries` `.remove`, `kinds/DayRecord`
   `.note-bead` 2rem, `MistyNotice` close, `PinPad` keys 4.4rem, `Home` `.bead` pill.
 - **Own pills**: `Toast` undo, `HomeDrops` `.body-entry`, `FinderDrops` `.need`,
   `LanguagePicker` trigger, `BodyMap` `.sense`. Underlined text buttons outside prose:
-  `FinderSheet` `.clear`, `WhatNow` `.link`, `Me` `.welcome`.
+  `FinderSheet` `.clear`, `WhatNow` `.link`.
 - **Chip overrides**: `BodyAfter` (text colour fill, 2.75rem), `MenuDrawer` (36px),
   `SourceChips` `.small` 2rem and `.minus`, `BodyMap` `.mark` coloured, `MistySays` li.
 - **Own cards**: `FirstRun` `.card`/`.choice`, `WhatNow` `.step`/`.anchor-card`/`.safety`,
@@ -319,17 +319,7 @@ Later plans replace these and strike them here.
   `kinds/DiaryRecord`, `Composer`, `HomeDrops` `.after`. Only `MistySays` uses the tokens.
 - **Text inputs**: own fields in `AreaChips` `.other`, `FirstRun` `.pill`,
   `SearchPanel` and `FinderSheet` `.phrase`, `Composer` panel input.
-- **Toggle**: `LiquidToggle` is the only one (own border 0.22, fill 0.07, "on" a calm
-  tint); plain checkboxes in `People`, `ShareLevelPicker`, `WhatNow`.
+- **Toggle**: plain checkboxes in `People`, `ShareLevelPicker`, `WhatNow`.
 - **Toasts**: `Toast` (ink-1 85%); look-alikes `MistyNotice`, `RewardMoment`.
-- **Type off the scale** (ds-16): inherited text at the fluid root 16.1-16.3 px (hints,
-  intros, `p.muted`, `dt/dd`, `label.field`, journal `span.meta`, city and park
-  `p.note`); `HomeDrops` names 14.1, `Composer` names 12.5, `MistySays` 14.5, `p.tag`
-  12.1, `Design` `p.hint` 12.9, `Collection` `button.day` 13.3. -> design-fix-1.
-- **Radii in rem** (ds-16): `JournalEntries` `.row` 1.1rem, `Collection` shelf 1.2rem
-  and `.day` 0.8rem, `ProfileList` `.who` 1.2rem. -> design-fix-1.
-- **Page columns** (ds-16): `ArticlesPage`, `Help`, `QuestionGame`, `City` 44rem,
-  `People`, `Design` 40rem; `PageHeader` `.wide` and `App` city/body 80rem move the
-  header off the column. -> design-fix-1.
-- **Tokens missing**: no page column token; no pill radius or chip height token (999px, 40px literals); the
+- **Tokens missing**: no pill radius or chip height token (999px, 40px literals); the
   card's 0.08 fill and 0.18 border are literals.

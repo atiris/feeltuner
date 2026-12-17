@@ -24,6 +24,14 @@ test('logging anger about kids offers the article, which opens; the library list
   expect(errors).toEqual([]);
 });
 
+test('the library filters by a translated tag chip', async ({ page }) => {
+  await page.goto('/#/articles');
+  const chip = page.getByRole('radio', { name: 'Conflict' });
+  await chip.click();
+  await expect(chip).toHaveAttribute('aria-checked', 'true');
+  await expect(page.getByTestId('article-list').getByRole('link')).toHaveCount(1);
+});
+
 test('anger about the partner offers a communication scenario in what-now, its article opens', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.addLocatorHandler(page.getByTestId('reward-moment'), (moment) => moment.click());

@@ -37,10 +37,10 @@
       <input type="search" bind:value={query} placeholder={t('articles.search.placeholder')} autocomplete="off" />
     </label>
     {#if tags.length}
-      <div class="tags" role="group" aria-label={t('articles.search.label')}>
-        <button type="button" class="btn small" aria-pressed={tag === ''} onclick={() => (tag = '')}>{t('articles.tags.all')}</button>
+      <div class="tags" role="radiogroup" aria-label={t('articles.search.label')}>
+        <button type="button" class="chip" role="radio" aria-checked={tag === ''} onclick={() => (tag = '')}>{t('articles.tags.all')}</button>
         {#each tags as g (g)}
-          <button type="button" class="btn small" aria-pressed={tag === g} data-tag={g} onclick={() => (tag = g)}>{tagLabel(g)}</button>
+          <button type="button" class="chip" role="radio" aria-checked={tag === g} data-tag={g} onclick={() => (tag = g)}>{tagLabel(g)}</button>
         {/each}
       </div>
     {/if}

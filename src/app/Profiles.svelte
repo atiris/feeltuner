@@ -128,9 +128,9 @@
             </div>
           {/if}
           {#if p.id === session.profile.id && p.kind !== 'child'}
-            <div class="actions" role="group" aria-label={t('profiles.mode')} data-testid="profile-mode">
-              <button type="button" class="btn" aria-pressed={!dock.kids} onclick={() => void chooseKids(false)}>{t('firstrun.mode.adult')}</button>
-              <button type="button" class="btn" aria-pressed={dock.kids} onclick={() => void chooseKids(true)}>{t('firstrun.mode.kid')}</button>
+            <div class="actions" role="radiogroup" aria-label={t('profiles.mode')} data-testid="profile-mode">
+              <button type="button" class="chip" role="radio" aria-checked={!dock.kids} onclick={() => void chooseKids(false)}>{t('firstrun.mode.adult')}</button>
+              <button type="button" class="chip" role="radio" aria-checked={dock.kids} onclick={() => void chooseKids(true)}>{t('firstrun.mode.kid')}</button>
               <span class="muted">{t('profiles.mode.hint')}</span>
             </div>
           {/if}
@@ -170,10 +170,10 @@
     </ul>
     {#if session.profile.pin}
       {@const delay = session.profile.lockMinutes ?? DEFAULT_LOCK_MINUTES}
-      <div class="actions" role="group" aria-label={t('profiles.lockAfter')} data-testid="lock-minutes">
+      <div class="actions" role="radiogroup" aria-label={t('profiles.lockAfter')} data-testid="lock-minutes">
         <span class="muted">{t('profiles.lockAfter')}</span>
         {#each LOCK_MINUTES as m (m)}
-          <button type="button" class="btn" aria-pressed={m === delay} onclick={() => void chooseLockMinutes(m)}
+          <button type="button" class="chip" role="radio" aria-checked={m === delay} onclick={() => void chooseLockMinutes(m)}
             >{t('profiles.lockMinutes').replace('{n}', String(m))}</button
           >
         {/each}
@@ -262,13 +262,22 @@
     min-width: 8rem;
     font-weight: 600;
   }
-  .pick {
+  /* A feeling drop at 40 px with a 48 px hit area; the picked one wears the white ring. */
+  .drop.pick {
+    position: relative;
+    width: 40px;
+    height: 40px;
     padding: 0;
-    border: 2px solid transparent;
+    border: 0;
     cursor: pointer;
   }
-  .pick[aria-pressed='true'] {
-    border-color: var(--text);
+  .drop.pick::after {
+    content: '';
+    position: absolute;
+    inset: -4px;
+  }
+  .drop.pick[aria-pressed='true'] {
+    box-shadow: 0 0 0 2px var(--ink-0), 0 0 0 4px var(--text);
   }
   .drop {
     width: 1.6rem;

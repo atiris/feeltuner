@@ -21,25 +21,29 @@
     height: 2.75rem;
     margin: -0.55rem -0.55rem -0.55rem -0.15rem;
     vertical-align: middle;
-    color: var(--text-dim);
-    font-size: var(--fs-0);
+    color: var(--text);
+    font-size: var(--fs-body);
     font-weight: 600;
     text-decoration: none;
   }
+  /* The glass bead recipe (GlassBead) at the small size of the search pill's clear bead. */
   .help span {
     display: grid;
     place-items: center;
-    width: 1.6rem;
-    height: 1.6rem;
+    width: 32px;
+    height: 32px;
     border-radius: 50%;
-    border: 1px solid rgb(255 255 255 / 0.3);
-  }
-  .help:hover,
-  .help:focus-visible {
-    color: var(--text);
+    border: 1px solid var(--glass-line);
+    background:
+      radial-gradient(circle at 32% 26%, rgb(255 255 255 / 0.5) 0 6%, transparent 22%),
+      var(--glass-fill);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.3),
+      0 3px 8px rgb(0 0 0 / 0.28);
+    transition: border-color var(--dur-fast) var(--ease-out);
   }
   .help:hover span,
   .help:focus-visible span {
-    border-color: var(--text);
+    border-color: var(--glass-line-hover);
   }
 </style>

@@ -113,3 +113,13 @@ test('the chooser page switches to a child, back, and sets the other mode', asyn
   await expect(page).toHaveURL(/#\/$/);
   await expect(page.getByTestId('home-who-me')).toHaveText('Mia');
 });
+
+test('settings picks the mode from radio chips', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await gotoMe(page);
+  const mode = page.getByTestId('profile-mode').getByRole('radio');
+  await expect(mode.nth(0)).toHaveAttribute('aria-checked', 'true');
+  await mode.nth(1).click();
+  await expect(mode.nth(1)).toHaveAttribute('aria-checked', 'true');
+  await expect(mode.nth(0)).toHaveAttribute('aria-checked', 'false');
+});

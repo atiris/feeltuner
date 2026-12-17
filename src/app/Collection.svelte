@@ -118,7 +118,7 @@ import { conceptLabel } from './concept-label';
 
       {#if lights.length}
         <section aria-labelledby="lights-title">
-          <h3 id="lights-title"><a href={journalHref('city')}>{t('collection.lights')}</a></h3>
+          <h3 id="lights-title">{t('collection.lights')}</h3>
           <p class="hint">{t('collection.lights.hint')}</p>
           <ul class="lights">
             {#each lights as l (l.id)}
@@ -131,6 +131,7 @@ import { conceptLabel } from './concept-label';
               </li>
             {/each}
           </ul>
+          <p><a class="btn" href={journalHref('city')}>{t('collection.lights.open')}</a></p>
         </section>
       {/if}
     {/if}
@@ -153,9 +154,6 @@ import { conceptLabel } from './concept-label';
   .demo {
     color: var(--c-calm);
     font-size: var(--fs-0);
-  }
-  h3 a {
-    color: inherit;
   }
   ul {
     list-style: none;

@@ -67,6 +67,15 @@ describe('articles', () => {
     for (const s of scenarioFiles) if (s.article) expect(codes, s.id).toContain(s.article);
   });
 
+  it('has a tag label in every locale for every article tag', () => {
+    const locales = Object.entries(texts).filter(([path]) => path.startsWith('./locales/'));
+    expect(locales.length).toBe(LOCALES.length);
+    for (const [path, raw] of locales) {
+      const labels = JSON.parse(raw) as Record<string, string>;
+      for (const p of parsed) for (const tag of p.article.tags) expect(labels[`articles.tag.${tag}`], `${path} ${tag}`).toBeTruthy();
+    }
+  });
+
   it('parses the supported subset only', () => {
     const a: Article = parseArticle('---\ncode: x\ntitle: T\nsummary: S\ntags: [a, b]\nactivation:\n  areas: [kids]\n---\n# T\n\nBody');
     expect(a).toMatchObject({ code: 'x', tags: ['a', 'b'], activation: { areas: ['kids'] }, body: '# T\n\nBody' });
