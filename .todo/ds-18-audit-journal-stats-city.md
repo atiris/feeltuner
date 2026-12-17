@@ -68,9 +68,32 @@ Rest: anchors shelf (`AnchorShelf`, summary 44 tall), private list (`PrivateReco
 search/filters open, entry sheet (`EntrySheet`), stats tab, city tab (district sheet),
 what-now (`WhatNow`) and support cards (`SupportCards`), then all at 1440x900; then
 `design-rules.md`, `design-fix-3.md` (split in two if over 80 lines) and the artifact.
-- [ ] Walk and compare; findings sorted into fix items and manual changes.
-- [ ] `design-rules.md` updated (if needed); `design-fix-3.md` written and queued.
-- [ ] Artifact section published.
+Session 2 (2026-12-17): walked the rest at 390x844 and 1440x900 (screenshots
+`.playwright-mcp/a3-stats-390.png`, `a3-city-390.png`, `a3-whatnow-390.png`,
+`a3-whatnow-1440.png`). Every fix item, with route, file and decision, is in
+`.todo/design-fix-3.md`; what the walk measured beyond the list above:
+- Anchors shelf: summary 15/400 without chevron, rows without hairlines, dates 16.14.
+  Private list: a chip as toggle, "×" chip deletes at once with no undo (hard delete).
+- Filters: five native `select`s, labels 16.14. Entry sheet: `Sheet` itself off the
+  manual (radius 25.8, ink 0.88, blur 22), no primary, "Zavrieť" last after 1100 px,
+  native range, red delete, labels/legends/hints 16.14. Day rows open `#/new/day`
+  (no delete there); body rows do not open at all.
+- Stats: range chips not `.seg`; notes, day names, area lines and the table 16.14;
+  chart radius 16.14. City: label sizes 16.14/16.27, "Prehrať" chip, native scrubber,
+  district `h4` 16.14/700, "Zavrieť". What-now: chip tabs, `h4` 16.14, `.step` and
+  `.anchor-card` own cards, `.btn.small` 44, and a raw i18n key in the "did it help"
+  card ("scenario.article:kids-frustration.short.title") - a bug, in the fix plan.
+- Root cause of most 16.14 px text: `--fs-0` (1rem) used as a small size in ~40 files.
+- Manual (b), done: `--fs-0` is no text size; the help mark 32-in-44; Card Fold and
+  Record list; Sheet title row with the close bead, labels 13, no red delete; native
+  selects in the Inventory. Rejected variants are recorded in the manual and the fix plan.
+- Desktop: list column 774 of the 845 page column; sheets 634 wide and centred, OK.
+- [x] Walk and compare; findings sorted into fix items and manual changes.
+- [x] `design-rules.md` updated; `design-fix-3.md` written and queued.
+- [ ] Artifact section published: `project/Audit3.dc.html` (pattern `Audit2.dc.html`),
+  a findings table from the bullets above and `design-fix-3.md` (chosen fix, rejected
+  variants, before/after for the record list, the sheet title row and the fold), a
+  section note `audit3` below `audit2` at y 12380 in `project/canvas.json`.
 
 ## Finish
 `git diff --check`; commit with hooks (`docs(design): audit 3 journal-stats-city`), push, move to

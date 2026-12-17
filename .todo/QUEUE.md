@@ -11,6 +11,7 @@ an earlier open plan waits, so independent plans sit early.
 
 
 - [P2] ds-18-audit-journal-stats-city.md - design audit 3/6
+- [P2] design-fix-3.md - fixes from design audit 3 (journal, stats, city)
 - [P2] ds-19-audit-body-people-partner-day.md - design audit 4/6
 - [P2] ds-20-audit-settings-profile-menu-help.md - design audit 5/6
 - [P2] ds-21-audit-articles-talk-park-compass.md - design audit 6/6

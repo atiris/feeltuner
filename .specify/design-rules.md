@@ -75,7 +75,10 @@ Why one table: the audit found eight fill and eight border alphas for the same m
   text size. Hint, meta, note and field-label text is 13 (`--fs-meta`), one shared
   style, not a size per page. Controls take `font: inherit`. Why: the audit found
   inherited text at 16.1-16.3 px, larger than the body and than the meta it meant,
-  and drop names, hints and tags at 12.1-14.5.
+  and drop names, hints and tags at 12.1-14.5. `--fs-0` (1rem, 16.1 on a phone and
+  17.6 on desktop) is no text size either: it is where those 16.1 px notes, labels,
+  legends and table cells came from (ds-18 found it in some 40 files); each use
+  becomes meta 13 or body 15, and the token goes once the last use is gone.
 - Motion: `--dur-fast` 200 (hover, press, fades), `--dur-base` 300 (open, close),
   `--dur-pour` 450 (liquid pours), `--dur-slow` 700; `--ease-out`, `--ease-spring`.
   Reduced motion drops pours and springs to an instant change, keeps fades.
@@ -96,6 +99,9 @@ Each entry: anatomy, states beyond the table, sizes and tokens, when to use it, 
 - When: every round icon-only action - menu, search, filter, help, record types, back,
   cancel, confirm, panel close, the sub-page back, the choice panel's confirm ring.
   No other round button exists.
+- Help mark (ds-18 records what design-fix-1 built): the "?" next to a heading or a
+  tab row (`HelpLink`) is the bead at 32 px inside a 44 px hit area, like the search
+  pill's clear bead: a full 48 bead would outweigh the heading it explains.
 - Why: one round thing that always means "an action" is learned once; the audit found
   eleven own round buttons (`## Inventory`).
 
@@ -232,6 +238,20 @@ One family, one look for a value on a range (ds-07 builds it). Decided here (202
 - When: a group of related content on a page (a settings fold, a help article teaser,
   a record summary). Never a card in a card; a list inside a card uses rows with
   hairline separators (white 0.12).
+- Fold (ds-18): a card that opens and closes (the anchors shelf, the private records,
+  a settings fold). Its summary is the card's title row, at least 48 px tall, 16 px
+  weight 600, with a chevron at the right that turns in `--dur-fast`; never a chip as
+  the toggle. Why: the anchors shelf, the private list and the settings folds were
+  three looks of one "open this group".
+- Record list (ds-18): a list of records grouped by day (the journal) is a 13 px caps
+  date label above one card per day, its rows at least 56 px with hairlines. A row:
+  a 52 px well at the left (the feeling drop for a feeling record; for any other
+  kind the composer's record-type icon, 22 px stroke in a 40 px clear glass circle
+  that is no control, so it has no hover), a 16 px weight 600 title naming what the
+  record is, the 13 px meta line (time, areas, the values), and an optional glass
+  bead for a row action at the right. Rejected: a glass card per record (a stack of
+  cards with no group), a text badge ("Deň", "Telo") in the well (a look the manual
+  lacks), a tinted row for a key event (colour means a feeling).
 - Why: six card recipes became one surface.
 
 ### Sheet
@@ -245,6 +265,11 @@ One family, one look for a value on a range (ds-07 builds it). Decided here (202
   before it scrolls. Opens and
   closes in `--dur-base` (slides up; opacity only with reduced motion). Closes with
   the scrim, Escape, a swipe down or its close bead.
+- Title row (ds-18): the sheet's title (16 px weight 600) at the left and the close
+  bead at the right of its first row; no "Close" text button at the end of a sheet
+  (ds-18 found it last in four sheets, under the save, after 1100 px of scrolling).
+  The sheet's labels and legends are the 13 px field label. A delete inside a sheet is
+  a secondary pill with a clear verb, never tinted red (colour means a feeling).
 - When: a task on top of a page that returns to it (choice panel, filter, a record's
   detail, a confirmation). Pages are routes, not sheets.
 - Drawer: the menu is the same recipe sliding in from the right (radius on its left
@@ -326,7 +351,8 @@ Later plans replace these and strike them here.
   (`EntrySheet` with a growing DropDot, `City` scrubber, `SoundSettings`). -> ds-07.
 - ~~**Choices that resize on pick**: `HomeDrops`, `FinderDrops`~~ now fade only (design-fix-2).
 - ~~**Choice lists**: `LanguagePicker`~~ replaced by `ChoicePanel` (ds-06); it was the
-  only searchable list. -> ds-06 choice panel.
+  only searchable list. -> ds-06 choice panel. Native selects left (ds-18):
+  `JournalEntries` filters (family, feeling, tag, area, period) -> design-fix-3.
 - **Tabs not on the `.seg` track**: `SearchPanel`, `WhatNow` (chip rows),
   `kinds/BodyRecord`, `kinds/PartnerRecord`, `kinds/PeopleRecord` (`.chip.step`
   2.25rem), `Stats` (aria-pressed chips). Only `Journal` uses `.seg`.
