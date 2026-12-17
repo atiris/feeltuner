@@ -306,7 +306,6 @@
   textarea {
     width: 100%;
     min-height: 5rem;
-    resize: none;
   }
   .error {
     margin: 0;

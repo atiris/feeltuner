@@ -239,7 +239,6 @@
     width: 100%;
     padding: 0.9rem 1rem;
     line-height: 1.5;
-    resize: none;
   }
   textarea:focus-visible {
     outline: 2px solid var(--c-calm);

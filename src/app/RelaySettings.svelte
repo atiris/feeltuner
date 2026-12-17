@@ -248,7 +248,7 @@
 
 {#if restore}
   <section class="relay" data-testid="relay-restore" aria-labelledby="relay-restore-title">
-    <h3 id="relay-restore-title">{t('relayBackup.restore.title')}</h3>
+    <h3 class="group-label" id="relay-restore-title">{t('relayBackup.restore.title')}</h3>
     {#if login}
       <fieldset class="versions">
         <legend>{t('relayBackup.versions')}</legend>
@@ -270,7 +270,7 @@
           gate(find);
         }}
       >
-        <p class="muted">{t('relayBackup.restoreHint')}</p>
+        <p class="hint">{t('relayBackup.restoreHint')}</p>
         <label class="field">
           {t('relayBackup.name')}
           <input bind:value={name} type="text" autocomplete="username" autocapitalize="none" spellcheck="false" data-testid="relay-backup-name" />
@@ -279,7 +279,7 @@
           {t('relayBackup.password')}
           <input bind:value={password} type="password" autocomplete="current-password" data-testid="relay-backup-password" />
         </label>
-        <div class="row">
+        <div class="srow">
           <span>{t('relay.own')}</span>
           <LiquidToggle checked={ownServer} label={t('relay.own')} onchange={(on) => {
               ownServer = on;
@@ -300,12 +300,12 @@
     {#if note}<p role={failed ? 'alert' : 'status'} class:bad={failed} data-testid="relay-backup-message">{note}</p>{/if}
   </section>
 {:else}
-  <section class="relay glass-card" data-testid="relay-settings" aria-labelledby="relay-title">
-    <div class="row">
-      <h3 id="relay-title">{t('relay.title')}</h3>
+  <section class="relay" data-testid="relay-settings" aria-labelledby="relay-title">
+    <h3 class="group-label" id="relay-title">{t('relay.title')}</h3>
+    <div class="srow">
+      <p class="hint">{t('relay.body')}</p>
       <LiquidToggle checked={relayConfig.enabled} label={t('relay.title')} disabled={busy} onchange={(on) => void change(on)} />
     </div>
-    <p class="muted">{t('relay.body')}</p>
     <label class="field">
       {t('relay.url')}
       <input
@@ -318,14 +318,14 @@
         disabled={relayConfig.enabled}
         data-testid="relay-url"
       />
-      <span class="muted">{t('relay.urlHint')}</span>
+      <span class="hint">{t('relay.urlHint')}</span>
     </label>
-    {#if status}<p class="status" role="status" data-testid="relay-status">{status}</p>{/if}
+    {#if status}<p class="hint" role="status" data-testid="relay-status">{status}</p>{/if}
 
     {#if relayConfig.enabled && isOwner}
       <div class="backup" data-testid="relay-backup">
-        <div class="row">
-          <h4>{t('relayBackup.title')}</h4>
+        <div class="srow">
+          <div><p class="name">{t('relayBackup.title')}</p><p class="hint">{t('relayBackup.body')}</p></div>
           <LiquidToggle
             checked={backup.name !== undefined || form === 'start'}
             label={t('relayBackup.title')}
@@ -333,7 +333,6 @@
             onchange={(on) => (on ? open('start') : void stopRelayBackup().then(refresh).then(() => open(null)))}
           />
         </div>
-        <p class="muted">{t('relayBackup.body')}</p>
 
         {#if backup.name !== undefined && form === null}
           <p data-testid="relay-backup-as">{t('relayBackup.as').replace('{name}', backup.name)}</p>
@@ -341,7 +340,7 @@
             <p role="status">{t('relayBackup.stale')}</p>
             <button type="button" class="btn" disabled={busy} onclick={() => open('start')}>{t('relayBackup.relogin')}</button>
           {:else}
-            <p class="muted" role="status" data-testid="relay-backup-last">{lastText}</p>
+            <p class="hint" role="status" data-testid="relay-backup-last">{lastText}</p>
             <div class="buttons">
               <button type="button" class="btn" disabled={busy} data-testid="relay-backup-now" onclick={() => void now()}>
                 {t('storage.backup.now')}
@@ -385,13 +384,13 @@
                   maxlength="32"
                   data-testid="relay-backup-name"
                 />
-                <span class="muted">{t('relayBackup.nameHint')}</span>
+                <span class="hint">{t('relayBackup.nameHint')}</span>
               </label>
             {/if}
             <label class="field">
               {t('relayBackup.password')}
               <input bind:value={password} type="password" autocomplete="new-password" data-testid="relay-backup-password" />
-              <span class="muted">{t('relayBackup.lost')}</span>
+              <span class="hint">{t('relayBackup.lost')}</span>
             </label>
             <div class="buttons">
               <button
@@ -433,40 +432,18 @@
     flex-direction: column;
     gap: 0.6rem;
   }
-  .backup {
-    margin-top: 0.4rem;
-    padding-top: 0.8rem;
-    border-top: 1px solid rgb(255 255 255 / 0.12);
-  }
-  .row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-  }
   .buttons {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
   }
-  h4 {
-    margin: 0;
-    font-weight: 600;
-  }
-  h4 {
-    font-size: var(--fs-0);
-  }
   p {
     margin: 0;
     line-height: 1.5;
   }
-  .muted {
-    color: var(--text-dim);
-    font-size: var(--fs-0);
-  }
-  .status {
-    font-size: var(--fs-0);
-    color: var(--c-calm);
+  [data-testid='relay-status'],
+  [data-testid='relay-backup-message'] {
+    font-size: var(--fs-meta);
   }
   .bad {
     font-weight: 600;
@@ -475,7 +452,7 @@
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
-    font-size: var(--fs-0);
+    font-size: var(--fs-meta);
     color: var(--text-dim);
   }
   input:disabled {
@@ -490,7 +467,7 @@
     gap: 0.4rem;
   }
   legend {
-    font-size: var(--fs-0);
+    font-size: var(--fs-meta);
     color: var(--text-dim);
     margin-bottom: 0.3rem;
   }

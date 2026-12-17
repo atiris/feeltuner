@@ -260,7 +260,6 @@
     width: 100%;
   }
   textarea {
-    resize: none;
     min-height: 3.5rem;
   }
   textarea:focus-visible,

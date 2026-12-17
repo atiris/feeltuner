@@ -158,10 +158,10 @@
 {#if !isGuest()}
   <details class="row glass-card" data-testid="me-tuning">
     <summary>{@render icon(ICONS.tune)}{t('me.tuning')}</summary>
-    <p class="muted">{t('me.tuning.hint')}</p>
+    <p class="hint">{t('me.tuning.hint')}</p>
     {#each FEATURES as feature (feature)}
-      <div class="switch">
-        <span>{t(`me.feature.${feature}` as MessageKey)}</span>
+      <div class="srow">
+        <span class="name">{t(`me.feature.${feature}` as MessageKey)}</span>
         <LiquidToggle
           checked={featureOn(feature)}
           label={t(`me.feature.${feature}` as MessageKey)}
@@ -169,33 +169,36 @@
         />
       </div>
       {#if feature === 'sex' && featureOn(feature) && !session.profile.pin}
-        <p class="muted" data-testid="sex-plain">{t('me.feature.sex.plain')}</p>
+        <p class="hint" data-testid="sex-plain">{t('me.feature.sex.plain')}</p>
       {/if}
     {/each}
     {#if categories.length}
-      <p class="label">{t('me.questions')}</p>
-      <p class="muted">{t('me.questions.hint')}</p>
+      <p class="group-label">{t('me.questions')}</p>
+      <p class="hint">{t('me.questions.hint')}</p>
       {#each categories as c (c.category)}
-        <div class="switch" data-question-category={c.category}>
-          <span>{c.title}</span>
+        <div class="srow" data-question-category={c.category}>
+          <span class="name">{c.title}</span>
           <LiquidToggle checked={categoryOn(c, session.profile.questions)} label={c.title} onchange={(on) => void chooseQuestionCategory(c.category, on)} />
         </div>
       {/each}
     {/if}
-    <p class="label">{t('me.dayAreas')}</p>
-    <p class="muted">{t('me.dayAreas.hint')}</p>
+    <p class="group-label">{t('me.dayAreas')}</p>
+    <p class="hint">{t('me.dayAreas.hint')}</p>
     <div class="chips" data-testid="me-day-areas">
       {#each offeredDayAreas(featureOn('sex')) as area (area)}
         {@const on = dayAreas.includes(area)}
+        {#if area === 'overall'}
+          <span class="hint" data-area={area}>{t(`day.area.${area}` as MessageKey)}</span>
+        {:else}
         <button
           type="button"
           class="chip"
           class:on
           aria-pressed={on}
           data-area={area}
-          disabled={area === 'overall'}
           onclick={() => void chooseDayArea(area, !on)}>{t(`day.area.${area}` as MessageKey)}</button
         >
+        {/if}
       {/each}
     </div>
   </details>
@@ -203,7 +206,7 @@
   {#if featureOn('desired')}
     <details class="row glass-card" id="me-desired" data-testid="me-desired" open={openDesired}>
       <summary>{@render icon(ICONS.desired)}{t('desired.title')}</summary>
-      <p class="muted">{t('desired.hint')}</p>
+      <p class="hint">{t('desired.hint')}</p>
       <div class="chips">
         {#each [undefined, ...DESIRED_STATES] as id (id ?? 'none')}
           {@const on = session.profile.desired === id}
@@ -218,7 +221,7 @@
   {#if featureOn('compass')}
     <details class="row glass-card" data-testid="me-values">
       <summary>{@render icon(ICONS.values)}{t('me.values')}</summary>
-      <p class="muted">{t('me.values.hint')}</p>
+      <p class="hint">{t('me.values.hint')}</p>
       <div class="chips">
         {#each VALUES as id (id)}
           {@const on = chosenValues.includes(id)}
@@ -234,7 +237,7 @@
         {/each}
       </div>
       {#if valuesMissing(chosenValues)}
-        <p class="muted" data-testid="values-missing">{t('me.values.missing').replace('{n}', String(valuesMissing(chosenValues)))}</p>
+        <p class="hint" data-testid="values-missing">{t('me.values.missing').replace('{n}', String(valuesMissing(chosenValues)))}</p>
       {/if}
       <div class="need">
         <ChoicePanel
@@ -247,13 +250,13 @@
           testid="compass-day"
         />
       </div>
-      <p class="muted">{t('me.compassDay.hint')}</p>
+      <p class="hint">{t('me.compassDay.hint')}</p>
     </details>
   {/if}
 
   <details class="row glass-card" data-testid="me-people">
     <summary>{@render icon(ICONS.people)}{t('me.people')}</summary>
-    <p class="muted">{t('me.people.hint')}</p>
+    <p class="hint">{t('me.people.hint')}</p>
     <ul class="tree">
       {#each groupIds as g (g)}
         {@const own = people.groups.find((x) => x.id === g)}
@@ -286,7 +289,7 @@
         </li>
       {/each}
     </ul>
-    {#if people.list.length}<p class="muted">{t('me.people.deleteHint')}</p>{/if}
+    {#if people.list.length}<p class="hint">{t('me.people.deleteHint')}</p>{/if}
     <form class="adder" onsubmit={(e) => { e.preventDefault(); void addNew(); }}>
       <ChoicePanel
         label={t('peoplerec.group')}
@@ -309,10 +312,10 @@
   {#if featureOn('boundaries')}
     <details class="row glass-card" data-testid="me-needs">
       <summary>{@render icon(ICONS.needs)}{t('me.needs')}</summary>
-      <p class="muted">{t('me.needs.hint')}</p>
+      <p class="hint">{t('me.needs.hint')}</p>
       {#each NEED_CIRCLES as c (c)}
         <label class="need" data-circle={c}>
-          <span class="label">{t(`me.needs.${c}` as MessageKey)}</span>
+          <span class="hint">{t(`me.needs.${c}` as MessageKey)}</span>
           <textarea
             rows={NEED_LINES_MAX}
             maxlength={NEED_LINES_MAX * (NEED_LINE_MAX + 1)}
@@ -353,15 +356,12 @@
     gap: 0.25rem;
     margin-top: 0.5rem;
   }
-  textarea {
-    resize: vertical;
-  }
   summary {
     display: flex;
     align-items: center;
     gap: 0.7rem;
-    min-height: 2.75rem;
-    font-size: var(--fs-1);
+    min-height: var(--tap);
+    font-size: var(--fs-row);
     font-weight: 600;
     cursor: pointer;
     color: var(--text);
@@ -380,9 +380,6 @@
     border-bottom: 2px solid currentColor;
     transform: rotate(45deg);
     transition: transform 0.2s;
-  }
-  details[open] > summary {
-    color: var(--c-calm);
   }
   details[open] > summary::after {
     transform: rotate(-135deg);
@@ -416,22 +413,8 @@
   p {
     margin: 0;
   }
-  .muted {
-    color: var(--text-dim);
-    font-size: var(--fs-meta);
-  }
-  .switch {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    min-height: 2.75rem;
-  }
-  .label {
-    margin-top: 0.8rem;
-    font-weight: 600;
-  }
   .chips {
+    align-items: center;
     display: flex;
     flex-wrap: wrap;
     gap: 0.4rem;
@@ -494,5 +477,8 @@
   }
   .adder {
     margin-top: 0.5rem;
+  }
+  .adder input {
+    flex: 1 1 100%;
   }
 </style>

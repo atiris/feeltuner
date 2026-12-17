@@ -1,7 +1,6 @@
 <script lang="ts">
   import pkg from '../../package.json';
   import AiSettings from './AiSettings.svelte';
-  import DropDot from './DropDot.svelte';
   import DataSettings from './DataSettings.svelte';
   import { dock } from './dock-state.svelte';
   import { OWNER_ID } from '../domain/profile';
@@ -51,21 +50,21 @@
 {#if !isGuest()}
   {#if session.profile.kind !== 'child'}
     <details class="fold glass-card" data-testid="fold-sound">
-      <summary><DropDot concepts={['calm']} size={16} />{t('settings.fold.sound')}</summary>
+      <summary>{t('settings.fold.sound')}</summary>
       {#if featureOn('reminders')}<ReminderSettings />{/if}
       <AiSettings />
     </details>
   {/if}
   {#if !dock.kids && featureOn('sharing')}
     <details class="fold glass-card" data-testid="fold-share">
-      <summary><DropDot concepts={['affection']} size={16} />{t('settings.fold.share')}</summary>
+      <summary>{t('settings.fold.share')}</summary>
       <ShareSettings />
       <RelaySettings />
     </details>
   {/if}
   {#if !dock.kids}
     <details class="fold glass-card" data-testid="fold-data">
-      <summary><DropDot concepts={['relief']} size={16} />{t('settings.fold.data')}</summary>
+      <summary>{t('settings.fold.data')}</summary>
       <DataSettings />
       {#if session.profile.id === OWNER_ID}<StorageSettings />{/if}
     </details>
@@ -77,7 +76,7 @@
 {/if}
 
 <section class="block glass-card" data-testid="about" aria-labelledby="about-title">
-  <h3 id="about-title"><DropDot concepts={['acceptance']} size={16} />{t('settings.about')}</h3>
+  <h3 id="about-title">{t('settings.about')}</h3>
   <dl>
     <dt>{t('settings.about.version')}</dt>
     <dd>{pkg.version}</dd>
@@ -86,7 +85,10 @@
   </dl>
   <p>{t('settings.about.notTherapy')}</p>
   <p><a href={ISSUES} target="_blank" rel="noopener noreferrer">{t('settings.about.issues')}</a></p>
-  <p><a class="btn" href="#/design" data-testid="about-design">{t('settings.about.design')}</a></p>
+  <div class="srow">
+    <p class="hint">{t('settings.about.design.hint')}</p>
+    <a class="btn" href="#/design" data-testid="about-design">{t('settings.about.design')}</a>
+  </div>
 </section>
 
 <style>

@@ -125,7 +125,6 @@
   textarea {
     width: 100%;
     min-height: 3.5rem;
-    resize: none;
   }
   .digit:focus-visible,
   textarea:focus-visible {

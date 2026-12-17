@@ -32,55 +32,29 @@
   }
 </script>
 
-<section class="reminder" data-testid="reminder-settings" aria-labelledby="reminder-title">
-  <div class="row">
-    <h3 id="reminder-title">{t('reminder.title')}</h3>
+<section data-testid="reminder-settings" aria-labelledby="reminder-title">
+  <div class="srow">
+    <div>
+      <p class="name" id="reminder-title">{t('reminder.title')}</p>
+      <p class="hint">{t('reminder.body')}</p>
+    </div>
     <LiquidToggle checked={!!time} label={t('reminder.title')} disabled={!supported || time === undefined} onchange={(on) => void toggle(on)} />
   </div>
-  <p class="muted">{t('reminder.body')}</p>
   {#if !supported}
-    <p>{t('reminder.unsupported')}</p>
+    <p class="hint">{t('reminder.unsupported')}</p>
   {:else if blocked}
-    <p role="status">{t('reminder.blocked')}</p>
+    <p class="hint" role="status">{t('reminder.blocked')}</p>
   {/if}
   {#if time}
-    <label class="time">
-      <span>{t('reminder.time')}</span>
+    <label class="srow">
+      <span class="name">{t('reminder.time')}</span>
       <input type="time" value={time} onchange={(e) => retime(e.currentTarget.value)} />
     </label>
   {/if}
 </section>
 
 <style>
-  .reminder {
-    display: flex;
-    flex-direction: column;
-    gap: 0.6rem;
-    margin-top: 1.4rem;
-  }
-  .row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-  }
-  p {
-    margin: 0;
-    line-height: 1.5;
-  }
-  .muted {
-    color: var(--text-dim);
-    font-size: var(--fs-0);
-  }
-  .time {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    font-size: var(--fs-0);
-    color: var(--text-dim);
-  }
-  .time input {
+  input {
     color-scheme: dark;
   }
 </style>

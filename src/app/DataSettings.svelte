@@ -137,19 +137,19 @@
 </script>
 
 <section class="block" data-testid="data-settings" aria-labelledby="data-title">
-  <h3 id="data-title">{t('data.title')}</h3>
-  <p class="muted">{isOwner ? t('data.hint.owner') : t('data.hint.own')}</p>
-  <p class="muted" data-testid="data-last">{lastExportText} · {protectedStore ? t('data.kept') : t('data.kept.no')}</p>
+  <h3 class="group-label" id="data-title">{t('data.title')}</h3>
+  <p class="hint">{isOwner ? t('data.hint.owner') : t('data.hint.own')}</p>
+  <p class="hint" data-testid="data-last">{lastExportText} · {protectedStore ? t('data.kept') : t('data.kept.no')}</p>
 
   <label class="field">
     <span>{t('data.password')}</span>
     <input type="password" autocomplete="new-password" bind:value={password} data-testid="export-password" />
   </label>
-  <p class="muted">{t('data.password.hint')}</p>
+  <p class="hint">{t('data.password.hint')}</p>
 
   {#if isOwner && hasDiary}
-    <div class="row">
-      <span>{t('data.diary')}</span>
+    <div class="srow">
+      <span class="name">{t('data.diary')}</span>
       <LiquidToggle
         checked={diary || asking}
         label={t('data.diary')}
@@ -186,17 +186,18 @@
     >
     <button type="button" class="btn" data-testid="export-plain" onclick={() => gate(exportPlain)}>{t('data.export.plain')}</button>
   </div>
+  <p class="hint">{t('data.export.plain.hint')}</p>
 
   {#if isOwner}
-    <h4>{t('data.import.title')}</h4>
-    <p class="muted">{t('data.import.hint')}</p>
+    <h4 class="group-label">{t('data.import.title')}</h4>
+    <p class="hint">{t('data.import.hint')}</p>
     <BackupImport {gate} />
     <RelaySettings restore />
   {/if}
 
   {#if isOwner}
-    <h4>{t('data.wipe.title')}</h4>
-    <p class="muted">{t('data.wipe.hint')}</p>
+    <h4 class="group-label">{t('data.wipe.title')}</h4>
+    <p class="hint">{t('data.wipe.hint')}</p>
     {#if wiping}
       <div class="confirm" role="group" aria-label={t('data.wipe.title')}>
         <p>{t('data.wipe.confirm')}</p>
@@ -225,21 +226,9 @@
     gap: 0.6rem;
     margin-top: 1.4rem;
   }
-  h4 {
-    margin: 0;
-    font-weight: 600;
-  }
-  h4 {
-    font-size: var(--fs-0);
-    margin-top: 0.4rem;
-  }
   p {
     margin: 0;
     line-height: 1.5;
-  }
-  .muted {
-    color: var(--text-dim);
-    font-size: var(--fs-0);
   }
   .bad {
     color: var(--text);
@@ -249,15 +238,15 @@
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
-    font-size: var(--fs-0);
+    font-size: var(--fs-meta);
+    color: var(--text-dim);
     align-self: stretch;
   }
-  .row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
+  .srow {
     align-self: stretch;
+  }
+  [data-testid='data-message'] {
+    font-size: var(--fs-meta);
   }
   .confirm,
   .actions {

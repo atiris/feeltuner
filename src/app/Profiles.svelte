@@ -24,6 +24,7 @@
   import { dock } from './dock-state.svelte';
   import { isGuest, session } from './session.svelte';
   import { helpHref, routeHref } from './routes';
+  import { conceptLabel } from './concept-label';
   import { showToast } from './toast-state.svelte';
 
   type Pad = { title: string; confirm?: boolean; lockOf?: string; submit: (pin: string) => ReturnType<typeof verifyPin> };
@@ -82,7 +83,7 @@
 {#if isGuest()}
   <section class="block" data-testid="guest-exit">
     <h3>{t('guest.title')}</h3>
-    <p class="muted">{t('guest.banner')}</p>
+    <p class="hint">{t('guest.banner')}</p>
     <button type="button" class="btn" onclick={() => (pad = leaveGuest())}>{t('guest.exit')}</button>
   </section>
 {:else}
@@ -110,8 +111,8 @@
             {:else}
               <strong>{label(p)}</strong>
             {/if}
-            {#if p.kind === 'child'}<span class="muted">{t('profiles.child.tag')}</span>{/if}
-            {#if p.id === session.profile.id}<span class="muted">{t('profiles.active')}</span>{/if}
+            {#if p.kind === 'child'}<span class="hint">{t('profiles.child.tag')}</span>{/if}
+            {#if p.id === session.profile.id}<span class="hint">{t('profiles.active')}</span>{/if}
           </div>
           {#if p.id === session.profile.id && manage}
             <div class="actions" role="group" aria-label={t('profiles.hue')} data-testid="profile-hues">
@@ -120,7 +121,7 @@
                   type="button"
                   class="drop pick"
                   style:--hue={`var(--hue-${f})`}
-                  aria-label={f}
+                  aria-label={conceptLabel(f)}
                   aria-pressed={Math.round(p.hue) === Math.round(familyHue(f))}
                   onclick={() => void chooseHue(familyHue(f))}
                 ></button>
@@ -131,7 +132,7 @@
             <div class="actions" role="radiogroup" aria-label={t('profiles.mode')} data-testid="profile-mode">
               <button type="button" class="chip" role="radio" aria-checked={!dock.kids} onclick={() => void chooseKids(false)}>{t('firstrun.mode.adult')}</button>
               <button type="button" class="chip" role="radio" aria-checked={dock.kids} onclick={() => void chooseKids(true)}>{t('firstrun.mode.kid')}</button>
-              <span class="muted">{t('profiles.mode.hint')}</span>
+              <span class="hint">{t('profiles.mode.hint')}</span>
             </div>
           {/if}
           {#if manage}
@@ -149,10 +150,10 @@
               {/if}
               {#if p.id !== OWNER_ID}
                 {#if removing === p.id}
-                  <span class="muted">{t('profiles.removeConfirm').replace('{name}', p.name)}</span>
+                  <span class="hint">{t('profiles.removeConfirm').replace('{name}', p.name)}</span>
                   <button
                     type="button"
-                    class="btn danger"
+                    class="btn"
                     onclick={async () => {
                       removing = null;
                       await removeProfile(p.id);
@@ -160,7 +161,7 @@
                   >
                   <button type="button" class="btn" onclick={() => (removing = null)}>{t('pin.cancel')}</button>
                 {:else}
-                  <button type="button" class="btn danger" onclick={() => (removing = p.id)}>{t('profiles.remove')}</button>
+                  <button type="button" class="btn" onclick={() => (removing = p.id)}>{t('profiles.remove')}</button>
                 {/if}
               {/if}
             </div>
@@ -171,7 +172,7 @@
     {#if session.profile.pin}
       {@const delay = session.profile.lockMinutes ?? DEFAULT_LOCK_MINUTES}
       <div class="actions" role="radiogroup" aria-label={t('profiles.lockAfter')} data-testid="lock-minutes">
-        <span class="muted">{t('profiles.lockAfter')}</span>
+        <span class="hint">{t('profiles.lockAfter')}</span>
         {#each LOCK_MINUTES as m (m)}
           <button type="button" class="chip" role="radio" aria-checked={m === delay} onclick={() => void chooseLockMinutes(m)}
             >{t('profiles.lockMinutes').replace('{n}', String(m))}</button
@@ -181,9 +182,9 @@
     {/if}
     <button type="button" class="btn" onclick={() => (switcher.open = true)}>{t('profiles.switch')}</button>
     {#if manage && !ownerHasPin() && roster.profiles.some((p) => p.kind === 'child')}
-      <p class="muted" data-testid="profiles-pin-hint">{t('profiles.pinForKids')}</p>
+      <p class="hint" data-testid="profiles-pin-hint">{t('profiles.pinForKids')}</p>
     {/if}
-    <p class="muted"><a href={helpHref('profiles')}>{t('profiles.help')}</a></p>
+    <a class="btn" href={helpHref('profiles')}>{t('profiles.help')}</a>
 
     {#if family}
       <label class="field">
@@ -200,8 +201,8 @@
   {#if family}
     <section class="block" data-testid="guest-start" aria-labelledby="guest-title">
       <h3 id="guest-title">{t('guest.title')}</h3>
-      <p class="muted">{t('guest.body')}</p>
-      {#if !ownerHasPin()}<p class="muted">{t('guest.needPin')}</p>{/if}
+      <p class="hint">{t('guest.body')}</p>
+      {#if !ownerHasPin()}<p class="hint">{t('guest.needPin')}</p>{/if}
       <button type="button" class="btn" disabled={!ownerHasPin()} onclick={async () => {
           if (await enterGuest()) location.hash = routeHref('');
         }}>{t('guest.start')}</button>
@@ -230,10 +231,6 @@
     margin: 0;
     line-height: 1.5;
   }
-  .muted {
-    color: var(--text-dim);
-    font-size: var(--fs-meta);
-  }
   .people {
     list-style: none;
     margin: 0;
@@ -249,10 +246,6 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 0.5rem;
-  }
-  .actions [aria-pressed='true'] {
-    border-color: var(--c-calm);
-    color: var(--text);
   }
   .pin-row {
     margin-top: 0.3rem;
@@ -291,8 +284,5 @@
     gap: 0.25rem;
     font-size: var(--fs-meta);
     color: var(--text-dim);
-  }
-  .btn.danger {
-    color: var(--c-threat);
   }
 </style>

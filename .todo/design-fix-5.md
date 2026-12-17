@@ -8,25 +8,26 @@ Check every changed screen at 390x844, then 1440x900. Strike the done Inventory 
 
 Depends on: ds-20-audit-settings-profile-menu-help.md
 
-### Step 1 - Settings and me [sonnet]
-- [ ] `#/settings`: drop the `DropDot` from every `h3`/`summary` (`Settings.svelte`
+### Step 1 - Settings and me [sonnet] - done 2026-12-17
+Decisions: shared `.srow`, `.hint`, `.group-label` in `theme.css`; `.glass-card > h3` is the 48 px title row; relay, AI and storage lose their card (h3 group label + rows); the ds-20 `Me` items on profile colour picks, danger and text-area labels live in `Profiles.svelte`, done there; the `overall` day area is a 13 px text, not a disabled chip; `resize: none` is global on `textarea`. Wrap check at 390 in both locales (a temporary spec) found no pill over 56 px.
+- [x] `#/settings`: drop the `DropDot` from every `h3`/`summary` (`Settings.svelte`
   l.54-80, `LookSettings` l.16, `InstallSettings` l.10) and the unused imports. The
   non-fold cards ("Jazyk a pohyb", "FeelTuner ako aplikácia", "O aplikácii") get the
   card padding 4 16 16 and a 48 px title row.
-- [ ] Settings row in every fold (`LookSettings`, `DataSettings`, `AiSettings`,
+- [x] Settings row in every fold (`LookSettings`, `DataSettings`, `AiSettings`,
   `RelaySettings`, `ReminderSettings`, `ShareSettings`, `SoundSettings`,
   `StorageSettings`): name 16/600, hint 13 dim under it, the toggle or trigger at the
   right on the name line, rows >= 56 px with hairlines; one shared row class in
   `theme.css` rather than one per file. `h4` sub-headings -> 13 caps labels; every
   `--fs-0` hint/label/`dd` -> 13. The AI block, relay "Pripojiť cez server" and
   "Moje úložisko" lose their own card (a caps label + rows instead).
-- [ ] `RelaySettings` ~l.469 calm text -> plain; `AiSettings` progress box (calm tint,
+- [x] `RelaySettings` ~l.469 calm text -> plain; `AiSettings` progress box (calm tint,
   radius 1.2rem, l.119) -> no box, the value-track groove look for the bar (white 0.16
   groove, white 0.92 fill, l.139). Messages 13 with their role.
-- [ ] One-line labels, both locales (`src/content/` or i18n): "Exportovať moje záznamy
+- [x] One-line labels, both locales (`src/content/` or i18n): "Exportovať moje záznamy
   ako čistý JSON" -> "Exportovať JSON" + hint; the design-manual link -> "Dizajnový
   manuál" + hint; check every settings pill at 390 for a wrap. Export pills 15/600.
-- [ ] `Me.svelte` (`#/me`): fold `summary` 48 px, 16/600, `--text` (no calm, l.359-385);
+- [x] `Me.svelte` (`#/me`): fold `summary` 48 px, 16/600, `--text` (no calm, l.359-385);
   `.btn.danger` "Odstrániť" -> plain secondary; group names 13 caps; Fine-tuning
   `p.label` (l.176, 185) -> 13 caps labels and its toggles as Settings rows; "Nastaviť
   PIN" 48 px; the lone "Ako fungujú profily, PIN a hosť" link -> secondary pill;
@@ -34,11 +35,11 @@ Depends on: ds-20-audit-settings-profile-menu-help.md
   "Pridať" 48; text-area labels 13 dim; text areas `resize: none` (l.357); export pills
   15/600; "Verzia / Licencia" 13. Profile colour picks `.drop.pick`: `aria-label`
   = the localised concept name, not the raw id.
-- [ ] Areas audited before, new rules: the diary writing sheet text area (`kinds/DiaryRecord`)
+- [x] Areas audited before, new rules: the diary writing sheet text area (`kinds/DiaryRecord`)
   and any other text area -> no resize grip; `People.svelte` toggle rows -> Settings row;
   every pill on `#/`, `#/new`, `#/journal`, `#/stats`, `#/body`, `#/people` checked at
   390 in both locales for a wrapped label (shorten + hint where one wraps).
-- [ ] e2e: `e2e/settings-look.spec.ts` (new or the existing settings spec): open a fold,
+- [x] e2e: `e2e/settings-look.spec.ts` (new or the existing settings spec): open a fold,
   flip a toggle in its row, it persists after reload. Check, test, commit.
 
 ### Step 2 - Profiles, PIN, help, first run [sonnet]

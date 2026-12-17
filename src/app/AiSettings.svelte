@@ -27,9 +27,10 @@
   }
 </script>
 
-<section class="ai glass-card" data-testid="ai-settings" aria-labelledby="ai-title">
-  <div class="row">
-    <h3 id="ai-title">{t('ai.title')}</h3>
+<section class="ai" data-testid="ai-settings" aria-labelledby="ai-title">
+  <h3 class="group-label" id="ai-title">{t('ai.title')}</h3>
+  <div class="srow">
+    <p class="hint">{t('ai.body')}</p>
     <LiquidToggle
       checked={ai.enabled || confirming || ai.status === 'downloading'}
       label={t('ai.title')}
@@ -37,12 +38,11 @@
       onchange={change}
     />
   </div>
-  <p class="muted">{t('ai.body')}</p>
 
   {#if !ai.ready}
-    <p class="muted">{t('ai.checking')}</p>
+    <p class="hint">{t('ai.checking')}</p>
   {:else if !ai.runtime}
-    <p data-testid="ai-unavailable">{t('ai.unavailable')}</p>
+    <p class="hint" data-testid="ai-unavailable">{t('ai.unavailable')}</p>
   {:else}
     <dl>
       <dt>{t('ai.runtime')}</dt>
@@ -65,15 +65,15 @@
       <div class="progress" role="progressbar" aria-label={t('ai.downloading')} aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100}>
         <span style:width="{percent}%"></span>
       </div>
-      <p class="muted">{t('ai.downloading')} {percent} %</p>
+      <p class="hint">{t('ai.downloading')} {percent} %</p>
     {:else if ai.status === 'error'}
-      <p role="alert">{t('ai.error')}</p>
+      <p class="hint" role="alert">{t('ai.error')}</p>
     {/if}
 
     {#if ai.runtime === 'local' && ai.installed}
       <button type="button" class="btn" onclick={() => void deleteModel()}>{t('ai.delete')}</button>
     {:else if ai.runtime === 'browser'}
-      <p class="muted">{t('ai.browserManaged')}</p>
+      <p class="hint">{t('ai.browserManaged')}</p>
     {/if}
   {/if}
 </section>
@@ -86,26 +86,16 @@
     gap: 0.6rem;
     max-width: 36rem;
   }
-  .row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-  }
   p {
     margin: 0;
     line-height: 1.5;
-  }
-  .muted {
-    color: var(--text-dim);
-    font-size: var(--fs-0);
   }
   dl {
     margin: 0;
     display: grid;
     grid-template-columns: auto 1fr;
     gap: 0.2rem 0.8rem;
-    font-size: var(--fs-0);
+    font-size: var(--fs-meta);
   }
   dt {
     color: var(--text-dim);
@@ -114,9 +104,6 @@
     margin: 0;
   }
   .confirm {
-    padding: 0.8rem 1rem;
-    border-radius: 1.2rem;
-    background: color-mix(in oklab, var(--c-calm) 16%, transparent);
     display: flex;
     flex-direction: column;
     gap: 0.6rem;
@@ -129,14 +116,14 @@
   .progress {
     height: 0.6rem;
     border-radius: 999px;
-    background: rgb(255 255 255 / 0.08);
+    background: rgb(255 255 255 / 0.16);
     overflow: hidden;
   }
   .progress span {
     display: block;
     height: 100%;
     border-radius: inherit;
-    background: linear-gradient(90deg, color-mix(in oklab, var(--c-calm) 60%, white 10%), var(--c-calm));
+    background: rgb(255 255 255 / 0.92);
     transition: width var(--dur-base) var(--ease-out);
   }
   .btn {

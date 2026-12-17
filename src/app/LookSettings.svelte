@@ -1,5 +1,4 @@
 <script lang="ts">
-  import DropDot from './DropDot.svelte';
   import { langSetting, t } from './i18n.svelte';
   import ChoicePanel from './ChoicePanel.svelte';
   import { languageOptions, languageSummary, pickLanguage } from './language-choice';
@@ -13,15 +12,15 @@
 </script>
 
 <section class="block glass-card" data-testid="look-settings" aria-labelledby="look-title">
-  <h3 id="look-title"><DropDot concepts={['joy']} size={16} />{t('settings.look')}</h3>
+  <h3 id="look-title">{t('settings.look')}</h3>
 
   <ChoicePanel label={t('settings.language')} searchLabel={t('settings.language.filter')} options={languageOptions()} value={[langSetting()]} summary={languageSummary()} onconfirm={pickLanguage} testid="language-picker" />
 
   {#if session.profile.kind !== 'guest'}
-    <div class="row">
+    <div class="srow">
       <div>
-        <h4>{t('settings.motion')}</h4>
-        <p class="muted">{t('settings.motion.hint')}</p>
+        <p class="name">{t('settings.motion')}</p>
+        <p class="hint">{t('settings.motion.hint')}</p>
       </div>
       <LiquidToggle checked={reduced} label={t('settings.motion')} onchange={(on) => void chooseTier(on ? 'static' : 'auto')} />
     </div>
@@ -36,24 +35,5 @@
     flex-direction: column;
     gap: 0.9rem;
     margin-top: 1.4rem;
-  }
-  h4 {
-    margin: 0;
-    font-size: var(--fs-0);
-    font-weight: 600;
-  }
-  p {
-    margin: 0;
-    line-height: 1.5;
-  }
-  .muted {
-    color: var(--text-dim);
-    font-size: var(--fs-0);
-  }
-  .row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
   }
 </style>

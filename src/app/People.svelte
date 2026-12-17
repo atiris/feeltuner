@@ -356,8 +356,8 @@
           <input bind:value={pendingName} maxlength="40" autocomplete="off" />
         </label>
         {#if sameName}
-          <div class="check" data-testid="people-replace">
-            <span>{fill(t('people.replace'), { name: sameName.name })}</span>
+          <div class="srow" data-testid="people-replace">
+            <span class="name">{fill(t('people.replace'), { name: sameName.name })}</span>
             <LiquidToggle checked={replaceOld} label={fill(t('people.replace'), { name: sameName.name })} onchange={(v) => (replaceOld = v)} />
           </div>
         {/if}
@@ -704,13 +704,6 @@
     flex-direction: column;
     gap: 0.2rem;
     padding-top: 0.3rem;
-  }
-  .check {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-    min-height: 2.75rem;
   }
   .field {
     display: flex;

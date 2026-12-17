@@ -1,5 +1,4 @@
 <script lang="ts">
-  import DropDot from './DropDot.svelte';
   import { helpHref } from './routes';
   import { t } from './i18n.svelte';
   import { canPrompt, installedNow, isIos, promptInstall } from './install.svelte';
@@ -7,7 +6,7 @@
 
 {#if !installedNow()}
   <section class="block glass-card" data-testid="install" aria-labelledby="install-title">
-    <h3 id="install-title"><DropDot concepts={['hope']} size={16} />{t('install.title')}</h3>
+    <h3 id="install-title">{t('install.title')}</h3>
     <p>{t('install.why')}</p>
     {#if canPrompt()}
       <button type="button" class="btn" data-testid="install-run" onclick={() => void promptInstall()}>{t('install.run')}</button>

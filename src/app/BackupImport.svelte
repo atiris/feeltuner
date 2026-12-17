@@ -96,7 +96,7 @@
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
-    font-size: var(--fs-0);
+    font-size: var(--fs-meta);
     align-self: stretch;
   }
   .file {

@@ -218,8 +218,8 @@
   });
 </script>
 
-<section class="storage glass-card" data-testid="storage-settings" aria-labelledby="storage-title">
-  <h3 id="storage-title">{t(restore ? 'storage.restore' : 'storage.title')}<HelpLink topic="storage" /></h3>
+<section class="storage" data-testid="storage-settings" aria-labelledby="storage-title">
+  <h3 class="group-label" id="storage-title">{t(restore ? 'storage.restore' : 'storage.title')}<HelpLink topic="storage" /></h3>
 
   {#if current}
     <p data-testid="storage-account">
@@ -227,19 +227,19 @@
       · {name(current.id)}
     </p>
     {#if current.state === 'needs-tap'}
-      <p class="muted" role="status" data-testid="storage-tap">
+      <p class="hint" role="status" data-testid="storage-tap">
         {t('storage.tap')}
         <button type="button" class="btn" disabled={busy} onclick={() => void connect(current!.id)}>{t('storage.continue')}</button>
       </p>
     {/if}
 
     {#if !restore}
-      <div class="row">
+      <div class="srow">
         <span>{t('storage.backup')}</span>
         <LiquidToggle checked={backup.on || form === 'start'} label={t('storage.backup')} disabled={busy} onchange={toggle} />
       </div>
       {#if backup.on}
-        <p class="muted" role="status" data-testid="storage-last">{lastText}</p>
+        <p class="hint" role="status" data-testid="storage-last">{lastText}</p>
         <div class="buttons">
           <button type="button" class="btn" disabled={busy} data-testid="storage-backup-now" onclick={() => void now()}>
             {t('storage.backup.now')}
@@ -260,7 +260,7 @@
           else gate(runRestore);
         }}
       >
-        {#if shown === 'restore'}<p class="muted">{t('storage.restore.hint')}</p>{/if}
+        {#if shown === 'restore'}<p class="hint">{t('storage.restore.hint')}</p>{/if}
         <label class="field">
           <span>{t('storage.backup.password')}</span>
           <input
@@ -271,7 +271,7 @@
             data-testid="storage-password"
           />
         </label>
-        {#if shown !== 'restore'}<p class="muted">{t('storage.backup.hint')}</p>{/if}
+        {#if shown !== 'restore'}<p class="hint">{t('storage.backup.hint')}</p>{/if}
         {#if other}<p role="status" data-testid="storage-other">{t('storage.backup.other')}</p>{/if}
         <div class="buttons">
           <button type="submit" class="btn" data-testid="storage-submit" disabled={busy || password.length < (shown === 'restore' ? 1 : MIN_PASSWORD)}>
@@ -299,11 +299,11 @@
     </button>
   {:else}
     <p>{t('storage.intro')}</p>
-    <p class="muted">{t('storage.scope')} {t('storage.sees')}</p>
-    {#if providers.some((p) => p.id === 'google')}<p class="muted">{t('storage.google')}</p>{/if}
-    <p class="muted"><a href="#/help/storage">{t('storage.more')}</a></p>
+    <p class="hint">{t('storage.scope')} {t('storage.sees')}</p>
+    {#if providers.some((p) => p.id === 'google')}<p class="hint">{t('storage.google')}</p>{/if}
+    <p class="hint"><a href="#/help/storage">{t('storage.more')}</a></p>
     {#if providers.length === 0}
-      <p class="muted">{t('storage.none')}</p>
+      <p class="hint">{t('storage.none')}</p>
     {:else}
       <div class="buttons">
         {#each providers as p (p.id)}
@@ -315,7 +315,7 @@
     {/if}
   {/if}
 
-  {#if error}<p class="muted" role="status" data-testid="storage-error">{errorText(error)}</p>{/if}
+  {#if error}<p class="hint" role="status" data-testid="storage-error">{errorText(error)}</p>{/if}
   {#if note}<p role={failed ? 'alert' : 'status'} class:bad={failed} data-testid="storage-message">{note}</p>{/if}
 </section>
 
@@ -337,10 +337,6 @@
     margin: 0;
     line-height: 1.5;
   }
-  .muted {
-    color: var(--text-dim);
-    font-size: var(--fs-0);
-  }
   .bad {
     font-weight: 600;
   }
@@ -348,12 +344,6 @@
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
-  }
-  .row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
   }
   .form {
     display: flex;
@@ -364,6 +354,6 @@
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
-    font-size: var(--fs-0);
+    font-size: var(--fs-meta);
   }
 </style>
