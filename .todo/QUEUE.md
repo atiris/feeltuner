@@ -9,4 +9,3 @@ is prose; the runner reads dependencies and slot eligibility from each plan's
 header (`Depends on:`, `Parallel: yes`, `Touches:`). A plan whose Touches overlap
 an earlier open plan waits, so independent plans sit early.
 
-- [P2] 93-pages-consistency.md - barrier, last: every page and the composer follow design-rules
