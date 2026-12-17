@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { currentJournalTab, currentRoute, currentTopic, currentVisit, openRoute } from './router.svelte';
+  import { currentArticle, currentJournalTab, currentRoute, currentTopic, currentVisit, openRoute } from './router.svelte';
   import { newKind, routeHref, shortcutRoute, type Route } from './routes';
   import { t, type MessageKey } from './i18n.svelte';
   import CanvasLayer from './CanvasLayer.svelte';
@@ -36,6 +36,7 @@
     people: () => import('./People.svelte'),
     journal: () => import('./Journal.svelte'),
     help: () => import('./Help.svelte'),
+    articles: () => import('./ArticlesPage.svelte'),
     me: () => import('./Me.svelte'),
     collection: () => import('./Collection.svelte'),
     settings: () => import('./Settings.svelte'),
@@ -136,6 +137,7 @@
       };
     }
     if (currentRoute() === 'help' && currentTopic()) return { href: routeHref('help'), label: t('helpcenter.all'), back: true };
+    if (currentRoute() === 'articles' && currentArticle()) return { href: routeHref('articles'), label: t('articles.all'), back: true };
     return { href: routeHref(''), label: t('nav.home'), back: true };
   }
 
@@ -146,6 +148,7 @@
     sandbox: 'nav.sandbox',
     settings: 'nav.settings',
     help: 'nav.help',
+    articles: 'nav.articles',
     lab: 'lab.title',
     people: 'people.title',
     collection: 'nav.collection',

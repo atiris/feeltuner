@@ -39,7 +39,8 @@ Depends on: ds-11-people-circle.md
 
 ### Step 1 - Pipeline, library, links, offer, first article
 - [x] Loader, parser, content test, link rendering, scenario `article` field. Decisions: bodies are lazy per file, the active language's articles load together (`loadArticles`, `app/articles.svelte.ts`); `[[article:..]]` is rendered by `Markdown.svelte` (help pages, articles); plain locale texts and scenario steps are not markdown, so scenarios link through the `article` field only; `kids-frustration` en + sk already written, its sources note `.research/articles.md` is still open (next bullet).
-- [ ] Library and reading routes, menu item; offer + log; first article.
+- [x] Library and reading routes (`#/articles`, `ArticlesPage.svelte`), menu item under "help me", search + tag chips; checked in the browser at 390 wide.
+- [ ] Offer (`matchArticles`, Misty once, recommendation log), unit test, e2e, `.research/articles.md` sources for `kids-frustration`.
 - [ ] Playwright MCP 390x844 then 1440x900.
 
 ## Finish

@@ -1,4 +1,4 @@
-export const ROUTES = ['', 'journal', 'me', 'sandbox', 'settings', 'help', 'lab', 'people', 'collection', 'park', 'compass', 'profiles', 'new', 'design', 'body'] as const;
+export const ROUTES = ['', 'journal', 'me', 'sandbox', 'settings', 'help', 'lab', 'people', 'collection', 'park', 'compass', 'profiles', 'new', 'design', 'body', 'articles'] as const;
 export type Route = (typeof ROUTES)[number];
 
 /** Maps a location hash to a known route; anything else is home. */
@@ -42,7 +42,15 @@ export const parkDue = (hash: string): boolean => {
 
 export const parkHref = (due = false): string => (due ? '#/park/due' : '#/park');
 
-export const helpHref = (topic: string): string => `#/help/${topic}`;
+/** The article code named after `#/articles/`, or an empty string (the library). */
+export const articleCode = (hash: string): string => {
+  const [route, code] = hash.replace(/^#\/?/, '').split(/[/?]/);
+  return route === 'articles' ? (code ?? '') : '';
+};
+
+export const articleHref = (code = ''): string => (code ? `#/articles/${code}` : '#/articles');
+
+export const helpHref =(topic: string): string => `#/help/${topic}`;
 
 /** The sections of `#/settings` the menu opens directly. */
 export const SETTINGS_SECTIONS = ['look', 'language', 'reminders', 'sound', 'privacy', 'data', 'ai', 'install', 'about'] as const;

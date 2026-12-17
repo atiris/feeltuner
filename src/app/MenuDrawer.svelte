@@ -98,6 +98,7 @@
               { id: 'what-now', label: t('whatnow.title'), run: onwhatnow },
               ...(!guest && featureOn('desired') ? [{ id: 'desired', label: t('desired.title'), href: `${routeHref('me')}/desired` }] : []),
               ...(!guest && featureOn('parking') ? [{ id: 'park', label: t('nav.park'), href: parkHref(), current: currentRoute() === 'park' }] : []),
+              { id: 'articles', label: t('nav.articles'), href: routeHref('articles'), current: currentRoute() === 'articles' },
               { id: 'sandbox', label: t('nav.sandbox'), href: routeHref('sandbox'), current: currentRoute() === 'sandbox' },
             ]
           : [],
