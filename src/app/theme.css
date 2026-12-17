@@ -76,7 +76,26 @@
   --s-3: 12px;
   --s-4: 16px;
   --s-5: 24px;
+  /* Motion (design-rules.md, Motion): UI fades or springs in 200-300 ms, the liquid pours longer. */
+  --dur-instant: 100ms;
+  --dur-fast: 200ms;
+  --dur-base: 300ms;
+  --dur-pour: 450ms;
+  --dur-slow: 700ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-spring-soft: cubic-bezier(0.34, 1.25, 0.64, 1);
   color-scheme: dark;
+}
+
+/* Reduced motion: nothing travels or pours; light and opacity still fade. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-pour: 1ms;
+    --dur-slow: 1ms;
+    --ease-spring: var(--ease-out);
+    --ease-spring-soft: var(--ease-out);
+  }
 }
 
 *,

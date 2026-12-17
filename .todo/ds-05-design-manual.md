@@ -42,9 +42,15 @@ Design artifact: https://claude.ai/artifact/MA5BEppr2cwpuo3UwqGTNc
 ### Step 1 - Inventory, manual, catalogue, artifact [opus] [design]
 - [x] Inventory: `.specify/design-rules.md` `## Inventory` (from a sweep of all of
   `src/app`, 2026-12-17).
-- [ ] Rewritten manual: per component anatomy, states, sizes/tokens, when, WHY; decide
+- [x] Rewritten manual: per component anatomy, states, sizes/tokens, when, WHY; decide
   the slider thumb/track, the scale's look and the day rating's 0-9 look. Keep
-  `## Design artifact` and `## Inventory` as they are.
+  `## Design artifact` and `## Inventory` as they are. Decided: the value track (6 px
+  groove, solid-white fill up to the value, 28 px solid thumb, step dots, digits under
+  the day rating's dots and the picked digit in the thumb, clear = second tap); one
+  states table (pressed = fill 0.05 / 0.72, no transform); toggle "on" = the selected
+  look, not the calm tint. Found `--dur-*` / `--ease-*` used in 17 files but never
+  defined (every hover/pour transition was dropped): defined in `theme.css` with a
+  reduced-motion override.
 - [x] `#/design` route (`src/app/Design.svelte`), linked from Settings > About (help has
   no "about" page; the about block lives in settings), 13 sections from the real
   components; e2e `e2e/design.spec.ts`. Choice panel shows `LanguagePicker` (the only

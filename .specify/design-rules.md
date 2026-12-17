@@ -1,87 +1,257 @@
 # Design rules
 
-WHAT and WHY of one design system (owner, 2026-12-16): the app felt fragmented, pages did
-not match, the home had four round-button looks. An audit found 7+ button recipes, 6+
-card recipes, five radii, eight border and eight fill alphas, three input styles, three
-header patterns and three "selected" looks. Every screen now draws from the pieces
-below; a new look needs a change here first. Tokens live in `src/app/theme.css`.
+The component manual (owner, 2026-12-16 and 2026-12-17). WHAT and WHY of one design
+system: the app felt fragmented, pages did not match, the home had four round-button
+looks, a range was balls growing from small to large and the day rating yet another
+control. An audit found 7+ button recipes, 6+ card recipes, five radii, eight border and
+eight fill alphas, three input styles, three header patterns and three "selected" looks.
+Every screen now draws from the components below; a new kind of control, or a new look
+of one, is added here first. Tokens live in `src/app/theme.css`; the live catalogue
+`#/design` renders every component in its states from the real code.
 
-## Round controls
+## Principles
 
-- **One round control: the glass bead.** 48 px (hit area 48), clear glass: fill white
-  0.09, border white 0.34, top-left highlight, soft drop shadow, blur 10 px. Icon 22 px,
-  stroke 2; the menu's three lines are 24 px wide. Selected or open = solid white 0.92
-  with a dark ink icon. Disabled = opacity 0.4. Used for menu, search, filter, help,
-  record types, back, cancel, confirm, panel close and the sub-page back. No other round
-  button exists. Why: a round thing that looks the same is learned once.
-- **Feeling drops** are the only coloured round things (concept colour, glossy). Why:
-  colour always means a feeling, never a control.
+- **One look per job.** A round control is the glass bead, a value on a range is the
+  value track, a choice from many is the choice panel. Why: a thing that looks the same
+  is learned once, on every page.
+- **Colour means a feeling, never a control.** Controls are colourless glass; only
+  feeling drops (and charts of feelings) carry concept colours. Why: the liquid is the
+  person's feelings, the chrome must not compete with it.
+- **"Selected" has exactly one look**: solid white glass 0.92 with dark ink. Why: three
+  selected looks made people guess what was on.
+- **Nothing moves the layout.** Hover, press, pick and clear change light and fill,
+  never size or position; a value appearing never pushes its neighbours. Why: a control
+  that shifts under the finger makes the next tap miss.
+- **Only the liquid moves.** Controls fade or spring for 200-300 ms; drops and Misty
+  have physics (`liquid-interaction.md`).
+- **Thumb first.** Touch targets 48 px (44 the absolute minimum), primary actions in the
+  lower half on a phone. Mobile first at 390x844, then 1440x900 (`AGENTS.md`).
 
-## Home row
+## States
+
+Every interactive component has these six states, with the same recipe everywhere:
+
+| State | Clear glass (bead, secondary, chip, track) | Solid glass (primary, selected) |
+|---|---|---|
+| Rest | fill white 0.09, border white 0.34 | fill white 0.92, no border, ink text |
+| Hover (fine pointer only) | fill 0.17, border 0.55, shadow lifts (`--lift-hover`) | fill 0.80 |
+| Pressed (while held) | fill 0.05 | fill 0.72 |
+| Selected | becomes solid glass | - |
+| Disabled | opacity 0.4, no hover, no press | opacity 0.4 |
+| Focus (keyboard) | 2 px outline `--c-calm`, offset 2 | the same |
+
+Hover never moves or resizes anything; the beads in Misty's row and the feeling drops
+add only the soap-bubble rim (`liquid-interaction.md`). Pressed adds no transform; the
+beads in Misty's row also wobble (liquid). Focus is the one place a feeling hue (calm)
+appears on a control: the ring must be seen on white glass and on the warm liquid alike.
+Why one table: the audit found eight fill and eight border alphas for the same meaning.
+
+## Tokens
+
+- Glass: `--glass-fill` 0.09, `--glass-line` 0.34, `--glass-strong` 0.92, `--glass-ink`,
+  their `-hover` pair, `--lift-hover`. Sheet: `--sheet-fill` rgb(70 30 12 / 0.34).
+- Radii: 50% (bead, drop, thumb), 999 px (pill), `--r-card` 20, `--r-sheet` 24 - nothing
+  else. Sizes: `--bead` 48, `--tap` 48, chip 40, value thumb 28.
+- Space: `--s-1` 4, `--s-2` 8, `--s-3` 12, `--s-4` 16, `--s-5` 24.
+- Type: Inter Variable; the page header line in Bricolage Grotesque. Sizes 26 home
+  question, 24 page title (`--fs-title`), 16 row title, 15 body, 13 meta, 12 label (the
+  minimum). No px font size outside the tokens. Section labels 13 px caps.
+- Motion: `--dur-fast` 200 (hover, press, fades), `--dur-base` 300 (open, close),
+  `--dur-pour` 450 (liquid pours), `--dur-slow` 700; `--ease-out`, `--ease-spring`.
+  Reduced motion drops pours and springs to an instant change, keeps fades.
+- To add when the next plans touch them (ds-06 ... ds-09): `--r-pill` 999px, `--chip-h`
+  40px, `--card-fill` 0.08 and `--card-line` 0.18 (literals today).
+
+## Components
+
+Each entry: anatomy, states beyond the table, sizes and tokens, when to use it, why.
+
+### Glass bead
+
+- Anatomy: a 48 px circle of clear glass (fill 0.09, border 0.34, a top-left highlight,
+  inset top light, soft drop shadow, blur 10), a 22 px stroke icon (stroke 2, round
+  caps); the menu's three lines are 24 px wide. Always an `aria-label`.
+- Selected or open: solid white 0.92 with an ink icon (the menu while the drawer is
+  open, a toggled filter).
+- When: every round icon-only action - menu, search, filter, help, record types, back,
+  cancel, confirm, panel close, the sub-page back, the choice panel's confirm ring.
+  No other round button exists.
+- Why: one round thing that always means "an action" is learned once; the audit found
+  eleven own round buttons (`## Inventory`).
+
+### Feeling drop
+
+- Anatomy: a glossy circle in the concept's colour (OKLCH, family hue, `--family-l`
+  0.74, `--family-c` 0.14), highlight and rim; a mixed drop shows up to three colours
+  swirled; the kids' face drop adds eyes and mouth. Label 12-14 px under it.
+- States: rest breathes (family animation, ds-09); hover = soap-bubble rim only;
+  picked = a white ring 2 px around it, never a size change; disabled does not exist
+  (a feeling that cannot be picked is not shown).
+- Sizes: 76 px on home (3 + 2 cluster), 40 px in lists and the catalogue, at most 26 px
+  as a pool in the composer.
+- When: wherever a feeling itself is shown or picked. Never as a control icon.
+- Why: colour means a feeling; a drop that grows when picked (1.12 today) shifts its
+  neighbours and implies "more feeling".
+
+### Buttons
+
+- Primary: a solid white 0.92 pill, ink text 15 px weight 600, min height 48, padding
+  0 24. Secondary: the glass recipe as a pill, the same size and type. Text link: only
+  inside prose, underlined, inherits the colour.
+- One primary per view at most (save, confirm); everything else is secondary. A
+  destructive action is secondary with a clear verb; its confirmation sheet holds the
+  primary.
+- Why: two button looks map to "the one thing to do here" and "the rest"; underlined
+  text buttons outside prose were missed as buttons.
+
+### Chips and filter groups
+
+- Chip: a glass pill 40 px tall, padding 0 16, 15 px text; selected = the solid look;
+  multi-select chips use `aria-pressed`, single-select groups `role="radiogroup"`.
+- Filter group (ds-09): the chips of one group stand on one continuous poured liquid
+  band (the sheet's glass, a joined metaball outline behind them), so a group reads as
+  a group; groups are separated by a 16 px gap. General choices sit at the bottom near
+  the thumb, finer shades above them. The valence group carries the hint "if you feel
+  several things, name one first, then the next".
+- When: picking one or a few from a short visible set (up to about twelve). More than
+  that, or a set that needs searching: the choice panel.
+- Why: a chip row shows every option at once; pouring a group together says which
+  options exclude each other without a heading.
+
+### Segmented tabs
+
+- A pill track (glass recipe, padding 4) with equal segments 40 px tall; the selected
+  segment is a solid white thumb with ink text. Two to four segments, labels one word.
+- When: switching views of the same thing (journal list, city, stats ranges). Never
+  underlined text tabs, never chip rows used as tabs.
+- Why: the thumb shows where you are and what else is there in one shape.
+
+### Choice panel
+
+- Anatomy: a sheet (on a phone docked at the bottom, on desktop a centred sheet at most
+  520 px tall) with a search pill on top and the list below. Rows 48 px, 16 px label,
+  optional 13 px hint, an optional drop or flag at the left. Preferred options first
+  under a 13 px caps label, then all options in the locale's collation (the preferred
+  ones again among them).
+- Confirm modes: `tap` (a tap confirms and closes) and `ring` (a tap marks the row with
+  the selected look and a confirm ring - a solid glass bead - appears at that row's right
+  end; a tap on the ring confirms; a tap on another row moves the mark). Multi-choice
+  uses `ring` with the ring on the last marked row.
+- Keyboard: arrows move, Enter confirms, Escape closes. With the on-screen keyboard
+  open the panel follows `visualViewport`: the search pill and at least three rows stay
+  visible above the keyboard.
+- Trigger: a secondary pill showing the current value and a chevron.
+- When: a choice from many (language, concept, group, area, place, person).
+- Why: confirming is never far down the panel, the list never hides under the keyboard,
+  and every long list behaves the same (ds-06 builds it).
+
+### Value track: slider, scale and day rating
+
+One family, one look for a value on a range (ds-07 builds it). Decided here (2026-12-17):
+
+- Anatomy: a header line (the scale's name 15 px weight 600 at the left, the value at
+  the right in a fixed slot of 13 px tabular numbers, "-" when unset), an optional
+  13 px hint under the name, then the track row, 48 px tall (the hit area). Every
+  scale's name says what it measures, or its hint does ("Teplo" becomes "Vrúcnosť").
+- Track: a 6 px pill groove of white 0.16 without a border; from the start to the value
+  it is filled with solid white 0.92, so the value reads as a level poured into the
+  groove. The ends are inset by the thumb's radius, so the thumb never overflows.
+- Thumb: a 28 px circle of solid white 0.92 with the bead's highlight and a soft shadow
+  (0 3px 8px / 0.28). Pressed or dragged: a 6 px halo of white 0.25 (a shadow, no size
+  change). Focus: the focus ring around the thumb.
+- Slider (continuous or fine steps, e.g. sleep 0-12 h by 0.5): drag anywhere on the row
+  or tap a point; the thumb follows.
+- Scale (a few steps, e.g. 1-5 atmosphere, desire): 6 px step dots on the groove (white
+  0.5; ink 0.35 where the fill covers them); a tap anywhere snaps to the nearest step;
+  the end labels (12 px, dim) sit under the first and last step.
+- Day rating (0-9): the scale with ten steps and a digit 12 px under every dot (the
+  picked digit full white, weight 600); the thumb carries the picked digit in ink 13 px.
+  One area at a time (`wellbeing.md`), each skippable.
+- Unset: no fill and no thumb, only the groove and the dots. Clear: a second tap on the
+  picked step or the thumb, or Delete; no "x" appears, nothing shifts.
+- Accessible: `role="slider"`, `aria-valuetext` with the value and its meaning, arrows,
+  Page Up/Down, Home/End.
+- Rejected: balls from small to large (`DropScale`): size reads as "more feeling", the
+  row shifts on pick and on the "x" that appears. A row of digit chips: ten 40 px chips
+  do not fit 390 px, and they look unlike every other scale. A feeling-coloured thumb:
+  colour means a feeling. A native range input: every browser draws its own.
+- Why: one track learned once covers sleep, atmosphere, desire and the day; a filled
+  groove shows the value at a glance without any size change.
+
+### Text input and search pill
+
+- Text input: a glass pill 48 px tall, padding 0 16, 15 px text, placeholder in
+  `--text-dim`; the label above it 13 px dim. Text area: the same glass, radius 19
+  (1.2rem, the only exception, for multi-line text), padding 12 16.
+- Search pill: the text input with a 20 px search icon at the left and a clear bead
+  (a 32 px glass bead inside a 48 px hit area) at the right once there is text.
+- States: focus = the focus ring; disabled = opacity 0.6 (text must stay readable);
+  invalid = a 13 px line under the field, never a red border.
+- Why: one field look; red is a feeling hue, not an error colour.
+
+### Toggle
+
+- The liquid toggle: a 52 x 32 pill track and a 24 px knob that flows across as a
+  drop. Off = clear glass track, white knob. On = solid white 0.92 track, ink knob (the
+  selected look; the calm tint of today is replaced, ds-16). Disabled 0.4.
+- When: an on/off setting that takes effect at once. A choice of options is chips or
+  tabs; a confirmation is a button. Plain checkboxes are replaced by it (`## Inventory`).
+- Why: one switch look; the liquid knob keeps the app's feel in settings.
+
+### Card
+
+- Radius 20, fill white 0.08, border white 0.18, shadow 0 6px 18px / 0.16, blur 10,
+  padding 4 16 16; its title is an `h3` 16 px weight 600.
+- When: a group of related content on a page (a settings fold, a help article teaser,
+  a record summary). Never a card in a card; a list inside a card uses rows with
+  hairline separators (white 0.12).
+- Why: six card recipes became one surface.
+
+### Sheet
+
+- A floating panel: radius 24 (on a phone the top corners only, docked to the bottom
+  edge with the safe area), dark warm glass `--sheet-fill`, border white 0.22, blur 18;
+  a scrim of black 0.45 behind it. Max height 88% of the visual viewport. Opens and
+  closes in `--dur-base` (slides up; opacity only with reduced motion). Closes with
+  the scrim, Escape, a swipe down or its close bead.
+- When: a task on top of a page that returns to it (choice panel, filter, a record's
+  detail, a confirmation). Pages are routes, not sheets.
+- Why: one overlay recipe; today `Sheet` itself uses another radius and fill.
+
+### Page header
+
+- Fixed at the top: a glass bead at the left (home: the logo wave, a link home;
+  elsewhere: back) and one line `<context> - <place>` in the display font at 24 px
+  weight 600, one line, scaled down on a narrow phone, an ellipsis as the last resort.
+  Its band is clear frosted glass (blur 10, no tint) fading out at its lower edge.
+  Nothing else sits in the header (`home-and-records.md`, Page frame).
+- Why: every page starts the same way, and the way back is always in the same place.
+
+### Footer band and Misty's row
 
 - Five slots in one row, symmetric around Misty: search, filter | Misty | help, menu.
-  Neighbours (beads and Misty) keep 14 px clear room on a 390 px phone, growing
-  linearly to 1.8 times at 900 px and wider (`home-and-records.md`); equal margins to
-  both screen edges. The menu bead sits in this row (thumb reach); the top holds only
-  the page frame header. Why: every action sits where the thumb already rests.
-- Misty on home is 80 px (was about 108); in the talk position he is full size. Why: a
-  smaller Misty leaves room for the row and the drops above it.
+  Neighbours keep 14 px clear room on a 390 px phone, growing linearly to 1.8 times at
+  900 px and wider; equal margins to both screen edges. Misty on home is 80 px, full
+  size in the talk position.
+- The footer band starts a little above the row: the page softens and fades out under
+  it like under the header (clear frosted, no tint); Misty's body is cut out of it.
+- Why: every action sits where the thumb already rests, and the content never fights
+  the row for contrast.
 
-## Surfaces
+### Toast
 
-- One **card**: radius 20 px, fill white 0.08, border 0.18, blur 10.
-- One floating **sheet**: radius 24, dark warm glass rgb(70 30 12 / 0.34), border 0.22,
-  blur 18.
-- One **pill**: 999 px.
-- Radii are 50% (bead), 999 px (pill), 20 (card), 24 (sheet) - nothing else.
-
-## Buttons and choices
-
-- Primary = solid white 0.92 pill with dark ink. Secondary = glass pill (the bead
-  recipe as a pill). A text link only inside prose.
-- Chips = glass pill 40 px; selected = the primary look. Segmented tabs = a pill track
-  with a primary thumb. Why: "selected" has exactly one look.
-- Hover (mouse only): clear glass catches more light and rises in its shadow, solid
-  glass dims a little; nothing moves or resizes. The header bead never leans toward
-  the pointer. Why: every control answers the mouse, while the layout and the header
-  stay still.
-
-## Page header and type
-
-- Page header: back bead and title (24 px, weight 600) in one row; section labels 13 px
-  caps.
-- Type scale: 26 home question, 24 page title, 16 row title, 15 body, 13 meta, 12 drop
-  label as the minimum. No px font sizes outside the tokens.
+- A pill at the bottom centre above Misty's row, never covering it: the sheet's glass
+  (`--sheet-fill`, border 0.22, blur 18), 15 px message, an optional secondary pill
+  action (undo). Stays 5 s; `role="status"`.
+- When: a short confirmation of something done, with undo where it can be undone.
+  Misty's notices and reward moments are Misty speaking, not toasts.
+- Why: one feedback look, out of the thumb's way.
 
 ## Motion
 
-- Only the liquid moves. UI fades or springs for 200-300 ms. Every loop stops with
-  reduced motion and on the still tier (`liquid-interaction.md`).
-
-## Components (owner, 2026-12-17)
-
-The manual grows into a universal component manual with a live catalogue in the app;
-every screen uses these, and a new kind of control is added here first. Why: the same
-job had different controls on different pages (a range as growing balls, the day
-rating as digits, the language list as its own panel).
-
-- **Choice panel** (combobox), for every choice from many options (language, concept,
-  group, area, ...): search field on top, the list below; the preferred options first,
-  then all alphabetically (the preferred ones again among them). A tap confirms; where a
-  choice needs care, a tap marks the row and a confirm ring appears at its right end,
-  and a tap on the ring confirms, so confirming is never far down the panel. With the
-  on-screen keyboard open the panel shortens to stay fully visible above it.
-- **Slider, scale and day rating** are one family: one look for a value on a range.
-  Nothing grows or shifts when a value is picked or cleared (no balls from small to
-  large, no "x" that pushes the row). Every scale's name says what it measures (the
-  family atmosphere's "Teplo" is renamed or explained).
-- **Filter groups**: chips of one group (pleasant / ambiguous / unpleasant, ...) are
-  visibly poured together into one liquid shape, so a group reads as a group; the
-  general choices sit at the bottom, finer shades higher. The feelings filter says:
-  if you feel several things at once, name one first, then the next.
-- **Footer band**: the bead row's band, opaque like the header's (`home-and-records.md`,
-  Page frame).
-- Tabs are a segmented pill track, never underlined text.
+- Only the liquid moves. UI fades or springs for 200-300 ms (`--dur-fast`,
+  `--dur-base`). Every loop stops with reduced motion and on the still tier
+  (`liquid-interaction.md`).
 
 ## Design artifact
 
