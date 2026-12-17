@@ -38,10 +38,13 @@ Depends on: ds-03-footer-band-home-journal.md
       (`--header-h`, `HEADER` in `composer-math.ts`). Decision: a 360x740 phone loses a
       picker row to the header (unit test relaxed there). The composer search overlap
       (folded backlog item) passes on mobile now.
-- [ ] Way-out feeling in the picker's first layer (`suggestConcepts`).
-- [ ] Playwright MCP 390x844 and 1440x900: open from home, journal and the menu;
+- [x] Way-out feeling leads the picker's first layer (`wayOutOf` in `journal.ts` replaces the unused `suggestConcepts`, `LayerOptions.wayOut`; the composer loads it on open).
+- [x] Playwright MCP (1440 checked on #/new: header, Domov link, picker; back paths by e2e) 390x844 and 1440x900: open from home, journal and the menu;
       header looks like other pages (390 looked right on `#/new`); back paths at 1440.
 
 ## Finish
 `npm run check`, `npm test`, `npm run e2e`, `git diff --check`; commit with hooks,
 push, move to `.todo/.done/`.
+
+## Done - 2026-12-17
+Route #/new[/kind], header titles, back paths, way-out feeling, search overlap fixed. Nothing left out.

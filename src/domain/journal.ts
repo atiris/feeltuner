@@ -2,61 +2,22 @@ import type { AreaId } from './area';
 import type { DiaryEntry, Entry, KeyEvent } from './entry';
 import { model as defaultModel, type Audience, type Concept, type FamilyId, type Model } from './model';
 
-const DAY_MS = 86_400_000;
-/** Days after which a past entry counts half as much when ranking suggestions. */
-const HALF_LIFE_DAYS = 14;
-
 const allowed = (c: Concept, audience: Audience): boolean => audience === 'adult' || c.level === 'core';
 
 /**
- * The concepts to offer first in the quick log: the profile's recent and frequent ones,
- * topped up with the core concepts, one family at a time so the start is varied. When
- * the latest entry's main feeling is negative, its way-out feeling (`toward`) is
- * always among them.
+ * The way-out feeling to keep in the picker's first layer: when the latest entry's main
+ * feeling is negative, its `toward` feeling (calm when a child cannot see it), else null.
  */
-export function suggestConcepts(
-  entries: readonly Entry[],
-  audience: Audience,
-  limit = 8,
-  now = Date.now(),
-  m: Model = defaultModel,
-): string[] {
-  const usable = new Map(m.concepts.filter((c) => allowed(c, audience)).map((c) => [c.id, c]));
-  const score = new Map<string, number>();
-  for (const e of entries) {
-    const age = Math.max(0, now - e.time) / DAY_MS;
-    for (const f of e.feelings) {
-      if (usable.has(f.conceptId)) score.set(f.conceptId, (score.get(f.conceptId) ?? 0) + 1 + 2 ** (-age / HALF_LIFE_DAYS));
-    }
-  }
-  const ranked = [...score.keys()].sort((a, b) => score.get(b)! - score.get(a)!);
-  const out = ranked.slice(0, limit);
-  const byFamily = new Map<FamilyId, Concept[]>();
-  for (const c of usable.values()) {
-    if (c.level === 'core' && !out.includes(c.id)) byFamily.set(c.family, [...(byFamily.get(c.family) ?? []), c]);
-  }
-  for (let round = 0; out.length < limit; round++) {
-    let added = false;
-    for (const list of byFamily.values()) {
-      const next = list[round];
-      if (next && out.length < limit) {
-        out.push(next.id);
-        added = true;
-      }
-    }
-    if (!added) break;
-  }
+export function wayOutOf(entries: readonly Entry[], audience: Audience, m: Model = defaultModel): string | null {
   const latest = entries.reduce<Entry | undefined>((a, e) => (!a || e.time > a.time ? e : a), undefined);
   const main = latest?.feelings.reduce<Entry['feelings'][number] | undefined>(
     (a, f) => (!a || f.intensity > a.intensity ? f : a),
     undefined,
   );
   const from = m.concepts.find((c) => c.id === main?.conceptId);
-  if (from && from.valence < 0 && from.toward) {
-    const way = usable.has(from.toward) ? from.toward : 'calm';
-    return [...out.filter((id) => id !== way).slice(0, limit - 1), way];
-  }
-  return out;
+  if (!from || from.valence >= 0 || !from.toward) return null;
+  const to = m.concepts.find((c) => c.id === from.toward);
+  return to && allowed(to, audience) ? to.id : 'calm';
 }
 
 /** Lower case without accents, so "obavy" finds "Obavy" and "uzkost" finds "úzkosť". */

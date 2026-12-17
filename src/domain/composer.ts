@@ -83,6 +83,8 @@ export interface LayerOptions {
   context?: boolean;
   /** Feelings the search found: the arc shows only these, and a marked one keeps the rest beside it. */
   found?: readonly string[];
+  /** The way-out feeling of the latest negative entry: it leads the first layer (`wayOutOf`). */
+  wayOut?: string | null;
 }
 
 const contextDrop = (id: ContextId): DropRef => ({ kind: 'context', id });
@@ -185,7 +187,9 @@ export function layerOf(marked: DropRef | null, aud: Audience, m: Model = defaul
   }
   if (!marked) {
     const context = opts.context ? CONTEXT_IDS.map(contextDrop) : [];
-    return { marked: null, choices: [...startDrops(aud, m), ...context], corrections: [] };
+    const way = opts.wayOut ? concept(opts.wayOut) : null;
+    const start = startDrops(aud, m).filter((d) => !sameDrop(d, way));
+    return { marked: null, choices: [...(way ? [way] : []), ...start, ...context], corrections: [] };
   }
   if (marked.kind === 'context' || marked.kind === 'source') return { marked, choices: contextChoices(marked, aud), corrections: [] };
   const below = childrenDrops(marked, aud, m);

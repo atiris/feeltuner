@@ -31,6 +31,13 @@ describe('composer layers', () => {
     expect(kid.map((d) => model.concepts.find((x) => x.id === d.id)!.level)).toEqual(kid.map(() => 'core'));
   });
 
+  it('leads the first layer with the way-out feeling once', () => {
+    expect(ids(layerOf(null, 'adult', undefined, { wayOut: 'hope' }).choices)).toEqual(['hope', ...model.ring]);
+    const kid = ids(layerOf(null, 'kid', undefined, { wayOut: 'calm' }).choices);
+    expect(kid[0]).toBe('calm');
+    expect(kid.filter((id) => id === 'calm')).toHaveLength(1);
+  });
+
   it('spills a family into its top feelings with the ring neighbours as corrections', () => {
     const layer = layerOf(s('loss'), 'adult');
     expect(ids(layer.choices)).toEqual(['sadness', 'boredom', 'tired_of_it']);

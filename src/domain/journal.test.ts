@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import en from '../content/locales/en.json';
 import sk from '../content/locales/sk.json';
 import type { Entry, KeyEvent } from './entry';
-import { countConcepts, filterEntries, groupByDay, searchBodyStates, searchConcepts, suggestConcepts } from './journal';
+import { countConcepts, filterEntries, groupByDay, searchBodyStates, searchConcepts, wayOutOf } from './journal';
 import { model } from './model';
 
 const entry = (id: string, time: number, conceptIds: string[], tag = ''): Entry => ({
@@ -22,55 +22,19 @@ const DAY = 86_400_000;
 const NOW = new Date(2026, 5, 10, 12).getTime();
 const textOf = (cat: Record<string, string>) => (key: string) => cat[key] ?? '';
 
-describe('suggestConcepts', () => {
-  it('offers eight varied core concepts to a new profile', () => {
-    const list = suggestConcepts([], 'adult', 8, NOW);
-    expect(list).toHaveLength(8);
-    expect(new Set(list).size).toBe(8);
-    const byId = new Map(model.concepts.map((c) => [c.id, c]));
-    expect(list.every((id) => byId.get(id)?.level === 'core')).toBe(true);
-    expect(new Set(list.map((id) => byId.get(id)!.family)).size).toBeGreaterThanOrEqual(6);
+describe('wayOutOf', () => {
+  it('is the way-out feeling of a negative latest entry', () => {
+    const entries = [entry('1', NOW - DAY, ['joy']), entry('2', NOW, ['sadness'])];
+    expect(wayOutOf(entries, 'adult')).toBe('hope');
   });
 
-  it('puts frequent and recent concepts first, then tops up', () => {
-    const entries = [
-      entry('1', NOW - 40 * DAY, ['calm']),
-      entry('2', NOW - 1 * DAY, ['worry']),
-      entry('3', NOW - 2 * DAY, ['worry']),
-      entry('4', NOW - 3 * DAY, ['fear']),
-    ];
-    const list = suggestConcepts(entries, 'adult', 8, NOW);
-    expect(list.slice(0, 3)).toEqual(['worry', 'fear', 'calm']);
-    expect(list).toHaveLength(8);
-    expect(new Set(list).size).toBe(8);
+  it('gives a child calm when the way-out feeling is not core', () => {
+    expect(wayOutOf([entry('1', NOW, ['worry'])], 'kid')).toBe('calm');
   });
 
-  it('offers the way-out feeling of a negative latest entry once', () => {
-    const entries = [entry('1', NOW - DAY, ['calm', 'relief', 'relief']), entry('2', NOW, ['worry'])];
-    const list = suggestConcepts(entries, 'adult', 8, NOW);
-    expect(list.filter((id) => id === 'relief')).toHaveLength(1);
-    expect(list).toHaveLength(8);
-    expect(suggestConcepts([entry('3', NOW, ['sadness'])], 'adult', 8, NOW)).toContain('hope');
-  });
-
-  it('offers calm to a child, who sees only core concepts', () => {
-    const list = suggestConcepts([entry('1', NOW, ['worry'])], 'kid', 8, NOW);
-    expect(list).toContain('calm');
-    expect(list).not.toContain('relief');
-  });
-
-  it('leaves the list alone when the latest entry is not negative or there is none', () => {
-    const positive = suggestConcepts([entry('1', NOW, ['joy'])], 'adult', 8, NOW);
-    expect(positive[0]).toBe('joy');
-    expect(positive).not.toContain('relief');
-    const none = suggestConcepts([], 'adult', 8, NOW);
-    expect(none).not.toContain('relief');
-  });
-
-  it('keeps kids to core concepts', () => {
-    const extended = model.concepts.find((c) => c.level !== 'core')!.id;
-    const list = suggestConcepts([entry('1', NOW, [extended])], 'kid', 8, NOW);
-    expect(list).not.toContain(extended);
+  it('is null when the latest entry is not negative or there is none', () => {
+    expect(wayOutOf([entry('1', NOW, ['joy'])], 'adult')).toBeNull();
+    expect(wayOutOf([], 'adult')).toBeNull();
   });
 });
 

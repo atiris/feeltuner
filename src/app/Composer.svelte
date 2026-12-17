@@ -11,6 +11,9 @@
     type DropRef,
     type RecordKind,
   } from '../domain/composer';
+  import { getDb } from '../data/db';
+  import { listEntries } from '../data/entries';
+  import { wayOutOf } from '../domain/journal';
   import { circleLogged, isCircle } from '../domain/people';
   import { withPain } from '../domain/body';
   import { dayAreasOf, hasOverall } from '../domain/day';
@@ -117,10 +120,13 @@
   }
   /** Once a feeling is poured, the context drops join the ring. */
   const hasFeeling = $derived(canConfirm(composer.poured));
+  /** The way-out feeling of the profile's latest negative entry, loaded when the composer opens. */
+  let wayOut = $state<string | null>(null);
   const layer = $derived(
     layerOf(composer.marked, audience, undefined, {
       context: hasFeeling && !composer.sandbox && composer.kind === 'mind',
       found: composer.found,
+      wayOut: composer.kind === 'mind' && !composer.sandbox ? wayOut : null,
     }),
   );
 
@@ -374,6 +380,9 @@
 
   onMount(() => {
     void focusFirst();
+    void getDb()
+      .then((db) => listEntries(db, session.profile.id))
+      .then((all) => (wayOut = wayOutOf(all, audience)));
     window.visualViewport?.addEventListener('resize', trackKeyboard);
     return () => {
       window.visualViewport?.removeEventListener('resize', trackKeyboard);

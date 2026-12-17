@@ -10,7 +10,6 @@ header (`Depends on:`, `Parallel: yes`, `Touches:`). A plan whose Touches overla
 an earlier open plan waits, so independent plans sit early.
 
 
-- [P2] ds-04-new-route.md - composer as `#/new`; the manual and the audits see it in the page frame
 - [P2] ds-05-design-manual.md - component manual, `#/design` catalogue, creates the chained artifact; ds-06..ds-21 follow it
 - [P2] ds-06-choice-panel.md - choice panel used by the scales, body page and people circle
 - [P2] ds-07-scales.md - slider/scale/day rating family used by the body page and people circle
