@@ -105,9 +105,9 @@ test('the chooser page switches to a child, back, and sets the other mode', asyn
   await page.getByRole('button', { name: 'Add child' }).click();
 
   await page.goto('/#/profiles');
-  const mode = page.getByTestId('chooser-mode').getByRole('button');
+  const mode = page.getByTestId('chooser-mode').getByRole('radio');
   await mode.nth(1).click();
-  await expect(mode.nth(1)).toHaveAttribute('aria-pressed', 'true');
+  await expect(mode.nth(1)).toHaveAttribute('aria-checked', 'true');
   await mode.nth(0).click();
   await page.getByTestId('profile-chooser').locator('[data-profile]').filter({ hasText: 'Mia' }).click();
   await expect(page).toHaveURL(/#\/$/);

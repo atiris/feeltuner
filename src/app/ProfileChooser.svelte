@@ -14,17 +14,17 @@
   <ProfileList ondone={() => (location.hash = routeHref(''))} />
 
   {#if adult}
-    <h3>{t('profiles.mode')}</h3>
-    <div class="row" role="group" aria-label={t('profiles.mode')} data-testid="chooser-mode">
-      <button type="button" class="btn" aria-pressed={!dock.kids} onclick={() => void chooseKids(false)}>{t('firstrun.mode.adult')}</button>
-      <button type="button" class="btn" aria-pressed={dock.kids} onclick={() => void chooseKids(true)}>{t('firstrun.mode.kid')}</button>
+    <h3 class="group-label">{t('profiles.mode')}</h3>
+    <div class="row" role="radiogroup" aria-label={t('profiles.mode')} data-testid="chooser-mode">
+      <button type="button" class="chip" role="radio" aria-checked={!dock.kids} onclick={() => void chooseKids(false)}>{t('firstrun.mode.adult')}</button>
+      <button type="button" class="chip" role="radio" aria-checked={dock.kids} onclick={() => void chooseKids(true)}>{t('firstrun.mode.kid')}</button>
     </div>
-    <p class="muted">{t('profiles.mode.hint')}</p>
+    <p class="hint">{t('profiles.mode.hint')}</p>
   {/if}
 
   {#if guestOffered}
-    <h3>{t('menu.guest')}</h3>
-    <p class="muted">{t('guest.body')}</p>
+    <h3 class="group-label">{t('menu.guest')}</h3>
+    <p class="hint">{t('guest.body')}</p>
     <button
       type="button"
       class="btn"
@@ -35,7 +35,7 @@
     >
   {/if}
 
-  <p class="muted"><a href={routeHref('me')}>{t('profiles.addOnMe')}</a></p>
+  <a class="btn" href={routeHref('me')}>{t('profiles.addOnMe')}</a>
 </section>
 
 <style>
@@ -50,24 +50,10 @@
   }
   h3 {
     margin: 0.8rem 0 0;
-    font-size: var(--fs-1);
-    font-weight: 600;
-  }
-  p {
-    margin: 0;
-    line-height: 1.5;
-  }
-  .muted {
-    color: var(--text-dim);
-    font-size: var(--fs-0);
   }
   .row {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
-  }
-  .row [aria-pressed='true'] {
-    border-color: var(--c-calm);
-    color: var(--text);
   }
 </style>

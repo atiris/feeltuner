@@ -4,8 +4,10 @@
 
   interface Props {
     source: string;
+    /** The page names itself elsewhere (the header line): its first heading is left out. */
+    skipTitle?: boolean;
   }
-  let { source }: Props = $props();
+  let { source, skipTitle = false }: Props = $props();
 
   const blocks = $derived(parseMarkdown(source));
   $effect(() => {
@@ -24,8 +26,10 @@
 {/snippet}
 
 <div class="md">
-  {#each blocks as b}
-    {#if b.kind === 'h1'}<h3 class="title">{@render inline(b.inline)}</h3>
+  {#each blocks as b, i}
+    {#if b.kind === 'h1' && skipTitle && i === 0}
+      <!-- named by the page header -->
+    {:else if b.kind === 'h1'}<h3 class="title">{@render inline(b.inline)}</h3>
     {:else if b.kind === 'h2'}<h4>{@render inline(b.inline)}</h4>
     {:else if b.kind === 'h3'}<h5>{@render inline(b.inline)}</h5>
     {:else if b.kind === 'p'}<p>{@render inline(b.inline)}</p>
@@ -47,7 +51,8 @@
     font-size: var(--fs-2);
   }
   .md :global(h4) {
-    font-size: var(--fs-1);
+    font-size: var(--fs-row);
+    font-weight: 600;
   }
   .md :global(h5) {
     font-size: var(--fs-0);

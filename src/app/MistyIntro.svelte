@@ -197,7 +197,7 @@
           </svg>
         </GlassBead>
       </span>
-      <button type="button" class="btn" data-testid="misty-continue" onclick={goHome}>{t('firstrun.misty.go')}</button>
+      <button type="button" class="btn primary" data-testid="misty-continue" onclick={goHome}>{t('firstrun.misty.go')}</button>
     </div>
   </div>
   <ChoicePanel raised label={t('settings.language')} searchLabel={t('settings.language.filter')} options={languageOptions()} value={[langSetting()]} onconfirm={pickLanguage} bind:open={languageOpen} />

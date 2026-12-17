@@ -42,25 +42,25 @@ Decisions: shared `.srow`, `.hint`, `.group-label` in `theme.css`; `.glass-card 
 - [x] e2e: `e2e/settings-look.spec.ts` (new or the existing settings spec): open a fold,
   flip a toggle in its row, it persists after reload. Check, test, commit.
 
-### Step 2 - Profiles, PIN, help, first run [sonnet]
-- [ ] `ProfileChooser` (`#/profiles`): mode Dospelák/Dieťa -> chips `role="radiogroup"`,
+### Step 2 - Profiles, PIN, help, first run [sonnet] - done 2026-12-17
+- [x] `ProfileChooser` (`#/profiles`): mode Dospelák/Dieťa -> chips `role="radiogroup"`,
   solid selected (drop the calm border l.70); `h3` "Režim" -> 13 caps; `.muted` -> 13;
   "Pridať človeka na stránke profilu" link -> secondary pill "Pridať človeka".
-- [ ] `PinPad` -> the PIN pad of the manual: `Sheet` title row (close bead = cancel,
+- [x] `PinPad` -> the PIN pad of the manual: `Sheet` title row (close bead = cancel,
   drop the "soft" cancel key and the in-pad `h3`), slots 14 px rings filled white 0.92
   (no calm, l.139-140), keys 64 px clear glass with 24 px digits, gaps 12, erase a key
   with a 22 px stroke icon (no `&#9003;`), message 13 `role="status"`, one slot shake
   on a wrong PIN (none with reduced motion). Keep the keyboard input and the lock logic.
-- [ ] `Help.svelte` (`#/help`): topic list -> one `glass-card`, rows >= 56 px with
+- [x] `Help.svelte` (`#/help`): topic list -> one `glass-card`, rows >= 56 px with
   hairlines, title 16/600, no `DropDot` marks (l.9, 54, 110); search placeholder 15.
   `#/help/<topic>` (Reading page): header line `Pomoc - <topic title>` (both locales),
   no in-page `h3.title` (Markdown's first heading skipped there), `h4` -> 16/600, the
   `article` `max-width: 40rem`, left on the column.
-- [ ] `FirstRun`: "Preskočiť" `.skip` -> secondary pill; the step's single "Pokračovať"
+- [x] `FirstRun`: "Preskočiť" `.skip` -> secondary pill; the step's single "Pokračovať"
   -> primary; `h2` 26/600; `.choice` cards -> `--r-card`, the solid selected look, no
   calm tint (l.261, 406-407); hints, name label 13; name `.pill` -> the text input; the
   calm `.confirm` drop (l.294, 318) -> `GlassBead` with a check icon.
-- [ ] e2e: `e2e/pin.spec.ts` (new or existing): set a PIN in `#/me`, lock, a wrong PIN
+- [x] e2e: `e2e/pin.spec.ts` (new or existing): set a PIN in `#/me`, lock, a wrong PIN
   shows the 13 px status, the right one unlocks; first run skip still works
   (`firstrun-skip`). Check, test, commit.
 
@@ -68,3 +68,7 @@ Decisions: shared `.srow`, `.hint`, `.group-label` in `theme.css`; `.glass-card 
 `npm run check`, `npm test`, `npm run e2e`, `git diff --check`; Playwright MCP of
 `#/settings`, `#/me`, `#/profiles`, the PIN pad, `#/help`, `#/help/system`, first run at
 390x844 and 1440x900; commit with hooks, push, move to `.todo/.done/`.
+
+## Done - 2026-12-17
+
+Shipped both steps. Decisions: `Sheet` got `closable` (the lock has no close bead; its "switch profile" is a pill under the keys); the first-run name confirm lost its burst animation (a plain `GlassBead` check); the help header line is built in `App.svelte`, `Markdown` got `skipTitle`; `Help` topic list lost its drop marks. One e2e is `e2e/pin.spec.ts` (PIN pad status, help header). Left out: manual Playwright MCP screenshots (the preview served a blank page in the MCP browser); the e2e specs cover the behavior. `private-records` mobile e2e fails at baseline (already in BACKLOG).

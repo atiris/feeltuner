@@ -15,6 +15,7 @@
   import { session } from './session.svelte';
   import { MODEL_NAME } from '../ai/local-model';
   import DropDot from './DropDot.svelte';
+  import GlassBead from './GlassBead.svelte';
   import FaceDrop from './FaceDrop.svelte';
   import MistyIntro from './MistyIntro.svelte';
   import RelaySettings from './RelaySettings.svelte';
@@ -54,18 +55,10 @@
   const last = $derived(STEPS[step] === 'ai' || (STEPS[step] === 'who' && !askAi));
   /** What the person wants to be called; a child's nickname makes a child profile, an adult's renames the owner. */
   let name = $state('');
-  /** The confirm drop bursts into droplets, then the welcome goes on. */
-  let bursting = $state(false);
-  const BURST_MS = 400;
 
   function confirmName(e: SubmitEvent): void {
     e.preventDefault();
-    if (bursting) return;
-    bursting = true;
-    window.setTimeout(() => {
-      bursting = false;
-      next();
-    }, BURST_MS);
+    next();
   }
   const megabytes = $derived(new Intl.NumberFormat(currentLang()).format(Math.round((ai.size ?? 0) / 1e6)));
   const aiBody = $derived(
@@ -109,7 +102,7 @@
 
 <div use:portal>
   <div class="firstrun" role="dialog" aria-modal="true" aria-label={t('firstrun.label')} data-step={STEPS[step]}>
-    <button class="skip" data-testid="firstrun-skip" onclick={closeFirstRun}>{t('firstrun.skip')}</button>
+    <button class="btn skip" data-testid="firstrun-skip" onclick={closeFirstRun}>{t('firstrun.skip')}</button>
 
     <MistyIntro asking={STEPS[step] === 'home'} onhome={() => (step = 1)} />
 
@@ -149,17 +142,9 @@
                   enterkeyhint="done"
                   data-testid="firstrun-name"
                 />
-                <button
-                  class="confirm"
-                  class:bursting
-                  type="submit"
-                  aria-label={t('firstrun.name.confirm')}
-                  data-testid="firstrun-name-confirm"
-                  onpointerdown={(e) => e.preventDefault()}
-                >
+                <GlassBead label={t('firstrun.name.confirm')} type="submit" data-testid="firstrun-name-confirm" onpointerdown={(e) => e.preventDefault()}>
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4 8-9" /></svg>
-                  {#each [0, 1, 2, 3, 4, 5] as i (i)}<span class="droplet" style:--a="{i * 60 + 15}deg" aria-hidden="true"></span>{/each}
-                </button>
+                </GlassBead>
               </div>
             </form>
             {#if dock.kids}<p class="hint">{t('firstrun.kid.hint')}</p>{/if}
@@ -238,127 +223,24 @@
   }
   h2 {
     margin: 0;
-    font-size: var(--fs-3);
+    font-size: 26px;
+    font-weight: 600;
   }
   .kidname {
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
     margin-top: 0.8rem;
-    font-size: var(--fs-0);
+    font-size: var(--fs-meta);
     color: var(--text-dim);
   }
   .pill {
     display: flex;
     align-items: center;
-    gap: 0.3rem;
-    padding: 0.2rem;
-    border-radius: 999px;
-    border: 1px solid rgb(255 255 255 / 0.2);
-    background: rgb(255 255 255 / 0.06);
-  }
-  .pill:focus-within {
-    border-color: var(--c-calm);
+    gap: var(--s-2);
   }
   .pill input {
     flex: 1;
-    min-width: 0;
-    font: inherit;
-    font-size: var(--fs-1);
-    color: var(--text);
-    padding: 0.5rem 0.7rem;
-    border: 0;
-    background: none;
-    outline: none;
-  }
-  /* The confirm is a small calm drop with a check; on confirm it bursts into droplets. */
-  .confirm {
-    position: relative;
-    flex: none;
-    display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    padding: 0;
-    border: 0;
-    border-radius: 50% 50% 50% 50% / 56% 56% 44% 44%;
-    background: none;
-    color: var(--ink-0);
-    cursor: pointer;
-  }
-  .confirm::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background: radial-gradient(circle at 35% 30%, color-mix(in oklab, var(--c-calm) 55%, white), var(--c-calm) 70%);
-  }
-  .confirm:focus-visible {
-    outline: 2px solid var(--text);
-    outline-offset: 2px;
-  }
-  .confirm svg {
-    position: relative;
-    width: 22px;
-    height: 22px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2.6;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-  .droplet {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: 9px;
-    height: 9px;
-    margin: -4.5px;
-    border-radius: 50%;
-    background: var(--c-calm);
-    opacity: 0;
-    pointer-events: none;
-  }
-  .confirm.bursting::before {
-    animation: pop 400ms var(--ease-out) forwards;
-  }
-  .confirm.bursting svg {
-    opacity: 0;
-  }
-  .confirm.bursting .droplet {
-    animation: fly 400ms var(--ease-out) forwards;
-  }
-  @keyframes pop {
-    30% {
-      transform: scale(1.15);
-    }
-    to {
-      transform: scale(0.2);
-      opacity: 0;
-    }
-  }
-  @keyframes fly {
-    from {
-      opacity: 1;
-      transform: rotate(var(--a)) translateX(0) scale(1);
-    }
-    to {
-      opacity: 0;
-      transform: rotate(var(--a)) translateX(34px) scale(0.4);
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .confirm.bursting::before {
-      animation: fade 400ms linear forwards;
-    }
-    .confirm.bursting .droplet {
-      animation: none;
-    }
-    @keyframes fade {
-      to {
-        opacity: 0;
-      }
-    }
   }
   .actions {
     display: flex;
@@ -368,10 +250,11 @@
   .hint {
     margin: 0;
     color: var(--text-dim);
+    font-size: var(--fs-meta);
   }
   .small {
     margin: 0;
-    font-size: var(--fs-0);
+    font-size: var(--fs-meta);
     color: var(--text-dim);
   }
   .choices {
@@ -389,9 +272,9 @@
     text-align: center;
     text-wrap: balance;
     padding: 0.9rem 0.6rem;
-    border-radius: 1.3rem;
-    border: 2px solid transparent;
-    background: rgb(255 255 255 / 0.04);
+    border-radius: var(--r-card);
+    border: 1px solid var(--glass-line);
+    background: var(--glass-fill);
     cursor: pointer;
   }
   .choice :global(.face),
@@ -400,30 +283,21 @@
   }
   .choice span {
     color: var(--text-dim);
-    font-size: var(--fs-0);
+    font-size: var(--fs-meta);
   }
   .choice[aria-pressed='true'] {
-    border-color: var(--c-calm);
-    background: color-mix(in oklab, var(--c-calm) 18%, transparent);
+    border-color: transparent;
+    background: var(--glass-strong);
+    color: var(--glass-ink);
   }
-  /* Small and out of the way, for the whole welcome. */
+  .choice[aria-pressed='true'] span {
+    color: inherit;
+  }
   .skip {
     position: absolute;
     top: calc(var(--safe-top) + 0.5rem);
     right: calc(var(--safe-right) + 0.5rem);
     z-index: 3;
-    min-height: 2.75rem;
-    padding: 0 0.9rem;
-    font: inherit;
-    font-size: var(--fs-0);
-    color: var(--text-dim);
-    border: 0;
-    background: none;
-    cursor: pointer;
-  }
-  .skip:focus-visible {
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
   }
   .restores {
     display: flex;

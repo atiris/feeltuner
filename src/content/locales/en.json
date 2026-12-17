@@ -2046,7 +2046,7 @@
   "profiles.hue": "Colour of the drop",
   "profiles.mode": "Mode",
   "profiles.change": "Change the profile?",
-  "profiles.addOnMe": "Add a person on the profile page",
+  "profiles.addOnMe": "Add a person",
   "profiles.mode.hint": "Child mode shows fewer feelings and simple words.",
   "profiles.adult": "Add adult",
   "profiles.child": "Add child",

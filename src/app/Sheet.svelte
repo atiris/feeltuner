@@ -13,8 +13,10 @@
     title?: string;
     /** Next to the title, before the close bead (a help link). */
     aside?: Snippet;
+    /** False for a sheet that cannot be dismissed (the lock): no close bead. */
+    closable?: boolean;
   }
-  let { label, onclose, children, raised = false, title, aside }: Props = $props();
+  let { label, onclose, children, raised = false, title, aside, closable = true }: Props = $props();
 
   /** The sheet lives on the body: the app root is a stacking context below the dock. */
   function portal(node: HTMLElement): { destroy(): void } {
@@ -42,9 +44,11 @@
     {#if title}
       <div class="title-row">
         <h3>{title}{@render aside?.()}</h3>
-        <GlassBead label={t('choice.close')} onclick={onclose}>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17" /></svg>
-        </GlassBead>
+        {#if closable}
+          <GlassBead label={t('choice.close')} onclick={onclose}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17" /></svg>
+          </GlassBead>
+        {/if}
       </div>
     {/if}
     {@render children()}

@@ -27,6 +27,7 @@
   let message = $state('');
   let lockedUntil = $state(0);
   let now = $state(Date.now());
+  let shake = $state(false);
   let busy = false;
 
   const waitSeconds = $derived(Math.max(0, Math.ceil((lockedUntil - now) / 1000)));
@@ -62,6 +63,7 @@
         return;
       }
       digits = '';
+      shake = true;
       now = Date.now();
       lockedUntil = check.lockedUntil;
       message = check.lockedUntil > now ? '' : `${t('pin.wrong')} ${tn('pin.tries', check.triesLeft)}`;
@@ -89,10 +91,9 @@
 
 <svelte:window onkeydown={keys} />
 
-<Sheet label={heading} {onclose}>
+<Sheet label={heading} title={heading} closable={!alt} {onclose}>
   <div class="pad" data-testid="pin-pad">
-    <h3>{heading}</h3>
-    <div class="slots" aria-hidden="true">
+    <div class="slots" class:shake aria-hidden="true" onanimationend={() => (shake = false)}>
       {#each { length: PIN_LENGTH } as _, i (i)}
         <span class="slot" class:filled={i < digits.length}></span>
       {/each}
@@ -104,10 +105,15 @@
       {#each KEYS as d (d)}
         <button type="button" class="key" disabled={locked} onclick={() => press(d)}>{d}</button>
       {/each}
-      <button type="button" class="key soft" onclick={alt?.action ?? onclose}>{alt?.label ?? t('pin.cancel')}</button>
+      <span></span>
       <button type="button" class="key" disabled={locked} onclick={() => press('0')}>0</button>
-      <button type="button" class="key soft" aria-label={t('pin.erase')} onclick={erase}>&#9003;</button>
+      <button type="button" class="key" aria-label={t('pin.erase')} onclick={erase}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11v12H9l-6-6zM12.5 9.5l5 5M17.5 9.5l-5 5" /></svg>
+      </button>
     </div>
+    {#if alt}
+      <button type="button" class="btn" onclick={alt.action}>{alt.label}</button>
+    {/if}
   </div>
 </Sheet>
 
@@ -116,55 +122,78 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 0.6rem;
-  }
-  h3 {
-    margin: 0;
-    font-size: var(--fs-1);
-    font-weight: 600;
+    gap: var(--s-3);
   }
   .slots {
     display: flex;
-    gap: 0.8rem;
-    min-height: 1.6rem;
+    gap: 16px;
+    min-height: 14px;
   }
   .slot {
-    width: 1.4rem;
-    height: 1.4rem;
-    border-radius: 58% 42% 52% 48% / 50% 56% 44% 50%;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
     border: 1.5px solid rgb(255 255 255 / 0.4);
     transition: background var(--dur-fast);
   }
   .slot.filled {
-    background: radial-gradient(circle at 32% 26%, rgb(255 255 255 / 0.55), transparent 40%), var(--c-calm);
-    border-color: var(--c-calm);
+    background: var(--glass-strong);
+    border-color: var(--glass-strong);
+  }
+  .shake {
+    animation: shake 360ms ease-out;
+  }
+  @keyframes shake {
+    20% {
+      transform: translateX(-8px);
+    }
+    45% {
+      transform: translateX(7px);
+    }
+    70% {
+      transform: translateX(-4px);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .shake {
+      animation: none;
+    }
   }
   .msg {
     margin: 0;
     min-height: 1.4em;
     color: var(--text-dim);
-    font-size: var(--fs-0);
+    font-size: var(--fs-meta);
     text-align: center;
   }
   .keys {
     display: grid;
-    grid-template-columns: repeat(3, 4.4rem);
-    gap: 0.7rem;
+    grid-template-columns: repeat(3, 64px);
+    gap: 12px;
   }
   .key {
-    width: 4.4rem;
-    height: 4.4rem;
+    width: 64px;
+    height: 64px;
+    display: grid;
+    place-items: center;
+    padding: 0;
     font: inherit;
-    font-size: var(--fs-2);
+    font-size: 24px;
     color: var(--text);
-    border-radius: 58% 42% 52% 48% / 50% 56% 44% 50%;
-    border: 1px solid rgb(255 255 255 / 0.22);
-    background: radial-gradient(circle at 32% 26%, rgb(255 255 255 / 0.18), transparent 45%), rgb(255 255 255 / 0.06);
+    border-radius: 50%;
+    border: 1px solid var(--glass-line);
+    background: var(--glass-fill);
+    backdrop-filter: blur(10px);
     cursor: pointer;
   }
-  .key.soft {
-    font-size: var(--fs-0);
-    background: none;
+  .key svg {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
   .key:disabled {
     opacity: 0.4;

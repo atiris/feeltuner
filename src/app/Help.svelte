@@ -3,11 +3,7 @@
   import { helpHref } from './routes';
   import { t, type MessageKey } from './i18n.svelte';
   import { currentTopic } from './router.svelte';
-  import DropDot from './DropDot.svelte';
   import Markdown from './Markdown.svelte';
-
-  /** One family-colored drop per topic, in turn. */
-  const DOTS = ['calm', 'joy', 'curiosity', 'affection', 'sadness', 'worry', 'pride', 'relief', 'awe'];
 
   const pageOf = (topic: HelpTopic): string => t(`help.${topic}` as MessageKey);
 
@@ -25,7 +21,7 @@
 
 <div class="help">
   {#if topic}
-    <article data-topic={topic}><Markdown source={pageOf(topic)} /></article>
+    <article data-topic={topic}><Markdown source={pageOf(topic)} skipTitle /></article>
   {:else}
     <label class="search">
       <span>{t('helpcenter.search.label')}</span>
@@ -49,9 +45,9 @@
       {/if}
     {:else}
       <h3>{t('helpcenter.toc')}</h3>
-      <ul class="list" data-testid="help-toc">
-        {#each moreTopics ? HELP_TOPICS : HELP_TOPICS.slice(0, CORE_TOPICS) as k, i (k)}
-          <li><a class="topic glass-card" href={helpHref(k)}><span class="mark"><DropDot concepts={[DOTS[i % DOTS.length]!]} size={20} /></span><strong>{titleOf(pageOf(k))}</strong></a></li>
+      <ul class="toc glass-card" data-testid="help-toc">
+        {#each moreTopics ? HELP_TOPICS : HELP_TOPICS.slice(0, CORE_TOPICS) as k (k)}
+          <li><a class="topic" href={helpHref(k)}>{titleOf(pageOf(k))}</a></li>
         {/each}
       </ul>
       {#if !moreTopics}
@@ -72,8 +68,14 @@
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
-    font-size: var(--fs-0);
+    font-size: var(--fs-meta);
     color: var(--text-dim);
+  }
+  .search input {
+    font-size: var(--fs-body);
+  }
+  article {
+    max-width: 40rem;
   }
   .search input::placeholder {
     color: var(--text-dim);
@@ -97,23 +99,28 @@
     color: var(--text);
     text-decoration: none;
   }
-  .list a.topic {
-    flex-direction: row;
-    justify-content: flex-start;
-    align-items: center;
-    gap: 0.7rem;
-  }
   .list span {
     color: var(--text-dim);
     font-size: var(--fs-meta);
   }
-  /* Every topic mark sits in the same box, whatever its drop's own size. */
-  .mark {
-    flex: none;
-    display: grid;
-    place-items: center;
-    width: 24px;
-    height: 24px;
+  /* The topic list is one card: rows of at least 56 px with hairlines. */
+  .toc {
+    list-style: none;
+    margin: 0;
+    padding: 0 var(--s-4);
+  }
+  .toc li + li {
+    border-top: 1px solid rgb(255 255 255 / 0.12);
+  }
+  .toc a {
+    display: flex;
+    align-items: center;
+    min-height: 56px;
+    padding: 0;
+    color: var(--text);
+    font-size: var(--fs-row);
+    font-weight: 600;
+    text-decoration: none;
   }
   .more {
     align-self: flex-start;
