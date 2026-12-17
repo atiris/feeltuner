@@ -9,3 +9,6 @@ is prose; the runner reads dependencies and slot eligibility from each plan's
 header (`Depends on:`, `Parallel: yes`, `Touches:`). A plan whose Touches overlap
 an earlier open plan waits, so independent plans sit early.
 
+- [P1] 58b-tune-large-vocabulary.md - all 8 failing unit tests on main; blocks the first green checkpoint
+- [P1] fix-checkpoint-20261217.md - 47 failing e2e on main, after 58b; ends with the first green checkpoint
+

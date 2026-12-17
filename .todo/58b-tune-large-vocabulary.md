@@ -5,8 +5,7 @@ Spec: `.specify/emotion-model.md` (Question graph, Tree), `.specify/wellbeing.md
 locale tests are green, but tests outside its Touches still assume the small model.
 
 Depends on: 58-emotion-vocabulary.md
-Parallel: yes
-Touches: `src/domain/tune.ts`, `src/domain/tune.test.ts`, `src/domain/composer.test.ts`, `src/domain/journal.test.ts`
+Touches: `src/domain/tune.ts`, `src/domain/tune.test.ts`, `src/domain/composer.test.ts`, `src/domain/journal.test.ts`, `src/app/face.ts`, `src/app/face.test.ts`
 Touch notes: `src/domain/tune.ts` (+ test), `src/domain/composer.test.ts`, `src/domain/journal.test.ts`; `src/content/model.json` tags only if the engine fix needs them (then also run `npx vitest run src/domain/model.test.ts`).
 
 Failing after 58 (`npx vitest run src/domain`):

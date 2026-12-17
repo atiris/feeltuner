@@ -29,13 +29,11 @@ form is `.specify/` - read `.specify/index.md` and the files your plan names.
   private, all rights reserved.
 - No participant research; after release GitHub issues are the only feedback channel.
 - Competitor facts go to `.specify/competitors.md` with dated primary sources.
-- Before finishing: the cheap checks below; the slow ones run in the checkpoint.
+- Before finishing every task or plan: the checks below, then a normal commit with
+  hooks. Queue plans run one at a time, never in parallel slots.
 
-Commit mode: checkpoint
-Test mode: checkpoint
+## Checks
 
-## Checkpoint checks
-
-- Cheap (about 30 s or less, after every change): `npm run check`,
-  `npx vitest run <related tests>`, `git diff --check`.
-- Slow (checkpoint only): `npm test`, `npm run e2e`.
+- After every change: `npm run check`, `npx vitest run <related tests>`, `git diff --check`.
+- Before the commit: `npm test`, and `npm run e2e` (the affected specs for a small change,
+  all of them when a plan finishes).
