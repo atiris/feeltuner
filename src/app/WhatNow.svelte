@@ -287,7 +287,7 @@
       <h4>{t('whatnow.steps')}</h4>
       <ul class="steps">
         {#each [1, 2, 3] as n (n)}
-          <li class="step"><p>{msg(`whatnow.kid.${positive ? 'good' : 'hard'}.${n}`)}</p></li>
+          <li class="step glass-card"><p>{msg(`whatnow.kid.${positive ? 'good' : 'hard'}.${n}`)}</p></li>
         {/each}
       </ul>
     </section>
@@ -313,20 +313,20 @@
     <h4>{t('whatnow.steps')}</h4>
     <ul class="steps">
       {#if loadSeen}
-        <li class="step" data-testid="whatnow-park">
+        <li class="step glass-card" data-testid="whatnow-park">
           <span class="goal">{t('nav.park')}</span>
           <p>{t('whatnow.park')}</p>
           <a class="btn small" href={parkHref()} onclick={onclose}>{t('nav.park')}</a>
         </li>
       {/if}
       {#if areaStep}
-        <li class="step" data-area-step={areaStep}>
+        <li class="step glass-card" data-area-step={areaStep}>
           <span class="goal">{msg(`area.${areaStep}`)}</span>
           <p>{msg(`whatnow.area.${areaStep}`)}</p>
         </li>
       {/if}
       {#each advice.steps as goal (goal)}
-        <li class="step" data-goal={goal}>
+        <li class="step glass-card" data-goal={goal}>
           <span class="goal">{msg(`whatnow.goal.${goal}`)}</span>
           <p>{msg(key(`step.${goal}`))}</p>
         </li>
@@ -349,14 +349,14 @@
   {/if}
 
   {#if anchorPick && tab === 'me'}
-    <section class="anchor-card" data-testid="whatnow-anchor">
+    <section class="anchor-card glass-card" data-testid="whatnow-anchor">
       <p class="muted">{t('whatnow.anchor').replace('{date}', new Date(`${anchorPick.day}T12:00`).toLocaleDateString(currentLang(), { day: 'numeric', month: 'long' }))}</p>
       <p data-role="anchor-pick">{anchorPick.text}</p>
     </section>
   {/if}
 
   {#if desired && tab === 'me'}
-    <section class="anchor-card" data-testid="whatnow-desired" data-state={desired.state}>
+    <section class="anchor-card glass-card" data-testid="whatnow-desired" data-state={desired.state}>
       {#snippet item(label: string, scenarioId?: string)}
         {#if scenarioId && support.scenarioIds.includes(scenarioId)}
           <button type="button" class="link" data-scenario={scenarioId} onclick={() => showScenario(scenarioId)}>{label}</button>

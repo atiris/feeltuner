@@ -81,13 +81,6 @@
     color: var(--text-dim);
   }
   .time input {
-    min-height: 2.75rem;
-    padding: 0 0.6rem;
-    font: inherit;
-    color: var(--text);
-    background: var(--ink-2);
-    border: 1px solid rgb(255 255 255 / 0.2);
     color-scheme: dark;
-    border-radius: 0.8rem;
   }
 </style>

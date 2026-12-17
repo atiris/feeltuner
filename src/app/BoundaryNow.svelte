@@ -113,15 +113,6 @@
     flex-direction: column;
     gap: 0.25rem;
   }
-  input {
-    min-height: 2.75rem;
-    padding: 0 0.9rem;
-    font: inherit;
-    color: var(--text);
-    border-radius: 999px;
-    border: 1px solid rgb(255 255 255 / 0.3);
-    background: color-mix(in oklab, var(--ink-0) 70%, transparent);
-  }
   .running {
     display: flex;
     flex-direction: column;

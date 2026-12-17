@@ -114,15 +114,6 @@
     padding: 0 0.6rem;
     color: var(--text-dim);
   }
-  input {
-    min-height: 2.75rem;
-    padding: 0 0.9rem;
-    font: inherit;
-    color: var(--text);
-    border-radius: 999px;
-    border: 1px solid rgb(255 255 255 / 0.3);
-    background: color-mix(in oklab, var(--ink-0) 70%, transparent);
-  }
   button:focus-visible {
     outline: 2px solid var(--text);
     outline-offset: 2px;
