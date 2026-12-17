@@ -1,6 +1,7 @@
 import '@fontsource-variable/inter';
 import '@fontsource-variable/bricolage-grotesque';
 import './app/theme.css';
+import './app/motion.css';
 import { mount } from 'svelte';
 import App from './app/App.svelte';
 import { initFirstRun } from './app/first-run.svelte';

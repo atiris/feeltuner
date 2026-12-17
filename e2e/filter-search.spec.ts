@@ -18,6 +18,11 @@ test('the filter and the search live at the bottom and act on the drops above', 
   const drops = page.getByTestId('finder-drops');
   await expect(drops.locator('[data-finder-drop]')).toHaveCount(12);
 
+  // The chips of a group sit on one band; the tone group carries the "several feelings" hint.
+  await expect(sheet.locator('[data-group]')).toHaveCount(5);
+  await expect(sheet.locator('[data-group="tone"] [data-filter]')).toHaveCount(2);
+  await expect(sheet).toContainText('Name one first');
+
   // "Pleasant" fades sadness and keeps joy; the count line follows.
   await sheet.locator('[data-filter="pleasant"]').click();
   await expect(drops.locator('[data-finder-drop="sadness"]')).toHaveAttribute('data-fits', 'false');

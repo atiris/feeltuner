@@ -1,7 +1,10 @@
 <script lang="ts">
   import { model } from '../domain/model';
   import { faceOf } from './face';
+  import { seedOf } from '../gfx/variation';
   import DropDot from './DropDot.svelte';
+  import { motionOf } from './drop-style';
+  import { gfx } from './stage.svelte';
 
   interface Props {
     concept: string;
@@ -11,14 +14,21 @@
   }
   let { concept, size, rim = false }: Props = $props();
 
+  const motion = $derived(gfx.tier !== 'static' ? motionOf(concept) : '');
   const face = $derived.by(() => {
     const c = model.concepts.find((x) => x.id === concept);
     return faceOf(c?.family ?? 'mixed', (c?.valence ?? 0) / 2);
   });
 </script>
 
-<span class="face" style:width="{size}px" style:height="{size}px">
-  <DropDot concepts={[concept]} {size} {rim} />
+<span
+  class="face {motion ? `mo mo-${motion}` : ''}"
+  style:width="{size}px"
+  style:height="{size}px"
+  style:--u={size / 76}
+  style:--delay="{-(seedOf(concept) % 5)}s"
+>
+  <DropDot concepts={[concept]} {size} {rim} alive={false} />
   <svg viewBox="-20 -20 40 40" aria-hidden="true">
     {#if face.eyes === 'closed'}
       <path class="line" d="M -9 -3.5 Q -6 -6.5 -3 -3.5 M 3 -3.5 Q 6 -6.5 9 -3.5" />

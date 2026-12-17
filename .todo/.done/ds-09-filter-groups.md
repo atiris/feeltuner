@@ -28,10 +28,19 @@ Depends on: ds-08-soap-hover.md
 - e2e: open the filter, the groups render, picking a valence chip keeps drops visible.
 
 ### Step 1 - Groups, order, animations
-- [ ] ChipGroup and both filter sheets; hint.
-- [ ] General-bottom order; family animation by tree root everywhere.
-- [ ] Playwright MCP 390x844 then 1440x900; catalogue entry.
+- [x] ChipGroup and both filter sheets; hint.
+- [x] General-bottom order; family animation by tree root everywhere.
+- [x] Screens 390x844 and 1440x900 checked; catalogue entry.
 
-## Finish
-`npm run check`, `npm test`, `npm run e2e`, `git diff --check`; commit with hooks,
-push, move to `.todo/.done/`.
+## Done - 2026-12-17
+Shipped: `ChipGroup.svelte` (one glass band per group, 16 px between groups, hint
+`filter.hint.several` under the tone group) in `FinderSheet` and `SearchPanel`, plus a
+catalogue entry; `finderIds` lists the three finer shades above the nine general ones and
+`filterConcepts` lists the finest first, general last; `motionOf` in `drop-style.ts` picks
+the motion of a feeling by its tree root (joy, sadness, fear, anger, disgust), applied in
+`DropDot` and `FaceDrop` through `motion.css`, so every drop that shows a descendant moves.
+Decisions: the model has no "ambiguous" valence chip, so the tone group keeps its two chips;
+the Playwright MCP browser stayed on an empty home, so the screens were checked with a
+throwaway Playwright test and screenshots instead. Not verified: the composer arc order
+(which end of the arc is near the thumb) and the backlog item "Composer search panel
+overlaps the arc" - left in the backlog.

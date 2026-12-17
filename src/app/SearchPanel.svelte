@@ -7,6 +7,7 @@
   import { PhraseSearch } from './phrase-search.svelte';
   import { dock } from './dock-state.svelte';
   import { conceptLabel } from './concept-label';
+  import ChipGroup from './ChipGroup.svelte';
   import DropDot from './DropDot.svelte';
   import { t, type MessageKey } from './i18n.svelte';
 
@@ -165,19 +166,13 @@
   {:else}
     <div class="groups">
       {#each FILTER_GROUPS as g (g.id)}
-        <div class="chips" role="group" aria-label={msg(`composer.filter.${g.id}`)}>
-          {#each g.options as o (o)}
-            <button
-              type="button"
-              class="chip"
-              data-filter={o}
-              aria-pressed={composer.filter.includes(o)}
-              onclick={() => toggle(o)}
-            >
-              {msg(`composer.filter.${o}`)}
-            </button>
-          {/each}
-        </div>
+        <ChipGroup
+          id={g.id}
+          options={g.options}
+          chosen={composer.filter}
+          ontoggle={toggle}
+          hint={g.id === 'tone' ? 'filter.hint.several' : undefined}
+        />
       {/each}
     </div>
     <p class="hint" aria-live="polite">
@@ -274,7 +269,7 @@
   .groups {
     display: flex;
     flex-direction: column;
-    gap: 0.4rem;
+    gap: 1rem;
   }
   .chips {
     display: flex;

@@ -5,6 +5,7 @@
   import { readSafeInsets } from './dock-state.svelte';
   import { dockPoint, type Insets, type Point } from './dock-math';
   import ChoicePanel from './ChoicePanel.svelte';
+  import GlassBead from './GlassBead.svelte';
   import { languageOptions, languageSummary, pickLanguage } from './language-choice';
   import { Arrival } from './misty-arrival';
   import { stepSpring, type SpringState } from '../gfx/spring';
@@ -189,15 +190,13 @@
     <p>{t('firstrun.misty.hello')}</p>
     <p class="ask" data-testid="misty-language-ask">{t('firstrun.misty.language')}</p>
     <div class="actions">
-      <button type="button" class="btn change" data-testid="misty-language-change" aria-label={t('firstrun.misty.changeLabel')} onclick={() => (languageOpen = true)}>
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <rect x="2.5" y="4" width="11" height="11" rx="2.5" />
-          <rect x="10.5" y="9" width="11" height="11" rx="2.5" />
-          <path d="M5.2 11.5 8 6.5l2.8 5M6.2 9.7h3.6" />
-          <path d="M14.5 13.5h5M17 12.5v1M18.8 13.5c-.4 2-1.6 3.4-3.2 4.4M15.8 15c.8 1.3 2 2.2 3.4 2.8" />
-        </svg>
-        {t('firstrun.misty.change')}
-      </button>
+      <span class="change">
+        <GlassBead label={t('firstrun.misty.changeLabel')} data-testid="misty-language-change" onclick={() => (languageOpen = true)}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12.87 15.07l-2.54-2.51.03-.03c1.74-1.94 2.98-4.17 3.71-6.53H17V4h-7V2H8v2H1v1.99h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7l1.62-4.33L19.12 17h-3.24z" />
+          </svg>
+        </GlassBead>
+      </span>
       <button type="button" class="btn" data-testid="misty-continue" onclick={goHome}>{t('firstrun.misty.go')}</button>
     </div>
   </div>
@@ -260,19 +259,15 @@
     margin-top: 0.5rem;
     font-weight: 600;
   }
-  .change {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
+  /* The glyph is a solid shape that fills most of the round bead. */
+  .change :global(svg) {
+    width: 30px;
+    height: 30px;
+    fill: currentColor;
+    stroke: none;
   }
-  .change svg {
-    width: 1.2rem;
-    height: 1.2rem;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.5;
-    stroke-linecap: round;
-    stroke-linejoin: round;
+  .actions .btn {
+    white-space: nowrap;
   }
   .actions {
     display: flex;

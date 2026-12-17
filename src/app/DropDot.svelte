@@ -1,6 +1,7 @@
 <script lang="ts">
   import { seedOf, sizeJitter } from '../gfx/variation';
-  import { conceptCss, dropShape } from './drop-style';
+  import { conceptCss, dropShape, motionOf } from './drop-style';
+  import { gfx } from './stage.svelte';
 
   interface Props {
     /** One concept id, or two for a two-tone blend. */
@@ -11,8 +12,13 @@
     seed?: number;
     /** Its rim stretches toward a near mouse pointer (`rim.ts`). */
     rim?: boolean;
+    /** False when a parent moves the drop with its face (`FaceDrop`). */
+    alive?: boolean;
   }
-  let { concepts, size, seed, rim = false }: Props = $props();
+  let { concepts, size, seed, rim = false, alive = true }: Props = $props();
+
+  /** The family motion of the first concept, inherited down the tree; none on the static tier. */
+  const motion = $derived(alive && gfx.tier !== 'static' ? motionOf(concepts[0] ?? '') : '');
 
   /** No two kinds of drop share one mold: shape and a slight size change come from the seed. */
   const own = $derived(seed ?? seedOf(concepts.join('+')));
@@ -27,7 +33,15 @@
   );
 </script>
 
-<span class="dot" aria-hidden="true" data-rim={rim ? '' : undefined} style:width="{px}px" style:height="{px}px" style:--fill={fill} style:--glow={colors[0]} style:--shape={shape} style:--sway={sway}></span>
+{#snippet dot()}
+  <span class="dot" aria-hidden="true" data-rim={rim ? '' : undefined} style:width="{px}px" style:height="{px}px" style:--fill={fill} style:--glow={colors[0]} style:--shape={shape} style:--sway={sway}></span>
+{/snippet}
+
+{#if motion}
+  <span class="mo mo-{motion}" style:--u={px / 76} style:--delay="{-(Math.abs(own) % 5)}s">{@render dot()}</span>
+{:else}
+  {@render dot()}
+{/if}
 
 <style>
   .dot {

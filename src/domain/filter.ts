@@ -30,13 +30,13 @@ const TEST: Record<FilterId, (c: Concept) => boolean> = {
   others: (c) => c.tags.social !== 'alone',
 };
 
-const LEVEL_ORDER = { core: 0, extended: 1, deep: 2 } as const;
+const LEVEL_ORDER = { deep: 0, extended: 1, core: 2 } as const;
 
 /** Adds the chip, or removes it when it is already chosen. */
 export const toggleFilter = (chosen: readonly FilterId[], id: FilterId): FilterId[] =>
   chosen.includes(id) ? chosen.filter((x) => x !== id) : [...chosen, id];
 
-/** The feelings that match every group with a chosen chip, everyday ones first; no chip chosen means no filter (empty). */
+/** The feelings that match every group with a chosen chip, the finest first and the general ones last, nearest the thumb; no chip chosen means no filter (empty). */
 export function filterConcepts(chosen: readonly FilterId[], aud: Audience, m: Model = defaultModel): Concept[] {
   if (!chosen.length) return [];
   const groups = FILTER_GROUPS.map((g) => g.options.filter((o) => chosen.includes(o))).filter((g) => g.length);

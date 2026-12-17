@@ -4,9 +4,10 @@
   import { PHRASE_MAX } from '../domain/phrase-match';
   import { finder } from './composer-state.svelte';
   import { dock } from './dock-state.svelte';
-  import { t, type MessageKey } from './i18n.svelte';
+  import { t } from './i18n.svelte';
   import { finderWords } from './phrase-search.svelte';
   import { finderIds } from './finder-ids';
+  import ChipGroup from './ChipGroup.svelte';
 
   /**
    * The floating sheet docked right above the bead row (design-rules sheet): the filter
@@ -18,7 +19,6 @@
   }
   let { above }: Props = $props();
 
-  const msg = (key: string): string => t(key as MessageKey);
   const audience = $derived(dock.kids ? 'kid' : 'adult');
   const shown = $derived(finderIds(audience));
   const fitting = $derived(new Set(filterConcepts(finder.filter, audience).map((c) => c.id)));
@@ -81,13 +81,13 @@
       {/if}
     </p>
     {#each FILTER_GROUPS as g (g.id)}
-      <div class="chips" role="group" aria-label={msg(`composer.filter.${g.id}`)}>
-        {#each g.options as o (o)}
-          <button type="button" class="chip" data-filter={o} aria-pressed={finder.filter.includes(o)} onclick={() => toggle(o)}>
-            {msg(`composer.filter.${o}`)}
-          </button>
-        {/each}
-      </div>
+      <ChipGroup
+        id={g.id}
+        options={g.options}
+        chosen={finder.filter}
+        ontoggle={toggle}
+        hint={g.id === 'tone' ? 'filter.hint.several' : undefined}
+      />
     {/each}
   {:else}
     <input
@@ -115,7 +115,7 @@
     right: max(var(--safe-right), 0.6rem);
     display: flex;
     flex-direction: column;
-    gap: 0.45rem;
+    gap: 1rem;
     max-height: 42dvh;
     overflow-y: auto;
     padding: 0.8rem;
@@ -166,10 +166,5 @@
     background: none;
     border: 0;
     cursor: pointer;
-  }
-  .chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
   }
 </style>

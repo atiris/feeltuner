@@ -1,6 +1,8 @@
 <script lang="ts">
   import { langSetting, t, type MessageKey } from './i18n.svelte';
   import type { ChoiceOption } from './choice-order';
+  import { toggleFilter, type FilterId } from '../domain/filter';
+  import ChipGroup from './ChipGroup.svelte';
   import GlassBead from './GlassBead.svelte';
   import DropDot from './DropDot.svelte';
   import FaceDrop from './FaceDrop.svelte';
@@ -25,6 +27,7 @@
   let toggleOn = $state(true);
   let toggleOff = $state(false);
   let needs = $state<string[]>(['rest']);
+  let tone = $state<FilterId[]>(['pleasant']);
   let hours = $state(7.5);
   let sheetOpen = $state(false);
   const sample: ChoiceOption[] = Array.from({ length: 16 }, (_, i) => ({
@@ -86,6 +89,7 @@
       <button type="button" class="chip" disabled>{t('design.state.disabled')}</button>
     </div>
     <NeedChips bind:needs label={t('design.chip.group')} />
+    <ChipGroup id="tone" options={['pleasant', 'unpleasant']} chosen={tone} ontoggle={(id) => (tone = toggleFilter(tone, id))} hint="filter.hint.several" />
   </section>
 
   <section id="design-tabs" class="glass-card" aria-labelledby="h-tabs">

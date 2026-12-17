@@ -1,7 +1,10 @@
 import { model, type Audience } from '../domain/model';
 
-/** The twelve everyday feelings home shows while the filter is open: the nine core ones and three finer ones. */
+/** The twelve everyday feelings home shows while the filter is open, top to bottom: three finer shades, then the nine general (core) ones nearest the thumb. */
 const EVERYDAY = [
+  'loneliness',
+  'pride',
+  'gratitude',
   'joy',
   'sadness',
   'fear',
@@ -11,9 +14,6 @@ const EVERYDAY = [
   'calm',
   'longing',
   'surprise',
-  'loneliness',
-  'pride',
-  'gratitude',
 ] as const;
 
 /** The drops the filter acts on; children get the core feelings only. */

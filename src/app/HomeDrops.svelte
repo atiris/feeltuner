@@ -8,7 +8,6 @@
   import { t } from './i18n.svelte';
   import { conceptLabel } from './concept-label';
   import { logFeeling, type Logged } from './quick-log';
-  import { gfx } from './stage.svelte';
 
   /**
    * The five basic feelings as living drops right on home: a tap logs one (the quick
@@ -30,8 +29,6 @@
   let chosen = $state<string | null>(null);
   let after = $state<Logged | null>(null);
   let error = $state(false);
-  /** The static tier draws no motion, like reduced motion. */
-  const alive = $derived(gfx.tier !== 'static');
 
   function reset(): void {
     chosen = null;
@@ -67,12 +64,10 @@
 <section class="home-drops" aria-label={t('log.basic')} data-testid="home-drops">
   {#if error}<p class="error" role="alert">{t('log.error')}</p>{/if}
   <ul class="row" class:picked={chosen !== null}>
-    {#each BASIC as id, i (id)}
+    {#each BASIC as id (id)}
       <li class:chosen={chosen === id} class:aside={chosen !== null && chosen !== id} style:--side={side(id)}>
         <button type="button" data-concept={id} disabled={chosen !== null} onclick={(e) => void pick(id, e.currentTarget)}>
-          <span class="fig {id}" class:alive style:--delay="{-((i * 1.7) % 5)}s">
-            {#if kid}<FaceDrop concept={id} size={SIZE} rim />{:else}<DropDot concepts={[id]} size={SIZE} rim />{/if}
-          </span>
+          {#if kid}<FaceDrop concept={id} size={SIZE} rim />{:else}<DropDot concepts={[id]} size={SIZE} rim />{/if}
           <span class="name">{conceptLabel(id)}</span>
         </button>
       </li>
@@ -180,120 +175,6 @@
     backdrop-filter: blur(10px);
   }
 
-  /* Gentle, emotion-specific life; every cycle is long, the starts are staggered. */
-  .fig {
-    position: relative;
-    display: inline-flex;
-    transform-origin: 50% 100%;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .fig.alive {
-      animation: breathe 6s ease-in-out var(--delay) infinite;
-    }
-    .fig.alive.joy {
-      animation: hop 5s ease-in-out var(--delay) infinite;
-    }
-    .fig.alive.sadness {
-      animation: spill 7s ease-in-out var(--delay) infinite;
-    }
-    .fig.alive.disgust {
-      transform-origin: 50% 50%;
-      animation: shudder 8s ease-in-out var(--delay) infinite;
-    }
-    .fig.alive.anger {
-      animation: brood 4.6s ease-in-out var(--delay) infinite;
-    }
-    /* The specular highlight glances left and right, like eyes. */
-    .fig.alive.fear {
-      animation: none;
-    }
-    .fig.alive.fear::after {
-      content: '';
-      position: absolute;
-      left: 50%;
-      top: 22%;
-      width: 18%;
-      height: 12%;
-      margin-left: -9%;
-      border-radius: 50%;
-      background: rgb(255 255 255 / 0.7);
-      filter: blur(1px);
-      pointer-events: none;
-      animation: glance 3.6s ease-in-out var(--delay) infinite;
-    }
-    @keyframes breathe {
-      50% {
-        scale: 1.03 0.98;
-      }
-    }
-    @keyframes hop {
-      0%,
-      70%,
-      100% {
-        translate: 0 0;
-        scale: 1;
-      }
-      76% {
-        translate: 0 0;
-        scale: 1.06 0.92;
-      }
-      86% {
-        translate: 0 -9px;
-        scale: 0.97 1.04;
-      }
-      94% {
-        translate: 0 0;
-        scale: 1.04 0.95;
-      }
-    }
-    @keyframes spill {
-      50% {
-        scale: 1.07 0.93;
-        translate: 0 2px;
-      }
-    }
-    @keyframes shudder {
-      0%,
-      90%,
-      100% {
-        rotate: 0deg;
-      }
-      92% {
-        rotate: -5deg;
-      }
-      94% {
-        rotate: 5deg;
-      }
-      96% {
-        rotate: -3deg;
-      }
-      98% {
-        rotate: 2deg;
-      }
-    }
-    @keyframes brood {
-      50% {
-        filter: brightness(0.86);
-        scale: 0.95;
-      }
-    }
-    @keyframes glance {
-      0%,
-      36%,
-      100% {
-        translate: -9px 0;
-      }
-      9% {
-        translate: 9px 0;
-      }
-      18% {
-        translate: -9px 0;
-      }
-      27% {
-        translate: 9px 0;
-      }
-    }
-  }
   @media (prefers-reduced-motion: reduce) {
     li {
       transition: opacity var(--dur-fast) linear;

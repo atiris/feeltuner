@@ -16,9 +16,9 @@ describe('filter', () => {
     expect(future.every((c) => c.valence < 0 && c.tags.time === 'future')).toBe(true);
   });
 
-  it('keeps kids to the core feelings and lists everyday ones first', () => {
+  it('keeps kids to the core feelings and lists the general ones last', () => {
     expect(filterConcepts(['pleasant'], 'kid').every((c) => c.level === 'core')).toBe(true);
-    expect(filterConcepts(['pleasant'], 'adult')[0]!.level).toBe('core');
+    expect(filterConcepts(['pleasant'], 'adult').at(-1)!.level).toBe('core');
   });
 
   it('toggles a chip', () => {

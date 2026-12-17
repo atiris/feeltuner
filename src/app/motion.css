@@ -1,0 +1,116 @@
+/* Gentle, emotion-specific life of a feeling drop; every cycle is long, the starts staggered.
+   --u scales the moves to the drop (1 at 76 px), --delay offsets the start. */
+.mo {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  transform-origin: 50% 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mo {
+    animation: mo-breathe 6s ease-in-out var(--delay, 0s) infinite;
+  }
+  .mo-joy {
+    animation: mo-hop 5s ease-in-out var(--delay, 0s) infinite;
+  }
+  .mo-sadness {
+    animation: mo-spill 7s ease-in-out var(--delay, 0s) infinite;
+  }
+  .mo-disgust {
+    transform-origin: 50% 50%;
+    animation: mo-shudder 8s ease-in-out var(--delay, 0s) infinite;
+  }
+  .mo-anger {
+    animation: mo-brood 4.6s ease-in-out var(--delay, 0s) infinite;
+  }
+  /* The specular highlight glances left and right, like eyes. */
+  .mo-fear {
+    animation: none;
+  }
+  .mo-fear::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 22%;
+    width: 18%;
+    height: 12%;
+    margin-left: -9%;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.7);
+    filter: blur(1px);
+    pointer-events: none;
+    animation: mo-glance 3.6s ease-in-out var(--delay, 0s) infinite;
+  }
+  @keyframes mo-breathe {
+    50% {
+      scale: 1.03 0.98;
+    }
+  }
+  @keyframes mo-hop {
+    0%,
+    70%,
+    100% {
+      translate: 0 0;
+      scale: 1;
+    }
+    76% {
+      translate: 0 0;
+      scale: 1.06 0.92;
+    }
+    86% {
+      translate: 0 calc(-9px * var(--u, 1));
+      scale: 0.97 1.04;
+    }
+    94% {
+      translate: 0 0;
+      scale: 1.04 0.95;
+    }
+  }
+  @keyframes mo-spill {
+    50% {
+      scale: 1.07 0.93;
+      translate: 0 calc(2px * var(--u, 1));
+    }
+  }
+  @keyframes mo-shudder {
+    0%,
+    90%,
+    100% {
+      rotate: 0deg;
+    }
+    92% {
+      rotate: -5deg;
+    }
+    94% {
+      rotate: 5deg;
+    }
+    96% {
+      rotate: -3deg;
+    }
+    98% {
+      rotate: 2deg;
+    }
+  }
+  @keyframes mo-brood {
+    50% {
+      filter: brightness(0.86);
+      scale: 0.95;
+    }
+  }
+  @keyframes mo-glance {
+    0%,
+    36%,
+    100% {
+      translate: calc(-9px * var(--u, 1)) 0;
+    }
+    9% {
+      translate: calc(9px * var(--u, 1)) 0;
+    }
+    18% {
+      translate: calc(-9px * var(--u, 1)) 0;
+    }
+    27% {
+      translate: calc(9px * var(--u, 1)) 0;
+    }
+  }
+}
