@@ -39,6 +39,10 @@ test('body page: two marks, energy and sleep, saved as a body record in the jour
   await mark('front.chest', 'tight');
   await mark('back.lower-back', 'aching');
   await expect(page.getByTestId('body-mark')).toHaveCount(2);
+  await page.getByRole('button', { name: /^Remove/ }).last().click();
+  await expect(page.getByTestId('body-mark')).toHaveCount(1);
+  await mark('back.lower-back', 'aching');
+  await expect(page.getByTestId('body-mark')).toHaveCount(2);
 
   await page.getByRole('slider', { name: 'Energy' }).press('End');
   await page.getByRole('slider', { name: 'Sleep', exact: true }).press('End');

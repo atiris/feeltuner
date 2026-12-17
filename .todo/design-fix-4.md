@@ -43,7 +43,7 @@ Depends on: ds-19-audit-body-people-partner-day.md
   The mobile `private-records` e2e fails at baseline (backlog P2), not touched here.
 
 ### Step 2 - Body page, people page, people tree, boundary, messages [sonnet]
-- [ ] `BodyPage`: `.places-head h2` -> 16/600 row title; place rows -> one `glass-card`
+- [x] `BodyPage` (done; the e2e of its bead removal is in `e2e/body.spec.ts`): `.places-head h2` -> 16/600 row title; place rows -> one `glass-card`
   with rows min 56 px and hairlines (white 0.12), `.place` 16/600, `.meta` 13, `.drop`
   -> `GlassBead` (X); empty `.hint` dashed box -> one 13 dim line; `.error` -> 13 alert.
 - [ ] `People.svelte` (`#/people`): drop every `DropDot` inside a button (feeling colour
@@ -64,8 +64,7 @@ Depends on: ds-19-audit-body-people-partner-day.md
   `HomeDrops.svelte` `.error` (~l.94), and any `--c-threat` that colours a message in
   `AreaAfter`, `BodyAfter`, `ShareAfter`, `NoteCount` -> 13 plain with its role. A
   feeling-coloured drop stays.
-- [ ] e2e: `e2e/body.spec.ts` (or the spec covering `#/body`) removes a place by its
-  bead; the people tree renames and moves a person. Check, test, commit.
+- [ ] e2e: the people tree renames and moves a person (`#/body` bead removal is done). Check, test, commit.
 
 ## Finish
 `npm run check`, `npm test`, `npm run e2e`, `git diff --check`; Playwright MCP of

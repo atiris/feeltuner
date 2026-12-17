@@ -7,6 +7,7 @@
   import BodyPageFigure from './BodyPageFigure.svelte';
   import ChipGroup from './ChipGroup.svelte';
   import ChoicePanel from './ChoicePanel.svelte';
+  import GlassBead from './GlassBead.svelte';
   import type { ChoiceOption } from './choice-order';
   import { conceptLabel } from './concept-label';
   import { dock } from './dock-state.svelte';
@@ -137,7 +138,7 @@
         </button>
       </div>
       {#if log.marks.length}
-        <ul>
+        <ul class="glass-card">
           {#each log.marks as m (keyOf(m))}
             {@const key = keyOf(m)}
             <li data-testid="body-mark" data-spot={key}>
@@ -148,9 +149,9 @@
                   <span class="meta">{rowMeta(m)}</span>
                 </span>
               </button>
-              <button type="button" class="drop" aria-label={fill('bodypage.row.remove', { place: spotName(key) })} onclick={() => remove(key)}>
+              <GlassBead small label={fill('bodypage.row.remove', { place: spotName(key) })} onclick={() => remove(key)}>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17" /></svg>
-              </button>
+              </GlassBead>
             </li>
           {/each}
         </ul>
@@ -233,7 +234,8 @@
   }
   h2 {
     margin: 0;
-    font-size: var(--fs-1);
+    font-size: var(--fs-row);
+    font-weight: 600;
   }
   .count {
     color: var(--text-dim);
@@ -245,20 +247,18 @@
   ul {
     list-style: none;
     margin: var(--s-2) 0 0;
-    padding: 0;
+    padding: 0 var(--s-4);
     display: flex;
     flex-direction: column;
-    gap: var(--s-2);
   }
   li {
     display: flex;
     align-items: center;
     gap: var(--s-2);
     min-height: 56px;
-    padding: 0 var(--s-2) 0 var(--s-4);
-    border-radius: 999px;
-    border: 1px solid var(--glass-line);
-    background: var(--glass-fill);
+  }
+  li + li {
+    border-top: 1px solid rgb(255 255 255 / 0.12);
   }
   .row {
     flex: 1;
@@ -290,38 +290,18 @@
     display: flex;
     flex-direction: column;
   }
+  .place {
+    font-size: var(--fs-row);
+    font-weight: 600;
+  }
   .meta {
     font-size: var(--fs-meta);
     color: var(--text-dim);
   }
-  .drop {
-    flex: none;
-    display: grid;
-    place-items: center;
-    width: 40px;
-    height: 40px;
-    padding: 0;
-    color: var(--text);
-    border-radius: 50%;
-    border: 1px solid var(--glass-line);
-    background: var(--glass-fill);
-    cursor: pointer;
-  }
-  .drop svg {
-    width: 16px;
-    height: 16px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2;
-    stroke-linecap: round;
-  }
   .hint {
     margin: var(--s-2) 0 0;
-    padding: var(--s-4);
-    text-align: center;
+    font-size: var(--fs-meta);
     color: var(--text-dim);
-    border: 1px dashed var(--glass-line);
-    border-radius: var(--r-sheet);
   }
   textarea {
     width: 100%;
@@ -330,16 +310,15 @@
   }
   .error {
     margin: 0;
-    color: var(--c-threat);
-    font-size: var(--fs-0);
+    color: var(--text-dim);
+    font-size: var(--fs-meta);
   }
   .save {
     width: 100%;
   }
   .row:focus-visible,
-  .drop:focus-visible,
   textarea:focus-visible {
-    outline: 2px solid var(--text);
+    outline: 2px solid var(--c-calm);
     outline-offset: 2px;
   }
 </style>
