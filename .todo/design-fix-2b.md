@@ -21,17 +21,18 @@ Depends on: design-fix-2.md
   above his row (it collides with the save confirmation).
 
 ### Step 1 - Composer talk position [sonnet]
-- [ ] `src/app/composer-math.ts`: `EDGE` = `TARGET/2 + 4` assumes a 44 px target, the
+Done 2026-12-17: `MISTY_AT` removed (Misty sits above the type rows); search bead margin uses a 768 px column constant (`--page-w`); not looked at with the Playwright MCP, left to the Finish pass.
+- [x] `src/app/composer-math.ts`: `EDGE` = `TARGET/2 + 4` assumes a 44 px target, the
   search bead is 48 (x 340-388 at 390, 2 px from the edge; x 1030 at 1440, off the
   column) -> the search slot's right edge keeps 16 px to the page column's right edge
   (`--page-w`, on a phone the screen edge), the mixer's right end follows it.
-- [ ] Same file: lay out bottom-up - the action row (back, cancel, confirm) centred on
+- [x] Same file: lay out bottom-up - the action row (back, cancel, confirm) centred on
   the y of Misty's home row (`--dock-top` / `DOCK_MARGIN` in `dock-math.ts`), the record
   type row(s) one `TARGET + KIND_LABEL + AIR` above, Misty's talk centre above them, the
   picker rows fill from his bubble up to the mixer strip. Update
   `composer-math.test.ts` (positions at 390x844 and 1440x900: action row centre equals
   the home row centre, nothing below it, search bead 16 px from the edge).
-- [ ] `e2e/composer.spec.ts`: the confirm bead sits in the lower 15 % of the viewport.
+- [x] `e2e/composer.spec.ts`: the confirm bead sits in the lower 15 % of the viewport.
 
 ### Step 2 - After-log, toast, reward [sonnet]
 - [ ] `src/app/HomeDrops.svelte` `.after` (ink 70 %, radius 1.25rem, no border, 574 px

@@ -1,4 +1,4 @@
-import type { Insets, Point } from './dock-math';
+import { BEAD, DOCK_MARGIN, type Insets, type Point } from './dock-math';
 
 /** Pure geometry of the composer in the talk position (plan 52). */
 
@@ -12,8 +12,10 @@ const LABEL_ROOM = 28;
 /** Picker steps: across, a label and a little air; up, a target, its label and air. */
 export const COL = 88;
 export const ROW = 76;
-/** Misty's height in the talk position, as a share of the safe height. */
-export const MISTY_AT = 0.58;
+/** The page column (`--page-w`, 48rem): the search bead keeps its margin to its right edge. */
+const PAGE_W = 768;
+/** The search bead's distance to the page column's right edge. */
+const SEARCH_MARGIN = 16;
 /** The widest the picker grows on a large screen. */
 export const PICKER_W = 720;
 /** Misty's speech bubble zone: three lines and its padding. */
@@ -24,6 +26,7 @@ const KIND_LABEL = 18;
 /** The marked drop's largest pool radius; its label hangs below that. */
 export const MARKED_R = 26;
 const EDGE = TARGET / 2 + 4;
+const SEARCH_EDGE = SEARCH_MARGIN + BEAD / 2;
 /** The fixed page header (its bead and the gap above it) the composer's controls start under. */
 const HEADER = 60;
 const AIR = 8;
@@ -65,10 +68,10 @@ const across = (x: number, n: number, step: number): number[] =>
 const fit = (width: number, step: number): number => Math.max(1, Math.floor((width - 2 * EDGE) / step) + 1);
 
 /**
- * The talk position: Misty centred at 58 % of the safe height, his bubble above him,
- * the feeling picker in rows above that up to the mixer strip and the search bead at
- * the top; below him the record types (`kinds` beads, in balanced rows) and one row of
- * back, cancel and confirm.
+ * The talk position, laid out from the bottom up: back, cancel and confirm on the y of
+ * Misty's home row, the record types (`kinds` beads, in balanced rows) above them, Misty
+ * above those, his bubble, then the feeling picker in rows up to the mixer strip and the
+ * search bead at the top.
  */
 export function composerLayout(vw: number, vh: number, radius: number, safe: Insets, kinds = 1): ComposerLayout {
   const left = safe.left;
@@ -76,30 +79,31 @@ export function composerLayout(vw: number, vh: number, radius: number, safe: Ins
   const top = safe.top;
   const bottom = vh - safe.bottom;
   const cx = (left + right) / 2;
-  const misty = { x: cx, y: top + (bottom - top) * MISTY_AT };
   const width = Math.min(right - left, PICKER_W);
+
+  const row = bottom - DOCK_MARGIN - radius;
+  const perRow = fit(right - left, GAP);
+  const kindRows = Math.ceil(kinds / perRow);
+  const inRow = Math.ceil(kinds / kindRows);
+  const kindStep = TARGET + KIND_LABEL + AIR;
+  const kindPoints: Point[] = [];
+  for (let r = 0; r < kindRows; r++) {
+    const y = row - (kindRows - r) * kindStep;
+    const n = Math.min(inRow, kinds - kindPoints.length);
+    kindPoints.push(...across(cx, n, GAP).map((x) => ({ x, y })));
+  }
+  const misty = { x: cx, y: row - kindRows * kindStep - TARGET / 2 - AIR - radius };
 
   const bubbleBottom = misty.y - radius - 6;
   const bubble = { x: cx, bottom: bubbleBottom, width: Math.min(width - 2 * AIR, 360) };
 
   const strip = top + HEADER + EDGE;
-  const search = { x: cx + width / 2 - EDGE, y: strip };
+  const search = { x: cx + Math.min(right - left, PAGE_W) / 2 - SEARCH_EDGE, y: strip };
   const mixer = { left: cx - width / 2 + AIR, top: strip - TARGET / 2, right: search.x - TARGET / 2 - AIR, bottom: strip + TARGET / 2 };
 
   // The first row's label (the marked drop's at full strength) clears the bubble; the last row stays a gap below the strip.
   const rows: number[] = [];
   for (let y = bubbleBottom - BUBBLE_H - AIR / 2 - MARKED_R - 2 - LABEL_ROOM; y >= strip + GAP; y -= ROW) rows.push(y);
-
-  const perRow = fit(right - left, GAP);
-  const kindRows = Math.ceil(kinds / perRow);
-  const inRow = Math.ceil(kinds / kindRows);
-  const kindPoints: Point[] = [];
-  let y = misty.y + radius + AIR + TARGET / 2;
-  for (let r = 0; r < kindRows; r++, y += TARGET + KIND_LABEL + AIR) {
-    const n = Math.min(inRow, kinds - kindPoints.length);
-    kindPoints.push(...across(cx, n, GAP).map((x) => ({ x, y })));
-  }
-  const row = Math.min(y, bottom - EDGE);
 
   return {
     misty,

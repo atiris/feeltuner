@@ -5,13 +5,12 @@ import {
   collide,
   composerLayout,
   GAP,
-  MISTY_AT,
   PICKER_W,
   pickerRoom,
   pickerSlots,
   TARGET,
 } from './composer-math';
-import type { Point } from './dock-math';
+import { dockPoint, type Point } from './dock-math';
 
 const SAFE = { top: 0, right: 0, bottom: 0, left: 0 };
 const RADIUS = 50;
@@ -30,9 +29,16 @@ describe.each(SCREENS)('composer layout at %ix%i', (vw, vh) => {
   const below = pickerSlots(layout, pickerRoom(layout, true), true);
   const fixed: Point[] = [layout.search, ...layout.kinds, layout.back, layout.cancel, layout.confirm];
 
-  it('puts Misty centred at 58 % of the height, full size', () => {
-    expect(layout.misty).toEqual({ x: vw / 2, y: vh * MISTY_AT });
+  it('puts Misty centred, full size, and the action row on his home row', () => {
+    expect(layout.misty.x).toBe(vw / 2);
     expect(layout.mistyR).toBe(RADIUS);
+    const home = dockPoint(vw, vh, RADIUS, SAFE);
+    for (const p of [layout.back, layout.cancel, layout.confirm]) expect(p.y).toBe(home.y);
+    for (const p of fixed) expect(p.y).toBeLessThanOrEqual(home.y);
+  });
+
+  it('keeps the search bead 16 px from the page column edge', () => {
+    expect(layout.search.x + 24).toBe(vw / 2 + Math.min(vw, 768) / 2 - 16);
   });
 
   it('holds the fullest marked layer and the start ring', () => {
@@ -79,6 +85,6 @@ describe.each(SCREENS)('composer layout at %ix%i', (vw, vh) => {
   });
 
   it('keeps the picker at most 720 px wide, centred', () => {
-    for (const p of [...free, layout.search]) expect(Math.abs(p.x - vw / 2)).toBeLessThanOrEqual(PICKER_W / 2);
+    for (const p of free) expect(Math.abs(p.x - vw / 2)).toBeLessThanOrEqual(PICKER_W / 2);
   });
 });

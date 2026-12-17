@@ -13,6 +13,9 @@ test('the composer unfolds a family, pours a feeling into Misty and saves the en
   await expect(dialog).toBeVisible();
   const confirm = dialog.locator('[data-role="confirm"]');
   await expect(confirm).toBeDisabled();
+  // The actions sit on Misty's home row, in the lower 15 % of the viewport.
+  const box = (await confirm.boundingBox())!;
+  expect(box.y + box.height / 2).toBeGreaterThan(page.viewportSize()!.height * 0.85);
 
   // The ring of families; a family spills its feelings, a feeling its children.
   await expect(dialog.locator('[data-role="choice"][data-drop^="section:"]')).toHaveCount(10);
