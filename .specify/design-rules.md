@@ -51,11 +51,28 @@ Why one table: the audit found eight fill and eight border alphas for the same m
 - Glass: `--glass-fill` 0.09, `--glass-line` 0.34, `--glass-strong` 0.92, `--glass-ink`,
   their `-hover` pair, `--lift-hover`. Sheet: `--sheet-fill` rgb(70 30 12 / 0.34).
 - Radii: 50% (bead, drop, thumb), 999 px (pill), `--r-card` 20, `--r-sheet` 24 - nothing
-  else. Sizes: `--bead` 48, `--tap` 48, chip 40, value thumb 28.
+  else, always from the tokens. A radius in rem follows the fluid root (1.2rem is 19.4
+  on a phone, 21 on desktop), so it never matches the set (ds-16 audit: rows, shelves
+  and profile cards drifted to 13-21). Sizes: `--bead` 48, `--tap` 48, chip 40, value
+  thumb 28.
+- Page column (`--page-w`, 48rem, about 845 px on desktop): every page's header row
+  and content share this one centred column, so the back bead and the first line of
+  text sit on the same left edge on every route. A page never sets its own narrower
+  column (ds-16 found 672-845 px and a design page starting 86 px right of its
+  header); a block of reading text may keep a shorter line inside it, left-aligned to
+  the column. Wide pages (the city map, the body figure) let only the picture span the
+  screen; their header, tabs and text stay on the column. Home centres its question
+  and drops as one composition and is the one page without a left text edge.
 - Space: `--s-1` 4, `--s-2` 8, `--s-3` 12, `--s-4` 16, `--s-5` 24.
 - Type: Inter Variable; the page header line in Bricolage Grotesque. Sizes 26 home
   question, 24 page title (`--fs-title`), 16 row title, 15 body, 13 meta, 12 label (the
   minimum). No px font size outside the tokens. Section labels 13 px caps.
+  Running text is 15 (`--fs-body`), set once on the body, so text without its own size
+  inherits 15 - the fluid root size (`--fs-1`) is only the rem base for spacing, never a
+  text size. Hint, meta, note and field-label text is 13 (`--fs-meta`), one shared
+  style, not a size per page. Controls take `font: inherit`. Why: the audit found
+  inherited text at 16.1-16.3 px, larger than the body and than the meta it meant,
+  and drop names, hints and tags at 12.1-14.5.
 - Motion: `--dur-fast` 200 (hover, press, fades), `--dur-base` 300 (open, close),
   `--dur-pour` 450 (liquid pours), `--dur-slow` 700; `--ease-out`, `--ease-spring`.
   Reduced motion drops pours and springs to an instant change, keeps fades.
@@ -193,7 +210,7 @@ One family, one look for a value on a range (ds-07 builds it). Decided here (202
 
 - The liquid toggle: a 52 x 32 pill track and a 24 px knob that flows across as a
   drop. Off = clear glass track, white knob. On = solid white 0.92 track, ink knob (the
-  selected look; the calm tint of today is replaced, ds-16). Disabled 0.4.
+  selected look; the calm tint of today is replaced, design-fix-1). Disabled 0.4.
 - When: an on/off setting that takes effect at once. A choice of options is chips or
   tabs; a confirmation is a button. Plain checkboxes are replaced by it (`## Inventory`).
 - Why: one switch look; the liquid knob keeps the app's feel in settings.
@@ -224,7 +241,8 @@ One family, one look for a value on a range (ds-07 builds it). Decided here (202
   elsewhere: back) and one line `<context> - <place>` in the display font at 24 px
   weight 600, one line, scaled down on a narrow phone, an ellipsis as the last resort.
   Its band is clear frosted glass (blur 10, no tint) fading out at its lower edge.
-  Nothing else sits in the header (`home-and-records.md`, Page frame).
+  Nothing else sits in the header (`home-and-records.md`, Page frame). Its row sits on
+  the page column on every route, wide pages included.
 - Why: every page starts the same way, and the way back is always in the same place.
 
 ### Footer band and Misty's row
@@ -304,5 +322,14 @@ Later plans replace these and strike them here.
 - **Toggle**: `LiquidToggle` is the only one (own border 0.22, fill 0.07, "on" a calm
   tint); plain checkboxes in `People`, `ShareLevelPicker`, `WhatNow`.
 - **Toasts**: `Toast` (ink-1 85%); look-alikes `MistyNotice`, `RewardMoment`.
-- **Tokens missing**: no pill radius or chip height token (999px, 40px literals); the
+- **Type off the scale** (ds-16): inherited text at the fluid root 16.1-16.3 px (hints,
+  intros, `p.muted`, `dt/dd`, `label.field`, journal `span.meta`, city and park
+  `p.note`); `HomeDrops` names 14.1, `Composer` names 12.5, `MistySays` 14.5, `p.tag`
+  12.1, `Design` `p.hint` 12.9, `Collection` `button.day` 13.3. -> design-fix-1.
+- **Radii in rem** (ds-16): `JournalEntries` `.row` 1.1rem, `Collection` shelf 1.2rem
+  and `.day` 0.8rem, `ProfileList` `.who` 1.2rem. -> design-fix-1.
+- **Page columns** (ds-16): `ArticlesPage`, `Help`, `QuestionGame`, `City` 44rem,
+  `People`, `Design` 40rem; `PageHeader` `.wide` and `App` city/body 80rem move the
+  header off the column. -> design-fix-1.
+- **Tokens missing**: no page column token; no pill radius or chip height token (999px, 40px literals); the
   card's 0.08 fill and 0.18 border are literals.

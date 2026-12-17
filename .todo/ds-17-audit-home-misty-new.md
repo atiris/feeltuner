@@ -6,7 +6,7 @@ little; each writes a fix plan that runs right after it; the owner reviews the c
 artifact when the queue is done. Spec: `.specify/design-rules.md` (the manual, its
 `## Design artifact`), `.specify/liquid-interaction.md`, `.specify/home-and-records.md`.
 
-Depends on: ds-16-audit-whole-app.md
+Depends on: design-fix-1.md
 Design artifact: https://claude.ai/artifact/MA5BEppr2cwpuo3UwqGTNc
 
 ## Decisions

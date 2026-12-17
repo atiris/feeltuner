@@ -82,7 +82,14 @@ Design artifact: https://claude.ai/artifact/MA5BEppr2cwpuo3UwqGTNc
   - ok: header bead 16/12 and title aligned at 390 on every route; title 24 at 1440 and
     22.6 at 390 (the allowed scale-down); left edge 16 at 390 everywhere except `design`
     (32); dock symmetric on every page.
-- [ ] `design-rules.md` updated (if needed); `design-fix-1.md` written and queued.
+- [x] `design-rules.md` updated (if needed); `design-fix-1.md` written and queued.
+  Manual: Tokens got the body/meta type rule, radii only from tokens (rem drifts with
+  the fluid root) and the page column `--page-w`; Page header sits on it; Inventory
+  lists the new breaks. Decisions: the type fix is at the root (`body` 15, `html`
+  keeps the fluid rem base) rather than per page; the profile hue picks become feeling
+  drops (they show a colour = a feeling family); `HelpLink` becomes the 32 px clear
+  bead, not a 48 px bead next to a heading; `ds-17` now depends on `design-fix-1` so
+  the area audits see the fixed app; journal filter `<select>`s left to ds-18.
 - [ ] Artifact section published.
 
 ## Finish
