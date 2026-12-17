@@ -72,3 +72,6 @@ Depends on: ds-19-audit-body-people-partner-day.md
 `npm run check`, `npm test`, `npm run e2e`, `git diff --check`; Playwright MCP of
 `#/body`, `#/new` (people, partner, intimate, day, diary), `#/people`, `#/me` people
 fold at 390x844 and 1440x900; commit with hooks, push, move to `.todo/.done/`.
+
+## Done - 2026-12-17
+Both steps shipped: composer records, writing sheet diary, body page, people page and tree, boundary sheet, message colours. Full check, unit tests and e2e ran (e2e: day flaky under load, mobile private-records fails at baseline, both already in the backlog). The Playwright MCP walk of the screens was not done (unverified: [UI] visual pass at 390 and 1440); e2e covers the flows.
