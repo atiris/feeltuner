@@ -16,6 +16,6 @@
     font-variant-numeric: tabular-nums;
   }
   .full {
-    color: var(--c-threat);
+    color: var(--text);
   }
 </style>

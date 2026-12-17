@@ -42,29 +42,31 @@ Depends on: ds-19-audit-body-people-partner-day.md
   `diary-close` is gone: the sheet's own close bead (name "Close") closes and stores.
   The mobile `private-records` e2e fails at baseline (backlog P2), not touched here.
 
-### Step 2 - Body page, people page, people tree, boundary, messages [sonnet]
+### Step 2 - Body page, people page, people tree, boundary, messages [sonnet] (done)
 - [x] `BodyPage` (done; the e2e of its bead removal is in `e2e/body.spec.ts`): `.places-head h2` -> 16/600 row title; place rows -> one `glass-card`
   with rows min 56 px and hairlines (white 0.12), `.place` 16/600, `.meta` 13, `.drop`
   -> `GlassBead` (X); empty `.hint` dashed box -> one 13 dim line; `.error` -> 13 alert.
-- [ ] `People.svelte` (`#/people`): drop every `DropDot` inside a button (feeling colour
+- [x] `People.svelte` (`#/people`): drop every `DropDot` inside a button (feeling colour
   on a control); "Spojiť sa s niekým" and "Spojení so mnou" -> one `glass-card` each,
   their `h3` the card title; `h4` -> 16/600 (the peer's hue dot stays: identity); `h5`
   -> 13 caps label; `.talk`, `.status`, `.help-msg` -> 13 plain; `.btn.alarm`,
   `.btn.danger` -> plain secondary; `.check` native checkbox -> `LiquidToggle` row;
   `.nobody svg` fill `--c-connection` -> white (clear glass).
-- [ ] `ChoicePanel`: prop `bare` - the trigger shows only the value and chevron, the
+- [x] `ChoicePanel`: prop `bare` - the trigger shows only the value and chevron, the
   label becomes its `aria-label` (the person-move trigger printed "Presunúť do skupiny:
   Anna" and wrapped at 390).
-- [ ] `Me.svelte` `me-people`: group name `strong` -> 13 caps label; each person one row
+- [x] `Me.svelte` `me-people`: group name `strong` -> 13 caps label; each person one row
   with a hairline: name input (flex 1), the `bare` group trigger, `GlassBead` X (32 in
   44) for delete; group delete "×" chip -> the same bead; "Pridať" submit -> `btn`.
-- [ ] `BoundaryNow`: `Sheet title`, drop its `h2`; `.muted`/`.label` `--fs-0` -> 13;
+- [x] `BoundaryNow`: `Sheet title`, drop its `h2`; `.muted`/`.label` `--fs-0` -> 13;
   running list rows with hairlines, "Ukončiť" chip -> `btn`; `.failed` -> 13 alert.
-- [ ] Messages rule in areas audited before: `Composer.svelte` `.error` (~l.1002),
+- [x] Messages rule in areas audited before: `Composer.svelte` `.error` (~l.1002),
   `HomeDrops.svelte` `.error` (~l.94), and any `--c-threat` that colours a message in
   `AreaAfter`, `BodyAfter`, `ShareAfter`, `NoteCount` -> 13 plain with its role. A
   feeling-coloured drop stays.
-- [ ] e2e: the people tree renames and moves a person (`#/body` bead removal is done). Check, test, commit.
+- [x] e2e: the people tree renames and moves a person (`#/body` bead removal is done). Check, test, commit.
+
+  Decisions: the "Paired with me" list is a `glass-card` only while empty (its peers are cards already, no nesting). The group name in `Me` is a span (13 caps), not `strong`. Messages in the after-sheets, `HomeDrops` and `Composer` are 13 dim text with their role; `NoteCount` full is plain text colour. The `day` and mobile `private-records` e2e fail only under full-run load / at baseline (backlog).
 
 ## Finish
 `npm run check`, `npm test`, `npm run e2e`, `git diff --check`; Playwright MCP of

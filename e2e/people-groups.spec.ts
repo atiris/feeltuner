@@ -47,4 +47,10 @@ test('add a colleague under work, log a people record about them, see it in the 
   await page.getByRole('option', { name: 'Choir' }).click();
   await expect(me.locator('[data-group="work"] li')).toHaveCount(0);
   await expect(me.locator('[data-role="group-delete"]')).toBeDisabled();
+  await me.locator('[data-person] input').fill('Anna');
+  await me.locator('[data-person] input').blur();
+  await expect(me.locator('[data-person] input')).toHaveValue('Anna');
+  await me.locator('[data-role="person-delete"]').click();
+  await expect(me.locator('[data-person]')).toHaveCount(0);
+  await expect(me.locator('[data-role="group-delete"]')).toBeEnabled();
 });

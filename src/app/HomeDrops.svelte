@@ -91,7 +91,8 @@
   }
   .error {
     margin: 0;
-    color: var(--c-threat);
+    color: var(--text-dim);
+    font-size: var(--fs-meta);
   }
   /* Three drops on top, two below, the pair centred between them. */
   .row {

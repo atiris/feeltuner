@@ -40,6 +40,7 @@
   import { dock } from './dock-state.svelte';
   import { GROUPS, KID_GROUPS, PERSON_NAME_MAX } from '../domain/people';
   import ChoicePanel from './ChoicePanel.svelte';
+  import GlassBead from './GlassBead.svelte';
   import { addGroup, addPerson, groupName, loadPeople, movePerson, people, removeGroup, removePerson, renameGroup, renamePerson } from './people-list.svelte';
 
   const ICONS = {
@@ -260,9 +261,9 @@
         <li class="group" data-group={g}>
           {#if own}
             <input data-role="group-rename" aria-label={t('me.people.rename')} maxlength={PERSON_NAME_MAX} value={own.name} onchange={(e) => void renameGroup(own, e.currentTarget.value)} />
-            <button type="button" class="chip" data-role="group-delete" disabled={members.length > 0} title={members.length ? t('me.people.groupFull') : ''} aria-label={`${t('me.people.delete')}: ${own.name}`} onclick={() => void removeGroup(own.id)}>×</button>
+            <GlassBead small data-role="group-delete" disabled={members.length > 0} label={`${t('me.people.delete')}: ${own.name}`} onclick={() => void removeGroup(own.id)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17" /></svg></GlassBead>
           {:else}
-            <strong>{groupName(g)}</strong>
+            <span class="group-name">{groupName(g)}</span>
           {/if}
           <ul class="people">
             {#each members as p (p.id)}
@@ -273,11 +274,12 @@
                   options={groupOptions}
                   value={[p.group]}
                   summary={groupName(p.group) ?? p.group}
+                  bare
                   searchLabel={t('choice.search')}
                   onconfirm={([id]) => void movePerson(p, id!)}
                   testid="person-move"
                 />
-                <button type="button" class="chip" data-role="person-delete" aria-label={`${t('me.people.delete')}: ${p.name}`} onclick={() => void removePerson(p.id)}>×</button>
+                <GlassBead small data-role="person-delete" label={`${t('me.people.delete')}: ${p.name}`} onclick={() => void removePerson(p.id)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17" /></svg></GlassBead>
               </li>
             {/each}
           </ul>
@@ -296,11 +298,11 @@
         testid="new-group"
       />
       <input data-role="new-name" aria-label={t('peoplerec.name')} placeholder={t('peoplerec.name')} maxlength={PERSON_NAME_MAX} bind:value={newName} />
-      <button type="submit" class="chip" data-role="new-save" disabled={!newName.trim()}>{t('peoplerec.save')}</button>
+      <button type="submit" class="btn" data-role="new-save" disabled={!newName.trim()}>{t('peoplerec.save')}</button>
     </form>
     <form class="adder" onsubmit={(e) => { e.preventDefault(); void addOwnGroup(); }}>
       <input data-role="new-group-name" aria-label={t('me.people.newGroup')} placeholder={t('me.people.newGroup')} maxlength={PERSON_NAME_MAX} bind:value={newGroupName} />
-      <button type="submit" class="chip" data-role="new-group-save" disabled={!newGroupName.trim()}>{t('peoplerec.save')}</button>
+      <button type="submit" class="btn" data-role="new-group-save" disabled={!newGroupName.trim()}>{t('peoplerec.save')}</button>
     </form>
   </details>
 
@@ -438,27 +440,34 @@
   .people {
     display: flex;
     flex-direction: column;
-    gap: 0.3rem;
-    margin: 0.5rem 0;
-    padding: 0;
-    list-style: none;
-  }
-  .people li,
-  .tree {
-    margin: 0.5rem 0;
-    padding: 0;
-    list-style: none;
-  }
-  .group {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.4rem;
-    margin-bottom: 0.4rem;
-  }
-  .group > .people {
-    flex-basis: 100%;
     margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .people li {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    min-height: 56px;
+  }
+  .people li + li {
+    border-top: 1px solid rgb(255 255 255 / 0.12);
+  }
+  .people li input {
+    flex: 1;
+    min-width: 0;
+  }
+  .group-name {
+    flex: 1;
+    font-size: var(--fs-label);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+  .group > input {
+    flex: 1;
+    min-width: 0;
   }
   .adder {
     display: flex;
@@ -480,6 +489,7 @@
   }
   .group > .people {
     flex-basis: 100%;
+    min-width: 0;
     margin: 0;
   }
   .adder {

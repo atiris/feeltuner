@@ -28,6 +28,8 @@
     before?: Snippet;
     /** A quiet action under the list that closes the panel ("Remove this place"). */
     secondary?: { label: string; onclick: () => void };
+    /** The trigger shows only the value and the chevron; the label is its accessible name. */
+    bare?: boolean;
   }
   let {
     label,
@@ -43,6 +45,7 @@
     testid,
     before,
     secondary,
+    bare = false,
   }: Props = $props();
 
   const ROW = 48;
@@ -149,8 +152,8 @@
 <svelte:window onkeydown={(e) => open && e.key === 'Escape' && close()} />
 
 {#if summary !== undefined}
-  <button type="button" class="trigger" data-testid={testid} aria-haspopup="dialog" onclick={show}>
-    <span class="name">{label}</span>
+  <button type="button" class="trigger" data-testid={testid} aria-haspopup="dialog" aria-label={bare ? `${label}: ${summary}` : undefined} onclick={show}>
+    {#if !bare}<span class="name">{label}</span>{/if}
     <span class="value">{summary}</span>
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5" /></svg>
   </button>

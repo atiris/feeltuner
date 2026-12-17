@@ -21,7 +21,7 @@
   import { RelayError } from '../sync/relay-client';
   import { currentLang, t, type MessageKey } from './i18n.svelte';
   import { adapter, loadRelay, relayConfig, relayOrNull } from './relay-state.svelte';
-  import DropDot from './DropDot.svelte';
+  import LiquidToggle from './LiquidToggle.svelte';
   import PeopleNews from './PeopleNews.svelte';
   import NeedChips from './NeedChips.svelte';
   import { reachable, shareOut } from './share-out';
@@ -311,14 +311,14 @@
     <PeopleNews link={false} />
     <p class="muted">{t('people.intro')}</p>
 
-    <section class="block" aria-labelledby="pair-title">
+    <section class="block glass-card" aria-labelledby="pair-title">
       <h3 id="pair-title">{t('people.pair.title')}</h3>
       <p class="muted">{t('people.pair.hint')}</p>
       <div class="actions">
-        <button type="button" class="btn" data-testid="people-mine" onclick={() => void showMine()}><DropDot concepts={['affection']} size={16} />{t('people.myCode')}</button>
-        <button type="button" class="btn" onclick={() => ((showing = { kind: 'scan' }), (status = ''))}><DropDot concepts={['curiosity']} size={16} />{t('people.scan')}</button>
+        <button type="button" class="btn" data-testid="people-mine" onclick={() => void showMine()}>{t('people.myCode')}</button>
+        <button type="button" class="btn" onclick={() => ((showing = { kind: 'scan' }), (status = ''))}>{t('people.scan')}</button>
         <label class="btn file">
-          <DropDot concepts={['calm']} size={16} />{t('people.openFile')}
+          {t('people.openFile')}
           <input bind:this={fileInput} type="file" accept=".txt,text/plain" data-testid="people-file" onchange={() => void openFile()} />
         </label>
       </div>
@@ -356,10 +356,10 @@
           <input bind:value={pendingName} maxlength="40" autocomplete="off" />
         </label>
         {#if sameName}
-          <label class="check" data-testid="people-replace">
-            <input type="checkbox" bind:checked={replaceOld} />
-            {fill(t('people.replace'), { name: sameName.name })}
-          </label>
+          <div class="check" data-testid="people-replace">
+            <span>{fill(t('people.replace'), { name: sameName.name })}</span>
+            <LiquidToggle checked={replaceOld} label={fill(t('people.replace'), { name: sameName.name })} onchange={(v) => (replaceOld = v)} />
+          </div>
         {/if}
         <div class="actions">
           <button type="submit" class="btn" disabled={!pendingName.trim()}>{t('people.add')}</button>
@@ -380,7 +380,7 @@
       </section>
     {/if}
 
-    <section class="block" aria-labelledby="peers-title">
+    <section class="block" class:glass-card={!peers.length && !again.length} aria-labelledby="peers-title">
       <h3 id="peers-title">{t('people.list')}</h3>
       {#if !peers.length && !again.length}
         <div class="nobody" data-testid="people-empty">
@@ -518,11 +518,11 @@
                 {:else}
                   <div class="actions">
                     <button type="button" class="btn" data-testid="talk-ask" onclick={() => ((asking = peer.id), (topic = ''))}>
-                      <DropDot concepts={['curiosity']} size={16} />{t('people.talkAsk')}
+                      {t('people.talkAsk')}
                     </button>
                     {#if reachable(peer)}
-                    <button type="button" class="btn alarm" data-testid="help-call" onclick={() => void callHelp(peer)}>
-                      <DropDot concepts={['worry']} size={16} />{t('people.helpCall')}
+                    <button type="button" class="btn" data-testid="help-call" onclick={() => void callHelp(peer)}>
+                      {t('people.helpCall')}
                     </button>
                     {/if}
                   </div>
@@ -531,12 +531,12 @@
             {#if removing === peer.id}
               <div class="actions">
                 <span>{fill(t('people.removeConfirm'), { name: peer.name })}</span>
-                <button type="button" class="btn danger" onclick={() => void remove(peer)}>{t('people.removeYes')}</button>
+                <button type="button" class="btn" onclick={() => void remove(peer)}>{t('people.removeYes')}</button>
                 <button type="button" class="btn" onclick={() => (removing = null)}>{t('people.cancel')}</button>
               </div>
             {:else}
               <div class="actions">
-                <button type="button" class="btn" data-testid="people-send" onclick={() => void send(peer)}><DropDot concepts={['affection']} size={16} />{t('people.send')}</button>
+                <button type="button" class="btn" data-testid="people-send" onclick={() => void send(peer)}>{t('people.send')}</button>
                 <button type="button" class="btn" onclick={() => (removing = peer.id)}>{t('people.remove')}</button>
               </div>
             {/if}
@@ -550,7 +550,7 @@
             {#if removing === peer.id}
               <div class="actions">
                 <span>{fill(t('people.removeConfirm'), { name: peer.name })}</span>
-                <button type="button" class="btn danger" onclick={() => void remove(peer)}>{t('people.removeYes')}</button>
+                <button type="button" class="btn" onclick={() => void remove(peer)}>{t('people.removeYes')}</button>
                 <button type="button" class="btn" onclick={() => (removing = null)}>{t('people.cancel')}</button>
               </div>
             {:else}
@@ -592,12 +592,15 @@
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    font-size: var(--fs-1);
+    font-size: var(--fs-row);
     font-weight: 600;
   }
   h5 {
-    font-size: var(--fs-0);
+    font-size: var(--fs-label);
     font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-dim);
   }
   p {
     line-height: 1.5;
@@ -624,7 +627,7 @@
     width: 10rem;
     height: 5rem;
     opacity: 0.55;
-    fill: var(--c-connection);
+    fill: #fff;
     overflow: visible;
   }
   .nobody .shine {
@@ -649,16 +652,11 @@
       }
     }
   }
-  .status {
+  .status,
+  .talk,
+  .help-msg {
     font-size: var(--fs-meta);
-    color: var(--c-calm);
-  }
-  .talk {
-    align-self: flex-start;
-    padding: 0.15rem 0.7rem;
-    border-radius: 999px;
-    font-size: var(--fs-0);
-    background: var(--glass-fill);
+    color: var(--text-dim);
   }
   .dot {
     width: 0.9rem;
@@ -701,9 +699,6 @@
   .talks {
     padding-top: 0.3rem;
   }
-  .help-msg {
-    color: var(--c-threat);
-  }
   .advice {
     display: flex;
     flex-direction: column;
@@ -713,6 +708,7 @@
   .check {
     display: flex;
     align-items: center;
+    justify-content: space-between;
     gap: 0.5rem;
     min-height: 2.75rem;
   }
@@ -728,13 +724,6 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 0.5rem;
-  }
-  .btn.alarm {
-    border-color: color-mix(in oklab, var(--c-threat) 70%, transparent);
-    background: color-mix(in oklab, var(--c-threat) 18%, transparent);
-  }
-  .btn.danger {
-    color: var(--c-threat);
   }
   .file {
     position: relative;

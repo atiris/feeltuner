@@ -999,7 +999,8 @@
     right: var(--space);
     top: calc(var(--safe-top) + var(--header-h));
     margin: 0;
-    color: var(--c-threat);
+    color: var(--text-dim);
+    font-size: var(--fs-meta);
     text-align: center;
   }
   .after {

@@ -46,9 +46,8 @@
   };
 </script>
 
-<Sheet label={t('boundary.title')} onclose={() => (boundaryUi.open = false)}>
+<Sheet label={t('boundary.title')} title={t('boundary.title')} onclose={() => (boundaryUi.open = false)}>
   <div class="boundary" data-testid="boundary-now">
-    <h2>{t('boundary.title')}</h2>
     {#if loaded && !peers.length}
       <p class="muted">{t('boundary.nobody')}</p>
     {:else}
@@ -71,7 +70,7 @@
       </div>
       <button type="button" class="btn primary" data-role="boundary-send" disabled={!chosen.length} onclick={() => void send()}>{t('boundary.send')}</button>
       {#if status === 'sent'}<p role="status" data-role="boundary-sent">{t('boundary.sent')}</p>{/if}
-      {#if status === 'failed'}<p class="failed" role="status">{t('people.failed')}</p>{/if}
+      {#if status === 'failed'}<p class="failed" role="alert">{t('people.failed')}</p>{/if}
     {/if}
     {#if mine.length}
       <p class="label">{t('boundary.running')}</p>
@@ -79,7 +78,7 @@
         {#each mine as b (b.id)}
           <li>
             <span>{nameOf(b.peerId)} · {t('boundary.until.at').replace('{time}', clock(b.until))}</span>
-            <button type="button" class="chip" data-role="boundary-end" onclick={() => void end(b)}>{t('boundary.end')}</button>
+            <button type="button" class="btn" data-role="boundary-end" onclick={() => void end(b)}>{t('boundary.end')}</button>
           </li>
         {/each}
       </ul>
@@ -93,14 +92,10 @@
     flex-direction: column;
     gap: 0.6rem;
   }
-  h2 {
-    margin: 0;
-    font-size: var(--fs-2, 1.2rem);
-  }
   .muted,
   .label {
     margin: 0;
-    font-size: var(--fs-0);
+    font-size: var(--fs-meta);
     color: var(--text-dim);
   }
   .chips {
@@ -116,7 +111,6 @@
   .running {
     display: flex;
     flex-direction: column;
-    gap: 0.4rem;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -126,9 +120,14 @@
     align-items: center;
     justify-content: space-between;
     gap: 0.6rem;
+    min-height: 56px;
+  }
+  .running li + li {
+    border-top: 1px solid rgb(255 255 255 / 0.12);
   }
   .failed {
     margin: 0;
-    color: var(--c-threat);
+    font-size: var(--fs-meta);
+    color: var(--text-dim);
   }
 </style>

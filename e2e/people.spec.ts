@@ -153,7 +153,7 @@ test('pairing again under the same name replaces the old pairing', async ({ page
   // Bea on a new phone: same name, new key; the confirm offers to replace.
   await a.getByTestId('people-file').setInputFiles(await saveCode(await phone()));
   await a.getByTestId('people-confirm').getByLabel('Name').fill('Bea');
-  await expect(a.getByTestId('people-replace').getByRole('checkbox')).toBeChecked();
+  await expect(a.getByTestId('people-replace').getByRole('switch')).toBeChecked();
   await a.getByRole('button', { name: 'Add', exact: true }).click();
   await expect(a.getByTestId('people-status')).toHaveText('Paired. Now let them scan your code too.');
   await expect(a.locator('.peer')).toHaveCount(1);
