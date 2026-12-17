@@ -107,7 +107,10 @@ Design artifact: https://claude.ai/artifact/MA5BEppr2cwpuo3UwqGTNc
     (a) text input + glass bead confirm.
   - Outside scope / not a finding: the menu drawer does not close on Escape when focus
     sits outside it (seen once; check, backlog if real).
-- [ ] `design-rules.md` updated (if needed); `design-fix-5.md` written and queued.
+- [x] `design-rules.md` updated (if needed); `design-fix-5.md` written and queued.
+  Manual (ds-20): Buttons one-line label, Text input no resize grip, Toggle Settings row,
+  new PIN pad component, Page header Reading page, Inventory line. Menu Escape outside the
+  drawer is real (keydown only on the panel): backlog P3.
 - [ ] Artifact section published.
 
 ## Finish

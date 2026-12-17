@@ -1,0 +1,69 @@
+# Design fix 5 - Settings, profile, menu, help and first run to the manual
+
+From `ds-20-audit-settings-profile-menu-help.md` (2026-12-17). Spec: `.specify/design-rules.md`
+(Toggle: Settings row; PIN pad; Page header: Reading page; Buttons: One-line label;
+Text input: no resize grip; Card: Fold, Record list; Feeling drop: never a section mark).
+Check every changed screen at 390x844, then 1440x900. Strike the done Inventory lines.
+13 px text = `var(--fs-meta)`; focus rings `2px solid var(--c-calm)` everywhere touched.
+
+Depends on: ds-20-audit-settings-profile-menu-help.md
+
+### Step 1 - Settings and me [sonnet]
+- [ ] `#/settings`: drop the `DropDot` from every `h3`/`summary` (`Settings.svelte`
+  l.54-80, `LookSettings` l.16, `InstallSettings` l.10) and the unused imports. The
+  non-fold cards ("Jazyk a pohyb", "FeelTuner ako aplikácia", "O aplikácii") get the
+  card padding 4 16 16 and a 48 px title row.
+- [ ] Settings row in every fold (`LookSettings`, `DataSettings`, `AiSettings`,
+  `RelaySettings`, `ReminderSettings`, `ShareSettings`, `SoundSettings`,
+  `StorageSettings`): name 16/600, hint 13 dim under it, the toggle or trigger at the
+  right on the name line, rows >= 56 px with hairlines; one shared row class in
+  `theme.css` rather than one per file. `h4` sub-headings -> 13 caps labels; every
+  `--fs-0` hint/label/`dd` -> 13. The AI block, relay "Pripojiť cez server" and
+  "Moje úložisko" lose their own card (a caps label + rows instead).
+- [ ] `RelaySettings` ~l.469 calm text -> plain; `AiSettings` progress box (calm tint,
+  radius 1.2rem, l.119) -> no box, the value-track groove look for the bar (white 0.16
+  groove, white 0.92 fill, l.139). Messages 13 with their role.
+- [ ] One-line labels, both locales (`src/content/` or i18n): "Exportovať moje záznamy
+  ako čistý JSON" -> "Exportovať JSON" + hint; the design-manual link -> "Dizajnový
+  manuál" + hint; check every settings pill at 390 for a wrap. Export pills 15/600.
+- [ ] `Me.svelte` (`#/me`): fold `summary` 48 px, 16/600, `--text` (no calm, l.359-385);
+  `.btn.danger` "Odstrániť" -> plain secondary; group names 13 caps; Fine-tuning
+  `p.label` (l.176, 185) -> 13 caps labels and its toggles as Settings rows; "Nastaviť
+  PIN" 48 px; the lone "Ako fungujú profily, PIN a hosť" link -> secondary pill;
+  day-area "Celkovo" -> 13 meta text, not a chip; people "Meno" input full width,
+  "Pridať" 48; text-area labels 13 dim; text areas `resize: none` (l.357); export pills
+  15/600; "Verzia / Licencia" 13. Profile colour picks `.drop.pick`: `aria-label`
+  = the localised concept name, not the raw id.
+- [ ] Areas audited before, new rules: the diary writing sheet text area (`kinds/DiaryRecord`)
+  and any other text area -> no resize grip; `People.svelte` toggle rows -> Settings row;
+  every pill on `#/`, `#/new`, `#/journal`, `#/stats`, `#/body`, `#/people` checked at
+  390 in both locales for a wrapped label (shorten + hint where one wraps).
+- [ ] e2e: `e2e/settings-look.spec.ts` (new or the existing settings spec): open a fold,
+  flip a toggle in its row, it persists after reload. Check, test, commit.
+
+### Step 2 - Profiles, PIN, help, first run [sonnet]
+- [ ] `ProfileChooser` (`#/profiles`): mode Dospelák/Dieťa -> chips `role="radiogroup"`,
+  solid selected (drop the calm border l.70); `h3` "Režim" -> 13 caps; `.muted` -> 13;
+  "Pridať človeka na stránke profilu" link -> secondary pill "Pridať človeka".
+- [ ] `PinPad` -> the PIN pad of the manual: `Sheet` title row (close bead = cancel,
+  drop the "soft" cancel key and the in-pad `h3`), slots 14 px rings filled white 0.92
+  (no calm, l.139-140), keys 64 px clear glass with 24 px digits, gaps 12, erase a key
+  with a 22 px stroke icon (no `&#9003;`), message 13 `role="status"`, one slot shake
+  on a wrong PIN (none with reduced motion). Keep the keyboard input and the lock logic.
+- [ ] `Help.svelte` (`#/help`): topic list -> one `glass-card`, rows >= 56 px with
+  hairlines, title 16/600, no `DropDot` marks (l.9, 54, 110); search placeholder 15.
+  `#/help/<topic>` (Reading page): header line `Pomoc - <topic title>` (both locales),
+  no in-page `h3.title` (Markdown's first heading skipped there), `h4` -> 16/600, the
+  `article` `max-width: 40rem`, left on the column.
+- [ ] `FirstRun`: "Preskočiť" `.skip` -> secondary pill; the step's single "Pokračovať"
+  -> primary; `h2` 26/600; `.choice` cards -> `--r-card`, the solid selected look, no
+  calm tint (l.261, 406-407); hints, name label 13; name `.pill` -> the text input; the
+  calm `.confirm` drop (l.294, 318) -> `GlassBead` with a check icon.
+- [ ] e2e: `e2e/pin.spec.ts` (new or existing): set a PIN in `#/me`, lock, a wrong PIN
+  shows the 13 px status, the right one unlocks; first run skip still works
+  (`firstrun-skip`). Check, test, commit.
+
+## Finish
+`npm run check`, `npm test`, `npm run e2e`, `git diff --check`; Playwright MCP of
+`#/settings`, `#/me`, `#/profiles`, the PIN pad, `#/help`, `#/help/system`, first run at
+390x844 and 1440x900; commit with hooks, push, move to `.todo/.done/`.

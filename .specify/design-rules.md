@@ -138,6 +138,10 @@ Each entry: anatomy, states beyond the table, sizes and tokens, when to use it, 
 - One primary per view at most (save, confirm); everything else is secondary. A
   destructive action is secondary with a clear verb; its confirmation sheet holds the
   primary.
+- One-line label (ds-20): a button's label fits one line at 390 px in both locales,
+  at most about four words; what needs more explaining goes into a 13 px hint under
+  it. Why: ds-20 found settings pills wrapping to two and three lines ("Exportovať moje
+  záznamy ako čistý JSON"), which reads as a text block, not a button.
 - Why: two button looks map to "the one thing to do here" and "the rest"; underlined
   text buttons outside prose were missed as buttons.
 
@@ -237,6 +241,8 @@ One family, one look for a value on a range (ds-07 builds it). Decided here (202
   (a 32 px glass bead inside a 48 px hit area) at the right once there is text.
 - States: focus = the focus ring; disabled = opacity 0.6 (text must stay readable);
   invalid = a 13 px line under the field, never a red border.
+- A text area shows no native resize grip; it grows with its text up to its sheet or
+  card (ds-20: the grip is a browser look the manual lacks).
 - Why: one field look; red is a feeling hue, not an error colour.
 
 ### Toggle
@@ -246,7 +252,30 @@ One family, one look for a value on a range (ds-07 builds it). Decided here (202
   selected look; the calm tint of today is replaced, design-fix-1). Disabled 0.4.
 - When: an on/off setting that takes effect at once. A choice of options is chips or
   tabs; a confirmation is a button. Plain checkboxes are replaced by it (`## Inventory`).
+- Settings row (ds-20): inside a fold or card, every setting is one row separated by
+  hairlines (white 0.12): the name 16 px weight 600 at the left, an optional 13 px dim
+  hint under the name, the control (toggle, choice-panel trigger, a short pill) at the
+  right on the name line, the row at least 56 px. A group of rows inside a fold gets a
+  13 px caps label, never a sub-heading of its own size nor a card of its own.
+  Rejected: the toggle on the name line with the hint full width below and a 13 px
+  label beside a toggle (two of the three layouts ds-20 found); a nested card for a
+  group ("Pripojiť cez server", "Moje úložisko").
 - Why: one switch look; the liquid knob keeps the app's feel in settings.
+
+### PIN pad
+
+- Anatomy (ds-20): a sheet with the title row (title, the close bead = cancel); under
+  it the slots, one 14 px ring of white 0.6 per digit, filled solid white 0.92 when
+  typed; then a 3 x 4 grid of keys: clear glass circles 64 px with 24 px digits
+  (weight 500, tabular), the last row empty | 0 | erase (a key with a 22 px stroke
+  erase icon). A message (wrong PIN, wait) is one 13 px line `role="status"` under the
+  slots; a wrong PIN shakes the slots once (not with reduced motion).
+- The keys are the one round control larger than a bead: thumbs type ten digits in a
+  row, and 64 px keys with 12 px gaps keep the grid within 216 px.
+- Rejected: 48 px beads as keys (easy to miss while typing), calm-filled slots and a
+  calm key tint (colour means a feeling), a text "Cancel" key (the close bead already
+  cancels), the glyph `⌫` (an icon like every other action).
+- Why: the pad was an own look (4.4 rem blobs, calm slots) on the most private screen.
 
 ### Card
 
@@ -311,6 +340,11 @@ One family, one look for a value on a range (ds-07 builds it). Decided here (202
   Its band is clear frosted glass (blur 10, no tint) fading out at its lower edge.
   Nothing else sits in the header (`home-and-records.md`, Page frame). Its row sits on
   the page column on every route, wide pages included.
+- Reading page (ds-20): a page that is mostly text to read (a help topic; ds-21 decides
+  the articles) carries its title in the header line ("Pomoc - Systém emócií") and has
+  no in-page title; its sub-headings are 16 px weight 600, the text column at most
+  40rem, left on the page column. Why: ds-20 found the topic title twice (header
+  "Pomoc", a 20.5 px heading without a token) and 113-character lines at 1440.
 - Why: every page starts the same way, and the way back is always in the same place.
 
 ### Footer band and Misty's row
@@ -404,5 +438,11 @@ Later plans replace these and strike them here.
   `BoundaryNow`, `People` (`.help-msg`, `.btn.alarm`, `.btn.danger`, calm `.status`),
   ~~`kinds/DiaryRecord`~~, `Composer`, `HomeDrops`; feeling drops on buttons in `People`;
   a dashed empty box in `BodyPage` -> design-fix-4.
+- **Settings, profile, help, first run** (ds-20) -> design-fix-5: feeling drops as
+  section marks (`Settings`, `LookSettings`, `InstallSettings`, `Help` topics); 16 px
+  hints and labels where 13 belongs (eight `*Settings`, `ProfileChooser`, `FirstRun`);
+  cards in the settings folds (`AiSettings`, `RelaySettings`, `StorageSettings`); calm
+  text, boxes and borders (`RelaySettings`, `AiSettings`, `ProfileChooser`, `FirstRun`,
+  `PinPad`, `Me`); `PinPad` keys and slots; `FirstRun` `.skip` text button and `h2`.
 - **Tokens missing**: no pill radius or chip height token (999px, 40px literals); the
   card's 0.08 fill and 0.18 border are literals.
