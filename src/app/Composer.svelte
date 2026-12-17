@@ -638,6 +638,7 @@
         aria-pressed={s.ref.kind === 'area' || s.ref.kind === 'place' || s.ref.kind === 'source' ? chosen(s.ref) : undefined}
         data-role={s.faint ? 'correction' : 'choice'}
         data-drop={keyOf(s.ref)}
+        data-rim="field"
         style:--x="{s.at.x}px"
         style:--y="{s.at.y}px"
         style:--shift="{labelShift(s.at.x)}px"
@@ -654,6 +655,8 @@
         class:dragging
         data-role="marked"
         data-drop={keyOf(composer.marked)}
+        data-rim="field"
+        data-rim-hold={dragging || undefined}
         aria-label={pourable(composer.marked)
           ? `${nameOf(composer.marked)}, ${t('composer.strength').replace('{n}', String(composer.intensity))}`
           : nameOf(composer.marked)}

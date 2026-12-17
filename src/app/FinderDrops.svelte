@@ -51,7 +51,7 @@
           disabled={!fits(id)}
           onclick={() => pickFiltered(id)}
         >
-          <DropDot concepts={[id]} size={SIZE} />
+          <DropDot concepts={[id]} size={SIZE} rim />
           <span class="name">{conceptLabel(id)}</span>
         </button>
       </li>
@@ -69,7 +69,7 @@
         {#each feelings as r (r.id)}
           <li>
             <button type="button" data-finder-drop={r.id} onclick={() => pickFound(r.id)}>
-              <DropDot concepts={[r.id]} size={SIZE} />
+              <DropDot concepts={[r.id]} size={SIZE} rim />
               <span class="name">{conceptLabel(r.id)}</span>
               <span class="family">{familyOf(r.id)}</span>
             </button>

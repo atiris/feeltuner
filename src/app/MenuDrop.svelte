@@ -16,6 +16,7 @@
   label={t('menu.label')}
   pressed={expanded}
   data-testid="menu-drop"
+  data-rim=""
   aria-haspopup="dialog"
   aria-expanded={expanded}
   aria-controls={controls}

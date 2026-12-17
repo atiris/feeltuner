@@ -53,6 +53,7 @@
           class="drop"
           data-role="mixed"
           data-drop={d.key}
+          data-rim={d.size / 2}
           aria-label={t('composer.mixer.take')
             .replace('{name}', nameOf(d.ref))
             .replace('{n}', String(d.intensity))}

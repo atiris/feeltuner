@@ -348,6 +348,7 @@
         <GlassBead
           label={t(b.key)}
           data-bead={b.id}
+          data-rim=""
           pressed={finder.mode === b.id}
           aria-pressed={b.id === 'help' ? undefined : finder.mode === b.id}
           onclick={() => bead(b.id)}
@@ -361,7 +362,6 @@
   <button
     class="drop"
     type="button"
-    data-magnetic="off"
     bind:this={dropButton}
     aria-label={fill ? t('composer.pour') : t('dock.label')}
     data-fill={fill}

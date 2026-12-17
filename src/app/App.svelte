@@ -25,8 +25,8 @@
   import { dock } from './dock-state.svelte';
   import { closeComposer, composer, openComposer, syncComposerRoute } from './composer-state.svelte';
   import { onMount, tick, untrack, type Component } from 'svelte';
-  import { installMagnetic } from './magnetic';
-  import { gfx } from './stage.svelte';
+  import { installRim } from './rim';
+  import { currentStage, field, gfx } from './stage.svelte';
 
   /** Views load on first visit, so the initial bundle only holds the shell. */
   const views: Record<Exclude<Route, 'new'>, () => Promise<{ default: Component }>> = {
@@ -70,11 +70,17 @@
     void scheduleReminders();
     const stopLock = startAutoLock();
     const stopNews = startNews();
-    const stopMagnetic = installMagnetic(() => gfx.tier === 'static');
+    const stopRim = installRim(() => gfx.tier === 'static', {
+      pool: (x, y) => field.nearest(x, y, 0),
+      show: (fingers) => {
+        field.fingers = fingers;
+        currentStage()?.touchField();
+      },
+    });
     return () => {
       stopLock();
       stopNews();
-      stopMagnetic();
+      stopRim();
     };
   });
 

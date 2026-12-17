@@ -51,7 +51,7 @@
   <section id="design-bead" class="glass-card" aria-labelledby="h-bead">
     <h3 id="h-bead">{title('bead')}</h3>
     <div class="row">
-      <figure><GlassBead label={t('design.state.rest')}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6" /><path d="M16 16l4 4" /></svg></GlassBead><figcaption>{t('design.state.rest')}</figcaption></figure>
+      <figure><GlassBead label={t('design.state.rest')} data-rim=""><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6" /><path d="M16 16l4 4" /></svg></GlassBead><figcaption>{t('design.state.rest')}</figcaption></figure>
       <figure><GlassBead label={t('design.state.selected')} pressed><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg></GlassBead><figcaption>{t('design.state.selected')}</figcaption></figure>
       <figure><GlassBead label={t('design.state.disabled')} disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6l-6 6 6 6" /></svg></GlassBead><figcaption>{t('design.state.disabled')}</figcaption></figure>
     </div>
@@ -60,10 +60,11 @@
   <section id="design-drop" class="glass-card" aria-labelledby="h-drop">
     <h3 id="h-drop">{title('drop')}</h3>
     <div class="row">
-      <figure><DropDot concepts={['joy']} size={40} /><figcaption>{t('design.drop.one')}</figcaption></figure>
-      <figure><DropDot concepts={['fear', 'hope']} size={40} seed={3} /><figcaption>{t('design.drop.mixed')}</figcaption></figure>
-      <figure><FaceDrop concept="joy" size={40} /><figcaption>{t('design.drop.face')}</figcaption></figure>
+      <figure><DropDot concepts={['joy']} size={40} rim /><figcaption>{t('design.drop.one')}</figcaption></figure>
+      <figure><DropDot concepts={['fear', 'hope']} size={40} seed={3} rim /><figcaption>{t('design.drop.mixed')}</figcaption></figure>
+      <figure><FaceDrop concept="joy" size={40} rim /><figcaption>{t('design.drop.face')}</figcaption></figure>
     </div>
+    <p class="note">{t('design.rim')}</p>
   </section>
 
   <section id="design-button" class="glass-card" aria-labelledby="h-button">
@@ -178,7 +179,8 @@
     margin: 0 auto;
     padding: var(--s-4) var(--s-4) calc(var(--dock-top) + var(--s-5) + var(--safe-bottom));
   }
-  .intro {
+  .intro,
+  .note {
     margin: 0;
     font-size: var(--fs-meta);
     color: var(--text-dim);

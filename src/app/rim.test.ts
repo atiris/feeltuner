@@ -1,0 +1,28 @@
+import { describe, expect, it } from 'vitest';
+import { REST, RIM_MAX, rimOffset } from './rim';
+
+const centre = { x: 100, y: 100 };
+const params = { reach: 1.5, pull: 1, spring: 1 };
+
+describe('rimOffset', () => {
+  it('rests outside the reach and on the centre', () => {
+    expect(rimOffset({ x: 131, y: 100 }, centre, 20, params)).toBe(REST);
+    expect(rimOffset({ x: 101, y: 100 }, centre, 20, params)).toBe(REST);
+  });
+
+  it('bulges toward the pointer, strongest at the rim and capped at 12 % of the radius', () => {
+    const atRim = rimOffset({ x: 100, y: 120 }, centre, 20, params);
+    expect(atRim.ux).toBeCloseTo(0);
+    expect(atRim.uy).toBeCloseTo(1);
+    expect(atRim.amount).toBeCloseTo(20 * RIM_MAX);
+    const farther = rimOffset({ x: 100, y: 126 }, centre, 20, params);
+    expect(farther.amount).toBeGreaterThan(0);
+    expect(farther.amount).toBeLessThan(atRim.amount);
+  });
+
+  it('narrows the bulge as the pointer comes near', () => {
+    const far = rimOffset({ x: 128, y: 100 }, centre, 20, params);
+    const near = rimOffset({ x: 121, y: 100 }, centre, 20, params);
+    expect(near.width).toBeLessThan(far.width);
+  });
+});

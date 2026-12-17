@@ -6,8 +6,10 @@
   interface Props {
     concept: string;
     size: number;
+    /** Its rim stretches toward a near mouse pointer (`rim.ts`). */
+    rim?: boolean;
   }
-  let { concept, size }: Props = $props();
+  let { concept, size, rim = false }: Props = $props();
 
   const face = $derived.by(() => {
     const c = model.concepts.find((x) => x.id === concept);
@@ -16,7 +18,7 @@
 </script>
 
 <span class="face" style:width="{size}px" style:height="{size}px">
-  <DropDot concepts={[concept]} {size} />
+  <DropDot concepts={[concept]} {size} {rim} />
   <svg viewBox="-20 -20 40 40" aria-hidden="true">
     {#if face.eyes === 'closed'}
       <path class="line" d="M -9 -3.5 Q -6 -6.5 -3 -3.5 M 3 -3.5 Q 6 -6.5 9 -3.5" />

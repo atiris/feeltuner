@@ -71,7 +71,7 @@
       <li class:chosen={chosen === id} class:aside={chosen !== null && chosen !== id} style:--side={side(id)}>
         <button type="button" data-concept={id} disabled={chosen !== null} onclick={(e) => void pick(id, e.currentTarget)}>
           <span class="fig {id}" class:alive style:--delay="{-((i * 1.7) % 5)}s">
-            {#if kid}<FaceDrop concept={id} size={SIZE} />{:else}<DropDot concepts={[id]} size={SIZE} />{/if}
+            {#if kid}<FaceDrop concept={id} size={SIZE} rim />{:else}<DropDot concepts={[id]} size={SIZE} rim />{/if}
           </span>
           <span class="name">{conceptLabel(id)}</span>
         </button>

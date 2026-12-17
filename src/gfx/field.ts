@@ -50,9 +50,20 @@ export interface FieldEvent {
   lab: Lab;
 }
 
+/**
+ * A soap-bubble pull on a pool's rim (`src/app/rim.ts`): a virtual ball the shader merges
+ * into the pool it overlaps, with no color of its own, never drawn alone. CSS px.
+ */
+export interface Finger {
+  x: number;
+  y: number;
+  r: number;
+}
+
 /** Most balls the field holds; the `low` tier lowers `capacity`. */
 export const MAX_BALLS = 64;
 export const MAX_RIPPLES = 8;
+export const MAX_FINGERS = 4;
 export const RIPPLE_LIFE = 1.1;
 export const DROPLET_LIFE = 1.3;
 /** A poured droplet's life: it reaches its target at about half of it. */
@@ -95,6 +106,7 @@ export const inContact = (d: number, ra: number, rb: number): boolean => d < ra 
 export class Field {
   readonly balls: Ball[] = [];
   readonly ripples: Ripple[] = [];
+  fingers: Finger[] = [];
   capacity = MAX_BALLS;
   private joins: [number, number, MergeMix, boolean][] = [];
   private events: FieldEvent[] = [];

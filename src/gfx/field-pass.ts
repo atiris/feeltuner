@@ -1,4 +1,4 @@
-import { BLEND, MAX_BALLS, MAX_RIPPLES, RIPPLE_LIFE, stretchOf, type Field } from './field';
+import { BLEND, MAX_BALLS, MAX_FINGERS, MAX_RIPPLES, RIPPLE_LIFE, stretchOf, type Field } from './field';
 import { createProgram, drawFullscreen } from './gl';
 import frag from './shaders/field.frag.glsl?raw';
 
@@ -15,6 +15,8 @@ const UNIFORMS = [
   'uRippleCount',
   'uRipple',
   'uDyeAmt',
+  'uFingerCount',
+  'uFinger',
 ] as const;
 
 /** How far a ripple ring travels, CSS px. */
@@ -26,6 +28,7 @@ export class FieldPass {
   private readonly ball = new Float32Array(MAX_BALLS * 4);
   private readonly lab = new Float32Array(MAX_BALLS * 4);
   private readonly ripple = new Float32Array(MAX_RIPPLES * 4);
+  private readonly finger = new Float32Array(MAX_FINGERS * 4);
 
   constructor(private readonly gl: WebGL2RenderingContext) {
     this.prog = createProgram(gl, 'field', frag, UNIFORMS);
@@ -42,7 +45,7 @@ export class FieldPass {
     time: number,
     field: Field,
   ): void {
-    const { gl, prog, ball, lab, ripple } = this;
+    const { gl, prog, ball, lab, ripple, finger } = this;
     const balls = field.shown.slice(0, MAX_BALLS);
     balls.forEach((b, i) => {
       const [sx, sy] = stretchOf(b);
@@ -54,6 +57,8 @@ export class FieldPass {
     ripples.forEach((r, i) => {
       ripple.set([r.x * scale, height - r.y * scale, r.age / RIPPLE_LIFE, RIPPLE_REACH * scale], i * 4);
     });
+    const fingers = field.fingers.slice(0, MAX_FINGERS);
+    fingers.forEach((f, i) => finger.set([f.x * scale, height - f.y * scale, f.r * scale, 0], i * 4));
 
     const u = prog.u;
     gl.useProgram(prog.program);
@@ -75,6 +80,8 @@ export class FieldPass {
     gl.uniform1i(u.uRippleCount, ripples.length);
     if (ripples.length) gl.uniform4fv(u.uRipple, ripple, 0, ripples.length * 4);
     gl.uniform1f(u.uDyeAmt, dye ? dyeAmount : 0);
+    gl.uniform1i(u.uFingerCount, fingers.length);
+    if (fingers.length) gl.uniform4fv(u.uFinger, finger, 0, fingers.length * 4);
     drawFullscreen(gl);
     gl.activeTexture(gl.TEXTURE0);
   }

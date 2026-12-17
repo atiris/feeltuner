@@ -9,8 +9,10 @@
     size: number;
     /** A stable number that gives the drop its own resting shape; else its concepts pick one. */
     seed?: number;
+    /** Its rim stretches toward a near mouse pointer (`rim.ts`). */
+    rim?: boolean;
   }
-  let { concepts, size, seed }: Props = $props();
+  let { concepts, size, seed, rim = false }: Props = $props();
 
   /** No two kinds of drop share one mold: shape and a slight size change come from the seed. */
   const own = $derived(seed ?? seedOf(concepts.join('+')));
@@ -25,7 +27,7 @@
   );
 </script>
 
-<span class="dot" aria-hidden="true" style:width="{px}px" style:height="{px}px" style:--fill={fill} style:--glow={colors[0]} style:--shape={shape} style:--sway={sway}></span>
+<span class="dot" aria-hidden="true" data-rim={rim ? '' : undefined} style:width="{px}px" style:height="{px}px" style:--fill={fill} style:--glow={colors[0]} style:--shape={shape} style:--sway={sway}></span>
 
 <style>
   .dot {

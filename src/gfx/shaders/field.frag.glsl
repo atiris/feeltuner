@@ -7,6 +7,7 @@ precision highp float;
 
 #define MAX_BALLS 64
 #define MAX_RIPPLES 8
+#define MAX_FINGERS 4
 
 uniform sampler2D uBack;
 uniform sampler2D uDye;
@@ -20,6 +21,8 @@ uniform vec4 uLab[MAX_BALLS];  // OKLab L (negated for faint water), a, b, stret
 uniform int uRippleCount;
 uniform vec4 uRipple[MAX_RIPPLES]; // x, y, age 0..1, reach
 uniform float uDyeAmt;
+uniform int uFingerCount;
+uniform vec4 uFinger[MAX_FINGERS]; // x, y, radius, unused
 
 out vec4 outColor;
 
@@ -98,6 +101,19 @@ void main() {
     faintSum += step(lc.x, 0.0) * w;
     chromaSum += length(lc.yz) * w;
     wSum += w;
+  }
+  // Soap-bubble pulls: a finger ball melts into the rim of the pool it overlaps (a bulge
+  // with a soft neck) and lends it no color, so the pool's own color fills the bulge.
+  for (int i = 0; i < MAX_FINGERS; i++) {
+    if (i >= uFingerCount) break;
+    vec4 f = uFinger[i];
+    vec2 q = frag - f.xy;
+    float len = max(length(q), 1e-4);
+    float di = len - f.z;
+    float k = f.z * 0.7;
+    float h = clamp(0.5 + 0.5 * (d - di) / k, 0.0, 1.0);
+    d = mix(d, di, h) - k * h * (1.0 - h);
+    grad = mix(grad, q / len, h);
   }
 
   vec3 col = back;
