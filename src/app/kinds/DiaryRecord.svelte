@@ -319,6 +319,15 @@
       color-mix(in oklab, var(--ink-0) 55%, transparent);
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
+    transition: box-shadow var(--dur-fast) var(--ease-out);
+  }
+  /* Hover (theme.css, Hover): the glass catches more light and rises in its shadow. */
+  @media (hover: hover) and (pointer: fine) {
+    .bead:hover {
+      box-shadow:
+        inset 0 0 0 100vmax rgb(255 255 255 / 0.08),
+        var(--lift-hover);
+    }
   }
   .mic {
     color: var(--text);

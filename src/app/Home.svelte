@@ -180,6 +180,15 @@
     background:
       radial-gradient(circle at 20% 26%, rgb(255 255 255 / 0.3) 0 9%, transparent 30%),
       color-mix(in oklab, var(--ink-0) 55%, transparent);
+    transition: box-shadow var(--dur-fast) var(--ease-out);
+  }
+  /* Hover (theme.css, Hover): the glass catches more light and rises in its shadow. */
+  @media (hover: hover) and (pointer: fine) {
+    .bead:hover {
+      box-shadow:
+        inset 0 0 0 100vmax rgb(255 255 255 / 0.08),
+        var(--lift-hover);
+    }
   }
   .who-row {
     display: flex;

@@ -53,6 +53,11 @@
   --glass-line: rgb(255 255 255 / 0.34);
   --glass-strong: rgb(255 255 255 / 0.92);
   --glass-ink: oklch(0.22 0.045 280);
+  /* Under a hovering mouse: clear glass catches more light, solid glass dims a little. */
+  --glass-fill-hover: rgb(255 255 255 / 0.17);
+  --glass-line-hover: rgb(255 255 255 / 0.55);
+  --glass-strong-hover: rgb(255 255 255 / 0.8);
+  --lift-hover: 0 6px 16px rgb(0 0 0 / 0.3);
   --sheet-fill: rgb(70 30 12 / 0.34);
   --r-card: 20px;
   --r-sheet: 24px;
@@ -254,6 +259,38 @@ textarea:disabled {
 .chip:disabled {
   opacity: 0.4;
   cursor: default;
+}
+
+/*
+ * Hover, only for a mouse: clear glass catches more light and rises in its shadow, solid
+ * glass dims a little. Nothing moves or resizes, so the layout and the header stay still.
+ */
+.btn,
+.chip,
+.seg > * {
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover:not(:disabled),
+  .chip:hover:not(:disabled) {
+    border-color: var(--glass-line-hover);
+    background-color: var(--glass-fill-hover);
+    box-shadow: var(--lift-hover);
+  }
+  .btn.primary:hover:not(:disabled),
+  .chip:is([aria-pressed='true'], [aria-checked='true'], [aria-selected='true'], .on):hover:not(:disabled) {
+    border-color: transparent;
+    background-color: var(--glass-strong-hover);
+  }
+  .seg > :hover {
+    background-color: var(--glass-fill-hover);
+  }
+  .seg > :is([aria-selected='true'], [aria-pressed='true'], [aria-current='page']):hover {
+    background-color: var(--glass-strong-hover);
+  }
 }
 
 /* Segmented tabs: a pill track, the selected segment a primary thumb. */

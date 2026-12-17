@@ -40,6 +40,10 @@ below; a new look needs a change here first. Tokens live in `src/app/theme.css`.
   recipe as a pill). A text link only inside prose.
 - Chips = glass pill 40 px; selected = the primary look. Segmented tabs = a pill track
   with a primary thumb. Why: "selected" has exactly one look.
+- Hover (mouse only): clear glass catches more light and rises in its shadow, solid
+  glass dims a little; nothing moves or resizes. The header bead never leans toward
+  the pointer. Why: every control answers the mouse, while the layout and the header
+  stay still.
 
 ## Page header and type
 

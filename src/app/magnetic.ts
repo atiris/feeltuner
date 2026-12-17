@@ -1,7 +1,7 @@
 import { REDUCED_MOTION } from '../gfx/tiers';
 
 /** What leans toward the pointer: the beads of Misty's row and the feeling drops; no other control. */
-const TARGETS = '.bead, button[data-concept], button[data-finder-drop]:not(.need), button[data-drop]';
+const TARGETS = '.dock .bead, button[data-concept], button[data-finder-drop]:not(.need), button[data-drop]';
 const SKIP = '[data-magnetic="off"], :disabled, input, canvas';
 const POINTER = '(hover: hover) and (pointer: fine)';
 
