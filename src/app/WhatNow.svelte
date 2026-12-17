@@ -385,13 +385,16 @@
     </section>
   {/if}
 
-  {#key `${tab}.${child}.${active}`}
-    <SupportCards
-      result={support}
-      partnerNeed={gaps[0]}
-      {...tab === 'me' ? { onopen: opened, onhelped: helped, onleave: left, ask: asked, onanswer: answerAgain } : {}}
-    />
-  {/key}
+  <!-- The log weights the cards: shown before the history loads, the list would reorder under the reader. -->
+  {#if historyLoaded}
+    {#key `${tab}.${child}.${active}`}
+      <SupportCards
+        result={support}
+        partnerNeed={gaps[0]}
+        {...tab === 'me' ? { onopen: opened, onhelped: helped, onleave: left, ask: asked, onanswer: answerAgain } : {}}
+      />
+    {/key}
+  {/if}
   {/if}
 
   <div class="actions">

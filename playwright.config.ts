@@ -6,6 +6,8 @@ export default defineConfig({
   testDir: 'e2e',
   outputDir: 'test-results',
   reporter: 'list',
+  // WebGL pages are software-rendered here: more than four at once starve each other into timeouts.
+  workers: 4,
   // A cold start in the parallel run (several WebGL pages at once) can take over the default 5 s.
   expect: { timeout: 15_000 },
   use: { baseURL: `http://127.0.0.1:${PORT}`, serviceWorkers: 'allow' },

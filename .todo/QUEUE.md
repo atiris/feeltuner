@@ -9,5 +9,4 @@ is prose; the runner reads dependencies and slot eligibility from each plan's
 header (`Depends on:`, `Parallel: yes`, `Touches:`). A plan whose Touches overlap
 an earlier open plan waits, so independent plans sit early.
 
-- [P1] fix-checkpoint-20261217.md - 47 failing e2e on main, after 58b and the UI plans (no fixing tests of UI about to change); ends with the first green checkpoint
 

@@ -66,9 +66,16 @@ reco-log:3, smoke:6, each on both projects.
       "not stable") - `magnetic.ts` measures from the rest box. dock:73 followed the old
       composer tabs: the filter/search beads now open their sheet and close it again, and
       the beads stay on `/#/help` (Dock: beads on every route).
-- [ ] Still failing: desired:18, reco-log:3 (`[data-role="confirm"]`), smoke:6 (sk prompt
-      text) - by the rule above.
-- [ ] `npx playwright test` green on both projects.
+- [x] reco-log: app fix - What now listed the cards before the history loaded and reordered
+      them after; the cards now wait for the history. dock:73 desktop: app fix - the magnetic
+      pull flipped every frame for a pointer resting on a bead centre (rounding noise); it now
+      fades out near the centre. desired:18 and smoke:6 pass alone, they failed only under 6
+      parallel WebGL workers.
+- [x] `npx playwright test` green on both projects (126 passed); `workers: 4` in the config
+      against load timeouts.
+
+## Done - 2026-12-17
+All e2e specs, check and unit tests green. Nothing left out.
 
 ## Finish
 `npm run check`, `npm test`, `npm run e2e`, `git diff --check`; then a checkpoint commit

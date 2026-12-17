@@ -43,7 +43,8 @@ export function magnetOffset(pointer: Point, rect: Box, p: MagnetParams): Magnet
   const reach = size * p.reach;
   if (dist >= reach || dist === 0) return REST;
   const near = 1 - dist / reach;
-  const strength = near * near * (3 - 2 * near);
+  // The pull fades out over the last fifth of the size: a pointer resting on the centre has no direction, and its rounding noise would otherwise flip the pull every frame.
+  const strength = near * near * (3 - 2 * near) * Math.min(1, dist / (size * 0.2));
   const max = Math.min(6, size * 0.1) * p.pull;
   const ux = dx / dist;
   const uy = dy / dist;
