@@ -86,6 +86,10 @@ or guest session never sees it.
 
 ## Relay server (opt-in)
 
+The default relay is `https://api.feeltuner.com`; the first-run restore uses it unless the
+person switches on "own server" and types another address. An address typed without a
+scheme gets `https://`; plain `http://` is refused (only localhost is allowed, for development).
+
 A minimal relay in the private server repository: paired devices post and fetch
 end-to-end encrypted blobs (snapshots, talk requests, help calls) addressed by
 device key, and receive Web Push notifications ("Lucia wants to talk", "new state

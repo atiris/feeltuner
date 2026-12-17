@@ -33,10 +33,10 @@ Depends on: ui-3-welcome-gathering.md
   `.specify/ai-support.md`: the consent wording's points.
 
 ### Step 1 - Cards
-- [x] Who card without nav (Back only inside the restore sub-cards). Open: the "Restore from a file" button (reuse DataSettings import).
+- [x] Who card without nav (Back only inside the restore sub-cards). Open: the "Restore from a file" button; the import in DataSettings is inline and PIN-gated, extract it into a shared component first.
 - [x] Server restore form with the own-server switch and https rule (unit test for the
       address normaliser).
-- [x] AI card texts and buttons (locales, e2e). Open: `.specify/ai-support.md` consent points.
+- [x] AI card texts and buttons (locales, e2e, specs).
 - [ ] Playwright MCP 390x844 then 1440x900: who -> AI -> home; who -> restore from file
       with a fixture export; server restore card with switch off/on.
 
