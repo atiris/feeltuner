@@ -18,14 +18,13 @@
   import DropDot from './DropDot.svelte';
   import FaceDrop from './FaceDrop.svelte';
   import MistyIntro from './MistyIntro.svelte';
-  import Pond, { CLEAR_DROPS } from './Pond.svelte';
   import RelaySettings from './RelaySettings.svelte';
   import StorageSettings from './StorageSettings.svelte';
   import { storageProviders } from '../storage';
   import { backupStatus, connectedStorage } from '../storage/backup-sync';
   import { onMount } from 'svelte';
 
-  /** Misty arrives, says hello and goes home first; the rest he asks from there. The AI question only when the device can run one. */
+  /** Misty arrives, says hello, asks the language and goes home first; the rest he asks from there. The AI question only when the device can run one. */
   const STEPS = ['home', 'who', 'ai'] as const;
   let step = $state(0);
   /** A new phone restores its backup from the person's own storage instead of starting blank. */
@@ -109,7 +108,7 @@
   }
 </script>
 
-<svelte:window onkeydown={(e) => e.key === 'Escape' && closeFirstRun()} />
+<svelte:window onkeydown={(e) => e.key === 'Escape' && document.querySelectorAll('[role=dialog]').length === 1 && closeFirstRun()} />
 
 <div use:portal>
   <div class="firstrun" role="dialog" aria-modal="true" aria-label={t('firstrun.label')} data-step={STEPS[step]}>
@@ -118,9 +117,6 @@
     <MistyIntro asking={STEPS[step] === 'home'} onhome={() => (step = 1)} />
 
     {#if STEPS[step] !== 'home'}
-      <!-- The app shell is hidden while the welcome shows, so its pond floats on the bare canvas. -->
-      <div class="pond"><Pond pools={CLEAR_DROPS} testid="firstrun-pond" /></div>
-
       <div class="body">
         <div class="card">
           {#if restoring === 'storage'}
@@ -206,13 +202,6 @@
     flex-direction: column;
     padding: calc(var(--safe-top) + 3.5rem) calc(var(--safe-right) + var(--space)) calc(var(--safe-bottom) + var(--space))
       calc(var(--safe-left) + var(--space));
-  }
-  /* The lower half is open water: the clear drops can be dragged and tapped there. */
-  .pond {
-    position: absolute;
-    inset: 48% 0 calc(var(--safe-bottom) + 4.5rem);
-    display: flex;
-    flex-direction: column;
   }
   .body {
     position: relative;
@@ -416,9 +405,11 @@
     color: var(--text-dim);
     border: 0;
     background: none;
+    cursor: pointer;
+  }
+  .skip:focus-visible {
     text-decoration: underline;
     text-underline-offset: 0.2em;
-    cursor: pointer;
   }
   nav {
     position: relative;

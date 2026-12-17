@@ -4,6 +4,7 @@
   import { currentStage, field, gfx } from './stage.svelte';
   import { readSafeInsets } from './dock-state.svelte';
   import { dockPoint, type Insets, type Point } from './dock-math';
+  import LanguagePicker from './LanguagePicker.svelte';
   import { Arrival } from './misty-arrival';
   import { stepSpring, type SpringState } from '../gfx/spring';
   import { REDUCED_MOTION } from '../gfx/tiers';
@@ -11,9 +12,9 @@
 
   /**
    * Misty on the welcome: he gathers from drops in the feelings' colours in the middle of the screen,
-   * introduces himself and glides down to the bottom centre, his home, by himself (a tap
-   * sends him at once). The drop itself is the stage's glass drop; this layer only holds
-   * his touch target and bubble.
+   * introduces himself, asks the language and, on Continue, glides down to the bottom centre,
+   * his home. The drop itself is the stage's glass drop; this layer only holds his
+   * hello card.
    */
   interface Props {
     /** He is introducing himself; otherwise he just sits at home while the welcome goes on. */
@@ -23,8 +24,6 @@
   }
   let { asking, onhome }: Props = $props();
 
-  /** How long the hello stays before he goes home by himself. */
-  const HELLO_MS = 4200;
   /** A beat at home before the welcome moves on. */
   const SETTLE_MS = 450;
 
@@ -34,6 +33,7 @@
   let here = $state(false);
   /** He has left the middle; going back to the welcome's start does not ask again. */
   let placed = $state(false);
+  let languageOpen = $state(false);
   let x = $state(0);
   let y = $state(0);
 
@@ -127,13 +127,6 @@
     };
   });
 
-  // Once he has said hello, he goes home by himself.
-  $effect(() => {
-    if (!here || !asking || placed) return;
-    const timer = window.setTimeout(goHome, HELLO_MS);
-    return () => window.clearTimeout(timer);
-  });
-
   function goHome(): void {
     if (placed || !asking) return;
     placed = true;
@@ -157,9 +150,17 @@
 </script>
 
 {#if asking && here && !placed}
-  <div class="bubble" style:--x="{rest.x}px" style:--y="{rest.y - radius - 14}px" id="misty-bubble" data-testid="misty-bubble">
+  <div class="card" style:--y="{rest.y + radius + 18}px" id="misty-bubble" data-testid="misty-bubble">
     <p>{t('firstrun.misty.hello')}</p>
+    <p class="ask" data-testid="misty-language-ask">{t('firstrun.misty.language')}</p>
+    <div class="actions">
+      <button type="button" class="btn" data-testid="misty-language-change" onclick={() => (languageOpen = true)}>
+        {t('firstrun.misty.change')}
+      </button>
+      <button type="button" class="btn" data-testid="misty-continue" onclick={goHome}>{t('firstrun.misty.go')}</button>
+    </div>
   </div>
+  <LanguagePicker sheetOnly bind:open={languageOpen} />
 {/if}
 
 {#if here}
@@ -170,9 +171,8 @@
     style:--hit="{hit}px"
     aria-label={t('misty.name')}
     aria-describedby={asking && !placed ? 'misty-bubble' : undefined}
-    disabled={!asking || placed}
+    disabled
     data-testid="misty"
-    onclick={goHome}
   ></button>
 {/if}
 
@@ -196,11 +196,11 @@
     outline: 2px solid var(--c-calm);
     outline-offset: 4px;
   }
-  .bubble {
+  .card {
     position: fixed;
     top: var(--y);
-    left: var(--x);
-    transform: translate(-50%, -100%);
+    left: 50%;
+    transform: translateX(-50%);
     width: min(20rem, calc(100vw - 2rem));
     padding: 0.8rem 1rem;
     border-radius: 1.3rem;
@@ -210,11 +210,20 @@
       inset 0 1px 0 rgb(255 255 255 / 0.14),
       0 18px 40px -18px rgb(0 0 0 / 0.6);
     backdrop-filter: blur(14px);
-    pointer-events: none;
     animation: show var(--dur-base) ease both;
   }
-  .bubble p {
+  .card p {
     margin: 0;
+  }
+  .card .ask {
+    margin-top: 0.5rem;
+    font-weight: 600;
+  }
+  .actions {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-top: 0.8rem;
   }
   @keyframes show {
     from {

@@ -5,8 +5,10 @@
     label: string;
     onclose: () => void;
     children: Snippet;
+    /** Above the full-screen welcome. */
+    raised?: boolean;
   }
-  let { label, onclose, children }: Props = $props();
+  let { label, onclose, children, raised = false }: Props = $props();
 
   /** The sheet lives on the body: the app root is a stacking context below the dock. */
   function portal(node: HTMLElement): { destroy(): void } {
@@ -29,8 +31,8 @@
 <svelte:window onkeydown={(e) => e.key === 'Escape' && onclose()} />
 
 <div use:portal>
-  <div class="scrim" onpointerdown={onclose} aria-hidden="true"></div>
-  <div class="sheet" role="dialog" aria-modal="true" aria-label={label} bind:this={dialog}>
+  <div class="scrim" class:raised onpointerdown={onclose} aria-hidden="true"></div>
+  <div class="sheet" class:raised role="dialog" aria-modal="true" aria-label={label} bind:this={dialog}>
     {@render children()}
   </div>
 </div>
@@ -41,6 +43,12 @@
     inset: 0;
     z-index: 60;
     background: rgb(0 0 0 / 0.45);
+  }
+  .scrim.raised {
+    z-index: 90;
+  }
+  .sheet.raised {
+    z-index: 91;
   }
   .sheet {
     position: fixed;

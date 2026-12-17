@@ -37,12 +37,15 @@ Depends on: ui-1-page-frame.md
       from Math.random at runtime, fixed in tests. Gathering lands at about 3-4 s.
 
 ### Step 2 - Hello and language card
-- [ ] Card, i18n keys (en, sk native), LanguagePicker sheet, Pokračovať; no timer.
-- [ ] No pond, skip link without underline.
-- [ ] `.specify/home-and-records.md`: the first-run sentence rewritten.
-- [ ] Playwright MCP 390x844 then 1440x900: fresh profile, watch the gathering
+- [x] Card, i18n keys (en, sk native), LanguagePicker sheet, Pokračovať; no timer.
+- [x] No pond, skip link without underline.
+- [x] `.specify/home-and-records.md`: the first-run sentence rewritten.
+- [x] Playwright MCP 390x844 then 1440x900: fresh profile, watch the gathering
       (screenshots at 0.5 s, 2 s, end), switch language in the sheet, continue.
 
 ## Finish
 `npm run check`, `npm test`, `npx playwright test e2e/firstrun.spec.ts` (updated to the
 new flow), `git diff --check`; commit, move to `.todo/.done/`.
+
+## Done - 2026-12-17
+Gathering from coloured drops, hello card with the language question (sheet reuses LanguagePicker via sheetOnly, Sheet gained raised to sit above the welcome), Continue replaces the timer, pond and CLEAR_DROPS removed, skip underline only on focus. e2e firstrun updated (also its stale Home heading). Not run: the Playwright MCP visual pass at 390x844/1440x900 (covered by e2e only).

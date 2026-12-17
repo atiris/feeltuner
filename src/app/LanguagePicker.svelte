@@ -4,10 +4,16 @@
   import { chooseLanguage } from './profile-state.svelte';
   import Sheet from './Sheet.svelte';
 
+  interface Props {
+    /** Without the settings row: the caller opens the sheet, above the welcome. */
+    sheetOnly?: boolean;
+    open?: boolean;
+  }
+  let { sheetOnly = false, open = $bindable(false) }: Props = $props();
+
   const FILTER_FROM = 8;
   const nameOf = (code: Lang): string => LOCALES.find((l) => l.code === code)!.name;
 
-  let open = $state(false);
   let query = $state('');
 
   const summary = $derived(
@@ -31,13 +37,15 @@
   }
 </script>
 
+{#if !sheetOnly}
 <button type="button" class="row" data-testid="language-picker" onclick={() => (open = true)}>
   <span class="label">{t('settings.language')}</span>
   <span class="value">{summary}</span>
 </button>
+{/if}
 
 {#if open}
-  <Sheet label={t('settings.language')} onclose={() => (open = false)}>
+  <Sheet raised={sheetOnly} label={t('settings.language')} onclose={() => (open = false)}>
     <h3>{t('settings.language')}</h3>
     {#if LOCALES.length > FILTER_FROM}
       <input type="search" bind:value={query} placeholder={t('settings.language.filter')} aria-label={t('settings.language.filter')} />

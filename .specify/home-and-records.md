@@ -12,7 +12,8 @@ corner on desktop and drifted away from the owner's original idea; logging was o
 
 - Misty rests **horizontally centred at the bottom** (above the safe area). There is no
   left/right placement and no handedness; dragging him only wobbles him back. The
-  first run lets him gather in the middle and settle at the bottom by himself (no
+  first run lets him gather from drops in the feelings' colours in the middle, ask in which
+  language to talk (changeable in a sheet) and, on Continue, settle at the bottom (no
   "drag me to a corner" step).
 - Home is for **logging a feeling at once** (owner, 2026-12-16): the question "Ako sa
   cítiš?" is home's place in the page header (Page frame below); the page starts with

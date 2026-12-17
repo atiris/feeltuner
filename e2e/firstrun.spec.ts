@@ -1,13 +1,12 @@
 import { expect, test, type Page } from '@playwright/test';
 
-/** Misty arrives at once on a still screen; Enter on him sends him home before his hello ends. */
+/** Misty arrives at once on a still screen; Continue on his hello card sends him home. */
 async function sendHome(page: Page) {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   const welcome = page.getByRole('dialog', { name: 'Welcome' });
   await expect(welcome.getByTestId('misty')).toBeVisible();
-  await welcome.getByTestId('misty').focus();
-  await page.keyboard.press('Enter');
+  await welcome.getByTestId('misty-continue').click();
   await expect(welcome).toHaveAttribute('data-step', 'who');
   return welcome;
 }
@@ -97,12 +96,19 @@ test('first run on mobile settles Misty at the bottom centre, sets kid mode and 
   await expect(welcome.getByTestId('misty-bubble')).toContainText('I am Misty');
   await expect(page.getByTestId('home-city')).toHaveCount(0);
   await expect(page.locator('button.drop')).toHaveCount(0);
-  // After his hello he goes to the bottom centre by himself, and the welcome goes on.
+  // He asks the language first; the sheet changes it at once and the question follows.
   const { width, height } = page.viewportSize()!;
   await expect(misty).toHaveCSS('top', `${height / 2}px`);
-  await expect(welcome).toHaveAttribute('data-step', 'who', { timeout: 8000 });
+  await expect(welcome.getByTestId('misty-language-ask')).toHaveText('Can we talk in English?');
+  await welcome.getByTestId('misty-language-change').click();
+  await page.getByRole('button', { name: 'Slovenčina' }).click();
+  await expect(page.getByTestId('misty-language-ask')).toHaveText('Môžeme sa rozprávať po slovensky?');
+  await page.getByTestId('misty-language-change').click();
+  await page.getByRole('button', { name: 'English' }).click();
+  // Continue sends him to the bottom centre and the welcome goes on.
+  await welcome.getByTestId('misty-continue').click();
+  await expect(welcome).toHaveAttribute('data-step', 'who');
   await expect(misty).toHaveCSS('left', `${width / 2}px`);
-  await expect(welcome.getByTestId('firstrun-pond')).toBeVisible();
   await welcome.getByRole('button', { name: /Child/ }).click();
   await welcome.getByRole('button', { name: 'Let us begin' }).click();
   await expect(welcome).toBeHidden();
@@ -124,7 +130,7 @@ test('first run on mobile settles Misty at the bottom centre, sets kid mode and 
     .toBe(true);
 
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'Home' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /How do you feel/ })).toBeVisible();
   await expect(welcome).toBeHidden();
   const box = await page.locator('button.drop').boundingBox();
   expect(box).not.toBeNull();

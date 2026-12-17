@@ -1,5 +1,4 @@
 <script lang="ts" module>
-  import { WATER } from '../gfx/field';
   import type { Lab } from '../gfx/color';
 
   export interface PondPool {
@@ -8,9 +7,6 @@
     /** Clear background water: drawn faint and drifting (a flag, as callers proxy the list). */
     faint?: boolean;
   }
-
-  /** The empty-day pond: a few drops of clear water that slowly drift. */
-  export const CLEAR_DROPS: PondPool[] = [22, 16, 19, 14, 18].map((r) => ({ lab: WATER, r, faint: true }));
 </script>
 
 <script lang="ts">
