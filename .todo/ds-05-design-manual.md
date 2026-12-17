@@ -60,7 +60,7 @@ Design artifact: https://claude.ai/artifact/MA5BEppr2cwpuo3UwqGTNc
   e2e server while another preview of the project ran on another port.
 - [x] Artifact created (Design type, "FeelTuner design"), URL in `design-rules.md` and in
   the `Design artifact:` header of ds-10, ds-16 ... ds-21.
-- [~] Artifact section "Manual" filled: canvas.json + artboards per component, chosen
+- [ ] Artifact section "Manual" filled: canvas.json + artboards per component, chosen
   variant next to the rejected ones (after the manual rewrite). Done (artifact slug
   `a33b0a7f-38cd-4cf2-8aee-459ec4aff565`, no design system: the app's own warm-liquid
   glass look, Inter + Bricolage Grotesque): a `section` note "Manual (ds-05)" and
