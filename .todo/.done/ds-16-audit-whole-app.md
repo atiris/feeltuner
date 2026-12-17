@@ -90,8 +90,12 @@ Design artifact: https://claude.ai/artifact/MA5BEppr2cwpuo3UwqGTNc
   drops (they show a colour = a feeling family); `HelpLink` becomes the 32 px clear
   bead, not a 48 px bead next to a heading; `ds-17` now depends on `design-fix-1` so
   the area audits see the fixed app; journal filter `<select>`s left to ds-18.
-- [ ] Artifact section published.
+- [x] Artifact section published (artboard `Audit1.dc.html`, section "Audit: Whole app vs the manual (ds-16)", version 1797523106-6f9d).
 
 ## Finish
 `git diff --check`; commit with hooks (`docs(design): audit 1 whole-app`), push, move to
 `.todo/.done/`.
+
+## Done - 2026-12-17
+
+Shipped: the walk findings (step 1), two manual rules in `design-rules.md` (type: body 15 and meta 13, radii only from tokens; the page column `--page-w`) with new Inventory lines, the fix plan `design-fix-1.md` queued right after this one (ds-17 now depends on it), and the artifact section with findings, chosen fixes, rejected variants and before/after. Left out: the journal filter native selects go to ds-18 (its area); nothing new for the backlog.
