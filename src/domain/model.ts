@@ -2,7 +2,7 @@ import raw from '../content/model.json';
 import { isArea } from './area';
 import { isRegion, isSensation, type BodyMark, type BodyTrigger } from './body';
 import { scenarioFiles } from '../content/scenarios';
-import type { Circle } from './people';
+import type { BuiltinGroup } from './people';
 import type { RelationshipNeed } from './share';
 import type { Source } from './sources';
 import type { EnvChip, ValueId } from './compass';
@@ -166,8 +166,8 @@ export type Variant = (typeof VARIANTS)[number];
  * 54-63 added to `SupportInput`; the weight of each lives in one table in `support.ts`.
  */
 export interface ScenarioIntent {
-  /** Circles whose rising tension it answers. */
-  tension?: Circle[];
+  /** Groups whose rising tension it answers. */
+  tension?: BuiltinGroup[];
   /** A relationship need missed again and again lately. */
   relNeedMissed?: boolean;
   /** Energy source tags with the sign they were recorded with. */
@@ -204,7 +204,7 @@ export interface ScenarioFixture {
   audience?: SupportFor;
   /** Past entries of the last 7 days per area: `{ "work": 4 }`. */
   areasWeek?: Record<string, number>;
-  tension?: Circle[];
+  tension?: BuiltinGroup[];
   partnerNeeds?: RelationshipNeed[];
   anchorDays?: number;
   /** Calm digits of the day records, today first. */

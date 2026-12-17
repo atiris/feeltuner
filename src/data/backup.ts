@@ -2,7 +2,7 @@ import { cleanAreas, cleanOther, isPlace } from '../domain/area';
 import { cleanMarks } from '../domain/body';
 import { cleanRatings, dayEntryId, isDayArea, isDayKey } from '../domain/day';
 import { cleanAnchorRows, cleanBodyLog, cutText, isComplete, isEntryKind, type Entry, type Feeling, type KeyEvent } from '../domain/entry';
-import { cleanAtmosphere, cleanPerson, isCircle, type Person } from '../domain/people';
+import { cleanAtmosphere, cleanGroup, cleanPerson, type OwnGroup, type Person } from '../domain/people';
 import { FEATURES, GUEST_ID, OPT_IN_FEATURES, OWNER_ID, cleanNeedLines, isLockMinutes, type Feature, type Profile } from '../domain/profile';
 import { cleanOwnTags, cleanSources } from '../domain/sources';
 import { cleanNeeds, isShareLevel, type NeedsStatus } from '../domain/share';
@@ -31,8 +31,9 @@ export interface BackupData {
   profiles: Profile[];
   entries: Entry[];
   events: KeyEvent[];
-  /** The people and groups of the profiles' family and around records. */
+  /** The people and own groups of the profiles' people records. */
   people: Person[];
+  groups: OwnGroup[];
   needs: Record<string, NeedsStatus>;
   /** The weekly compass records per profile. */
   compass?: Record<string, CompassRecord[]>;
@@ -69,6 +70,7 @@ export async function collectBackup(db: Db, scope: BackupScope = {}): Promise<Ba
   const entries = (await db.getAll('entries')).filter((e) => ids.has(e.profileId));
   const events = (await db.getAll('events')).filter((e) => ids.has(e.profileId));
   const people = (await db.getAll('people')).filter((p) => ids.has(p.profileId));
+  const groups = (await db.getAll('groups')).filter((g) => ids.has(g.profileId));
   const needs: Record<string, NeedsStatus> = {};
   for (const p of profiles) {
     const status = await getNeedsStatus(db, p.id);
@@ -91,6 +93,7 @@ export async function collectBackup(db: Db, scope: BackupScope = {}): Promise<Ba
     entries,
     events,
     people,
+    groups,
     needs,
     ...(Object.keys(compass).length ? { compass } : {}),
     ...(Object.keys(reco).length ? { reco } : {}),
@@ -292,8 +295,9 @@ function cleanEntry(raw: unknown): Entry | null {
     ...(kind === 'day' ? cleanAnchorRows(raw) : {}),
     ...(kind === 'day' && cleanEnv(raw.env).length ? { env: cleanEnv(raw.env) } : {}),
     ...(sources.length ? { sources } : {}),
-    ...(isCircle(kind) && str(raw.personId) ? { personId: raw.personId } : {}),
-    ...(isCircle(kind) && Object.keys(atmosphere).length ? { atmosphere } : {}),
+    ...(kind === 'people' && str(raw.groupId) ? { groupId: raw.groupId } : {}),
+    ...(kind === 'people' && str(raw.groupId) && str(raw.personId) ? { personId: raw.personId } : {}),
+    ...(kind === 'people' && Object.keys(atmosphere).length ? { atmosphere } : {}),
     ...(num(raw.deletedAt) ? { deletedAt: raw.deletedAt } : {}),
   };
   if (!isComplete(entry)) return null;
@@ -384,6 +388,7 @@ function cleanBackup(raw: Record<string, unknown>, sealed: boolean): BackupData 
     entries: list(raw.entries).flatMap((e) => cleanEntry(e) ?? []),
     events: list(raw.events).flatMap((e) => cleanEvent(e) ?? []),
     people: list(raw.people).flatMap((p) => cleanPerson(p) ?? []),
+    groups: list(raw.groups).flatMap((g) => cleanGroup(g) ?? []),
     needs,
     ...(Object.keys(compass).length ? { compass } : {}),
     ...(Object.keys(reco).length ? { reco } : {}),
@@ -442,7 +447,7 @@ export async function mergeBackup(db: Db, data: BackupData, { fresh = false } = 
   // Private records already here keep the PIN state they were stored under.
   const ownPrivate = new Set((await db.getAll('private')).map((r) => r.profileId));
 
-  const tx = db.transaction(['profiles', 'entries', 'events', 'people', 'settings', 'private'], 'readwrite');
+  const tx = db.transaction(['profiles', 'entries', 'events', 'people', 'groups', 'settings', 'private'], 'readwrite');
   for (const rec of restore.records) {
     await tx.objectStore('private').put(rec);
     sum.added++;
@@ -465,12 +470,14 @@ export async function mergeBackup(db: Db, data: BackupData, { fresh = false } = 
     if (before) sum.updated++;
     else sum.added++;
   }
-  for (const p of data.people) {
-    const before = await tx.objectStore('people').get(p.id);
-    if (!before) sum.added++;
-    else if (stable(before) === stable(p)) sum.skipped++;
-    else sum.updated++;
-    if (!before || stable(before) !== stable(p)) await tx.objectStore('people').put(p);
+  for (const store of ['people', 'groups'] as const) {
+    for (const p of data[store]) {
+      const before = await tx.objectStore(store).get(p.id);
+      if (!before) sum.added++;
+      else if (stable(before) === stable(p)) sum.skipped++;
+      else sum.updated++;
+      if (!before || stable(before) !== stable(p)) await tx.objectStore(store).put(p);
+    }
   }
   for (const store of ['entries', 'events'] as const) {
     for (const rec of data[store]) {

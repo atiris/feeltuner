@@ -52,10 +52,10 @@ export const setActiveProfile = (db: Db, id: string): Promise<void> => setSettin
 /** Removes a profile with every entry, event, peer, received snapshot, talk message and setting it owns. */
 export async function wipeProfile(db: Db, id: string): Promise<void> {
   const tx = db.transaction(
-    ['entries', 'events', 'peers', 'snapshots', 'talks', 'people', 'private', 'settings', 'profiles'],
+    ['entries', 'events', 'peers', 'snapshots', 'talks', 'people', 'groups', 'private', 'settings', 'profiles'],
     'readwrite',
   );
-  for (const store of ['entries', 'events', 'peers', 'snapshots', 'talks', 'people', 'private'] as const) {
+  for (const store of ['entries', 'events', 'peers', 'snapshots', 'talks', 'people', 'groups', 'private'] as const) {
     for (const rec of await tx.objectStore(store).getAll()) {
       if (rec.profileId === id) await tx.objectStore(store).delete(rec.id);
     }

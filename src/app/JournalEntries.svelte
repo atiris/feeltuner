@@ -23,8 +23,8 @@
 import { conceptLabel } from './concept-label';
   import { composer, openComposer, openDayRecord } from './composer-state.svelte';
   import { shareOut } from './share-out';
-  import { ATMOSPHERE, isCircle, type Circle } from '../domain/people';
-  import { loadPeople, personName } from './people-list.svelte';
+  import { ATMOSPHERE } from '../domain/people';
+  import { groupName, loadPeople, personName } from './people-list.svelte';
   import { pourIntoDrop } from './stage.svelte';
   import { showToast } from './toast-state.svelte';
 
@@ -150,23 +150,24 @@ import { conceptLabel } from './concept-label';
   /** The life areas said for an entry, the free text standing in for "other". */
   const areaNames = (e: Entry): string =>
     (e.areas ?? []).map((a) => (a === 'other' && e.areaOther ? e.areaOther : msg(`area.${a}`))).join(', ');
-  /** A family or around record: who it is about, the scales given, the needs and the feelings. */
-  function circleParts(e: Entry, circle: Circle): string[] {
+  /** A people record: the group and person it is about, the scales given, the needs and the feelings. */
+  function peopleParts(e: Entry): string[] {
     return [
-      e.personId ? (personName(e.personId) ?? t('circle.deleted')) : msg(`circle.whole.${circle}`),
+      groupName(e.groupId) ?? t('peoplerec.groupGone'),
+      ...(e.personId ? [personName(e.personId) ?? t('peoplerec.personGone')] : []),
       ...ATMOSPHERE.flatMap((id) => (e.atmosphere?.[id] ? [`${msg(`atmosphere.${id}`)} ${e.atmosphere[id]}`] : [])),
       ...(e.needs ?? []).map((n) => msg(`need.${n}`)),
       ...e.feelings.map((f) => conceptLabel(f.conceptId)),
     ];
   }
-  /** The one line a non-feeling record shows: a day its digits, a body its energy, sleep and pain, a circle its people. */
+  /** The one line a non-feeling record shows: a day its digits, a body its energy, sleep and pain, a people record its group and person. */
   function recordSummary(e: Entry): string {
     const fill = (key: string, from: string, to: string | number): string => msg(key).replace(from, String(to));
     const parts =
       e.kind === 'day'
         ? (e.ratings ?? []).map((r) => `${msg(`day.area.${r.area}`)} ${r.value}`)
-        : isCircle(e.kind)
-          ? circleParts(e, e.kind)
+        : e.kind === 'people'
+          ? peopleParts(e)
           : [
             ...(e.energy !== undefined ? [fill('journal.record.energy', '{n}', e.energy)] : []),
             ...(e.sleepHours !== undefined ? [fill('journal.record.sleep', '{h}', e.sleepHours.toLocaleString(currentLang()))] : []),

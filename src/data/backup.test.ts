@@ -19,7 +19,7 @@ import { listIntimate, saveIntimate } from './intimate';
 import { dropKey, listDiary, saveDiary } from './private-store';
 import { diaryEntry } from '../domain/entry';
 import { setNeedsStatus } from './share';
-import { savePerson } from './people';
+import { saveGroup, savePerson } from './people';
 import { intimateEntry } from '../domain/intimate';
 import { saveProfile, setPin, unlockProfile } from './profiles';
 import { getIdentity, listPairAgain, listPeers, receive, savePeer, sealedSnapshot } from './peers';
@@ -261,17 +261,19 @@ describe('backup', () => {
     expect((await to.get('entries', day.id))?.ratings).toEqual([{ area: 'overall', value: 1 }]);
   });
 
-  it('carries people and family records with their atmosphere, and drops a wrong person id', async () => {
+  it('carries people, own groups and people records with their atmosphere, and drops a wrong person id', async () => {
     const from = await seeded();
-    await savePerson(from, { id: 'mum', profileId: OWNER_ID, name: 'Mum', circle: 'family', role: 'mother' });
-    await saveRecord(from, { ...entry('f', OWNER_ID, 3000), kind: 'family', feelings: [], personId: 'mum', atmosphere: { warmth: 4, tension: 9 } as never });
+    await savePerson(from, { id: 'mum', profileId: OWNER_ID, name: 'Mum', group: 'g1' });
+    await saveGroup(from, { id: 'g1', profileId: OWNER_ID, name: 'Choir' });
+    await saveRecord(from, { ...entry('f', OWNER_ID, 3000), kind: 'people', groupId: 'g1', feelings: [], personId: 'mum', atmosphere: { warmth: 4, tension: 9 } as never });
     const read = await readBackup(plainExport(await collectBackup(from)));
     if (!read.ok) throw new Error('unreadable');
     expect(read.data.people).toHaveLength(1);
     const to = await fresh();
     await mergeBackup(to, read.data);
     expect((await to.get('people', 'mum'))?.name).toBe('Mum');
-    expect(await to.get('entries', 'f')).toMatchObject({ kind: 'family', personId: 'mum', atmosphere: { warmth: 4 } });
+    expect((await to.get('groups', 'g1'))?.name).toBe('Choir');
+    expect(await to.get('entries', 'f')).toMatchObject({ kind: 'people', groupId: 'g1', personId: 'mum', atmosphere: { warmth: 4 } });
     expect((await to.get('entries', 'f'))?.atmosphere).not.toHaveProperty('tension');
     const only = await collectBackup(from, { profileId: 'kid' });
     expect(only.people).toEqual([]);

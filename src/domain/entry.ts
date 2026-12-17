@@ -30,7 +30,7 @@ export interface Feeling {
  * What a record is about (`.specify/home-and-records.md`, Record types). Only `mind`
  * needs a feeling; a new type is one more id here and one more row in the composer.
  */
-export const ENTRY_KINDS = ['mind', 'body', 'family', 'around', 'day'] as const;
+export const ENTRY_KINDS = ['mind', 'body', 'people', 'day'] as const;
 export type EntryKind = (typeof ENTRY_KINDS)[number];
 export const isEntryKind = (v: unknown): v is EntryKind => (ENTRY_KINDS as readonly unknown[]).includes(v);
 
@@ -45,7 +45,7 @@ export interface Entry {
   kind: EntryKind;
   /** Epoch milliseconds. */
   time: number;
-  /** At least one for `mind`; optional for `family` and `around`; none for `body` and `day`. */
+  /** At least one for `mind`; optional for `people`; none for `body` and `day`. */
   feelings: Feeling[];
   /** Curated blend of the two feelings, when they were blended and the pair is known. */
   blendId?: string;
@@ -83,9 +83,11 @@ export interface Entry {
   wins?: string[];
   /** `day`: what the person is grateful for, like `wins`. */
   gratitude?: string[];
-  /** `family` and `around`: the person or group it is about; absent for the whole circle. */
+  /** `people`: the group (built-in id or own group id) the record is about. */
+  groupId?: string;
+  /** `people`: the one person of the group it is about; absent for the whole group. */
   personId?: string;
-  /** `family` and `around`: warmth, tension, being heard and fairness, 1-5 each. */
+  /** `people`: warmth, tension, being heard and fairness, 1-5 each. */
   atmosphere?: Atmosphere;
   /** `day`: the environment chips of the day (daylight, outside, ...), one tap each. */
   env?: EnvChip[];
@@ -102,6 +104,7 @@ export const hasFeelings = (e: Pick<Entry, 'feelings'>): boolean => e.feelings.l
 export function isComplete(e: Entry): boolean {
   if (e.kind === 'mind') return hasFeelings(e);
   if (e.kind === 'day') return isDayKey(e.day) && hasOverall(e.ratings ?? []);
+  if (e.kind === 'people') return Boolean(e.groupId);
   return true;
 }
 

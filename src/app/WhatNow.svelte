@@ -7,7 +7,7 @@
   import { sourceLabel } from './source-label';
   import { listEntries, listRecords } from '../data/entries';
   import { listPartner } from '../data/partner';
-  import { risingTension, type Circle } from '../domain/people';
+  import { risingTension, type BuiltinGroup } from '../domain/people';
   import { partnerGaps } from '../domain/partner';
   import type { RelationshipNeed } from '../domain/share';
   import { cleanAreas } from '../domain/area';
@@ -53,7 +53,7 @@
 
   let current = $state<Entry | undefined>(untrack(() => entry));
   let all = $state<Entry[]>([]);
-  let rising = $state<Circle[]>([]);
+  let rising = $state<BuiltinGroup[]>([]);
   let gaps = $state<RelationshipNeed[]>([]);
   let anchorDays = $state<number>();
   /** The own anchor or win shown above the scenarios after low days; chosen by the rules only. */

@@ -11,7 +11,7 @@ import { dayRecord, SEX_AREA, type DayRating } from '../domain/day';
 import { cleanAnchorRows, moodOf, type Entry, type Feeling } from '../domain/entry';
 import { ANCHOR_ROWS, recordSkips, type AnchorRow } from '../domain/anchors';
 import { getAnchorSkips, saveAnchorSkips } from '../data/anchors';
-import { cleanAtmosphere, type Circle, type CircleLog } from '../domain/people';
+import { cleanAtmosphere, type PeopleLog } from '../domain/people';
 import { cleanNeeds } from '../domain/share';
 import { cleanEnv, type EnvChip } from '../domain/compass';
 import { cleanSources, type Source } from '../domain/sources';
@@ -53,17 +53,17 @@ export async function logBody(log: BodyLog): Promise<Entry> {
 }
 
 /**
- * Saves a family or around record: private, with the atmosphere scales, the needs and any
+ * Saves a people record: private, with the atmosphere scales, the needs and any
  * feelings. With feelings it counts like a mind entry (reward, drop mood), without them the
  * drop stays as it is. Throws when the save fails.
  */
-export async function logCircle(kind: Circle, log: CircleLog, feelings: Feeling[]): Promise<Entry> {
+export async function logPeople(log: PeopleLog, feelings: Feeling[]): Promise<Entry> {
   const atmosphere = cleanAtmosphere(log.atmosphere);
   const needs = cleanNeeds(log.needs);
   const entry: Entry = {
     id: crypto.randomUUID(),
     profileId: activeId(),
-    kind,
+    kind: 'people',
     time: Date.now(),
     feelings,
     bodyStates: [],
@@ -71,7 +71,8 @@ export async function logCircle(kind: Circle, log: CircleLog, feelings: Feeling[
     tag: '',
     note: '',
     shareLevel: 'private',
-    ...(log.personId ? { personId: log.personId } : {}),
+    ...(log.groupId ? { groupId: log.groupId } : {}),
+    ...(log.groupId && log.personId ? { personId: log.personId } : {}),
     ...(Object.keys(atmosphere).length ? { atmosphere } : {}),
     ...(needs.length ? { needs } : {}),
   };
@@ -84,7 +85,7 @@ export async function logCircle(kind: Circle, log: CircleLog, feelings: Feeling[
     await saveRecord(db, entry);
   }
   showToast({
-    message: t(`log.${kind}`),
+    message: t('log.people'),
     undo: {
       label: t('toast.undo'),
       run: async () => {

@@ -3,7 +3,7 @@ import { scenarioPaths } from '../content/scenarios';
 import { isRegion, isSensation } from './body';
 import { ENV_CHIPS, VALUES } from './compass';
 import { model, type Scenario, type ScenarioFixture } from './model';
-import { CIRCLES } from './people';
+import { GROUPS } from './people';
 import { RELATIONSHIP_NEEDS } from './share';
 import { isSign, SOURCE_TAGS } from './sources';
 import { fixtureInput, suggestScenarios } from './support';
@@ -47,7 +47,7 @@ function fileErrors(s: Scenario): string[] {
   if (typeof i !== 'object' || i === null) err('intent missing');
   else {
     for (const k of Object.keys(i)) if (!INTENT_KEYS.includes(k)) err(`unknown intent "${k}"`);
-    if (!within(i.tension, CIRCLES)) err('intent: bad tension circle');
+    if (!within(i.tension, GROUPS)) err('intent: bad tension group');
     if (!within(i.env, ENV_CHIPS)) err('intent: bad env chip');
     if (!(i.sources ?? []).every(isSource)) err('intent: bad source');
     for (const k of ['relNeedMissed', 'calmLow', 'openThoughts', 'valueLow', 'lowDays'] as const)
@@ -76,7 +76,7 @@ function fixtureErrors(fx: ScenarioFixture): string[] {
   if (!Object.values(fx.areasWeek ?? {}).every((n) => digit(n, 1, 7))) err('bad areasWeek count');
   if (fx.district !== undefined && !model.districts.some((d) => d.id === fx.district)) err('bad district');
   if (fx.audience !== undefined && !['self', 'close', 'child'].includes(fx.audience)) err('bad audience');
-  if (!within(fx.tension, CIRCLES)) err('bad tension circle');
+  if (!within(fx.tension, GROUPS)) err('bad tension group');
   if (!within(fx.partnerNeeds, RELATIONSHIP_NEEDS)) err('bad partner need');
   if (fx.anchorDays !== undefined && !digit(fx.anchorDays, 0, 14)) err('bad anchorDays');
   if (!(fx.calm ?? []).every((n) => digit(n, 0, 9)) || (fx.calm?.length ?? 0) > 7) err('bad calm digits');

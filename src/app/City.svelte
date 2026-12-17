@@ -47,7 +47,7 @@
   let events = $state.raw<KeyEvent[]>([]);
   /** The day records, for the day lines in Patterns. */
   let dayRecords = $state.raw<Entry[]>([]);
-  let circleRecords = $state.raw<Entry[]>([]);
+  let peopleRecords = $state.raw<Entry[]>([]);
   let loaded = $state(false);
   let failed = $state(false);
   let frame = $state(0);
@@ -100,7 +100,7 @@
       const [records, keyEvents] = await Promise.all([listRecords(db, activeId()), listEvents(db, activeId())]);
       entries = records.filter(hasFeelings);
       dayRecords = records.filter((e) => e.kind === 'day');
-      circleRecords = records.filter((e) => e.kind === 'family' || e.kind === 'around');
+      peopleRecords = records.filter((e) => e.kind === 'people');
       events = keyEvents;
     } catch {
       failed = true;
@@ -283,7 +283,7 @@
   {#if failed}
     <p class="note" role="alert">{t('city.error')}</p>
   {:else if view === 'stats'}
-    <Stats {entries} days={dayRecords} circles={circleRecords} sparse={sparse} />
+    <Stats {entries} days={dayRecords} circles={peopleRecords} sparse={sparse} />
   {:else}
     <div class="head" aria-live="polite">
       {#if !loaded}

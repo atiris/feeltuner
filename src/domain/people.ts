@@ -1,28 +1,32 @@
 import { cutText, type Entry } from './entry';
 
-/** The two circles of people a record can be about. */
-export const CIRCLES = ['family', 'around'] as const;
-export type Circle = (typeof CIRCLES)[number];
-export const isCircle = (v: unknown): v is Circle => (CIRCLES as readonly unknown[]).includes(v);
+/** The built-in groups of people, in the order they are offered; a profile may add its own (`OwnGroup`). */
+export const GROUPS = ['family', 'work', 'school', 'friends', 'neighbours'] as const;
+export type BuiltinGroup = (typeof GROUPS)[number];
+export const isBuiltinGroup = (v: unknown): v is BuiltinGroup => (GROUPS as readonly unknown[]).includes(v);
 
-export const FAMILY_ROLES = ['mother', 'father', 'sibling', 'child', 'grandparent', 'partnerFamily', 'other'] as const;
-export const AROUND_ROLES = ['boss', 'colleague', 'friend', 'neighbour', 'teacher', 'classmate', 'group', 'other'] as const;
-export type PersonRole = (typeof FAMILY_ROLES)[number] | (typeof AROUND_ROLES)[number];
-
-export const rolesOf = (circle: Circle): readonly PersonRole[] => (circle === 'family' ? FAMILY_ROLES : AROUND_ROLES);
+/** The built-in groups kid mode offers. */
+export const KID_GROUPS: readonly BuiltinGroup[] = ['family', 'school', 'friends'];
 
 export const PERSON_NAME_MAX = 40;
 
-/** A person or group the profile defined once; local to the profile, never shared, never sent to a model. */
+/** A group the profile added; people and records name it by id (a built-in group's id is its own name). */
+export interface OwnGroup {
+  id: string;
+  profileId: string;
+  name: string;
+}
+
+/** A person the profile defined once, under exactly one group; local to the profile, never shared, never sent to a model. */
 export interface Person {
   id: string;
   profileId: string;
   name: string;
-  circle: Circle;
-  role: PersonRole;
+  /** A built-in group id or an `OwnGroup` id. */
+  group: string;
 }
 
-/** The atmosphere scales of a family or around record, each 1-5 and optional. */
+/** The atmosphere scales of a people record, each 1-5 and optional. */
 export const ATMOSPHERE = ['warmth', 'tension', 'heard', 'fairness'] as const;
 export type AtmosphereId = (typeof ATMOSPHERE)[number];
 export type Atmosphere = Partial<Record<AtmosphereId, number>>;
@@ -40,41 +44,56 @@ export function cleanAtmosphere(raw: unknown): Atmosphere {
   return out;
 }
 
-/** A trimmed, cut name; empty when there is nothing left. */
-export const cleanPersonName = (raw: unknown): string => (typeof raw === 'string' ? cutText(raw.trim(), PERSON_NAME_MAX) : '');
+/** A trimmed, cut name of a person or group; empty when there is nothing left. */
+export const cleanName = (raw: unknown): string => (typeof raw === 'string' ? cutText(raw.trim(), PERSON_NAME_MAX) : '');
 
-/** A person with a fresh id, or null for an empty name; an unknown role falls back to `other`. */
-export function newPerson(profileId: string, name: string, circle: Circle, role: string, id: string = crypto.randomUUID()): Person | null {
-  const clean = cleanPersonName(name);
-  if (!clean) return null;
-  return { id, profileId, name: clean, circle, role: rolesOf(circle).find((r) => r === role) ?? 'other' };
+/** A person with a fresh id, or null for an empty name or group. */
+export function newPerson(profileId: string, name: string, group: string, id: string = crypto.randomUUID()): Person | null {
+  const clean = cleanName(name);
+  return clean && group ? { id, profileId, name: clean, group } : null;
 }
 
 /** A stored person in the shape the app expects, or null. */
 export function cleanPerson(raw: unknown): Person | null {
   if (typeof raw !== 'object' || raw === null) return null;
   const r = raw as Record<string, unknown>;
-  if (typeof r.id !== 'string' || typeof r.profileId !== 'string' || !isCircle(r.circle)) return null;
-  return newPerson(r.profileId, cleanPersonName(r.name), r.circle, String(r.role), r.id);
+  if (typeof r.id !== 'string' || typeof r.profileId !== 'string' || typeof r.group !== 'string') return null;
+  return newPerson(r.profileId, cleanName(r.name), r.group, r.id);
 }
 
-/** The questions of a family or around record, one at a time. */
-export const CIRCLE_STEPS = ['who', 'atmosphere', 'needs', 'feelings'] as const;
-export type CircleStep = (typeof CIRCLE_STEPS)[number];
+/** An own group with a fresh id, or null for an empty name. */
+export function newGroup(profileId: string, name: string, id: string = crypto.randomUUID()): OwnGroup | null {
+  const clean = cleanName(name);
+  return clean ? { id, profileId, name: clean } : null;
+}
 
-/** What a family or around record is being written with. */
-export interface CircleLog {
-  /** The person or group; null is the whole circle. */
+/** A stored own group in the shape the app expects, or null. */
+export function cleanGroup(raw: unknown): OwnGroup | null {
+  if (typeof raw !== 'object' || raw === null) return null;
+  const r = raw as Record<string, unknown>;
+  if (typeof r.id !== 'string' || typeof r.profileId !== 'string') return null;
+  return newGroup(r.profileId, cleanName(r.name), r.id);
+}
+
+/** The questions of a people record, one at a time. */
+export const PEOPLE_STEPS = ['who', 'atmosphere', 'needs', 'feelings'] as const;
+export type PeopleStep = (typeof PEOPLE_STEPS)[number];
+
+/** What a people record is being written with. */
+export interface PeopleLog {
+  /** The group; null until chosen. */
+  groupId: string | null;
+  /** One person of the group; null is the whole group. */
   personId: string | null;
   atmosphere: Atmosphere;
   needs: string[];
 }
 
-export const emptyCircleLog = (): CircleLog => ({ personId: null, atmosphere: {}, needs: [] });
+export const emptyPeopleLog = (): PeopleLog => ({ groupId: null, personId: null, atmosphere: {}, needs: [] });
 
-/** A circle record is worth saving once it holds a scale, a need or a feeling. */
-export const circleLogged = (log: CircleLog, feelings: number): boolean =>
-  feelings > 0 || log.needs.length > 0 || Object.keys(cleanAtmosphere(log.atmosphere)).length > 0;
+/** A people record is worth saving once it names a group and holds a scale, a need or a feeling. */
+export const peopleLogged = (log: PeopleLog, feelings: number): boolean =>
+  log.groupId !== null && (feelings > 0 || log.needs.length > 0 || Object.keys(cleanAtmosphere(log.atmosphere)).length > 0);
 
 const DAY_MS = 86_400_000;
 export const AVERAGE_DAYS = 30;
@@ -82,64 +101,71 @@ export const TREND_DAYS = 14;
 /** A person's average needs this many entries. */
 export const MIN_ENTRIES = 3;
 
-const WHOLE = '';
+interface Bucket {
+  groupId: string;
+  /** The person; null for entries about the whole group. */
+  personId: string | null;
+  /** Oldest first. */
+  list: Entry[];
+}
 
-/** Live records of the circle in the last 30 days, per person (`''` for the whole circle), oldest first. */
-function byPerson(records: readonly Entry[], circle: Circle, now: number): Map<string, Entry[]> {
+/** Live people records of the last 30 days, per group and person (or whole group). */
+function buckets(records: readonly Entry[], now: number): Bucket[] {
   const since = now - AVERAGE_DAYS * DAY_MS;
-  const out = new Map<string, Entry[]>();
+  const out = new Map<string, Bucket>();
   for (const e of [...records].sort((a, b) => a.time - b.time)) {
-    if (e.kind !== circle || e.deletedAt !== undefined || e.time < since || e.time > now) continue;
-    const key = e.personId ?? WHOLE;
-    out.set(key, [...(out.get(key) ?? []), e]);
+    if (e.kind !== 'people' || !e.groupId || e.deletedAt !== undefined || e.time < since || e.time > now) continue;
+    const key = `${e.groupId}\n${e.personId ?? ''}`;
+    const bucket = out.get(key) ?? { groupId: e.groupId, personId: e.personId ?? null, list: [] };
+    bucket.list.push(e);
+    out.set(key, bucket);
   }
-  return out;
+  return [...out.values()];
 }
 
 const mean = (xs: readonly number[]): number => xs.reduce((a, b) => a + b, 0) / xs.length;
 
 export interface PersonAverage {
-  /** The person; null for entries about the whole circle. */
+  groupId: string;
+  /** The person; null for entries about the whole group. */
   personId: string | null;
-  circle: Circle;
   entries: number;
   warmth?: number;
   tension?: number;
 }
 
-/** Per person (and per whole circle) the average warmth and tension of the last 30 days, with 3+ entries. */
+/** Per person (and per whole group) the average warmth and tension of the last 30 days, with 3+ entries. */
 export function personAverages(records: readonly Entry[], now: number): PersonAverage[] {
-  return CIRCLES.flatMap((circle) =>
-    [...byPerson(records, circle, now)].flatMap(([key, list]): PersonAverage[] => {
-      const warmth = list.flatMap((e) => e.atmosphere?.warmth ?? []);
-      const tension = list.flatMap((e) => e.atmosphere?.tension ?? []);
-      if (list.length < MIN_ENTRIES || (!warmth.length && !tension.length)) return [];
-      return [
-        {
-          personId: key === WHOLE ? null : key,
-          circle,
-          entries: list.length,
-          ...(warmth.length ? { warmth: mean(warmth) } : {}),
-          ...(tension.length ? { tension: mean(tension) } : {}),
-        },
-      ];
-    }),
-  );
+  return buckets(records, now).flatMap(({ groupId, personId, list }): PersonAverage[] => {
+    const warmth = list.flatMap((e) => e.atmosphere?.warmth ?? []);
+    const tension = list.flatMap((e) => e.atmosphere?.tension ?? []);
+    if (list.length < MIN_ENTRIES || (!warmth.length && !tension.length)) return [];
+    return [
+      {
+        groupId,
+        personId,
+        entries: list.length,
+        ...(warmth.length ? { warmth: mean(warmth) } : {}),
+        ...(tension.length ? { tension: mean(tension) } : {}),
+      },
+    ];
+  });
 }
 
 /**
- * The circles whose tension is rising: the last 3 entries of one person or group, all within
- * 14 days, are each above that person's 30-day mean. Only ids leave this function.
+ * The built-in groups whose tension is rising: the last 3 entries of one person or group,
+ * all within 14 days, are each above that person's 30-day mean. Only built-in ids leave
+ * this function, never a name or an own group.
  */
-export function risingTension(records: readonly Entry[], now: number): Circle[] {
+export function risingTension(records: readonly Entry[], now: number): BuiltinGroup[] {
   const since = now - TREND_DAYS * DAY_MS;
-  return CIRCLES.filter((circle) =>
-    [...byPerson(records, circle, now).values()].some((list) => {
-      const rated = list.filter((e) => e.atmosphere?.tension !== undefined);
-      const last = rated.slice(-3);
-      if (last.length < 3 || last[0]!.time < since) return false;
-      const avg = mean(rated.map((e) => e.atmosphere!.tension!));
-      return last.every((e) => e.atmosphere!.tension! > avg);
-    }),
-  );
+  const rising = (list: readonly Entry[]): boolean => {
+    const rated = list.filter((e) => e.atmosphere?.tension !== undefined);
+    const last = rated.slice(-3);
+    if (last.length < 3 || last[0]!.time < since) return false;
+    const avg = mean(rated.map((e) => e.atmosphere!.tension!));
+    return last.every((e) => e.atmosphere!.tension! > avg);
+  };
+  const all = buckets(records, now);
+  return GROUPS.filter((g) => all.some((b) => b.groupId === g && rising(b.list)));
 }

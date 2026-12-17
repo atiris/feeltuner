@@ -229,7 +229,7 @@ export const unpour = (list: readonly Poured[], ref: DropRef): Poured[] => list.
  * The record types the composer offers, in row order. `partner` and `intimate` are private
  * records, not entries: they live sealed in the private store.
  */
-export const RECORD_KINDS = ['mind', 'body', 'partner', 'family', 'around', 'day', 'intimate'] as const;
+export const RECORD_KINDS = ['mind', 'body', 'partner', 'people', 'day', 'intimate'] as const;
 export type RecordKind = (typeof RECORD_KINDS)[number];
 
 /** What a profile may record: kid views and the sandbox write feelings only, `partner` needs the partner switch, `intimate` needs "record sex". */

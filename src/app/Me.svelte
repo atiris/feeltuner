@@ -36,8 +36,8 @@
   import { chooseCompassDay, chooseDayArea, chooseFeature, chooseNeedLines, chooseValues, featureOn } from './profile-state.svelte';
   import { activeId, isGuest } from './session.svelte';
   import { dock } from './dock-state.svelte';
-  import { CIRCLES, PERSON_NAME_MAX, rolesOf, type Circle } from '../domain/people';
-  import { addPerson, loadPeople, people, removePerson, renamePerson } from './people-list.svelte';
+  import { GROUPS, KID_GROUPS, PERSON_NAME_MAX } from '../domain/people';
+  import { addGroup, addPerson, groupName, loadPeople, movePerson, people, removeGroup, removePerson, renameGroup, renamePerson } from './people-list.svelte';
 
   const ICONS = {
     person: 'M12 8m-3.5 0a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0M5 20c0-4 3.2-6 7-6s7 2 7 6',
@@ -49,12 +49,21 @@
     needs: 'M5 5h14v10H11l-4 4v-4H5z',
   };
 
-  let newCircle = $state<Circle>('family');
+  /** The groups of the tree: the built-in ones of the mode, then the profile's own. */
+  const groupIds = $derived([...(dock.kids ? KID_GROUPS : GROUPS), ...people.groups.map((g) => g.id)]);
+  let newGroupId = $state<string>('family');
   let newName = $state('');
-  let newRole = $state('other');
+  let newGroupName = $state('');
 
   async function addNew(): Promise<void> {
-    if (await addPerson(newName, newCircle, newRole)) newName = '';
+    if (await addPerson(newName, newGroupId)) newName = '';
+  }
+
+  async function addOwnGroup(): Promise<void> {
+    const group = await addGroup(newGroupName);
+    if (!group) return;
+    newGroupName = '';
+    newGroupId = group.id;
   }
 
   const chosenValues = $derived(cleanValues(session.profile.values));
@@ -223,31 +232,42 @@
   <details class="row glass-card" data-testid="me-people">
     <summary>{@render icon(ICONS.people)}{t('me.people')}</summary>
     <p class="muted">{t('me.people.hint')}</p>
-    {#if !people.list.length}<p class="muted">{t('me.people.empty')}</p>{/if}
-    <ul class="people">
-      {#each people.list as p (p.id)}
-        <li data-person={p.id}>
-          <input
-            aria-label={t('me.people.rename')}
-            maxlength={PERSON_NAME_MAX}
-            value={p.name}
-            onchange={(e) => void renamePerson(p, e.currentTarget.value)}
-          />
-          <span class="muted">{t(`circle.role.${p.role}` as MessageKey)}</span>
-          <button type="button" class="chip" data-role="person-delete" aria-label={`${t('me.people.delete')}: ${p.name}`} onclick={() => void removePerson(p.id)}>×</button>
+    <ul class="tree">
+      {#each groupIds as g (g)}
+        {@const own = people.groups.find((x) => x.id === g)}
+        {@const members = people.list.filter((p) => p.group === g)}
+        <li class="group" data-group={g}>
+          {#if own}
+            <input data-role="group-rename" aria-label={t('me.people.rename')} maxlength={PERSON_NAME_MAX} value={own.name} onchange={(e) => void renameGroup(own, e.currentTarget.value)} />
+            <button type="button" class="chip" data-role="group-delete" disabled={members.length > 0} title={members.length ? t('me.people.groupFull') : ''} aria-label={`${t('me.people.delete')}: ${own.name}`} onclick={() => void removeGroup(own.id)}>×</button>
+          {:else}
+            <strong>{groupName(g)}</strong>
+          {/if}
+          <ul class="people">
+            {#each members as p (p.id)}
+              <li data-person={p.id}>
+                <input aria-label={t('me.people.rename')} maxlength={PERSON_NAME_MAX} value={p.name} onchange={(e) => void renamePerson(p, e.currentTarget.value)} />
+                <select data-role="person-move" aria-label={`${t('me.people.move')}: ${p.name}`} value={p.group} onchange={(e) => void movePerson(p, e.currentTarget.value)}>
+                  {#each groupIds as target (target)}<option value={target}>{groupName(target)}</option>{/each}
+                </select>
+                <button type="button" class="chip" data-role="person-delete" aria-label={`${t('me.people.delete')}: ${p.name}`} onclick={() => void removePerson(p.id)}>×</button>
+              </li>
+            {/each}
+          </ul>
         </li>
       {/each}
     </ul>
     {#if people.list.length}<p class="muted">{t('me.people.deleteHint')}</p>{/if}
     <form class="adder" onsubmit={(e) => { e.preventDefault(); void addNew(); }}>
-      <select data-role="new-circle" aria-label={t('composer.kinds')} bind:value={newCircle} onchange={() => (newRole = 'other')}>
-        {#each CIRCLES as c (c)}<option value={c}>{t(`composer.kind.${c}` as MessageKey)}</option>{/each}
+      <select data-role="new-group" aria-label={t('peoplerec.group')} bind:value={newGroupId}>
+        {#each groupIds as g (g)}<option value={g}>{groupName(g)}</option>{/each}
       </select>
-      <input data-role="new-name" aria-label={t('circle.name')} placeholder={t('circle.name')} maxlength={PERSON_NAME_MAX} bind:value={newName} />
-      <select data-role="new-role" aria-label={t('circle.role')} bind:value={newRole}>
-        {#each rolesOf(newCircle) as r (r)}<option value={r}>{t(`circle.role.${r}` as MessageKey)}</option>{/each}
-      </select>
-      <button type="submit" class="chip" data-role="new-save" disabled={!newName.trim()}>{t('circle.save')}</button>
+      <input data-role="new-name" aria-label={t('peoplerec.name')} placeholder={t('peoplerec.name')} maxlength={PERSON_NAME_MAX} bind:value={newName} />
+      <button type="submit" class="chip" data-role="new-save" disabled={!newName.trim()}>{t('peoplerec.save')}</button>
+    </form>
+    <form class="adder" onsubmit={(e) => { e.preventDefault(); void addOwnGroup(); }}>
+      <input data-role="new-group-name" aria-label={t('me.people.newGroup')} placeholder={t('me.people.newGroup')} maxlength={PERSON_NAME_MAX} bind:value={newGroupName} />
+      <button type="submit" class="chip" data-role="new-group-save" disabled={!newGroupName.trim()}>{t('peoplerec.save')}</button>
     </form>
   </details>
 
@@ -391,11 +411,43 @@
     list-style: none;
   }
   .people li,
+  .tree {
+    margin: 0.5rem 0;
+    padding: 0;
+    list-style: none;
+  }
+  .group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    margin-bottom: 0.4rem;
+  }
+  .group > .people {
+    flex-basis: 100%;
+    margin: 0;
+  }
   .adder {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 0.4rem;
+  }
+  .tree {
+    margin: 0.5rem 0;
+    padding: 0;
+    list-style: none;
+  }
+  .group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    margin-bottom: 0.4rem;
+  }
+  .group > .people {
+    flex-basis: 100%;
+    margin: 0;
   }
   .adder {
     margin-top: 0.5rem;

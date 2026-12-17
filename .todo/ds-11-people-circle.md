@@ -29,7 +29,7 @@ Depends on: ds-10-body-page.md
   record a people entry for them, the journal shows "Práca · <name>".
 
 ### Step 1 - Domain, store, composer, management
-- [ ] Domain + DB bump + composer step + management tree; tests.
+- [x] Domain + DB bump (17, new `groups` store) + composer step + management tree; tests. Decisions: person has `group` only (roles dropped, hierarchy replaces them); records carry `groupId` + optional `personId`; group step uses chips, not ChoicePanel; `risingTension` returns built-in group ids only; composer source answers `family`/`around` of mind entries stay (they map areas); e2e `people-groups.spec.ts` (mobile + desktop) and the whole suite pass; locale prefix `peoplerec.` because `people.*` is the pairing page.
 - [ ] Playwright MCP 390x844 then 1440x900.
 
 ## Finish

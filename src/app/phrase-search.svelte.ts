@@ -26,7 +26,7 @@ export class PhraseSearch {
   private options(): PhraseOptions {
     const offered = kindsOffered();
     const kinds: PhraseKind[] = ['concept'];
-    if (offered.includes('family')) kinds.push('need');
+    if (offered.includes('people')) kinds.push('need');
     if (offered.includes('partner')) kinds.push('relneed');
     return { audience: dock.kids ? 'kid' : 'adult', kinds };
   }

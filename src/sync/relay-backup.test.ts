@@ -14,7 +14,7 @@ const VECTOR = {
   enc: '7AEzzhg7BEH4RvguqJnPV_uSEwM3qXcwcFkadIZuYpg',
 };
 
-const data: BackupData = { profiles: [], entries: [], events: [], people: [], needs: {} };
+const data: BackupData = { profiles: [], entries: [], events: [], people: [], groups: [], needs: {} };
 
 describe('relay backup keys', () => {
   it('derive the contract vectors', async () => {

@@ -14,7 +14,7 @@ import { lighterThan, pickVariant, scenarioWeight, type RecoEvent } from './reco
 
 import { cleanAreas, type AreaId } from './area';
 import { dayKeyOf, shiftDay } from './day';
-import type { Circle } from './people';
+import type { BuiltinGroup } from './people';
 import { loadHigh, type LoadSignal } from './parking';
 import type { RelationshipNeed } from './share';
 import type { Source } from './sources';
@@ -38,8 +38,8 @@ export interface SupportInput {
   now?: number;
   /** The district the person has been living in lately, when known. */
   districtId: string | null;
-  /** Circles whose tension has been rising lately (`risingTension`); never a name. */
-  risingTension?: readonly Circle[];
+  /** Groups whose tension has been rising lately (`risingTension`); never a name. */
+  risingTension?: readonly BuiltinGroup[];
   /**
    * Relationship needs missed again and again lately (`partnerGaps`), most often first. Rules
    * only: it never reaches the model prompt.

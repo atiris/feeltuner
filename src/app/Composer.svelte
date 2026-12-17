@@ -13,7 +13,7 @@
   import { getDb } from '../data/db';
   import { listEntries } from '../data/entries';
   import { wayOutOf } from '../domain/journal';
-  import { circleLogged, isCircle } from '../domain/people';
+  import { peopleLogged } from '../domain/people';
   import { dayAreasOf, hasOverall } from '../domain/day';
   import { besideMarked, BUBBLE_H, composerLayout, LABEL_W, MARKED_R, pickerRoom, pickerSlots } from './composer-math';
   import { dockPoint, type Point } from './dock-math';
@@ -31,7 +31,7 @@
     pourMarked,
   } from './composer-state.svelte';
   import { routeHref } from './routes';
-  import { logCircle, logDay, logIntimate, logPartner } from './record-log';
+  import { logPeople, logDay, logIntimate, logPartner } from './record-log';
   import { featureOn } from './profile-state.svelte';
   import { isGuest, session } from './session.svelte';
   import DiaryRecord from './kinds/DiaryRecord.svelte';
@@ -73,10 +73,9 @@
     mind: 'M12 4c3 4 5.5 7 5.5 10a5.5 5.5 0 0 1-11 0C6.5 11 9 8 12 4z',
     body: 'M12 7.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM6 10l6 1.5 6-1.5M12 11.5V15l-3 6M12 15l3 6',
     day: 'M5 6h14v14H5zM5 10h14M9 3.5V7M15 3.5V7',
-    family: 'M4 19v-6l8-7 8 7v6zM10 19v-4h4v4',
+    people: 'M8 9m-2.5 0a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0M16.5 9.5m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0M3.5 19c0-3 2.2-4.5 4.5-4.5s4.5 1.5 4.5 4.5M14 15c.8-.4 1.6-.5 2.5-.5 2 0 4 1.2 4 4.5',
     partner: 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10z',
     intimate: 'M15 4a8 8 0 1 0 5 12A7 7 0 0 1 15 4z',
-    around: 'M8 9m-2.5 0a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0M16.5 9.5m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0M3.5 19c0-3 2.2-4.5 4.5-4.5s4.5 1.5 4.5 4.5M14 15c.8-.4 1.6-.5 2.5-.5 2 0 4 1.2 4 4.5',
   };
   const DIARY_ICON = 'M6 3.5h10.5a1.5 1.5 0 0 1 1.5 1.5v14.5a1 1 0 0 1-1 1H6zM9 3.5v17M12 8h3.5M12 11h3.5';
 
@@ -100,10 +99,10 @@
     if (stored) closeComposer();
     else void tick().then(() => root?.querySelector<HTMLElement>('[data-kind="diary"]')?.focus());
   }
-  const circleKind = $derived(isCircle(composer.kind) ? composer.kind : null);
-  /** Body, day, family and around records hide the feeling picker: their own controls sit above Misty (a circle record's feelings step brings the picker back). */
+  const peopleKind = $derived(composer.kind === 'people');
+  /** Body, day and people records hide the feeling picker: their own controls sit above Misty (a people record's feelings step brings the picker back). */
   const feelingKind = $derived(
-    composer.kind === 'mind' || (circleKind !== null && composer.circle.picking) || (composer.kind === 'partner' && composer.partner.picking),
+    composer.kind === 'mind' || (peopleKind && composer.people.picking) || (composer.kind === 'partner' && composer.partner.picking),
   );
   const dayAreas = $derived(dayAreasOf(session.profile.dayAreas, featureOn('sex')));
 
@@ -111,7 +110,7 @@
     // The body record has its own page; the composer's history entry becomes it.
     if (kind === 'body') return location.replace(routeHref('body'));
     composer.kind = kind;
-    composer.circle.picking = false;
+    composer.people.picking = false;
     composer.partner.picking = false;
     composer.panel = null;
     mark(null);
@@ -208,9 +207,9 @@
   /** What Misty says above him at this step; the poured feelings and context ride along as chips. */
   const says = $derived.by((): { say: string; ask?: string; tag?: string; chips?: string[] } => {
     const tag = composer.sandbox ? t('composer.sandbox') : '';
-    if (circleKind && !composer.circle.picking) {
-      const step = composer.circle.step;
-      return { say: msg(step === 'who' ? `composer.say.circle.who.${circleKind}` : `composer.say.circle.${step}`) };
+    if (peopleKind && !composer.people.picking) {
+      const step = composer.people.step;
+      return { say: msg(`composer.say.people.${step}`) };
     }
     if (composer.kind === 'partner' && !composer.partner.picking) return { say: msg(`composer.say.partner.${composer.partner.step}`) };
     if (composer.kind === 'intimate') return { say: t('composer.say.intimate') };
@@ -513,8 +512,8 @@
   const canSave = $derived(
     composer.kind === 'day'
       ? hasOverall(composer.day.ratings)
-      : circleKind
-        ? circleLogged(composer.circle, entryParts(composer.poured).feelings.length)
+      : peopleKind
+        ? peopleLogged(composer.people, entryParts(composer.poured).feelings.length)
         : composer.kind === 'partner'
           ? partnerLogged(composer.partner)
           : composer.kind === 'intimate'
@@ -527,7 +526,7 @@
     saving = true;
     error = false;
     try {
-      if (circleKind) await logCircle(circleKind, $state.snapshot(composer.circle), entryParts(composer.poured).feelings);
+      if (peopleKind) await logPeople($state.snapshot(composer.people), entryParts(composer.poured).feelings);
       else if (composer.kind === 'partner') await logPartner({ ...$state.snapshot(composer.partner), feelings: entryParts(composer.poured).feelings });
       else if (composer.kind === 'intimate') await logIntimate($state.snapshot(composer.intimate));
       else {
@@ -755,8 +754,8 @@
         style:--top="{geo.mixer.top}px"
         style:--bottom="{composer.screen.vh - (geo.bubble.bottom - BUBBLE_H)}px"
       >
-        {#if circleKind}
-          <PeopleRecord circle={circleKind} />
+        {#if peopleKind}
+          <PeopleRecord />
         {:else if composer.kind === 'partner'}
           <PartnerRecord />
         {:else if composer.kind === 'intimate'}

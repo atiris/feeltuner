@@ -3,13 +3,13 @@ import { parseCompass, type CompassRecord } from '../domain/compass';
 import type { Entry, KeyEvent } from '../domain/entry';
 import { OWNER_ID, type Profile } from '../domain/profile';
 import type { PrivateRecord } from './private-store';
-import type { Person } from '../domain/people';
+import type { OwnGroup, Person } from '../domain/people';
 import type { Peer, ReceivedSnapshot } from './peers';
 import type { TalkMessage } from './talks';
 import type { TokenRecord } from '../storage/oauth';
 
 export const DB_NAME = 'feeltuner';
-export const DB_VERSION = 16;
+export const DB_VERSION = 17;
 
 export interface SettingRecord {
   key: string;
@@ -29,8 +29,10 @@ export interface FeelTunerDB extends DBSchema {
   snapshots: { key: string; value: ReceivedSnapshot };
   /** Talk requests, answers and help calls with paired people, both directions. */
   talks: { key: string; value: TalkMessage };
-  /** People and groups a profile defined for its family and around records; local only. */
+  /** People a profile defined under its groups, for its people records; local only. */
   people: { key: string; value: Person };
+  /** The groups a profile added to the built-in ones; local only. */
+  groups: { key: string; value: OwnGroup };
   /** The device owner's own cloud storage connections, keyed by provider; never in a backup or export. */
   storage: { key: string; value: TokenRecord };
 }
@@ -52,6 +54,7 @@ function recreate(db: Db, tx: Upgrade): void {
   db.createObjectStore('snapshots', { keyPath: 'id' });
   db.createObjectStore('talks', { keyPath: 'id' });
   db.createObjectStore('people', { keyPath: 'id' });
+  db.createObjectStore('groups', { keyPath: 'id' });
   db.createObjectStore('storage', { keyPath: 'provider' });
   void tx.objectStore('profiles').put({ id: OWNER_ID, name: '', kind: 'owner', hue: 200, level: 'full', createdAt: Date.now() });
 }

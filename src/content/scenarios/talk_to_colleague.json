@@ -4,7 +4,7 @@
   "for": "self",
   "intent": {
     "tension": [
-      "around"
+      "work"
     ]
   },
   "triggers": {
@@ -44,7 +44,7 @@
           "work"
         ],
         "tension": [
-          "around"
+          "work"
         ]
       }
     ],

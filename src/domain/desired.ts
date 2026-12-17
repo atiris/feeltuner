@@ -139,7 +139,7 @@ function itemsOn(day: string, records: readonly Entry[], reco: readonly RecoEven
     for (const s of e.sources ?? []) if (s.sign === '+') items.add(`source:${s.tag}`);
     for (const c of e.env ?? []) items.add(`env:${c}`);
     if (e.kind === 'day' && (e.anchor || e.wins?.length || e.gratitude?.length)) items.add('anchor:anchor');
-    if ((e.kind === 'family' || e.kind === 'around') && (e.atmosphere?.warmth ?? 0) >= WARMTH_MET) items.add('people:people');
+    if (e.kind === 'people' && (e.atmosphere?.warmth ?? 0) >= WARMTH_MET) items.add('people:people');
   }
   for (const r of reco)
     // Only the app's own scenarios: an imported log may carry any id.

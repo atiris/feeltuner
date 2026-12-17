@@ -17,7 +17,7 @@ import {
   type SourceId,
 } from '../domain/composer';
 import { cleanRatings, dayKeyOf, type DayArea, type DayRating } from '../domain/day';
-import { emptyCircleLog, isCircle, type CircleLog, type CircleStep } from '../domain/people';
+import { emptyPeopleLog, type PeopleLog, type PeopleStep } from '../domain/people';
 import type { PhraseRef } from '../domain/phrase-match';
 import { RELATIONSHIP_NEEDS_MAX, type RelationshipNeed } from '../domain/share';
 import { emptyIntimateLog, type IntimateLog } from '../domain/intimate';
@@ -69,7 +69,7 @@ export const composer = $state<{
   /** The day being rated: its date, its digits so far, the area whose note is open. */
   day: DayState;
   /** The family or around record being written; `picking` shows the feeling picker in its place. */
-  circle: CircleLog & { picking: boolean; step: CircleStep };
+  people: PeopleLog & { picking: boolean; step: PeopleStep };
   /** The partner record being written; `picking` shows the feeling picker in its place. */
   partner: PartnerLog & { picking: boolean; step: PartnerStep };
   /** The intimate record being written. */
@@ -90,7 +90,7 @@ export const composer = $state<{
   found: [],
   filter: [],
   day: emptyDay(''),
-  circle: { ...emptyCircleLog(), picking: false, step: 'who' as CircleStep },
+  people: { ...emptyPeopleLog(), picking: false, step: 'who' as PeopleStep },
   partner: { ...emptyPartnerLog(), picking: false, step: 'miss' as PartnerStep },
   intimate: emptyIntimateLog(),
   screen: { vw: 0, vh: 0, safe: { top: 0, right: 0, bottom: 0, left: 0 } },
@@ -144,7 +144,7 @@ const fresh = () => ({
   found: [],
   filter: [],
   day: emptyDay(dayKeyOf(Date.now())),
-  circle: { ...emptyCircleLog(), picking: false, step: 'who' as CircleStep },
+  people: { ...emptyPeopleLog(), picking: false, step: 'who' as PeopleStep },
   partner: { ...emptyPartnerLog(), picking: false, step: 'miss' as PartnerStep },
   intimate: emptyIntimateLog(),
 });
@@ -167,14 +167,14 @@ export function showFound(ids: string[]): void {
 /** A found feeling is marked in the picker, the other found feelings beside it; the composer is already open. */
 export function placeFound(ids: string[]): void {
   if (composer.kind === 'partner') composer.partner.picking = true;
-  else if (isCircle(composer.kind)) composer.circle.picking = true;
+  else if (composer.kind === 'people') composer.people.picking = true;
   else composer.kind = 'mind';
   composer.filter = [];
   composer.found = ids;
   mark({ kind: 'concept', id: ids[0]! });
 }
 
-/** A relationship need opens the partner record with it in "what I miss"; a general need opens the family record with it. */
+/** A relationship need opens the partner record with it in "what I miss"; a general need opens the people record with it. */
 export function placeNeed(r: PhraseRef): void {
   if (r.kind === 'relneed') {
     const id = r.id as RelationshipNeed;
@@ -186,9 +186,9 @@ export function placeNeed(r: PhraseRef): void {
     });
     composer.kind = 'partner';
   } else {
-    const needs = composer.circle.needs;
-    Object.assign(composer.circle, { picking: false, step: 'needs', needs: needs.includes(r.id) ? needs : [...needs, r.id] });
-    composer.kind = 'family';
+    const needs = composer.people.needs;
+    Object.assign(composer.people, { picking: false, step: 'needs', needs: needs.includes(r.id) ? needs : [...needs, r.id] });
+    composer.kind = 'people';
   }
   mark(null);
 }

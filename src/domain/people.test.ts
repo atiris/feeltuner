@@ -1,16 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import type { Entry } from './entry';
-import { cleanAtmosphere, cleanPerson, newPerson, personAverages, risingTension, type Circle } from './people';
+import { cleanAtmosphere, cleanPerson, newPerson, GROUPS, KID_GROUPS, newGroup, personAverages, risingTension } from './people';
 import { suggestScenarios, type SupportInput } from './support';
 
 const NOW = new Date(2026, 11, 16, 12).getTime();
 const DAY = 86_400_000;
 
-function rec(kind: Circle, daysAgo: number, atmosphere: Entry['atmosphere'], personId?: string): Entry {
+function rec(groupId: string, daysAgo: number, atmosphere: Entry['atmosphere'], personId?: string): Entry {
   return {
-    id: `${kind}-${daysAgo}-${personId ?? ''}-${Math.random()}`,
+    id: `${groupId}-${daysAgo}-${personId ?? ''}-${Math.random()}`,
     profileId: 'owner',
-    kind,
+    kind: 'people',
+    groupId,
     time: NOW - daysAgo * DAY,
     feelings: [],
     bodyStates: [],
@@ -24,12 +25,16 @@ function rec(kind: Circle, daysAgo: number, atmosphere: Entry['atmosphere'], per
 }
 
 describe('people', () => {
-  it('trims and cuts names, rejects empty ones and unknown roles fall back to other', () => {
-    expect(newPerson('owner', '   ', 'family', 'mother')).toBeNull();
-    expect(newPerson('owner', 'x'.repeat(60), 'family', 'mother')?.name).toHaveLength(40);
-    expect(newPerson('owner', 'Mum', 'family', 'boss')?.role).toBe('other');
-    expect(newPerson('owner', 'Ann', 'around', 'colleague', 'p1')).toEqual({ id: 'p1', profileId: 'owner', name: 'Ann', circle: 'around', role: 'colleague' });
-    expect(cleanPerson({ id: 'p', profileId: 'owner', name: 'Dad', circle: 'nope', role: 'father' })).toBeNull();
+  it('trims and cuts names, rejects an empty name or group; groups are built-in or own', () => {
+    expect(newPerson('owner', '   ', 'family')).toBeNull();
+    expect(newPerson('owner', 'Ann', '')).toBeNull();
+    expect(newPerson('owner', 'x'.repeat(60), 'family')?.name).toHaveLength(40);
+    expect(newPerson('owner', 'Ann', 'work', 'p1')).toEqual({ id: 'p1', profileId: 'owner', name: 'Ann', group: 'work' });
+    expect(cleanPerson({ id: 'p', profileId: 'owner', name: 'Dad', group: 3 })).toBeNull();
+    expect(newGroup('owner', '  Choir ', 'g1')).toEqual({ id: 'g1', profileId: 'owner', name: 'Choir' });
+    expect(newGroup('owner', ' ')).toBeNull();
+    expect(GROUPS).toContain('work');
+    expect(KID_GROUPS.every((g) => GROUPS.includes(g))).toBe(true);
   });
 
   it('keeps only valid atmosphere scales', () => {
@@ -45,13 +50,13 @@ describe('people', () => {
       rec('family', 3, { warmth: 5 }, 'dad'),
       rec('family', 45, { warmth: 1 }, 'mum'),
     ];
-    expect(personAverages(records, NOW)).toEqual([{ personId: 'mum', circle: 'family', entries: 3, warmth: 3, tension: 3 }]);
+    expect(personAverages(records, NOW)).toEqual([{ groupId: 'family', personId: 'mum', entries: 3, warmth: 3, tension: 3 }]);
   });
 
   it('flags rising tension when the last 3 entries of one person are above their mean', () => {
-    const calm = [rec('around', 25, { tension: 1 }, 'boss'), rec('around', 20, { tension: 1 }, 'boss'), rec('around', 15, { tension: 2 }, 'boss')];
-    const up = [rec('around', 6, { tension: 4 }, 'boss'), rec('around', 3, { tension: 4 }, 'boss'), rec('around', 1, { tension: 5 }, 'boss')];
-    expect(risingTension([...calm, ...up], NOW)).toEqual(['around']);
+    const calm = [rec('work', 25, { tension: 1 }, 'boss'), rec('work', 20, { tension: 1 }, 'boss'), rec('work', 15, { tension: 2 }, 'boss')];
+    const up = [rec('work', 6, { tension: 4 }, 'boss'), rec('work', 3, { tension: 4 }, 'boss'), rec('work', 1, { tension: 5 }, 'boss')];
+    expect(risingTension([...calm, ...up], NOW)).toEqual(['work']);
     expect(risingTension(calm, NOW)).toEqual([]);
     // Three flat entries are not above their own mean; old ones are not "lately".
     expect(risingTension(up.map((e) => ({ ...e, atmosphere: { tension: 3 } })), NOW)).toEqual([]);
@@ -70,7 +75,7 @@ describe('people', () => {
     };
     const work = (i: SupportInput) => suggestScenarios(i).scenarioIds.includes('talk_to_colleague');
     expect(work(input)).toBe(false);
-    const result = suggestScenarios({ ...input, risingTension: ['around'] });
+    const result = suggestScenarios({ ...input, risingTension: ['work'] });
     expect(result.scenarioIds).toContain('talk_to_colleague');
     expect(result.reasonCodes[result.scenarioIds.indexOf('talk_to_colleague')]).toBe('area');
     expect(suggestScenarios({ ...input, risingTension: ['family'] }).scenarioIds).not.toContain('talk_to_colleague');

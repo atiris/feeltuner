@@ -27,7 +27,7 @@
 </script>
 
 <div class="record" data-role="partner-record">
-  <div class="steps" role="tablist" aria-label={t('circle.steps')}>
+  <div class="steps" role="tablist" aria-label={t('peoplerec.steps')}>
     {#each STEPS as s (s)}
       <button type="button" role="tab" class="chip step" class:done={done(s)} data-step={s} aria-selected={step === s} onclick={() => (composer.partner.step = s)}>
         {msg(`partner.step.${s}`)}
@@ -51,13 +51,13 @@
       </div>
     {:else}
       <button type="button" class="chip" data-role="partner-feelings" onclick={() => (composer.partner.picking = true)}>
-        {composer.poured.length ? t('circle.feelings.count').replace('{n}', String(composer.poured.length)) : t('circle.feelings.add')}
+        {composer.poured.length ? t('peoplerec.feelings.count').replace('{n}', String(composer.poured.length)) : t('peoplerec.feelings.add')}
       </button>
     {/if}
   </div>
 
   {#if at < STEPS.length - 1}
-    <button type="button" class="btn next" data-role="partner-next" onclick={() => (composer.partner.step = STEPS[at + 1]!)}>{t('circle.next')}</button>
+    <button type="button" class="btn next" data-role="partner-next" onclick={() => (composer.partner.step = STEPS[at + 1]!)}>{t('peoplerec.next')}</button>
   {/if}
 </div>
 

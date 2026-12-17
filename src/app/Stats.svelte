@@ -19,7 +19,7 @@
   import { dock } from './dock-state.svelte';
   import { areaStats, conceptTagTable, familyShares, intensityTrend, topConcepts, type Bucket } from '../domain/stats';
   import { personAverages } from '../domain/people';
-  import { loadPeople, personName } from './people-list.svelte';
+  import { groupName, loadPeople, personName } from './people-list.svelte';
   import { DAY_VALUE_MAX, dayKeyOf, dayLines, shiftDay } from '../domain/day';
   import { conceptCss } from './drop-style';
   import { currentLang, t, type MessageKey } from './i18n.svelte';
@@ -29,7 +29,7 @@
     entries: Entry[];
     /** The day records, for a line per rated area. */
     days: Entry[];
-    /** The family and around records, for the per person averages. */
+    /** The people records, for the per person averages. */
     circles: Entry[];
     /** Too few entries for patterns: show an invitation instead. */
     sparse: boolean;
@@ -224,13 +224,13 @@
     }));
   });
   const maxTop =$derived(Math.max(1, ...top.map((c) => c.count)));
-  /** Per person (or whole circle) the 30-day warmth and tension, once there are enough records. */
+  /** Per person (or whole group) the 30-day warmth and tension, once there are enough records. */
   const peopleRows = $derived(
     personAverages(circles, Date.now()).map((a) => {
       const one = (v: number | undefined): string => (v === undefined ? '–' : v.toLocaleString(currentLang(), { maximumFractionDigits: 1 }));
       return {
-        key: `${a.circle}:${a.personId ?? ''}`,
-        name: a.personId === null ? msg(`circle.whole.${a.circle}`) : (personName(a.personId) ?? t('circle.deleted')),
+        key: `${a.groupId}:${a.personId ?? ''}`,
+        name: [groupName(a.groupId) ?? t('peoplerec.groupGone'), ...(a.personId === null ? [] : [personName(a.personId) ?? t('peoplerec.personGone')])].join(' · '),
         warmth: one(a.warmth),
         tension: one(a.tension),
       };
