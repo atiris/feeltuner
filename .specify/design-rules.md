@@ -82,10 +82,10 @@ rating as digits, the language list as its own panel).
   Page frame).
 - Tabs are a segmented pill track, never underlined text.
 
-## Design artifact
+## Design artifacts
 
-The chained Design artifact on claude.ai shows the manual and every audited area
-(a section per area, one new version per design plan). The repository stays the source
-of truth: this file and the plans hold every decision; the artifact shows them, with the
-rejected variants next to the chosen one. The first design plan records the slug and
-URL here.
+Each design plan (run with the `/design` skill) creates its own Design artifact on
+claude.ai for the owner to review after the queue ran: the manual, the body page and
+each audited area, with the rejected variants next to the chosen one. The repository
+stays the source of truth: this file and the plans hold every decision; the artifacts
+show them. Each plan adds one line here: `- <title> - <URL> (<plan>, <date>)`.

@@ -9,9 +9,9 @@ and a note; saving creates a body record in the journal - one clear page. Spec:
 Depends on: ds-09-filter-groups.md
 
 ## Decisions
-- Design work goes through the `claude-artifacts` MCP: `guide` with intent `design`, then
-  follow its answer (the Design canvas type; the manual's artifact uses the Design System
-  type). The `design` skill cannot be invoked by a session (`disable-model-invocation`).
+- The design step is tagged `[design]`: the runner opens its session with `/design`, so
+  the skill is loaded. It creates a NEW Design artifact for this plan (never republish
+  another plan's); add its title and URL to `.specify/design-rules.md` `## Design artifacts`.
 - The prototype is outside the repo: its root `index.html` is the latest of v01-v04
   (read it and `preview.png`). Copy only the chosen figure (SVG) into
   `src/assets/body/`; its code is rewritten in the app's components, not pasted.
@@ -33,11 +33,10 @@ Depends on: ds-09-filter-groups.md
 - Old body UI (`kinds/BodyRecord.svelte`, `BodyMap.svelte`, `BodyAfter.svelte` where
   only it uses them) is deleted; the journal still renders body records
   (`BodyFigure.svelte`).
-- Artifact: add section "Body page" to the chained artifact (`design-rules.md`
-  `## Design artifact`; create it if no slug is recorded): the chosen layout at 390 and
+- Artifact (the `/design` one), "FeelTuner body page": the chosen layout at 390 and
   1440 and the rejected variants. MCP missing: `[~]` with the reason, one backlog line.
 
-### Step 1 - Design the page [opus]
+### Step 1 - Design the page [opus] [design]
 - [ ] Read the prototype, design two or three layouts, pick one; write the decisions
       into this plan's Step 2 bullets and the spec's Body page section; artifact.
 

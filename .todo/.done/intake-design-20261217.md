@@ -225,6 +225,6 @@ artifact). Where each sentence of the request landed:
 - the design plan chain with fix plans and artifacts -> ds-05, ds-10, ds-16..ds-21
   (design-fix-1..6 written by the audits); README with scenarios and articles -> ds-15;
   Misty tap -> `/new` with the page header -> ds-04
-- Nothing dropped. The `design` skill has `disable-model-invocation` (tried 2026-12-17),
-  so every design step uses the `claude-artifacts` `guide` (intent `design`) directly
-  (Design and Design System types, both creatable).
+- Nothing dropped. The `design` skill is user-only (`disable-model-invocation`); tested
+  2026-12-17: an interactive session whose first message is `/design ...` loads it as if typed (`-p` does not), so design steps carry `[design]` and the runner starts them so;
+  `/design` always makes a NEW artifact, so each design plan has its own.
