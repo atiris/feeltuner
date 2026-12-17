@@ -14,6 +14,8 @@
 import { conceptLabel } from './concept-label';
   import { shareFields, type ShareLevel } from '../domain/share';
   import NeedChips from './NeedChips.svelte';
+  import GlassBead from './GlassBead.svelte';
+  import Scale from './Scale.svelte';
   import Sheet from './Sheet.svelte';
   import { isGuest } from './session.svelte';
   import ShareLevelPicker from './ShareLevelPicker.svelte';
@@ -96,7 +98,7 @@ import { conceptLabel } from './concept-label';
   }
 </script>
 
-<Sheet label={t('entry.title')} {onclose}>
+<Sheet label={t('entry.title')} title={t('entry.title')} {onclose}>
   <form
     onsubmit={(e) => {
       e.preventDefault();
@@ -112,22 +114,19 @@ import { conceptLabel } from './concept-label';
         <li>
           <DropDot concepts={[f.conceptId]} size={dotSize(f.intensity, 24, 44)} />
           <span class="name">{conceptLabel(f.conceptId)}</span>
-          <input
-            type="range"
-            min="1"
-            max="5"
-            step="1"
+          <Scale
+            bare
             bind:value={f.intensity}
-            aria-label={`${t('entry.strength')}: ${conceptLabel(f.conceptId)}`}
+            label={`${t('entry.strength')}: ${conceptLabel(f.conceptId)}`}
+            format={(v) => `${v}/5`}
           />
-          <span class="num">{f.intensity}/5</span>
-          <button
-            type="button"
-            class="x"
+          <GlassBead
+            label={`${t('entry.remove')}: ${conceptLabel(f.conceptId)}`}
             disabled={feelings.length === 1}
-            aria-label={`${t('entry.remove')}: ${conceptLabel(f.conceptId)}`}
-            onclick={() => feelings.splice(i, 1)}>×</button
+            onclick={() => feelings.splice(i, 1)}
           >
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17" /></svg>
+          </GlassBead>
         </li>
       {/each}
     </ul>
@@ -176,11 +175,10 @@ import { conceptLabel } from './concept-label';
       </fieldset>
     {/if}
     <div class="actions">
-      <button type="submit" class="btn">{t('entry.save')}</button>
+      <button type="submit" class="btn primary">{t('entry.save')}</button>
       <button type="button" class="btn" onclick={onwhatnow}>{t('whatnow.open')}</button>
       <button type="button" class="btn" onclick={onpin}>{pinned ? t('entry.pinned') : t('entry.pin')}</button>
-      <button type="button" class="btn danger" onclick={ondelete}>{t('entry.delete')}</button>
-      <button type="button" class="btn" onclick={onclose}>{t('entry.close')}</button>
+      <button type="button" class="btn" onclick={ondelete}>{t('entry.delete')}</button>
     </div>
   </form>
 </Sheet>
@@ -201,7 +199,7 @@ import { conceptLabel } from './concept-label';
   }
   li {
     display: grid;
-    grid-template-columns: 2.75rem minmax(4rem, 7rem) 1fr 2.4rem 2.5rem;
+    grid-template-columns: 2.75rem minmax(4rem, 7rem) 1fr var(--bead);
     align-items: center;
     gap: 0.5rem;
   }
@@ -216,39 +214,15 @@ import { conceptLabel } from './concept-label';
   legend {
     padding: 0;
     margin-bottom: 0.4rem;
-    font-size: var(--fs-0);
+    font-size: var(--fs-meta);
     color: var(--text-dim);
   }
   .by {
     margin: 0;
     color: var(--text-dim);
-    font-size: var(--fs-0);
+    font-size: var(--fs-meta);
   }
   .name {
     overflow-wrap: anywhere;
-  }
-  .num {
-    color: var(--text-dim);
-    font-variant-numeric: tabular-nums;
-    font-size: var(--fs-0);
-  }
-  .x {
-    font: inherit;
-    font-size: 1.3rem;
-    color: var(--text);
-    width: 2.75rem;
-    height: 2.75rem;
-    border-radius: 50%;
-    border: 1px solid rgb(255 255 255 / 0.2);
-    background: transparent;
-    cursor: pointer;
-  }
-  .x:disabled {
-    opacity: 0.35;
-    cursor: default;
-  }
-  input[type='range'] {
-    width: 100%;
-    min-width: 0;
   }
 </style>

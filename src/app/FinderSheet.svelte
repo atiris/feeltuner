@@ -8,7 +8,7 @@
   import { finderWords } from './phrase-search.svelte';
   import { finderIds } from './finder-ids';
   import ChipGroup from './ChipGroup.svelte';
-  import GlassBead from './GlassBead.svelte';
+  import SearchPill from './SearchPill.svelte';
 
   /**
    * The floating sheet docked right above the bead row (design-rules sheet): the filter
@@ -92,35 +92,14 @@
       />
     {/each}
   {:else}
-    <svg class="lens" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4 4" /></svg>
-    <input
-      class="phrase"
-      type="search"
+    <SearchPill
       data-role="phrase"
       maxlength={PHRASE_MAX}
-      autocomplete="off"
-      spellcheck="false"
-      aria-label={t('composer.search.phrase')}
-      placeholder={t('composer.search.phrase')}
-      bind:this={field}
+      label={t('composer.search.phrase')}
+      bind:el={field}
       bind:value={finderWords.phrase}
       oninput={() => finderWords.run()}
     />
-    {#if finderWords.phrase}
-      <span class="clear-hit">
-        <GlassBead
-          label={t('choice.clear')}
-          style="width: 32px; height: 32px"
-          onclick={() => {
-            finderWords.phrase = '';
-            finderWords.run();
-            field?.focus();
-          }}
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17" /></svg>
-        </GlassBead>
-      </span>
-    {/if}
   {/if}
 </div>
 
@@ -161,46 +140,6 @@
     backdrop-filter: none;
     box-shadow: none;
     overflow: visible;
-  }
-  .lens {
-    position: absolute;
-    left: var(--s-4);
-    top: 14px;
-    width: 20px;
-    height: 20px;
-    fill: none;
-    stroke: var(--text-dim);
-    stroke-width: 2;
-    stroke-linecap: round;
-    pointer-events: none;
-  }
-  .phrase {
-    width: 100%;
-    height: var(--tap);
-    padding: 0 calc(var(--tap) - 4px) 0 calc(var(--s-4) + 28px);
-    font: inherit;
-    font-size: var(--fs-body);
-    color: var(--text);
-    border-radius: 999px;
-    border: 1px solid var(--glass-line);
-    background: var(--glass-fill);
-    backdrop-filter: blur(10px);
-    appearance: none;
-  }
-  .phrase::placeholder {
-    color: var(--text-dim);
-  }
-  .phrase::-webkit-search-cancel-button {
-    display: none;
-  }
-  .clear-hit {
-    position: absolute;
-    right: 0;
-    top: 0;
-    width: var(--tap);
-    height: var(--tap);
-    display: grid;
-    place-items: center;
   }
   .count {
     margin: 0;

@@ -46,7 +46,7 @@
     new Date(`${day}T12:00`).toLocaleDateString(currentLang(), { day: 'numeric', month: 'long', ...(day.slice(0, 4) === dayKeyOf(Date.now()).slice(0, 4) ? {} : { year: 'numeric' }) });
 </script>
 
-<details class="shelf glass-card" data-testid="anchor-shelf">
+<details class="shelf glass-card fold" data-testid="anchor-shelf">
   <summary>{t('journal.anchors.title')}{items.length ? ` (${items.length})` : ''}</summary>
   {#if loaded && !items.length}
     <p class="muted">{t('journal.anchors.empty')}</p>
@@ -67,13 +67,6 @@
 <style>
   .shelf {
     margin-bottom: 0.8rem;
-    padding: 0.4rem 0.9rem;
-  }
-  summary {
-    min-height: 2.75rem;
-    display: flex;
-    align-items: center;
-    cursor: pointer;
   }
   ul {
     margin: 0;
@@ -82,12 +75,16 @@
     max-height: 16rem;
     overflow-y: auto;
   }
+  li + li {
+    border-top: 1px solid rgb(255 255 255 / 0.12);
+  }
   button {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
     width: 100%;
-    min-height: 2.75rem;
+    min-height: 56px;
+    justify-content: center;
     padding: 0.4rem 0;
     font: inherit;
     color: var(--text);
@@ -97,7 +94,7 @@
     cursor: pointer;
   }
   .date {
-    font-size: var(--fs-0);
+    font-size: var(--fs-meta);
     color: var(--text-dim);
   }
   button:focus-visible {

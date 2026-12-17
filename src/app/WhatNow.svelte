@@ -252,10 +252,8 @@
 
 </script>
 
-<Sheet label={t('whatnow.title')} {onclose}>
-  <div class="head">
-    <h3>{t('whatnow.title')}<HelpLink topic="what_now" /></h3>
-  </div>
+<Sheet label={t('whatnow.title')} title={t('whatnow.title')} {onclose}>
+  {#snippet aside()}<HelpLink topic="what_now" />{/snippet}
 
   {#if needsSafetyCard(kind === 'concept' ? concepts : [])}
     <section class="safety" aria-label={t('safety.title')} data-testid="safety">
@@ -396,17 +394,9 @@
     {/key}
   {/if}
   {/if}
-
-  <div class="actions">
-    <button type="button" class="btn" onclick={onclose}>{t('whatnow.close')}</button>
-  </div>
 </Sheet>
 
 <style>
-  .head h3 {
-    display: flex;
-    align-items: center;
-  }
   .anchor-card {
     margin-block: 0.6rem;
     padding: 0.7rem 0.9rem;

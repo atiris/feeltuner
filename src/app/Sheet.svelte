@@ -1,5 +1,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
+  import GlassBead from './GlassBead.svelte';
+  import { t } from './i18n.svelte';
 
   interface Props {
     label: string;
@@ -7,8 +9,12 @@
     children: Snippet;
     /** Above the full-screen welcome. */
     raised?: boolean;
+    /** The first row: the title and the close bead; also the dialog name. */
+    title?: string;
+    /** Next to the title, before the close bead (a help link). */
+    aside?: Snippet;
   }
-  let { label, onclose, children, raised = false }: Props = $props();
+  let { label, onclose, children, raised = false, title, aside }: Props = $props();
 
   /** The sheet lives on the body: the app root is a stacking context below the dock. */
   function portal(node: HTMLElement): { destroy(): void } {
@@ -21,7 +27,7 @@
   $effect(() => {
     // Closing hands the focus back to what opened the sheet.
     const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    dialog?.querySelector<HTMLElement>('input, textarea, button')?.focus();
+    dialog?.querySelector<HTMLElement>('input, textarea, button:not(.title-row button)')?.focus();
     return () => {
       if (opener?.isConnected) opener.focus();
     };
@@ -32,7 +38,15 @@
 
 <div use:portal>
   <div class="scrim" class:raised onpointerdown={onclose} aria-hidden="true"></div>
-  <div class="sheet" class:raised role="dialog" aria-modal="true" aria-label={label} bind:this={dialog}>
+  <div class="sheet" class:raised role="dialog" aria-modal="true" aria-label={title ?? label} bind:this={dialog}>
+    {#if title}
+      <div class="title-row">
+        <h3>{title}{@render aside?.()}</h3>
+        <GlassBead label={t('choice.close')} onclick={onclose}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17" /></svg>
+        </GlassBead>
+      </div>
+    {/if}
     {@render children()}
   </div>
 </div>
@@ -62,10 +76,10 @@
     max-height: 88dvh;
     overflow-y: auto;
     padding: 1.2rem var(--space) calc(1.2rem + var(--safe-bottom));
-    border-radius: 1.6rem 1.6rem 0 0;
-    border: 1px solid rgb(255 255 255 / 0.2);
-    background: color-mix(in oklab, var(--ink-1) 88%, transparent);
-    backdrop-filter: blur(22px) saturate(1.4);
+    border-radius: var(--r-sheet) var(--r-sheet) 0 0;
+    border: 1px solid rgb(255 255 255 / 0.22);
+    background: var(--sheet-fill);
+    backdrop-filter: blur(18px);
   }
   @media (min-width: 900px) {
     .sheet {
@@ -73,6 +87,8 @@
       right: auto;
       width: 36rem;
       transform: translateX(-50%);
+      bottom: 1rem;
+      border-radius: var(--r-sheet);
     }
   }
   .sheet :global(h3) {
@@ -82,15 +98,18 @@
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
-    font-size: var(--fs-0);
+    font-size: var(--fs-meta);
     color: var(--text-dim);
+  }
+  .title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-3);
   }
   .sheet :global(.actions) {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
-  }
-  .sheet :global(.btn.danger) {
-    color: var(--c-threat);
   }
 </style>

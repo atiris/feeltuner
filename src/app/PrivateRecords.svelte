@@ -10,6 +10,8 @@
   import type { PartnerEntry } from '../domain/partner';
   import type { SharedRecord } from '../data/talks';
   import { composer } from './composer-state.svelte';
+  import GlassBead from './GlassBead.svelte';
+  import Sheet from './Sheet.svelte';
   import { currentLang, t, type MessageKey } from './i18n.svelte';
   import { lock } from './lock-state.svelte';
   import { featureOn } from './profile-state.svelte';
@@ -69,6 +71,7 @@
       epoch++;
       items = [];
       open = false;
+      removing = null;
     } else if (wasLocked) void load().catch(() => (items = []));
     wasLocked = locked;
   });
@@ -96,8 +99,13 @@
     return parts.filter(Boolean).join(' · ');
   }
 
-  async function remove(item: Item): Promise<void> {
-    await deletePrivate(await getDb(), item.id);
+  /** The record waiting for the confirmation; a private delete is hard, with no undo. */
+  let removing = $state.raw<Item | null>(null);
+  async function confirmRemove(): Promise<void> {
+    if (!removing) return;
+    const id = removing.id;
+    removing = null;
+    await deletePrivate(await getDb(), id);
     await load();
   }
 
@@ -126,27 +134,34 @@
 </script>
 
 {#if items.length}
-  <section class="private" data-testid="private-records">
-    <button type="button" class="chip" aria-expanded={open} data-role="private-toggle" onclick={() => (open = !open)}>
-      {t('private.title')} ({items.length})
-    </button>
-    {#if open}
-      <ul>
-        {#each items as item (item.id)}
-          <li data-record={item.record} data-id={item.id}>
-            <span class="text"><b>{when(item.time)}</b> {text(item) || t('journal.record.empty')}</span>
-            {#each peers as peer (peer.id)}
-              <button type="button" class="chip" data-role="private-share" onclick={() => void share(item, peer)}>
-                {peers.length > 1 ? `${t('private.share')} · ${peer.name}` : t('private.share')}
-              </button>
-            {/each}
-            <button type="button" class="chip" data-role="private-delete" aria-label={t('journal.record.remove')} onclick={() => void remove(item)}>×</button>
-          </li>
-        {/each}
-      </ul>
-      {#if status}<p class="status" role="status">{status}</p>{/if}
-    {/if}
-  </section>
+  <details class="private glass-card fold" data-testid="private-records" bind:open>
+    <summary data-role="private-toggle">{t('private.title')} ({items.length})</summary>
+    <ul>
+      {#each items as item (item.id)}
+        <li data-record={item.record} data-id={item.id}>
+          <span class="text"><b>{when(item.time)}</b> {text(item) || t('journal.record.empty')}</span>
+          {#each peers as peer (peer.id)}
+            <button type="button" class="btn" data-role="private-share" onclick={() => void share(item, peer)}>
+              {peers.length > 1 ? `${t('private.share')} · ${peer.name}` : t('private.share')}
+            </button>
+          {/each}
+          <GlassBead label={t('journal.record.remove')} data-role="private-delete" onclick={() => (removing = item)}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17" /></svg>
+          </GlassBead>
+        </li>
+      {/each}
+    </ul>
+    {#if status}<p class="status" role="status">{status}</p>{/if}
+  </details>
+{/if}
+
+{#if removing}
+  <Sheet label={t('private.delete.title')} title={t('private.delete.title')} onclose={() => (removing = null)}>
+    <p class="status">{t('private.delete.body')}</p>
+    <div class="actions">
+      <button type="button" class="btn primary" data-role="private-delete-confirm" onclick={() => void confirmRemove()}>{t('entry.delete')}</button>
+    </div>
+  </Sheet>
 {/if}
 
 <style>
@@ -154,30 +169,28 @@
     margin: 0 0 0.75rem;
   }
   ul {
-    margin: 0.5rem 0 0;
+    margin: 0;
     padding: 0;
     list-style: none;
-    display: flex;
-    flex-direction: column;
-    gap: 0.4rem;
   }
   li {
     display: flex;
     align-items: center;
-    gap: 0.4rem;
+    gap: 0.5rem;
+    min-height: 56px;
+    padding: 0.4rem 0;
+  }
+  li + li {
+    border-top: 1px solid rgb(255 255 255 / 0.12);
   }
   .text {
     flex: 1;
     min-width: 0;
-    font-size: var(--fs-0);
+    font-size: var(--fs-meta);
   }
   .status {
     margin: 0.4rem 0 0;
     color: var(--text-dim);
-    font-size: var(--fs-0);
-  }
-  button:focus-visible {
-    outline: 2px solid var(--text);
-    outline-offset: 2px;
+    font-size: var(--fs-meta);
   }
 </style>

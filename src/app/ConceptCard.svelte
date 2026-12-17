@@ -18,11 +18,10 @@
   const kid = dock.kids;
 </script>
 
-<Sheet label={conceptLabel(id)} {onclose}>
+<Sheet label={conceptLabel(id)} title={conceptLabel(id)} {onclose}>
   <div class="card" data-testid="concept-card">
     <div class="head">
       <DropDot concepts={[id]} size={44} />
-      <h3>{conceptLabel(id)}</h3>
     </div>
     <p>{msg(kid ? `concept.${id}.kid` : `concept.${id}.gloss`)}</p>
     {#if !kid}
@@ -34,7 +33,6 @@
       {#if onchoose}
         <button type="button" class="btn" onclick={onchoose}>{t('hint.choose')}</button>
       {/if}
-      <button type="button" class="btn" onclick={onclose}>{t('hint.close')}</button>
     </div>
   </div>
 </Sheet>

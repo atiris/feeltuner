@@ -16,6 +16,7 @@
   import { peopleLogged } from '../domain/people';
   import { dayAreasOf, hasOverall } from '../domain/day';
   import { besideMarked, BUBBLE_H, composerLayout, LABEL_W, MARKED_R, pickerRoom, pickerSlots } from './composer-math';
+  import { KIND_ICON } from './record-kinds';
   import { dockPoint, type Point } from './dock-math';
   import {
     pickArea,
@@ -68,15 +69,7 @@
   /** Most poured feelings that swirl inside Misty. */
   const STREAMS = 3;
 
-  /** Each record type's bead icon. */
-  const KIND_ICON: Record<RecordKind, string> = {
-    mind: 'M12 4c3 4 5.5 7 5.5 10a5.5 5.5 0 0 1-11 0C6.5 11 9 8 12 4z',
-    body: 'M12 7.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM6 10l6 1.5 6-1.5M12 11.5V15l-3 6M12 15l3 6',
-    day: 'M5 6h14v14H5zM5 10h14M9 3.5V7M15 3.5V7',
-    people: 'M8 9m-2.5 0a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0M16.5 9.5m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0M3.5 19c0-3 2.2-4.5 4.5-4.5s4.5 1.5 4.5 4.5M14 15c.8-.4 1.6-.5 2.5-.5 2 0 4 1.2 4 4.5',
-    partner: 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10z',
-    intimate: 'M15 4a8 8 0 1 0 5 12A7 7 0 0 1 15 4z',
-  };
+  /** The diary's bead icon. */
   const DIARY_ICON = 'M6 3.5h10.5a1.5 1.5 0 0 1 1.5 1.5v14.5a1 1 0 0 1-1 1H6zM9 3.5v17M12 8h3.5M12 11h3.5';
 
   const audience = $derived(dock.kids ? 'kid' : 'adult');

@@ -6,39 +6,39 @@ screen at 390x844, then 1440x900. Strike the done Inventory lines in the manual.
 
 Depends on: ds-18-audit-journal-stats-city.md
 
-### Step 1 - Sheet, entry sheet, journal list [sonnet]
-- [ ] `Sheet.svelte`: radius `var(--r-sheet)` (top corners on a phone), fill
+### Step 1 - Sheet, entry sheet, journal list [sonnet] - DONE 2026-12-17 (EntrySheet strength shows its value in the Scale head, the `.num` is dropped; `Sheet` got an `aside` snippet for the WhatNow help link; the fold look moved from `Settings` to `theme.css` `.fold`; day/people rows keep the summary as title, only body takes the kind name; the manual Inventory is struck in step 2)
+- [x] `Sheet.svelte`: radius `var(--r-sheet)` (top corners on a phone), fill
   `var(--sheet-fill)`, border white 0.22, `blur(18px)`; `label` -> `--fs-meta`;
   drop the `.btn.danger` colour. Opt-in `title` prop: a first row with the title
   (16/600, also the aria-label) and a `GlassBead` close (X icon) at the right.
-- [ ] Sheets with a "Zavrieť" text button take `title` and drop that button:
+- [x] Sheets with a "Zavrieť" text button take `title` and drop that button:
   `EntrySheet`, `EventSheet`, `City` district sheet, `WhatNow`, `ConceptCard` (home).
-- [ ] `EntrySheet`: "Uložiť zmeny" -> `btn primary`; strength `input type=range` ->
+- [x] `EntrySheet`: "Uložiť zmeny" -> `btn primary`; strength `input type=range` ->
   `Scale` (1-5, `bare`); `.x` -> `GlassBead` (X icon); `.num` 13 tabular; legends 13.
-- [ ] `JournalEntries` `.journal`: drop `max-width: 44rem` (page column, 845 at 1440).
-- [ ] Record list: `.day h3` -> 13 px caps label; each day's `ul` -> one `glass-card`
+- [x] `JournalEntries` `.journal`: drop `max-width: 44rem` (page column, 845 at 1440).
+- [x] Record list: `.day h3` -> 13 px caps label; each day's `ul` -> one `glass-card`
   with rows min 56 px and hairlines (white 0.12); drop the timeline `padding-left`
   and line and the rows' own fill, border and radius.
-- [ ] Well: move `KIND_ICON` from `Composer.svelte` to a shared `src/app/record-kinds.ts`;
+- [x] Well: move `KIND_ICON` from `Composer.svelte` to a shared `src/app/record-kinds.ts`;
   non-mind rows show it (22 px stroke in a 40 px clear glass circle, no hover) instead
   of `.badge`; key events their pin icon in the same circle, no `--c-approach` tint.
-- [ ] Body row title: the kind name ("Telo"/"Body") 16/600; the metrics go to `.meta`.
-- [ ] `.remove` "×" (21 px, 44 round) -> `GlassBead` with the X icon, same label.
+- [x] Body row title: the kind name ("Telo"/"Body") 16/600; the metrics go to `.meta`.
+- [x] `.remove` "×" (21 px, 44 round) -> `GlassBead` with the X icon, same label.
   Decided: day/body records keep the row delete (the composer they open has no edit
   mode with delete); rejected: moving delete into the composer.
-- [ ] Search: extract the search pill (`FinderSheet` `.field` + `.clear-hit`) into
+- [x] Search: extract the search pill (`FinderSheet` `.field` + `.clear-hit`) into
   `SearchPill.svelte` (20 px icon, 32 clear bead in 48), used by `FinderSheet` and the
   journal search.
-- [ ] Chips used as actions -> `btn` (secondary 48): "Pridať dôležitú udalosť",
+- [x] Chips used as actions -> `btn` (secondary 48): "Pridať dôležitú udalosť",
   "Staršie záznamy", diary "all", filters "clear".
-- [ ] Filters: family, feeling, tag, area `select` -> `ChoicePanel` (tap mode, trigger
+- [x] Filters: family, feeling, tag, area `select` -> `ChoicePanel` (tap mode, trigger
   pill); period -> single-select chips (`role="radiogroup"`); labels 13.
-- [ ] `AnchorShelf` and `PrivateRecords` -> the Fold (summary row 48, 16/600, chevron
+- [x] `AnchorShelf` and `PrivateRecords` -> the Fold (summary row 48, 16/600, chevron
   as `Settings` `.fold`); rows with hairlines; `.date` and `.text` dates 13 meta.
   `PrivateRecords`: the toggle chip becomes the fold summary; share -> `btn`;
   delete "×" chip (hard delete, no undo) -> `GlassBead` that opens a confirmation
   `Sheet` with the primary "Zmazať"; focus ring `--c-calm`.
-- [ ] e2e `e2e/journal.spec.ts`: filter by area through the choice panel, delete a
+- [x] e2e `e2e/journal.spec.ts`: filter by area through the choice panel, delete a
   day row through its bead and undo. Check, test, commit.
 
 ### Step 2 - Stats, city, what-now, `--fs-0` [sonnet]

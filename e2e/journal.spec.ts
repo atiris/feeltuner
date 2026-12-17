@@ -115,3 +115,37 @@ test('closing the entry sheet returns focus to the journal row', async ({ page }
   await expect(page.getByRole('dialog')).toBeHidden();
   await expect(row).toBeFocused();
 });
+
+test('filter the journal by area through the choice panel, delete a body record through its bead and undo', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const now = Date.now();
+  const base = { profileId: 'default', bodyStates: [], body: [], tag: '', note: '', shareLevel: 'private' };
+  const entries = [
+    { ...base, id: 'area-0000-0000-4000-8000-000000000001', time: now - 3_600_000, kind: 'mind', feelings: [{ conceptId: 'calm', intensity: 3 }], areas: ['work'] },
+    { ...base, id: 'area-0000-0000-4000-8000-000000000002', time: now - 7_200_000, kind: 'mind', feelings: [{ conceptId: 'joy', intensity: 3 }], areas: [] },
+    { ...base, id: 'area-0000-0000-4000-8000-000000000003', time: now - 10_800_000, kind: 'body', feelings: [], areas: [], energy: 4 },
+  ];
+  await gotoSettings(page);
+  await page.getByTestId('import-file').setInputFiles({ name: 'areas.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ format: 'feeltuner-export', v: 3, profiles: [], entries })) });
+  await page.getByTestId('import-run').click();
+  await expect(page.getByTestId('import-summary')).toContainText('Added 3', { timeout: 30_000 });
+
+  await page.goto('/#/journal');
+  const rows = page.locator('.row[data-entry]');
+  await expect(rows).toHaveCount(3);
+
+  // A body record has its own delete bead; the toast brings it back.
+  await page.locator('.row[data-kind="body"]').getByRole('button', { name: 'Remove this record' }).click();
+  await expect(rows).toHaveCount(2);
+  await page.getByRole('status').getByRole('button', { name: 'Undo' }).click();
+  await expect(rows).toHaveCount(3);
+
+  await page.getByRole('button', { name: 'Filters' }).click();
+  await page.getByTestId('filter-area').click();
+  await page.getByRole('dialog', { name: 'Comes from' }).getByRole('option', { name: 'Work or school' }).click();
+  await expect(rows).toHaveCount(1);
+  expect(errors).toEqual([]);
+});

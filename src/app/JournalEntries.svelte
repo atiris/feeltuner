@@ -15,7 +15,12 @@
   import { dock } from './dock-state.svelte';
   import { dotSize } from './drop-style';
   import DropDot from './DropDot.svelte';
+  import ChoicePanel from './ChoicePanel.svelte';
   import EntrySheet from './EntrySheet.svelte';
+  import GlassBead from './GlassBead.svelte';
+  import SearchPill from './SearchPill.svelte';
+  import { EVENT_ICON, KIND_ICON } from './record-kinds';
+  import type { ChoiceOption } from './choice-order';
   import PrivateRecords from './PrivateRecords.svelte';
   import EventSheet from './EventSheet.svelte';
   import WhatNow from './WhatNow.svelte';
@@ -180,6 +185,14 @@ import { conceptLabel } from './concept-label';
   }
   const preview = (note: string): string => (note.length > 90 ? `${cutText(note, 90)}…` : note);
 
+  /** The "any" row first, then the options; the filter's value is the id, empty for any. */
+  const withAny = (rest: ChoiceOption[]): ChoiceOption[] => [{ id: '', label: t('journal.filter.any'), pinned: true }, ...rest];
+  const familyOptions = $derived(withAny(FAMILY_IDS.map((id) => ({ id, label: msg(`family.${id}.name`) }))));
+  const conceptOptions = $derived(withAny(conceptIds.map((id) => ({ id, label: conceptLabel(id) }))));
+  const tagOptions = $derived(withAny(tags.map((id) => ({ id, label: id }))));
+  const areaOptions = $derived(withAny(AREAS.map((id) => ({ id, label: msg(`area.${id}`) }))));
+  const labelOf = (options: ChoiceOption[], id: string): string => options.find((o) => o.id === id)?.label ?? '';
+
   function clearFilters(): void {
     family = '';
     conceptId = '';
@@ -276,11 +289,20 @@ import { conceptLabel } from './concept-label';
   }
 </script>
 
+{#snippet glyph(path: string)}
+  <span class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24"><path d={path} /></svg></span>
+{/snippet}
+
 {#snippet recordText(e: Entry)}
-  <span class="well"><span class="badge">{msg(`composer.kind.${e.kind}`)}</span></span>
+  <span class="well">{@render glyph(KIND_ICON[e.kind])}</span>
   <span class="text">
-    <span class="title" data-role="record-summary">{recordSummary(e)}</span>
-    {#if e.kind !== 'day'}<span class="meta">{timeLabel(e.time)}</span>{/if}
+    {#if e.kind === 'body'}
+      <span class="title">{msg(`composer.kind.${e.kind}`)}</span>
+      <span class="meta" data-role="record-summary">{timeLabel(e.time)} · {recordSummary(e)}</span>
+    {:else}
+      <span class="title" data-role="record-summary">{recordSummary(e)}</span>
+      {#if e.kind !== 'day'}<span class="meta">{timeLabel(e.time)}</span>{/if}
+    {/if}
   </span>
   {#if e.body.length}
     <span class="body" role="img" aria-label={bodyLabel(e)}>
@@ -293,19 +315,12 @@ import { conceptLabel } from './concept-label';
   <PrivateRecords />
   {#if entries.length || pages.length}
     <div class="bar">
-      <input
-        type="search"
-        class="search"
-        data-testid="journal-search"
-        placeholder={t('journal.search')}
-        aria-label={t('journal.search')}
-        bind:value={query}
-      />
+      <SearchPill data-testid="journal-search" label={t('journal.search')} bind:value={query} />
       {#if entries.length}
         <button type="button" class="chip" aria-expanded={showFilters} onclick={() => (showFilters = !showFilters)}>
           {t('journal.filters')}{active ? ' •' : ''}
         </button>
-        <button type="button" class="chip" onclick={addEvent}>{t('journal.addEvent')}</button>
+        <button type="button" class="btn" onclick={addEvent}>{t('journal.addEvent')}</button>
       {/if}
     </div>
   {/if}
@@ -313,7 +328,7 @@ import { conceptLabel } from './concept-label';
   {#if visiblePages.length}
     <section class="diary" data-testid="journal-diary" aria-labelledby="journal-diary-title">
       <h3 id="journal-diary-title">{t('diary.title')}</h3>
-      <ul>
+      <ul class="list glass-card">
         {#each listedPages as p (p.id)}
           <li>
             <button type="button" class="row page" data-page={p.id} onclick={() => (openPage = p)}>
@@ -329,7 +344,7 @@ import { conceptLabel } from './concept-label';
         {/each}
       </ul>
       {#if listedPages.length < visiblePages.length}
-        <button type="button" class="chip" onclick={() => (allPages = true)}>
+        <button type="button" class="btn" onclick={() => (allPages = true)}>
           {t('diary.all').replace('{n}', String(visiblePages.length))}
         </button>
       {/if}
@@ -338,52 +353,20 @@ import { conceptLabel } from './concept-label';
 
   {#if entries.length && showFilters}
     <div class="filters glass-card">
-      <label>
-        {t('journal.filter.family')}
-        <select bind:value={family}>
-          <option value="">{t('journal.filter.any')}</option>
-          {#each FAMILY_IDS as f (f)}
-            <option value={f}>{msg(`family.${f}.name`)}</option>
-          {/each}
-        </select>
-      </label>
-      <label>
-        {t('journal.filter.concept')}
-        <select bind:value={conceptId}>
-          <option value="">{t('journal.filter.any')}</option>
-          {#each conceptIds as id (id)}
-            <option value={id}>{conceptLabel(id)}</option>
-          {/each}
-        </select>
-      </label>
-      <label>
-        {t('journal.filter.tag')}
-        <select bind:value={tag}>
-          <option value="">{t('journal.filter.any')}</option>
-          {#each tags as value (value)}
-            <option {value}>{value}</option>
-          {/each}
-        </select>
-      </label>
-      <label>
-        {t('journal.filter.area')}
-        <select bind:value={area} data-testid="filter-area">
-          <option value="">{t('journal.filter.any')}</option>
-          {#each AREAS as value (value)}
-            <option {value}>{t(`area.${value}` as MessageKey)}</option>
-          {/each}
-        </select>
-      </label>
-      <label>
-        {t('journal.filter.range')}
-        <select bind:value={range}>
+      <ChoicePanel label={t('journal.filter.family')} searchLabel={t('journal.filter.family')} options={familyOptions} value={[family]} summary={labelOf(familyOptions, family)} onconfirm={([id]) => (family = (id ?? '') as FamilyId | '')} />
+      <ChoicePanel label={t('journal.filter.concept')} searchLabel={t('journal.filter.concept')} options={conceptOptions} value={[conceptId]} summary={labelOf(conceptOptions, conceptId)} onconfirm={([id]) => (conceptId = id ?? '')} />
+      <ChoicePanel label={t('journal.filter.tag')} searchLabel={t('journal.filter.tag')} options={tagOptions} value={[tag]} summary={labelOf(tagOptions, tag)} onconfirm={([id]) => (tag = id ?? '')} />
+      <ChoicePanel label={t('journal.filter.area')} searchLabel={t('journal.filter.area')} options={areaOptions} value={[area]} summary={labelOf(areaOptions, area)} onconfirm={([id]) => (area = (id ?? '') as AreaId | '')} testid="filter-area" />
+      <div class="period" role="radiogroup" aria-labelledby="journal-period">
+        <span id="journal-period" class="label">{t('journal.filter.range')}</span>
+        <div class="chips">
           {#each RANGES as r (r)}
-            <option value={r}>{msg(`journal.range.${r}`)}</option>
+            <button type="button" class="chip" role="radio" aria-checked={range === r} onclick={() => (range = r)}>{msg(`journal.range.${r}`)}</button>
           {/each}
-        </select>
-      </label>
+        </div>
+      </div>
       {#if active}
-        <button type="button" class="chip" onclick={clearFilters}>{t('journal.clearFilters')}</button>
+        <button type="button" class="btn" onclick={clearFilters}>{t('journal.clearFilters')}</button>
       {/if}
     </div>
   {/if}
@@ -403,7 +386,7 @@ import { conceptLabel } from './concept-label';
     {#each pageDays as day (day.key)}
       <li class="day">
         <h3>{dayLabel(day.start)}</h3>
-        <ul>
+        <ul class="list glass-card">
           {#each day.items as item (item.kind === 'entry' ? item.entry.id : item.event.id)}
             <li>
               {#if item.kind === 'entry' && item.entry.kind !== 'mind'}
@@ -414,7 +397,11 @@ import { conceptLabel } from './concept-label';
                   {:else}
                     <span class="open">{@render recordText(e)}</span>
                   {/if}
-                  <button type="button" class="remove" aria-label={t('journal.record.remove')} onclick={() => removeEntry(e)}>×</button>
+                  <span class="remove">
+                    <GlassBead label={t('journal.record.remove')} onclick={() => removeEntry(e)}>
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17" /></svg>
+                    </GlassBead>
+                  </span>
                 </div>
               {:else if item.kind === 'entry'}
                 {@const e = item.entry}
@@ -446,13 +433,11 @@ import { conceptLabel } from './concept-label';
                 {@const ev = item.event}
                 <button
                   type="button"
-                  class="row event"
+                  class="row"
                   data-event={ev.id}
                   onclick={() => (openEvent = { event: ev, isNew: false })}
                 >
-                  <span class="well" aria-hidden="true">
-                    <svg viewBox="0 0 24 24"><path d="M12 21s-6-5.3-6-10a6 6 0 0 1 12 0c0 4.700-6 10-6 10zM12 11m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0" /></svg>
-                  </span>
+                  <span class="well">{@render glyph(EVENT_ICON)}</span>
                   <span class="text">
                     <span class="title">{ev.title}</span>
                     <span class="meta">{timeLabel(ev.time)} · {t('journal.event')}</span>
@@ -467,7 +452,7 @@ import { conceptLabel } from './concept-label';
     {/each}
   </ol>
   {#if shown < days.length}
-    <button type="button" class="chip older" {@attach nearEnd} onclick={showOlder}>{t('journal.older')}</button>
+    <button type="button" class="btn older" {@attach nearEnd} onclick={showOlder}>{t('journal.older')}</button>
   {/if}
 </div>
 
@@ -513,30 +498,33 @@ import { conceptLabel } from './concept-label';
     display: flex;
     flex-direction: column;
     gap: 0.8rem;
-    max-width: 44rem;
     margin-top: 0.6rem;
   }
-  .bar,
-  .filters {
+  .bar {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 0.5rem;
   }
   .filters {
-    padding-top: 0.8rem;
-  }
-  .filters label {
     display: flex;
     flex-direction: column;
-    gap: 0.2rem;
-    flex: 1 1 8rem;
-    font-size: var(--fs-0);
+    gap: 0.6rem;
+    padding-top: 1rem;
+  }
+  .label {
+    font-size: var(--fs-meta);
     color: var(--text-dim);
   }
-  .search {
-    flex: 1 1 12rem;
-    min-width: 0;
+  .period {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
   }
   .diary {
     display: flex;
@@ -544,23 +532,20 @@ import { conceptLabel } from './concept-label';
     align-items: flex-start;
     gap: 0.3rem;
   }
+  .diary .list {
+    align-self: stretch;
+  }
+  .day h3,
   .diary h3 {
-    margin: 0;
-    font-size: var(--fs-0);
+    margin: 0.8rem 0 0.4rem;
+    font-size: var(--fs-meta);
     font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
     color: var(--text-dim);
   }
-  .diary ul {
-    list-style: none;
+  .diary h3 {
     margin: 0;
-    padding: 0;
-    align-self: stretch;
-    display: flex;
-    flex-direction: column;
-    gap: 0.3rem;
-  }
-  .page {
-    min-height: 2.75rem;
   }
   .page .lock {
     flex: none;
@@ -583,51 +568,50 @@ import { conceptLabel } from './concept-label';
     gap: 0.9rem;
   }
   .timeline,
-  .timeline ul {
+  .list {
     list-style: none;
     margin: 0;
+  }
+  .timeline {
     padding: 0;
   }
-  .day h3 {
-    margin: 0.8rem 0 0.3rem;
-    font-size: var(--fs-0);
-    font-weight: 600;
-    color: var(--text-dim);
+  /* One card per day (design-rules, Record list): rows with hairlines between them. */
+  .list {
+    padding: 0;
+    overflow: hidden;
   }
-  .timeline ul {
-    display: flex;
-    flex-direction: column;
-    gap: 0.3rem;
-    padding-left: 0.6rem;
-    border-left: 1px solid rgb(255 255 255 / 0.14);
+  .list > li + li {
+    border-top: 1px solid rgb(255 255 255 / 0.12);
   }
   .row {
     width: 100%;
+    min-height: 56px;
     display: flex;
     align-items: center;
     gap: 0.7rem;
-    padding: 0.4rem 0.6rem;
+    padding: 0.4rem 1rem;
     font: inherit;
     text-align: left;
     color: var(--text);
-    border-radius: var(--r-card);
-    border: 1px solid transparent;
-    background: var(--glass-fill);
+    border: 0;
+    background: none;
     cursor: pointer;
   }
-  .row:hover,
-  .row:focus-visible {
-    border-color: var(--glass-line);
+  @media (hover: hover) and (pointer: fine) {
+    .row:hover {
+      background: var(--glass-fill-hover);
+    }
   }
   .record {
     gap: 0.3rem;
+    padding-right: 0.5rem;
   }
   .open {
     flex: 1;
     display: flex;
     align-items: center;
     gap: 0.7rem;
-    min-height: 2.75rem;
+    min-height: 56px;
     padding: 0;
     font: inherit;
     text-align: left;
@@ -638,25 +622,8 @@ import { conceptLabel } from './concept-label';
   button.open {
     cursor: pointer;
   }
-  .badge {
-    padding: 0.15rem 0.5rem;
-    font-size: var(--fs-0);
-    color: var(--text-dim);
-    border: 1px solid var(--glass-line);
-    border-radius: 999px;
-  }
   .remove {
     flex: none;
-    width: 2.75rem;
-    height: 2.75rem;
-    padding: 0;
-    font: inherit;
-    font-size: 1.3rem;
-    color: var(--text-dim);
-    background: none;
-    border: 0;
-    border-radius: 50%;
-    cursor: pointer;
   }
   .well {
     display: grid;
@@ -664,6 +631,26 @@ import { conceptLabel } from './concept-label';
     flex: none;
     width: 3.2rem;
     height: 3.2rem;
+  }
+  /* The record type's icon: a clear glass circle that is no control. */
+  .glyph {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid var(--glass-line);
+    background: var(--glass-fill);
+    color: var(--text);
+  }
+  .glyph svg {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
   .text {
     display: flex;
@@ -675,6 +662,7 @@ import { conceptLabel } from './concept-label';
     flex: none;
   }
   .title {
+    font-size: var(--fs-row);
     font-weight: 600;
     overflow-wrap: anywhere;
   }
@@ -683,18 +671,5 @@ import { conceptLabel } from './concept-label';
     font-size: var(--fs-meta);
     color: var(--text-dim);
     overflow-wrap: anywhere;
-  }
-  .event {
-    background: color-mix(in oklab, var(--c-approach) 14%, transparent);
-    border-color: color-mix(in oklab, var(--c-approach) 40%, transparent);
-  }
-  svg {
-    width: 1.7rem;
-    height: 1.7rem;
-    fill: none;
-    stroke: var(--c-approach);
-    stroke-width: 1.8;
-    stroke-linecap: round;
-    stroke-linejoin: round;
   }
 </style>

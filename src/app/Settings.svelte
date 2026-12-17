@@ -93,35 +93,6 @@
   .fold {
     margin-top: 1.2rem;
   }
-  .fold[open] {
-    padding-bottom: 1rem;
-  }
-  .fold summary {
-    min-height: 2.75rem;
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    font-size: var(--fs-row);
-    font-weight: 600;
-    cursor: pointer;
-    list-style: none;
-  }
-  .fold summary::-webkit-details-marker {
-    display: none;
-  }
-  .fold summary::after {
-    content: '';
-    margin-left: auto;
-    width: 0.55rem;
-    height: 0.55rem;
-    border-right: 2px solid var(--text-dim);
-    border-bottom: 2px solid var(--text-dim);
-    transform: rotate(45deg);
-    transition: transform var(--dur-fast) var(--ease-spring);
-  }
-  .fold[open] summary::after {
-    transform: rotate(225deg);
-  }
   .block {
     display: flex;
     flex-direction: column;

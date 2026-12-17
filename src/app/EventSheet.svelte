@@ -34,14 +34,13 @@
   }
 </script>
 
-<Sheet label={t('event.title')} {onclose}>
+<Sheet label={t('event.title')} title={t('event.title')} {onclose}>
   <form
     onsubmit={(e) => {
       e.preventDefault();
       save();
     }}
   >
-    <h3>{t('event.title')}</h3>
     <label>
       {t('event.name.label')}
       <input type="text" bind:value={title} maxlength="80" required placeholder={t('event.name.placeholder')} />
@@ -56,11 +55,10 @@
         <NoteCount text={note} />
     </label>
     <div class="actions">
-      <button type="submit" class="btn">{t('event.save')}</button>
+      <button type="submit" class="btn primary">{t('event.save')}</button>
       {#if !isNew}
-        <button type="button" class="btn danger" onclick={ondelete}>{t('event.delete')}</button>
+        <button type="button" class="btn" onclick={ondelete}>{t('event.delete')}</button>
       {/if}
-      <button type="button" class="btn" onclick={onclose}>{t('entry.close')}</button>
     </div>
   </form>
 </Sheet>

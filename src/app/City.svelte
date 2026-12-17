@@ -370,8 +370,7 @@
 {#if whatNow}
   <WhatNow district={whatNow} onclose={() => (whatNow = null)} />
 {:else if open}
-  <Sheet label={nameOf(open)} onclose={() => (open = null)}>
-    <h3>{nameOf(open)}</h3>
+  <Sheet label={nameOf(open)} title={nameOf(open)} onclose={() => (open = null)}>
     <p>{msg(`district.${open}.${dock.kids ? 'kidDescription' : 'description'}`)}</p>
     {#if mine}
       <h4>{t('city.here')}</h4>
@@ -394,7 +393,6 @@
     </div>
     <div class="actions">
       <button type="button" class="btn" onclick={() => (whatNow = open)}>{t('whatnow.open')}</button>
-      <button type="button" class="btn" onclick={() => (open = null)}>{t('city.close')}</button>
     </div>
   </Sheet>
 {/if}

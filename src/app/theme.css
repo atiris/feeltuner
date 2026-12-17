@@ -197,6 +197,37 @@ a {
   backdrop-filter: blur(10px);
 }
 
+/* The fold: a card that opens; its summary is the title row with a turning chevron. */
+.glass-card.fold[open] {
+  padding-bottom: 1rem;
+}
+.fold > summary {
+  min-height: var(--tap);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: var(--fs-row);
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+.fold > summary::-webkit-details-marker {
+  display: none;
+}
+.fold > summary::after {
+  content: '';
+  margin-left: auto;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-right: 2px solid var(--text-dim);
+  border-bottom: 2px solid var(--text-dim);
+  transform: rotate(45deg);
+  transition: transform var(--dur-fast) var(--ease-spring);
+}
+.fold[open] > summary::after {
+  transform: rotate(225deg);
+}
+
 /* A section title: the size, weight and full contrast of a settings fold summary. */
 h3 {
   display: flex;
