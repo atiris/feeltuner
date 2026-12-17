@@ -46,6 +46,13 @@ beads in Misty's row also wobble (liquid). Focus is the one place a feeling hue 
 appears on a control: the ring must be seen on white glass and on the warm liquid alike.
 Why one table: the audit found eight fill and eight border alphas for the same meaning.
 
+Messages (ds-19): a status, a "sent", a failure or an error line is 13 px text in
+`--text` or `--text-dim` with `role="status"` or `role="alert"`; its words say what
+happened. Never a feeling hue for it: not red for a failure, not calm for "saved", not
+a red or warm tint on an alarm or a remove button (that is a secondary pill with a
+clear verb). Why: ds-19 found red errors, calm statuses and a threat-tinted "call for
+help" in six files; colour means a feeling, and a red error reads as "anger".
+
 ## Tokens
 
 - Glass: `--glass-fill` 0.09, `--glass-line` 0.34, `--glass-strong` 0.92, `--glass-ink`,
@@ -157,6 +164,11 @@ Each entry: anatomy, states beyond the table, sizes and tokens, when to use it, 
   segment is a solid white thumb with ink text. Two to four segments, labels one word.
 - When: switching views of the same thing (journal list, city, stats ranges). Never
   underlined text tabs, never chip rows used as tabs.
+- Record steps (ds-19): the steps of a record (people, partner) are this track too,
+  above the step's choices; a label may be two short words when four segments still
+  fit 358 px ("Chýba mi"). No "done" mark on a segment: the step's own choices show
+  what is filled. "Next" under the step is a plain secondary pill. Why: the step chips
+  wrapped to two rows at 390 and looked like the choice chips under them.
 - Why: the thumb shows where you are and what else is there in one shape.
 
 ### Choice panel
@@ -202,6 +214,11 @@ One family, one look for a value on a range (ds-07 builds it). Decided here (202
   One area at a time (`wellbeing.md`), each skippable.
 - Unset: no fill and no thumb, only the groove and the dots. Clear: a second tap on the
   picked step or the thumb, or Delete; no "x" appears, nothing shifts.
+- Width (ds-19): a track fills its column; it never shrinks to its name. Every record
+  in the composer stands in one centred column at most 26rem wide (the day record's),
+  so its scales are as long as each other and never span a 1440 screen. Why: ds-19
+  found the four atmosphere scales of a people record 208-224 px long and centred,
+  the intimate desire scale 113 px, and the partner record 1405 px wide at 1440.
 - Accessible: `role="slider"`, `aria-valuetext` with the value and its meaning, arrows,
   Page Up/Down, Home/End.
 - Rejected: balls from small to large (`DropScale`): size reads as "more feeling", the
@@ -252,6 +269,9 @@ One family, one look for a value on a range (ds-07 builds it). Decided here (202
   bead for a row action at the right. Rejected: a glass card per record (a stack of
   cards with no group), a text badge ("Deň", "Telo") in the well (a look the manual
   lacks), a tinted row for a key event (colour means a feeling).
+- Empty state (ds-19): a list with nothing in it yet shows one 13 px dim line where
+  the list would stand; an illustration, if any, is clear glass (white), never a
+  feeling hue. Rejected: a dashed box (a look the manual lacks), a card for "nothing".
 - Why: six card recipes became one surface.
 
 ### Sheet
@@ -272,6 +292,12 @@ One family, one look for a value on a range (ds-07 builds it). Decided here (202
   a secondary pill with a clear verb, never tinted red (colour means a feeling).
 - When: a task on top of a page that returns to it (choice panel, filter, a record's
   detail, a confirmation). Pages are routes, not sheets.
+- Writing sheet (ds-19): long free writing (the personal diary) is this sheet at its
+  max height, the title row first (its date as a 13 px meta line under the title, the
+  close bead stores and closes), the text area filling the rest; the dictation mic is a
+  glass bead whose listening state is the selected look. Rejected: a full-screen panel
+  of its own (a second overlay recipe; the keyboard takes the lower half on a phone
+  anyway).
 - Drawer: the menu is the same recipe sliding in from the right (radius on its left
   corners), a glass-bead close, the profile line as a 16 px row title with a chip,
   13 px caps section labels and 48 px text rows without marks.
@@ -355,11 +381,11 @@ Later plans replace these and strike them here.
   `JournalEntries` filters (family, feeling, tag, area, period) -> design-fix-3.
 - **Tabs not on the `.seg` track**: `SearchPanel`, ~~`WhatNow`~~ (chip rows),
   `kinds/BodyRecord`, `kinds/PartnerRecord`, `kinds/PeopleRecord` (`.chip.step`
-  2.25rem), ~~`Stats`~~ (aria-pressed chips). Only `Journal` uses `.seg`.
+  2.25rem; people and partner -> design-fix-4), ~~`Stats`~~ (aria-pressed chips). Only `Journal` uses `.seg`.
 - **Own round buttons instead of the glass bead**: `kinds/DiaryRecord` `.bead` 44px,
   ~~`MenuDrawer` `.close` 44px~~, `FirstRun` `.confirm`, `EntrySheet`
   `.x`, `SearchPanel` `.close`, `JournalEntries` `.remove`, `kinds/DayRecord`
-  `.note-bead` 2rem, `MistyNotice` close, `PinPad` keys 4.4rem, `Home` `.bead` pill.
+  `.note-bead` 2rem (diary and day -> design-fix-4), `MistyNotice` close, `PinPad` keys 4.4rem, `Home` `.bead` pill.
 - **Own pills**: ~~`Toast` undo~~, ~~`HomeDrops` `.body-entry`~~, `FinderDrops` `.need`,
   `LanguagePicker` trigger, `BodyMap` `.sense`. Underlined text buttons outside prose:
   ~~`FinderSheet` `.clear`~~, ~~`WhatNow` `.link`~~.
@@ -373,7 +399,11 @@ Later plans replace these and strike them here.
   `kinds/DiaryRecord`, `Composer`, ~~`HomeDrops` `.after`~~. Only `MistySays` uses the tokens.
 - **Text inputs**: own fields in `AreaChips` `.other`, `FirstRun` `.pill`,
   `SearchPanel` `.phrase`, `Composer` panel input.
-- **Toggle**: plain checkboxes in `People`, `ShareLevelPicker`, `WhatNow`.
+- **Toggle**: plain checkboxes in `People` (-> design-fix-4), `ShareLevelPicker`, `WhatNow`.
 - **Toasts**: ~~`Toast`, `RewardMoment`~~ now the sheet fill (design-fix-2b); look-alike `MistyNotice`.
+- **Messages in feeling hues** (ds-19): red errors and statuses in `BodyPage`,
+  `BoundaryNow`, `People` (`.help-msg`, `.btn.alarm`, `.btn.danger`, calm `.status`),
+  `kinds/DiaryRecord`, `Composer`, `HomeDrops`; feeling drops on buttons in `People`;
+  a dashed empty box in `BodyPage` -> design-fix-4.
 - **Tokens missing**: no pill radius or chip height token (999px, 40px literals); the
   card's 0.08 fill and 0.18 border are literals.

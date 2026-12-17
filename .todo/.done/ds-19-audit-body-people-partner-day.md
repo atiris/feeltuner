@@ -34,7 +34,7 @@ Design artifact: https://claude.ai/artifact/MA5BEppr2cwpuo3UwqGTNc
   is clear. MCP missing: `[~]` with the reason, one backlog line; never block.
 - Defects outside the scope: one backlog line (search first).
 
-### Step 1 - Audit, manual, fix plan, artifact [opus] [design]
+### Step 1 - Audit, manual, fix plan, artifact [opus] [design] - DONE 2026-12-17 (session 2 walked partner, intimate, day, diary, #/people, the #/me people tree at 390 and 1440; BoundaryNow and a connected peer card judged from code only: they need a paired peer; the record column cap is the day record's 26rem; record steps may use two short words; no done mark on a step segment; the person-move trigger gets a `bare` ChoicePanel trigger)
 Progress (session 1, 2026-12-17): dev server on `127.0.0.1:5173`; seed with
 `browser_run_code_unsafe` `filename: .playwright-mcp/seed3.js`, then define `window.m3`
 by `browser_evaluate` (body of `.playwright-mcp/m3.js`). Avoid full `browser_snapshot`
@@ -81,10 +81,19 @@ needs a seeded peer in the `peers` store and `boundaries` on), the people tree i
 rename inputs), `People.svelte` (`h4` `--fs-1`, `h5` `--fs-0`, `.talk` `--fs-0`, `.btn.alarm`
 threat-tinted, `.btn.danger` red, DropDot icons inside buttons = colour on a control,
 `.status` calm, `.help-msg` red, native checkbox `.check`).
-- [ ] Walk and compare; findings sorted into fix items and manual changes.
-- [ ] `design-rules.md` updated (if needed); `design-fix-4.md` written and queued.
-- [ ] Artifact section published.
+- [x] Walk and compare; findings sorted into fix items and manual changes.
+- [x] `design-rules.md` updated (if needed); `design-fix-4.md` written and queued.
+- [x] Artifact section published.
 
 ## Finish
 `git diff --check`; commit with hooks (`docs(design): audit 4 body-people-partner-day`), push, move to
 `.todo/.done/`.
+
+## Done - 2026-12-17
+Shipped: the audit of #/body, the people, partner, intimate and day records, the diary,
+#/people and the #/me people tree at 390x844 and 1440x900; manual rules (States:
+Messages, Value track: Width, Segmented tabs: Record steps, Sheet: Writing sheet, Card:
+Empty state) and Inventory lines; `design-fix-4.md` queued next; artifact board
+`Audit4.dc.html` in section `audit4`.
+Left out: the boundary sheet and a connected peer's card were not walked live (judged
+from code; design-fix-4 checks them); backlog +1 (P3 duplicate "Patrím sem" label).
