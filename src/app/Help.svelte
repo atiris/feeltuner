@@ -76,13 +76,9 @@
     font-size: var(--fs-0);
     color: var(--text-dim);
   }
-  .search input {
-    font: inherit;
-    color: var(--text);
-    padding: 0.7rem 0.9rem;
-    border-radius: 999px;
-    border: 1px solid var(--glass-line);
-    background: var(--glass-fill);
+  .search input::placeholder {
+    color: var(--text-dim);
+    opacity: 1;
   }
   .list {
     list-style: none;

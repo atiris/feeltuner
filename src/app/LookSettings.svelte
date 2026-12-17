@@ -3,7 +3,9 @@
   import { t } from './i18n.svelte';
   import LanguagePicker from './LanguagePicker.svelte';
   import LiquidToggle from './LiquidToggle.svelte';
+  import { featureOn } from './profile-state.svelte';
   import { session } from './session.svelte';
+  import SoundSettings from './SoundSettings.svelte';
   import { chooseTier, gfx } from './stage.svelte';
 
   const reduced = $derived(gfx.setting === 'static');
@@ -23,6 +25,8 @@
       <LiquidToggle checked={reduced} label={t('settings.motion')} onchange={(on) => void chooseTier(on ? 'static' : 'auto')} />
     </div>
   {/if}
+
+  {#if session.profile.kind !== 'guest' && featureOn('sound')}<SoundSettings />{/if}
 </section>
 
 <style>

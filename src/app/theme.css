@@ -158,17 +158,15 @@ a {
   backdrop-filter: blur(10px);
 }
 
-/* A section label: small caps, the same on every page. */
+/* A section title: the size, weight and full contrast of a settings fold summary. */
 h3 {
   display: flex;
   align-items: center;
   gap: var(--s-2);
   margin: var(--s-2) 0 0;
-  font-size: var(--fs-meta);
+  font-size: var(--fs-row);
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--text-dim);
+  color: var(--text);
 }
 
 /* A text field: a glass pill. */

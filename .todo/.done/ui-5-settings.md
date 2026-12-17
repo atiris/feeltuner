@@ -39,3 +39,6 @@ Depends on: ui-1-page-frame.md
 ## Finish
 `npm run check`, `npm test`, `npx playwright test e2e/hardening.spec.ts` (language switch,
 updated), `git diff --check`; commit, move to `.todo/.done/`.
+
+## Done - 2026-12-17
+Shipped: language, "Less motion" and the "Gentle tone" switch in one section "Language and motion" (SoundSettings now inside LookSettings, the sound fold keeps reminder and AI and is hidden for child profiles); global `h3` section titles now `--text`, fold-summary size and weight; Help search field uses the global pill rule (only the placeholder colour kept); specs updated. Verified with `npm run check`, `npm test`, axe (hardening spec, settings and help, mobile and desktop). Decision: the contrast rule is the global `h3` in `theme.css`, so every page title matches. Left out: the interactive Playwright MCP pass (axe e2e covers contrast on both viewports).

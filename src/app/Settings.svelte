@@ -13,7 +13,6 @@
   import RelaySettings from './RelaySettings.svelte';
   import ReminderSettings from './ReminderSettings.svelte';
   import ShareSettings from './ShareSettings.svelte';
-  import SoundSettings from './SoundSettings.svelte';
   import { isGuest, session } from './session.svelte';
   import { currentSettingsSection } from './router.svelte';
   import type { SettingsSection } from './routes';
@@ -50,14 +49,13 @@
 
 <LookSettings />
 {#if !isGuest()}
-  <details class="fold glass-card" data-testid="fold-sound">
-    <summary><DropDot concepts={['calm']} size={16} />{t('settings.fold.sound')}</summary>
-    {#if featureOn('sound')}<SoundSettings />{/if}
-    {#if session.profile.kind !== 'child'}
+  {#if session.profile.kind !== 'child'}
+    <details class="fold glass-card" data-testid="fold-sound">
+      <summary><DropDot concepts={['calm']} size={16} />{t('settings.fold.sound')}</summary>
       {#if featureOn('reminders')}<ReminderSettings />{/if}
       <AiSettings />
-    {/if}
-  </details>
+    </details>
+  {/if}
   {#if !dock.kids && featureOn('sharing')}
     <details class="fold glass-card" data-testid="fold-share">
       <summary><DropDot concepts={['affection']} size={16} />{t('settings.fold.share')}</summary>

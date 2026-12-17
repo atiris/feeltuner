@@ -70,7 +70,8 @@ himself opts out (own physics, `data-magnetic="off"`), and nothing shifts the la
 ## Performance tiers
 
 Detected on start (WebGL2 support, device memory, hardware concurrency, a 30-frame
-timing probe) and overridable in settings:
+timing probe), always automatic; the only setting is "Less motion", which selects the
+still tier:
 
 - `high`: full refraction, metaballs, fluid swirl at device pixel ratio up to 2.
 - `low`: half-resolution render target, no fluid swirl, fewer balls.

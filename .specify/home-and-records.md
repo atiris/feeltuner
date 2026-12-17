@@ -77,8 +77,7 @@ deep on the profile page; a familiar grouped menu is found without learning.
 On a device that reports orientation without asking (Android browsers), the background
 answers the phone's tilt: a soft light sheen slides across it and the city layer shifts
 a few pixels (parallax), as if light fell on glass. Small, damped, never more than a
-glance. Where the browser needs a permission (iOS) it is a switch in Look settings,
-off by default. Off with reduced motion and on the still tier. Desktop: the pointer
+glance. Where the browser needs a permission (iOS) it stays off, with no switch. Off with reduced motion and on the still tier. Desktop: the pointer
 moves the sheen a little instead.
 
 ## The talk position and the composer
