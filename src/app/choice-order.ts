@@ -9,6 +9,8 @@ export interface ChoiceOption {
   preferred?: boolean;
   /** Listed first only (a setting such as "automatic", not one of the alphabetical set). */
   pinned?: boolean;
+  /** A group with its own small header; groups keep the order they first appear in. */
+  group?: string;
 }
 
 export interface ChoiceRows {
@@ -33,9 +35,10 @@ export function matchesChoice(option: ChoiceOption, query: string): boolean {
  */
 export function orderChoices(options: readonly ChoiceOption[], locale: string, query = ''): ChoiceRows {
   const collator = new Intl.Collator(locale);
+  const groups = [...new Set(options.map((o) => o.group))];
   const all = options
     .filter((o) => !o.pinned && matchesChoice(o, query))
-    .sort((a, b) => collator.compare(a.label, b.label));
+    .sort((a, b) => groups.indexOf(a.group) - groups.indexOf(b.group) || collator.compare(a.label, b.label));
   if (query.trim() !== '') return { preferred: [], all };
   const pinned = options.filter((o) => o.pinned);
   const preferred = options.filter((o) => o.preferred && !o.pinned);

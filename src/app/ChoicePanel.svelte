@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { Snippet } from 'svelte';
   import { orderChoices, type ChoiceOption } from './choice-order';
   import { currentLang, t } from './i18n.svelte';
   import GlassBead from './GlassBead.svelte';
@@ -23,6 +24,10 @@
     /** Above the full-screen welcome. */
     raised?: boolean;
     testid?: string;
+    /** Between the title and the search (a strength Scale). */
+    before?: Snippet;
+    /** A quiet action under the list that closes the panel ("Remove this place"). */
+    secondary?: { label: string; onclick: () => void };
   }
   let {
     label,
@@ -36,6 +41,8 @@
     open = $bindable(false),
     raised = false,
     testid,
+    before,
+    secondary,
   }: Props = $props();
 
   const ROW = 48;
@@ -152,6 +159,7 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
           </GlassBead>
         </div>
+        {@render before?.()}
         <div class="search">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4 4" /></svg>
           <input
@@ -180,8 +188,11 @@
             <li role="presentation" class="caps">{t('choice.preferred')}</li>
           {/if}
           {#each flat as { key, o } (key)}
-            {#if key === `a:${rows.all[0]?.id}` && rows.preferred.length}
+            {#if key === `a:${rows.all[0]?.id}` && rows.preferred.length && !o.group}
               <li role="presentation" class="caps">{t('choice.all')}</li>
+            {/if}
+            {#if o.group && key.startsWith('a:') && o.group !== rows.all[rows.all.indexOf(o) - 1]?.group}
+              <li role="presentation" class="caps">{o.group}</li>
             {/if}
             <li role="presentation" class="item">
               <!-- The keyboard works on the search combobox (aria-activedescendant), not on the rows. -->
@@ -212,6 +223,9 @@
             <li role="presentation" class="empty">{t('choice.empty')}</li>
           {/each}
         </ul>
+        {#if secondary}
+          <button type="button" class="secondary" onclick={() => { close(); secondary.onclick(); }}>{secondary.label}</button>
+        {/if}
       </div>
     </div>
   </div>
@@ -450,7 +464,19 @@
     top: 50%;
     transform: translateY(-50%);
   }
+  .secondary {
+    flex: none;
+    min-height: var(--tap);
+    padding: 0 var(--s-4);
+    font: inherit;
+    color: var(--text);
+    border-radius: 999px;
+    border: 1px solid var(--glass-line);
+    background: none;
+    cursor: pointer;
+  }
   .trigger:focus-visible,
+  .secondary:focus-visible,
   .clear:focus-visible,
   input:focus-visible {
     outline: 2px solid var(--text);

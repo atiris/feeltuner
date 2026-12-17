@@ -16,6 +16,15 @@ describe('orderChoices', () => {
     expect(rows.all.map((o) => o.id)).toEqual(['cs', 'de', 'en', 'sk']);
   });
 
+  it('keeps groups in their first-seen order, each by collation', () => {
+    const grouped: ChoiceOption[] = [
+      { id: 'b', label: 'Zeta', group: 'Body' },
+      { id: 'a', label: 'Beta', group: 'Body' },
+      { id: 'c', label: 'Alpha', group: 'Feeling' },
+    ];
+    expect(orderChoices(grouped, 'en').all.map((o) => o.id)).toEqual(['a', 'b', 'c']);
+  });
+
   it('searches without accents or case, by label and hint, in one flat list', () => {
     expect(orderChoices(options, 'sk', 'cest').all.map((o) => o.id)).toEqual(['cs']);
     expect(orderChoices(options, 'sk', 'CZECH')).toEqual({ preferred: [], all: [options[2]] });

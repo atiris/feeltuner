@@ -93,7 +93,7 @@ Decided in Step 1 (layout A, artifact section "Body page (ds-10)"):
       tap places/edits a mark (neighbour band: ray test as the prototype), glow white for
       a sensation / hue for a feeling, keyboard on every spot.
       Done: both figures use the same arms-down outline; neighbour band via elementFromPoint rays; visual check follows with the page.
-- [ ] `ChoicePanel`: option `group` (own caps header, no duplicates), `before` snippet
+- [x] `ChoicePanel`: option `group` (own caps header, no duplicates), `before` snippet
       (the strength Scale), secondary action ("Odstrániť miesto").
 - [ ] Route `#/body` (`ROUTES`, `views`, `titleKey` `new.title.body`), `BodyPage.svelte`
       (figure, marks list, energy, sleep quality, sleep hours, states ChipGroups, note,
