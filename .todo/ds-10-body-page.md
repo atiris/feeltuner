@@ -88,10 +88,11 @@ Decided in Step 1 (layout A, artifact section "Body page (ds-10)"):
       marks only; tests. Decision: no generated SVG asset - the figure (outline, clothes,
       spot paths ported from the prototype, both arms down) is drawn inline from a TS
       geometry module, so the app recolours and hit-tests it directly.
-- [ ] Geometry module `src/app/body-spots-geometry.ts` (prototype `half` outline, spot
+- [x] Geometry module `src/app/body-spots-geometry.ts` (prototype `half` outline, spot
       paths, clothes, warm colours) + `BodyPageFigure.svelte`: two figures side by side,
       tap places/edits a mark (neighbour band: ray test as the prototype), glow white for
       a sensation / hue for a feeling, keyboard on every spot.
+      Done: both figures use the same arms-down outline; neighbour band via elementFromPoint rays; visual check follows with the page.
 - [ ] `ChoicePanel`: option `group` (own caps header, no duplicates), `before` snippet
       (the strength Scale), secondary action ("Odstrániť miesto").
 - [ ] Route `#/body` (`ROUTES`, `views`, `titleKey` `new.title.body`), `BodyPage.svelte`
