@@ -24,10 +24,27 @@ Components) and their own plans `ds-02` ... `ds-21`; this plan does not redo the
   removed from `BACKLOG.md`.
 
 ### Step 1 - Audit, report, fix plans [opus]
-- [ ] Audit both files, write the report.
-- [ ] Fix plans written and queued, or bullets added to `ds-*` plans; backlog folded.
-- [ ] Spec text corrections, if any.
+- [x] Audit both files, write the report (`.research/spec-audit-20261217.md`).
+- [x] Fix plans written and queued, or bullets added to `ds-*` plans; backlog folded.
+- [x] Spec text corrections (home-and-records, product, design-rules, wellbeing, ai-support, emotion-model).
 
 ## Finish
 `git diff --check`; commit (`docs(spec): audit against wellbeing and home specs`), push,
 move to `.todo/.done/` with `## Done` listing the fix plans and folded backlog lines.
+
+## Done - 2026-12-17
+Shipped: the audit report `.research/spec-audit-20261217.md`; spec text fixes where the
+spec was wrong or contradictory (drag springs back and still opens a card, basic-feeling
+animations, spread rule, twelve only with the filter, no city parallax, intimate has no
+feelings, lock on the profile page, rule 1 for structured data only, `for`, 58
+scenarios, way-out feeling moves to the composer picker); owner's mid-run requests: one
+Settings item in the menu (spec changed) and a universal language icon plus a wider
+panel on the first-run language question (in fix 1). Fix plans queued:
+`ds-01-fix-1.md` (menu, first run, hardening language e2e), `ds-01-fix-2.md` (focus,
+partner give, relationship needs label, compass minimum, partner switch, tilt still
+tier), `ds-01-fix-3.md` (scenario metadata). Backlog folded and removed: filter-search
+e2e and dock bead e2e (ds-02), Misty under the content and home-city e2e (ds-03),
+composer search overlap and way-out feeling (ds-04), Misty 80 px (ds-17, with the finder
+sheet recipe), hardening language e2e (fix 1). Day record one-at-a-time went to ds-07.
+Backlog line "Model prompt ignores ..." extended with load and anchors. Decision: the
+partner record gets its own Fine-tuning switch rather than an exemption in the spec.

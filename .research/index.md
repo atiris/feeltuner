@@ -19,3 +19,5 @@ and WHY a change was chosen or rejected; accepted points are folded into `.speci
   the serverless exchange was drafted and rejected; plans 70-73, 77-78
 - [home-layout.md](home-layout.md) - home arrangement proposal (Fable, 2026-12-16): one
   centre axis, reading on top and doing at the bottom, composer handover; open questions Q1-Q7
+- [spec-audit-20261217.md](spec-audit-20261217.md) - the app against wellbeing.md and
+  home-and-records.md: verdicts, spec fixes, fix plans ds-01-fix-1..3

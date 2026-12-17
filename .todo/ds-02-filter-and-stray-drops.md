@@ -15,7 +15,7 @@ Depends on: ds-01-spec-audit.md
   the cause, not by hiding the fade.
 - The same plan fixes the backlog lines "e2e/filter-search.spec.ts fails on main"
   (chip never stable/visible) and "dock e2e bead test fails" (`e2e/dock.spec.ts:73`)
-  when they share the cause; otherwise they stay in the backlog.
+  fix both here (folded from the backlog by ds-01), shared cause or not.
 - Stray drops: remove every handler that spawns a splash, pool or drop on a tap or
   click on empty space (field/pond/stage: search `src/gfx/field.ts`, `stage.ts`,
   `static-stage.ts`, `src/app/Pond.svelte`, `City.svelte`, `Lab.svelte` is exempt) and

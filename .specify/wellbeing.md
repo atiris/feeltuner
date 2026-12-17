@@ -8,13 +8,16 @@ Why: FeelTuner should cover well-being as a whole (feelings, relationships, ener
 mental load, environment, values) without losing its purpose: helping a person move
 toward the state they want. So two rules bind every part below:
 
-1. **Every new datum feeds advice.** A record that neither the rules nor the model can
-   use for what-now or a pattern sentence is not collected.
+1. **Every new datum feeds advice.** A structured record (a tap, a digit, a chip, a
+   tag) that neither the rules nor the model can use for what-now or a pattern
+   sentence is not collected. Private free text (the diary, parked thoughts) and what
+   is written for another person (a boundary) are exempt: they serve the person
+   directly and never reach a model.
 2. **Advice from my own history.** The person may name a **desired state** (calm, focus,
    energy, closeness). Support then uses what preceded their own past moves toward it
    (sources, environment, exercises that helped, anchors), not only general scenarios.
 
-Each part below can be turned off per profile in Fine-tuning; Misty asks one thing at a
+Each part below but the vocabulary can be turned off per profile in Fine-tuning; Misty asks one thing at a
 time and everything is skippable, so the day record never becomes a form.
 
 ## Emotion vocabulary
@@ -105,7 +108,7 @@ bead on home, never nagging, nothing counted when skipped.
 ## Scenario library and the advice loop
 
 - **One file per scenario** (`src/content/scenarios/<id>.json`), language-neutral: id,
-  goal, audience, intent (the pattern it is meant for, as structured signals),
+  goal, audience (`for`), intent (the pattern it is meant for, as structured signals),
   triggers, avoid_when, steps (ids), **variants** (shades of the advice: e.g. short,
   gentle, practical; texts per locale), the research basis with dated sources, and
   fixtures (fictional histories it must and must not match). At least 15 new

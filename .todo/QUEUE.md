@@ -10,7 +10,9 @@ header (`Depends on:`, `Parallel: yes`, `Touches:`). A plan whose Touches overla
 an earlier open plan waits, so independent plans sit early.
 
 
-- [P1] ds-01-spec-audit.md - owner asked first whether the app drifted from the specs; its fix plans queue right after it
+- [P1] ds-01-fix-1.md - spec audit: one Settings menu item, rate the day, lock; first-run language icon (owner)
+- [P2] ds-01-fix-2.md - spec audit: every datum feeds advice (focus, give), relationship needs label, partner switch
+- [P2] ds-01-fix-3.md - spec audit: scenario intent, avoid_when and dated sources
 - [P1] ds-02-filter-and-stray-drops.md - broken feelings filter and stray drops, quick fixes before any design work
 - [P1] ds-03-footer-band-home-journal.md - footer band, fear, home body entry, journal tabs and width; the frame the later pages build on
 - [P2] ds-04-new-route.md - composer as `#/new`; the manual and the audits see it in the page frame

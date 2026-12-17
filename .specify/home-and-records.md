@@ -11,7 +11,8 @@ corner on desktop and drifted away from the owner's original idea; logging was o
 ## Home
 
 - Misty rests **horizontally centred at the bottom** (above the safe area). There is no
-  left/right placement and no handedness; dragging him only wobbles him back. The
+  left/right placement and no handedness; dragging never changes his place: released,
+  he springs back, and released on a feeling he opens its card (`product.md` 1.). The
   first run lets him gather from drops in the feelings' colours in the middle, ask in which
   language to talk (changeable in a sheet) and, on Continue, settle at the bottom (no
   "drag me to a corner" step).
@@ -25,24 +26,26 @@ corner on desktop and drifted away from the owner's original idea; logging was o
   (owner, 2026-12-17). My city is not on home: it
   lives in the journal (Mesto tab) and Menu > my overview. Why: home is the fastest
   path to an entry; the city is a place to visit, not a header.
-- The drops are alive, very gently, each family its own way: joy hops (squash, 9 px,
+- The drops are alive, very gently, each basic feeling its own way: joy hops (squash, 9 px,
   about every 5 s), sadness spills (a 7 s widen and sink), disgust shudders (a short
   5 degree shake about every 8 s), anger broods (a 4.6 s darkening and press), fear
   glances (its highlight darts left and right, quick: fear is fast, owner 2026-12-17);
-  the rest breathe quietly. Every concept under a family (its finer shades) moves like
-  its family wherever its drop shows. Starts are staggered so they never sync. Off with reduced motion and on the static
+  the rest breathe quietly. Every finer concept moves like the basic feeling above it
+  in the emotion tree wherever its drop shows (the five are concepts, not the
+  appraisal families of `emotion-model.md`). Starts are staggered so they never sync. Off with reduced motion and on the static
   tier.
 - Until Misty is first tapped, a thin ring leaves his rim and only grows outward
   (to 1.45 times, every 3.2 s, fading); nothing is drawn under or inside him.
 - Light, always visible access to **help** (`?`), the **filter** and the **search** of
   feelings: glass beads in one row with Misty, two left of him (search, filter), two
-  right (help, menu), on every route but the lab. The row spreads with the width: its
-  phone spacing at 390 px, linearly to 1.8 times at 900 px and wider. From another
+  right (help, menu), on every route but the lab. The row spreads with the width: the clear
+  room between neighbours (14 px at 390 px) grows linearly to 1.8 times at 900 px and
+  wider. From another
   route search and filter go home with their sheet open. Search and filter never open the composer and never cover
   the top: each bead toggles (pressed while open) a floating glass sheet docked right
   above the bead row, and the drops above it react so the feelings stay visible. The
   filter sheet holds the chips (they combine with AND) and a count line with a clear
-  action; home shows twelve everyday feelings (nine for a child) and those that do not
+  action; while the filter sheet is open, home shows twelve everyday feelings (nine for a child) and those that do not
   fit fade and shrink live. The search sheet is one glass pill field that rides above
   the on-screen keyboard; the feelings it finds appear above as drops with their
   family name under the label. A tapped matching drop opens the composer with it
@@ -73,19 +76,20 @@ panel and text below it.
 A refractive glass droplet at the right end of Misty's row stretches into a frosted drawer.
 It holds what people expect in a journal app, grouped: the profile (a "Change profile" chip under the name opens `#/profiles`, the chooser page: the people on the device, the other mode, guest mode;
 lock), record (new entry, rate the day), my overview (journal, patterns, city,
-collection), close people, help me (find a feeling, what now, sandbox), settings by
-section, and help and about. Features turned off in Fine-tuning hide their items; kid
+collection), close people, help me (find a feeling, what now, sandbox), settings, and
+help and about. Settings is one page, so the menu has one Settings item that opens
+`#/settings` (owner, 2026-12-17); deep links `#/settings/<section>` stay for help
+and notices. Features turned off in Fine-tuning hide their items; kid
 mode (switched on the profile page) shows a short list (profile, new entry, journal, city, collection, help). It
 closes on the scrim, Escape, a swipe right or a chosen item; the focus stays inside
-while it is open and returns to the drop. Settings items open their section of
-`#/settings` directly. Rate the day, Lock and the family list join when they exist. Why: three buds were poor and hid settings and help two levels
+while it is open and returns to the drop. Why: three buds were poor and hid settings and help two levels
 deep on the profile page; a familiar grouped menu is found without learning.
 
 ## Tilt
 
 On a device that reports orientation without asking (Android browsers), the background
-answers the phone's tilt: a soft light sheen slides across it and the city layer shifts
-a few pixels (parallax), as if light fell on glass. Small, damped, never more than a
+answers the phone's tilt: a soft light sheen slides across it, as if light fell on
+glass (the city parallax went with the city off home). Small, damped, never more than a
 glance. Where the browser needs a permission (iOS) it stays off, with no switch. Off with reduced motion and on the still tier. Desktop: the pointer
 moves the sheen a little instead.
 
@@ -116,7 +120,7 @@ Every entry has exactly one `kind`. Feelings stay optional where marked.
 | `mind` (default) | a feeling and where it comes from; Misty keeps asking whether it comes from the body, the partner, the family, the surroundings or the day, and the answer becomes the entry's life areas | required |
 | `body` | the state of the body without a feeling, recorded on the body page: body map marks (region + sensation or feeling), energy, sleep (hours, quality), a state and a note | none |
 | `partner` | adults only: what I miss and what I would like to give (up to three relationship needs each), the air between us 1-5, feelings; sealed with the profile PIN, no reward | one tap |
-| `intimate` | only with "record sex": desire, what happened, satisfaction, all 1-5 or a choice; sealed like `partner` | any one |
+| `intimate` | only with "record sex": desire, what happened, satisfaction, all 1-5 or a choice; sealed like `partner` | none |
 | `people` | life with the people in my circles (owner, 2026-12-17: `family` and `around` became one type): the first step picks the group (family, work, school, friends, ... or an own group), then a person of it or the whole group; the atmosphere, what I need from them | optional |
 | `day` | the rating of a day: a number 0-9 overall and per area, each with an optional short note | none |
 
@@ -133,8 +137,8 @@ Every entry has exactly one `kind`. Feelings stay optional where marked.
   groups family, work, school, friends, and own groups; members under their group (mum,
   dad, a child under family; boss, colleagues under work). A `people` entry names a
   group and optionally one person of it. Why: family and surroundings were recorded the
-  same way, and a group is the natural first question ("about whom?"). Why: how
-  I am with each person over time is the value of these types, not one more feeling.
+  same way, and a group is the natural first question ("about whom?"); how I am with
+  each person over time is the value of this type, not one more feeling.
   People are local to the profile, never shared, never sent to a model; patterns can
   show the atmosphere per person.
 - **Partner and sex.** The sexual part (desire for sex, activity, satisfaction) shows
@@ -144,7 +148,7 @@ Every entry has exactly one `kind`. Feelings stay optional where marked.
   guest or shared views unless a single item is shared on purpose with the paired
   partner, from the private list at the top of the journal (needs or ratings only, no text).
 - **Profile lock.** A profile with a PIN stays unlocked while I use the app and locks
-  itself after a period without activity (default 5 minutes, adjustable in settings:
+  itself after a period without activity (default 5 minutes, adjustable on the profile page:
   1, 5, 15, 60 minutes) and when the app goes to the background for longer than that.
   Intimate data stays encrypted at rest with a key from the profile PIN; a profile
   without a PIN keeps it unencrypted, and Fine-tuning says so next to "record sex".

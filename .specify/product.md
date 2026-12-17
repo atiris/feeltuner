@@ -25,18 +25,16 @@ diary; where the items below differ, it wins until plans 53-57 rewrite them.
 
 1. **The Drop** - a small, round, refractive water droplet (like real rain on glass,
    no gravity sag), lightly tinted by the current mood, resting horizontally centred at
-   the bottom above the safe area. Tap opens the composer (3.); dragging him only wobbles
-   him back home (there is no left/right placement). Why: one centred place keeps the
-   screen balanced and reachable with either thumb. Behind him home shows **my city**:
-   the district I am in now (`emotion-model.md` Districts) as a pool of its family
-   colour with the lit windows of the logged days, its name and one line of what it
-   means; a tap opens the city tab of the journal, an empty history shows clear water
-   and "nothing logged yet". Children's drops, talk requests and help calls stay above
-   it. In Misty's row sit three 44 px glass beads: search and filter on his left (they
-   open the composer's search panel in that mode), help (`#/help`) on his right.
-   The **menu** is a glass drop top right that stretches into a grouped drawer from
-   the right (`home-and-records.md`, Menu): profile, record, my overview, close people,
-   help me, settings by section (`#/settings/<section>`), help and about. Why: Misty's
+   the bottom above the safe area. Tap opens the composer (3.); dragging never changes
+   his place, released he springs back (there is no left/right placement). Why: one
+   centred place keeps the screen balanced and reachable with either thumb. Home above
+   him is for logging a feeling at once (`home-and-records.md`, Home); **my city** (the
+   district I am in now, `emotion-model.md` Districts) lives in the journal's city tab.
+   In Misty's row sit four glass beads: search and filter on his left (each toggles
+   its own floating sheet above the row), help (`#/help`) and the **menu** on his
+   right. The menu drop stretches into a grouped drawer from the right
+   (`home-and-records.md`, Menu): profile, record, my overview, close people,
+   help me, settings (one item, `#/settings`), help and about. Why: Misty's
    tap is for logging, so the menu lives apart from him; a familiar grouped menu is
    found without learning. `#/me` holds About me,
    Edit profile and Fine-tuning (per-profile switches for partner sharing, life areas, the
@@ -44,10 +42,10 @@ diary; where the items below differ, it wins until plans 53-57 rewrite them.
    (`#/journal`, `#/journal/stats`, `#/journal/city`). Reacts softly to the cursor on desktop. Kids mode: the same drop
    with eyes and a smile. The drop has a name and a character: **Misty** (the same
    name in English and Slovak, "on" in Slovak), an empathetic friend and explorer of
-   emotions. The first run is his introduction: he gathers from clear droplets in the
-   middle of the screen, says who he is in a speech bubble and then glides to the
-   bottom centre by himself (a tap or Enter on him sends him at once); a small Skip
-   leaves the welcome at any time. He then asks
+   emotions. The first run is his introduction: he gathers from drops in the feelings'
+   colours in the middle of the screen, says who he is in a speech bubble, asks in
+   which language to talk (changeable in a sheet) and on Continue settles at the
+   bottom centre; a small Skip leaves the welcome at any time. He then asks
    who will use him, an adult or a child, each with an optional name (an adult's name
    renames the owner profile, a child's name makes a child profile; a drop beside the
    name confirms it without closing the keyboard) and offers the on-device AI

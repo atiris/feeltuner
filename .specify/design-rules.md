@@ -20,11 +20,12 @@ below; a new look needs a change here first. Tokens live in `src/app/theme.css`.
 ## Home row
 
 - Five slots in one row, symmetric around Misty: search, filter | Misty | help, menu.
-  Beads are 16 px clear of Misty, 60 px apart (centres), equal margins to both screen
-  edges. The menu bead moves from the top right into this row (thumb reach); the top
-  keeps only the wordmark. Why: every action sits where the thumb already rests.
-- Misty on home is 80 px (was about 108); the talk position stays in proportion
-  (about 96). Why: a smaller Misty leaves room for the row and the city.
+  Neighbours (beads and Misty) keep 14 px clear room on a 390 px phone, growing
+  linearly to 1.8 times at 900 px and wider (`home-and-records.md`); equal margins to
+  both screen edges. The menu bead sits in this row (thumb reach); the top holds only
+  the page frame header. Why: every action sits where the thumb already rests.
+- Misty on home is 80 px (was about 108); in the talk position he is full size. Why: a
+  smaller Misty leaves room for the row and the drops above it.
 
 ## Surfaces
 

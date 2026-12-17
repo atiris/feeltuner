@@ -20,6 +20,12 @@ Depends on: ds-03-footer-band-home-journal.md
   return to the route it was opened from (`history.back()` when it came from inside the
   app, home otherwise); saving returns the same way.
 - Everything the composer does today stays (talk position, picker, mixer, types row).
+- Way-out feeling (`emotion-model.md`, changed by ds-01): the picker's first layer always
+  shows the way-out feeling of the profile's latest negative main feeling (kid: `calm`
+  when it is not core); use `suggestConcepts` in `src/domain/journal.ts` or delete it.
+- Folded from the backlog (ds-01): the composer search panel overlaps the arc at
+  390x844 (`SearchPanel.svelte`, `e2e/composer-search.spec.ts` fails on mobile); fix it
+  in the page layout of `#/new`.
 - e2e: tap Misty -> URL `#/new`, header title; browser back -> home; `N` on journal ->
   `#/new`, back -> journal.
 

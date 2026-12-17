@@ -24,6 +24,9 @@ Depends on: ds-06-choice-panel.md
 - e2e: a people record sets two atmosphere values and clears one, the rows' bounding
   boxes do not move; a day rating saves.
 - Add the components to `#/design`.
+- Day record (`wellbeing.md`: Misty asks one thing at a time): the day rating shows one
+  area at a time (digit, then the next), sources and environment chips after them, each
+  skippable; never one long sheet.
 
 ### Step 1 - Components and rollout
 - [ ] Slider, Scale, day rating; catalogue entries.

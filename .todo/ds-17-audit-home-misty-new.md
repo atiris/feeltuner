@@ -15,6 +15,9 @@ Depends on: ds-16-audit-whole-app.md
   plan's section goes in as a new version of it, never a new artifact. No header line
   (`ds-05` could not create it): create it as `ds-05` says and chain the later plans.
 - Scope: home (drops, family animations, body entry, desired line, children drops), Misty's row and footer band, finder search and filter sheets, menu drawer, the composer on `#/new` (talk position, picker, mixer, record type row, after-log, reward).
+- Folded from the backlog (ds-01): Misty on home is still about 108 px, the manual says
+  80 (`gfx.params.radius`); the finder sheet uses radius 1.4rem, ink 82%, blur 14
+  against the manual's sheet recipe (`src/app/FinderSheet.svelte:110`).
 - Start the dev server; walk the scope with the Playwright MCP at 390x844, then
   1440x900, as a real user with fictional data (snapshots as text first; screenshots
   to files, judged by a subagent where several are compared). Compare every screen with

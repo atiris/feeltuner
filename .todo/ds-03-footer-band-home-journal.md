@@ -10,11 +10,15 @@ Depends on: ds-02-filter-and-stray-drops.md
   sits on its own band, as opaque as the header's band, full width, with the safe-area
   inset; the page content scrolls under it and fades out under its top edge like under
   the header. Misty and the beads are always in front (fixes backlog "Misty under the
-  content while scrolling"; remove that line). One place: `src/app/Dock.svelte` /
+  content while scrolling", folded from the backlog by ds-01). One place: `src/app/Dock.svelte` /
   `App.svelte` frame, not per page; pages lose their own bottom padding hacks.
 - Fear glance faster: the highlight darts left and right quickly (about 1.2 s cycle of
   two quick looks, then a pause, every 3-4 s), still subtle. Where the family
   animations live (`HomeDrops.svelte` / `drop-style.ts`).
+- Folded from the backlog (ds-01): `e2e/field.spec.ts` home-city test is outdated since
+  plan 91 removed my city and the Worry drop from home; rewrite it against the journal
+  city tab, fix `e2e/firstrun.spec.ts:98`, drop the HomeCity mention in
+  `src/app/tilt.svelte.ts`.
 - Home: remove "Iný pocit alebo záznam" (`home.other` in every locale and its button);
   add under the five drops a white text button "Telesné prejavy" / "Body signals"
   (new key `home.body`). Until `ds-10-body-page.md` adds `#/body` it opens the composer

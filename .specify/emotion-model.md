@@ -142,8 +142,10 @@ Only the active catalog is fetched (never precached; the service worker keeps it
 ### Way-out feelings (`toward`)
 
 Every negative concept names one positive concept that is a realistic next step out
-of it, not a jump to its opposite. The quick "How do you feel?" row always offers the
-way-out feeling of the profile's latest negative main feeling, so logging also invites
+of it, not a jump to its opposite. Home keeps its five basic drops
+(`home-and-records.md`), so the composer (`#/new`) offers it: its feeling picker
+always shows the way-out feeling of the profile's latest negative main feeling in
+its first layer, so logging also invites
 noticing the first step toward feeling better. A child profile sees only core
 concepts, so when the way-out feeling is not core it offers `calm`.
 
