@@ -1,4 +1,5 @@
 import type { Entry } from './entry';
+import { isSpot } from './body-spots';
 import type { FamilyId, Model } from './model';
 
 /** Places on the body map; `whole` is the whole body, outside the figure's parts. */
@@ -35,10 +36,14 @@ export type BodySensation = (typeof BODY_SENSATIONS)[number];
 /** The simpler set a child picks from. */
 export const KID_SENSATIONS: readonly BodySensation[] = ['tight', 'warm', 'cold', 'butterflies', 'ache'];
 
-/** Where a feeling sits and how it feels there. */
+/** Where a feeling sits and how it feels there: a body sensation or a feeling, never both. */
 export interface BodyMark {
   region: BodyRegion;
-  sensation: BodySensation;
+  /** The fine place(s) on the figure (`front.chest`, two joined by `+`), when drawn on the body page. */
+  spot?: string;
+  sensation?: BodySensation;
+  /** A feeling concept, instead of a sensation. */
+  conceptId?: string;
   /** 1..5, when given. */
   intensity?: number;
   /** Pain there, 0..5, when given (body records). */
@@ -53,22 +58,27 @@ export const BODY_MARKS_MAX = 8;
 export const isRegion = (v: unknown): v is BodyRegion => (BODY_REGIONS as readonly unknown[]).includes(v);
 export const isSensation = (v: unknown): v is BodySensation => (BODY_SENSATIONS as readonly unknown[]).includes(v);
 
-/** Keeps only valid marks, one per region (the first wins), at most `BODY_MARKS_MAX`. */
+/** Keeps only valid marks, one per spot (per region without one; the first wins), at most `BODY_MARKS_MAX`. */
 export function cleanMarks(raw: unknown): BodyMark[] {
   if (!Array.isArray(raw)) return [];
-  const seen = new Set<BodyRegion>();
+  const seen = new Set<string>();
   const out: BodyMark[] = [];
   for (const x of raw) {
     if (typeof x !== 'object' || x === null) continue;
-    const { region, sensation, intensity, pain } = x as Record<string, unknown>;
-    if (!isRegion(region) || !isSensation(sensation) || seen.has(region)) continue;
-    seen.add(region);
+    const { region, spot, sensation, conceptId, intensity, pain } = x as Record<string, unknown>;
+    const feeling = typeof conceptId === 'string' && conceptId !== '';
+    if (!isRegion(region) || feeling === isSensation(sensation)) continue;
+    const place = isSpot(spot) ? spot : undefined;
+    const key = place ?? region;
+    if (seen.has(key)) continue;
+    seen.add(key);
     const strength =
       typeof intensity === 'number' && Number.isFinite(intensity) ? Math.min(5, Math.max(1, Math.round(intensity))) : undefined;
     const hurt = typeof pain === 'number' && Number.isFinite(pain) ? Math.min(PAIN_MAX, Math.max(0, Math.round(pain))) : undefined;
     out.push({
       region,
-      sensation,
+      ...(place ? { spot: place } : {}),
+      ...(feeling ? { conceptId } : { sensation: sensation as BodySensation }),
       ...(strength !== undefined ? { intensity: strength } : {}),
       ...(hurt !== undefined ? { pain: hurt } : {}),
     });
@@ -96,7 +106,7 @@ export interface BodyTrigger {
 }
 
 export const marksMatch = (marks: readonly BodyMark[], t: BodyTrigger): boolean =>
-  marks.some((m) => t.regions.includes(m.region) && (!t.sensations || t.sensations.includes(m.sensation)));
+  marks.some((m) => m.sensation && t.regions.includes(m.region) && (!t.sensations || t.sensations.includes(m.sensation)));
 
 /** Per family, how often each region was marked: "where feelings live". */
 export type BodyHeat = Map<FamilyId, Map<BodyRegion, number>>;
@@ -134,6 +144,7 @@ export function bodyTop(entries: readonly Entry[], from: number, to: number, m: 
       if (m.concepts.find((c) => c.id === lead.conceptId)?.family !== family) continue;
     }
     for (const mark of e.body) {
+      if (!mark.sensation) continue;
       const s = by.get(mark.region) ?? new Map<BodySensation, number>();
       s.set(mark.sensation, (s.get(mark.sensation) ?? 0) + 1);
       by.set(mark.region, s);

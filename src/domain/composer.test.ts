@@ -169,5 +169,8 @@ describe('composer record kinds', () => {
     expect(bodyLogged(log)).toBe(true);
     expect(bodyEntryData(log)).toEqual({ bodyStates: ['tired'], body: [], energy: 2, sleepHours: 6.5 });
     expect(bodyEntryData({ ...emptyBodyLog(), sleepHours: 6.3 })).toEqual({ bodyStates: [], body: [] });
+    const noted = { ...emptyBodyLog(), note: '  stiff neck ' };
+    expect(bodyLogged(noted)).toBe(true);
+    expect(bodyEntryData(noted).note).toBe('stiff neck');
   });
 });

@@ -127,7 +127,7 @@ export function buildPrompt(input: SupportInput, options: readonly PromptOption[
     feelings.length ? `Feelings now: ${feelings.join(', ')}.` : 'Feelings now: not given.',
     ...(input.bodyStates.length ? [`Body: ${input.bodyStates.map((id) => lower(`body.${id}.label`)).join(', ')}.`] : []),
     ...(input.body.length
-      ? [`Felt in the body: ${input.body.map((b) => `${lower(`bodymap.sensation.${b.sensation}`)} in the ${lower(`bodymap.region.${b.region}`)}`).join(', ')}.`]
+      ? [`Felt in the body: ${input.body.map((b) => `${lower(b.sensation ? `bodymap.sensation.${b.sensation}` : `concept.${b.conceptId}.label`)} in the ${lower(`bodymap.region.${b.region}`)}`).join(', ')}.`]
       : []),
     ...(input.areas.length ? [`Comes from: ${input.areas.map((id) => lower(`area.${id}`)).join(', ')}.`] : []),
     ...(input.districtId ? [`Asking about the mood area: ${label(`district.${input.districtId}.name`)}.`] : []),

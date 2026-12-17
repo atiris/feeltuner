@@ -143,7 +143,9 @@ import { conceptLabel } from './concept-label';
   const bodyLabel = (e: Entry): string =>
     t('journal.body').replace(
       '{list}',
-      e.body.map((m) => `${msg(`bodymap.region.${m.region}`)} ${msg(`bodymap.sensation.${m.sensation}`)}`).join(', '),
+      e.body
+        .map((m) => `${msg(`bodymap.region.${m.region}`)} ${m.sensation ? msg(`bodymap.sensation.${m.sensation}`) : msg(`concept.${m.conceptId}.label`)}`)
+        .join(', '),
     );
   /** The life areas said for an entry, the free text standing in for "other". */
   const areaNames = (e: Entry): string =>

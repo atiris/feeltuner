@@ -36,6 +36,32 @@ describe('body marks', () => {
     expect(cleanMarks(BODY_REGIONS.map((region) => ({ region, sensation: 'warm' })))).toHaveLength(BODY_MARKS_MAX);
   });
 
+  it('keeps a sensation or a feeling per mark, one per spot, with known spots only', () => {
+    expect(
+      cleanMarks([
+        { region: 'chest', spot: 'front.chest', sensation: 'tight', intensity: 4 },
+        { region: 'chest', spot: 'front.chest', sensation: 'warm' },
+        { region: 'belly', spot: 'front.left-belly+front.belly-center', conceptId: 'anxiety' },
+        { region: 'arms', spot: 'front.left-elbow', conceptId: 'anxiety' },
+        { region: 'arms', spot: 'front.right-elbow', sensation: 'warm', conceptId: 'joy' },
+        { region: 'arms', spot: 'front.right-elbow' },
+        { region: 'legs', spot: 'nowhere', sensation: 'heavy' },
+      ]),
+    ).toEqual([
+      { region: 'chest', spot: 'front.chest', sensation: 'tight', intensity: 4 },
+      { region: 'belly', spot: 'front.left-belly+front.belly-center', conceptId: 'anxiety' },
+      { region: 'arms', spot: 'front.left-elbow', conceptId: 'anxiety' },
+      { region: 'legs', sensation: 'heavy' },
+    ]);
+  });
+
+  it('matches triggers and ranks places by sensation marks only', () => {
+    const feeling = [{ region: 'chest', conceptId: 'anxiety' }] as const;
+    expect(marksMatch(feeling, { regions: ['chest'] })).toBe(false);
+    const top = bodyTop([entry(100, 'anxiety', [...feeling, { region: 'legs', sensation: 'heavy' }])], 0, 1000, model);
+    expect(top).toEqual([{ region: 'legs', sensation: 'heavy', count: 1 }]);
+  });
+
   it('sets, replaces and removes the mark of a region', () => {
     const one = withMark([], 'chest', 'tight');
     const two = withMark(one, 'stomach', 'butterflies');

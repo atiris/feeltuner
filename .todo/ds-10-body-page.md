@@ -81,8 +81,28 @@ Decided in Step 1 (layout A, artifact section "Body page (ds-10)"):
   at 390. Inside the page frame with Misty's row.
 - 1440: figure 600 px in the left column, everything else in the right column (grid
   `600px 1fr`, gap 64, max-width 1180), Save right-aligned.
-- [ ] Route, page, figure asset, marks, controls, save; old UI removed; e2e (place two
-      marks, set energy and sleep, save, the journal shows the body record).
+- [x] Domain: `BodyMark` `spot` / `conceptId`, optional `sensation`, `cleanMarks` dedups
+      by spot, `src/domain/body-spots.ts` (spot ids `<view>.<part>` or `<view>.<left|right>-<part>`,
+      two joined by `+`, region per part; paired parts carry the side in the id), `BodyLog.note`,
+      consumers (journal line, AI prompt, insights, stats top, trigger match) read sensation
+      marks only; tests. Decision: no generated SVG asset - the figure (outline, clothes,
+      spot paths ported from the prototype, both arms down) is drawn inline from a TS
+      geometry module, so the app recolours and hit-tests it directly.
+- [ ] Geometry module `src/app/body-spots-geometry.ts` (prototype `half` outline, spot
+      paths, clothes, warm colours) + `BodyPageFigure.svelte`: two figures side by side,
+      tap places/edits a mark (neighbour band: ray test as the prototype), glow white for
+      a sensation / hue for a feeling, keyboard on every spot.
+- [ ] `ChoicePanel`: option `group` (own caps header, no duplicates), `before` snippet
+      (the strength Scale), secondary action ("Odstrániť miesto").
+- [ ] Route `#/body` (`ROUTES`, `views`, `titleKey` `new.title.body`), `BodyPage.svelte`
+      (figure, marks list, energy, sleep quality, sleep hours, states ChipGroups, note,
+      Save -> `logBody`, then `history.back()` or home); home button, menu entry and the
+      composer's `body` kind (`chooseKind`, `syncComposerRoute` for `#/new/body`) open it;
+      locale keys sk + en (spots, labels); remove `kinds/BodyRecord.svelte`, `BODY_STEPS`,
+      composer `body` / `bodyStep` state and the pain panel in `Composer.svelte`, their
+      locale keys and tests. `BodyMap`/`BodyAfter` stay (the after-log and entry sheet use them).
+- [ ] e2e (place two marks, set energy and sleep, save, the journal shows the body
+      record); update `e2e/body.spec.ts` and `e2e/composer.spec.ts` body parts.
 - [ ] Playwright MCP 390x844 then 1440x900.
 
 ## Finish

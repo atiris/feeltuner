@@ -55,7 +55,7 @@
   const sensationName = (s: BodySensation): string => msg(`bodymap.sensation.${s}`);
   const regionLabel = (region: BodyRegion): string => {
     const mark = markOf(region);
-    return mark ? `${regionName(region)}: ${sensationName(mark.sensation)}` : regionName(region);
+    return mark?.sensation ? `${regionName(region)}: ${sensationName(mark.sensation)}` : regionName(region);
   };
 
   /** Chip centers on a ring around the tap point, the ring moved just enough to stay inside the map. */

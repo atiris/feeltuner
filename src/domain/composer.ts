@@ -1,6 +1,6 @@
 import { KID_AREAS, PLACES, type AreaId, type PlaceId } from './area';
 import { cleanMarks, type BodyMark } from './body';
-import { clampIntensity, cleanBodyLog, INTENSITY_DEFAULT, type Entry, type Feeling } from './entry';
+import { clampIntensity, cleanBodyLog, INTENSITY_DEFAULT, NOTE_MAX, type Entry, type Feeling } from './entry';
 import { childrenOf, model as defaultModel, ringNeighbours, similarOf, type Model, type RingSection } from './model';
 
 /**
@@ -249,15 +249,18 @@ export interface BodyLog {
   sleepQuality: number;
   marks: BodyMark[];
   states: string[];
+  note: string;
 }
 
-export const emptyBodyLog = (): BodyLog => ({ energy: 0, sleepHours: null, sleepQuality: 0, marks: [], states: [] });
+export const emptyBodyLog = (): BodyLog => ({ energy: 0, sleepHours: null, sleepQuality: 0, marks: [], states: [], note: '' });
 
 /** The body record's fields of an entry: only what was given and valid. */
-export function bodyEntryData(log: BodyLog): Pick<Entry, 'bodyStates' | 'body' | 'sleepHours' | 'sleepQuality' | 'energy'> {
+export function bodyEntryData(log: BodyLog): Pick<Entry, 'bodyStates' | 'body' | 'sleepHours' | 'sleepQuality' | 'energy'> & { note?: string } {
+  const note = log.note.trim().slice(0, NOTE_MAX);
   return {
     bodyStates: [...new Set(log.states)],
     body: cleanMarks(log.marks),
+    ...(note ? { note } : {}),
     ...cleanBodyLog({ energy: log.energy, sleepHours: log.sleepHours, sleepQuality: log.sleepQuality }),
   };
 }
@@ -265,5 +268,5 @@ export function bodyEntryData(log: BodyLog): Pick<Entry, 'bodyStates' | 'body' |
 /** A body record is worth saving once it holds anything. */
 export function bodyLogged(log: BodyLog): boolean {
   const d = bodyEntryData(log);
-  return d.bodyStates.length > 0 || d.body.length > 0 || d.sleepHours !== undefined || d.sleepQuality !== undefined || d.energy !== undefined;
+  return d.bodyStates.length > 0 || d.note !== undefined || d.body.length > 0 || d.sleepHours !== undefined || d.sleepQuality !== undefined || d.energy !== undefined;
 }
