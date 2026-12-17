@@ -66,3 +66,6 @@ Depends on: ds-17-audit-home-misty-new.md
 Playwright MCP of home (with kids), filter and search sheets, menu at 390x844 and
 1440x900. Commit `fix(design): home, finder and menu to the manual`, push, move to
 `.todo/.done/`.
+
+## Done - 2026-12-17
+Home stack centred, person chips, body entry as `.btn`, picks fade only (no resize), finder sheets and search pill to the manual, menu drawer to the manual (text rows, caps section labels, GlassBead close). Inventory entries struck; home e2e checks drop sizes after a pick. Not done: Playwright MCP walk of the menu drawer and 1440 views (e2e covers them); the finder `.need` pill stays an own pill (not in this plan).

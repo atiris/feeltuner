@@ -5,6 +5,7 @@
   import { OWNER_ID } from '../domain/profile';
   import { t, type MessageKey } from './i18n.svelte';
   import { dock } from './dock-state.svelte';
+  import GlassBead from './GlassBead.svelte';
   import { installedNow } from './install.svelte';
   import { news } from './people-news.svelte';
   import { boundaryUi } from './boundary-state.svelte';
@@ -38,7 +39,6 @@
   interface Group {
     id: string;
     title: MessageKey;
-    color: string;
     items: Item[];
   }
 
@@ -57,7 +57,6 @@
       {
         id: 'record',
         title: 'menu.group.record',
-        color: 'var(--c-approach)',
         items: [
           { id: 'new', label: t('composer.label'), run: openComposer, letter: 'N' },
           ...(adult ? [{ id: 'body', label: t('new.title.body'), href: routeHref('body'), current: currentRoute() === 'body' }] : []),
@@ -68,7 +67,6 @@
       {
         id: 'overview',
         title: 'menu.group.overview',
-        color: 'var(--c-connection)',
         items: [
           { id: 'journal', label: t('nav.journal'), href: journalHref('entries'), letter: 'J', current: currentRoute() === 'journal' },
           ...(adult ? [{ id: 'patterns', label: t('journal.tab.stats'), href: journalHref('stats') }] : []),
@@ -79,7 +77,6 @@
       {
         id: 'people',
         title: 'menu.group.people',
-        color: 'var(--c-calm)',
         items: [
           ...(adult && !guest && featureOn('sharing')
             ? [
@@ -93,7 +90,6 @@
       {
         id: 'help-me',
         title: 'menu.group.helpMe',
-        color: 'var(--c-mixed)',
         items: adult
           ? [
               { id: 'find', label: t('composer.search.label'), run: () => openSearch('questions') },
@@ -108,7 +104,6 @@
       {
         id: 'settings',
         title: 'menu.group.settings',
-        color: 'var(--c-social)',
         items: adult
           ? [{ id: 'settings', label: t('menu.group.settings'), href: routeHref('settings'), current: currentRoute() === 'settings' }]
           : [],
@@ -116,7 +111,6 @@
       {
         id: 'about',
         title: 'menu.group.about',
-        color: 'var(--c-loss)',
         items: [
           { id: 'help', label: t('nav.help'), href: routeHref('help'), current: currentRoute() === 'help' },
           ...(adult ? [{ id: 'about', label: t('menu.about'), href: settingsHref('about') }] : []),
@@ -256,28 +250,26 @@
         {/if}
       </div>
     </div>
-    <button type="button" class="close" aria-label={t('menu.close')} onclick={() => onclose(true)}>
+    <GlassBead label={t('menu.close')} onclick={() => onclose(true)}>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" /></svg>
-    </button>
+    </GlassBead>
   </header>
 
   <nav aria-label={t('menu.label')}>
     {#each groups as g (g.id)}
-      <section aria-labelledby="menu-{g.id}" style:--tint={g.color}>
+      <section aria-labelledby="menu-{g.id}">
         <h3 id="menu-{g.id}">{t(g.title)}</h3>
         <ul>
           {#each g.items as item (item.id)}
             <li>
               {#if item.href}
                 <a class="item" href={item.href} data-item={item.id} aria-current={item.current ? 'page' : undefined} aria-keyshortcuts={item.letter} onclick={(e) => choose(e, item)}>
-                  <span class="drop" aria-hidden="true"></span>
                   <span class="label">{item.label}</span>
                   {#if item.badge}<span class="badge">{item.badge}<span class="sr-only"> {t('menu.waiting')}</span></span>{/if}
                   {#if item.letter}<kbd aria-hidden="true">{item.letter}</kbd>{/if}
                 </a>
               {:else}
                 <button type="button" class="item" data-item={item.id} aria-keyshortcuts={item.letter} onclick={(e) => choose(e, item)}>
-                  <span class="drop" aria-hidden="true"></span>
                   <span class="label">{item.label}</span>
                   {#if item.letter}<kbd aria-hidden="true">{item.letter}</kbd>{/if}
                 </button>
@@ -312,15 +304,15 @@
     scrollbar-width: thin;
     touch-action: pan-y;
     padding: calc(var(--safe-top) + 0.9rem) calc(var(--safe-right) + 0.9rem) calc(var(--safe-bottom) + 1.5rem) 1.1rem;
-    border-left: 1px solid rgb(255 255 255 / 0.18);
-    border-radius: 1.6rem 0 0 1.6rem;
+    border-left: 1px solid rgb(255 255 255 / 0.22);
+    border-radius: var(--r-sheet) 0 0 var(--r-sheet);
     background:
       radial-gradient(120% 40% at 100% 0%, rgb(255 255 255 / 0.12), transparent 60%),
-      color-mix(in oklab, var(--ink-1) 80%, transparent);
+      var(--sheet-fill);
     box-shadow:
       inset 1px 0 0 rgb(255 255 255 / 0.14),
       -12px 0 32px rgb(0 0 0 / 0.3);
-    backdrop-filter: blur(22px) saturate(1.4);
+    backdrop-filter: blur(18px);
     pointer-events: auto;
     outline: none;
     transition: translate var(--dur-base) var(--ease-spring);
@@ -358,8 +350,8 @@
     display: flex;
     align-items: center;
     min-height: 44px;
-    font-size: var(--fs-2);
-    font-weight: 650;
+    font-size: var(--fs-row);
+    font-weight: 600;
     color: var(--text);
     text-decoration: none;
     overflow-wrap: anywhere;
@@ -369,50 +361,16 @@
     flex-wrap: wrap;
     gap: 0.4rem;
   }
-  .chip {
-    display: inline-flex;
-    align-items: center;
-    min-height: 36px;
-    padding: 0 0.8rem;
-    border: 1px solid rgb(255 255 255 / 0.22);
-    border-radius: 999px;
-    background: rgb(255 255 255 / 0.06);
-    color: var(--text);
-    font: inherit;
-    font-size: var(--fs-0);
-    text-decoration: none;
-    cursor: pointer;
-  }
-  .close {
-    flex: none;
-    width: 44px;
-    height: 44px;
-    display: grid;
-    place-items: center;
-    padding: 0;
-    border: 0;
-    border-radius: 50%;
-    background: rgb(255 255 255 / 0.08);
-    color: var(--text);
-    cursor: pointer;
-  }
-  .close svg {
-    width: 20px;
-    height: 20px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2;
-    stroke-linecap: round;
-  }
 
   section {
     margin-top: 1rem;
   }
   h3 {
     margin: 0 0 0.2rem 0.2rem;
-    font-size: var(--fs-0);
+    font-size: var(--fs-meta);
     font-weight: 600;
-    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
     color: var(--text-dim);
   }
   ul {
@@ -425,10 +383,10 @@
     align-items: center;
     gap: 0.75rem;
     width: 100%;
-    min-height: 44px;
-    padding: 0 0.6rem;
+    min-height: var(--tap);
+    padding: 0 var(--s-4);
     border: 0;
-    border-radius: 0.9rem;
+    border-radius: 999px;
     background: none;
     color: var(--text);
     font: inherit;
@@ -444,17 +402,6 @@
   .item[aria-current='page'] {
     color: var(--glass-ink);
     background: var(--glass-strong);
-  }
-  /* A small drop tinted by its group. */
-  .drop {
-    flex: none;
-    width: 16px;
-    height: 16px;
-    border-radius: 0 50% 50% 50%;
-    transform: rotate(45deg);
-    background:
-      radial-gradient(circle at 35% 35%, rgb(255 255 255 / 0.7) 0 15%, transparent 35%),
-      var(--tint);
   }
   .label {
     flex: 1;

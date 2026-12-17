@@ -95,17 +95,16 @@
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 0.4rem 0.2rem;
+    width: 100%;
     max-width: 30rem;
+    margin-inline: auto;
   }
   li {
-    transition:
-      opacity 300ms var(--ease-out),
-      scale 300ms var(--ease-out);
+    transition: opacity var(--dur-fast) var(--ease-out);
   }
   /* A drop that does not fit steps back, live. */
   li.off {
-    opacity: 0.28;
-    scale: 0.82;
+    opacity: 0.55;
   }
   button[data-finder-drop]:not(.need) {
     width: 100%;
@@ -127,25 +126,28 @@
     cursor: default;
   }
   .name {
-    font-size: 0.8125rem;
+    font-size: var(--fs-meta);
     line-height: 1.2;
     text-align: center;
     hyphens: auto;
   }
   .family {
-    font-size: 0.6875rem;
+    font-size: var(--fs-label);
     line-height: 1.2;
     text-align: center;
     color: var(--text-dim);
   }
   .found {
     margin-top: 1rem;
+    width: 100%;
     max-width: 30rem;
+    margin-inline: auto;
   }
   .hint {
     margin: 0;
-    font-size: var(--fs-0);
+    font-size: var(--fs-meta);
     color: var(--text-dim);
+    text-align: center;
   }
   .needs {
     display: flex;
@@ -162,13 +164,5 @@
     border-radius: 999px;
     background: transparent;
     cursor: pointer;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    li {
-      transition: opacity 0.01s linear;
-    }
-    li.off {
-      scale: none;
-    }
   }
 </style>

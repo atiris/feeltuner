@@ -12,7 +12,6 @@ Search before adding; an entry is worked only when it is named.
 - [P3] Stale profile hint — `profiles.openHint` says "press and hold Misty to switch profile", but Misty has no long press (plan 44 removed it)
 - [P3] Entry saved right after a full reload gets share level private - `defaultShare()` may read the profile before it has loaded; found by e2e that reloaded and logged at once.
 - [P2] Backup import accepts only en/sk as a profile language — `src/data/backup.ts` line ~134 hardcodes the codes; use the locale registry `src/content/locales` (plan 40)
-- [P3] Desktop home top row off-axis — at 1440x900 `src/app/Home.svelte` keeps the prompt and today's drops left-aligned in the column while the city and Misty are centred at the screen's middle (visual review, plan 50)
 - [P3] Private records not bound to their place - `src/data/private-store.ts` seals without AES-GCM additional data and the `private` store is keyed by id alone, so a box can be swapped between records or a restored id can overwrite another profile's record
 - [P2] journal e2e "long journal" fails on main — e2e/journal.spec.ts:67 "a long journal opens on its newest days and pages back to an old entry" fails in both projects, also without plan 55 changes
 

@@ -113,6 +113,7 @@
 </script>
 
 {#if today.length}<p class="sr-only">{t('home.today')} {today.join(', ')}</p>{/if}
+<div class="stack">
 {#if !isGuest() && roster.profiles.length > 1}
   <div class="who-row" data-testid="home-who">
     <button type="button" class="chip" data-testid="home-who-me" onclick={() => (switcher.open = true)}>
@@ -152,12 +153,23 @@
 {#if session.profile.desired && !isGuest() && featureOn('desired') && finder.mode === null}
   <p class="hint" data-testid="home-desired">{t(`desired.toward.${session.profile.desired}`)}</p>
 {/if}
+</div>
 {#if logFor}<KidLog child={logFor} onclose={() => ((logFor = null), load())} />{/if}
 {#if readFor}<WhatNow concepts={[readFor]} aboutChild onclose={() => (readFor = null)} />{/if}
 
 <style>
+  /* One stack centred in the free area between the header band and Misty's row (main pads both). */
+  .stack {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+  }
   /* Room under the drops for the sheet docked above the beads. */
   .finder-room {
+    width: 100%;
     padding-bottom: 14rem;
   }
   .hint {
@@ -194,20 +206,20 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
+    justify-content: center;
     gap: 0.4rem;
     margin-top: 0.5rem;
   }
   .for {
-    font-size: var(--fs-0);
+    font-size: var(--fs-meta);
     color: var(--text-dim);
   }
   .chip {
-    gap: 0.4rem;
-    padding: 0 0.9rem 0 0.6rem;
+    gap: var(--s-2);
   }
   .drop {
-    width: 1.3rem;
-    height: 1.3rem;
+    width: 20px;
+    height: 20px;
     border-radius: 58% 42% 52% 48% / 50% 56% 44% 50%;
     background: radial-gradient(circle at 32% 26%, rgb(255 255 255 / 0.55), transparent 40%), hsl(var(--hue) 70% 62%);
   }

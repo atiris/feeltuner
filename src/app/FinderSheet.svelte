@@ -8,6 +8,7 @@
   import { finderWords } from './phrase-search.svelte';
   import { finderIds } from './finder-ids';
   import ChipGroup from './ChipGroup.svelte';
+  import GlassBead from './GlassBead.svelte';
 
   /**
    * The floating sheet docked right above the bead row (design-rules sheet): the filter
@@ -68,6 +69,7 @@
   class:field={finder.mode === 'search'}
   data-finder={finder.mode}
   style:bottom="{Math.max(above, keyboard + 8)}px"
+  style:max-height="calc(100dvh - {Math.max(above, keyboard + 8)}px - var(--header-h) - var(--safe-top))"
   role="group"
   aria-label={t(finder.mode === 'search' ? 'composer.search.label' : 'home.bead.filter')}
 >
@@ -77,7 +79,7 @@
         ? t('finder.count').replace('{n}', String(count)).replace('{total}', String(shown.length))
         : t('composer.filter.hint')}
       {#if finder.filter.length}
-        <button type="button" class="clear" data-role="finder-clear" onclick={() => (finder.filter = [])}>{t('finder.clear')}</button>
+        <button type="button" class="chip" data-role="finder-clear" onclick={() => (finder.filter = [])}>{t('finder.clear')}</button>
       {/if}
     </p>
     {#each FILTER_GROUPS as g (g.id)}
@@ -90,6 +92,7 @@
       />
     {/each}
   {:else}
+    <svg class="lens" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4 4" /></svg>
     <input
       class="phrase"
       type="search"
@@ -103,6 +106,21 @@
       bind:value={finderWords.phrase}
       oninput={() => finderWords.run()}
     />
+    {#if finderWords.phrase}
+      <span class="clear-hit">
+        <GlassBead
+          label={t('choice.clear')}
+          style="width: 32px; height: 32px"
+          onclick={() => {
+            finderWords.phrase = '';
+            finderWords.run();
+            field?.focus();
+          }}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17" /></svg>
+        </GlassBead>
+      </span>
+    {/if}
   {/if}
 </div>
 
@@ -116,37 +134,73 @@
     display: flex;
     flex-direction: column;
     gap: 1rem;
-    max-height: 42dvh;
     overflow-y: auto;
     padding: 0.8rem;
-    border: 1px solid var(--glass-line);
-    border-radius: 1.4rem;
-    background: color-mix(in oklab, var(--ink-0) 82%, transparent);
-    backdrop-filter: blur(14px);
+    border: 1px solid rgb(255 255 255 / 0.22);
+    border-radius: var(--r-sheet);
+    background: var(--sheet-fill);
+    backdrop-filter: blur(18px);
     box-shadow: 0 6px 22px rgb(0 0 0 / 0.35);
     pointer-events: auto;
     touch-action: auto;
   }
-  /* The search is a single glass pill. */
+  @media (min-width: 900px) {
+    .sheet {
+      left: 0;
+      right: 0;
+      width: 36rem;
+      margin-inline: auto;
+    }
+  }
+  /* The search is the manual's search pill alone, no sheet around it. */
   .sheet.field {
-    padding: 0.35rem;
-    border-radius: 999px;
+    display: block;
+    padding: 0;
+    border: 0;
+    background: none;
+    backdrop-filter: none;
+    box-shadow: none;
+    overflow: visible;
+  }
+  .lens {
+    position: absolute;
+    left: var(--s-4);
+    top: 14px;
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: var(--text-dim);
+    stroke-width: 2;
+    stroke-linecap: round;
+    pointer-events: none;
   }
   .phrase {
-    min-height: 2.75rem;
-    padding: 0 1rem;
+    width: 100%;
+    height: var(--tap);
+    padding: 0 calc(var(--tap) - 4px) 0 calc(var(--s-4) + 28px);
     font: inherit;
+    font-size: var(--fs-body);
     color: var(--text);
-    border: 0;
     border-radius: 999px;
-    background: transparent;
-  }
-  .phrase:focus-visible {
-    outline: 2px solid var(--text);
+    border: 1px solid var(--glass-line);
+    background: var(--glass-fill);
+    backdrop-filter: blur(10px);
+    appearance: none;
   }
   .phrase::placeholder {
-    color: var(--text);
-    opacity: 0.6;
+    color: var(--text-dim);
+  }
+  .phrase::-webkit-search-cancel-button {
+    display: none;
+  }
+  .clear-hit {
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: var(--tap);
+    height: var(--tap);
+    display: grid;
+    place-items: center;
   }
   .count {
     margin: 0;
@@ -154,17 +208,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 0.6rem;
-    font-size: 0.85rem;
+    font-size: var(--fs-meta);
     color: var(--text-dim);
-  }
-  .clear {
-    min-height: 2.5rem;
-    padding: 0 0.6rem;
-    font: inherit;
-    color: var(--text);
-    text-decoration: underline;
-    background: none;
-    border: 0;
-    cursor: pointer;
   }
 </style>

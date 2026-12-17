@@ -15,9 +15,15 @@ test('quick-add from home logs an entry and undo removes it', async ({ page }) =
   const first = drops.locator('button[data-concept]').first();
   const concept = (await first.getAttribute('data-concept'))!;
   const label = (await first.textContent())!.trim();
+  const sizes = async (): Promise<string[]> =>
+    drops.locator('button[data-concept] .dot').evaluateAll((els) =>
+      els.map((el) => `${Math.round(el.getBoundingClientRect().width)}x${Math.round(el.getBoundingClientRect().height)}`),
+    );
+  const before = await sizes();
 
-  // A tap logs it: the others step aside, the body step opens, the toast offers undo.
+  // A tap logs it: the others fade, none changes size, the body step opens, the toast offers undo.
   await drops.locator(`button[data-concept="${concept}"]`).click();
+  expect(await sizes()).toEqual(before);
   await expect(page.getByRole('status')).toContainText(`Logged: ${label}`);
   await expect(drops.locator('li.aside')).toHaveCount(4);
   await expect(page.getByTestId('body-after')).toBeVisible();

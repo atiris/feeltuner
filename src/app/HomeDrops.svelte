@@ -53,19 +53,13 @@
       error = true;
     }
   }
-
-  /** Which way a drop steps aside: away from the chosen one. */
-  const side = (id: string): number => {
-    const at = BASIC.indexOf((chosen ?? '') as (typeof BASIC)[number]);
-    return Math.sign(BASIC.indexOf(id as (typeof BASIC)[number]) - at);
-  };
 </script>
 
 <section class="home-drops" aria-label={t('log.basic')} data-testid="home-drops">
   {#if error}<p class="error" role="alert">{t('log.error')}</p>{/if}
   <ul class="row" class:picked={chosen !== null}>
     {#each BASIC as id (id)}
-      <li class:chosen={chosen === id} class:aside={chosen !== null && chosen !== id} style:--side={side(id)}>
+      <li class:chosen={chosen === id} class:aside={chosen !== null && chosen !== id}>
         <button type="button" data-concept={id} disabled={chosen !== null} onclick={(e) => void pick(id, e.currentTarget)}>
           {#if kid}<FaceDrop concept={id} size={SIZE} rim />{:else}<DropDot concepts={[id]} size={SIZE} rim />{/if}
           <span class="name">{conceptLabel(id)}</span>
@@ -80,7 +74,7 @@
       {/key}
     </div>
   {:else}
-    <button type="button" class="body-entry" data-testid="home-body" onclick={() => openRoute('body')}>{t('home.body')}</button>
+    <button type="button" class="btn" data-testid="home-body" onclick={() => openRoute('body')}>{t('home.body')}</button>
   {/if}
 </section>
 
@@ -110,10 +104,7 @@
   }
   li {
     grid-column: span 2;
-    transition:
-      translate var(--dur-pour) var(--ease-spring),
-      scale var(--dur-pour) var(--ease-spring),
-      opacity var(--dur-fast) linear;
+    transition: opacity var(--dur-fast) linear;
   }
   li:nth-child(4) {
     grid-column: 2 / span 2;
@@ -121,14 +112,13 @@
   li:nth-child(5) {
     grid-column: 4 / span 2;
   }
-  /* The rest make room for the chosen drop; it swells a little as it is poured. */
+  /* Nothing resizes on a pick: the rest fade, the chosen drop gets a white ring. */
   .aside {
-    translate: calc(var(--side) * 0.9rem) 0.4rem;
-    scale: 0.72;
     opacity: 0.55;
   }
-  .chosen {
-    scale: 1.12;
+  .chosen :global(.dot) {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
   }
   button[data-concept] {
     width: 100%;
@@ -156,35 +146,11 @@
     letter-spacing: -0.015em;
     hyphens: auto;
   }
-  .body-entry {
-    min-height: 2.75rem;
-    padding: 0 1.1rem;
-    font: inherit;
-    font-size: 0.9375rem;
-    color: #fff;
-    border-radius: 999px;
-    border: 1px solid rgb(255 255 255 / 0.5);
-    background: transparent;
-    cursor: pointer;
-  }
   .after {
     margin-top: 0.4rem;
     padding: 0.9rem;
     border-radius: 1.25rem;
     background: color-mix(in oklab, var(--ink-1) 70%, transparent);
     backdrop-filter: blur(10px);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    li {
-      transition: opacity var(--dur-fast) linear;
-    }
-    .aside {
-      translate: none;
-      scale: none;
-    }
-    .chosen {
-      scale: none;
-    }
   }
 </style>
