@@ -36,6 +36,35 @@ Design artifact: https://claude.ai/artifact/MA5BEppr2cwpuo3UwqGTNc
 
 ### Step 1 - Audit, manual, fix plan, artifact [opus] [design]
 - [ ] Walk and compare; findings sorted into fix items and manual changes.
+  Progress (session 1, 2026-12-17): a dev server already runs on 5173 (a second one is
+  refused by vite's command lock). Helper `.playwright-mcp/audit.mjs` (git-ignored; run
+  with `browser_run_code_unsafe` `filename`) lists controls and text by computed look.
+  Walked at 390: `#/settings` (folds closed and all open), `#/me` measured (folds open;
+  screenshots `.playwright-mcp/a5-me-0..4.png` taken, not yet judged). Still to walk:
+  judge the `#/me` shots, `#/profiles` chooser, PIN pad, menu drawer, `#/help` + a topic,
+  first run (fresh context), then 1440 of each.
+  Findings so far (draft kinds):
+  - Settings: a feeling `DropDot` as a decorative mark on every section `h3` and fold
+    `summary` (`Settings`, `LookSettings`, `InstallSettings`) - (a), the manual forbids it.
+  - Settings: `--fs-0` 16.1 hints/labels/`dt dd`/`h4` in `LookSettings`, `DataSettings`,
+    `AiSettings`, `RelaySettings`, `ReminderSettings`, `ShareSettings`, `SoundSettings`,
+    `StorageSettings` - (a): hints 13, `h4` 16/600; the About `dl` is 13 already.
+  - Settings: cards in a card - the AI block, relay "Pripojiť cez server" and "Moje
+    úložisko" are own cards inside the fold card - (a); and two toggle-row layouts
+    (Menej pohybov: name+hint left, toggle right; Jemný tón: toggle on the name line,
+    hint full width below; "Vlastný server" 15/400 label) plus sub-headings of mixed
+    size - (b) a "Settings row" rule: inside a fold, each setting is a row with hairlines,
+    name 16/600, hint 13 dim under it, the control at the right on the name line.
+  - Settings: button labels wrap to two lines in the pill ("Exportovať moje záznamy ako
+    čistý JSON", "Dizajnový manuál: každý diel aplikácie...") - (b) Buttons: one-line
+    label, longer words go to the hint; (c) shorter labels in both locales.
+  - Settings: `RelaySettings` ~l.469 text in `--c-calm`, `AiSettings` progress box tinted
+    calm (radius 1.2rem) and bar gradient calm - (a) Messages rule / value track look.
+  - `#/me`: fold `summary` 44 px tall, 16.3 px - (a) fold 48, 16/600; `.btn.danger`
+    "Odstrániť" red text - (a) plain secondary; group name 12 caps - (a) 13 caps;
+    Fine-tuning sub labels `p.label` 15/600 ("Otázky na rozhovor") - (a) 13 caps label;
+    the profile colour picks `.drop.pick` have raw concept ids as `aria-label`
+    ("threat", "calm") in the SK UI - (a) a11y fix (localised names).
 - [ ] `design-rules.md` updated (if needed); `design-fix-5.md` written and queued.
 - [ ] Artifact section published.
 
