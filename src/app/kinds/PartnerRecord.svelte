@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { PARTNER_STEPS as STEPS, type PartnerStep as Step } from '../../domain/partner';
+  import { PARTNER_STEPS as STEPS } from '../../domain/partner';
   import { RELATIONSHIP_NEEDS, RELATIONSHIP_NEEDS_MAX, type RelationshipNeed } from '../../domain/share';
   import { composer } from '../composer-state.svelte';
   import Scale from '../Scale.svelte';
@@ -12,12 +12,6 @@
   const step = $derived(composer.partner.step);
   const at = $derived(STEPS.indexOf(step));
 
-  function done(s: Step): boolean {
-    if (s === 'atmosphere') return log.atmosphere > 0;
-    if (s === 'feelings') return composer.poured.length > 0;
-    return log[s].length > 0;
-  }
-
   /** Toggles a need of the row; a row holds a few, the newest tap past the limit is ignored. */
   function toggle(row: 'miss' | 'give', need: RelationshipNeed): void {
     const list = log[row];
@@ -27,9 +21,9 @@
 </script>
 
 <div class="record" data-role="partner-record">
-  <div class="steps" role="tablist" aria-label={t('peoplerec.steps')}>
+  <div class="seg" role="tablist" aria-label={t('peoplerec.steps')}>
     {#each STEPS as s (s)}
-      <button type="button" role="tab" class="chip step" class:done={done(s)} data-step={s} aria-selected={step === s} onclick={() => (composer.partner.step = s)}>
+      <button type="button" role="tab" data-step={s} aria-selected={step === s} onclick={() => (composer.partner.step = s)}>
         {msg(`partner.step.${s}`)}
       </button>
     {/each}
@@ -46,9 +40,7 @@
         {/each}
       </div>
     {:else if step === 'atmosphere'}
-      <div>
-        <Scale bind:value={() => log.atmosphere, (v) => (composer.partner.atmosphere = v)} label={t('partner.atmosphere')} scale="partner-atmosphere" />
-      </div>
+      <Scale bind:value={() => log.atmosphere, (v) => (composer.partner.atmosphere = v)} label={t('partner.atmosphere')} scale="partner-atmosphere" />
     {:else}
       <button type="button" class="chip" data-role="partner-feelings" onclick={() => (composer.partner.picking = true)}>
         {composer.poured.length ? t('peoplerec.feelings.count').replace('{n}', String(composer.poured.length)) : t('peoplerec.feelings.add')}
@@ -57,7 +49,7 @@
   </div>
 
   {#if at < STEPS.length - 1}
-    <button type="button" class="btn next" data-role="partner-next" onclick={() => (composer.partner.step = STEPS[at + 1]!)}>{t('peoplerec.next')}</button>
+    <button type="button" class="btn" data-role="partner-next" onclick={() => (composer.partner.step = STEPS[at + 1]!)}>{t('peoplerec.next')}</button>
   {/if}
 </div>
 
@@ -65,38 +57,39 @@
   .record {
     display: flex;
     flex-direction: column;
-    align-items: center;
+    align-items: stretch;
     gap: 0.5rem;
+    width: 100%;
+    max-width: 26rem;
+    margin-inline: auto;
     max-height: 100%;
     overflow-y: auto;
   }
-  .steps,
-  .beads,
+  .seg {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  }
   .control {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    width: 100%;
+  }
+  .beads {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 0.3rem 0.8rem;
-  }
-  .beads {
     gap: 0.3rem;
   }
   .head {
-    flex-basis: 100%;
     margin: 0;
     text-align: center;
-    font-size: 0.8rem;
-    opacity: 0.75;
-  }
-  .step {
-    min-height: 2.25rem;
-  }
-  .next {
-    color: var(--c-calm);
-    border-color: var(--c-calm);
+    font-size: var(--fs-meta);
+    color: var(--text-dim);
   }
   button:focus-visible {
-    outline: 2px solid var(--text);
+    outline: 2px solid var(--c-calm);
     outline-offset: 2px;
   }
 </style>

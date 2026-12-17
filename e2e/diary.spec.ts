@@ -57,7 +57,7 @@ test('a diary page is sealed, survives a lock, is found by a word, and takes on-
   await page.goto('/#/');
   await page.getByRole('button', { name: 'Misty' }).click();
   await page.getByRole('dialog', { name: 'New entry' }).locator('[data-kind="diary"]').click();
-  const sheet = page.getByRole('dialog', { name: 'Diary page' });
+  const sheet = page.getByRole('dialog', { name: 'Diary', exact: true });
   const text = sheet.locator('[data-role="diary-text"]');
   await text.fill('Quiet morning at the harbour.');
 
@@ -70,7 +70,7 @@ test('a diary page is sealed, survives a lock, is found by a word, and takes on-
   await expect(text).toHaveValue('Quiet morning at the harbour. gulls over the water');
   await sheet.locator('[data-role="diary-mic"]').click();
 
-  await sheet.locator('[data-role="diary-close"]').click();
+  await sheet.getByRole('button', { name: 'Close' }).click();
   await expect(sheet).toHaveCount(0);
   await expect(page.getByRole('dialog', { name: 'New entry' })).toHaveCount(0);
 
@@ -95,7 +95,7 @@ test('without on-device speech recognition the diary shows no mic, only the keyb
   await page.goto('/#/');
   await page.getByRole('button', { name: 'Misty' }).click();
   await page.getByRole('dialog', { name: 'New entry' }).locator('[data-kind="diary"]').click();
-  const sheet = page.getByRole('dialog', { name: 'Diary page' });
+  const sheet = page.getByRole('dialog', { name: 'Diary', exact: true });
   await expect(sheet.locator('[data-role="diary-keyboard"]')).toBeVisible();
   await expect(sheet.locator('[data-role="diary-mic"]')).toHaveCount(0);
   // No PIN on this profile: the diary says once that it is stored unencrypted.

@@ -3,6 +3,8 @@
   import { diaryPlainKey, getDb, getSetting, setSetting } from '../../data/db';
   import { deletePrivate, saveDiary } from '../../data/private-store';
   import { DIARY_MAX, diaryEntry, type DiaryEntry } from '../../domain/entry';
+  import GlassBead from '../GlassBead.svelte';
+  import Sheet from '../Sheet.svelte';
   import { closeComposer } from '../composer-state.svelte';
   import { dictation, dictationSupport, startDictation, stopDictation, type DictationSupport } from '../dictation.svelte';
   import { currentLang, t } from '../i18n.svelte';
@@ -120,12 +122,6 @@
     if (!dictationFailed) support = 'available';
   }
 
-  /** The sheet lives on the body, above the composer and Misty. */
-  function portal(node: HTMLElement): { destroy(): void } {
-    document.body.append(node);
-    return { destroy: () => node.remove() };
-  }
-
   const when = new Date(started).toLocaleDateString(currentLang(), {
     weekday: 'long',
     day: 'numeric',
@@ -154,24 +150,14 @@
   });
 </script>
 
-<svelte:window onkeydown={(e) => e.key === 'Escape' && void close()} />
-
-<div use:portal>
-  <div class="diary" role="dialog" aria-modal="true" aria-label={t('diary.label')} data-role="diary-record">
-    <header>
-      <div class="head">
-        <h2>{t('diary.title')}</h2>
-        <span class="when">
-          {#if sealed}
-            <svg class="lock" viewBox="0 0 24 24" aria-label={t('diary.sealed')} role="img"><path d="M7 11V8a5 5 0 0 1 10 0v3M5.5 11h13v9h-13z" /></svg>
-          {/if}
-          {when}
-        </span>
-      </div>
-      <button type="button" class="bead" data-role="diary-close" aria-label={t('diary.close')} onclick={() => void close()}>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
-      </button>
-    </header>
+<Sheet label={t('diary.label')} title={t('diary.title')} onclose={() => void close()}>
+  <div class="diary" data-role="diary-record">
+    <p class="when">
+      {#if sealed}
+        <svg class="lock" viewBox="0 0 24 24" aria-label={t('diary.sealed')} role="img"><path d="M7 11V8a5 5 0 0 1 10 0v3M5.5 11h13v9h-13z" /></svg>
+      {/if}
+      {when}
+    </p>
 
     {#if plainHint}
       <p class="hint" data-role="diary-plain">
@@ -200,67 +186,42 @@
     <footer>
       <p class="interim" aria-live="polite" data-role="diary-interim">{dictation.interim}</p>
       {#if support}
-        <button
-          type="button"
-          class="bead mic"
+        <GlassBead
           data-role="diary-mic"
+          pressed={dictation.listening}
           aria-pressed={dictation.listening}
-          aria-label={t(dictation.listening ? 'diary.dictation.stop' : support === 'installable' ? 'diary.dictation.install' : 'diary.dictation.start')}
+          label={t(dictation.listening ? 'diary.dictation.stop' : support === 'installable' ? 'diary.dictation.install' : 'diary.dictation.start')}
           onpointerdown={(e) => e.preventDefault()}
           onclick={() => void toggleDictation()}
         >
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0v-5a3 3 0 0 1 3-3zM6 11.5a6 6 0 0 0 12 0M12 17.5v3" /></svg>
-        </button>
+        </GlassBead>
       {:else if checked}
         <p class="hint" data-role="diary-keyboard">{t('diary.dictation.keyboard')}</p>
       {/if}
     </footer>
     {#if dictationFailed}<p class="hint" role="alert">{t('diary.dictation.failed')}</p>{/if}
-    {#if failed}<p class="error" role="alert">{t('diary.error')}</p>{/if}
+    {#if failed}<p class="hint" role="alert">{t('diary.error')}</p>{/if}
   </div>
-</div>
+</Sheet>
 
 <style>
   .diary {
-    position: fixed;
-    inset: 0;
-    z-index: 62;
     display: flex;
     flex-direction: column;
     gap: 0.6rem;
-    padding: calc(var(--safe-top) + var(--space)) calc(var(--safe-right) + var(--space)) calc(var(--safe-bottom) + var(--space))
-      calc(var(--safe-left) + var(--space));
-    border: 1px solid rgb(255 255 255 / 0.2);
-    background: color-mix(in oklab, var(--ink-1) 82%, transparent);
-    backdrop-filter: blur(22px) saturate(1.4);
+    height: calc(88dvh - 8rem);
   }
-  @media (min-width: 900px) {
-    .diary {
-      left: 50%;
-      right: auto;
-      width: 44rem;
-      transform: translateX(-50%);
-      border-radius: 0;
-    }
-  }
-  header,
   footer {
     display: flex;
     align-items: center;
     gap: 0.6rem;
   }
-  .head {
-    flex: 1;
-    min-width: 0;
-  }
-  h2 {
-    margin: 0;
-    font-size: var(--fs-2, 1.25rem);
-  }
   .when {
     display: inline-flex;
     align-items: center;
     gap: 0.3rem;
+    margin: 0;
     font-size: var(--fs-meta);
     color: var(--text-dim);
   }
@@ -281,7 +242,7 @@
     resize: none;
   }
   textarea:focus-visible {
-    outline: 2px solid var(--text);
+    outline: 2px solid var(--c-calm);
     outline-offset: 2px;
   }
   .interim {
@@ -291,63 +252,12 @@
     color: var(--text-dim);
     font-style: italic;
   }
-  .hint,
-  .error {
+  .hint {
     margin: 0;
     font-size: var(--fs-meta);
     color: var(--text-dim);
   }
   .hint a {
     color: var(--text);
-  }
-  .error {
-    color: var(--c-threat);
-  }
-  /* Glass beads, like the composer's controls. */
-  .bead {
-    flex: none;
-    display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    padding: 0;
-    border-radius: 50%;
-    color: var(--c-calm);
-    border: 1px solid var(--c-calm);
-    background:
-      radial-gradient(circle at 32% 26%, rgb(255 255 255 / 0.35) 0 9%, transparent 24%),
-      color-mix(in oklab, var(--ink-0) 55%, transparent);
-    cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
-    transition: box-shadow var(--dur-fast) var(--ease-out);
-  }
-  /* Hover (theme.css, Hover): the glass catches more light and rises in its shadow. */
-  @media (hover: hover) and (pointer: fine) {
-    .bead:hover {
-      box-shadow:
-        inset 0 0 0 100vmax rgb(255 255 255 / 0.08),
-        var(--lift-hover);
-    }
-  }
-  .mic {
-    color: var(--text);
-    border-color: rgb(255 255 255 / 0.3);
-  }
-  .mic[aria-pressed='true'] {
-    color: var(--c-threat);
-    border-color: var(--c-threat);
-  }
-  .bead:focus-visible {
-    outline: 2px solid var(--text);
-    outline-offset: 3px;
-  }
-  .bead svg {
-    width: 22px;
-    height: 22px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
   }
 </style>

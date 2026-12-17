@@ -11,12 +11,14 @@
     pressed?: boolean;
     disabled?: boolean;
     href?: string;
+    /** 32 px inside a 44 px hit area, next to a heading or a row (Help mark size). */
+    small?: boolean;
     onclick?: (e: MouseEvent) => void;
     el?: HTMLElement;
     children: Snippet;
   } & Omit<HTMLButtonAttributes, 'children' | 'onclick' | 'disabled'>;
 
-  let { label, pressed, disabled = false, href, onclick, el = $bindable(), children, ...rest }: Props = $props();
+  let { label, pressed, disabled = false, small = false, href, onclick, el = $bindable(), children, ...rest }: Props = $props();
 
   /** Set on a press, cleared when the wobble ends, so every press wobbles again. */
   let wobble = $state(false);
@@ -27,6 +29,7 @@
     class="bead"
     class:wobble
     class:on={pressed}
+    class:small
     {href}
     bind:this={el}
     aria-label={label}
@@ -42,6 +45,7 @@
     class="bead"
     class:wobble
     class:on={pressed}
+    class:small
     type="button"
     bind:this={el}
     aria-label={label}
@@ -95,6 +99,15 @@
       border-color: transparent;
       background-color: var(--glass-strong-hover);
     }
+  }
+  .bead.small {
+    --bead: 32px;
+    position: relative;
+  }
+  .bead.small::after {
+    content: '';
+    position: absolute;
+    inset: -6px;
   }
   .bead.on {
     border-color: transparent;

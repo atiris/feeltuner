@@ -32,8 +32,11 @@
   .record {
     display: flex;
     flex-direction: column;
-    align-items: center;
+    align-items: stretch;
     gap: 0.5rem;
+    width: 100%;
+    max-width: 26rem;
+    margin-inline: auto;
     max-height: 100%;
     overflow-y: auto;
   }
@@ -44,7 +47,7 @@
     gap: 0.3rem;
   }
   button:focus-visible {
-    outline: 2px solid var(--text);
+    outline: 2px solid var(--c-calm);
     outline-offset: 2px;
   }
 </style>

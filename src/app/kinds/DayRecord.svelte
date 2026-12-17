@@ -114,45 +114,49 @@
 
 <div class="record" data-role="day-record" bind:this={root}>
   <div class="date">
-    <GlassBead data-role="day-back" label={t('composer.day.earlier')} onclick={() => void openDay(shiftDay(day.key, -1))}>‹</GlassBead>
+    <GlassBead data-role="day-back" label={t('composer.day.earlier')} onclick={() => void openDay(shiftDay(day.key, -1))}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6" /></svg>
+    </GlassBead>
     <span data-role="day-date">{dateLabel}</span>
-    <GlassBead data-role="day-forward" label={t('composer.day.later')} disabled={day.key >= today} onclick={() => void openDay(shiftDay(day.key, 1))}>›</GlassBead>
+    <GlassBead data-role="day-forward" label={t('composer.day.later')} disabled={day.key >= today} onclick={() => void openDay(shiftDay(day.key, 1))}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
+    </GlassBead>
   </div>
   {#each areas as area (area)}
     {@const rating = ratingOf(area)}
     <div class="area" data-area={area}>
-      <div class="head">
-        <span class="name">{msg(`day.area.${area}`)}</span>
-        <button
-          type="button"
-          class="note-bead"
-          class:has={!!rating?.note}
-          data-role="day-note"
-          aria-label={`${t('composer.day.note')}: ${msg(`day.area.${area}`)}`}
-          aria-expanded={day.note === area}
-          disabled={!rating}
-          onclick={() => void openNote(area)}
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 18h4L19 8l-4-4L5 14v4z" /></svg>
-        </button>
-      </div>
       {#if active === area}
-        <Scale
-          label={msg(`day.area.${area}`)}
-          min={0}
-          max={DAY_VALUE_MAX}
-          unset={UNSET}
-          marks
-          bare
-          scale="day"
-          bind:value={() => valueOf(area), (v) => rate(area, v)}
-        />
+        <div class="open">
+          <div class="grow">
+            <Scale
+              label={msg(`day.area.${area}`)}
+              min={0}
+              max={DAY_VALUE_MAX}
+              unset={UNSET}
+              marks
+              scale="day"
+              bind:value={() => valueOf(area), (v) => rate(area, v)}
+            />
+          </div>
+          <GlassBead
+            small
+            data-role="day-note"
+            label={`${t('composer.day.note')}: ${msg(`day.area.${area}`)}`}
+            pressed={!!rating?.note}
+            aria-expanded={day.note === area}
+            disabled={!rating}
+            onclick={() => void openNote(area)}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 18h4L19 8l-4-4L5 14v4z" /></svg>
+          </GlassBead>
+        </div>
         <button type="button" class="btn" data-role="day-next" onclick={() => next(area)}>
           {t(rating ? 'day.area.next' : 'day.row.skip')}
         </button>
       {:else}
-        <button type="button" class="chip closed" data-role="day-open" onclick={() => (opened = area)}>
-          {rating ? rating.value : '-'}
+        <button type="button" class="closed" data-role="day-open" onclick={() => (opened = area)}>
+          <span class="name">{msg(`day.area.${area}`)}</span>
+          <span class="digit">{rating ? rating.value : '-'}</span>
         </button>
       {/if}
       {#if day.note === area && rating}
@@ -193,9 +197,11 @@
         <div class="kept" data-row={row}>
           <span class="name">{msg(`day.row.${row}.name`)}</span>
           {#each textsOf(row) as text, i (i)}
-            <span class="tag" data-role="anchor-text">
+            <span class="tag chip" aria-pressed="true" data-role="anchor-text">
               {text}
-              <button type="button" aria-label={`${t('day.row.remove')}: ${text}`} onclick={() => remove(row, i)}>×</button>
+              <GlassBead small label={`${t('day.row.remove')}: ${text}`} onclick={() => remove(row, i)}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17" /></svg>
+              </GlassBead>
             </span>
           {/each}
         </div>
@@ -257,24 +263,8 @@
     gap: 0.25rem;
   }
   .tag {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.3rem;
-    padding: 0.2rem 0.3rem 0.2rem 0.7rem;
-    border-radius: 999px;
-    border: 1px solid var(--glass-line);
-    background: var(--glass-fill);
-  }
-  .tag button {
-    min-width: 2rem;
-    min-height: 2rem;
-    padding: 0;
-    font: inherit;
-    color: var(--text-dim);
-    border: 0;
-    border-radius: 50%;
-    background: none;
-    cursor: pointer;
+    gap: var(--s-2);
+    padding-right: var(--s-1);
   }
   .record {
     display: flex;
@@ -294,54 +284,44 @@
     min-width: 9rem;
     text-align: center;
   }
-  .head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    height: 1.3rem;
-  }
   .name {
     font-size: var(--fs-body);
     color: var(--text-dim);
   }
-  .note-bead {
-    display: grid;
-    place-items: center;
-    padding: 0;
-    font: inherit;
-    cursor: pointer;
+  .open {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--s-2);
+    padding-inline-end: 6px;
   }
-  .note-bead:disabled {
-    opacity: 0.3;
-    cursor: default;
+  .grow {
+    flex: 1;
+    min-width: 0;
   }
   .closed {
-    align-self: flex-start;
-    min-width: 2.6rem;
-    justify-content: center;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 48px;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: var(--text);
+    cursor: pointer;
+  }
+  .closed .name {
+    font-weight: 600;
+    color: var(--text);
+  }
+  .closed .digit {
+    font-size: var(--fs-meta);
+    color: var(--text-dim);
     font-variant-numeric: tabular-nums;
   }
-  .note-bead {
-    width: 2rem;
-    height: 2rem;
-    margin-block: -0.35rem;
-    border-color: transparent;
-    background: none;
-    color: var(--text-dim);
-  }
-  .note-bead.has {
-    color: var(--c-calm);
-  }
-  .note-bead svg {
-    width: 16px;
-    height: 16px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2;
-    stroke-linejoin: round;
-  }
   button:focus-visible {
-    outline: 2px solid var(--text);
+    outline: 2px solid var(--c-calm);
     outline-offset: 2px;
   }
 </style>

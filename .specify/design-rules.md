@@ -380,12 +380,11 @@ Later plans replace these and strike them here.
   only searchable list. -> ds-06 choice panel. Native selects left (ds-18):
   `JournalEntries` filters (family, feeling, tag, area, period) -> design-fix-3.
 - **Tabs not on the `.seg` track**: `SearchPanel`, ~~`WhatNow`~~ (chip rows),
-  `kinds/BodyRecord`, `kinds/PartnerRecord`, `kinds/PeopleRecord` (`.chip.step`
-  2.25rem; people and partner -> design-fix-4), ~~`Stats`~~ (aria-pressed chips). Only `Journal` uses `.seg`.
-- **Own round buttons instead of the glass bead**: `kinds/DiaryRecord` `.bead` 44px,
+  `kinds/BodyRecord`, ~~`kinds/PartnerRecord`, `kinds/PeopleRecord`~~ (design-fix-4), ~~`Stats`~~ (aria-pressed chips). Only `Journal` uses `.seg`.
+- **Own round buttons instead of the glass bead**: ~~`kinds/DiaryRecord` `.bead` 44px~~,
   ~~`MenuDrawer` `.close` 44px~~, `FirstRun` `.confirm`, `EntrySheet`
-  `.x`, `SearchPanel` `.close`, `JournalEntries` `.remove`, `kinds/DayRecord`
-  `.note-bead` 2rem (diary and day -> design-fix-4), `MistyNotice` close, `PinPad` keys 4.4rem, `Home` `.bead` pill.
+  `.x`, `SearchPanel` `.close`, `JournalEntries` `.remove`, ~~`kinds/DayRecord`
+  `.note-bead` 2rem~~, `MistyNotice` close, `PinPad` keys 4.4rem, `Home` `.bead` pill.
 - **Own pills**: ~~`Toast` undo~~, ~~`HomeDrops` `.body-entry`~~, `FinderDrops` `.need`,
   `LanguagePicker` trigger, `BodyMap` `.sense`. Underlined text buttons outside prose:
   ~~`FinderSheet` `.clear`~~, ~~`WhatNow` `.link`~~.
@@ -396,14 +395,14 @@ Later plans replace these and strike them here.
   `MistyIntro`, `AiSettings` confirm, `PeopleNews` `.help`.
 - **Sheets and panels**: `Sheet` itself (radius 1.6rem, ink-1 88%, not `--r-sheet` and
   `--sheet-fill`); own panels in `SearchPanel`,
-  `kinds/DiaryRecord`, `Composer`, ~~`HomeDrops` `.after`~~. Only `MistySays` uses the tokens.
+  ~~`kinds/DiaryRecord`~~, `Composer`, ~~`HomeDrops` `.after`~~. Only `MistySays` uses the tokens.
 - **Text inputs**: own fields in `AreaChips` `.other`, `FirstRun` `.pill`,
   `SearchPanel` `.phrase`, `Composer` panel input.
 - **Toggle**: plain checkboxes in `People` (-> design-fix-4), `ShareLevelPicker`, `WhatNow`.
 - **Toasts**: ~~`Toast`, `RewardMoment`~~ now the sheet fill (design-fix-2b); look-alike `MistyNotice`.
 - **Messages in feeling hues** (ds-19): red errors and statuses in `BodyPage`,
   `BoundaryNow`, `People` (`.help-msg`, `.btn.alarm`, `.btn.danger`, calm `.status`),
-  `kinds/DiaryRecord`, `Composer`, `HomeDrops`; feeling drops on buttons in `People`;
+  ~~`kinds/DiaryRecord`~~, `Composer`, `HomeDrops`; feeling drops on buttons in `People`;
   a dashed empty box in `BodyPage` -> design-fix-4.
 - **Tokens missing**: no pill radius or chip height token (999px, 40px literals); the
   card's 0.08 fill and 0.18 border are literals.

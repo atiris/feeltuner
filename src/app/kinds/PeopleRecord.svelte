@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { ATMOSPHERE, GROUPS, KID_GROUPS, PEOPLE_STEPS as STEPS, PERSON_NAME_MAX, type PeopleStep as Step } from '../../domain/people';
+  import { ATMOSPHERE, GROUPS, KID_GROUPS, PEOPLE_STEPS as STEPS, PERSON_NAME_MAX } from '../../domain/people';
   import { composer } from '../composer-state.svelte';
   import { dock } from '../dock-state.svelte';
   import Scale from '../Scale.svelte';
@@ -27,13 +27,6 @@
   const members = $derived(people.list.filter((p) => p.group === log.groupId));
 
   onMount(() => void loadPeople());
-
-  function done(s: Step): boolean {
-    if (s === 'who') return log.groupId !== null;
-    if (s === 'atmosphere') return Object.keys(log.atmosphere).length > 0;
-    if (s === 'needs') return log.needs.length > 0;
-    return composer.poured.length > 0;
-  }
 
   /** A new group starts without a chosen person; the same group again keeps it. */
   function pickGroup(id: string): void {
@@ -67,9 +60,9 @@
 </script>
 
 <div class="record" data-role="people-record">
-  <div class="steps" role="tablist" aria-label={t('peoplerec.steps')}>
+  <div class="seg" role="tablist" aria-label={t('peoplerec.steps')}>
     {#each STEPS as s (s)}
-      <button type="button" role="tab" class="chip step" class:done={done(s)} data-step={s} aria-selected={step === s} onclick={() => (composer.people.step = s)}>
+      <button type="button" role="tab" data-step={s} aria-selected={step === s} onclick={() => (composer.people.step = s)}>
         {msg(`peoplerec.step.${s}`)}
       </button>
     {/each}
@@ -99,7 +92,7 @@
         {#if adding}
           <form class="adder" onsubmit={(e) => { e.preventDefault(); void add(); }}>
             <input data-role="person-name" aria-label={t('peoplerec.name')} placeholder={t('peoplerec.name')} maxlength={PERSON_NAME_MAX} bind:value={name} />
-            <button type="submit" class="chip" data-role="person-save" disabled={!name.trim()}>{t('peoplerec.save')}</button>
+            <button type="submit" class="btn" data-role="person-save" disabled={!name.trim()}>{t('peoplerec.save')}</button>
           </form>
           {#if failed}<p class="error" role="alert">{t('log.error')}</p>{/if}
         {/if}
@@ -120,7 +113,7 @@
   </div>
 
   {#if at < STEPS.length - 1}
-    <button type="button" class="btn next" data-role="people-next" onclick={() => (composer.people.step = STEPS[at + 1]!)}>{t('peoplerec.next')}</button>
+    <button type="button" class="btn" data-role="people-next" onclick={() => (composer.people.step = STEPS[at + 1]!)}>{t('peoplerec.next')}</button>
   {/if}
 </div>
 
@@ -128,28 +121,34 @@
   .record {
     display: flex;
     flex-direction: column;
-    align-items: center;
+    align-items: stretch;
     gap: 0.5rem;
+    width: 100%;
+    max-width: 26rem;
+    margin-inline: auto;
     max-height: 100%;
     overflow-y: auto;
   }
-  .steps,
-  .beads,
+  .seg {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  }
   .control {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    width: 100%;
+  }
+  .beads {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 0.3rem 0.8rem;
-  }
-  .beads {
     gap: 0.3rem;
     width: 100%;
   }
   input {
     flex: 1 1 8rem;
-  }
-  .step {
-    min-height: 2.25rem;
   }
   .adder {
     display: flex;
@@ -158,10 +157,6 @@
     gap: 0.3rem;
     width: 100%;
   }
-  .next {
-    color: var(--c-calm);
-    border-color: var(--c-calm);
-  }
   .error {
     margin: 0;
     color: var(--text-dim);
@@ -169,7 +164,7 @@
   }
   button:focus-visible,
   input:focus-visible {
-    outline: 2px solid var(--text);
+    outline: 2px solid var(--c-calm);
     outline-offset: 2px;
   }
 </style>
