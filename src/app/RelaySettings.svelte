@@ -230,8 +230,8 @@
 
   async function runRestore(): Promise<void> {
     if (!login) return;
-    // The latest is fetched as such: a version uploaded since the list was shown is not missed.
-    const result = await restoreFromRelay(login, chosen === versions[0]?.version ? undefined : chosen, fresh);
+    // The latest is fetched as such: a version uploaded since the list was shown is not missed; a plain copy of the login goes to IndexedDB.
+    const result = await restoreFromRelay($state.snapshot(login), chosen === versions[0]?.version ? undefined : chosen, fresh);
     if (!result.ok) {
       say(failure(result.reason), true);
       return;

@@ -1763,6 +1763,7 @@
   "firstrun.label": "Welcome",
   "firstrun.skip": "Skip",
   "firstrun.back": "Back",
+  "firstrun.restore.file": "Restore from a file",
   "firstrun.mode.adult": "Grown-up",
   "firstrun.mode.adult.hint": "All feelings and their fine shades.",
   "firstrun.mode.kid": "Child",

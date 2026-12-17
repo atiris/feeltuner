@@ -37,9 +37,9 @@ async function saveCode(page: Page): Promise<string> {
 async function enableRelay(page: Page, url: string): Promise<void> {
   await gotoSettings(page);
   await page.getByTestId('relay-url').fill(url);
-  await page.getByTestId('relay-settings').getByRole('switch').click();
+  await page.getByTestId('relay-settings').getByRole('switch', { name: 'Connect through a server' }).click();
   await expect(page.getByTestId('relay-status')).toBeVisible();
-  await expect(page.getByTestId('relay-settings').getByRole('switch')).toBeChecked();
+  await expect(page.getByTestId('relay-settings').getByRole('switch', { name: 'Connect through a server' })).toBeChecked();
 }
 
 async function addPeer(page: Page, file: string, name: string): Promise<void> {
@@ -265,7 +265,6 @@ test('the backup goes to the relay under a login name, and a wiped phone restore
   await page.removeLocatorHandler(page.getByTestId('firstrun-skip'));
   await page.getByTestId('wipe-confirm').click();
   await page.waitForURL(/#\/?$/);
-  await page.reload();
 
   const welcome = page.getByRole('dialog', { name: 'Welcome' });
   await welcome.getByTestId('misty-continue').click();

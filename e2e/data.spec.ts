@@ -42,7 +42,7 @@ test('encrypted export, a wiped journal, import restores it; a wrong password is
   await page.getByTestId('import-file').setInputFiles(file!);
   await page.getByTestId('import-password').fill('wrong password');
   await page.getByTestId('import-run').click();
-  await expect(page.getByTestId('data-message')).toContainText('Wrong password');
+  await expect(page.getByTestId('import-message')).toContainText('Wrong password');
 
   await page.getByTestId('import-password').fill('correct horse');
   await page.getByTestId('import-run').click();

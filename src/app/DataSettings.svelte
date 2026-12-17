@@ -15,10 +15,11 @@
   import { eraseAll, getLastExport, isStorageProtected, markExported } from '../data/keep';
   import { OWNER_ID } from '../domain/profile';
   import { currentLang, t } from './i18n.svelte';
+  import BackupImport from './BackupImport.svelte';
   import LiquidToggle from './LiquidToggle.svelte';
   import PinPad from './PinPad.svelte';
   import RelaySettings from './RelaySettings.svelte';
-  import { initProfiles, ownerHasPin, verifyPin } from './profile-state.svelte';
+  import { ownerHasPin, verifyPin } from './profile-state.svelte';
   import { session } from './session.svelte';
   import type { PinCheck } from '../data/profiles';
 
@@ -133,33 +134,6 @@
     }
   }
 
-  async function pick(e: Event): Promise<void> {
-    const input = e.currentTarget as HTMLInputElement;
-    const file = input.files?.[0];
-    summary = null;
-    importPassword = '';
-    importName = file?.name ?? '';
-    importText = file ? await file.text() : '';
-    // Clear the picker so choosing the same file again fires a change.
-    input.value = '';
-  }
-
-  async function runImport(): Promise<void> {
-    const read = await readBackup(importText, importPassword);
-    if (!read.ok) {
-      say(read.reason === 'password' ? t('data.import.password') : t('data.import.invalid'), true);
-      return;
-    }
-    try {
-      summary = await mergeBackup(await getDb(), read.data);
-      importText = '';
-      importPassword = '';
-      await initProfiles();
-      say('');
-    } catch {
-      say(t('data.error'), true);
-    }
-  }
 </script>
 
 <section class="block" data-testid="data-settings" aria-labelledby="data-title">
@@ -216,25 +190,7 @@
   {#if isOwner}
     <h4>{t('data.import.title')}</h4>
     <p class="muted">{t('data.import.hint')}</p>
-    <label class="btn file">
-      {importName || t('data.import.choose')}
-      <input type="file" accept=".ftbackup,.json,application/json" data-testid="import-file" onchange={(e) => void pick(e)} />
-    </label>
-    {#if importText && isEncryptedBackup(importText)}
-      <label class="field">
-        <span>{t('data.password')}</span>
-        <input type="password" autocomplete="off" bind:value={importPassword} data-testid="import-password" />
-      </label>
-    {/if}
-    {#if importText}
-      <button type="button" class="btn" data-testid="import-run" onclick={() => gate(runImport)}>{t('data.import.run')}</button>
-    {/if}
-    {#if summary}
-      <p data-testid="import-summary" role="status">
-        {t('data.import.added')} {summary.added} · {t('data.import.updated')} {summary.updated} · {t('data.import.skipped')} {summary.skipped}
-        {#if summary.diary === 'imported'}· {t('data.import.diary')}{:else if summary.diary === 'skipped'}· {t('data.import.diarySkipped')}{/if}
-      </p>
-    {/if}
+    <BackupImport {gate} />
     <RelaySettings restore />
   {/if}
 
@@ -312,19 +268,5 @@
   }
   .confirm p {
     flex-basis: 100%;
-  }
-  .file {
-    position: relative;
-    align-self: flex-start;
-  }
-  .file:focus-within {
-    outline: 2px solid var(--text);
-    outline-offset: 2px;
-  }
-  .file input {
-    position: absolute;
-    inset: 0;
-    opacity: 0;
-    cursor: pointer;
   }
 </style>

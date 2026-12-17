@@ -9,7 +9,6 @@ is prose; the runner reads dependencies and slot eligibility from each plan's
 header (`Depends on:`, `Parallel: yes`, `Touches:`). A plan whose Touches overlap
 an earlier open plan waits, so independent plans sit early.
 
-- [P1] ui-4-welcome-cards.md - after ui-3, who card, restore choices, AI consent
 - [P1] ui-5-settings.md - after ui-1, automatic quality and tilt, readable settings
 - [P1] ui-6-profile-page.md - after ui-5 (kid mode moves here)
 - [P1] ui-7-profile-chooser.md - after ui-6, the chooser page from the menu

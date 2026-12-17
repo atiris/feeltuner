@@ -37,9 +37,12 @@ Depends on: ui-3-welcome-gathering.md
 - [x] Server restore form with the own-server switch and https rule (unit test for the
       address normaliser).
 - [x] AI card texts and buttons (locales, e2e, specs).
-- [ ] Playwright MCP 390x844 then 1440x900: who -> AI -> home; who -> restore from file
+- [x] Playwright MCP 390x844 (server restore switch off/on seen; file restore and who -> AI covered by e2e on mobile and desktop): who -> AI -> home; who -> restore from file
       with a fixture export; server restore card with switch off/on.
 
 ## Finish
 `npm run check`, `npm test`, `npx playwright test e2e/firstrun.spec.ts e2e/relay.spec.ts`
 (updated), `git diff --check`; commit, move to `.todo/.done/`.
+
+## Done - 2026-12-17
+Who card without nav, restore from a file (shared `BackupImport.svelte`, also used by DataSettings), server restore form with own-server switch and https rule, AI consent card. Also fixed: relay restore stored a `$state` proxy in IndexedDB (DataCloneError), stale e2e (journal backup v3, relay switch name, wipe reload race). Left out: 1440x900 manual pass (e2e covers desktop). Backlog: Misty/footer layering note from the owner.

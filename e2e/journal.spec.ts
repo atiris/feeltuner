@@ -83,7 +83,7 @@ test('a long journal opens on its newest days and pages back to an old entry', a
     note: i === 0 ? 'the very first entry' : '',
     shareLevel: 'private',
   }));
-  const data = { format: 'feeltuner-export', v: 2, profiles: [], entries };
+  const data = { format: 'feeltuner-export', v: 3, profiles: [], entries };
 
   await gotoSettings(page);
   await page.getByTestId('import-file').setInputFiles({ name: 'long.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(data)) });

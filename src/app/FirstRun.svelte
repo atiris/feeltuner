@@ -19,6 +19,7 @@
   import MistyIntro from './MistyIntro.svelte';
   import RelaySettings from './RelaySettings.svelte';
   import StorageSettings from './StorageSettings.svelte';
+  import BackupImport from './BackupImport.svelte';
   import { storageProviders } from '../storage';
   import { backupStatus, connectedStorage } from '../storage/backup-sync';
   import { onMount } from 'svelte';
@@ -29,7 +30,7 @@
   /** A new phone restores its backup from the person's own storage instead of starting blank. */
   const canRestore = storageProviders().length > 0;
   /** Where the backup comes from: the own storage or the relay. */
-  let restoring = $state<'storage' | 'relay' | null>(null);
+  let restoring = $state<'storage' | 'relay' | 'file' | null>(null);
   onMount(() => {
     void initAi();
     // Back from the provider's consent page: a connected storage with the backup off resumes the restore.
@@ -117,6 +118,9 @@
           {#if restoring === 'storage'}
             <StorageSettings restore ondone={() => void restored()} />
             <button class="btn" onclick={() => (restoring = null)}>{t('firstrun.back')}</button>
+          {:else if restoring === 'file'}
+            <BackupImport ondone={() => void restored()} />
+            <button class="btn" onclick={() => (restoring = null)}>{t('firstrun.back')}</button>
           {:else if restoring === 'relay'}
             <RelaySettings restore fresh ondone={() => void restored()} />
             <button class="btn" onclick={() => (restoring = null)}>{t('firstrun.back')}</button>
@@ -161,6 +165,7 @@
             {#if canRestore}
               <button class="btn restore" data-testid="firstrun-restore" onclick={() => (restoring = 'storage')}>{t('storage.restore')}</button>
             {/if}
+            <button class="btn restore" data-testid="firstrun-restore-file" onclick={() => (restoring = 'file')}>{t('firstrun.restore.file')}</button>
             <button class="btn restore" data-testid="firstrun-restore-relay" onclick={() => (restoring = 'relay')}>
               {t('relayBackup.restore')}
             </button>

@@ -1763,6 +1763,7 @@
   "firstrun.label": "Vitaj",
   "firstrun.skip": "Preskočiť",
   "firstrun.back": "Späť",
+  "firstrun.restore.file": "Obnoviť zo súboru",
   "firstrun.mode.adult": "Dospelák",
   "firstrun.mode.adult.hint": "Všetky pocity a ich jemné odtiene.",
   "firstrun.mode.kid": "Dieťa",
