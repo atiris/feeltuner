@@ -26,7 +26,7 @@ test('an exercise that helped moves up in what now and shows on Patterns after 3
   // The last listed exercise is opened and answered "Partly".
   const id = before.at(-1)!;
   const item = dialog.getByTestId('support').locator('li', { has: page.locator(`button[data-scenario="${id}"]`) });
-  const title = (await item.locator('strong').textContent())!.trim();
+  const title = (await item.locator('h3').textContent())!.trim();
   await item.getByRole('button', { name: 'Try it' }).click();
   const card = dialog.getByTestId('support-card');
   while (await card.getByRole('button', { name: 'Next' }).isVisible()) await card.getByRole('button', { name: 'Next' }).click();

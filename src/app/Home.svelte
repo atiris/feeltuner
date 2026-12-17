@@ -184,7 +184,7 @@
     min-height: 2.75rem;
     margin-top: 0.5rem;
     padding: 0 1.1rem;
-    font-size: var(--fs-0);
+    font-size: var(--fs-body);
     color: var(--text);
     text-decoration: none;
     border-radius: 999px;

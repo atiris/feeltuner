@@ -412,7 +412,7 @@
     border-radius: 999px;
     background: var(--c-approach);
     color: var(--ink-0);
-    font-size: var(--fs-0);
+    font-size: var(--fs-meta);
     font-weight: 700;
     text-align: center;
   }

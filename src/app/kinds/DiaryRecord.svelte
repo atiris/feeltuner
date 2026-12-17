@@ -261,7 +261,7 @@
     display: inline-flex;
     align-items: center;
     gap: 0.3rem;
-    font-size: var(--fs-0);
+    font-size: var(--fs-meta);
     color: var(--text-dim);
   }
   .lock {
@@ -294,7 +294,7 @@
   .hint,
   .error {
     margin: 0;
-    font-size: var(--fs-0);
+    font-size: var(--fs-meta);
     color: var(--text-dim);
   }
   .hint a {

@@ -41,7 +41,7 @@ Depends on: ds-18-audit-journal-stats-city.md
 - [x] e2e `e2e/journal.spec.ts`: filter by area through the choice panel, delete a
   day row through its bead and undo. Check, test, commit.
 
-### Step 2 - Stats, city, what-now, `--fs-0` [sonnet]
+### Step 2 - Stats, city, what-now, `--fs-0` [sonnet] - DONE 2026-12-17 (the asked title lives in `asked-title.ts`; `--fs-0` replaced only in the listed files; e2e `city` scrubber uses the Scale slider by its name, `reco-log` reads `h3`; visual MCP pass not done: `unverified: [UI]`, covered by the e2e specs)
 - [ ] `Stats`: Týždne/Mesiace chips -> `.seg`; `.note` 13; `.day-name` 15,
   `.day-last` 13 tabular 600; area names 16/600, their counts 13; table cells and
   `th` 13 tabular; chart backgrounds radius `var(--r-card)` (was 1rem).
@@ -66,3 +66,6 @@ Depends on: ds-18-audit-journal-stats-city.md
 `npm run check`, `npm test`, `npm run e2e` (all), Playwright MCP of the journal list,
 entry sheet, filters, stats, city with district sheet and what-now at 390x844 and
 1440x900; commit with hooks, push, move to `.todo/.done/`.
+
+## Done - 2026-12-17
+Shipped: sheet, entry sheet, journal list, stats, city, what-now and support cards to the manual; the raw article key in the "did it help" card is fixed; `--fs-0` is gone from the audited areas. Left out: a Playwright MCP visual pass at 390 and 1440 (backlog, remaining `--fs-0` uses in other areas stay as is). Known baseline failure: mobile `private-records` e2e (already in BACKLOG).

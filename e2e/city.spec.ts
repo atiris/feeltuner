@@ -63,7 +63,7 @@ test('the city shows where I live, moves along the scrubber and lists patterns',
   expect(now).toBe('Harbor');
 
   // The scrubber walks back to the start: the drop is in another district.
-  await page.getByRole('slider').fill('0');
+  await page.getByRole('slider', { name: 'Time in your city' }).press('Home');
   await expect(page.getByTestId('city-here')).not.toHaveText(now!);
 
   // A district opens with its description and what-now.

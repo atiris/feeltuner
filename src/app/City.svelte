@@ -22,6 +22,8 @@
   import DropDot from './DropDot.svelte';
   import HelpLink from './HelpLink.svelte';
   import { currentLang, t, type MessageKey } from './i18n.svelte';
+  import GlassBead from './GlassBead.svelte';
+  import Scale from './Scale.svelte';
   import Sheet from './Sheet.svelte';
   import WhatNow from './WhatNow.svelte';
   import { currentStage, field } from './stage.svelte';
@@ -289,7 +291,7 @@
       {#if !loaded}
         <span></span>
       {:else if here}
-        <span class="now">{t('city.now')} <strong data-testid="city-here">{nameOf(here)}</strong></span>
+        <span class="now">{t('city.now')} <strong class="place" data-testid="city-here">{nameOf(here)}</strong></span>
         {#if lastMove}
           <span class="note">{t('city.moved')} {nameOf(lastMove.from)} → {nameOf(lastMove.to)} · {dateLabel(lastMove.at)}</span>
         {/if}
@@ -338,19 +340,20 @@
     {#if loaded && !failed}
       {#if days.length > 1}
         <div class="scrub">
-          <button type="button" class="chip" onclick={togglePlay}>{playing ? t('city.pause') : t('city.play')}</button>
+          <GlassBead label={playing ? t('city.pause') : t('city.play')} pressed={playing} onclick={togglePlay}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d={playing ? 'M9 6v12M15 6v12' : 'M8 5.5v13l11-6.5z'} /></svg>
+          </GlassBead>
           <div class="track">
-            <input
-              type="range"
-              min="0"
+            <Scale
+              bare
+              min={0}
               max={last}
-              step="1"
-              aria-label={t('city.scrub')}
-              aria-valuetext={at ? dateLabel(at.day) : ''}
-              value={frame}
-              oninput={(e) => {
+              unset={-1}
+              label={t('city.scrub')}
+              format={() => (at ? dateLabel(at.day) : '')}
+              bind:value={() => frame, (v) => {
                 playing = false;
-                frame = Number(e.currentTarget.value);
+                frame = v;
               }}
             />
             {#each eventDays as m (m.ev.id)}
@@ -464,7 +467,7 @@
     background: transparent;
     color: var(--text);
     font: inherit;
-    font-size: var(--fs-0);
+    font-size: var(--fs-meta);
     line-height: 1.15;
     text-align: center;
     text-shadow: 0 1px 6px rgb(0 0 0 / 0.7);
@@ -476,7 +479,7 @@
     margin-top: 2.4rem;
   }
   .spot.here span {
-    font-weight: 650;
+    font-weight: 600;
   }
   .spot:focus-visible {
     outline: 2px solid var(--text);
@@ -499,20 +502,19 @@
     align-items: center;
     gap: 0.6rem;
   }
+  .place {
+    font-size: var(--fs-row);
+    font-weight: 600;
+  }
   .track {
-    --thumb: 1.4rem;
+    --thumb: 28px;
     position: relative;
     flex: 1;
     display: grid;
   }
-  .track input {
-    width: 100%;
-    margin: 0;
-    accent-color: var(--c-calm);
-  }
   .mark {
     position: absolute;
-    top: -0.2rem;
+    top: 0.4rem;
     left: calc(var(--thumb) / 2 + var(--at) * (100% - var(--thumb)));
     width: 0.5rem;
     height: 0.5rem;
@@ -528,7 +530,10 @@
   }
   h4 {
     margin: 0.2rem 0 0;
-    font-size: var(--fs-0);
+    font-size: var(--fs-label);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
     color: var(--text-dim);
   }
 </style>

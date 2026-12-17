@@ -286,9 +286,9 @@
   {@render peopleChart()}
 {:else}
   <div class="stats">
-    <div class="range" role="group" aria-label={t('stats.range')}>
-      <button type="button" class="chip" aria-pressed={bucket === 'week'} onclick={() => (bucket = 'week')}>{t('stats.week')}</button>
-      <button type="button" class="chip" aria-pressed={bucket === 'month'} onclick={() => (bucket = 'month')}>{t('stats.month')}</button>
+    <div class="seg range-seg" role="group" aria-label={t('stats.range')}>
+      <button type="button" aria-pressed={bucket === 'week'} onclick={() => (bucket = 'week')}>{t('stats.week')}</button>
+      <button type="button" aria-pressed={bucket === 'month'} onclick={() => (bucket = 'month')}>{t('stats.month')}</button>
     </div>
 
     {#if sourceLines.length}
@@ -437,8 +437,8 @@
         <ul class="areas">
           {#each lifeAreas as a (`${a.area}:${a.otherText ?? ''}`)}
             <li data-area={a.area} data-own={a.otherText}>
-              <strong>{a.otherText === undefined ? msg(`area.${a.area}`) : t('stats.areas.own').replace('{text}', a.otherText)}</strong>
-              <span>{t('stats.areas.row').replace('{n}', String(a.count)).replace('{share}', String(Math.round(a.share * 100)))}</span>
+              <strong class="area-name">{a.otherText === undefined ? msg(`area.${a.area}`) : t('stats.areas.own').replace('{text}', a.otherText)}</strong>
+              <span class="count">{t('stats.areas.row').replace('{n}', String(a.count)).replace('{share}', String(Math.round(a.share * 100)))}</span>
               <span class="valence" aria-label={t('stats.areas.mood')}>
                 <span class="bar" style:inline-size="{Math.round(((a.valence + 1) / 2) * 100)}%"></span>
               </span>
@@ -498,7 +498,7 @@
       gap: 1.5rem 2rem;
       max-width: 72rem;
     }
-    .stats > .range,
+    .stats > .range-seg,
     .stats > .notice {
       grid-column: 1 / -1;
     }
@@ -528,7 +528,7 @@
   .places {
     margin: 0;
     padding-left: 1.2rem;
-    font-size: var(--fs-0);
+    font-size: var(--fs-meta);
   }
   .notice ul {
     margin: 0;
@@ -549,7 +549,11 @@
     display: flex;
     flex-direction: column;
     gap: 0.15rem;
-    font-size: var(--fs-0);
+    font-size: var(--fs-meta);
+  }
+  .area-name {
+    font-size: var(--fs-row);
+    font-weight: 600;
   }
   .valence {
     display: block;
@@ -574,7 +578,7 @@
   svg {
     width: 100%;
     height: auto;
-    border-radius: 1rem;
+    border-radius: var(--r-card);
     background: rgb(255 255 255 / 0.04);
   }
   svg text {
@@ -595,19 +599,20 @@
     display: grid;
     grid-template-columns: 8rem 1fr;
     gap: 0.5rem;
-    font-size: var(--fs-0);
+    font-size: var(--fs-body);
   }
   .day-lines li {
     display: grid;
     grid-template-columns: 6.5rem 1fr 1.5rem;
     align-items: center;
     gap: 0.5rem;
-    font-size: var(--fs-0);
+    font-size: var(--fs-body);
   }
   .day-name {
     color: var(--text-dim);
   }
   .day-last {
+    font-size: var(--fs-meta);
     font-weight: 600;
     text-align: right;
     font-variant-numeric: tabular-nums;
@@ -634,7 +639,7 @@
     margin: 0.5rem 0 0;
     padding: 0;
     list-style: none;
-    font-size: var(--fs-0);
+    font-size: var(--fs-meta);
     color: var(--text-dim);
   }
   .legend i {
@@ -679,7 +684,8 @@
   table {
     width: 100%;
     border-collapse: collapse;
-    font-size: var(--fs-0);
+    font-size: var(--fs-meta);
+    font-variant-numeric: tabular-nums;
   }
   th,
   td {
@@ -695,6 +701,6 @@
   .note {
     margin: 0.4rem 0 0;
     color: var(--text-dim);
-    font-size: var(--fs-0);
+    font-size: var(--fs-meta);
   }
 </style>

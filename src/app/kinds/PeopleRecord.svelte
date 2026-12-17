@@ -165,7 +165,7 @@
   .error {
     margin: 0;
     color: var(--text-dim);
-    font-size: var(--fs-0);
+    font-size: var(--fs-meta);
   }
   button:focus-visible,
   input:focus-visible {

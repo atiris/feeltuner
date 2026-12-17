@@ -348,24 +348,24 @@ Later plans replace these and strike them here.
   `kinds/PeopleRecord`, `Composer` pain); a `×` clear that appears only after a pick
   shifts the row (`kinds/PartnerRecord`, `kinds/PeopleRecord`); day rating as ten digit
   chips 2-2.6rem (`kinds/DayRecord`); digit chips 2.75rem (`Compass`); native range
-  (`EntrySheet` with a growing DropDot, `City` scrubber, `SoundSettings`). -> ds-07.
+  (`EntrySheet` with a growing DropDot, ~~`City` scrubber~~, `SoundSettings`). -> ds-07.
 - ~~**Choices that resize on pick**: `HomeDrops`, `FinderDrops`~~ now fade only (design-fix-2).
 - ~~**Choice lists**: `LanguagePicker`~~ replaced by `ChoicePanel` (ds-06); it was the
   only searchable list. -> ds-06 choice panel. Native selects left (ds-18):
   `JournalEntries` filters (family, feeling, tag, area, period) -> design-fix-3.
-- **Tabs not on the `.seg` track**: `SearchPanel`, `WhatNow` (chip rows),
+- **Tabs not on the `.seg` track**: `SearchPanel`, ~~`WhatNow`~~ (chip rows),
   `kinds/BodyRecord`, `kinds/PartnerRecord`, `kinds/PeopleRecord` (`.chip.step`
-  2.25rem), `Stats` (aria-pressed chips). Only `Journal` uses `.seg`.
+  2.25rem), ~~`Stats`~~ (aria-pressed chips). Only `Journal` uses `.seg`.
 - **Own round buttons instead of the glass bead**: `kinds/DiaryRecord` `.bead` 44px,
   ~~`MenuDrawer` `.close` 44px~~, `FirstRun` `.confirm`, `EntrySheet`
   `.x`, `SearchPanel` `.close`, `JournalEntries` `.remove`, `kinds/DayRecord`
   `.note-bead` 2rem, `MistyNotice` close, `PinPad` keys 4.4rem, `Home` `.bead` pill.
 - **Own pills**: ~~`Toast` undo~~, ~~`HomeDrops` `.body-entry`~~, `FinderDrops` `.need`,
   `LanguagePicker` trigger, `BodyMap` `.sense`. Underlined text buttons outside prose:
-  ~~`FinderSheet` `.clear`~~, `WhatNow` `.link`.
+  ~~`FinderSheet` `.clear`~~, ~~`WhatNow` `.link`~~.
 - **Chip overrides**: ~~`BodyAfter`~~, ~~`MenuDrawer` (36px)~~,
   `SourceChips` `.small` 2rem and `.minus`, `BodyMap` `.mark` coloured, `MistySays` li.
-- **Own cards**: `FirstRun` `.card`/`.choice`, `WhatNow` `.step`/`.anchor-card`/`.safety`,
+- **Own cards**: `FirstRun` `.card`/`.choice`, `WhatNow` `.safety` (`.step`, `.anchor-card` done),
   `KidLog` faces, `ProfileList` `.who`, `JournalEntries` rows, `Collection` shelf, `Jar`,
   `MistyIntro`, `AiSettings` confirm, `PeopleNews` `.help`.
 - **Sheets and panels**: `Sheet` itself (radius 1.6rem, ink-1 88%, not `--r-sheet` and

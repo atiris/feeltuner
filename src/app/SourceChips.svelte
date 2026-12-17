@@ -92,7 +92,7 @@
     margin-top: 0.4rem;
   }
   .name {
-    font-size: var(--fs-0);
+    font-size: var(--fs-body);
     color: var(--text-dim);
   }
   .row {

@@ -1,13 +1,14 @@
 <script lang="ts">
   import { onDestroy, untrack } from 'svelte';
   import { model, scenarioStepKey, scenarioTitleKey, type Variant } from '../domain/model';
-  import { HELPED, type Helped, type RecoEvent } from '../domain/reco-log';
+  import { ARTICLE_PREFIX, HELPED, type Helped, type RecoEvent } from '../domain/reco-log';
+  import { askedTitle } from './asked-title';
   import type { Suggestion } from '../ai/suggest';
   import { t, type MessageKey } from './i18n.svelte';
   import { articleOf, ensureArticles } from './articles.svelte';
 
   $effect(() => {
-    if (scenario?.article) ensureArticles();
+    if (scenario?.article || ask?.scenarioId.startsWith(ARTICLE_PREFIX)) ensureArticles();
   });
 
   interface Props {
@@ -83,7 +84,7 @@
 
 {#if ask && onanswer}
   <section class="card glass-card ask" data-testid="reco-ask">
-    <p>{t('reco.ask').replace('{title}', msg(scenarioTitleKey(ask.scenarioId, ask.variant)))}</p>
+    <p>{t('reco.ask').replace('{title}', askedTitle(ask, (code) => articleOf(code)?.title, (id, variant) => msg(scenarioTitleKey(id, variant))))}</p>
     {@render beads(undefined, onanswer)}
   </section>
 {/if}
@@ -95,7 +96,7 @@
     {#if scenario}
       <div class="card glass-card" data-testid="support-card" data-scenario={scenario.id}>
         <span class="goal">{msg(`whatnow.goal.${scenario.goal}`)}</span>
-        <strong>{msg(scenarioTitleKey(scenario.id, variantOf(scenario.id)))}</strong>
+        <h3>{msg(scenarioTitleKey(scenario.id, variantOf(scenario.id)))}</h3>
         {#if scenario.pacer}
           <div class="pacer" role="img" aria-label={t('support.pacer')}><span class="drop"></span></div>
         {/if}
@@ -123,9 +124,9 @@
       <ul class="list">
         {#each result.scenarioIds as id, i (id)}
           <li class="card glass-card">
-            <strong>{msg(scenarioTitleKey(id, variantOf(id)))}</strong>
+            <h3>{msg(scenarioTitleKey(id, variantOf(id)))}</h3>
             <p class="muted" data-testid="support-reason">{reason(result.reasonCodes[i]!, id)}</p>
-            <button type="button" class="btn small" onclick={() => open(id)} data-scenario={id}>
+            <button type="button" class="btn" onclick={() => open(id)} data-scenario={id}>
               {t('support.start')}
             </button>
           </li>
@@ -141,8 +142,15 @@
 <style>
   h4 {
     margin: 0.6rem 0 0.2rem;
-    font-size: var(--fs-0);
+    font-size: var(--fs-label);
     color: var(--text-dim);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  h3 {
+    margin: 0;
+    font-size: var(--fs-row);
     font-weight: 600;
   }
   p {
@@ -152,7 +160,7 @@
   .muted,
   .goal {
     color: var(--text-dim);
-    font-size: var(--fs-0);
+    font-size: var(--fs-meta);
   }
   .list {
     list-style: none;
@@ -167,9 +175,7 @@
     flex-direction: column;
     gap: 0.4rem;
   }
-  .small {
-    min-height: 2.75rem;
-    font-size: var(--fs-0);
+  .list .btn {
     align-self: flex-start;
   }
   .beads {

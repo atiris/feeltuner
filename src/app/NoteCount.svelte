@@ -11,7 +11,7 @@
 <style>
   .count {
     align-self: flex-end;
-    font-size: var(--fs-0);
+    font-size: var(--fs-meta);
     color: var(--text-dim);
     font-variant-numeric: tabular-nums;
   }

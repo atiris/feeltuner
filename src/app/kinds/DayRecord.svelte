@@ -230,7 +230,7 @@
     margin-top: 0.4rem;
   }
   .env .name {
-    font-size: var(--fs-0);
+    font-size: var(--fs-body);
     color: var(--text-dim);
   }
   .env-row {
@@ -301,7 +301,7 @@
     height: 1.3rem;
   }
   .name {
-    font-size: var(--fs-0);
+    font-size: var(--fs-body);
     color: var(--text-dim);
   }
   .note-bead {

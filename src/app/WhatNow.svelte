@@ -283,19 +283,19 @@
     <section data-testid="whatnow-kid">
       {#if concept}<p>{msg(`concept.${active}.kid`)}</p>{/if}
       <h4>{t('whatnow.steps')}</h4>
-      <ul class="steps">
+      <ul class="steps glass-card">
         {#each [1, 2, 3] as n (n)}
-          <li class="step glass-card"><p>{msg(`whatnow.kid.${positive ? 'good' : 'hard'}.${n}`)}</p></li>
+          <li class="step"><p>{msg(`whatnow.kid.${positive ? 'good' : 'hard'}.${n}`)}</p></li>
         {/each}
       </ul>
     </section>
   {:else}
   {#if !aboutChild}
-    <div class="tabs" role="tablist">
-      <button type="button" role="tab" class="chip" aria-selected={tab === 'me'} onclick={() => (tab = 'me')}>
+    <div class="seg" role="tablist">
+      <button type="button" role="tab" aria-selected={tab === 'me'} onclick={() => (tab = 'me')}>
         {t('whatnow.tab.me')}
       </button>
-      <button type="button" role="tab" class="chip" aria-selected={tab === 'close'} onclick={() => (tab = 'close')}>
+      <button type="button" role="tab" aria-selected={tab === 'close'} onclick={() => (tab = 'close')}>
         {t('whatnow.tab.close')}
       </button>
     </div>
@@ -309,22 +309,22 @@
       <p>{msg(key('why'))}</p>
     </section>
     <h4>{t('whatnow.steps')}</h4>
-    <ul class="steps">
+    <ul class="steps glass-card">
       {#if loadSeen}
-        <li class="step glass-card" data-testid="whatnow-park">
+        <li class="step" data-testid="whatnow-park">
           <span class="goal">{t('nav.park')}</span>
           <p>{t('whatnow.park')}</p>
-          <a class="btn small" href={parkHref()} onclick={onclose}>{t('nav.park')}</a>
+          <a class="btn" href={parkHref()} onclick={onclose}>{t('nav.park')}</a>
         </li>
       {/if}
       {#if areaStep}
-        <li class="step glass-card" data-area-step={areaStep}>
+        <li class="step" data-area-step={areaStep}>
           <span class="goal">{msg(`area.${areaStep}`)}</span>
           <p>{msg(`whatnow.area.${areaStep}`)}</p>
         </li>
       {/if}
       {#each advice.steps as goal (goal)}
-        <li class="step glass-card" data-goal={goal}>
+        <li class="step" data-goal={goal}>
           <span class="goal">{msg(`whatnow.goal.${goal}`)}</span>
           <p>{msg(key(`step.${goal}`))}</p>
         </li>
@@ -357,7 +357,7 @@
     <section class="anchor-card glass-card" data-testid="whatnow-desired" data-state={desired.state}>
       {#snippet item(label: string, scenarioId?: string)}
         {#if scenarioId && support.scenarioIds.includes(scenarioId)}
-          <button type="button" class="link" data-scenario={scenarioId} onclick={() => showScenario(scenarioId)}>{label}</button>
+          <button type="button" class="btn" data-scenario={scenarioId} onclick={() => showScenario(scenarioId)}>{label}</button>
         {:else}
           {label}
         {/if}
@@ -399,10 +399,6 @@
 <style>
   .anchor-card {
     margin-block: 0.6rem;
-    padding: 0.7rem 0.9rem;
-    border: 1px solid rgb(255 255 255 / 0.22);
-    border-radius: 1rem;
-    background: color-mix(in oklab, var(--ink-0) 45%, transparent);
   }
   .anchor-card p {
     margin: 0;
@@ -415,21 +411,13 @@
     padding-left: 1.1rem;
     line-height: 1.5;
   }
-  .link {
-    min-height: 2.75rem;
-    padding: 0;
-    font: inherit;
-    color: var(--text);
-    background: none;
-    border: 0;
-    text-decoration: underline;
-    cursor: pointer;
-  }
   h4 {
     margin: 0.6rem 0 0.2rem;
-    font-size: var(--fs-0);
+    font-size: var(--fs-label);
     color: var(--text-dim);
     font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
   }
   p {
     margin: 0;
@@ -446,11 +434,7 @@
   }
   .muted {
     color: var(--text-dim);
-    font-size: var(--fs-0);
-  }
-  .tabs {
-    display: flex;
-    gap: 0.4rem;
+    font-size: var(--fs-meta);
   }
   .steps {
     list-style: none;
@@ -458,25 +442,20 @@
     padding: 0;
     display: flex;
     flex-direction: column;
-    gap: 0.6rem;
   }
   .step {
     padding: 0.8rem 1rem;
-    border-radius: 1.2rem;
-    border: 1px solid rgb(255 255 255 / 0.16);
-    background: rgb(255 255 255 / 0.05);
     display: flex;
     flex-direction: column;
-    gap: 0.4rem;
+    gap: 0.3rem;
+    font-size: var(--fs-body);
+  }
+  .step + .step {
+    border-top: 1px solid rgb(255 255 255 / 0.12);
   }
   .goal {
-    font-size: var(--fs-0);
+    font-size: var(--fs-row);
     font-weight: 600;
-    color: var(--text-dim);
-  }
-  .small {
-    min-height: 2.75rem;
-    font-size: var(--fs-0);
   }
   .safety {
     padding: 0.9rem 1rem;
