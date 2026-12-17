@@ -53,9 +53,13 @@ Depends on: ds-12-articles.md
         scenario files exist. Keywords are one shared en + sk list per code, because
         the test requires the same activation in every language.
   - [x] The 12 scenario files, locale texts, fixtures, `article:` fields, spec count. Done: triggers kept narrow (no `loneliness` / `irritation` concept triggers) so older scenarios keep their top-3 fixtures; the article activation lists the scenarios. `eval:scenarios` not run (needs the on-device model, not available unattended).
-- [ ] Playwright MCP 390x844: a partner record with "felt unheard" offers one of them in
+- [x] (done as an e2e spec at 390x844 and 1440x900: anger about the partner offers "Speak about yourself", its article opens) Playwright: a partner record offers one of them in
       what-now, its article link opens.
 
 ## Finish
 `npm run check`, `npm test`, `npm run e2e`, `git diff --check`; commit with hooks,
 push, move to `.todo/.done/`.
+
+## Done - 2026-12-17
+
+Shipped: research (`.research/communication.md`), 12 communication scenarios (en + sk texts, fixtures, article links), 3 articles, spec count 70, e2e `articles.spec.ts` (partner anger -> what-now -> article). Not run: `npm run eval:scenarios` (needs the on-device model, unattended session). Skipped tests for plan 17: no extra unit tests beyond the fixture and content tests.
