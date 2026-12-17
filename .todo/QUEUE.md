@@ -10,7 +10,6 @@ header (`Depends on:`, `Parallel: yes`, `Touches:`). A plan whose Touches overla
 an earlier open plan waits, so independent plans sit early.
 
 
-- [P1] ds-01-fix-1.md - spec audit: one Settings menu item, rate the day, lock; first-run language icon (owner)
 - [P2] ds-01-fix-2.md - spec audit: every datum feeds advice (focus, give), relationship needs label, partner switch
 - [P2] ds-01-fix-3.md - spec audit: scenario intent, avoid_when and dated sources
 - [P1] ds-02-filter-and-stray-drops.md - broken feelings filter and stray drops, quick fixes before any design work

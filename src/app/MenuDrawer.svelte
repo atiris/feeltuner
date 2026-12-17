@@ -10,8 +10,10 @@
   import { boundaryUi } from './boundary-state.svelte';
   import { featureOn } from './profile-state.svelte';
   import { currentRoute, openRoute } from './router.svelte';
-  import { helpHref, journalHref, parkHref, routeHref, settingsHref, type SettingsSection } from './routes';
-  import { openComposer, openSearch } from './composer-state.svelte';
+  import { journalHref, parkHref, routeHref, settingsHref } from './routes';
+  import { dayKeyOf } from '../domain/day';
+  import { openComposer, openDayRecord, openSearch } from './composer-state.svelte';
+  import { lockNow } from './lock-state.svelte';
   import { isGuest, session } from './session.svelte';
 
   interface Props {
@@ -46,12 +48,8 @@
   /** The avatar drop wears the latest mood, else the profile's own hue. */
   const hue = $derived(dock.mood?.hue ?? session.profile.hue);
 
-  const setting = (section: SettingsSection, shown = true): Item[] =>
-    shown ? [{ id: `settings-${section}`, label: t(`menu.settings.${section}` as MessageKey), href: settingsHref(section) }] : [];
-
   /**
-   * The groups top to bottom, as journal apps order their menus. Rate the day (plan 53), Lock
-   * (plan 55) and the family list (plan 54) join when those exist.
+   * The groups top to bottom, as journal apps order their menus.
    */
   const groups = $derived.by((): Group[] => {
     const child = session.profile.kind === 'child';
@@ -62,6 +60,7 @@
         color: 'var(--c-approach)',
         items: [
           { id: 'new', label: t('composer.label'), run: openComposer, letter: 'N' },
+          ...(adult && !guest ? [{ id: 'rate-day', label: t('menu.rateDay'), run: () => openDayRecord(dayKeyOf(Date.now())) }] : []),
           ...(adult && !guest && featureOn('compass') ? [{ id: 'compass', label: t('nav.compass'), href: routeHref('compass'), current: currentRoute() === 'compass' }] : []),
         ],
       },
@@ -107,16 +106,7 @@
         title: 'menu.group.settings',
         color: 'var(--c-social)',
         items: adult
-          ? [
-              ...setting('look'),
-              ...setting('language'),
-              ...setting('reminders', !guest && !child && featureOn('reminders')),
-              ...setting('sound', !guest && featureOn('sound')),
-              ...setting('privacy', !guest && featureOn('sharing')),
-              ...setting('data', !guest),
-              ...setting('ai', !guest && !child),
-              ...setting('install', !guest && !installedNow()),
-            ]
+          ? [{ id: 'settings', label: t('menu.group.settings'), href: routeHref('settings'), current: currentRoute() === 'settings' }]
           : [],
       },
       {
@@ -256,6 +246,9 @@
           <a class="chip" href={routeHref('me')} onclick={(e) => choose(e, { id: 'leave', label: '', href: routeHref('me') })}>{t('guest.exit')}</a>
         {:else}
           <a class="chip" href={routeHref('profiles')} onclick={(e) => choose(e, { id: 'profiles', label: '', href: routeHref('profiles') })}>{t('menu.switchProfile')}</a>
+          {#if session.profile.pin}
+            <button type="button" class="chip" data-testid="menu-lock" onclick={() => { onclose(false); lockNow(); }}>{t('menu.lock')}</button>
+          {/if}
         {/if}
       </div>
     </div>

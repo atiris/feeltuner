@@ -36,15 +36,14 @@ test('Misty rests centred, the menu drop at the row end opens the grouped drawer
   await expect(drawer).toHaveCount(0);
   await expect(menu).toBeFocused();
 
-  // Choosing an item opens its view: Patterns, then Settings > Language.
+  // Choosing an item opens its view: Patterns, then Settings.
   await menu.click();
   await drawer.getByRole('link', { name: 'Patterns' }).click();
   await expect(page).toHaveURL(/#\/journal\/stats$/);
   await expect(drawer).toHaveCount(0);
   await menu.click();
-  await drawer.getByRole('link', { name: 'Language' }).click();
-  await expect(page).toHaveURL(/#\/settings\/language$/);
-  await expect(page.getByTestId('language-picker')).toBeInViewport();
+  await drawer.getByRole('link', { name: 'Settings', exact: true }).click();
+  await expect(page).toHaveURL(/#\/settings$/);
 
   // A tap on Misty opens the composer; Escape closes it.
   await page.emulateMedia({ reducedMotion: 'reduce' });

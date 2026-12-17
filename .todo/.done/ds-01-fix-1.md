@@ -33,11 +33,14 @@ Depends on: ds-01-spec-audit.md
   a PIN profile "Lock" shows the PIN pad.
 
 ### Step 1 - Menu and first run [sonnet]
-- [ ] Menu items, locales en + sk (native), stale comment.
-- [ ] First-run language icon and wider panel.
-- [ ] Hardening e2e fixed; menu e2e.
-- [ ] Playwright MCP 390x844 then 1440x900: menu, first run (clear storage), lock.
+- [x] Menu items, locales en + sk (native), stale comment.
+- [x] First-run language icon and wider panel.
+- [x] Hardening e2e fixed; menu e2e.
+- [x] Playwright MCP 390x844 then 1440x900: menu, first run (clear storage), lock.
 
 ## Finish
 `npm run check`, `npm test`, `npm run e2e` (affected specs), `git diff --check`;
 commit with hooks, push, move to `.todo/.done/`.
+
+## Done - 2026-12-17
+Menu: one Settings item, Rate the day, Lock (PIN profiles); first-run language button with icon, bilingual label, wider panel; dock and menu e2e updated. Hardening e2e was already on LanguagePicker. Left out: nothing.

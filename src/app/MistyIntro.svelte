@@ -188,7 +188,13 @@
     <p>{t('firstrun.misty.hello')}</p>
     <p class="ask" data-testid="misty-language-ask">{t('firstrun.misty.language')}</p>
     <div class="actions">
-      <button type="button" class="btn" data-testid="misty-language-change" onclick={() => (languageOpen = true)}>
+      <button type="button" class="btn change" data-testid="misty-language-change" aria-label={t('firstrun.misty.changeLabel')} onclick={() => (languageOpen = true)}>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="2.5" y="4" width="11" height="11" rx="2.5" />
+          <rect x="10.5" y="9" width="11" height="11" rx="2.5" />
+          <path d="M5.2 11.5 8 6.5l2.8 5M6.2 9.7h3.6" />
+          <path d="M14.5 13.5h5M17 12.5v1M18.8 13.5c-.4 2-1.6 3.4-3.2 4.4M15.8 15c.8 1.3 2 2.2 3.4 2.8" />
+        </svg>
         {t('firstrun.misty.change')}
       </button>
       <button type="button" class="btn" data-testid="misty-continue" onclick={goHome}>{t('firstrun.misty.go')}</button>
@@ -235,7 +241,7 @@
     top: var(--y);
     left: 50%;
     transform: translateX(-50%);
-    width: min(20rem, calc(100vw - 2rem));
+    width: min(26rem, calc(100vw - 2rem));
     padding: 0.8rem 1rem;
     border-radius: 1.3rem;
     border: 1px solid rgb(255 255 255 / 0.16);
@@ -252,6 +258,20 @@
   .card .ask {
     margin-top: 0.5rem;
     font-weight: 600;
+  }
+  .change {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  .change svg {
+    width: 1.2rem;
+    height: 1.2rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
   .actions {
     display: flex;
