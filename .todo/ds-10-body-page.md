@@ -40,10 +40,47 @@ Design artifact: https://claude.ai/artifact/MA5BEppr2cwpuo3UwqGTNc
   1440 and the rejected variants. MCP missing: `[~]` with the reason, one backlog line.
 
 ### Step 1 - Design the page [opus] [design]
-- [ ] Read the prototype, design two or three layouts, pick one; write the decisions
+- [x] Read the prototype, design two or three layouts, pick one; write the decisions
       into this plan's Step 2 bullets and the spec's Body page section; artifact.
+      Artifact section "Body page (ds-10)": `BodyPage` (390, interactive), `BodyMarkSheet`,
+      `BodyFigure` (component), `BodyDesktop` (1440), `BodyRejected` (B: one figure with a
+      front/back toggle - hides the other side's marks; C: the old steps).
 
 ### Step 2 - Build it
+Decided in Step 1 (layout A, artifact section "Body page (ds-10)"):
+- Figure: the prototype's two figures side by side, back left, front right, labels
+  ZOZADU / SPREDU above, no toggle; both arms down (the prototype's raised back arm is
+  dropped). Recoloured to the warm theme: skin `#fff6ea > #f1dcc4 > #d9b896`, top
+  `#d49a62 > #9a6238`, trousers `#6e4a34 > #4b3122`, hair `#6b4a35 > #3c2819`. One
+  generated SVG in `src/assets/body/` (paths from the prototype's `half` outline and
+  region paths, see `BodyFigure.dc.html` in the artifact); the app draws regions on top.
+- Fine spots `<view>.<part>` (front: forehead, face, neck, chest, belly-center,
+  belly-left/right, left/right- shoulder, upper-arm, elbow, forearm, hand, hip, thigh,
+  knee, shin, ankle, foot; back: crown, occiput, neck, upper-back, lower-back, and the
+  same limbs with buttock, knee-back, calf). Each maps to a coarse `BodyRegion`: crown,
+  forehead, occiput > head; face > face; front neck > throat; back neck > shoulders;
+  chest > chest; upper-back, lower-back > back; belly-center > stomach; belly-left/right
+  > belly; shoulder > shoulders; upper-arm, elbow, forearm > arms; hand > hands; the leg
+  parts > legs. `heart` stays a region (2 scenarios use it) but the figure has no spot.
+  `BodyMark` gains `spot?: string` (one or two spots: a tap on the border of two parts
+  takes both, as the prototype's neighbour band); `cleanMarks` dedups by spot, not region.
+- A mark carries a sensation or a feeling: `sensation?` becomes optional next to a new
+  `conceptId?`, exactly one set; body stats and scenario matching read only sensation
+  marks. A sensation mark glows white, a feeling mark in its feeling's hue.
+- Tap an unmarked spot: it glows and the ChoicePanel (ring mode) opens titled with the
+  spot ("Stred brucha · spredu"): a Scale "Sila" 1-5 (optional, `intensity`), the
+  search, group "V tele" (the 9 sensations) then "Pocit" (concepts); the ring confirms
+  and closes; "Odstrániť miesto" (secondary) when editing. Tap a marked spot or its row
+  in the list: the same panel. No double-tap group, no Undo/Clear (each row has a
+  remove bead); a "Celé telo" secondary pill toggles the `whole` mark. Max 8 marks.
+- Under the figure: "Miesta  n z 8" and one 56 px row per mark (glow dot, label,
+  "stiahnuté · sila 4 z 5" / "pocit: úzkosť", remove bead); empty: a dashed hint.
+- Then Energia (Scale 1-5, ends vyčerpaná / plná síl), Kvalita spánku (Scale 1-5, zlá /
+  výborná), Spánok (Slider 0-14 h by 0.5), Stav as two ChipGroups ("Stav": body states;
+  "Potrebujem": need states), Poznámka (textarea), primary "Uložiť do denníka" full width
+  at 390. Inside the page frame with Misty's row.
+- 1440: figure 600 px in the left column, everything else in the right column (grid
+  `600px 1fr`, gap 64, max-width 1180), Save right-aligned.
 - [ ] Route, page, figure asset, marks, controls, save; old UI removed; e2e (place two
       marks, set energy and sleep, save, the journal shows the body record).
 - [ ] Playwright MCP 390x844 then 1440x900.

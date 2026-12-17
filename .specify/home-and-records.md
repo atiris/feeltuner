@@ -167,6 +167,20 @@ quality and sleep hours; a state and a note. Saving creates one `body` record in
 journal. Why: the earlier body section was hard to read and spread over steps; marking
 the body is spatial and wants the whole screen.
 
+- Both views at once, back and front side by side as in the prototype, no toggle. Why:
+  every mark stays in sight and a tap never depends on a hidden mode.
+- Fine places (forehead, left side of the belly, right knee, ...) each belong to one of
+  the coarse regions that stats and support scenarios use; a tap on the border of two
+  places takes both.
+- A mark holds either a body sensation or a feeling, and an optional strength 1-5; it is
+  chosen in the choice panel that opens on the tap, and a tap on the mark or its row
+  edits or removes it. Up to 8 marks; "whole body" is its own mark.
+- Under the figure the marks as a list, then energy, sleep quality, sleep hours, state
+  (body states and needs), a note and one Save. On a wide screen the figure is the left
+  column, the rest the right one.
+- Rejected: one big figure with a front / back toggle (hides the other side's marks)
+  and the old steps (the record is never seen whole).
+
 ## Finding words with the local model
 
 The search accepts a short phrase ("I need my partner to be romantic"). Plain word
