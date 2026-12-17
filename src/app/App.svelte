@@ -41,6 +41,7 @@
     settings: () => import('./Settings.svelte'),
     park: () => import('./ParkThoughts.svelte'),
     compass: () => import('./Compass.svelte'),
+    profiles: () => import('./ProfileChooser.svelte'),
   };
 
   /** A view change moves focus to the new view's heading and names the document after it. */
@@ -90,6 +91,10 @@
   const placeKey = (): MessageKey =>
     currentRoute() === '' ? (dock.kids ? 'home.prompt.kid' : 'home.prompt') : titleKey[currentRoute()];
 
+  /** The chooser's header names the profile in use. */
+  const placeText = (): string =>
+    currentRoute() === 'profiles' ? `${session.profile.name || t('profiles.me')} - ${t('profiles.change')}` : t(placeKey());
+
   /** Home shows the site's drop; a help topic leads back to all of help, every other route home. */
   function headerBead(): { href: string; label: string; back: boolean } {
     if (currentRoute() === '') return { href: routeHref(''), label: t('app.name'), back: false };
@@ -109,6 +114,7 @@
     collection: 'nav.collection',
     park: 'park.title',
     compass: 'compass.title',
+    profiles: 'profiles.change',
   };
 </script>
 
@@ -120,7 +126,7 @@
 <div class="ui" class:veiled={firstRun.open || lock.locked} class:composing={composer.open} inert={composer.open}>
   <PageHeader
     context={t('app.name')}
-    place={t(placeKey())}
+    place={placeText()}
     bead={headerBead()}
     wide={currentRoute() === 'journal' && currentJournalTab() === 'city'}
   />

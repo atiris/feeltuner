@@ -62,8 +62,8 @@ placed their own header and dock, home sat off-centre and the wordmark was bland
 ## Menu
 
 A refractive glass droplet at the right end of Misty's row stretches into a frosted drawer.
-It holds what people expect in a journal app, grouped: the profile (switch, lock,
-guest), record (new entry, rate the day), my overview (journal, patterns, city,
+It holds what people expect in a journal app, grouped: the profile (a "Change profile" chip under the name opens `#/profiles`, the chooser page: the people on the device, the other mode, guest mode;
+lock), record (new entry, rate the day), my overview (journal, patterns, city,
 collection), close people, help me (find a feeling, what now, sandbox), settings by
 section, and help and about. Features turned off in Fine-tuning hide their items; kid
 mode (switched on the profile page) shows a short list (profile, new entry, journal, city, collection, help). It

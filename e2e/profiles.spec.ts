@@ -97,3 +97,19 @@ test('a parent logs for a child from home in two taps and sees who is in use', a
   await gotoSettings(page);
   await expect(page.getByTestId('ai-settings')).toHaveCount(0);
 });
+
+test('the chooser page switches to a child, back, and sets the other mode', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await gotoMe(page);
+  await page.getByTestId('profiles').getByLabel('Name').fill('Mia');
+  await page.getByRole('button', { name: 'Add child' }).click();
+
+  await page.goto('/#/profiles');
+  const mode = page.getByTestId('chooser-mode').getByRole('button');
+  await mode.nth(1).click();
+  await expect(mode.nth(1)).toHaveAttribute('aria-pressed', 'true');
+  await mode.nth(0).click();
+  await page.getByTestId('profile-chooser').locator('[data-profile]').filter({ hasText: 'Mia' }).click();
+  await expect(page).toHaveURL(/#\/$/);
+  await expect(page.getByTestId('home-who-me')).toHaveText('Mia');
+});

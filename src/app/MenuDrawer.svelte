@@ -8,7 +8,7 @@
   import { installedNow } from './install.svelte';
   import { news } from './people-news.svelte';
   import { boundaryUi } from './boundary-state.svelte';
-  import { enterGuest, featureOn, ownerHasPin, roster, switcher } from './profile-state.svelte';
+  import { featureOn } from './profile-state.svelte';
   import { currentRoute, openRoute } from './router.svelte';
   import { helpHref, journalHref, parkHref, routeHref, settingsHref, type SettingsSection } from './routes';
   import { openComposer, openSearch } from './composer-state.svelte';
@@ -154,16 +154,6 @@
     item.run?.();
   }
 
-  function switchProfile(): void {
-    onclose(false);
-    switcher.open = true;
-  }
-
-  async function startGuest(): Promise<void> {
-    onclose(false);
-    if (await enterGuest()) openRoute('');
-  }
-
   const focusables = (): HTMLElement[] => [...(panel?.querySelectorAll<HTMLElement>('a[href], button') ?? [])];
 
   /** Tab stays inside the drawer, arrows walk the items, a letter chooses its item. */
@@ -265,12 +255,7 @@
         {#if guest}
           <a class="chip" href={routeHref('me')} onclick={(e) => choose(e, { id: 'leave', label: '', href: routeHref('me') })}>{t('guest.exit')}</a>
         {:else}
-          {#if roster.profiles.length > 1}
-            <button type="button" class="chip" onclick={switchProfile}>{t('menu.switchProfile')}</button>
-          {/if}
-          {#if adult && featureOn('family') && ownerHasPin()}
-            <button type="button" class="chip" onclick={() => void startGuest()}>{t('menu.guest')}</button>
-          {/if}
+          <a class="chip" href={routeHref('profiles')} onclick={(e) => choose(e, { id: 'profiles', label: '', href: routeHref('profiles') })}>{t('menu.switchProfile')}</a>
         {/if}
       </div>
     </div>
