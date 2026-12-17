@@ -43,7 +43,7 @@
   import IntimateRecord from './kinds/IntimateRecord.svelte';
   import { partnerLogged } from '../domain/partner';
   import { intimateLogReady } from '../domain/intimate';
-  import DropScale from './DropScale.svelte';
+  import Scale from './Scale.svelte';
   import { dock } from './dock-state.svelte';
   import { currentStage, field, gfx } from './stage.svelte';
   import { t, type MessageKey } from './i18n.svelte';
@@ -808,7 +808,7 @@
           <BodyMap marks={composer.body.marks} hue={bodyHue} kid={dock.kids} onchange={(m) => (composer.body.marks = m)} />
           <div class="pains">
             {#each composer.body.marks as m (m.region)}
-              <DropScale
+              <Scale
                 bind:value={() => m.pain ?? 0, (v) => (composer.body.marks = withPain(composer.body.marks, m.region, v))}
                 label={`${t('composer.body.pain')}: ${msg(`bodymap.region.${m.region}`)}`}
                 scale="pain"

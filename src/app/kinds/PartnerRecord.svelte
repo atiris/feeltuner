@@ -2,7 +2,7 @@
   import { PARTNER_STEPS as STEPS, type PartnerStep as Step } from '../../domain/partner';
   import { RELATIONSHIP_NEEDS, RELATIONSHIP_NEEDS_MAX, type RelationshipNeed } from '../../domain/share';
   import { composer } from '../composer-state.svelte';
-  import DropScale from '../DropScale.svelte';
+  import Scale from '../Scale.svelte';
   import { t, type MessageKey } from '../i18n.svelte';
 
   /** The partner record's compact controls above Misty: what I miss, what I give, the air between us, feelings. */
@@ -46,11 +46,8 @@
         {/each}
       </div>
     {:else if step === 'atmosphere'}
-      <div class="atm">
-        <DropScale bind:value={() => log.atmosphere, (v) => (composer.partner.atmosphere = v)} label={t('partner.atmosphere')} scale="partner-atmosphere" />
-        {#if log.atmosphere}
-          <button type="button" class="clear" aria-label={`${t('partner.atmosphere')}: ×`} onclick={() => (composer.partner.atmosphere = 0)}>×</button>
-        {/if}
+      <div>
+        <Scale bind:value={() => log.atmosphere, (v) => (composer.partner.atmosphere = v)} label={t('partner.atmosphere')} scale="partner-atmosphere" />
       </div>
     {:else}
       <button type="button" class="chip" data-role="partner-feelings" onclick={() => (composer.partner.picking = true)}>
@@ -93,20 +90,6 @@
   }
   .step {
     min-height: 2.25rem;
-  }
-  .atm {
-    display: flex;
-    align-items: center;
-  }
-  .clear {
-    width: 2.75rem;
-    height: 2.75rem;
-    padding: 0;
-    color: var(--text-dim);
-    font-size: 1.1rem;
-    border: 0;
-    background: none;
-    cursor: pointer;
   }
   .next {
     color: var(--c-calm);

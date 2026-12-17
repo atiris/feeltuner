@@ -1,7 +1,7 @@
 <script lang="ts">
   import { INTIMATE_ACTIVITIES } from '../../domain/intimate';
   import { composer } from '../composer-state.svelte';
-  import DropScale from '../DropScale.svelte';
+  import Scale from '../Scale.svelte';
   import { t, type MessageKey } from '../i18n.svelte';
 
   /** The intimate record's compact controls above Misty: desire, what happened, satisfaction; all optional. */
@@ -10,7 +10,7 @@
 </script>
 
 <div class="record" data-role="intimate-record">
-  <DropScale bind:value={() => log.desire, (v) => (composer.intimate.desire = v)} label={t('intimate.desire')} scale="desire" />
+  <Scale bind:value={() => log.desire, (v) => (composer.intimate.desire = v)} label={t('intimate.desire')} scale="desire" />
   <div class="beads" role="radiogroup" aria-label={t('intimate.activity')}>
     {#each INTIMATE_ACTIVITIES as a (a)}
       <button
@@ -25,7 +25,7 @@
       </button>
     {/each}
   </div>
-  <DropScale bind:value={() => log.satisfaction, (v) => (composer.intimate.satisfaction = v)} label={t('intimate.satisfaction')} scale="satisfaction" />
+  <Scale bind:value={() => log.satisfaction, (v) => (composer.intimate.satisfaction = v)} label={t('intimate.satisfaction')} scale="satisfaction" />
 </div>
 
 <style>

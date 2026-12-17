@@ -15,7 +15,16 @@ test('add mum, log a family entry about her, see it in the journal and in Me', a
   await expect(record.locator('[data-role="person-add"]')).toHaveAttribute('aria-expanded', 'false');
 
   await record.locator('[data-step="atmosphere"]').click();
-  await record.locator('[data-atmosphere="warmth"]').getByRole('radio').nth(3).click();
+  const warmth = record.locator('[data-atmosphere="warmth"]').getByRole('slider');
+  const tension = record.locator('[data-atmosphere="tension"]').getByRole('slider');
+  const before = await tension.boundingBox();
+  await warmth.press('End');
+  await warmth.press('ArrowLeft');
+  await tension.press('Home');
+  await tension.press('Delete');
+  await expect(warmth).toHaveAttribute('aria-valuenow', '4');
+  await expect(tension).not.toHaveAttribute('aria-valuenow', /.+/);
+  expect(await tension.boundingBox()).toEqual(before);
   await record.locator('[data-step="needs"]').click();
   await record.locator('[data-need="appreciation"]').click();
 

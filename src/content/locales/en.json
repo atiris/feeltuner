@@ -3219,7 +3219,6 @@
   "design.chip.group": "A group of chips in use",
   "design.tabs.tab": "Tab",
   "design.scale.example": "Energy",
-  "design.scale.next": "Today a scale is drops growing from small to large. The manual replaces it with one family for sliders, scales and the day rating.",
   "design.input.text": "Text",
   "design.input.search": "Search",
   "design.input.area": "Longer text",
@@ -3241,5 +3240,12 @@
   "design.choice.ring": "Several choices with a confirm ring",
   "design.choice.search": "Find an item",
   "design.choice.item": "Item",
-  "design.choice.hint": "A short hint"
+  "design.choice.hint": "A short hint",
+  "atmosphere.warmth.hint": "how close and kind it is between us",
+  "atmosphere.tension.hint": "how tight or edgy it feels",
+  "atmosphere.heard.hint": "whether I get to say my part and am listened to",
+  "atmosphere.fairness.hint": "whether things are shared evenly",
+  "design.scale.slider": "Sleep (hours)",
+  "design.scale.low": "low",
+  "design.scale.high": "high"
 }

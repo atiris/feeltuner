@@ -4,7 +4,7 @@
   import GlassBead from './GlassBead.svelte';
   import DropDot from './DropDot.svelte';
   import FaceDrop from './FaceDrop.svelte';
-  import DropScale from './DropScale.svelte';
+  import Scale from './Scale.svelte';
   import LiquidToggle from './LiquidToggle.svelte';
   import ChoicePanel from './ChoicePanel.svelte';
   import { languageOptions, languageSummary, pickLanguage } from './language-choice';
@@ -25,6 +25,7 @@
   let toggleOn = $state(true);
   let toggleOff = $state(false);
   let needs = $state<string[]>(['rest']);
+  let hours = $state(7.5);
   let sheetOpen = $state(false);
   const sample: ChoiceOption[] = Array.from({ length: 16 }, (_, i) => ({
     id: `s${i}`,
@@ -113,8 +114,8 @@
 
   <section id="design-scale" class="glass-card" aria-labelledby="h-scale">
     <h3 id="h-scale">{title('scale')}</h3>
-    <DropScale bind:value={scale} label={t('design.scale.example')} scale="design" />
-    <p class="note">{t('design.scale.next')}</p>
+    <Scale bind:value={scale} label={t('design.scale.example')} ends={[t('design.scale.low'), t('design.scale.high')]} scale="design" />
+    <Scale bind:value={hours} label={t('design.scale.slider')} min={0} max={12} step={0.5} unset={-1} scale="slider" />
   </section>
 
   <section id="design-input" class="glass-card" aria-labelledby="h-input">
@@ -177,8 +178,7 @@
     margin: 0 auto;
     padding: var(--s-4) var(--s-4) calc(var(--dock-top) + var(--s-5) + var(--safe-bottom));
   }
-  .intro,
-  .note {
+  .intro {
     margin: 0;
     font-size: var(--fs-meta);
     color: var(--text-dim);

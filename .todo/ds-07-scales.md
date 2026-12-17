@@ -29,8 +29,8 @@ Depends on: ds-06-choice-panel.md
   skippable; never one long sheet.
 
 ### Step 1 - Components and rollout
-- [ ] Slider, Scale, day rating; catalogue entries.
-- [ ] Every use replaced, `DropScale` deleted; locale texts.
+- [ ] Day rating on the Scale (ten steps, digits under the dots, one area at a time). Done: `Scale.svelte` (slider and scale in one component, `role="slider"`, drag, tap, second tap and Delete clear), catalogue entries for both.
+- [x] Every use replaced, `DropScale` deleted; locale texts (atmosphere hints, "Vrúcnosť"). Not yet: `kinds/DayRecord` digits, `Compass` digits, native ranges (`EntrySheet`, `City`, `SoundSettings`), `BodyRecord` sleep hours.
 - [ ] Playwright MCP 390x844 then 1440x900: drag, tap, keyboard, clear - no shift.
 
 ## Finish

@@ -2,7 +2,7 @@
   import { onMount } from 'svelte';
   import { ATMOSPHERE, CIRCLE_STEPS as STEPS, PERSON_NAME_MAX, rolesOf, type Circle, type CircleStep as Step } from '../../domain/people';
   import { composer } from '../composer-state.svelte';
-  import DropScale from '../DropScale.svelte';
+  import Scale from '../Scale.svelte';
   import { t, type MessageKey } from '../i18n.svelte';
   import NeedChips from '../NeedChips.svelte';
   import { addPerson, loadPeople, people } from '../people-list.svelte';
@@ -91,11 +91,8 @@
       {/if}
     {:else if step === 'atmosphere'}
       {#each ATMOSPHERE as id (id)}
-        <div class="atm" data-atmosphere={id}>
-          <DropScale bind:value={() => log.atmosphere[id] ?? 0, (v) => rate(id, v)} label={msg(`atmosphere.${id}`)} scale={id} />
-          {#if log.atmosphere[id]}
-            <button type="button" class="clear" aria-label={`${msg(`atmosphere.${id}`)}: ×`} onclick={() => rate(id, 0)}>×</button>
-          {/if}
+        <div data-atmosphere={id}>
+          <Scale bind:value={() => log.atmosphere[id] ?? 0, (v) => rate(id, v)} label={msg(`atmosphere.${id}`)} hint={msg(`atmosphere.${id}.hint`)} scale={id} />
         </div>
       {/each}
     {:else if step === 'needs'}
@@ -144,20 +141,6 @@
     justify-content: center;
     gap: 0.3rem;
     width: 100%;
-  }
-  .atm {
-    display: flex;
-    align-items: center;
-  }
-  .clear {
-    width: 2.75rem;
-    height: 2.75rem;
-    padding: 0;
-    color: var(--text-dim);
-    font-size: 1.1rem;
-    border: 0;
-    background: none;
-    cursor: pointer;
   }
   .next {
     color: var(--c-calm);

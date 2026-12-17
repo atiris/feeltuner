@@ -2947,7 +2947,7 @@
   "circle.role.teacher": "Učiteľ",
   "circle.role.classmate": "Spolužiak",
   "circle.role.group": "Skupina",
-  "atmosphere.warmth": "Teplo",
+  "atmosphere.warmth": "Vrúcnosť",
   "atmosphere.tension": "Napätie",
   "atmosphere.heard": "Byť vypočutý",
   "atmosphere.fairness": "Spravodlivosť",
@@ -3219,7 +3219,6 @@
   "design.chip.group": "Skupina čipov v praxi",
   "design.tabs.tab": "Karta",
   "design.scale.example": "Energia",
-  "design.scale.next": "Dnes je škála kvapkami od malej po veľkú. Manuál ju nahrádza jednou rodinou pre posuvník, škálu aj hodnotenie dňa.",
   "design.input.text": "Text",
   "design.input.search": "Hľadanie",
   "design.input.area": "Dlhší text",
@@ -3241,5 +3240,12 @@
   "design.choice.ring": "Viac možností s potvrdzovacím krúžkom",
   "design.choice.search": "Nájsť položku",
   "design.choice.item": "Položka",
-  "design.choice.hint": "Krátka poznámka"
+  "design.choice.hint": "Krátka poznámka",
+  "atmosphere.warmth.hint": "ako blízko a láskavo je medzi nami",
+  "atmosphere.tension.hint": "ako napäto alebo ostro to vnímam",
+  "atmosphere.heard.hint": "či môžem povedať svoje a niekto ma počúva",
+  "atmosphere.fairness.hint": "či sa veci delia rovnomerne",
+  "design.scale.slider": "Spánok (hodiny)",
+  "design.scale.low": "málo",
+  "design.scale.high": "veľa"
 }

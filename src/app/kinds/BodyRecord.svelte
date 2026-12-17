@@ -3,7 +3,7 @@
   import { SLEEP_HOURS_MAX } from '../../domain/entry';
   import { model } from '../../domain/model';
   import { composer } from '../composer-state.svelte';
-  import DropScale from '../DropScale.svelte';
+  import Scale from '../Scale.svelte';
   import GlassBead from '../GlassBead.svelte';
   import { t, type MessageKey } from '../i18n.svelte';
 
@@ -61,7 +61,7 @@
 
   <div class="control" role="tabpanel">
     {#if composer.bodyStep === 'energy'}
-      <DropScale bind:value={composer.body.energy} label={t('composer.body.energy')} scale="energy" />
+      <Scale bind:value={composer.body.energy} label={t('composer.body.energy')} scale="energy" />
     {:else if composer.bodyStep === 'sleep'}
       <div class="sleep" role="group" aria-label={t('composer.body.hours')}>
         <span class="name">{t('composer.body.hours')}</span>
@@ -71,7 +71,7 @@
           <GlassBead data-role="sleep-more" label={t('composer.body.hours.more')} disabled={log.sleepHours === SLEEP_HOURS_MAX} onclick={() => sleepBy(0.5)}>+</GlassBead>
         </div>
       </div>
-      <DropScale bind:value={composer.body.sleepQuality} label={t('composer.body.quality')} scale="sleep" />
+      <Scale bind:value={composer.body.sleepQuality} label={t('composer.body.quality')} scale="sleep" />
     {:else if composer.bodyStep === 'map'}
       <button type="button" class="btn wide" data-role="body-map" onclick={onmap}>
         {log.marks.length ? t('composer.ctx.bodyCount').replace('{n}', String(log.marks.length)) : t('composer.body.map')}

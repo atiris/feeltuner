@@ -34,7 +34,9 @@ test('partner and intimate records are saved sealed, locked away by the auto-loc
   await dialog.locator('[data-kind="intimate"]').click();
   const intimate = dialog.locator('[data-role="intimate-record"]');
   await intimate.locator('[data-activity="touch"]').click();
-  await intimate.locator('[data-scale="satisfaction"]').getByRole('radio').nth(3).click();
+  const satisfaction = intimate.locator('[data-scale="satisfaction"]').getByRole('slider');
+  await satisfaction.press('End');
+  await satisfaction.press('ArrowLeft');
   await dialog.locator('[data-role="confirm"]').click();
   await expect(dialog).toHaveCount(0);
 
