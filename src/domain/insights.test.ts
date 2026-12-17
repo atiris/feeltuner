@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Entry } from './entry';
-import { envPatterns, insights, sourcePatterns, topPlusSources } from './insights';
+import { envPatterns, insights, partnerGive, sourcePatterns, topPlusSources } from './insights';
 import type { DayReward } from './rewards';
 
 const NOW = new Date(2026, 5, 20, 12).getTime();
@@ -95,5 +95,19 @@ describe('sourcePatterns', () => {
       [0, 1, 2, 3, 4, 5].slice(0, n).map((i) => ({ ...day(i, undefined), env: ['outside' as const] }));
     expect(envPatterns(withEnv(6), harbor)).toEqual([{ chip: 'outside', district: 'harbor', n: 4, of: 6 }]);
     expect(envPatterns(withEnv(4), harbor)).toEqual([]);
+  });
+});
+
+describe('partner give', () => {
+  const DAY = 86_400_000;
+  const NOW = 100 * DAY;
+  const rec = (daysAgo: number, give: string[]) => ({ time: NOW - daysAgo * DAY, give: give as never });
+  it('names the give need of at least three records, of the records that name one', () => {
+    const records = [rec(1, ['touch', 'words']), rec(2, ['touch']), rec(3, ['touch', 'time']), rec(4, ['words']), rec(5, [])];
+    expect(partnerGive(records, NOW)).toEqual({ need: 'touch', n: 3, of: 4 });
+  });
+  it('stays silent below three records or outside the window', () => {
+    expect(partnerGive([rec(1, ['touch']), rec(2, ['touch'])], NOW)).toBeUndefined();
+    expect(partnerGive([rec(1, ['touch']), rec(2, ['touch']), rec(95, ['touch'])], NOW)).toBeUndefined();
   });
 });

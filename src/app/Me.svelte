@@ -22,7 +22,7 @@
   import { onMount } from 'svelte';
   import { DESIRED_STATES } from '../domain/desired';
   import { listEntries } from '../data/entries';
-  import { DEFAULT_COMPASS_DAY, VALUES, VALUES_MAX, cleanValues, toggleValue } from '../domain/compass';
+  import { DEFAULT_COMPASS_DAY, VALUES, VALUES_MAX, cleanValues, toggleValue, valuesMissing } from '../domain/compass';
   import { districtHistory } from '../domain/districts';
   import { FEATURES, NEED_CIRCLES, NEED_LINES_MAX, NEED_LINE_MAX, type Feature, type NeedCircle } from '../domain/profile';
   import { changeReminder } from './reminder';
@@ -205,6 +205,9 @@
           >
         {/each}
       </div>
+      {#if valuesMissing(chosenValues)}
+        <p class="muted" data-testid="values-missing">{t('me.values.missing').replace('{n}', String(valuesMissing(chosenValues)))}</p>
+      {/if}
       <label class="need">
         <span class="label">{t('me.compassDay')}</span>
         <select data-role="compass-day" value={session.profile.compassDay ?? DEFAULT_COMPASS_DAY} onchange={(e) => void chooseCompassDay(Number(e.currentTarget.value))}>

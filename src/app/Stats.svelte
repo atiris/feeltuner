@@ -5,11 +5,13 @@
   import { whatHelped, type RecoEvent } from '../domain/reco-log';
   import type { Entry } from '../domain/entry';
   import { bodyHeat, bodyTop, type BodyRegion } from '../domain/body';
+  import { listPartner } from '../data/partner';
   import { cleanValues, compassLine, type CompassRecord } from '../domain/compass';
-  import { envPatterns, insights, sourcePatterns, type Insight } from '../domain/insights';
+  import { envPatterns, insights, partnerGive, sourcePatterns, type Insight } from '../domain/insights';
   import { rewards } from '../domain/rewards';
   import { featureOn } from './profile-state.svelte';
-  import { activeId, session } from './session.svelte';
+  import { activeId, isGuest, session } from './session.svelte';
+  import type { PartnerEntry } from '../domain/partner';
   import { sourceLabel } from './source-label';
   import { FAMILY_IDS, model, scenarioTitleKey, type FamilyId } from '../domain/model';
   import BodyFigure from './BodyFigure.svelte';
@@ -143,6 +145,19 @@
       .then((db) => listCompass(db, activeId()))
       .then((r) => (compass = r))
       .catch(() => undefined);
+  });
+  /** The sealed partner records, for the pattern of what the person would like to give; nothing while locked or for a guest. */
+  let partner = $state<PartnerEntry[]>([]);
+  onMount(() => {
+    if (dock.kids || isGuest() || !featureOn('partner')) return;
+    void getDb()
+      .then((db) => listPartner(db, activeId()))
+      .then((r) => (partner = r))
+      .catch(() => undefined);
+  });
+  const giveLine = $derived.by(() => {
+    const g = partnerGive(partner, Date.now());
+    return g && msg('stats.give.line').replaceAll('{need}', msg(`relneed.${g.need}`)).replaceAll('{n}', String(g.n)).replaceAll('{m}', String(g.of));
   });
   /** The profile's recommendation log, for "What helped you": scenarios with 3+ offers and a helped outcome. */
   let reco = $state<RecoEvent[]>([]);
@@ -301,6 +316,15 @@
         <h3>{t('stats.compass')}</h3>
         <ul>
           {#each compassLines as line (line)}<li>{line}</li>{/each}
+        </ul>
+      </section>
+    {/if}
+
+    {#if giveLine}
+      <section class="notice" data-testid="stats-give">
+        <h3>{t('stats.give')}</h3>
+        <ul>
+          <li>{giveLine}</li>
         </ul>
       </section>
     {/if}

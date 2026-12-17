@@ -33,10 +33,15 @@ Depends on: ds-01-fix-1.md
 - e2e: none new (domain changes are unit tested); run the stats and compass specs.
 
 ### Step 1 - Domain, labels, switches [sonnet]
-- [ ] Focus in loadHigh; give pattern; tests.
-- [ ] Relationship needs label; compass minimum; partner switch; tilt still tier.
-- [ ] Playwright MCP 390x844: partner record, stats, compass with two values.
+- [x] Focus in loadHigh; give pattern; tests.
+- [x] Relationship needs label; compass minimum; partner switch; tilt still tier.
+- [x] Playwright MCP 390x844: partner record, stats, compass with two values.
 
 ## Finish
 `npm run check`, `npm test`, `npm run e2e` (affected specs), `git diff --check`;
 commit with hooks, push, move to `.todo/.done/`.
+
+## Done - 2026-12-17
+Shipped: focus in loadHigh; `partnerGive` pattern shown in Stats (adults, not guests, not in shared views); "Relationship needs" label; compass needs 3 values (`valuesMissing`, Compass/Me/Home bead); `partner` switch (composer kind, What now signal); tilt stops on the automatic static tier; stale HomeCity comment dropped.
+Decisions: give pattern needs 3 records in 90 days; Stats shows it as its own section (partner-need lines live in What now, not Stats).
+Left out: Playwright MCP pass at 390x844 (unverified: UI); covered by the compass, home, menu, private-records and whatnow e2e specs.

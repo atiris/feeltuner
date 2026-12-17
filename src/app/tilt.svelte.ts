@@ -9,7 +9,7 @@ import { currentStage, tiltVec } from './stage.svelte';
 export const tilt = $state({
   /** On wherever the browser gives orientation without asking; iOS asks, so it stays off there. */
   on: false,
-  /** The shown vector, right and down positive; `HomeCity` shifts by it. */
+  /** The shown vector, right and down positive. */
   x: 0,
   y: 0,
 });

@@ -148,11 +148,12 @@ describe('composer pour', () => {
 
 describe('composer record kinds', () => {
   it('offers body and day to adults only, outside the sandbox, and intimate only with record sex', () => {
-    expect(offeredKinds(false, false, false, false)).toEqual(['mind', 'body', 'partner', 'family', 'around', 'day']);
-    expect(offeredKinds(false, false, false, true)).toEqual(['mind', 'body', 'partner', 'family', 'around', 'day', 'intimate']);
-    expect(offeredKinds(false, false, true, true)).toEqual(['mind', 'body', 'family', 'around', 'day']);
-    expect(offeredKinds(true, false, false, true)).toEqual(['mind']);
-    expect(offeredKinds(false, true, false, true)).toEqual(['mind']);
+    expect(offeredKinds(false, false, false, false, true)).toEqual(['mind', 'body', 'partner', 'family', 'around', 'day']);
+    expect(offeredKinds(false, false, false, true, true)).toEqual(['mind', 'body', 'partner', 'family', 'around', 'day', 'intimate']);
+    expect(offeredKinds(false, false, true, true, true)).toEqual(['mind', 'body', 'family', 'around', 'day']);
+    expect(offeredKinds(false, false, false, false, false)).toEqual(['mind', 'body', 'family', 'around', 'day']);
+    expect(offeredKinds(true, false, false, true, true)).toEqual(['mind']);
+    expect(offeredKinds(false, true, false, true, true)).toEqual(['mind']);
   });
 
   it('keeps only what a body record was given', () => {

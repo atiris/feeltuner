@@ -13,7 +13,7 @@
     initTilt();
   });
 
-  $effect(() => setCalm(gfx.setting === 'static'));
+  $effect(() => setCalm(gfx.setting === 'static' || gfx.tier === 'static'));
 
   $effect(() => {
     if (!canvas || kind === 'pending' || canvas.dataset.kind !== kind) return;

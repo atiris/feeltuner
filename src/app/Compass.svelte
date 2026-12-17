@@ -1,6 +1,6 @@
 <script lang="ts">
   import { getDb, saveCompass } from '../data/db';
-  import { COMPASS_NOTE_MAX, compassRecord, cleanValues, type ValueId, type ValueScore } from '../domain/compass';
+  import { COMPASS_NOTE_MAX, compassRecord, cleanValues, valuesMissing, type ValueId, type ValueScore } from '../domain/compass';
   import { DAY_VALUE_MAX } from '../domain/day';
   import { t, type MessageKey } from './i18n.svelte';
   import { session, activeId } from './session.svelte';
@@ -39,8 +39,8 @@
 </script>
 
 <div class="compass" data-testid="compass">
-  {#if !values.length}
-    <p class="intro" data-testid="compass-empty">{t('compass.empty')}</p>
+  {#if valuesMissing(values)}
+    <p class="intro" data-testid="compass-empty">{t('compass.empty').replace('{n}', String(valuesMissing(values)))}</p>
     <a class="btn" href="#/me">{t('compass.pick')}</a>
   {:else}
     <p class="intro">{t('compass.question')}</p>

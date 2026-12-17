@@ -228,11 +228,11 @@ export const unpour = (list: readonly Poured[], ref: DropRef): Poured[] => list.
 export const RECORD_KINDS = ['mind', 'body', 'partner', 'family', 'around', 'day', 'intimate'] as const;
 export type RecordKind = (typeof RECORD_KINDS)[number];
 
-/** What a profile may record: kid views and the sandbox write feelings only, `intimate` needs "record sex". */
-export const offeredKinds = (kid: boolean, sandbox: boolean, guest: boolean, sex: boolean): readonly RecordKind[] =>
+/** What a profile may record: kid views and the sandbox write feelings only, `partner` needs the partner switch, `intimate` needs "record sex". */
+export const offeredKinds = (kid: boolean, sandbox: boolean, guest: boolean, sex: boolean, partner: boolean): readonly RecordKind[] =>
   kid || sandbox
     ? RECORD_KINDS.slice(0, 1)
-    : RECORD_KINDS.filter((k) => (k === 'partner' ? !guest : k === 'intimate' ? !guest && sex : true));
+    : RECORD_KINDS.filter((k) => (k === 'partner' ? !guest && partner : k === 'intimate' ? !guest && sex : true));
 
 /** The body record's questions, one at a time. */
 export const BODY_STEPS = ['energy', 'sleep', 'map', 'states'] as const;

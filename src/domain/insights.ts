@@ -5,6 +5,8 @@ import { dayKey } from './journal';
 import type { DayReward } from './rewards';
 import type { SourceSign } from './sources';
 import type { EnvChip } from './compass';
+import type { PartnerEntry } from './partner';
+import { RELATIONSHIP_NEEDS, type RelationshipNeed } from './share';
 import { model as defaultModel, type FamilyId, type Model } from './model';
 
 /** How far back the noticings look. */
@@ -171,4 +173,17 @@ export function envPatterns(records: readonly Entry[], days: readonly DayReward[
     found.push({ chip, district, n, of: districts.length });
   }
   return found.sort((a, b) => b.n / b.of - a.n / a.of || b.n - a.n || a.chip.localeCompare(b.chip));
+}
+
+/** A give need needs this many partner records behind it. */
+export const GIVE_MIN = 3;
+
+/** The need named most often in "what I would like to give" over the last 90 days, from 3 records; `of` counts the records that name one. */
+export function partnerGive(records: readonly Pick<PartnerEntry, 'time' | 'give'>[], now: number): { need: RelationshipNeed; n: number; of: number } | undefined {
+  const from = now - INSIGHT_DAYS * 86_400_000;
+  const given = records.filter((r) => r.time >= from && r.time <= now && r.give.length > 0);
+  const counts = new Map<RelationshipNeed, number>();
+  for (const r of given) for (const need of new Set(r.give)) counts.set(need, (counts.get(need) ?? 0) + 1);
+  const best = [...counts].sort((a, b) => b[1] - a[1] || RELATIONSHIP_NEEDS.indexOf(a[0]) - RELATIONSHIP_NEEDS.indexOf(b[0]))[0];
+  return best && best[1] >= GIVE_MIN ? { need: best[0], n: best[1], of: given.length } : undefined;
 }

@@ -78,9 +78,12 @@
 
   function text(item: Item): string {
     if (item.record === 'partner') {
-      const parts = [
+      const needs = [
         item.miss.length ? `${t('people.recordMiss')}: ${item.miss.map((n) => msg(`relneed.${n}`)).join(', ')}` : '',
         item.give.length ? `${t('people.recordGive')}: ${item.give.map((n) => msg(`relneed.${n}`)).join(', ')}` : '',
+      ].filter(Boolean);
+      const parts = [
+        needs.length ? `${t('people.relNeeds')} - ${needs.join(' · ')}` : '',
         item.atmosphere ? `${t('partner.atmosphere')} ${item.atmosphere}/5` : '',
       ];
       return parts.filter(Boolean).join(' · ');

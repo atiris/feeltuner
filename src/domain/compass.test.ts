@@ -12,6 +12,7 @@ import {
   toggleEnv,
   toggleValue,
   type CompassRecord,
+  valuesMissing,
 } from './compass';
 
 // 2026-12-20 is a Sunday.
@@ -35,6 +36,12 @@ describe('compass records', () => {
       { value: 'family', score: 7 },
       { value: 'love', score: 0 },
     ]);
+  });
+
+  it('counts the values still missing before the compass is offered', () => {
+    expect(valuesMissing([])).toBe(3);
+    expect(valuesMissing(['family', 'love', 'bogus'])).toBe(1);
+    expect(valuesMissing(['family', 'love', 'fun'])).toBe(0);
   });
 
   it('refuses an empty record and cuts the note to 280', () => {

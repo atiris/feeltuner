@@ -105,7 +105,7 @@ export const composer = $state<{
 
 /** The record types this composer offers. */
 export const kindsOffered = (): readonly RecordKind[] =>
-  offeredKinds(dock.kids, composer.sandbox, isGuest(), featureOn('sex'));
+  offeredKinds(dock.kids, composer.sandbox, isGuest(), featureOn('sex'), featureOn('partner'));
 
 const layout = $derived(
   composerLayout(composer.screen.vw, composer.screen.vh, gfx.params.radius, composer.screen.safe, kindsOffered().length),

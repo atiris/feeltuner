@@ -52,6 +52,10 @@ describe('load', () => {
     expect(loadHigh({ calm: pts(['2026-12-16', 3], ['2026-12-15', 6]), focus: [], parked: 0 }, NOW)).toBe(false);
     expect(loadHigh({ calm: pts(['2026-12-16', 3], ['2026-12-12', 1]), focus: [], parked: 0 }, NOW)).toBe(false);
   });
+  it('is high with low focus on two of the last three days too', () => {
+    expect(loadHigh({ calm: [], focus: pts(['2026-12-16', 3], ['2026-12-15', 1]), parked: 0 }, NOW)).toBe(true);
+    expect(loadHigh({ calm: pts(['2026-12-16', 2]), focus: pts(['2026-12-15', 2]), parked: 0 }, NOW)).toBe(false);
+  });
   it('is high with seven open thoughts', () => {
     expect(loadHigh({ calm: [], focus: [], parked: 6 }, NOW)).toBe(false);
     expect(loadHigh({ calm: [], focus: [], parked: 7 }, NOW)).toBe(true);

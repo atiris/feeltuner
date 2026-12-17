@@ -479,6 +479,7 @@
                       </p>
                       {#if m.dir === 'in'}
                         {#if m.record === 'partner'}
+                          {#if m.miss.length || m.give.length}<p class="note"><strong>{t('people.relNeeds')}</strong></p>{/if}
                           {#if m.miss.length}<p class="note">{t('people.recordMiss')}: {m.miss.map(needLabel).join(', ')}</p>{/if}
                           {#if m.give.length}<p class="note">{t('people.recordGive')}: {m.give.map(needLabel).join(', ')}</p>{/if}
                         {:else}

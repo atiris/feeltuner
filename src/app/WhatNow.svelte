@@ -226,7 +226,7 @@
         if (featureOn('environment')) env = recentEnv(records, Date.now());
         if (featureOn('compass')) compass = compassSignals(await listCompass(db, profile).catch(() => []));
         // Partner records are sealed: while the profile is locked there is nothing to read.
-        const partner = await listPartner(db, profile).catch(() => []);
+        const partner = featureOn('partner') ? await listPartner(db, profile).catch(() => []) : [];
         gaps = partnerGaps(partner, Date.now());
         const log = await listReco(db, profile).catch(() => []);
         const filled = fillOutcomes(log, all, Date.now());

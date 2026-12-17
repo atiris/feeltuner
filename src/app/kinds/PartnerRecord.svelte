@@ -37,6 +37,7 @@
 
   <div class="control" role="tabpanel">
     {#if step === 'miss' || step === 'give'}
+      <p class="head">{t('people.relNeeds')}</p>
       <div class="beads" role="group" aria-label={msg(`composer.say.partner.${step}`)} data-row={step}>
         {#each RELATIONSHIP_NEEDS as need (need)}
           <button type="button" class="chip" data-need={need} title={msg(`relneed.${need}.gloss`)} aria-pressed={log[step].includes(need)} onclick={() => toggle(step, need)}>
@@ -82,6 +83,13 @@
   }
   .beads {
     gap: 0.3rem;
+  }
+  .head {
+    flex-basis: 100%;
+    margin: 0;
+    text-align: center;
+    font-size: 0.8rem;
+    opacity: 0.75;
   }
   .step {
     min-height: 2.25rem;

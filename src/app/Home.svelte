@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { getDb, listCompass } from '../data/db';
-  import { compassDue } from '../domain/compass';
+  import { compassDue, valuesMissing } from '../domain/compass';
   import { listEntries } from '../data/entries';
   import type { Entry } from '../domain/entry';
   import { countConcepts } from '../domain/journal';
@@ -84,7 +84,7 @@
   let compassSoft = $state(false);
 
   async function checkCompass(): Promise<void> {
-    if (dock.kids || isGuest() || !featureOn('compass')) {
+    if (dock.kids || isGuest() || !featureOn('compass') || valuesMissing(session.profile.values)) {
       compassSoft = false;
       return;
     }

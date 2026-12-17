@@ -54,6 +54,9 @@ export function cleanValues(raw: unknown): ValueId[] {
   return [...new Set(list.filter(isValueId))].slice(0, VALUES_MAX);
 }
 
+/** How many more values the compass needs before it is offered; 0 once `VALUES_MIN` are chosen. */
+export const valuesMissing = (raw: unknown): number => Math.max(0, VALUES_MIN - cleanValues(raw).length);
+
 /** Adds the value (while there is room) or removes it. */
 export const toggleValue = (values: readonly ValueId[], id: ValueId): ValueId[] =>
   values.includes(id) ? values.filter((v) => v !== id) : cleanValues([...values, id]);

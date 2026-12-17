@@ -96,12 +96,13 @@ const CALM_LOW = 3;
 const LOW_DAYS_NEEDED = 2;
 const OPEN_MANY = 7;
 
-/** Whether the load is high: calm of 3 or less on 2 of the last 3 days, or 7 or more open thoughts. */
+/** Whether the load is high: calm or focus of 3 or less on 2 of the last 3 days, or 7 or more open thoughts. */
 export function loadHigh(signal: LoadSignal, now: number): boolean {
   if (signal.parked >= OPEN_MANY) return true;
   const today = dayKeyOf(now);
   const last3 = [today, shiftDay(today, -1), shiftDay(today, -2)];
-  return signal.calm.filter((p) => last3.includes(p.day) && p.value <= CALM_LOW).length >= LOW_DAYS_NEEDED;
+  const lowDays = (points: readonly DayPoint[]): number => points.filter((p) => last3.includes(p.day) && p.value <= CALM_LOW).length;
+  return lowDays(signal.calm) >= LOW_DAYS_NEEDED || lowDays(signal.focus) >= LOW_DAYS_NEEDED;
 }
 
 /** The last 7 days' digits of one area from the day records. */
