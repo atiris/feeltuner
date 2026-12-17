@@ -15,7 +15,7 @@ uniform float uRefract; // lens strength; above 1 the view through the drop flip
 uniform vec3 uTint;     // mood color
 uniform float uTintAmt; // how much of it the water carries
 uniform vec3 uPigments[4];
-uniform vec2 uOrbit; // elapsed seconds and colour count
+uniform vec2 uOrbit[4]; // angle and opacity per stream
 uniform vec4 uAbsorb; // incoming feeling colour and strength
 uniform float uTile; // side of the transparent foreground tile, or zero for the lab
 uniform float uVisible; // 0 hides the drop, 1 shows it
@@ -81,7 +81,11 @@ void main() {
   float contact = (1.0 - smoothstep(1.0, 1.1, r)) * 0.12;
   vec3 ground = back * (1.0 - (shadow + contact) * uVisible);
 
-  float aa = 1.3 / uRadius;
+  if (uTile > 0.0) {
+    shadow *= 0.68;
+    contact = 0.0;
+  }
+  float aa = (uTile > 0.0 ? 0.7 : 1.3) / uRadius;
   float mask = 1.0 - smoothstep(1.0 - aa, 1.0 + aa, r);
   if (mask <= 0.0) {
     outColor = uTile > 0.0 ? vec4(0.0, 0.0, 0.0, shadow + contact) : vec4(ground, 1.0);
@@ -99,18 +103,19 @@ void main() {
     vec3 glass = 0.25 * (backAt(sampleAt + blur) + backAt(sampleAt - blur)
       + backAt(sampleAt + blur.yx) + backAt(sampleAt - blur.yx));
     vec3 base = mix(glass, vec3(0.86, 0.94, 1.0), 0.28);
-    float t = uOrbit.x;
+    // Twist a broad head into a long tapered tail. Work in Cartesian coordinates
+    // so the curved ribbon stays continuous when it turns through a full circle.
+    float twist = 3.9 * (r - 0.35);
+    vec2 flow = mat2(cos(twist), sin(twist), -sin(twist), cos(twist)) * q;
     for (int i = 0; i < 4; i++) {
-      if (float(i) >= uOrbit.y) break;
-      float phase = float(i) * 6.283185 / uOrbit.y;
-      float a = phase + 0.18 * t + 0.22 * sin(phase + 0.36 * t);
-      vec2 axis = vec2(cos(a), sin(a));
-      float along = dot(q, axis);
-      float across = dot(q, vec2(-axis.y, axis.x));
-      float crest = 0.32 + 0.19 * sin(3.6 * across + phase - 0.53 * t);
-      float wave = exp(-7.0 * pow(abs(along - crest), 2.0) - 1.6 * across * across);
-      float fade = smoothstep(-0.72, 0.92, sin(t * (0.53 + 0.045 * float(i)) + phase));
-      base = mix(base, uPigments[i], 0.32 * wave * fade);
+      float fade = uOrbit[i].y;
+      if (fade <= 0.001) continue;
+      vec2 axis = vec2(cos(uOrbit[i].x), sin(uOrbit[i].x));
+      float side = dot(flow, vec2(-axis.y, axis.x));
+      float width = mix(0.35, 0.12, smoothstep(0.26, 0.96, r));
+      float ribbon = exp(-side * side / (width * width));
+      ribbon *= smoothstep(-0.15, 0.22, dot(flow, axis)) * (1.0 - smoothstep(0.65, 0.99, r));
+      base = mix(base, uPigments[i], 0.46 * fade * ribbon);
     }
     base = mix(base, uAbsorb.rgb, uAbsorb.a);
     col = base * (0.66 + 0.23 * h + 0.22 * max(dot(n, L), 0.0));
@@ -151,7 +156,7 @@ void main() {
 
   // The band just inside the rim where light escapes sideways reads darker.
   float band = smoothstep(0.72, 0.96, r) * (1.0 - smoothstep(0.96, 1.0, r));
-  col *= 1.0 - band * 0.18;
+  if (uTile == 0.0) col *= 1.0 - band * 0.18;
 
   // Inner caustic: light focused through the drop pools on the side away from the light.
   vec2 dir = q / max(r, 1e-4);
@@ -164,10 +169,13 @@ void main() {
   // Fresnel rim reflecting a pale sky above, dimmer below.
   float fres = 0.02 + 0.98 * pow(1.0 - clamp(n.z, 0.0, 1.0), 5.0);
   vec3 sky = mix(vec3(0.32, 0.36, 0.46), vec3(0.88, 0.93, 1.0), clamp(n.y * 0.5 + 0.55, 0.0, 1.0));
-  col = mix(col, sky, fres * 0.55);
+  if (uTile == 0.0) col = mix(col, sky, fres * 0.55);
   // A hairline of light right at the edge, brightest toward the light, defines the outline.
   float hair = smoothstep(0.93, 0.985, r) * (1.0 - smoothstep(0.985, 1.0, r));
-  col += sky * hair * (0.12 + 0.2 * max(dot(dir, normalize(L.xy)), 0.0));
+  if (uTile > 0.0) {
+    float edge = (1.0 - r) * uRadius;
+    col = mix(col, vec3(1.0), 0.34 * (1.0 - smoothstep(0.5, 1.45, edge)));
+  } else col += sky * hair * (0.12 + 0.2 * max(dot(dir, normalize(L.xy)), 0.0));
 
   // A soft window crescent along the upper-left rim with a small specular inside it, plus
   // a soft secondary highlight low on the far side; they ride along with squash and lean.

@@ -262,13 +262,22 @@ function drawDrop(
     ctx.fillRect(x - rx, cy - ry, 2 * rx, 2 * ry);
     place.pigments?.forEach((color, i, colors) => {
       const angle = 2 * Math.PI * i / colors.length;
-      const dx = x + rx * 0.47 * Math.cos(angle);
-      const dy = cy - ry * 0.47 * Math.sin(angle);
-      const wash = ctx.createRadialGradient(dx, dy, 0, dx, dy, rx * 0.63);
-      wash.addColorStop(0, toCss(color, 0.22));
+      // Still frame of the same spiral for reduced motion.
+      ctx.save();
+      ctx.translate(x, cy);
+      ctx.rotate(-angle);
+      ctx.scale(rx, ry);
+      const wash = ctx.createRadialGradient(0, 0, 0, 0, 0, 0.96);
+      wash.addColorStop(0, toCss(color, 0));
+      wash.addColorStop(0.42, toCss(color, 0.28));
       wash.addColorStop(1, toCss(color, 0));
       ctx.fillStyle = wash;
-      ctx.fillRect(x - rx, cy - ry, 2 * rx, 2 * ry);
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.bezierCurveTo(0.34, -0.66, 0.99, 0.36, -0.55, 0.78);
+      ctx.bezierCurveTo(0.14, 0.4, 0.22, 0.1, 0, 0);
+      ctx.fill();
+      ctx.restore();
     });
   } else {
     // Fake refraction: the backdrop around the drop, minified and flipped like a lens does.
@@ -290,9 +299,14 @@ function drawDrop(
   const body = ctx.createRadialGradient(-rx * 0.15, -rx * 0.2, 0, 0, 0, rx);
   body.addColorStop(0, toCss(tint, a * 0.15));
   body.addColorStop(0.72, toCss(tint, 0.04 + a * 0.2));
-  body.addColorStop(0.9, 'rgb(8 10 20 / 0.1)');
-  body.addColorStop(0.975, 'rgb(200 215 240 / 0.55)');
-  body.addColorStop(1, 'rgb(235 242 255 / 0.85)');
+  if (source) {
+    body.addColorStop(1 - 1.4 / rx, 'rgb(255 255 255 / 0)');
+    body.addColorStop(1, 'rgb(255 255 255 / 0.48)');
+  } else {
+    body.addColorStop(0.9, 'rgb(8 10 20 / 0.1)');
+    body.addColorStop(0.975, 'rgb(200 215 240 / 0.55)');
+    body.addColorStop(1, 'rgb(235 242 255 / 0.85)');
+  }
   ctx.fillStyle = body;
   ctx.fillRect(-rx, -rx, rx * 2, rx * 2);
   // Inner caustic on the side away from the light.
