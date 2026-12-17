@@ -117,6 +117,7 @@
     border-radius: 50%;
     transform: translate(-50%, -50%);
     background:
+      var(--reflection),
       radial-gradient(circle at 34% 28%, rgb(255 255 255 / 0.5) 0 10%, transparent 30%),
       var(--c);
     box-shadow: inset 0 -2px 4px rgb(0 0 0 / 0.25);

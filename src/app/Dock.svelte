@@ -3,7 +3,8 @@
   import { t } from './i18n.svelte';
   import { currentRoute, openRoute } from './router.svelte';
   import { helpHref } from './routes';
-  import { currentStage, foreground, gfx } from './stage.svelte';
+  import { oklabToSrgb } from '../gfx/color';
+  import { conceptLab, currentStage, foreground, gfx } from './stage.svelte';
   import { dock, readSafeInsets } from './dock-state.svelte';
   import { activeId } from './session.svelte';
   import { getDb } from '../data/db';
@@ -95,10 +96,17 @@
     composer.screen = { vw, vh, safe };
   });
 
+  // Pick once per mount, independently of the journal and of pointer movement.
+  const available = ['joy', 'sadness', 'anger', 'fear', 'disgust'];
+  const pigments = Array.from({ length: 2 + Math.floor(Math.random() * 3) }, () => {
+    const [id] = available.splice(Math.floor(Math.random() * available.length), 1);
+    return oklabToSrgb(conceptLab(id!));
+  });
+
   const publish = (): void => {
     x = sx.x;
     y = sy.x;
-    gfx.place = { visible: true, x, y };
+    gfx.place = { visible: true, x, y, pigments: composer.open ? [] : pigments };
   };
 
   /** Spring follow: stiff while a finger holds the drop, loose and jelly once it is let go. */

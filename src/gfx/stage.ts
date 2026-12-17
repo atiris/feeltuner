@@ -89,13 +89,14 @@ export function createGlStage(
   let probeLeft = 0;
   let probeLast = 0;
   let probeDone: ((ms: number[]) => void) | null = null;
-  const body = new DropBody({ wobble: params.wobble, arousal: params.arousal, leanRange: 24, leanMax: 0.19 });
+  const body = new DropBody({ wobble: params.wobble, arousal: params.arousal, leanRange: 18, leanMax: 0.09 });
   let backdrop: Backdrop;
   let dropPass: DropPass;
   let fieldPass: FieldPass;
   let swirl: Swirl;
   let scene: Target | null = null;
   let pourTimer = 0;
+  let arrival: { color: Rgb; start: number } | null = null;
   let wanderTime = 0;
   const sheen = { x: 0, y: 0 };
   const still = matchMedia(REDUCED_MOTION);
@@ -150,7 +151,13 @@ export function createGlStage(
       const size = Math.min(width, height, Math.round(Math.max(params.radius * 2.2, 48) * 1.5 * tileScale));
       if (layer.width !== size || layer.height !== size) layer.width = layer.height = size;
       gl.viewport(0, 0, size, size);
-      dropPass.render(scene.tex, width * tileScale / px, height * tileScale / px, tileScale, place, params, body.shape(), size);
+      const elapsed = arrival ? (time - arrival.start) / 0.95 : 1;
+      if (elapsed >= 1) arrival = null;
+      const absorb = arrival ? {
+        color: arrival.color,
+        strength: Math.min(1, elapsed * 8) * (1 - elapsed) ** 2,
+      } : undefined;
+      dropPass.render(scene.tex, width * tileScale / px, height * tileScale / px, tileScale, place, params, body.shape(), size, wanderTime, absorb);
       const ctx = layer.getContext('2d')!;
       ctx.globalCompositeOperation = 'copy';
       ctx.drawImage(canvas, 0, height - size, size, size, 0, 0, size, size);
@@ -171,7 +178,7 @@ export function createGlStage(
       }
       return 'busy';
     }
-    if (body.moving || field.moving || swirl.active) return 'busy';
+    if ((layer && arrival) || body.moving || field.moving || swirl.active) return 'busy';
     return now - lastInput <= IDLE_AFTER_MS ? 'ambient' : 'idle';
   };
 
@@ -245,6 +252,7 @@ export function createGlStage(
       field.pour(x, y, place.x, place.y, lab);
       clearTimeout(pourTimer);
       pourTimer = window.setTimeout(() => {
+        if (foreground?.()) arrival = { color: oklabToSrgb(lab), start: time };
         bigMoment(place.x, place.y, params.radius, lab);
         touched();
       }, POUR_ARRIVE_MS);

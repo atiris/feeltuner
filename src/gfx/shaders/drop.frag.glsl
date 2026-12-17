@@ -14,6 +14,9 @@ uniform float uFlatten; // 0 round .. 0.4 clearly resting on a surface
 uniform float uRefract; // lens strength; above 1 the view through the drop flips
 uniform vec3 uTint;     // mood color
 uniform float uTintAmt; // how much of it the water carries
+uniform vec3 uPigments[4];
+uniform vec2 uOrbit; // elapsed seconds and colour count
+uniform vec4 uAbsorb; // incoming feeling colour and strength
 uniform float uTile; // side of the transparent foreground tile, or zero for the lab
 uniform float uVisible; // 0 hides the drop, 1 shows it
 
@@ -60,7 +63,7 @@ float blob(vec2 q, vec2 c, vec2 r, float a, float edge) {
 void main() {
   vec2 frag = gl_FragCoord.xy;
   if (uTile > 0.0) frag += uCenter - vec2(uTile * 0.5);
-  vec3 back = backAt(frag);
+  vec3 back = uTile > 0.0 ? vec3(0.0) : backAt(frag);
   vec2 p = (frag - uCenter) / uRadius;
   if (uVisible <= 0.0 || dot(p, p) > 5.0) {
     outColor = uTile > 0.0 ? vec4(0.0) : vec4(back, 1.0);
@@ -88,36 +91,63 @@ void main() {
   vec3 n = normalAt(p);
   float h = heightAt(p) / DOME;
 
-  // Lens: look through the drop along the bent normal; a touch of dispersion per channel.
-  vec2 bend = n.xy * uRadius * uRefract;
-  vec3 col = vec3(
-    backAt(frag - bend * 0.975).r,
-    backAt(frag - bend).g,
-    backAt(frag - bend * 1.025).b
-  );
-  // Water is never a perfect lens: a slight blur, growing toward the rim, keeps sharp
-  // pool edges seen through it soft instead of a pasted-on sticker.
-  float bl = uRadius * (0.025 + 0.06 * r);
-  vec2 at = frag - bend;
-  col = col * 0.5 + 0.125 * (backAt(at + vec2(bl, 0.0)) + backAt(at - vec2(bl, 0.0)) +
-    backAt(at + vec2(0.0, bl)) + backAt(at - vec2(0.0, bl)));
-  // The backdrop is soft, so the lens sharpens what it sees: the faint differences from
-  // the average of the surroundings grow, the pools and color fields read as a small
-  // flipped picture. Strong differences (a pool next to the drop) and the far view near
-  // the rim are left nearly as they are, so they never turn neon or into hard slivers.
-  float rr = uRadius * 1.6;
-  vec3 mean = 0.25 * (backAt(uCenter + vec2(rr, 0.0)) + backAt(uCenter - vec2(rr, 0.0)) +
-    backAt(uCenter + vec2(0.0, rr)) + backAt(uCenter - vec2(0.0, rr)));
-  vec3 delta = col - mean;
-  float gain = mix(1.9, 1.0, smoothstep(0.06, 0.25, length(delta)));
-  gain = mix(gain, 1.1, smoothstep(0.7, 0.98, r));
-  col = max(mean + delta * gain, 0.0);
-  // The lens gathers a little light and makes colors slightly more vivid.
-  float luma = dot(col, vec3(0.2126, 0.7152, 0.0722));
-  col = max(mix(vec3(luma), col, 1.12), 0.0) * (1.1 + 0.1 * h);
+  vec3 col;
+  if (uTile > 0.0) {
+    // Frosted glass samples only the liquid backdrop, never the UI beneath the dock.
+    vec2 sampleAt = uCenter - q * uRadius * 0.78;
+    vec2 blur = vec2(0.38 * uRadius, 0.0);
+    vec3 glass = 0.25 * (backAt(sampleAt + blur) + backAt(sampleAt - blur)
+      + backAt(sampleAt + blur.yx) + backAt(sampleAt - blur.yx));
+    vec3 base = mix(glass, vec3(0.86, 0.94, 1.0), 0.28);
+    float t = uOrbit.x;
+    for (int i = 0; i < 4; i++) {
+      if (float(i) >= uOrbit.y) break;
+      float phase = float(i) * 6.283185 / uOrbit.y;
+      float a = phase + 0.18 * t + 0.22 * sin(phase + 0.36 * t);
+      vec2 axis = vec2(cos(a), sin(a));
+      float along = dot(q, axis);
+      float across = dot(q, vec2(-axis.y, axis.x));
+      float crest = 0.32 + 0.19 * sin(3.6 * across + phase - 0.53 * t);
+      float wave = exp(-7.0 * pow(abs(along - crest), 2.0) - 1.6 * across * across);
+      float fade = smoothstep(-0.72, 0.92, sin(t * (0.53 + 0.045 * float(i)) + phase));
+      base = mix(base, uPigments[i], 0.32 * wave * fade);
+    }
+    base = mix(base, uAbsorb.rgb, uAbsorb.a);
+    col = base * (0.66 + 0.23 * h + 0.22 * max(dot(n, L), 0.0));
+    col += vec3(0.16) * smoothstep(0.0, 0.08, length(uLean))
+      * (1.0 - smoothstep(0.0, 0.85, length(q - 5.0 * uLean)));
+  } else {
+    // Lens: look through the drop along the bent normal; a touch of dispersion per channel.
+    vec2 bend = n.xy * uRadius * uRefract;
+    col = vec3(
+      backAt(frag - bend * 0.975).r,
+      backAt(frag - bend).g,
+      backAt(frag - bend * 1.025).b
+    );
+    // Water is never a perfect lens: a slight blur, growing toward the rim, keeps sharp
+    // pool edges seen through it soft instead of a pasted-on sticker.
+    float bl = uRadius * (0.025 + 0.06 * r);
+    vec2 at = frag - bend;
+    col = col * 0.5 + 0.125 * (backAt(at + vec2(bl, 0.0)) + backAt(at - vec2(bl, 0.0)) +
+      backAt(at + vec2(0.0, bl)) + backAt(at - vec2(0.0, bl)));
+    // The backdrop is soft, so the lens sharpens what it sees: the faint differences from
+    // the average of the surroundings grow, the pools and color fields read as a small
+    // flipped picture. Strong differences (a pool next to the drop) and the far view near
+    // the rim are left nearly as they are, so they never turn neon or into hard slivers.
+    float rr = uRadius * 1.6;
+    vec3 mean = 0.25 * (backAt(uCenter + vec2(rr, 0.0)) + backAt(uCenter - vec2(rr, 0.0)) +
+      backAt(uCenter + vec2(0.0, rr)) + backAt(uCenter - vec2(0.0, rr)));
+    vec3 delta = col - mean;
+    float gain = mix(1.9, 1.0, smoothstep(0.06, 0.25, length(delta)));
+    gain = mix(gain, 1.1, smoothstep(0.7, 0.98, r));
+    col = max(mean + delta * gain, 0.0);
+    // The lens gathers a little light and makes colors slightly more vivid.
+    float luma = dot(col, vec3(0.2126, 0.7152, 0.0722));
+    col = max(mix(vec3(luma), col, 1.12), 0.0) * (1.1 + 0.1 * h);
 
-  // Water carries a thin film of the mood color, deeper where it is thicker.
-  col *= mix(vec3(1.0), 0.4 + uTint, uTintAmt * (0.3 + 0.5 * h));
+    // Water carries a thin film of the mood color, deeper where it is thicker.
+    col *= mix(vec3(1.0), 0.4 + uTint, uTintAmt * (0.3 + 0.5 * h));
+  }
 
   // The band just inside the rim where light escapes sideways reads darker.
   float band = smoothstep(0.72, 0.96, r) * (1.0 - smoothstep(0.96, 1.0, r));

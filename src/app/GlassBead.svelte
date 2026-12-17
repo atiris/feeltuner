@@ -70,6 +70,7 @@
     border-radius: 50%;
     color: var(--text);
     background:
+      var(--reflection, linear-gradient(transparent, transparent)),
       radial-gradient(circle at 32% 26%, rgb(255 255 255 / 0.5) 0 6%, transparent 22%),
       var(--glass-fill);
     box-shadow:

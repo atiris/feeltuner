@@ -49,7 +49,7 @@
     flex: none;
     border-radius: var(--shape);
     background:
-      radial-gradient(circle at 32% 26%, rgb(255 255 255 / 0.55), transparent 38%),
+      var(--reflection, linear-gradient(transparent, transparent)), radial-gradient(circle at 32% 26%, rgb(255 255 255 / 0.55), transparent 38%),
       var(--fill);
     /* The tune bubbles' gloss: a lit rim on top, a darker belly, a soft shade below. */
     box-shadow:
@@ -76,7 +76,7 @@
       --lx: calc((-4px + 6px * var(--drop-yaw)) * var(--u));
       --ly: calc((-6px + 10px * var(--drop-sink)) * var(--u));
       background:
-        radial-gradient(ellipse var(--rx) var(--ry) at var(--x) var(--y), rgb(255 255 255 / 0.5), transparent),
+        var(--reflection, linear-gradient(transparent, transparent)), radial-gradient(ellipse var(--rx) var(--ry) at var(--x) var(--y), rgb(255 255 255 / 0.5), transparent),
         var(--fill);
       box-shadow:
         inset calc(-0.2 * var(--lx)) calc(-0.25 * var(--ly)) 1px rgb(255 255 255 / 0.5),

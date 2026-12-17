@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { REST, RIM_MAX, rimOffset } from './rim';
+import { REST, RIM_MAX, rimOffset, surfaceLight } from './rim';
 
 const centre = { x: 100, y: 100 };
 const params = { reach: 1.5, pull: 1, spring: 1 };
@@ -25,4 +25,12 @@ describe('rimOffset', () => {
     const near = rimOffset({ x: 121, y: 100 }, centre, 20, params);
     expect(near.width).toBeLessThan(far.width);
   });
+});
+
+it('keeps the light on across the centre and fades it beyond the edge', () => {
+  expect(surfaceLight(centre, centre, 20).amount).toBe(1);
+  expect(surfaceLight({ x: 99, y: 100 }, centre, 20).ux).toBeCloseTo(-0.05);
+  expect(surfaceLight({ x: 101, y: 100 }, centre, 20).ux).toBeCloseTo(0.05);
+  expect(surfaceLight({ x: 122, y: 100 }, centre, 20).amount).toBeCloseTo(0.5);
+  expect(surfaceLight({ x: 128, y: 100 }, centre, 20)).toBe(REST);
 });

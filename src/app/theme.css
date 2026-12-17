@@ -448,3 +448,9 @@ textarea:disabled {
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
+
+/* A wide reflection moves over the curved surface, behind any icon or face. */
+[data-rim]:not([data-rim="field"]) {
+  --reflection: radial-gradient(ellipse at calc(50% + var(--shine-x, 0%)) calc(50% + var(--shine-y, 0%)),
+    rgb(255 255 255 / calc(0.27 * var(--shine, 0))), transparent 63%);
+}

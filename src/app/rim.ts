@@ -2,14 +2,7 @@ import type { Finger } from '../gfx/field';
 import { stepSpring, type SpringState } from '../gfx/spring';
 import { REDUCED_MOTION } from '../gfx/tiers';
 
-/**
- * The soap-bubble hover (`.specify/liquid-interaction.md`): the rim of a bead or a feeling
- * drop stretches toward a near mouse pointer and lets go with one damped wobble; the
- * control itself never moves. A DOM target carries `data-rim` (its visual radius in px,
- * or empty for half its box) and is warped by an SVG displacement filter, so its gloss,
- * rim line and shade follow the outline. `data-rim="field"` marks a control over a pool
- * of the WebGL field: there the pull is a finger merged into that pool by the shader.
- */
+/** DOM controls catch light; the composer field still stretches its liquid surface. */
 const TARGETS = '[data-rim]';
 const POINTER = '(hover: hover) and (pointer: fine)';
 /** Largest bulge, as a share of the radius. */
@@ -73,20 +66,15 @@ export interface RimField {
   show(fingers: Finger[]): void;
 }
 
-const NS = 'http://www.w3.org/2000/svg';
-/** The falloff of a push: full in the middle, gone at the edge. */
-const SPOT =
-  'data:image/svg+xml,' +
-  encodeURIComponent(
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2 2"><radialGradient id="g"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><circle cx="1" cy="1" r="1" fill="url(#g)"/></svg>',
-  );
-
-/** One element's displacement filter: the map pushes the pixels around the rim spot outward. */
-interface Warp {
-  filter: SVGFilterElement;
-  dir: SVGFEFloodElement;
-  spot: SVGFEImageElement;
-  map: SVGFEDisplacementMapElement;
+/** A broad response across the whole surface, fading smoothly before the next button. */
+export function surfaceLight(pointer: Point, centre: Point, radius: number): Rim {
+  const x = (pointer.x - centre.x) / radius;
+  const y = (pointer.y - centre.y) / radius;
+  const distance = Math.hypot(x, y);
+  if (radius <= 0 || distance >= 1.4) return REST;
+  const t = Math.min(1, (1.4 - distance) / 0.6);
+  const norm = Math.max(1, distance);
+  return { ux: x / norm, uy: y / norm, amount: t * t * (3 - 2 * t), width: 0 };
 }
 
 interface Live {
@@ -97,7 +85,7 @@ interface Live {
   y: SpringState;
   /** The last pull's shape: the release springs back along it. */
   shape: Rim;
-  warp: Warp | null;
+  light: SpringState;
 }
 
 /** Installs the document-level pointer watch once; returns its teardown. Touch, reduced motion and the static tier get nothing. */
@@ -106,16 +94,12 @@ export function installRim(isStatic: () => boolean, field: RimField): () => void
   const live = new Map<HTMLElement, Live>();
   const seen = new WeakMap<HTMLElement, RimParams>();
   let met = 0;
-  let made = 0;
   /** The field shows fingers: the next frame without any clears them. */
   let pulling = false;
   let pointer: Point | null = null;
   let raf = 0;
   let last = 0;
-  const host = document.createElementNS(NS, 'svg');
-  host.setAttribute('aria-hidden', 'true');
-  host.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
-  document.body.append(host);
+
 
   const paramsOf = (el: HTMLElement): RimParams => {
     let p = seen.get(el);
@@ -132,65 +116,17 @@ export function installRim(isStatic: () => boolean, field: RimField): () => void
       const pool = field.pool(centre.x, centre.y);
       return pool && { centre: pool, radius: pool.r };
     }
-    // The box is scaled by any breathing of a parent; the drawn radius follows it.
-    const scale = el.offsetWidth ? r.width / el.offsetWidth : 1;
-    return { centre, radius: (own ? Number(own) : Math.min(el.offsetWidth, el.offsetHeight) / 2) * scale };
+    // The rest radius keeps the hit calculation independent of the animated scale.
+    return { centre, radius: own ? Number(own) : Math.min(el.offsetWidth, el.offsetHeight) / 2 };
   };
 
   /** A disabled control, or one held by a drag, keeps its rim. */
   const quiet = (el: HTMLElement): boolean => el.closest('button:disabled, [data-rim-hold]') !== null;
 
-  function makeWarp(el: HTMLElement): Warp {
-    const filter = document.createElementNS(NS, 'filter');
-    filter.id = `rim-${made++}`;
-    filter.setAttribute('filterUnits', 'userSpaceOnUse');
-    filter.setAttribute('primitiveUnits', 'userSpaceOnUse');
-    filter.setAttribute('color-interpolation-filters', 'sRGB');
-    const part = <K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<string, string>): SVGElementTagNameMap[K] => {
-      const node = document.createElementNS(NS, tag);
-      for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
-      filter.append(node);
-      return node;
-    };
-    const dir = part('feFlood', { result: 'dir' });
-    const spot = part('feImage', { href: SPOT, preserveAspectRatio: 'none', result: 'spot' });
-    part('feComposite', { in: 'dir', in2: 'spot', operator: 'in', result: 'push' });
-    part('feFlood', { 'flood-color': 'rgb(128,128,128)', result: 'flat' });
-    part('feComposite', { in: 'push', in2: 'flat', operator: 'over', result: 'map' });
-    const map = part('feDisplacementMap', { in: 'SourceGraphic', in2: 'map', xChannelSelector: 'R', yChannelSelector: 'G' });
-    host.append(filter);
-    el.style.filter = `url(#${filter.id})`;
-    return { filter, dir, spot, map };
-  }
-
-  /** Puts the bulge into the element's own (untransformed) box, in CSS px. */
-  function drawWarp(el: HTMLElement, w: Warp, shape: Rim, amount: number): void {
-    const width = el.offsetWidth;
-    const height = el.offsetHeight;
-    const own = el.dataset.rim;
-    const radius = own ? Number(own) : Math.min(width, height) / 2;
-    // Room for the bulge and the element's own shadows and glow.
-    const pad = radius + 24;
-    w.filter.setAttribute('x', String(-pad));
-    w.filter.setAttribute('y', String(-pad));
-    w.filter.setAttribute('width', String(width + 2 * pad));
-    w.filter.setAttribute('height', String(height + 2 * pad));
-    const cx = width / 2 + shape.ux * radius;
-    const cy = height / 2 + shape.uy * radius;
-    w.spot.setAttribute('x', (cx - shape.width).toFixed(2));
-    w.spot.setAttribute('y', (cy - shape.width).toFixed(2));
-    w.spot.setAttribute('width', (2 * shape.width).toFixed(2));
-    w.spot.setAttribute('height', (2 * shape.width).toFixed(2));
-    // A map value below the middle samples from further in: the paint there moves outward.
-    const channel = (u: number): number => Math.round(255 * (0.5 - 0.5 * u));
-    w.dir.setAttribute('flood-color', `rgb(${channel(shape.ux)},${channel(shape.uy)},128)`);
-    w.map.setAttribute('scale', (2 * amount).toFixed(2));
-  }
-
-  function drop(el: HTMLElement, s: Live): void {
-    if (s.warp) {
-      s.warp.filter.remove();
-      el.style.filter = '';
+  function drop(el: HTMLElement): void {
+    if (el.dataset.rim !== 'field') {
+      el.style.scale = '';
+      for (const key of ['--shine-x', '--shine-y', '--shine']) el.style.removeProperty(key);
     }
     live.delete(el);
   }
@@ -206,8 +142,10 @@ export function installRim(isStatic: () => boolean, field: RimField): () => void
         const g = geometry(el);
         if (!g) continue;
         const params = paramsOf(el);
-        const want = rimOffset(pointer!, g.centre, g.radius, params);
-        if (want.amount > 0) live.set(el, { params, amount: 0, vel: 0, x: { x: 0, v: 0 }, y: { x: 0, v: 0 }, shape: want, warp: null });
+        const want = el.dataset.rim === 'field'
+          ? rimOffset(pointer!, g.centre, g.radius, params)
+          : surfaceLight(pointer!, g.centre, g.radius);
+        if (want.amount > 0) live.set(el, { params, amount: 0, vel: 0, x: { x: 0, v: 0 }, y: { x: 0, v: 0 }, shape: want, light: { x: 0, v: 0 } });
       }
     }
     const fingers: Finger[] = [];
@@ -215,39 +153,43 @@ export function installRim(isStatic: () => boolean, field: RimField): () => void
     for (const [el, s] of live) {
       const g = el.isConnected ? geometry(el) : null;
       if (!g) {
-        drop(el, s);
+        drop(el);
         continue;
       }
-      const want = off || quiet(el) ? REST : rimOffset(pointer!, g.centre, g.radius, s.params);
+      const at = off || quiet(el) || !g.radius ? null : pointer;
       if (el.dataset.rim !== 'field') {
-        // Spring the displacement vector, so crossing the centre cannot flip a bulge.
-        const k = 520 * s.params.spring;
-        const c = (want.amount ? 1.55 : 0.93) * Math.sqrt(k);
+        const want = at ? surfaceLight(at, g.centre, g.radius) : REST;
         const steps = Math.ceil(dt * 240);
+        // Light tracks the pointer without overshoot. Only the surface rebounds on exit.
         for (let i = 0; i < steps; i++) {
-          stepSpring(s.x, want.ux * want.amount, k, c, dt / steps);
-          stepSpring(s.y, want.uy * want.amount, k, c, dt / steps);
+          stepSpring(s.x, want.ux * want.amount, 900, 56, dt / steps);
+          stepSpring(s.y, want.uy * want.amount, 900, 56, dt / steps);
+          stepSpring(s.light, want.amount, 480, want.amount ? 38 : 20, dt / steps);
         }
-        const length = Math.hypot(s.x.x, s.y.x);
-        const active = Math.hypot(s.x.v, s.y.v) > 0.15 ||
-          Math.hypot(s.x.x - want.ux * want.amount, s.y.x - want.uy * want.amount) > 0.015;
+        const { x, y, light } = s;
+        const active = Math.hypot(x.v, y.v, light.v) > 0.025 ||
+          Math.hypot(x.x - want.ux * want.amount, y.x - want.uy * want.amount, light.x - want.amount) > 0.002;
         if (!active && !want.amount) {
-          drop(el, s);
+          drop(el);
           continue;
         }
         moving ||= active;
-        const direction = length || 1;
-        s.warp ??= makeWarp(el);
-        drawWarp(el, s.warp, { ux: s.x.x / direction, uy: s.y.x / direction, amount: length, width: g.radius * 0.86 }, length);
+        const stretch = 0.035 * (x.x ** 2 - y.x ** 2);
+        const size = 1 + 0.035 * light.x;
+        el.style.scale = `${size + stretch} ${size - stretch}`;
+        el.style.setProperty('--shine-x', `${x.x * 26}%`);
+        el.style.setProperty('--shine-y', `${y.x * 26}%`);
+        el.style.setProperty('--shine', String(Math.max(0, light.x)));
         continue;
       }
+      const want = at ? rimOffset(at, g.centre, g.radius, s.params) : REST;
       if (want.amount > 0) s.shape = want;
       // About 350 ms to the first return, one visible overshoot.
       const k = 320 * s.params.spring;
       s.vel += (k * (want.amount - s.amount) - 2 * 0.35 * Math.sqrt(k) * s.vel) * dt;
       s.amount += s.vel * dt;
       if (want.amount === 0 && Math.abs(s.amount) < 0.05 && Math.abs(s.vel) < 0.5) {
-        drop(el, s);
+        drop(el);
         continue;
       }
       moving = true;
@@ -287,8 +229,8 @@ export function installRim(isStatic: () => boolean, field: RimField): () => void
     window.removeEventListener('blur', leave);
     window.removeEventListener('scroll', leave, true);
     cancelAnimationFrame(raf);
-    for (const [el, s] of live) drop(el, s);
+    for (const el of live.keys()) drop(el);
     field.show([]);
-    host.remove();
+
   };
 }

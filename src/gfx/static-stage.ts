@@ -231,12 +231,12 @@ function drawDrop(
   params: DropParams,
   pressed: boolean,
   scale: number,
-  source = ctx.canvas,
+  source?: HTMLCanvasElement,
 ): void {
   const { x, y } = place;
   const r = params.radius;
   const rx = r * (pressed ? 1.1 : 1);
-  const ry = r * (pressed ? 0.88 : 1) * (1 - params.flatten * 0.25);
+  const ry = r * (pressed ? 0.88 : 1) * (source ? 0.98 : 1 - params.flatten * 0.25);
   const cy = y + r - ry; // flattened drops keep their base on the same line
   const tint = dropTint(params.tintHue);
   const a = params.tintAmount;
@@ -255,18 +255,35 @@ function drawDrop(
   ctx.save();
   ellipse(ctx, x, cy, rx, ry);
   ctx.clip();
-  // Fake refraction: the backdrop around the drop, minified and flipped like a lens does.
-  const src = r * 2.2 * scale;
-  ctx.save();
-  ctx.translate(x, cy);
-  ctx.scale(-1, -1);
-  ctx.globalAlpha = 1;
-  // The source square stays inside the canvas: a part outside would be dropped and leave
-  // a visible rectangle in a drop that sits near an edge (the dock).
-  const sx = Math.min(Math.max(x * scale - src, 0), source.width - src * 2);
-  const sy = Math.min(Math.max(cy * scale - src, 0), source.height - src * 2);
-  ctx.drawImage(source, sx, sy, src * 2, src * 2, -rx, -ry, rx * 2, ry * 2);
-  ctx.restore();
+  if (source) {
+    ctx.drawImage(source, x * scale - rx * scale, (cy - ry) * scale, rx * 2 * scale, ry * 2 * scale,
+      x - rx, cy - ry, 2 * rx, 2 * ry);
+    ctx.fillStyle = 'rgb(220 240 255 / 0.28)';
+    ctx.fillRect(x - rx, cy - ry, 2 * rx, 2 * ry);
+    place.pigments?.forEach((color, i, colors) => {
+      const angle = 2 * Math.PI * i / colors.length;
+      const dx = x + rx * 0.47 * Math.cos(angle);
+      const dy = cy - ry * 0.47 * Math.sin(angle);
+      const wash = ctx.createRadialGradient(dx, dy, 0, dx, dy, rx * 0.63);
+      wash.addColorStop(0, toCss(color, 0.22));
+      wash.addColorStop(1, toCss(color, 0));
+      ctx.fillStyle = wash;
+      ctx.fillRect(x - rx, cy - ry, 2 * rx, 2 * ry);
+    });
+  } else {
+    // Fake refraction: the backdrop around the drop, minified and flipped like a lens does.
+    const src = r * 2.2 * scale;
+    ctx.save();
+    ctx.translate(x, cy);
+    ctx.scale(-1, -1);
+    ctx.globalAlpha = 1;
+    // The source square stays inside the canvas: a part outside would be dropped and leave
+    // a visible rectangle in a drop that sits near an edge (the dock).
+    const sx = Math.min(Math.max(x * scale - src, 0), ctx.canvas.width - src * 2);
+    const sy = Math.min(Math.max(cy * scale - src, 0), ctx.canvas.height - src * 2);
+    ctx.drawImage(ctx.canvas, sx, sy, src * 2, src * 2, -rx, -ry, rx * 2, ry * 2);
+    ctx.restore();
+  }
   ctx.translate(x, cy);
   ctx.scale(1, ry / rx);
   // Body: a thin tint film, the darker band inside the rim and a pale rim.

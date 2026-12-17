@@ -31,6 +31,8 @@ export const DROP_DEFAULTS: DropParams = {
 /** Where the drop sits, in CSS px of the viewport (y down). */
 export interface DropPlacement {
   visible: boolean;
+  /** Up to four colours suspended in the dock button. */
+  pigments?: Rgb[];
   x: number;
   y: number;
 }
