@@ -49,14 +49,17 @@ or assets verbatim (check each license before borrowing an idea's implementation
   reduced motion he simply appears in the middle. After his hello he glides to
   his place at the bottom centre by himself.
 
-## Magnetic controls
+## Soap-bubble hover
 
-Only the beads in Misty's row and the feeling drops lean a few pixels toward a nearby mouse pointer,
-stretching along that axis, and let go with one soft spring overshoot when the pointer
-leaves. Each control has its own reach, pull and spring, so nothing moves in lockstep.
-WHY: the liquid answers the hand everywhere, not only on the canvas. Only with a fine
-hovering pointer, never on touch, with reduced motion or on the static tier; other buttons stay still and Misty
-himself opts out (own physics, `data-magnetic="off"`), and nothing shifts the layout.
+The beads in Misty's row and the feeling drops never move as a whole. When a mouse
+pointer comes near, only their **rim stretches toward it**, like a soap bubble toward
+a soapy finger, and when the pointer leaves the rim lets go and snaps back with one
+soft wobble (owner, 2026-12-17; it replaces the earlier magnetic lean of the whole
+control). Each control has its own reach and spring, so nothing moves in lockstep.
+WHY: the liquid answers the hand, and a surface that pulls is liquid, while a button
+that slides is not. Only with a fine hovering pointer, never on touch, with reduced
+motion or on the static tier; other buttons stay still, Misty has his own physics, and
+nothing shifts the layout.
 
 ## The liquid field
 
@@ -64,7 +67,8 @@ himself opts out (own physics, `data-magnetic="off"`), and nothing shifts the la
   where they meet (mix in a perceptual space such as OKLab, not RGB).
 - Simple particle dynamics (attraction to targets, soft repulsion, damping) on the CPU
   for at most ~64 balls; the shader only draws.
-- Tap on empty space spills a splash; saving an entry pours the result into the
+- A tap on empty space does nothing: no splash, no drop appears anywhere, and no
+  decorative drop on a page can be dragged (owner, 2026-12-17). Saving an entry pours the result into the
   journal drop with a short fluid swirl.
 
 ## Performance tiers

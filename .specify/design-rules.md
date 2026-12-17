@@ -56,3 +56,36 @@ below; a new look needs a change here first. Tokens live in `src/app/theme.css`.
 
 - Only the liquid moves. UI fades or springs for 200-300 ms. Every loop stops with
   reduced motion and on the still tier (`liquid-interaction.md`).
+
+## Components (owner, 2026-12-17)
+
+The manual grows into a universal component manual with a live catalogue in the app;
+every screen uses these, and a new kind of control is added here first. Why: the same
+job had different controls on different pages (a range as growing balls, the day
+rating as digits, the language list as its own panel).
+
+- **Choice panel** (combobox), for every choice from many options (language, concept,
+  group, area, ...): search field on top, the list below; the preferred options first,
+  then all alphabetically (the preferred ones again among them). A tap confirms; where a
+  choice needs care, a tap marks the row and a confirm ring appears at its right end,
+  and a tap on the ring confirms, so confirming is never far down the panel. With the
+  on-screen keyboard open the panel shortens to stay fully visible above it.
+- **Slider, scale and day rating** are one family: one look for a value on a range.
+  Nothing grows or shifts when a value is picked or cleared (no balls from small to
+  large, no "x" that pushes the row). Every scale's name says what it measures (the
+  family atmosphere's "Teplo" is renamed or explained).
+- **Filter groups**: chips of one group (pleasant / ambiguous / unpleasant, ...) are
+  visibly poured together into one liquid shape, so a group reads as a group; the
+  general choices sit at the bottom, finer shades higher. The feelings filter says:
+  if you feel several things at once, name one first, then the next.
+- **Footer band**: the bead row's band, opaque like the header's (`home-and-records.md`,
+  Page frame).
+- Tabs are a segmented pill track, never underlined text.
+
+## Design artifact
+
+The chained Design artifact on claude.ai shows the manual and every audited area
+(a section per area, one new version per design plan). The repository stays the source
+of truth: this file and the plans hold every decision; the artifact shows them, with the
+rejected variants next to the chosen one. The first design plan records the slug and
+URL here.

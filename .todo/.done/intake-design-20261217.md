@@ -202,3 +202,29 @@ nejaký nadpis a štýl podobný ako ostatné stránky)
       `design-fix-<n>.md` queued right after itself; updates the chained artifact.
 - Model per step: design/manual/audits/hover/spec audit `[opus]`; the rest sonnet.
 - All plans are barriers (AGENTS.md: queue plans never run in parallel slots).
+
+## Done - 2026-12-17
+
+Turned into ds-01-spec-audit.md ... ds-21-audit-articles-talk-park-compass.md, queued in
+that order. WHAT and WHY: new `.specify/guidance.md` (communication help, articles,
+question game); `home-and-records.md` (home body entry, faster fear, inherited family
+animations, footer band and column alignment, `#/new`, record type `people` with groups,
+Body page; the outdated first `partner` row of the table removed); `liquid-interaction.md`
+(no tap-on-empty splash, soap-bubble hover); `design-rules.md` (Components, Design
+artifact). Where each sentence of the request landed:
+- spec drift check -> ds-01; communication advice -> ds-13; question game -> ds-14;
+  articles, codes, links, per-language files, Misty's offer -> ds-12 (+ ds-13 articles)
+- family + surroundings unified with groups and hierarchy -> ds-11
+- choice panels (search, preferred, alphabetical, confirm ring, keyboard) -> ds-06
+- background-tap drop and journal draggable drops -> ds-02; settings footer -> ds-03;
+  fear faster -> ds-03; home "Iný pocit" -> "Telesné prejavy" -> ds-03 (+ ds-10)
+- broken filter -> ds-02; filter groups, hint, general bottom, inherited animations -> ds-09
+- soap-bubble hover -> ds-08; body page -> ds-10; manual with slider, combobox, range
+  selector, "Teplo", the "x" shift, day rating -> ds-05 + ds-07
+- small design defects (journal tabs underline, widths) -> ds-03 + audits ds-16..ds-21
+- the design plan chain with fix plans and artifacts -> ds-05, ds-10, ds-16..ds-21
+  (design-fix-1..6 written by the audits); README with scenarios and articles -> ds-15;
+  Misty tap -> `/new` with the page header -> ds-04
+- Nothing dropped. The `design` skill is not listed in this session's skills, so every
+  design step falls back to the `claude-artifacts` `guide` (intent `design`) when it is
+  missing.

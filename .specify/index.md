@@ -19,3 +19,4 @@ WHAT and WHY of FeelTuner. Plans in `.todo/` point here; read the files a plan n
 - [ai-support.md](ai-support.md) - support scenarios, rule engine, on-device model
 - [architecture.md](architecture.md) - stack, layout, checks, assets
 - [competitors.md](competitors.md) - direct competitors, prices, licenses, user asks
+- [guidance.md](guidance.md) - communication help, articles ("blog"), the question game

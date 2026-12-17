@@ -19,15 +19,18 @@ corner on desktop and drifted away from the owner's original idea; logging was o
   cítiš?" is home's place in the page header (Page frame below); the page starts with
   the five basic feeling drops (joy, sadness, fear, anger, disgust; later the profile's
   usual ones) in a 3 + 2 cluster, 76 px with 14 px labels, each logged with one tap,
-  and "Iný pocit alebo záznam" opening the composer, centred horizontally on every
-  width; the desired direction is a small line under them. My city is not on home: it
+  centred horizontally on every width; under them a white "Telesné prejavy" (en "Body
+  signals") opens the body page (Body page below); the desired direction is a small
+  line under that. There is no "Iný pocit alebo záznam" entry: Misty opens the composer
+  (owner, 2026-12-17). My city is not on home: it
   lives in the journal (Mesto tab) and Menu > my overview. Why: home is the fastest
   path to an entry; the city is a place to visit, not a header.
 - The drops are alive, very gently, each family its own way: joy hops (squash, 9 px,
   about every 5 s), sadness spills (a 7 s widen and sink), disgust shudders (a short
   5 degree shake about every 8 s), anger broods (a 4.6 s darkening and press), fear
-  glances (its highlight looks left and right over 6 s); the rest breathe quietly.
-  Starts are staggered so they never sync. Off with reduced motion and on the static
+  glances (its highlight darts left and right, quick: fear is fast, owner 2026-12-17);
+  the rest breathe quietly. Every concept under a family (its finer shades) moves like
+  its family wherever its drop shows. Starts are staggered so they never sync. Off with reduced motion and on the static
   tier.
 - Until Misty is first tapped, a thin ring leaves his rim and only grows outward
   (to 1.45 times, every 3.2 s, fading); nothing is drawn under or inside him.
@@ -59,6 +62,12 @@ own pages may name the profile); the place is home's question or the route's tit
 Nothing else sits in the header, and its band is clear, not darkened. Why: pages
 placed their own header and dock, home sat off-centre and the wordmark was bland.
 
+The bottom bead row sits on its own **footer band**, as opaque as the header's, on
+every route; the content scrolls and fades away under it as under the header, and
+Misty and the beads are always in front of it (owner, 2026-12-17). The content column
+shares the header's width and left edge: the back bead lines up with the first tab,
+panel and text below it.
+
 ## Menu
 
 A refractive glass droplet at the right end of Misty's row stretches into a frosted drawer.
@@ -82,7 +91,12 @@ moves the sheen a little instead.
 
 ## The talk position and the composer
 
-- A tap on Misty glides him up to the **talk position**: centred, a little below the
+- A tap on Misty (or the `N` key) opens the route `#/new`: the composer as a page in the
+  page frame, header `FeelTuner – <title>`, the title naming the chosen record type
+  ("Nový záznam", "Telo", ...). Back, Cancel and the browser's back close it and return
+  where it was opened. Why: a URL for the composer makes back work as people expect
+  and gives it the same header as every other page.
+- On `#/new` Misty glides up to the **talk position**: centred, a little below the
   middle of the screen, full size. What he says (questions, the found feeling's
   meaning, confirmations) appears in a speech bubble **above** him; the city fades.
 - **Above** Misty, at the top: the feeling picker (the layered drops of the emotion
@@ -100,12 +114,10 @@ Every entry has exactly one `kind`. Feelings stay optional where marked.
 | kind | what it records | feelings |
 |---|---|---|
 | `mind` (default) | a feeling and where it comes from; Misty keeps asking whether it comes from the body, the partner, the family, the surroundings or the day, and the answer becomes the entry's life areas | required |
-| `body` | the state of the body without a feeling: body map marks (region + sensation), pain with strength, body and need states (tired, hungry, ...), sleep (hours, quality) and energy | none |
-| `partner` | partner life: needs toward the partner (communication, closeness, touch, romance, time together, help, space, being heard, sex), desire for closeness and for sex, sexual activity and satisfaction with it, the atmosphere between us | optional |
+| `body` | the state of the body without a feeling, recorded on the body page: body map marks (region + sensation or feeling), energy, sleep (hours, quality), a state and a note | none |
 | `partner` | adults only: what I miss and what I would like to give (up to three relationship needs each), the air between us 1-5, feelings; sealed with the profile PIN, no reward | one tap |
 | `intimate` | only with "record sex": desire, what happened, satisfaction, all 1-5 or a choice; sealed like `partner` | any one |
-| `family` | family life without intimate topics: a person or the whole family, the atmosphere (warmth, tension, being heard, fairness), what I need from them | optional |
-| `around` | the world outside the family: work or school, friends, neighbours, community, society; per person or group like family | optional |
+| `people` | life with the people in my circles (owner, 2026-12-17: `family` and `around` became one type): the first step picks the group (family, work, school, friends, ... or an own group), then a person of it or the whole group; the atmosphere, what I need from them | optional |
 | `day` | the rating of a day: a number 0-9 overall and per area, each with an optional short note | none |
 
 - **Day rating.** One record per calendar day, kept apart from the moment entries: a
@@ -117,8 +129,11 @@ Every entry has exactly one `kind`. Feelings stay optional where marked.
   fastest honest summary and shows over weeks which part of life carries or drains me.
   Patterns show each area's line over time and the city counts it apart from feelings
   (a day rating never moves the district).
-- **People.** Family and surroundings entries can name a person or group the profile
-  has defined once (mum, dad, brother, a child; boss, colleagues, friend X). Why: how
+- **People.** People live in a hierarchy of groups the profile defines once: built-in
+  groups family, work, school, friends, and own groups; members under their group (mum,
+  dad, a child under family; boss, colleagues under work). A `people` entry names a
+  group and optionally one person of it. Why: family and surroundings were recorded the
+  same way, and a group is the natural first question ("about whom?"). Why: how
   I am with each person over time is the value of these types, not one more feeling.
   People are local to the profile, never shared, never sent to a model; patterns can
   show the atmosphere per person.
@@ -134,9 +149,19 @@ Every entry has exactly one `kind`. Feelings stay optional where marked.
   Intimate data stays encrypted at rest with a key from the profile PIN; a profile
   without a PIN keeps it unencrypted, and Fine-tuning says so next to "record sex".
 - **Needs I want from someone.** Some states are a need toward another person, not a
-  feeling to express ("I need romance from my partner"). The partner, family and
-  around types offer needs as their own pickable items, and the search finds them by
+  feeling to express ("I need romance from my partner"). The partner and people
+  types offer needs as their own pickable items, and the search finds them by
   words; a need can sit next to the feeling behind it (longing, feeling overlooked).
+
+## Body page
+
+One clear page (route `#/body`, opened from home's "Telesné prejavy" and the composer's
+body type) built from the owner's prototype (`ideas/body-marker/`, outside the repo; its
+`index.html` is the latest of v01-v04): a body figure where taps place marks, each mark
+gets a sensation or feeling; simple controls from the design manual for energy, sleep
+quality and sleep hours; a state and a note. Saving creates one `body` record in the
+journal. Why: the earlier body section was hard to read and spread over steps; marking
+the body is spatial and wants the whole screen.
 
 ## Finding words with the local model
 
