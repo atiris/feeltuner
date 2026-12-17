@@ -10,7 +10,7 @@ import { fixtureInput, suggestScenarios } from './support';
 import { isArea } from './area';
 
 const NOW = new Date(2026, 11, 16, 12).getTime();
-const KEYS = ['id', 'goal', 'for', 'intent', 'triggers', 'avoid_when', 'steps', 'pacer', 'variants', 'sources', 'fixtures'];
+const KEYS = ['id', 'goal', 'for', 'intent', 'triggers', 'avoid_when', 'steps', 'pacer', 'article', 'variants', 'sources', 'fixtures'];
 const INTENT_KEYS = ['tension', 'relNeedMissed', 'sources', 'env', 'calmLow', 'openThoughts', 'valueLow', 'lowDays', 'driftToward', 'longStay'];
 const FIXTURE_KEYS = [
   'name',

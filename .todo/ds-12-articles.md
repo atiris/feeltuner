@@ -38,7 +38,7 @@ Depends on: ds-11-people-circle.md
   opens; library lists it.
 
 ### Step 1 - Pipeline, library, links, offer, first article
-- [ ] Loader, parser, content test, link rendering, scenario `article` field.
+- [x] Loader, parser, content test, link rendering, scenario `article` field. Decisions: bodies are lazy per file, the active language's articles load together (`loadArticles`, `app/articles.svelte.ts`); `[[article:..]]` is rendered by `Markdown.svelte` (help pages, articles); plain locale texts and scenario steps are not markdown, so scenarios link through the `article` field only; `kids-frustration` en + sk already written, its sources note `.research/articles.md` is still open (next bullet).
 - [ ] Library and reading routes, menu item; offer + log; first article.
 - [ ] Playwright MCP 390x844 then 1440x900.
 

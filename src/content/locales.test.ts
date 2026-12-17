@@ -22,6 +22,7 @@ function markdownProblems(text: string): string[] {
     if (/^(\* |\+ |> |\||```|---|___)/.test(line)) problems.push(`${at}: unsupported block`);
     const body = line
       .replace(/^(#{1,3} |- |\d+\. )/, '')
+      .replace(/\[\[article:[a-z0-9-]+(\|[^\]]+)?\]\]/g, '')
       .replace(/\[[^\]]+\]\((#\/[a-z0-9_/]*|https:\/\/[^\s)]+)\)/g, '');
     if (/[<>`[\]_\\]|!\[|https?:/.test(body)) problems.push(`${at}: unsupported inline syntax`);
     const stars = body.replace(/\*\*[^*]+\*\*/g, '').replace(/\*[^*\s][^*]*\*/g, '');

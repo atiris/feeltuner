@@ -1,5 +1,6 @@
 <script lang="ts">
   import { parseMarkdown, type Inline } from '../domain/help';
+  import { articleOf, ensureArticles } from './articles.svelte';
 
   interface Props {
     source: string;
@@ -7,6 +8,9 @@
   let { source }: Props = $props();
 
   const blocks = $derived(parseMarkdown(source));
+  $effect(() => {
+    if (source.includes('[[article:')) ensureArticles();
+  });
 </script>
 
 {#snippet inline(parts: Inline[])}
@@ -14,6 +18,7 @@
     {#if p.kind === 'bold'}<strong>{p.text}</strong>
     {:else if p.kind === 'italic'}<em>{p.text}</em>
     {:else if p.kind === 'link'}<a href={p.href} rel={p.href.startsWith('#') ? undefined : 'noopener noreferrer'}>{p.text}</a>
+    {:else if p.kind === 'article'}<a href={`#/articles/${p.code}`} data-article={p.code}>{p.text || articleOf(p.code)?.title || p.code}</a>
     {:else}{p.text}{/if}
   {/each}
 {/snippet}

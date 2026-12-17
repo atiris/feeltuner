@@ -28,13 +28,15 @@ export const isHelpTopic = (s: string): s is HelpTopic => (HELP_TOPICS as readon
 export type Inline =
   | { kind: 'text'; text: string }
   | { kind: 'bold' | 'italic'; text: string }
-  | { kind: 'link'; text: string; href: string };
+  | { kind: 'link'; text: string; href: string }
+  /** `[[article:code]]`; an empty `text` means the article's own title. */
+  | { kind: 'article'; code: string; text: string };
 
 export type Block =
   | { kind: 'h1' | 'h2' | 'h3' | 'p'; inline: Inline[] }
   | { kind: 'ul' | 'ol'; items: Inline[][] };
 
-const INLINE = /\*\*([^*]+)\*\*|\*([^*\s][^*]*)\*|\[([^\]]+)\]\(([^)\s]+)\)/g;
+const INLINE = /\[\[article:([a-z0-9-]+)(?:\|([^\]]+))?\]\]|\*\*([^*]+)\*\*|\*([^*\s][^*]*)\*|\[([^\]]+)\]\(([^)\s]+)\)/g;
 const SAFE_HREF = /^(#\/[a-z0-9_/]*|https:\/\/[^\s]+)$/;
 
 export function parseInline(text: string): Inline[] {
@@ -42,10 +44,11 @@ export function parseInline(text: string): Inline[] {
   let from = 0;
   for (const m of text.matchAll(INLINE)) {
     if (m.index > from) out.push({ kind: 'text', text: text.slice(from, m.index) });
-    if (m[1] !== undefined) out.push({ kind: 'bold', text: m[1] });
-    else if (m[2] !== undefined) out.push({ kind: 'italic', text: m[2] });
-    else if (SAFE_HREF.test(m[4]!)) out.push({ kind: 'link', text: m[3]!, href: m[4]! });
-    else out.push({ kind: 'text', text: m[3]! });
+    if (m[1] !== undefined) out.push({ kind: 'article', code: m[1], text: m[2] ?? '' });
+    else if (m[3] !== undefined) out.push({ kind: 'bold', text: m[3] });
+    else if (m[4] !== undefined) out.push({ kind: 'italic', text: m[4] });
+    else if (SAFE_HREF.test(m[6]!)) out.push({ kind: 'link', text: m[5]!, href: m[6]! });
+    else out.push({ kind: 'text', text: m[5]! });
     from = m.index + m[0].length;
   }
   if (from < text.length) out.push({ kind: 'text', text: text.slice(from) });

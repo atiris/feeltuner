@@ -253,6 +253,8 @@ export interface Scenario {
   steps: string[];
   /** Draw the breathing pacer beside the steps. */
   pacer?: boolean;
+  /** The code of an article to read about it; the card links to it. */
+  article?: string;
   avoid_when?: { concepts?: string[]; families?: FamilyId[] };
   /** At least one; the first is the rules' pick. */
   variants: Variant[];

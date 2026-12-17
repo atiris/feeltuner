@@ -7,6 +7,15 @@ const pagesOf = (cat: Record<string, string>): Record<HelpTopic, string> =>
   Object.fromEntries(HELP_TOPICS.map((t) => [t, cat[`help.${t}`]!])) as Record<HelpTopic, string>;
 
 describe('parseInline', () => {
+  it('reads article links with and without their own text', () => {
+    expect(parseInline('see [[article:a-b]] or [[article:c|this]]')).toEqual([
+      { kind: 'text', text: 'see ' },
+      { kind: 'article', code: 'a-b', text: '' },
+      { kind: 'text', text: ' or ' },
+      { kind: 'article', code: 'c', text: 'this' },
+    ]);
+  });
+
   it('reads bold, italic and safe links; unsafe links become text', () => {
     expect(parseInline('a **b** *c* [d](#/help/city) [e](javascript:x) [f](https://x.org)')).toEqual([
       { kind: 'text', text: 'a ' },

@@ -4,6 +4,11 @@
   import { HELPED, type Helped, type RecoEvent } from '../domain/reco-log';
   import type { Suggestion } from '../ai/suggest';
   import { t, type MessageKey } from './i18n.svelte';
+  import { articleOf, ensureArticles } from './articles.svelte';
+
+  $effect(() => {
+    if (scenario?.article) ensureArticles();
+  });
 
   interface Props {
     result: Suggestion;
@@ -103,6 +108,9 @@
             <button type="button" class="btn" onclick={() => (openId = null)}>{t('support.done')}</button>
           {/if}
         </div>
+        {#if scenario.article}
+          <p><a href={`#/articles/${scenario.article}`} data-testid="support-article">{t('support.read')}: {articleOf(scenario.article)?.title ?? scenario.article}</a></p>
+        {/if}
         {#if step === scenario.steps.length}
           <p class="muted">{t('whatnow.didhelp')}</p>
           {@render beads(answers[scenario.id], (h) => answer(scenario.id, h))}
