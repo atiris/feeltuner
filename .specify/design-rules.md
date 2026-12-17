@@ -82,10 +82,12 @@ rating as digits, the language list as its own panel).
   Page frame).
 - Tabs are a segmented pill track, never underlined text.
 
-## Design artifacts
+## Design artifact
 
-Each design plan (run with the `/design` skill) creates its own Design artifact on
-claude.ai for the owner to review after the queue ran: the manual, the body page and
-each audited area, with the rejected variants next to the chosen one. The repository
-stays the source of truth: this file and the plans hold every decision; the artifacts
-show them. Each plan adds one line here: `- <title> - <URL> (<plan>, <date>)`.
+One chained Design artifact on claude.ai, "FeelTuner design", shows the manual, the
+body page and every audited area for the owner to review after the queue ran: a section
+per design plan, one new version per plan, the rejected variants next to the chosen
+one. Why one: the owner reviews the design as a whole, and a later section can point
+at an earlier one. The repository stays the source of truth: this file and the plans
+hold every decision; the artifact shows them. The first design plan records the URL
+here and in the `Design artifact:` header of the later design plans, which continue it.

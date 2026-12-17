@@ -9,9 +9,11 @@ and a note; saving creates a body record in the journal - one clear page. Spec:
 Depends on: ds-09-filter-groups.md
 
 ## Decisions
-- The design step is tagged `[design]`: the runner opens its session with `/design`, so
-  the skill is loaded. It creates a NEW Design artifact for this plan (never republish
-  another plan's); add its title and URL to `.specify/design-rules.md` `## Design artifacts`.
+- The design step is tagged `[design]`: the runner opens its session with `/design` and,
+  from the header line `Design artifact: <URL>` that `ds-05` writes here, tells it to
+  continue the chained artifact (`.specify/design-rules.md` `## Design artifact`): this
+  plan's section goes in as a new version of it, never a new artifact. No header line
+  (`ds-05` could not create it): create it as `ds-05` says and chain the later plans.
 - The prototype is outside the repo: its root `index.html` is the latest of v01-v04
   (read it and `preview.png`). Copy only the chosen figure (SVG) into
   `src/assets/body/`; its code is rewritten in the app's components, not pasted.
@@ -33,7 +35,7 @@ Depends on: ds-09-filter-groups.md
 - Old body UI (`kinds/BodyRecord.svelte`, `BodyMap.svelte`, `BodyAfter.svelte` where
   only it uses them) is deleted; the journal still renders body records
   (`BodyFigure.svelte`).
-- Artifact (the `/design` one), "FeelTuner body page": the chosen layout at 390 and
+- Artifact section "Body page": the chosen layout at 390 and
   1440 and the rejected variants. MCP missing: `[~]` with the reason, one backlog line.
 
 ### Step 1 - Design the page [opus] [design]

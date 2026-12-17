@@ -2,16 +2,18 @@
 
 Owner, 2026-12-17: a chain of design plans that check and stabilise the consistency of
 the whole app and its design manual, then area by area, each improving the design a
-little; each writes a fix plan that runs right after it; the owner reviews the artifacts
-when the queue is done. Spec: `.specify/design-rules.md` (the manual, its
-`## Design artifacts`), `.specify/liquid-interaction.md`, `.specify/home-and-records.md`.
+little; each writes a fix plan that runs right after it; the owner reviews the chained
+artifact when the queue is done. Spec: `.specify/design-rules.md` (the manual, its
+`## Design artifact`), `.specify/liquid-interaction.md`, `.specify/home-and-records.md`.
 
 Depends on: ds-15-readme.md
 
 ## Decisions
-- The design step is tagged `[design]`: the runner opens its session with `/design`, so
-  the skill is loaded. It creates a NEW Design artifact for this plan (never republish
-  another plan's); add its title and URL to `.specify/design-rules.md` `## Design artifacts`.
+- The design step is tagged `[design]`: the runner opens its session with `/design` and,
+  from the header line `Design artifact: <URL>` that `ds-05` writes here, tells it to
+  continue the chained artifact (`.specify/design-rules.md` `## Design artifact`): this
+  plan's section goes in as a new version of it, never a new artifact. No header line
+  (`ds-05` could not create it): create it as `ds-05` says and chain the later plans.
 - Scope: every route once (home, `#/new`, journal + tabs, body, people, partner, day, diary, park, compass, collection, articles, talk, settings, profiles, help, `#/design`), looking for cross-cutting breaks: tokens, radii, type scale, header/footer band, widths and left edges, spacing rhythm, focus rings, hover, empty and error states. Small visual defects the owner noticed earlier (underlined tabs, misaligned back bead) are the kind to hunt.
 - Start the dev server; walk the scope with the Playwright MCP at 390x844, then
   1440x900, as a real user with fictional data (snapshots as text first; screenshots
@@ -26,7 +28,7 @@ Depends on: ds-15-readme.md
   item with route, element, file and the exact change; its own e2e where a flow
   changes; Finish = check, test, e2e, Playwright MCP of the changed screens) and queue
   it in `QUEUE.md` directly after this plan. Nothing found: no fix plan, say so.
-- Artifact (the `/design` one), "FeelTuner audit: Whole app vs the manual": the findings, the chosen
+- Artifact section "Audit: Whole app vs the manual": the findings, the chosen
   fix per item and rejected variants where there was a choice, before/after where the fix
   is clear. MCP missing: `[~]` with the reason, one backlog line; never block.
 - Defects outside the scope: one backlog line (search first).
@@ -34,7 +36,7 @@ Depends on: ds-15-readme.md
 ### Step 1 - Audit, manual, fix plan, artifact [opus] [design]
 - [ ] Walk and compare; findings sorted into fix items and manual changes.
 - [ ] `design-rules.md` updated (if needed); `design-fix-1.md` written and queued.
-- [ ] Artifact created, its URL recorded.
+- [ ] Artifact section published.
 
 ## Finish
 `git diff --check`; commit with hooks (`docs(design): audit 1 whole-app`), push, move to
