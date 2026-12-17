@@ -12,7 +12,7 @@ test.describe('shell', () => {
 
     await page.goto('/');
     await expect(page.locator('html')).toHaveAttribute('lang', 'sk');
-    await expect(page.getByText('Ako sa cítiš? Ťukni na kvapku.')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'FeelTuner – Ako sa cítiš?', level: 1 })).toBeVisible();
 
     await page.evaluate(async () => {
       await navigator.serviceWorker.ready;
@@ -36,6 +36,6 @@ test.describe('english', () => {
   test('falls back to English for unsupported browser languages', async ({ page }) => {
     await page.goto('/');
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-    await expect(page.getByRole('heading', { name: 'Home' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'FeelTuner – How do you feel?', level: 1 })).toBeVisible();
   });
 });

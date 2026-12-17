@@ -19,7 +19,7 @@ export interface DropParams {
 }
 
 export const DROP_DEFAULTS: DropParams = {
-  radius: 50,
+  radius: 40,
   tintHue: 195,
   tintAmount: 0.2,
   refraction: 2.8,

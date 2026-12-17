@@ -112,11 +112,6 @@
   });
 </script>
 
-<p class="prompt">{t(dock.kids ? 'home.prompt.kid' : 'home.prompt')}</p>
-<p class="hint">{t('home.hint')}</p>
-{#if session.profile.desired && !isGuest() && featureOn('desired')}
-  <p class="hint" data-testid="home-desired">{t(`desired.toward.${session.profile.desired}`)}</p>
-{/if}
 {#if today.length}<p class="sr-only">{t('home.today')} {today.join(', ')}</p>{/if}
 {#if !isGuest() && roster.profiles.length > 1}
   <div class="who-row" data-testid="home-who">
@@ -154,24 +149,22 @@
 <PeopleNews />
 {#if finder.mode}<div class="finder-room"><FinderDrops /></div>{/if}
 <div hidden={finder.mode !== null}><HomeDrops onchange={() => load()} /></div>
+{#if session.profile.desired && !isGuest() && featureOn('desired') && finder.mode === null}
+  <p class="hint" data-testid="home-desired">{t(`desired.toward.${session.profile.desired}`)}</p>
+{/if}
 {#if logFor}<KidLog child={logFor} onclose={() => ((logFor = null), load())} />{/if}
 {#if readFor}<WhatNow concepts={[readFor]} aboutChild onclose={() => (readFor = null)} />{/if}
 
 <style>
-  .prompt {
-    margin: 0;
-    font-size: 1.625rem;
-    font-weight: 600;
-    color: var(--text);
-  }
   /* Room under the drops for the sheet docked above the beads. */
   .finder-room {
     padding-bottom: 14rem;
   }
   .hint {
-    margin: 0.2rem 0 0;
-    font-size: var(--fs-0);
+    margin: var(--s-3) 0 0;
+    font-size: var(--fs-meta);
     color: var(--text-dim);
+    text-align: center;
   }
   .bead {
     display: inline-flex;

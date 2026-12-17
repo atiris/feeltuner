@@ -25,10 +25,18 @@ export function dockPoint(vw: number, vh: number, radius: number, safe: Insets):
 
 /** A bead's touch target, CSS px (`--bead`). */
 export const BEAD = 48;
-/** Distance between two bead centres in the row. */
-export const BEAD_GAP = 60;
-/** Clear room between Misty's edge and the nearest bead's edge. */
-const BEAD_ROOM = 16;
+/** Clear room between neighbours in the row, edge to edge (beads and Misty alike), on a 390 px phone. */
+export const BEAD_SPACE = 14;
+/** The room grows from the phone width up to 1.8 times at a desktop width. */
+const SPREAD_FROM = 390;
+const SPREAD_TO = 900;
+const SPREAD_MAX = 1.8;
+
+/** How much more room the bead row has at a usable width `w`: 1 up to 390 px, linearly to 1.8 at 900 px and wider. */
+export function beadSpread(w: number): number {
+  const k = Math.min(Math.max((w - SPREAD_FROM) / (SPREAD_TO - SPREAD_FROM), 0), 1);
+  return 1 + k * (SPREAD_MAX - 1);
+}
 /** Least room between a bead's edge and the screen edge. */
 const BEAD_EDGE = 12;
 
@@ -41,18 +49,22 @@ export interface Beads {
 
 /**
  * The four glass beads in Misty's row, mirrored around him: search, filter | Misty | help,
- * menu. On a narrow screen the pairs slide in toward him, both sides alike, rather than
- * off the edge.
+ * menu. Every neighbour pair has the same clear room edge to edge, Misty's rim included;
+ * it grows with the width (`beadSpread`) and shrinks on a narrow screen so the row stays
+ * on it, both sides alike.
  */
 export function beadPoints(dock: Point, radius: number, vw: number, safe: Insets): Beads {
-  const reach = (safe.left + vw - safe.right) / 2 - BEAD_EDGE - BEAD / 2;
-  const near = Math.min(radius + BEAD_ROOM + BEAD / 2, reach - BEAD_GAP);
+  const width = vw - safe.left - safe.right;
+  const fit = (width / 2 - BEAD_EDGE - radius - 2 * BEAD) / 2;
+  const space = Math.max(Math.min(BEAD_SPACE * beadSpread(width), fit), 0);
+  const near = radius + space + BEAD / 2;
+  const gap = BEAD + space;
   const at = (dx: number): Point => ({ x: dock.x + dx, y: dock.y });
   return {
-    search: at(-near - BEAD_GAP),
+    search: at(-near - gap),
     filter: at(-near),
     help: at(near),
-    menu: at(near + BEAD_GAP),
+    menu: at(near + gap),
   };
 }
 

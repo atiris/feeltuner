@@ -21,7 +21,8 @@
   import Toast from './Toast.svelte';
   import ScrollThumb from './ScrollThumb.svelte';
 
-  import GlassBead from './GlassBead.svelte';
+  import PageHeader from './PageHeader.svelte';
+  import { dock } from './dock-state.svelte';
   import { composer, openComposer } from './composer-state.svelte';
   import { onMount, tick, type Component } from 'svelte';
 
@@ -49,7 +50,7 @@
       landed = true;
       return;
     }
-    void tick().then(() => document.querySelector<HTMLElement>('header h2')?.focus({ preventScroll: true }));
+    void tick().then(() => document.querySelector<HTMLElement>('header h1')?.focus({ preventScroll: true }));
   });
 
   onMount(() => {
@@ -81,6 +82,17 @@
     else openRoute(to);
   }
 
+  /** The header's place: home asks its question, every other route names itself. */
+  const placeKey = (): MessageKey =>
+    currentRoute() === '' ? (dock.kids ? 'home.prompt.kid' : 'home.prompt') : titleKey[currentRoute()];
+
+  /** Home shows the site's drop; a help topic leads back to all of help, every other route home. */
+  function headerBead(): { href: string; label: string; back: boolean } {
+    if (currentRoute() === '') return { href: routeHref(''), label: t('app.name'), back: false };
+    if (currentRoute() === 'help' && currentTopic()) return { href: routeHref('help'), label: t('helpcenter.all'), back: true };
+    return { href: routeHref(''), label: t('nav.home'), back: true };
+  }
+
   const titleKey: Record<Route, MessageKey> = {
     '': 'nav.home',
     journal: 'nav.journal',
@@ -102,23 +114,12 @@
 <ScrollThumb />
 
 <div class="ui" class:veiled={firstRun.open || lock.locked} class:composing={composer.open} inert={composer.open}>
-  <!-- A small wordmark on home; other views start with their own title. -->
-  <header class:compact={currentRoute() !== ''}>
-    {#if currentRoute() !== ''}
-      <div class="bar">
-        <GlassBead
-          href={currentRoute() === 'help' && currentTopic() ? routeHref('help') : routeHref('')}
-          label={currentRoute() === 'help' && currentTopic() ? t('helpcenter.all') : t('nav.home')}
-          data-testid="home-link"
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6l-6 6 6 6" /></svg>
-        </GlassBead>
-        <h2 tabindex="-1" class:sr-only={currentRoute() === 'sandbox'}>{t(titleKey[currentRoute()])}</h2>
-      </div>
-    {/if}
-    <h1 class:sr-only={currentRoute() !== ''}>{t('app.name')}</h1>
-    {#if isGuest()}<p class="guest" data-testid="guest-banner">{t('guest.banner')}</p>{/if}
-  </header>
+  <PageHeader
+    context={t('app.name')}
+    place={t(placeKey())}
+    bead={headerBead()}
+    wide={currentRoute() === 'journal' && currentJournalTab() === 'city'}
+  />
 
   <!-- A profile switch rebuilds the views so none keeps the previous profile's data.
        The welcome shows its own pond on the bare canvas, so no view runs behind it
@@ -126,6 +127,7 @@
   {#if !firstRun.open && !lock.locked}
   {#key `${session.profile.id}:${currentVisit()}`}
   <main data-route={currentRoute() || 'home'} data-tab={currentRoute() === 'journal' ? currentJournalTab() : undefined}>
+    {#if isGuest()}<p class="guest" data-testid="guest-banner">{t('guest.banner')}</p>{/if}
     {#await views[currentRoute()]() then { default: View }}
       <View />
     {/await}
@@ -179,67 +181,28 @@
     opacity: 0;
     transition: opacity var(--dur-base) var(--ease-out);
   }
-  header,
+  /* The content scrolls between the fixed header and Misty's row, never under them at rest. */
   main {
-    padding: var(--space);
-  }
-  header.compact {
-    padding-bottom: 0;
-  }
-  .sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-  h1 {
-    margin: 0;
-    font-size: var(--fs-0);
-    font-weight: 650;
-    color: var(--text-dim);
-    letter-spacing: -0.02em;
-  }
-  /* The page header: back bead and title in one row, clear of the menu bead at the right. */
-  .bar {
-    display: flex;
-    align-items: center;
-    gap: var(--s-3);
-    padding-right: calc(var(--bead) + var(--s-3));
-  }
-  h2 {
-    margin: 0;
-    font-size: var(--fs-title);
-    font-weight: 600;
+    flex: 1;
+    padding: calc(var(--bead) + 1.75rem) var(--space) 7.5rem;
   }
   .guest {
-    margin: 0.4rem 0 0;
+    margin: 0 0 var(--s-3);
     font-size: var(--fs-0);
     color: var(--c-calm);
   }
-  h2:focus {
-    outline: none;
-  }
-  main {
-    flex: 1;
-    /* Room for the docked drop below the content. */
-    padding-bottom: 9rem;
-  }
-  /* Home's city takes the room left between its prompt and the drop. */
+  /* Home stacks its parts; the drops centre their own column. */
   main[data-route='home'] {
     display: flex;
     flex-direction: column;
   }
   /* Desktop: flows sit in a centred column, the city map uses the full width. */
   @media (min-width: 900px) {
-    header,
     main {
       width: 100%;
       max-width: 48rem;
       margin-inline: auto;
     }
-    .ui:has(main[data-tab='city']) header,
     main[data-tab='city'] {
       max-width: 80rem;
     }

@@ -22,7 +22,7 @@
   import FinderSheet from './FinderSheet.svelte';
   import { boundaryUi } from './boundary-state.svelte';
 
-  /** Glass beads in Misty's row on home: the search and the filter, docked above it, and help. */
+  /** Glass beads in Misty's row on every route: the search and the filter, docked above it, and help. */
   const BEADS = [
     { id: 'search', key: 'composer.search.label', icon: 'M10.5 10.5m-6 0a6 6 0 1 0 12 0a6 6 0 1 0-12 0M15 15l5 5' },
     { id: 'filter', key: 'home.bead.filter', icon: 'M4 6h16M7 12h10M10 18h4' },
@@ -31,8 +31,6 @@
 
   /** Finger travel before a press becomes a drag. */
   const DRAG_SLOP = 8;
-  /** Gap between the menu drop and the screen edge, CSS px. */
-  const MENU_INSET = 8;
 
   /**
    * The screen Misty lives on: the layout width and the small viewport
@@ -72,15 +70,13 @@
   const eyes = $derived(eyeOffset(pointer.x - x, pointer.y - y, radius * 0.1));
   const beads = $derived(beadPoints(dockPoint(vw, vh, radius, safe), radius, vw, safe));
   const onHome = $derived(currentRoute() === '');
-  /** The menu bead sits in Misty's row on home, top right on every other page. */
-  const menuAt = $derived(
-    onHome ? beads.menu : { x: vw - safe.right - MENU_INSET - BEAD / 2, y: safe.top + MENU_INSET + BEAD / 2 },
-  );
 
   function bead(id: (typeof BEADS)[number]['id']): void {
     closeMenu();
-    if (id === 'help') openRoute('help');
-    else toggleFinder(id);
+    if (id === 'help') return openRoute('help');
+    // The finder lives on home: from another route the bead goes there with it open.
+    if (!onHome) openRoute('');
+    toggleFinder(id);
   }
 
   // The finder belongs to home.
@@ -323,12 +319,12 @@
 <div class="dock">
   <!-- The composer has its own controls: the menu steps aside while it is open. -->
   {#if !composer.open}
-    <div class="corner" style:left="{menuAt.x - BEAD / 2}px" style:top="{menuAt.y - BEAD / 2}px">
+    <div class="corner" style:left="{beads.menu.x - BEAD / 2}px" style:top="{beads.menu.y - BEAD / 2}px">
       <MenuDrop bind:el={menuButton} expanded={dock.open} controls="menu-drawer" onclick={toggleMenu} />
     </div>
   {/if}
 
-  {#if !composer.open && onHome}
+  {#if !composer.open}
     {#each BEADS as b (b.id)}
       <div class="corner" style:left="{beads[b.id].x - BEAD / 2}px" style:top="{beads[b.id].y - BEAD / 2}px">
         <GlassBead
@@ -382,7 +378,7 @@
 
   {#if dock.open && !composer.open}
     <MenuDrawer
-      origin={{ top: menuAt.y, right: vw - menuAt.x }}
+      origin={{ top: beads.menu.y, right: vw - beads.menu.x }}
       onclose={closeMenu}
       onwhatnow={() => void openWhatNow()}
     />

@@ -15,12 +15,13 @@ corner on desktop and drifted away from the owner's original idea; logging was o
   first run lets him gather in the middle and settle at the bottom by himself (no
   "drag me to a corner" step).
 - Home is for **logging a feeling at once** (owner, 2026-12-16): the question "Ako sa
-  cítiš?" (26 px) with one short line, the five basic feeling drops (joy, sadness,
-  fear, anger, disgust; later the profile's usual ones) in a 3 + 2 cluster, 76 px with
-  14 px labels, each logged with one tap, and "Iný pocit alebo záznam" opening the
-  composer. A small wordmark top left; no header text. My city is not on home: it lives
-  in the journal (Mesto tab) and Menu > my overview. Why: home is the fastest path to
-  an entry; the city is a place to visit, not a header.
+  cítiš?" is home's place in the page header (Page frame below); the page starts with
+  the five basic feeling drops (joy, sadness, fear, anger, disgust; later the profile's
+  usual ones) in a 3 + 2 cluster, 76 px with 14 px labels, each logged with one tap,
+  and "Iný pocit alebo záznam" opening the composer, centred horizontally on every
+  width; the desired direction is a small line under them. My city is not on home: it
+  lives in the journal (Mesto tab) and Menu > my overview. Why: home is the fastest
+  path to an entry; the city is a place to visit, not a header.
 - The drops are alive, very gently, each family its own way: joy hops (squash, 9 px,
   about every 5 s), sadness spills (a 7 s widen and sink), disgust shudders (a short
   5 degree shake about every 8 s), anger broods (a 4.6 s darkening and press), fear
@@ -30,8 +31,10 @@ corner on desktop and drifted away from the owner's original idea; logging was o
 - Until Misty is first tapped, a thin ring leaves his rim and only grows outward
   (to 1.45 times, every 3.2 s, fading); nothing is drawn under or inside him.
 - Light, always visible access to **help** (`?`), the **filter** and the **search** of
-  feelings: three 44 px glass beads in one row with Misty, two left of him (search,
-  filter), one right (help). Search and filter never open the composer and never cover
+  feelings: glass beads in one row with Misty, two left of him (search, filter), two
+  right (help, menu), on every route but the lab. The row spreads with the width: its
+  phone spacing at 390 px, linearly to 1.8 times at 900 px and wider. From another
+  route search and filter go home with their sheet open. Search and filter never open the composer and never cover
   the top: each bead toggles (pressed while open) a floating glass sheet docked right
   above the bead row, and the drops above it react so the feelings stay visible. The
   filter sheet holds the chips (they combine with AND) and a count line with a clear
@@ -40,13 +43,24 @@ corner on desktop and drifted away from the owner's original idea; logging was o
   the on-screen keyboard; the feelings it finds appear above as drops with their
   family name under the label. A tapped matching drop opens the composer with it
   marked. The sheet closes with its bead, Escape or a tap outside. The composer keeps
-  its own search panel (questions and filter). The menu is a glass drop, top right
-  (Menu below).
+  its own search panel (questions and filter). The menu is a glass drop at the right
+  end of the row (Menu below).
 - The children's drops, talk requests and help calls stay on home, compact, above the drops.
+
+## Page frame
+
+Every route but the lab has the same frame (owner, 2026-12-17): one header fixed at
+the top, Misty's bead row at the bottom, the content scrolling between them. The
+header holds, at the left, a glass bead - on home the wave of the app's logo (a link
+home), elsewhere the way back - and one line `<context> – <place>` in the display font
+(Bricolage Grotesque, bundled) at the title size. The context is FeelTuner (a profile's
+own pages may name the profile); the place is home's question or the route's title.
+Nothing else sits in the header, and its band is clear, not darkened. Why: pages
+placed their own header and dock, home sat off-centre and the wordmark was bland.
 
 ## Menu
 
-A refractive glass droplet top right stretches into a frosted drawer from the right.
+A refractive glass droplet at the right end of Misty's row stretches into a frosted drawer.
 It holds what people expect in a journal app, grouped: the profile (switch, lock,
 guest), record (new entry, rate the day), my overview (journal, patterns, city,
 collection), close people, help me (find a feeling, what now, sandbox), settings by

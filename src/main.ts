@@ -1,4 +1,5 @@
 import '@fontsource-variable/inter';
+import '@fontsource-variable/bricolage-grotesque';
 import './app/theme.css';
 import { mount } from 'svelte';
 import App from './app/App.svelte';

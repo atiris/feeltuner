@@ -95,7 +95,8 @@
     flex-direction: column;
     align-items: center;
     gap: 0.6rem;
-    margin-top: 1.4rem;
+    width: 100%;
+    margin: 1.4rem auto 0;
     max-width: 30rem;
   }
   .error {
@@ -109,7 +110,7 @@
     padding: 0;
     display: grid;
     grid-template-columns: repeat(6, 1fr);
-    gap: 0.4rem 0;
+    gap: 0.9rem 0;
     width: 100%;
   }
   li {

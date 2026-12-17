@@ -1,6 +1,6 @@
 import { expect, test } from './fixtures';
 
-test('Misty rests centred, the menu drop top right opens the grouped drawer, a drag springs back', async ({ page }) => {
+test('Misty rests centred, the menu drop at the row end opens the grouped drawer, a drag springs back', async ({ page }) => {
   const errors: string[] = [];
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   page.on('pageerror', (e) => errors.push(e.message));
@@ -87,8 +87,27 @@ test('the beads in Misty\'s row open search, filter and help', async ({ page }) 
   const [search, filter, help, menu] = centres as [number, number, number, number];
   expect(Math.abs(mid - search - (menu - mid))).toBeLessThan(2);
   expect(Math.abs(mid - filter - (help - mid))).toBeLessThan(2);
-  expect(Math.abs(filter - search - 60)).toBeLessThan(2);
-  expect(Math.abs(menu - help - 60)).toBeLessThan(2);
+  // One clear room edge to edge, bead to bead and Misty's rim (radius 40, his button is
+  // wider) to the nearest bead; 14 px at 390, 1.8 times from 900 px.
+  const width = page.viewportSize()!.width;
+  const room = 14 * (1 + 0.8 * Math.min(Math.max((width - 390) / 510, 0), 1));
+  expect(Math.abs(filter - search - 48 - room)).toBeLessThan(2);
+  expect(Math.abs(menu - help - 48 - room)).toBeLessThan(2);
+  expect(Math.abs(help - 24 - (mid + 40) - room)).toBeLessThan(2);
+
+  // Every other route keeps the same header place and the same row.
+  // The bead and the line's start; the place's own length changes only the line's end.
+  const lead = async (): Promise<number[]> => {
+    const bead = (await page.locator('header .bead').boundingBox())!;
+    const line = (await page.getByRole('heading', { level: 1 }).boundingBox())!;
+    return [bead.x, bead.y, bead.width, line.x];
+  };
+  const header = await lead();
+  await page.goto('/#/settings');
+  expect(await lead()).toEqual(header);
+  const searchThere = (await page.getByRole('button', { name: 'Find a feeling', exact: true }).boundingBox())!;
+  expect(Math.abs(searchThere.x + searchThere.width / 2 - search)).toBeLessThan(2);
+  await page.goto('/');
 
   await page.getByRole('button', { name: 'Filter feelings' }).click();
   const dialog = page.getByRole('dialog', { name: 'New entry' });

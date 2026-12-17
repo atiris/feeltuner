@@ -30,6 +30,8 @@
 
   /* Type scale: one variable font, fluid steps */
   --font: 'Inter Variable', system-ui, sans-serif;
+  /* The page header line only (bundled, no runtime fetch) */
+  --font-display: 'Bricolage Grotesque Variable', var(--font);
   --fs-0: 1rem;
   --fs-1: clamp(1rem, 0.96rem + 0.2vw, 1.1rem);
   --fs-2: clamp(1.25rem, 1.15rem + 0.5vw, 1.5rem);

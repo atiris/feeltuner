@@ -7,7 +7,8 @@ import {
   rubberBand,
   beadPoints,
   BEAD,
-  BEAD_GAP,
+  beadSpread,
+  BEAD_SPACE,
 } from './dock-math';
 
 const NO_INSETS = { top: 0, right: 0, bottom: 0, left: 0 };
@@ -18,20 +19,33 @@ describe('dock', () => {
     expect(dockPoint(390, 844, 32, { ...NO_INSETS, bottom: 20, left: 10, right: 30 })).toEqual({ x: 185, y: 776 });
   });
 
-  it.each([360, 390, 1440])('keeps the four beads mirrored in his row, on screen and 60 px apart at %i px', (vw) => {
-    const radius = 50;
+  it('spreads the bead row with the width: 1 up to 390 px, 1.8 from 900 px, linear between', () => {
+    expect(beadSpread(320)).toBe(1);
+    expect(beadSpread(390)).toBe(1);
+    expect(beadSpread(645)).toBeCloseTo(1.4);
+    expect(beadSpread(900)).toBeCloseTo(1.8);
+    expect(beadSpread(1440)).toBeCloseTo(1.8);
+  });
+
+  it.each([
+    [320, 6],
+    [390, BEAD_SPACE],
+    [1440, BEAD_SPACE * 1.8],
+  ])('keeps the four beads mirrored in his row, on screen, the same room edge to edge at %i px', (vw, room) => {
+    const radius = 40;
     const dock = dockPoint(vw, 844, radius, NO_INSETS);
     const { search, filter, help, menu } = beadPoints(dock, radius, vw, NO_INSETS);
     expect(dock.x - search.x).toBeCloseTo(menu.x - dock.x);
     expect(dock.x - filter.x).toBeCloseTo(help.x - dock.x);
-    expect(filter.x - search.x).toBe(BEAD_GAP);
-    expect(menu.x - help.x).toBe(BEAD_GAP);
+    // Bead to bead and Misty's rim to the nearest bead: one clear room.
+    expect(filter.x - search.x - BEAD).toBeCloseTo(room);
+    expect(menu.x - help.x - BEAD).toBeCloseTo(room);
+    expect(help.x - BEAD / 2 - (dock.x + radius)).toBeCloseTo(room);
     for (const b of [search, filter, help, menu]) {
       expect(b.y).toBe(dock.y);
       expect(b.x - BEAD / 2).toBeGreaterThanOrEqual(0);
       expect(b.x + BEAD / 2).toBeLessThanOrEqual(vw);
     }
-    expect(help.x - dock.x).toBeGreaterThanOrEqual(radius + BEAD / 2);
   });
 
   it('keeps a dragged drop on screen', () => {
