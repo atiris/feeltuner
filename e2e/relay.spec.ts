@@ -2,7 +2,7 @@ import { spawn, type ChildProcess } from 'node:child_process';
 import { existsSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { expect, gotoSettings, logFeeling, test, type Page } from './fixtures';
+import { confirmWipe, expect, gotoSettings, logFeeling, test, type Page } from './fixtures';
 
 // The relay is the private sibling repository; without it (or its .env) this spec skips.
 const SERVER = resolve('..', 'feeltuner-server');
@@ -263,8 +263,7 @@ test('the backup goes to the relay under a login name, and a wiped phone restore
 
   await page.getByTestId('wipe').click();
   await page.removeLocatorHandler(page.getByTestId('firstrun-skip'));
-  await page.getByTestId('wipe-confirm').click();
-  await page.waitForURL(/#\/?$/);
+  await confirmWipe(page);
 
   const welcome = page.getByRole('dialog', { name: 'Welcome' });
   await welcome.getByTestId('misty-continue').click();

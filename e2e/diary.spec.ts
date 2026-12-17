@@ -41,11 +41,6 @@ function fakeLocalSpeech(): void {
   delete (window as { webkitSpeechRecognition?: unknown }).webkitSpeechRecognition;
 }
 
-function noSpeech(): void {
-  delete (window as { SpeechRecognition?: unknown }).SpeechRecognition;
-  delete (window as { webkitSpeechRecognition?: unknown }).webkitSpeechRecognition;
-}
-
 test('a diary page is sealed, survives a lock, is found by a word, and takes on-device dictation', async ({ page }) => {
   const errors: string[] = [];
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
@@ -97,7 +92,6 @@ test('a diary page is sealed, survives a lock, is found by a word, and takes on-
 });
 
 test('without on-device speech recognition the diary shows no mic, only the keyboard hint', async ({ page }) => {
-  await page.addInitScript(noSpeech);
   await page.goto('/#/');
   await page.getByRole('button', { name: 'Misty' }).click();
   await page.getByRole('dialog', { name: 'New entry' }).locator('[data-kind="diary"]').click();

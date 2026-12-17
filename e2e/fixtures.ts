@@ -14,6 +14,11 @@ export async function openFolds(page: Page): Promise<void> {
   await page.locator('details.fold').evaluateAll((all) => all.forEach((d) => ((d as HTMLDetailsElement).open = true)));
 }
 
+/** Confirms the open wipe and waits for the reload it ends with (the hash changes first). */
+export async function confirmWipe(page: Page): Promise<void> {
+  await Promise.all([page.waitForEvent('load'), page.getByTestId('wipe-confirm').click()]);
+}
+
 /** Opens the profile page with every row expanded. */
 export async function gotoMe(page: Page): Promise<void> {
   await page.goto('/#/me');
@@ -63,6 +68,13 @@ export async function logFeeling(page: Page, concept: keyof typeof FEELING_PATH 
 /** Every spec but the first-run one skips the welcome overlay when it appears. */
 export const test = base.extend({
   page: async ({ page }, use) => {
+    // The bundled Chromium's renderer crashes on the static SpeechRecognition.available() the
+    // dictation check calls, so pages start without speech recognition; a spec that needs it
+    // installs its own fake.
+    await page.addInitScript(() => {
+      delete (window as { SpeechRecognition?: unknown }).SpeechRecognition;
+      delete (window as { webkitSpeechRecognition?: unknown }).webkitSpeechRecognition;
+    });
     await page.addLocatorHandler(page.getByTestId('firstrun-skip'), (skip) => skip.click());
     await use(page);
   },

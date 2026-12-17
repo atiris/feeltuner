@@ -43,14 +43,18 @@ Rerun on 0cda6dc: 27 failed (relay, hardening, journal, smoke sk already green).
       spec conflict -> backlog). whole.spec expects the header h1 `FeelTuner – Journal`.
       day-anchors, field, way-out, whole, smoke now pass.
 - [x] Relay helper line 42: already green on 0cda6dc.
-- [ ] Parking focus: App now skips the h1 focus when the view focused a field in `main`,
-      but park:15 still fails (input not focused) - check the order (view mounts after the
-      tick?) in the MCP.
-- [ ] Trajectory mobile still fails at the pour (line 11) and desired desktop at the
-      confirm (line 49) - trace them again after the toast/static fixes.
-- [ ] Parking crash: reproduce in the Playwright MCP at 390x844, fix the cause in the app.
-- [ ] Storage: reload and navigation races after the restore; fix app or wait correctly.
-- [ ] Rerun the touched specs (`npx playwright test <specs>`), note what still fails.
+- [x] Parking crash and focus: the bundled Chromium's renderer crashes on the static
+      `SpeechRecognition.available()` (a bare `page.evaluate` of it crashes too), which the
+      park view's dictation check calls on mount - a browser bug, not the app. The `page`
+      fixture now removes speech recognition by an init script; the diary spec installs its
+      own fake after it (its `noSpeech` helper is gone). park:15 focus passes with it.
+- [x] Trajectory mobile and desired desktop: green on rerun after the toast/static fixes.
+- [x] Storage: the wipe sets `location.hash = ''` and then reloads, so `waitForURL(/#\/?$/)`
+      resolved before the reload - fixture `confirmWipe` waits for the `load` event (used in
+      storage, relay and whole). storage:101 "reloaded" with `gotoSettings` to the URL it was
+      already on (a same-document no-op): now `page.reload()` + `openFolds`. App unchanged.
+- [x] Rerun the touched specs: parking, diary, trajectory, desired, storage, whole, relay
+      all green on both projects.
 
 ### Step 2 - The rest
 - [ ] Composer, settings and journal failures still open after step 1, by the rule above.

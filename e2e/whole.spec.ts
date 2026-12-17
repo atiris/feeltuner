@@ -1,4 +1,4 @@
-import { expect, gotoSettings, logFeeling, test } from './fixtures';
+import { confirmWipe, expect, gotoSettings, logFeeling, test } from './fixtures';
 
 test('home link and titles, last backup line, delete everything returns to the first run', async ({ page }) => {
   const errors: string[] = [];
@@ -24,9 +24,8 @@ test('home link and titles, last backup line, delete everything returns to the f
   await expect(page.getByTestId('data-last')).toContainText('Last backup:');
 
   await page.getByTestId('wipe').click();
-  await page.getByTestId('wipe-confirm').click();
   // The page reloads into the first run, which the fixture skips by itself.
-  await page.waitForURL(/#\/?$/);
+  await confirmWipe(page);
   await page.goto('/#/journal');
   await expect(page.locator('.row[data-entry]')).toHaveCount(0);
   expect(errors).toEqual([]);

@@ -1,4 +1,4 @@
-import { expect, gotoMe, gotoSettings, logFeeling, test, type Page } from './fixtures';
+import { confirmWipe, expect, gotoMe, gotoSettings, logFeeling, openFolds, test, type Page } from './fixtures';
 
 test('the backup goes to own storage, and a wiped phone restores it on first run', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -20,8 +20,7 @@ test('the backup goes to own storage, and a wiped phone restores it on first run
   expect(JSON.parse(cloud).files['feeltuner-backup']).toBeTruthy();
   await page.getByTestId('wipe').click();
   await page.removeLocatorHandler(page.getByTestId('firstrun-skip'));
-  await page.getByTestId('wipe-confirm').click();
-  await page.waitForURL(/#\/?$/);
+  await confirmWipe(page);
   await page.evaluate(([k, v]) => localStorage.setItem(k!, v!), [key, cloud]);
   await page.reload();
 
@@ -81,8 +80,7 @@ test('pairings survive a wipe and a restore: a state the partner sealed before s
   const cloud = await a.evaluate((k) => localStorage.getItem(k)!, key);
   await a.getByTestId('wipe').click();
   await a.removeLocatorHandler(a.getByTestId('firstrun-skip'));
-  await a.getByTestId('wipe-confirm').click();
-  await a.waitForURL(/#\/?$/);
+  await confirmWipe(a);
   await a.evaluate(([k, v]) => localStorage.setItem(k!, v!), [key, cloud]);
   await a.reload();
   await a.getByTestId('storage-password').fill('misty-pond-42');
@@ -117,7 +115,8 @@ test('the owner connects own storage, sees the account and disconnects', async (
     const key = 'feeltuner.fakeStorage.dropbox';
     localStorage.setItem(key, JSON.stringify({ ...JSON.parse(localStorage.getItem(key)!), expired: true }));
   });
-  await gotoSettings(page);
+  await page.reload();
+  await openFolds(page);
   await expect(page.getByTestId('storage-tap')).toBeVisible();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await page.getByTestId('storage-tap').getByRole('button').click();
