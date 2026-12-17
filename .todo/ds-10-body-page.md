@@ -95,7 +95,7 @@ Decided in Step 1 (layout A, artifact section "Body page (ds-10)"):
       Done: both figures use the same arms-down outline; neighbour band via elementFromPoint rays; visual check follows with the page.
 - [x] `ChoicePanel`: option `group` (own caps header, no duplicates), `before` snippet
       (the strength Scale), secondary action ("Odstrániť miesto").
-- [ ] Route `#/body` (`ROUTES`, `views`, `titleKey` `new.title.body`), `BodyPage.svelte`
+- [ ] (ChipGroup is already generic: `title`, `labelOf`.) Route `#/body` (`ROUTES`, `views`, `titleKey` `new.title.body`), `BodyPage.svelte`
       (figure, marks list, energy, sleep quality, sleep hours, states ChipGroups, note,
       Save -> `logBody`, then `history.back()` or home); home button, menu entry and the
       composer's `body` kind (`chooseKind`, `syncComposerRoute` for `#/new/body`) open it;

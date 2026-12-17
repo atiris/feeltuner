@@ -1,5 +1,4 @@
-<script lang="ts">
-  import type { FilterId } from '../domain/filter';
+<script lang="ts" generics="T extends string">
   import { t, type MessageKey } from './i18n.svelte';
 
   /**
@@ -10,22 +9,25 @@
   interface Props {
     /** The group's id, its label key `composer.filter.<id>`. */
     id: string;
-    options: readonly FilterId[];
-    chosen: readonly FilterId[];
-    ontoggle: (id: FilterId) => void;
+    options: readonly T[];
+    chosen: readonly T[];
+    ontoggle: (id: T) => void;
     /** The locale key of a hint line under the band. */
     hint?: MessageKey;
+    /** The group's name and the chips' names when they are not filters (`composer.filter.<id>`). */
+    title?: string;
+    labelOf?: (id: T) => string;
   }
-  let { id, options, chosen, ontoggle, hint }: Props = $props();
+  let { id, options, chosen, ontoggle, hint, title, labelOf }: Props = $props();
 
   const msg = (key: string): string => t(key as MessageKey);
 </script>
 
 <div class="group">
-  <div class="band" role="group" aria-label={msg(`composer.filter.${id}`)} data-group={id}>
+  <div class="band" role="group" aria-label={title ?? msg(`composer.filter.${id}`)} data-group={id}>
     {#each options as o (o)}
       <button type="button" class="chip" data-filter={o} aria-pressed={chosen.includes(o)} onclick={() => ontoggle(o)}>
-        {msg(`composer.filter.${o}`)}
+        {labelOf ? labelOf(o) : msg(`composer.filter.${o}`)}
       </button>
     {/each}
   </div>
