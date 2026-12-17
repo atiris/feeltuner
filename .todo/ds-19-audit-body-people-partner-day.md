@@ -9,8 +9,9 @@ artifact when the queue is done. Spec: `.specify/design-rules.md` (the manual, i
 Depends on: ds-18-audit-journal-stats-city.md
 
 ## Decisions
-- First invoke the Skill tool with skill `design`; if no such skill is listed, call the
-  `claude-artifacts` `guide` with intent `design` and follow it.
+- Design work goes through the `claude-artifacts` MCP: `guide` with intent `design`, then
+  follow its answer (the Design canvas type; the manual's artifact uses the Design System
+  type). The `design` skill cannot be invoked by a session (`disable-model-invocation`).
 - Scope: `#/body`, people records and people management tree, partner and intimate records, day rating, diary sheet, boundary now.
 - Start the dev server; walk the scope with the Playwright MCP at 390x844, then
   1440x900, as a real user with fictional data (snapshots as text first; screenshots

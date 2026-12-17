@@ -9,8 +9,9 @@ and a note; saving creates a body record in the journal - one clear page. Spec:
 Depends on: ds-09-filter-groups.md
 
 ## Decisions
-- First invoke the Skill tool with skill `design`; if no such skill is listed, call the
-  `claude-artifacts` `guide` with intent `design` and follow it.
+- Design work goes through the `claude-artifacts` MCP: `guide` with intent `design`, then
+  follow its answer (the Design canvas type; the manual's artifact uses the Design System
+  type). The `design` skill cannot be invoked by a session (`disable-model-invocation`).
 - The prototype is outside the repo: its root `index.html` is the latest of v01-v04
   (read it and `preview.png`). Copy only the chosen figure (SVG) into
   `src/assets/body/`; its code is rewritten in the app's components, not pasted.

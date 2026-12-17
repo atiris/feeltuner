@@ -225,6 +225,6 @@ artifact). Where each sentence of the request landed:
 - the design plan chain with fix plans and artifacts -> ds-05, ds-10, ds-16..ds-21
   (design-fix-1..6 written by the audits); README with scenarios and articles -> ds-15;
   Misty tap -> `/new` with the page header -> ds-04
-- Nothing dropped. The `design` skill is not listed in this session's skills, so every
-  design step falls back to the `claude-artifacts` `guide` (intent `design`) when it is
-  missing.
+- Nothing dropped. The `design` skill has `disable-model-invocation` (tried 2026-12-17),
+  so every design step uses the `claude-artifacts` `guide` (intent `design`) directly
+  (Design and Design System types, both creatable).

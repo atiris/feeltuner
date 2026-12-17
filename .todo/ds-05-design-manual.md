@@ -9,8 +9,9 @@ wants to review the design afterwards as an artifact. Spec: `.specify/design-rul
 Depends on: ds-04-new-route.md
 
 ## Decisions
-- First invoke the Skill tool with skill `design`; if no such skill is listed, call the
-  `claude-artifacts` `guide` with intent `design` and follow it.
+- Design work goes through the `claude-artifacts` MCP: `guide` with intent `design`, then
+  follow its answer (the Design canvas type; the manual's artifact uses the Design System
+  type). The `design` skill cannot be invoked by a session (`disable-model-invocation`).
 - Inventory first: every control kind in `src/app` (choices, ranges, ratings, chips,
   tabs, buttons, sheets, cards, inputs, toggles), where each is used, which recipe it
   breaks. List it in the manual's appendix `.specify/design-rules.md` `## Inventory`

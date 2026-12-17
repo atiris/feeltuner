@@ -9,8 +9,9 @@ artifact when the queue is done. Spec: `.specify/design-rules.md` (the manual, i
 Depends on: ds-16-audit-whole-app.md
 
 ## Decisions
-- First invoke the Skill tool with skill `design`; if no such skill is listed, call the
-  `claude-artifacts` `guide` with intent `design` and follow it.
+- Design work goes through the `claude-artifacts` MCP: `guide` with intent `design`, then
+  follow its answer (the Design canvas type; the manual's artifact uses the Design System
+  type). The `design` skill cannot be invoked by a session (`disable-model-invocation`).
 - Scope: home (drops, family animations, body entry, desired line, children drops), Misty's row and footer band, finder search and filter sheets, menu drawer, the composer on `#/new` (talk position, picker, mixer, record type row, after-log, reward).
 - Start the dev server; walk the scope with the Playwright MCP at 390x844, then
   1440x900, as a real user with fictional data (snapshots as text first; screenshots

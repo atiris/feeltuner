@@ -9,8 +9,9 @@ artifact when the queue is done. Spec: `.specify/design-rules.md` (the manual, i
 Depends on: ds-15-readme.md
 
 ## Decisions
-- First invoke the Skill tool with skill `design`; if no such skill is listed, call the
-  `claude-artifacts` `guide` with intent `design` and follow it.
+- Design work goes through the `claude-artifacts` MCP: `guide` with intent `design`, then
+  follow its answer (the Design canvas type; the manual's artifact uses the Design System
+  type). The `design` skill cannot be invoked by a session (`disable-model-invocation`).
 - Scope: every route once (home, `#/new`, journal + tabs, body, people, partner, day, diary, park, compass, collection, articles, talk, settings, profiles, help, `#/design`), looking for cross-cutting breaks: tokens, radii, type scale, header/footer band, widths and left edges, spacing rhythm, focus rings, hover, empty and error states. Small visual defects the owner noticed earlier (underlined tabs, misaligned back bead) are the kind to hunt.
 - Start the dev server; walk the scope with the Playwright MCP at 390x844, then
   1440x900, as a real user with fictional data (snapshots as text first; screenshots
