@@ -35,6 +35,39 @@ Design artifact: https://claude.ai/artifact/MA5BEppr2cwpuo3UwqGTNc
 - Defects outside the scope: one backlog line (search first).
 
 ### Step 1 - Audit, manual, fix plan, artifact [opus] [design]
+Progress (session 1, 2026-12-17): the dev server already ran on `127.0.0.1:5173`;
+`.playwright-mcp/seed3.js` (run with `browser_run_code_unsafe` `filename`) skips the
+first run and seeds 90 days of fictional mind records (storm -> lowlands -> harbor),
+five day ratings with an anchor, wins and gratitude, and one body record. Computed
+styles: define `window.m3` by `browser_evaluate` as in `.playwright-mcp/m3.js` (the
+run-code sandbox has no `require`). Screenshot `.playwright-mcp/a3-journal-390.png`.
+The artifact is made from a type: `list_files`, then edit/add `project/Audit3.dc.html`
+and `project/canvas.json` (pattern: `project/Audit2.dc.html`, a findings table, a
+section note `audit3` below `audit2` at y 12380). Journal entries at 390x844 so far:
+- Tabs (`.seg`), tab thumb, search field 48 and the filter chip 40 match the manual.
+- (a) `JournalEntries` `.day h3` dates 16.14 px (`--fs-0`) dim -> 13 px caps section label.
+- (a) `.journal` `max-width: 44rem` -> the page column (`--page-w`), no own column.
+- (a) The timeline `ul` has `padding-left 0.6rem` + a 1 px line, so rows start at x 27,
+  11 px off the column's left edge; rows are own cards (glass 0.09, no border, radius 20,
+  rem padding 6.5/9.7) -> decide: one `Card` per day with 48+ px rows and hairline
+  separators (manual Card: "a list inside a card uses rows with hairline separators"),
+  the date as the caps label above it; rejected: a glass row per record (Inventory "Own cards").
+- (a) `.remove` "x" glyph 21 px, own 44 px round button, only on day/body rows (mind rows
+  have none) -> check whether the opened day/body record offers delete; if so remove the
+  row x (one place to delete), else a `GlassBead` 48.
+- (a) "Pridať dôležitú udalosť" is a 40 px chip used as an action -> `.btn` secondary 48.
+- (a) Search field has no search icon and no clear bead -> the manual's search pill.
+- (a/c) Day and body rows show an outlined text badge "Deň" / "Telo" (`.badge`,
+  16.14 px, border 0.34) in the 52 px well where mind rows show a drop: a badge look the
+  manual lacks -> decide: a neutral 22 px stroke icon in a glass bead look (not a
+  control: no hover) or the record-type bead icon the composer uses (preferred: same icon
+  as `#/new`'s record type row, learned once).
+- The body row's title is the metrics line (bold, wraps to two lines) -> title "Telo"
+  / "Body" 15/600, the metrics as the 13 meta line.
+Rest: anchors shelf (`AnchorShelf`, summary 44 tall), private list (`PrivateRecords`),
+search/filters open, entry sheet (`EntrySheet`), stats tab, city tab (district sheet),
+what-now (`WhatNow`) and support cards (`SupportCards`), then all at 1440x900; then
+`design-rules.md`, `design-fix-3.md` (split in two if over 80 lines) and the artifact.
 - [ ] Walk and compare; findings sorted into fix items and manual changes.
 - [ ] `design-rules.md` updated (if needed); `design-fix-3.md` written and queued.
 - [ ] Artifact section published.
