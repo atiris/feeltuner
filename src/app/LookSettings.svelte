@@ -1,7 +1,8 @@
 <script lang="ts">
   import DropDot from './DropDot.svelte';
-  import { t } from './i18n.svelte';
-  import LanguagePicker from './LanguagePicker.svelte';
+  import { langSetting, t } from './i18n.svelte';
+  import ChoicePanel from './ChoicePanel.svelte';
+  import { languageOptions, languageSummary, pickLanguage } from './language-choice';
   import LiquidToggle from './LiquidToggle.svelte';
   import { featureOn } from './profile-state.svelte';
   import { session } from './session.svelte';
@@ -14,7 +15,7 @@
 <section class="block glass-card" data-testid="look-settings" aria-labelledby="look-title">
   <h3 id="look-title"><DropDot concepts={['joy']} size={16} />{t('settings.look')}</h3>
 
-  <LanguagePicker />
+  <ChoicePanel label={t('settings.language')} searchLabel={t('settings.language.filter')} options={languageOptions()} value={[langSetting()]} summary={languageSummary()} onconfirm={pickLanguage} testid="language-picker" />
 
   {#if session.profile.kind !== 'guest'}
     <div class="row">

@@ -111,10 +111,10 @@ test('first run on mobile settles Misty at the bottom centre, sets kid mode and 
   await expect(misty).toHaveCSS('top', `${height / 2}px`);
   await expect(welcome.getByTestId('misty-language-ask')).toHaveText('Can we talk in English?');
   await welcome.getByTestId('misty-language-change').click();
-  await page.getByRole('button', { name: 'Slovenčina' }).click();
+  await page.getByRole('option', { name: 'Slovenčina' }).first().click();
   await expect(page.getByTestId('misty-language-ask')).toHaveText('Môžeme sa rozprávať po slovensky?');
   await page.getByTestId('misty-language-change').click();
-  await page.getByRole('button', { name: 'English' }).click();
+  await page.getByRole('option', { name: 'English' }).first().click();
   // Continue sends him to the bottom centre and the welcome goes on.
   await welcome.getByTestId('misty-continue').click();
   await expect(welcome).toHaveAttribute('data-step', 'who');

@@ -10,7 +10,6 @@ header (`Depends on:`, `Parallel: yes`, `Touches:`). A plan whose Touches overla
 an earlier open plan waits, so independent plans sit early.
 
 
-- [P2] ds-06-choice-panel.md - choice panel used by the scales, body page and people circle
 - [P2] ds-07-scales.md - slider/scale/day rating family used by the body page and people circle
 - [P2] ds-08-soap-hover.md - soap-bubble rim replaces the magnetic lean
 - [P2] ds-09-filter-groups.md - poured chip groups, general-bottom order, inherited family animations

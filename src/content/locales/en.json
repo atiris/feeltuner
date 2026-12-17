@@ -3231,5 +3231,15 @@
   "design.frame.body": "The header at the top of this page and the band under Misty’s row at the bottom are the frame of every page.",
   "design.toast.show": "Show a toast",
   "design.toast.message": "Saved",
-  "design.toast.undo": "Undo"
+  "design.toast.undo": "Undo",
+  "choice.close": "Close",
+  "choice.clear": "Clear the search",
+  "choice.confirm": "Confirm",
+  "choice.preferred": "Suggested",
+  "choice.all": "All",
+  "choice.empty": "Nothing found",
+  "design.choice.ring": "Several choices with a confirm ring",
+  "design.choice.search": "Find an item",
+  "design.choice.item": "Item",
+  "design.choice.hint": "A short hint"
 }

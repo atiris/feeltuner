@@ -1,10 +1,11 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { t } from './i18n.svelte';
+  import { langSetting, t } from './i18n.svelte';
   import { currentStage, field, gfx } from './stage.svelte';
   import { readSafeInsets } from './dock-state.svelte';
   import { dockPoint, type Insets, type Point } from './dock-math';
-  import LanguagePicker from './LanguagePicker.svelte';
+  import ChoicePanel from './ChoicePanel.svelte';
+  import { languageOptions, languageSummary, pickLanguage } from './language-choice';
   import { Arrival } from './misty-arrival';
   import { stepSpring, type SpringState } from '../gfx/spring';
   import { REDUCED_MOTION } from '../gfx/tiers';
@@ -200,7 +201,7 @@
       <button type="button" class="btn" data-testid="misty-continue" onclick={goHome}>{t('firstrun.misty.go')}</button>
     </div>
   </div>
-  <LanguagePicker sheetOnly bind:open={languageOpen} />
+  <ChoicePanel raised label={t('settings.language')} searchLabel={t('settings.language.filter')} options={languageOptions()} value={[langSetting()]} onconfirm={pickLanguage} bind:open={languageOpen} />
 {/if}
 
 {#if here}

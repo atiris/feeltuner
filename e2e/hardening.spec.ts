@@ -8,7 +8,8 @@ test('language switch keeps the history and translates the views', async ({ page
 
   await page.goto('/#/settings');
   await page.getByTestId('language-picker').click();
-  await page.getByRole('button', { name: 'Slovenčina' }).click();
+  await page.getByRole('combobox').fill('slovenc');
+  await page.getByRole('option', { name: 'Slovenčina' }).click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'sk');
 
   await page.goto('/#/journal');
@@ -32,4 +33,16 @@ test('no view has a serious accessibility violation', async ({ page }) => {
     const serious = violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
     expect(serious.map((v) => `${view || 'home'}: ${v.id} (${v.nodes.length})`)).toEqual([]);
   }
+});
+
+test('the choice panel confirms several marks with the ring', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/#/design');
+  const trigger = page.getByTestId('choice-ring-demo');
+  await trigger.click();
+  await page.getByRole('option', { name: /Item 5/ }).click();
+  await page.getByRole('option', { name: /Item 7/ }).click();
+  await page.getByTestId('choice-ring').click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(trigger).toContainText('3');
 });

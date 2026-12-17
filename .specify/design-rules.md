@@ -279,7 +279,7 @@ Later plans replace these and strike them here.
   chips 2-2.6rem (`kinds/DayRecord`); digit chips 2.75rem (`Compass`); native range
   (`EntrySheet` with a growing DropDot, `City` scrubber, `SoundSettings`). -> ds-07.
 - **Choices that resize on pick**: `HomeDrops` (1.12 / 0.72), `FinderDrops` (0.82).
-- **Choice lists**: `LanguagePicker` (own trigger pill, rows radius 0.9rem) is the
+- ~~**Choice lists**: `LanguagePicker`~~ replaced by `ChoicePanel` (ds-06); it was the
   only searchable list. -> ds-06 choice panel.
 - **Tabs not on the `.seg` track**: `SearchPanel`, `WhatNow` (chip rows),
   `kinds/BodyRecord`, `kinds/PartnerRecord`, `kinds/PeopleRecord` (`.chip.step`

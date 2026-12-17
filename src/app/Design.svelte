@@ -1,11 +1,13 @@
 <script lang="ts">
-  import { t, type MessageKey } from './i18n.svelte';
+  import { langSetting, t, type MessageKey } from './i18n.svelte';
+  import type { ChoiceOption } from './choice-order';
   import GlassBead from './GlassBead.svelte';
   import DropDot from './DropDot.svelte';
   import FaceDrop from './FaceDrop.svelte';
   import DropScale from './DropScale.svelte';
   import LiquidToggle from './LiquidToggle.svelte';
-  import LanguagePicker from './LanguagePicker.svelte';
+  import ChoicePanel from './ChoicePanel.svelte';
+  import { languageOptions, languageSummary, pickLanguage } from './language-choice';
   import NeedChips from './NeedChips.svelte';
   import Sheet from './Sheet.svelte';
   import { showToast } from './toast-state.svelte';
@@ -24,6 +26,13 @@
   let toggleOff = $state(false);
   let needs = $state<string[]>(['rest']);
   let sheetOpen = $state(false);
+  const sample: ChoiceOption[] = Array.from({ length: 16 }, (_, i) => ({
+    id: `s${i}`,
+    label: `${t('design.choice.item')} ${i + 1}`,
+    hint: i % 4 === 0 ? t('design.choice.hint') : undefined,
+    preferred: i === 3 || i === 9,
+  }));
+  let picked = $state<string[]>(['s3']);
 
   /** The contents jump within the page: a plain anchor would change the route. */
   function jump(e: MouseEvent, s: string): void {
@@ -88,7 +97,18 @@
 
   <section id="design-choice" class="glass-card" aria-labelledby="h-choice">
     <h3 id="h-choice">{title('choice')}</h3>
-    <LanguagePicker />
+    <ChoicePanel label={t('settings.language')} searchLabel={t('settings.language.filter')} options={languageOptions()} value={[langSetting()]} summary={languageSummary()} onconfirm={pickLanguage} />
+    <ChoicePanel
+      label={t('design.choice.ring')}
+      searchLabel={t('design.choice.search')}
+      options={sample}
+      value={picked}
+      mode="ring"
+      multiple
+      summary={`${picked.length}`}
+      onconfirm={(ids) => (picked = ids)}
+      testid="choice-ring-demo"
+    />
   </section>
 
   <section id="design-scale" class="glass-card" aria-labelledby="h-scale">

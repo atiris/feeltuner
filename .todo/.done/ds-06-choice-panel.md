@@ -28,11 +28,15 @@ Depends on: ds-05-design-manual.md
 - Add the component to `#/design`.
 
 ### Step 1 - Component and rollout
-- [ ] Component, helper and test, catalogue entry.
-- [ ] Every inventory use replaced, old components gone.
-- [ ] Playwright MCP 390x844 (keyboard: emulate a smaller visual viewport and check the
+- [x] Component, helper and test, catalogue entry.
+- [x] Every inventory use replaced, old components gone. (The language picker was the only list in the inventory; "automatic" is a `pinned` option, listed first and not repeated. `LanguagePicker` is deleted; `language-choice.ts` only feeds the panel the language data.)
+- [x] Playwright MCP 390x844 (keyboard: emulate a smaller visual viewport and check the
       panel shortens) and 1440x900.
 
 ## Finish
 `npm run check`, `npm test`, `npm run e2e`, `git diff --check`; commit with hooks,
 push, move to `.todo/.done/`.
+
+## Done - 2026-12-17
+
+Shipped `ChoicePanel` (tap and ring modes, search, preferred + collated order, `visualViewport` follow), `choice-order.ts` with a test, a catalogue entry with a ring demo; the language picker (settings, welcome, catalogue) now uses it and `LanguagePicker` is gone. It was the only list in the manual inventory, so no other use was replaced; later plans (body page, people circle) adopt the panel for their lists. Keyboard check at 390x844 used a resized window (the panel shortened, search and 3+ rows visible); a real on-screen keyboard was not exercised.

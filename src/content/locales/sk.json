@@ -3231,5 +3231,15 @@
   "design.frame.body": "Hlavička hore na tejto stránke a pás pod Mistyho radom dole sú rámom každej stránky.",
   "design.toast.show": "Ukázať krátku správu",
   "design.toast.message": "Uložené",
-  "design.toast.undo": "Späť"
+  "design.toast.undo": "Späť",
+  "choice.close": "Zavrieť",
+  "choice.clear": "Vymazať hľadanie",
+  "choice.confirm": "Potvrdiť",
+  "choice.preferred": "Odporúčané",
+  "choice.all": "Všetko",
+  "choice.empty": "Nič sa nenašlo",
+  "design.choice.ring": "Viac možností s potvrdzovacím krúžkom",
+  "design.choice.search": "Nájsť položku",
+  "design.choice.item": "Položka",
+  "design.choice.hint": "Krátka poznámka"
 }
