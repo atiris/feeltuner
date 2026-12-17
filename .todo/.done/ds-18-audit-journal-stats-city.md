@@ -90,7 +90,7 @@ Session 2 (2026-12-17): walked the rest at 390x844 and 1440x900 (screenshots
 - Desktop: list column 774 of the 845 page column; sheets 634 wide and centred, OK.
 - [x] Walk and compare; findings sorted into fix items and manual changes.
 - [x] `design-rules.md` updated; `design-fix-3.md` written and queued.
-- [ ] Artifact section published: `project/Audit3.dc.html` (pattern `Audit2.dc.html`),
+- [x] Artifact section published (session 3, version 1797526019-cf95): `project/Audit3.dc.html` (pattern `Audit2.dc.html`),
   a findings table from the bullets above and `design-fix-3.md` (chosen fix, rejected
   variants, before/after for the record list, the sheet title row and the fold), a
   section note `audit3` below `audit2` at y 12380 in `project/canvas.json`.
@@ -98,3 +98,10 @@ Session 2 (2026-12-17): walked the rest at 390x844 and 1440x900 (screenshots
 ## Finish
 `git diff --check`; commit with hooks (`docs(design): audit 3 journal-stats-city`), push, move to
 `.todo/.done/`.
+
+## Done - 2026-12-17
+Shipped: the audit of journal entries, entry sheet, filters, anchors shelf, private list,
+stats, city, what-now and support cards at 390x844 and 1440x900; manual rules (`--fs-0`
+is no text size, Fold, Record list, Sheet title row, native selects in the Inventory);
+`design-fix-3.md` queued next; artifact board `Audit3.dc.html` in section `audit3`.
+Left out: nothing new for the backlog (native ranges were already listed there).
