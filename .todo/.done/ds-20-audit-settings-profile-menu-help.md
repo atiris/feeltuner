@@ -34,7 +34,7 @@ Design artifact: https://claude.ai/artifact/MA5BEppr2cwpuo3UwqGTNc
   is clear. MCP missing: `[~]` with the reason, one backlog line; never block.
 - Defects outside the scope: one backlog line (search first).
 
-### Step 1 - Audit, manual, fix plan, artifact [opus] [design]
+### Step 1 - Audit, manual, fix plan, artifact [opus] [design] (done)
 - [x] Walk and compare; findings sorted into fix items and manual changes.
   Progress (session 1, 2026-12-17): a dev server already runs on 5173 (a second one is
   refused by vite's command lock). Helper `.playwright-mcp/audit.mjs` (git-ignored; run
@@ -111,8 +111,15 @@ Design artifact: https://claude.ai/artifact/MA5BEppr2cwpuo3UwqGTNc
   Manual (ds-20): Buttons one-line label, Text input no resize grip, Toggle Settings row,
   new PIN pad component, Page header Reading page, Inventory line. Menu Escape outside the
   drawer is real (keydown only on the panel): backlog P3.
-- [ ] Artifact section published.
+- [x] Artifact section published (version 1797529406-df2d, board `Audit5.dc.html`).
 
 ## Finish
 `git diff --check`; commit with hooks (`docs(design): audit 5 settings-profile-menu-help`), push, move to
 `.todo/.done/`.
+
+## Done - 2026-12-17
+Walked settings, Fine-tuning and `#/me`, `#/profiles`, the menu drawer, `#/help` and a
+topic, and the first run at 390 and 1440. The PIN pad was judged from code. The manual gained
+Settings row, PIN pad, Reading page, one-line button labels and text areas without a resize
+grip. `design-fix-5.md` is queued, and the artifact board "Audit 5" is added. Backlog: menu
+drawer Escape (P3). Left out: nothing.
