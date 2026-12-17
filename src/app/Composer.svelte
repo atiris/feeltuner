@@ -2,7 +2,6 @@
   import { onMount, tick, untrack } from 'svelte';
   import { clampIntensity, moodOf, NOTE_MAX, type Entry } from '../domain/entry';
   import {
-    bodyLogged,
     canConfirm,
     entryParts,
     layerOf,
@@ -15,7 +14,6 @@
   import { listEntries } from '../data/entries';
   import { wayOutOf } from '../domain/journal';
   import { circleLogged, isCircle } from '../domain/people';
-  import { withPain } from '../domain/body';
   import { dayAreasOf, hasOverall } from '../domain/day';
   import { besideMarked, BUBBLE_H, composerLayout, LABEL_W, MARKED_R, pickerRoom, pickerSlots } from './composer-math';
   import { dockPoint, type Point } from './dock-math';
@@ -32,18 +30,17 @@
     pickSource,
     pourMarked,
   } from './composer-state.svelte';
-  import { logBody, logCircle, logDay, logIntimate, logPartner } from './record-log';
+  import { routeHref } from './routes';
+  import { logCircle, logDay, logIntimate, logPartner } from './record-log';
   import { featureOn } from './profile-state.svelte';
   import { isGuest, session } from './session.svelte';
   import DiaryRecord from './kinds/DiaryRecord.svelte';
-  import BodyRecord from './kinds/BodyRecord.svelte';
   import DayRecord from './kinds/DayRecord.svelte';
   import PeopleRecord from './kinds/PeopleRecord.svelte';
   import PartnerRecord from './kinds/PartnerRecord.svelte';
   import IntimateRecord from './kinds/IntimateRecord.svelte';
   import { partnerLogged } from '../domain/partner';
   import { intimateLogReady } from '../domain/intimate';
-  import Scale from './Scale.svelte';
   import { dock } from './dock-state.svelte';
   import { currentStage, field, gfx } from './stage.svelte';
   import { t, type MessageKey } from './i18n.svelte';
@@ -111,6 +108,8 @@
   const dayAreas = $derived(dayAreasOf(session.profile.dayAreas, featureOn('sex')));
 
   function chooseKind(kind: RecordKind): void {
+    // The body record has its own page; the composer's history entry becomes it.
+    if (kind === 'body') return location.replace(routeHref('body'));
     composer.kind = kind;
     composer.circle.picking = false;
     composer.partner.picking = false;
@@ -209,7 +208,6 @@
   /** What Misty says above him at this step; the poured feelings and context ride along as chips. */
   const says = $derived.by((): { say: string; ask?: string; tag?: string; chips?: string[] } => {
     const tag = composer.sandbox ? t('composer.sandbox') : '';
-    if (composer.kind === 'body') return { say: msg(`composer.say.body.${composer.bodyStep}`) };
     if (circleKind && !composer.circle.picking) {
       const step = composer.circle.step;
       return { say: msg(step === 'who' ? `composer.say.circle.who.${circleKind}` : `composer.say.circle.${step}`) };
@@ -513,17 +511,15 @@
 
   /** What confirm needs for the record type: a feeling, anything about the body, the overall digit of the day. */
   const canSave = $derived(
-    composer.kind === 'body'
-      ? bodyLogged(composer.body)
-      : composer.kind === 'day'
-        ? hasOverall(composer.day.ratings)
-        : circleKind
-          ? circleLogged(composer.circle, entryParts(composer.poured).feelings.length)
-          : composer.kind === 'partner'
-            ? partnerLogged(composer.partner)
-            : composer.kind === 'intimate'
-              ? intimateLogReady(composer.intimate)
-              : canConfirm(composer.poured),
+    composer.kind === 'day'
+      ? hasOverall(composer.day.ratings)
+      : circleKind
+        ? circleLogged(composer.circle, entryParts(composer.poured).feelings.length)
+        : composer.kind === 'partner'
+          ? partnerLogged(composer.partner)
+          : composer.kind === 'intimate'
+            ? intimateLogReady(composer.intimate)
+            : canConfirm(composer.poured),
   );
 
   /** Saves a body or day record; it has no share step, so the composer closes. */
@@ -531,8 +527,7 @@
     saving = true;
     error = false;
     try {
-      if (composer.kind === 'body') await logBody($state.snapshot(composer.body));
-      else if (circleKind) await logCircle(circleKind, $state.snapshot(composer.circle), entryParts(composer.poured).feelings);
+      if (circleKind) await logCircle(circleKind, $state.snapshot(composer.circle), entryParts(composer.poured).feelings);
       else if (composer.kind === 'partner') await logPartner({ ...$state.snapshot(composer.partner), feelings: entryParts(composer.poured).feelings });
       else if (composer.kind === 'intimate') await logIntimate($state.snapshot(composer.intimate));
       else {
@@ -760,9 +755,7 @@
         style:--top="{geo.mixer.top}px"
         style:--bottom="{composer.screen.vh - (geo.bubble.bottom - BUBBLE_H)}px"
       >
-        {#if composer.kind === 'body'}
-          <BodyRecord onmap={() => pick({ kind: 'context', id: 'body' })} />
-        {:else if circleKind}
+        {#if circleKind}
           <PeopleRecord circle={circleKind} />
         {:else if composer.kind === 'partner'}
           <PartnerRecord />
@@ -799,26 +792,7 @@
       {#if whatNow}<WhatNow concepts={pouredConcepts} onclose={() => (whatNow = false)} />{/if}
     {:else if composer.panel === 'body'}
       <div class="panel body" role="group" aria-label={t('composer.body.label')}>
-        {#if feelingKind}
-          <BodyMap
-            marks={composer.context.body}
-            hue={bodyHue}
-            kid={dock.kids}
-            onchange={(m) => (composer.context.body = m)}
-          />
-        {:else}
-          <!-- A body record: the marks carry a pain strength each. -->
-          <BodyMap marks={composer.body.marks} hue={bodyHue} kid={dock.kids} onchange={(m) => (composer.body.marks = m)} />
-          <div class="pains">
-            {#each composer.body.marks as m (m.region)}
-              <Scale
-                bind:value={() => m.pain ?? 0, (v) => (composer.body.marks = withPain(composer.body.marks, m.region, v))}
-                label={`${t('composer.body.pain')}: ${msg(`bodymap.region.${m.region}`)}`}
-                scale="pain"
-              />
-            {/each}
-          </div>
-        {/if}
+        <BodyMap marks={composer.context.body} hue={bodyHue} kid={dock.kids} onchange={(m) => (composer.context.body = m)} />
         <button type="button" class="btn primary" data-role="panel-done" onclick={closePanel}>{t('composer.body.done')}</button>
       </div>
     {:else if composer.panel === 'note'}
@@ -957,12 +931,6 @@
   /* A long day list starts at its top and scrolls; a short one sits just above the bubble. */
   .kind-panel > :global(*) {
     margin-top: auto;
-  }
-  .pains {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.4rem 1rem;
   }
   /* A chosen choice keeps a ring, so a toggled area or place can be told from the rest. */
   .chosen::before {

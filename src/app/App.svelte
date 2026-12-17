@@ -43,6 +43,7 @@
     compass: () => import('./Compass.svelte'),
     profiles: () => import('./ProfileChooser.svelte'),
     design: () => import('./Design.svelte'),
+    body: () => import('./BodyPage.svelte'),
   };
 
   /** A view change moves focus to the new view's heading and names the document after it. */
@@ -153,6 +154,7 @@
     profiles: 'profiles.change',
     new: 'composer.label',
     design: 'design.title',
+    body: 'new.title.body',
   };
 </script>
 
@@ -167,7 +169,7 @@
     context={t('app.name')}
     place={placeText()}
     bead={headerBead()}
-    wide={currentRoute() === 'journal' && currentJournalTab() === 'city'}
+    wide={(currentRoute() === 'journal' && currentJournalTab() === 'city') || currentRoute() === 'body'}
   />
 </div>
 
@@ -262,7 +264,8 @@
       max-width: calc(48rem + 2 * var(--space));
       margin-inline: auto;
     }
-    main[data-tab='city'] {
+    main[data-tab='city'],
+    main[data-route='body'] {
       max-width: calc(80rem + 2 * var(--space));
     }
   }

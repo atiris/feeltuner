@@ -60,6 +60,7 @@
         color: 'var(--c-approach)',
         items: [
           { id: 'new', label: t('composer.label'), run: openComposer, letter: 'N' },
+          ...(adult ? [{ id: 'body', label: t('new.title.body'), href: routeHref('body'), current: currentRoute() === 'body' }] : []),
           ...(adult && !guest ? [{ id: 'rate-day', label: t('menu.rateDay'), run: () => openDayRecord(dayKeyOf(Date.now())) }] : []),
           ...(adult && !guest && featureOn('compass') ? [{ id: 'compass', label: t('nav.compass'), href: routeHref('compass'), current: currentRoute() === 'compass' }] : []),
         ],

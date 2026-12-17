@@ -22,3 +22,31 @@ test('mark chest + tight while composing a feeling, see it in the journal', asyn
 
   expect(errors).toEqual([]);
 });
+
+test('body page: two marks, energy and sleep, saved as a body record in the journal', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+
+  await page.goto('/#/body');
+  await expect(page.getByTestId('body-page')).toBeVisible();
+  const mark = async (spot: string, option: string): Promise<void> => {
+    await page.locator(`[data-spot="${spot}"]`).click();
+    await page.getByRole('option', { name: option, exact: true }).click();
+    await page.getByTestId('choice-ring').click();
+  };
+  await mark('front.chest', 'tight');
+  await mark('back.lower-back', 'aching');
+  await expect(page.getByTestId('body-mark')).toHaveCount(2);
+
+  await page.getByRole('slider', { name: 'Energy' }).press('End');
+  await page.getByRole('slider', { name: 'Sleep', exact: true }).press('End');
+  await page.getByRole('button', { name: 'Tired', exact: true }).click();
+  await page.getByTestId('body-save').click();
+  await expect(page).toHaveURL(/#\/$/);
+
+  await page.goto('/#/journal');
+  await expect(page.locator('[data-kind="body"]')).toHaveCount(1);
+  expect(errors).toEqual([]);
+});

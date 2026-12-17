@@ -238,10 +238,6 @@ export const offeredKinds = (kid: boolean, sandbox: boolean, guest: boolean, sex
     ? RECORD_KINDS.slice(0, 1)
     : RECORD_KINDS.filter((k) => (k === 'partner' ? !guest && partner : k === 'intimate' ? !guest && sex : true));
 
-/** The body record's questions, one at a time. */
-export const BODY_STEPS = ['energy', 'sleep', 'map', 'states'] as const;
-export type BodyStep = (typeof BODY_STEPS)[number];
-
 /** A body record being written; 0 and null mean "not given". */
 export interface BodyLog {
   energy: number;

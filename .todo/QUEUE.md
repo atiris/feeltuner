@@ -10,7 +10,6 @@ header (`Depends on:`, `Parallel: yes`, `Touches:`). A plan whose Touches overla
 an earlier open plan waits, so independent plans sit early.
 
 
-- [P2] ds-10-body-page.md - the body page, uses ds-06 and ds-07
 - [P2] ds-11-people-circle.md - family + around become `people` with groups, uses ds-06 and ds-07
 - [P2] ds-12-articles.md - article pipeline the communication help and question game reuse
 - [P2] ds-13-communication-help.md - communication scenarios and articles, triggers on ds-11 people records

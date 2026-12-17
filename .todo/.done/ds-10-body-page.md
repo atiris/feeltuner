@@ -95,17 +95,21 @@ Decided in Step 1 (layout A, artifact section "Body page (ds-10)"):
       Done: both figures use the same arms-down outline; neighbour band via elementFromPoint rays; visual check follows with the page.
 - [x] `ChoicePanel`: option `group` (own caps header, no duplicates), `before` snippet
       (the strength Scale), secondary action ("Odstrániť miesto").
-- [ ] (ChipGroup is already generic: `title`, `labelOf`.) Route `#/body` (`ROUTES`, `views`, `titleKey` `new.title.body`), `BodyPage.svelte`
+- [x] Route `#/body` (`ROUTES`, `views`, `titleKey` `new.title.body`), `BodyPage.svelte`
       (figure, marks list, energy, sleep quality, sleep hours, states ChipGroups, note,
       Save -> `logBody`, then `history.back()` or home); home button, menu entry and the
       composer's `body` kind (`chooseKind`, `syncComposerRoute` for `#/new/body`) open it;
       locale keys sk + en (spots, labels); remove `kinds/BodyRecord.svelte`, `BODY_STEPS`,
       composer `body` / `bodyStep` state and the pain panel in `Composer.svelte`, their
-      locale keys and tests. `BodyMap`/`BodyAfter` stay (the after-log and entry sheet use them).
-- [ ] e2e (place two marks, set energy and sleep, save, the journal shows the body
+      locale keys and tests. `BodyMap`/`BodyAfter` stay (the after-log, entry sheet and the composer's body-of-a-feeling panel use them).
+      Done: `leavePage()` in the router (back, or home after a direct load); the composer chooser and `#/new/body` replace their history entry with `#/body`; the page is a wide route (main and header 80rem) with the grid `600px 1fr`, so the 1180 px cap was dropped; no Misty row beyond the frame bead row; kids get the 5 kid sensations.
+- [x] e2e (place two marks, set energy and sleep, save, the journal shows the body
       record); update `e2e/body.spec.ts` and `e2e/composer.spec.ts` body parts.
-- [ ] Playwright MCP 390x844 then 1440x900.
+- [x] Playwright MCP 390x844 then 1440x900.
 
 ## Finish
 `npm run check`, `npm test`, `npm run e2e`, `git diff --check`; commit with hooks,
 push, move to `.todo/.done/`.
+
+## Done - 2026-12-17
+The body page `#/body` (two-figure picker, marks list, energy, sleep, states, note, save); home, menu, composer chooser and `#/new/body` open it; old body step UI removed. Left out: the 1180 px cap (the wide route frame is 80rem). Flaky under load: `private-store.test.ts` passes alone.

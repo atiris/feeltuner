@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { Snippet } from 'svelte';
+  import { untrack, type Snippet } from 'svelte';
   import { orderChoices, type ChoiceOption } from './choice-order';
   import { currentLang, t } from './i18n.svelte';
   import GlassBead from './GlassBead.svelte';
@@ -63,13 +63,21 @@
     ...rows.all.map((o) => ({ key: `a:${o.id}`, o })),
   ]);
 
-  function show(): void {
-    opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    marked = [...value];
-    query = '';
-    ringKey = '';
+  const show = (): void => {
     open = true;
-  }
+  };
+
+  // The panel starts fresh each time it opens, by its trigger or by the caller setting `open`.
+  let wasOpen = false;
+  $effect(() => {
+    if (open && !wasOpen) {
+      opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      marked = [...untrack(() => value)];
+      query = '';
+      ringKey = '';
+    }
+    wasOpen = open;
+  });
 
   function close(): void {
     open = false;

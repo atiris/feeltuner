@@ -1,8 +1,8 @@
 <script lang="ts">
   import { INTENSITY_DEFAULT } from '../domain/entry';
   import AfterLog from './AfterLog.svelte';
-  import { openBodyRecord } from './composer-state.svelte';
   import { dock } from './dock-state.svelte';
+  import { openRoute } from './router.svelte';
   import DropDot from './DropDot.svelte';
   import FaceDrop from './FaceDrop.svelte';
   import { t } from './i18n.svelte';
@@ -80,7 +80,7 @@
       {/key}
     </div>
   {:else}
-    <button type="button" class="body-entry" data-testid="home-body" onclick={openBodyRecord}>{t('home.body')}</button>
+    <button type="button" class="body-entry" data-testid="home-body" onclick={() => openRoute('body')}>{t('home.body')}</button>
   {/if}
 </section>
 

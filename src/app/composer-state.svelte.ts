@@ -2,7 +2,6 @@ import { INTENSITY_DEFAULT } from '../domain/entry';
 import { cleanEnv, type EnvChip } from '../domain/compass';
 import { cleanSources, type Source } from '../domain/sources';
 import {
-  emptyBodyLog,
   emptyContext,
   offeredKinds,
   pour,
@@ -11,8 +10,6 @@ import {
   canConfirm,
   chooseArea,
   chooseSource,
-  type BodyLog,
-  type BodyStep,
   type ComposerContext,
   type DropRef,
   type Poured,
@@ -69,9 +66,6 @@ export const composer = $state<{
   found: string[];
   /** The filter chips chosen in the search panel. */
   filter: FilterId[];
-  /** The body record being written, and the question Misty asks about it. */
-  body: BodyLog;
-  bodyStep: BodyStep;
   /** The day being rated: its date, its digits so far, the area whose note is open. */
   day: DayState;
   /** The family or around record being written; `picking` shows the feeling picker in its place. */
@@ -95,8 +89,6 @@ export const composer = $state<{
   search: 'questions',
   found: [],
   filter: [],
-  body: emptyBodyLog(),
-  bodyStep: 'energy',
   day: emptyDay(''),
   circle: { ...emptyCircleLog(), picking: false, step: 'who' as CircleStep },
   partner: { ...emptyPartnerLog(), picking: false, step: 'miss' as PartnerStep },
@@ -151,8 +143,6 @@ const fresh = () => ({
   search: 'questions' as SearchMode,
   found: [],
   filter: [],
-  body: emptyBodyLog(),
-  bodyStep: 'energy' as BodyStep,
   day: emptyDay(dayKeyOf(Date.now())),
   circle: { ...emptyCircleLog(), picking: false, step: 'who' as CircleStep },
   partner: { ...emptyPartnerLog(), picking: false, step: 'miss' as PartnerStep },
@@ -212,12 +202,6 @@ export function openSearch(mode: SearchMode): void {
   Object.assign(composer, { panel: 'search', search: mode });
 }
 
-/** Opens the composer on the body record kind. */
-export function openBodyRecord(): void {
-  open(false, 'body');
-  composer.kind = 'body';
-}
-
 /** Opens the composer on the day record of the date, to rate it again. */
 export function openDayRecord(key: string): void {
   open(false, 'day');
@@ -264,6 +248,7 @@ export function closeComposer(): void {
 /** The route changed: `#/new` opens the composer (a direct load, forward), any other route closes it. */
 export function syncComposerRoute(route: string, kind: string): void {
   if (route === 'new') {
+    if (kind === 'body') return location.replace(routeHref('body'));
     if (composer.open) return;
     open(false);
     if ((RECORD_KINDS as readonly string[]).includes(kind)) composer.kind = kind as RecordKind;

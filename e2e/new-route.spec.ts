@@ -19,10 +19,12 @@ test('the composer is the route #/new: Misty and N open it, back returns to wher
   await page.getByTestId('home-link').click();
   await expect(page).toHaveURL(/#\/journal$/);
 
-  // The body entry on home opens the body kind of the route.
+  // The body entry on home opens the body page; the composer's old body address lands there too.
   await page.goto('/#/');
   await page.getByTestId('home-body').click();
-  await expect(page).toHaveURL(/#\/new\/body$/);
+  await expect(page).toHaveURL(/#\/body$/);
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Body');
+  await page.goto('/#/new/body');
+  await expect(page).toHaveURL(/#\/body$/);
   expect(errors).toEqual([]);
 });

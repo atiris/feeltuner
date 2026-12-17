@@ -18,7 +18,17 @@ window.addEventListener('hashchange', () => {
   state.section = settingsSection(location.hash);
 });
 
-export const currentRoute = (): Route => state.route;
+/** True once a hash change happened in this page load, so there is a page to step back to. */
+let moved = false;
+window.addEventListener('hashchange', () => (moved = true));
+
+/** Leaves a page that was opened on top of another one: back where it came from, home after a direct load. */
+export function leavePage(): void {
+  if (moved) history.back();
+  else location.replace(routeHref(''));
+}
+
+export const currentRoute =(): Route => state.route;
 /** Counts openings of the view already shown; the view is rebuilt on each. */
 export const currentVisit = (): number => state.visit;
 
