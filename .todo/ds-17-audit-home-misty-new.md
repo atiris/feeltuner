@@ -69,9 +69,59 @@ Findings so far (a/b/c as in Decisions):
   Decide: (a) neutral 22 px stroke icons, or (b) manual exception for menu section marks.
 - Out of design scope -> backlog: finder search does not match a word prefix ("smut"
   finds nothing, "smutok" finds Smútok).
-Rest of the walk: `#/new` composer (talk position, picker, mixer, record type row,
-after-log, reward), children drops and the desired line (need fictional data), then
-everything again at 1440x900.
+Progress (session 2, 2026-12-17): `#/new`, the home after-log, toast, children chips,
+desired line and the kid sheet walked at 390x844 (the dev server already ran on
+`127.0.0.1:5173`; fictional kids Ema and Tobi seeded through `/src/data/profiles.ts` in
+the page; screenshots `.playwright-mcp/a2-new*.png`, `a2-after*.png`, `a2-home-*.png`,
+`a2-kidlog-390.png`). Findings:
+- (a) Composer "Nájsť pocit" bead at x 340-388, 2 px from the right edge:
+  `composer-math.ts` `EDGE` = `TARGET/2 + 4` assumes a 44 px target, the bead is 48 ->
+  the search slot (and the mixer's right end) keeps 16 px to the edge like the header bead.
+- (c) Composer leaves y 654-844 empty under back/cancel/confirm (Misty at 58 %): lay the
+  talk position out from the bottom up - the back/cancel/confirm row where Misty's home row
+  sits (safe bottom), the record types above it, Misty above them; the picker gains rows.
+  Update the 58 % sentence in `liquid-interaction.md`. Rejected: keep 58 % (actions sit
+  mid-screen, away from the thumb, and Misty jumps further than needed).
+- (b) Composer marked drop grows with its strength (`Composer.svelte` "the marked one
+  grows with its strength", up to `MARKED_R` 26) while the manual says a picked drop never
+  changes size: manual exception - in the composer the marked pool's size is its poured
+  strength (a liquid amount set by dragging), the only size that means anything; every
+  other picked drop keeps the ring-only rule.
+- (a) `HomeDrops` pick: `.chosen` scale 1.12, `.aside` scale 0.72 + translate (labels
+  shrink to about 9 px) -> chosen keeps the 2 px white ring, the rest only fade (0.55),
+  nothing scales or moves (Inventory "Choices that resize on pick").
+- (a) Home after-log `.after` panel: ink 70 %, radius 1.25rem, no border, 574 px tall at
+  y 375-949, so it runs 105 px under the screen and "Preskočiť" (y 889) and the figure's
+  chips sit under Misty's row -> sheet recipe panel docked above Misty's row
+  (`--dock-top`), max height the free area, the body figure flexes (min about 220), the
+  action always visible at its bottom.
+- (a) `BodyAfter` / `AreaAfter` / `ShareAfter`: h3 `--fs-1` (16.27) -> `--fs-row`;
+  `BodyMap` hint 16.14 -> `--fs-meta`; the "Preskočiť/Hotovo" button is a solid 44 pill
+  (`.done`, `.chip` override) -> `.btn` 48: secondary while it says "Preskočiť",
+  `.btn primary` once it says "Hotovo".
+- (a) `Toast`: wraps "Zapísané: Radosť" in two lines (`left: 50%` + translate halves the
+  width it may take) -> `width: max-content` within `max-width`; sheet recipe
+  (`--sheet-fill`, border 0.22, blur 18) instead of ink 85 %; the undo button -> `.btn`
+  secondary (Inventory "Toasts", "Own pills").
+- (a) `RewardMoment` (code read; not triggered live): over the page header at top 0.8rem,
+  ink 80 %, blend line `--fs-0` 16 -> sheet recipe, top just under the header band,
+  blend line `--fs-meta`. Rejected: a Misty bubble above his row (it would collide with
+  the toast the same save raises).
+- (a) `Home` `.who-row` (me + "Za deti" + kids chips) starts at the left edge x 16 while
+  home is one centred composition -> centre it; `.for` `--fs-0` 16.14 -> `--fs-meta`.
+- (b) Person chips carry a coloured profile drop (`hsl(var(--hue) ...)`) against
+  "colour means a feeling, never a control": manual exception - a person chip may show the
+  person's own 20 px profile drop (identity, not a control state); no other chip has colour.
+- Kid sheet (`KidLog` via `Sheet`): face cards and `Sheet` itself are already Inventory
+  items (whole-app audit) -> listed in the fix plan only as "follows `Sheet`"; labels
+  16.14 -> `--fs-meta` belongs to the same Inventory line.
+- Desired line "smerom k pokoju" 13 dim centred: matches the manual. Composer drops 44
+  hit / 32-38 pools, labels 12, record type beads 48 with 12 labels, back/cancel/confirm
+  beads: match.
+Rest: the MenuDrawer icon decision ((a) neutral stroke icons recommended: colour means
+a feeling), everything again at 1440x900, then `design-rules.md`, `design-fix-2.md`
+(more than 80 lines of items -> split into two fix plans) and the artifact section
+(it is made from a type: `list_files` first, edit its own file).
 - [ ] Walk and compare; findings sorted into fix items and manual changes.
 - [ ] `design-rules.md` updated (if needed); `design-fix-2.md` written and queued.
 - [ ] Artifact section published.
