@@ -35,14 +35,16 @@ Design artifact: https://claude.ai/artifact/MA5BEppr2cwpuo3UwqGTNc
 - Defects outside the scope: one backlog line (search first).
 
 ### Step 1 - Audit, manual, fix plan, artifact [opus] [design]
-- [ ] Walk and compare; findings sorted into fix items and manual changes.
+- [x] Walk and compare; findings sorted into fix items and manual changes.
   Progress (session 1, 2026-12-17): a dev server already runs on 5173 (a second one is
   refused by vite's command lock). Helper `.playwright-mcp/audit.mjs` (git-ignored; run
   with `browser_run_code_unsafe` `filename`) lists controls and text by computed look.
-  Walked at 390: `#/settings` (folds closed and all open), `#/me` measured (folds open;
-  screenshots `.playwright-mcp/a5-me-0..4.png` taken, not yet judged). Still to walk:
-  judge the `#/me` shots, `#/profiles` chooser, PIN pad, menu drawer, `#/help` + a topic,
-  first run (fresh context), then 1440 of each.
+  Session 2 walked the rest: `#/profiles`, menu drawer, `#/help` + `#/help/system`, first
+  run (fresh isolated context, opened again via `#/me` "Ukázať úvod znova"), 1440 of all
+  (`.playwright-mcp/desk5.mjs`); `#/me` and settings shots judged by a sonnet subagent.
+  PIN pad judged from code (`PinPad.svelte`; it needs a PIN set). The menu drawer
+  matches the manual (48 px rows, 13 caps labels, bead close, solid current row) - no
+  item. 1440: every route on the 845 px column, bead and content at x 298 - no item.
   Findings so far (draft kinds):
   - Settings: a feeling `DropDot` as a decorative mark on every section `h3` and fold
     `summary` (`Settings`, `LookSettings`, `InstallSettings`) - (a), the manual forbids it.
@@ -65,6 +67,46 @@ Design artifact: https://claude.ai/artifact/MA5BEppr2cwpuo3UwqGTNc
     Fine-tuning sub labels `p.label` 15/600 ("Otázky na rozhovor") - (a) 13 caps label;
     the profile colour picks `.drop.pick` have raw concept ids as `aria-label`
     ("threat", "calm") in the SK UI - (a) a11y fix (localised names).
+  - Session 2 (subagent, eye estimates; check each in code): fold titles and chevrons
+    calm-tinted in `#/me` ("O mne", "Upraviť profil", "Doladenie") - (a) `--text`;
+    "Nastaviť PIN" 40 px - (a) 48; "Ako fungujú profily, PIN a hosť" lone link - (a)
+    secondary pill; Fine-tuning toggle rows of mixed height without hairlines - the (b)
+    Settings row rule covers it; day-area chip "Celkovo" always-on dim - (a) show it as
+    meta text, not a fourth chip state; people "Meno" input half width, "Pridať" 40 px
+    - (a) full-width input, 48 pill; text-area labels 15/700 ("Od rodiny") - (a) 13 dim;
+    text areas show the native resize grip - (a) `resize: none` (b) Text input; a third
+    toggle layout "Vlastný server" (13 px label) - Settings row rule; export pill labels
+    13/600 - (a) 15/600; "Verzia / Licencia" 12 px - (a) 13; non-fold cards "FeelTuner
+    ako aplikácia", "O aplikácii", "Jazyk a pohyb" with tighter padding and no chevron -
+    (a) card padding 4 16 16, title row 48.
+  - `#/profiles` (`ProfileChooser`): mode Dospelák/Dieťa selected = calm border on a
+    `.btn` - (a) single-select chips `role="radiogroup"`, solid selected; `h3` "Režim"
+    16.3 (`--fs-1`) - (a) 13 caps section label; `.muted` hint 16.1 - (a) 13; "Pridať
+    človeka na stránke profilu" lone text link - (a) secondary pill "Pridať človeka".
+  - PIN pad (`PinPad`): keys 4.4rem blobs (inventory), filled slots in `--c-calm`, the
+    title an `h3` 16.3 inside the pad, cancel as a "soft" text key, erase a `&#9003;`
+    glyph, message 16.1 - (b) new "PIN pad" component: keys = clear glass circles 64 px
+    (the one larger round control: thumbs type digits), digits 24 px; slots = 14 px
+    white rings filled solid 0.92; sheet title row with the close bead (cancel), erase
+    = a key with a 22 px stroke icon; message 13 `role="status"`. Rejected: 48 px beads
+    (a 3x4 grid of 48 is hard to hit while typing), calm slots (colour means a feeling).
+  - `#/help`: topic cards `.topic.glass-card` 45 px tall with `strong` 15/700 titles -
+    (a) one card with 56 px rows and hairlines, 16/600 title (Record list rule); search
+    placeholder 16.1 - (a) 15.
+  - `#/help/<topic>`: in-page `h3.title` 20.5 px (no token), `h4` 16.3/700; the header
+    says only "Pomoc" - (b) "Reading page" rule: the header line carries the topic
+    (`Pomoc - Systém emócií`), no in-page title; sub-headings 16/600; at 1440 the text
+    runs 845 px (~113 characters) - (c) reading text capped at about 40rem, left on the
+    column (the manual already allows it). Scope note: ds-21 audits articles; the rule
+    names help topics and leaves articles to ds-21.
+  - First run (`FirstRun`): "Preskočiť" plain text button 16.1 - (a) secondary pill;
+    "Pokračovať" the only action but secondary - (a) primary; "Kto si?" `h2` 26.5/700 -
+    (a) 26/600 like the home question; Dospelák/Dieťa `.choice` cards r 21 (rem) with a
+    calm tint and border when picked - (a) `--r-card`, solid selected look; hints and
+    the name label 16.1 - (a) 13; name `.pill` and calm `.confirm` drop (inventory) -
+    (a) text input + glass bead confirm.
+  - Outside scope / not a finding: the menu drawer does not close on Escape when focus
+    sits outside it (seen once; check, backlog if real).
 - [ ] `design-rules.md` updated (if needed); `design-fix-5.md` written and queued.
 - [ ] Artifact section published.
 
