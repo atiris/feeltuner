@@ -1,19 +1,12 @@
 <script lang="ts">
-  import type { TierSetting } from '../gfx/tiers';
-  import { dock } from './dock-state.svelte';
   import DropDot from './DropDot.svelte';
-  import { t, type MessageKey } from './i18n.svelte';
+  import { t } from './i18n.svelte';
   import LanguagePicker from './LanguagePicker.svelte';
   import LiquidToggle from './LiquidToggle.svelte';
-  import { chooseKids } from './profile-state.svelte';
   import { session } from './session.svelte';
   import { chooseTier, gfx } from './stage.svelte';
-  import { chooseTilt, tilt } from './tilt.svelte';
 
-  /** A child profile is always in kid mode, so only the others can switch it. */
-  const modeChangeable = $derived(session.profile.kind !== 'child' && session.profile.kind !== 'guest');
   const reduced = $derived(gfx.setting === 'static');
-  const TIERS: TierSetting[] = ['auto', 'high', 'low'];
 </script>
 
 <section class="block glass-card" data-testid="look-settings" aria-labelledby="look-title">
@@ -22,42 +15,6 @@
   <LanguagePicker />
 
   {#if session.profile.kind !== 'guest'}
-    {#if modeChangeable}
-      <div class="row">
-        <div>
-          <h4>{t('settings.mode')}</h4>
-          <p class="muted">{t('settings.mode.hint')}</p>
-        </div>
-        <LiquidToggle checked={dock.kids} label={t('settings.mode')} onchange={(on) => void chooseKids(on)} />
-      </div>
-    {/if}
-
-    <div class="group" role="group" aria-label={t('settings.tier')}>
-      <h4>{t('settings.tier')}</h4>
-      <p class="muted">{t('settings.tier.hint')}</p>
-      <div class="choices">
-        {#each TIERS as tier (tier)}
-          <button
-            type="button"
-            class="chip"
-            disabled={reduced}
-            aria-pressed={gfx.setting === tier}
-            onclick={() => void chooseTier(tier)}
-          >
-            {t(`lab.tier.${tier}` as MessageKey)}
-          </button>
-        {/each}
-      </div>
-    </div>
-
-    <div class="row">
-      <div>
-        <h4>{t('settings.tilt')}</h4>
-        <p class="muted">{t('settings.tilt.hint')}</p>
-      </div>
-      <LiquidToggle checked={tilt.on} label={t('settings.tilt')} onchange={(on) => void chooseTilt(on)} />
-    </div>
-
     <div class="row">
       <div>
         <h4>{t('settings.motion')}</h4>
@@ -88,20 +45,10 @@
     color: var(--text-dim);
     font-size: var(--fs-0);
   }
-  .group {
-    display: flex;
-    flex-direction: column;
-    gap: 0.4rem;
-  }
   .row {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
-  }
-  .choices {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
   }
 </style>

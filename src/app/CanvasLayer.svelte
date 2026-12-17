@@ -10,7 +10,7 @@
 
   onMount(() => {
     void initTier();
-    void initTilt();
+    initTilt();
   });
 
   $effect(() => setCalm(gfx.setting === 'static'));

@@ -7,7 +7,8 @@ test('language switch keeps the history and translates the views', async ({ page
   await expect(page.getByRole('status')).toContainText('Logged: Calm');
 
   await page.goto('/#/settings');
-  await page.getByTestId('look-settings').getByRole('button', { name: 'Slovak' }).click();
+  await page.getByTestId('language-picker').click();
+  await page.getByRole('button', { name: 'Slovenčina' }).click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'sk');
 
   await page.goto('/#/journal');

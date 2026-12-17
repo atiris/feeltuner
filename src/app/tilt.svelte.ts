@@ -1,4 +1,3 @@
-import { getDb, getSetting, setSetting } from '../data/db';
 import { REDUCED_MOTION } from '../gfx/tiers';
 import { newTilt, stepOrientation, stepPointer, TILT_EPS } from '../gfx/tilt-math';
 import { currentStage, tiltVec } from './stage.svelte';
@@ -8,10 +7,8 @@ import { currentStage, tiltVec } from './stage.svelte';
  * the parallax. Off with reduced motion, calm motion and while the tab is hidden.
  */
 export const tilt = $state({
-  /** The user's switch in Look settings. */
+  /** On wherever the browser gives orientation without asking; iOS asks, so it stays off there. */
   on: false,
-  /** The browser asks permission first (iOS), so the switch starts off. */
-  needsAsk: false,
   /** The shown vector, right and down positive; `HomeCity` shifts by it. */
   x: 0,
   y: 0,
@@ -94,19 +91,14 @@ function apply(): void {
   }
 }
 
-/** Reads the stored switch (on by default, except where the browser must ask) and starts. */
-export async function initTilt(): Promise<void> {
+/** Starts the tilt where the browser gives orientation without asking. */
+export function initTilt(): void {
   // Chromium also defines `requestPermission` but grants at once; only iOS and iPadOS ask.
   const ios =
     typeof DeviceOrientationEvent !== 'undefined' &&
     'requestPermission' in DeviceOrientationEvent &&
     (/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
-  tilt.needsAsk = ios;
-  try {
-    tilt.on = (await getSetting<boolean>(await getDb(), 'tilt')) ?? !ios;
-  } catch {
-    tilt.on = !ios;
-  }
+  tilt.on = !ios;
   matchMedia(REDUCED_MOTION).addEventListener('change', apply);
   document.addEventListener('visibilitychange', apply);
   apply();
@@ -118,21 +110,3 @@ export function setCalm(value: boolean): void {
   apply();
 }
 
-/** The switch in settings: a browser that asks gets asked first, on this tap. */
-export async function chooseTilt(on: boolean): Promise<void> {
-  if (on && tilt.needsAsk) {
-    const ask = (DeviceOrientationEvent as unknown as { requestPermission(): Promise<string> }).requestPermission;
-    try {
-      if ((await ask.call(DeviceOrientationEvent)) !== 'granted') return;
-    } catch {
-      return;
-    }
-  }
-  tilt.on = on;
-  apply();
-  try {
-    await setSetting(await getDb(), 'tilt', on);
-  } catch {
-    // Not stored: the choice holds until the page closes.
-  }
-}

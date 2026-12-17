@@ -78,7 +78,8 @@ function runProbe(s: Stage): void {
 /** Reads the stored override and resolves the tier. */
 export async function initTier(): Promise<void> {
   try {
-    gfx.setting = (await getSetting<TierSetting>(await getDb(), 'tier')) ?? 'auto';
+    // Only the calm-motion choice is kept; older stored tiers are ignored.
+    gfx.setting = (await getSetting<TierSetting>(await getDb(), 'tier')) === 'static' ? 'static' : 'auto';
   } catch {
     gfx.setting = 'auto';
   }

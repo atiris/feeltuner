@@ -29,9 +29,8 @@ Depends on: ui-1-page-frame.md
   `.specify/home-and-records.md` (Tilt paragraph).
 
 ### Step 1 - Settings and help field
-- [ ] Remove tier and tilt choices, rename motion, merge the language/motion/tone section.
-- [ ] Remove the kid mode switch here (ui-6 adds it to the profile; until then the menu
-      and first run still set it).
+- [ ] Open (tier and tilt choices removed, motion renamed: done): merge the language/motion/tone section (sound switch "Jemný tón" into LookSettings, title "Jazyk a pohyb").
+- [x] Kid mode switch removed from Settings (ui-6 adds it to the profile; until then the menu and first run still set it).
 - [ ] Contrast and one fold look; help search field.
 - [ ] Specs.
 - [ ] Playwright MCP 390x844 then 1440x900 on `#/settings` and `#/help`; axe has no
