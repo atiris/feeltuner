@@ -1,7 +1,7 @@
 <script lang="ts">
   import { INTENSITY_DEFAULT } from '../domain/entry';
   import AfterLog from './AfterLog.svelte';
-  import { openComposer } from './composer-state.svelte';
+  import { openBodyRecord } from './composer-state.svelte';
   import { dock } from './dock-state.svelte';
   import DropDot from './DropDot.svelte';
   import FaceDrop from './FaceDrop.svelte';
@@ -85,7 +85,7 @@
       {/key}
     </div>
   {:else}
-    <button type="button" class="other" data-testid="home-other" onclick={openComposer}>{t('home.other')}</button>
+    <button type="button" class="body-entry" data-testid="home-body" onclick={openBodyRecord}>{t('home.body')}</button>
   {/if}
 </section>
 
@@ -161,15 +161,15 @@
     letter-spacing: -0.015em;
     hyphens: auto;
   }
-  .other {
+  .body-entry {
     min-height: 2.75rem;
     padding: 0 1.1rem;
     font: inherit;
     font-size: 0.9375rem;
-    color: var(--text);
+    color: #fff;
     border-radius: 999px;
-    border: 1px solid rgb(255 255 255 / 0.34);
-    background: rgb(255 255 255 / 0.09);
+    border: 1px solid rgb(255 255 255 / 0.5);
+    background: transparent;
     cursor: pointer;
   }
   .after {
@@ -219,7 +219,7 @@
       background: rgb(255 255 255 / 0.7);
       filter: blur(1px);
       pointer-events: none;
-      animation: glance 6s ease-in-out var(--delay) infinite;
+      animation: glance 3.6s ease-in-out var(--delay) infinite;
     }
     @keyframes breathe {
       50% {
@@ -279,10 +279,17 @@
     }
     @keyframes glance {
       0%,
+      36%,
       100% {
         translate: -9px 0;
       }
-      50% {
+      9% {
+        translate: 9px 0;
+      }
+      18% {
+        translate: -9px 0;
+      }
+      27% {
         translate: 9px 0;
       }
     }

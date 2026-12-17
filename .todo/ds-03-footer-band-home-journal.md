@@ -30,12 +30,20 @@ Depends on: ds-02-filter-and-stray-drops.md
   help, profile pages too.
 
 ### Step 1 - Implement and check
-- [ ] Footer band and content fade; backlog line removed.
-- [ ] Fear glance; home entry swap with locales (en, sk native).
-- [ ] Journal tabs and column alignment.
-- [ ] Playwright MCP 390x844 then 1440x900: scroll settings and journal (content under
-      the band, Misty in front), home (no "other", body entry opens body), measure the
-      left edges with `browser_evaluate`.
+- [ ] Footer band and content fade; backlog line removed. OPEN, finding: Misty's glass body
+      is drawn in the WebGL canvas (z 0) below `.ui` (z 1), only her face and the beads are
+      DOM in `Dock.svelte` (z 5). A blurred band over the content (z 2-4) would also blur
+      her body, and a mask on `main`/`.ui` would clip the fixed `City`/`Sheet` children.
+      Pick: fade the content under the row by a mask on a non-fixed wrapper per page, or
+      draw Misty's body in a canvas above `.ui` (`stage.ts` drop pass), then the band.
+- [x] Fear glance (3.6 s cycle: two quick looks, then a pause); home entry swap: `home.other`
+      replaced by `home.body` (en "Body signals", sk "Telesné prejavy"), opens the composer on
+      the body kind via `openBodyRecord`; `e2e/home.spec.ts` follows. The folded e2e/tilt items
+      were already gone.
+- [x] Journal tabs are the `.seg` pill track; desktop `main` max-width now adds its padding so
+      the back bead, tabs and panels share the left edge (298 at 1440, 16 at 390; city 18).
+- [x] Playwright MCP measured edges on journal, city, settings and help at both sizes and
+      the body entry opening the composer. Scroll check under the band stays with the band.
 
 ## Finish
 `npm run check`, `npm test`, `npm run e2e`, `git diff --check`; commit with hooks,

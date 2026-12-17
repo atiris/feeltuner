@@ -210,15 +210,15 @@
     display: flex;
     flex-direction: column;
   }
-  /* Desktop: flows sit in a centred column, the city map uses the full width. */
+  /* Desktop: flows sit in a centred column, the city map uses the full width. The padding is outside the header row's width, so the content and the back bead share a left edge. */
   @media (min-width: 900px) {
     main {
       width: 100%;
-      max-width: 48rem;
+      max-width: calc(48rem + 2 * var(--space));
       margin-inline: auto;
     }
     main[data-tab='city'] {
-      max-width: 80rem;
+      max-width: calc(80rem + 2 * var(--space));
     }
   }
 </style>

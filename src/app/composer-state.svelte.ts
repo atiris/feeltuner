@@ -211,6 +211,12 @@ export function openSearch(mode: SearchMode): void {
   Object.assign(composer, { panel: 'search', search: mode });
 }
 
+/** Opens the composer on the body record kind. */
+export function openBodyRecord(): void {
+  open(false);
+  composer.kind = 'body';
+}
+
 /** Opens the composer on the day record of the date, to rate it again. */
 export function openDayRecord(key: string): void {
   open(false);

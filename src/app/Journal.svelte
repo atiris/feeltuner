@@ -20,9 +20,9 @@
   const current = $derived(tabs.some((tab) => tab.id === currentJournalTab()) ? currentJournalTab() : 'entries');
 </script>
 
-<div class="tablist" role="tablist" aria-label={t('nav.journal')}>
+<div class="seg tablist" role="tablist" aria-label={t('nav.journal')}>
   {#each tabs as tab (tab.id)}
-    <a class="chip" role="tab" href={journalHref(tab.id)} aria-selected={current === tab.id} data-tab={tab.id}>{t(tab.key)}</a>
+    <a role="tab" href={journalHref(tab.id)} aria-selected={current === tab.id} data-tab={tab.id}>{t(tab.key)}</a>
   {/each}
 </div>
 
@@ -35,8 +35,11 @@
 
 <style>
   .tablist {
-    display: flex;
-    gap: 0.4rem;
     margin-bottom: 0.8rem;
+  }
+  .tablist > a {
+    display: grid;
+    place-items: center;
+    text-decoration: none;
   }
 </style>

@@ -33,7 +33,7 @@ test('quick-add from home logs an entry and undo removes it', async ({ page }) =
   await expect(page.getByRole('status')).toContainText(`Logged: ${label}`);
   await page.getByRole('button', { name: 'Skip' }).click();
   await page.getByRole('button', { name: 'Skip' }).click();
-  await expect(drops.getByRole('button', { name: 'Another feeling or record' })).toBeVisible();
+  await expect(drops.getByRole('button', { name: 'Body signals' })).toBeVisible();
   await expect(drops.locator(`button[data-concept="${concept}"]`)).toBeEnabled();
   await page.goto('/#/journal');
   await expect(page.locator('.row[data-entry]')).toHaveCount(1);
