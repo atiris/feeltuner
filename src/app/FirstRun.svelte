@@ -9,7 +9,6 @@
   import { t } from './i18n.svelte';
   import { dock } from './dock-state.svelte';
   import { closeFirstRun } from './first-run.svelte';
-  import { gfx } from './stage.svelte';
   import { addProfile, chooseKids, initProfiles, renameProfile, switchProfile } from './profile-state.svelte';
   import { ai, enableAi, initAi } from './ai-state.svelte';
   import { currentLang } from './i18n.svelte';
@@ -97,10 +96,6 @@
     if (last) void finish();
     else step += 1;
   }
-  function back(): void {
-    if (restoring) restoring = null;
-    else if (step > 0) step -= 1;
-  }
 
   function portal(node: HTMLElement): { destroy(): void } {
     document.body.append(node);
@@ -121,8 +116,10 @@
         <div class="card">
           {#if restoring === 'storage'}
             <StorageSettings restore ondone={() => void restored()} />
+            <button class="btn" onclick={() => (restoring = null)}>{t('firstrun.back')}</button>
           {:else if restoring === 'relay'}
             <RelaySettings restore fresh ondone={() => void restored()} />
+            <button class="btn" onclick={() => (restoring = null)}>{t('firstrun.back')}</button>
           {:else if STEPS[step] === 'who'}
             <h2>{t('firstrun.who.title')}</h2>
             <div class="choices">
@@ -170,25 +167,16 @@
           {:else}
             <h2>{t('firstrun.ai.title')}</h2>
             <p class="hint" data-testid="firstrun-ai-body">{aiBody}</p>
-            <p class="hint">{t('firstrun.ai.later')}</p>
+            <p class="hint">{t('firstrun.ai.how')}</p>
+            <p class="hint">{t('firstrun.ai.private')}</p>
             <div class="actions">
-              <button class="btn" data-testid="firstrun-ai-yes" onclick={() => void finish(true)}>
-                {t(ai.runtime === 'browser' ? 'firstrun.ai.on' : 'firstrun.ai.download')}
-              </button>
-              <button class="btn" data-testid="firstrun-ai-no" onclick={() => void finish()}>{t('ai.cancel')}</button>
+              <button class="btn" data-testid="firstrun-ai-yes" onclick={() => void finish(true)}>{t('firstrun.ai.yes')}</button>
+              <button class="btn" data-testid="firstrun-ai-no" onclick={() => void finish()}>{t('firstrun.ai.no')}</button>
             </div>
+            <p class="small">{t('firstrun.ai.later')}</p>
           {/if}
         </div>
       </div>
-
-      <!-- The buttons keep clear of Misty at the bottom centre. -->
-      <nav style:--misty="{gfx.params.radius * 2 + 16}px">
-        <button class="btn" onclick={back}>{t('firstrun.back')}</button>
-        <span class="spacer"></span>
-        {#if STEPS[step] !== 'ai' && !restoring}
-          <button class="btn" onclick={next}>{last ? t('firstrun.done') : t('firstrun.next')}</button>
-        {/if}
-      </nav>
     {/if}
   </div>
 </div>
@@ -360,6 +348,11 @@
     margin: 0;
     color: var(--text-dim);
   }
+  .small {
+    margin: 0;
+    font-size: var(--fs-0);
+    color: var(--text-dim);
+  }
   .choices {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -410,19 +403,6 @@
   .skip:focus-visible {
     text-decoration: underline;
     text-underline-offset: 0.2em;
-  }
-  nav {
-    position: relative;
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    max-width: 32rem;
-    width: 100%;
-    margin: 0 auto;
-  }
-  .spacer {
-    flex: 1;
-    min-width: var(--misty);
   }
   .restore {
     align-self: flex-start;

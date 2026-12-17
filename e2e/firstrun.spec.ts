@@ -65,8 +65,8 @@ test('a child with a name gets their own profile and the owner stays an adult', 
 test('Misty offers the local AI, "Not now" leaves it off', async ({ page }) => {
   await fakeBrowserModel(page);
   const welcome = await sendHome(page);
-  await welcome.getByRole('button', { name: 'Next' }).click();
-  await expect(welcome.getByTestId('firstrun-ai-body')).toContainText('nothing to download');
+  await welcome.getByTestId('firstrun-name-confirm').click();
+  await expect(welcome.getByTestId('firstrun-ai-body')).toContainText('built in');
   await welcome.getByTestId('firstrun-ai-no').click();
   await expect(welcome).toBeHidden();
   await expect(page.getByTestId('misty-notice')).toHaveCount(0);
@@ -75,7 +75,7 @@ test('Misty offers the local AI, "Not now" leaves it off', async ({ page }) => {
 test('the AI downloads after the welcome and Misty says it is ready', async ({ page }) => {
   await fakeBrowserModel(page);
   const welcome = await sendHome(page);
-  await welcome.getByRole('button', { name: 'Next' }).click();
+  await welcome.getByTestId('firstrun-name-confirm').click();
   await welcome.getByTestId('firstrun-ai-yes').click();
   await expect(welcome).toBeHidden();
   await expect(page.getByTestId('misty-notice')).toContainText('ready');
@@ -110,7 +110,7 @@ test('first run on mobile settles Misty at the bottom centre, sets kid mode and 
   await expect(welcome).toHaveAttribute('data-step', 'who');
   await expect(misty).toHaveCSS('left', `${width / 2}px`);
   await welcome.getByRole('button', { name: /Child/ }).click();
-  await welcome.getByRole('button', { name: 'Let us begin' }).click();
+  await welcome.getByTestId('firstrun-name-confirm').click();
   await expect(welcome).toBeHidden();
 
   // The flag is written in the background; a reload before that would show the welcome again.
