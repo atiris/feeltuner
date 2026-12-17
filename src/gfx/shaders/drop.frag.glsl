@@ -14,6 +14,7 @@ uniform float uFlatten; // 0 round .. 0.4 clearly resting on a surface
 uniform float uRefract; // lens strength; above 1 the view through the drop flips
 uniform vec3 uTint;     // mood color
 uniform float uTintAmt; // how much of it the water carries
+uniform float uTile; // side of the transparent foreground tile, or zero for the lab
 uniform float uVisible; // 0 hides the drop, 1 shows it
 
 out vec4 outColor;
@@ -58,10 +59,11 @@ float blob(vec2 q, vec2 c, vec2 r, float a, float edge) {
 
 void main() {
   vec2 frag = gl_FragCoord.xy;
+  if (uTile > 0.0) frag += uCenter - vec2(uTile * 0.5);
   vec3 back = backAt(frag);
   vec2 p = (frag - uCenter) / uRadius;
   if (uVisible <= 0.0 || dot(p, p) > 5.0) {
-    outColor = vec4(back, 1.0);
+    outColor = uTile > 0.0 ? vec4(0.0) : vec4(back, 1.0);
     return;
   }
 
@@ -79,7 +81,7 @@ void main() {
   float aa = 1.3 / uRadius;
   float mask = 1.0 - smoothstep(1.0 - aa, 1.0 + aa, r);
   if (mask <= 0.0) {
-    outColor = vec4(ground, 1.0);
+    outColor = uTile > 0.0 ? vec4(0.0, 0.0, 0.0, shadow + contact) : vec4(ground, 1.0);
     return;
   }
 
@@ -145,5 +147,7 @@ void main() {
   float soft = blob(q, vec2(0.4, -0.5), vec2(0.3, 0.1), 0.62, 0.9);
   col += vec3(1.0) * (window * 0.45 + spec * 0.8) + vec3(0.92, 0.96, 1.0) * soft * 0.2;
 
-  outColor = vec4(mix(ground, col, mask * uVisible), 1.0);
+  outColor = uTile > 0.0
+    ? vec4(col * mask, mix(shadow + contact, 1.0, mask))
+    : vec4(mix(ground, col, mask * uVisible), 1.0);
 }

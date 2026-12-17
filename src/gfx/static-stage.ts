@@ -17,6 +17,7 @@ export function createStaticStage(
   initialParams: DropParams,
   initialPlace: DropPlacement,
   field: Field,
+  foreground?: () => HTMLCanvasElement | undefined,
 ): Stage {
   const ctx = canvas.getContext('2d')!;
   const pools = document.createElement('canvas');
@@ -44,7 +45,16 @@ export function createStaticStage(
     field.settle();
     field.drain();
     if (field.shown.length) drawPools(ctx, pools, field, canvas.clientWidth, canvas.clientHeight);
-    if (place.visible) drawDrop(ctx, place, params, pressed, scale);
+    if (!place.visible) return;
+    const layer = foreground?.();
+    if (!layer) return drawDrop(ctx, place, params, pressed, scale);
+    const size = Math.round(Math.max(params.radius * 2.2, 48) * 1.5 * scale);
+    if (layer.width !== size || layer.height !== size) layer.width = layer.height = size;
+    const front = layer.getContext('2d')!;
+    front.resetTransform();
+    front.clearRect(0, 0, size, size);
+    front.setTransform(scale, 0, 0, scale, size / 2 - place.x * scale, size / 2 - place.y * scale);
+    drawDrop(front, place, params, pressed, scale, canvas);
   };
   const redraw = (): void => {
     queued ||= requestAnimationFrame(draw);
@@ -221,6 +231,7 @@ function drawDrop(
   params: DropParams,
   pressed: boolean,
   scale: number,
+  source = ctx.canvas,
 ): void {
   const { x, y } = place;
   const r = params.radius;
@@ -252,9 +263,9 @@ function drawDrop(
   ctx.globalAlpha = 1;
   // The source square stays inside the canvas: a part outside would be dropped and leave
   // a visible rectangle in a drop that sits near an edge (the dock).
-  const sx = Math.min(Math.max(x * scale - src, 0), ctx.canvas.width - src * 2);
-  const sy = Math.min(Math.max(cy * scale - src, 0), ctx.canvas.height - src * 2);
-  ctx.drawImage(ctx.canvas, sx, sy, src * 2, src * 2, -rx, -ry, rx * 2, ry * 2);
+  const sx = Math.min(Math.max(x * scale - src, 0), source.width - src * 2);
+  const sy = Math.min(Math.max(cy * scale - src, 0), source.height - src * 2);
+  ctx.drawImage(source, sx, sy, src * 2, src * 2, -rx, -ry, rx * 2, ry * 2);
   ctx.restore();
   ctx.translate(x, cy);
   ctx.scale(1, ry / rx);

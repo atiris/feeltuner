@@ -3,7 +3,7 @@
   import { t } from './i18n.svelte';
   import { currentRoute, openRoute } from './router.svelte';
   import { helpHref } from './routes';
-  import { currentStage, gfx } from './stage.svelte';
+  import { currentStage, foreground, gfx } from './stage.svelte';
   import { dock, readSafeInsets } from './dock-state.svelte';
   import { activeId } from './session.svelte';
   import { getDb } from '../data/db';
@@ -70,7 +70,7 @@
   const eyes = $derived(eyeOffset(pointer.x - x, pointer.y - y, radius * 0.1));
   const beads = $derived(beadPoints(dockPoint(vw, vh, radius, safe), radius, vw, safe));
   /** The footer band starts a little above the row. */
-  const bandTop = $derived(dockPoint(vw, vh, radius, safe).y - radius - 20);
+  const bandTop = $derived(dockPoint(vw, vh, radius, safe).y - radius - 36);
   const onHome = $derived(currentRoute() === '');
 
   function bead(id: (typeof BEADS)[number]['id']): void {
@@ -326,13 +326,7 @@
 
 <div class="probe" bind:this={probe} aria-hidden="true"></div>
 
-<!-- The footer band: the page softens and fades out under Misty's row, like under the header. Misty's own body is cut out of it, so her glass stays sharp. -->
-{#if !composer.open}<div
-  class="band"
-  aria-hidden="true"
-  style:top="{bandTop}px"
-  style:--hole="radial-gradient(circle at {x}px {y - bandTop}px, transparent {radius * 1.1}px, #000 {radius * 1.1 + 10}px)"
-></div>{/if}
+{#if !composer.open}<div class="band" aria-hidden="true" style:top="{bandTop}px"></div>{/if}
 
 <div class="dock">
   <!-- The composer has its own controls: the menu steps aside while it is open. -->
@@ -347,8 +341,8 @@
       <div class="corner" style:left="{beads[b.id].x - BEAD / 2}px" style:top="{beads[b.id].y - BEAD / 2}px">
         <GlassBead
           label={t(b.key)}
-          data-bead={b.id}
           data-rim=""
+          data-bead={b.id}
           pressed={finder.mode === b.id}
           aria-pressed={b.id === 'help' ? undefined : finder.mode === b.id}
           onclick={() => bead(b.id)}
@@ -377,6 +371,7 @@
     onpointercancel={up}
     onclick={click}
   >
+    <canvas bind:this={foreground.canvas} aria-hidden="true"></canvas>
     {#if dock.kids}
       <svg class="face" viewBox="-30 -30 60 60" aria-hidden="true">
         <!-- Light whites with a dark rim and dark pupils read on every tint, light or deep. -->
@@ -437,9 +432,9 @@
     bottom: 0;
     z-index: 4;
     pointer-events: none;
-    backdrop-filter: blur(10px);
-    mask-image: var(--hole), linear-gradient(to top, #000 70%, transparent);
-    mask-composite: intersect;
+    background: linear-gradient(to top, rgb(255 255 255 / 0.13), rgb(255 255 255 / 0.04));
+    backdrop-filter: blur(18px) saturate(1.15);
+    mask-image: linear-gradient(to bottom, transparent, #000 43%);
   }
   .dock {
     position: fixed;
@@ -448,6 +443,7 @@
     pointer-events: none;
   }
   .drop {
+    z-index: 1;
     position: absolute;
     left: 0;
     top: 0;
@@ -506,7 +502,15 @@
     box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.55);
     pointer-events: none;
   }
+  .drop canvas {
+    position: absolute;
+    inset: -25%;
+    width: 150%;
+    height: 150%;
+    pointer-events: none;
+  }
   .face {
+    position: relative;
     width: 100%;
     height: 100%;
     pointer-events: none;

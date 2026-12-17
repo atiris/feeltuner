@@ -94,7 +94,8 @@ export class DropBody {
       this.clearPointer();
       return;
     }
-    const strength = edge <= 0 ? 1 : 1 - edge / leanRange;
+    const t = edge <= 0 ? Math.min(1, dist / (radius * 0.85)) : 1 - edge / leanRange;
+    const strength = t * t * (3 - 2 * t);
     this.leanTarget.x = (dx / dist) * leanMax * strength;
     this.leanTarget.y = (dy / dist) * leanMax * strength;
   }
@@ -109,8 +110,8 @@ export class DropBody {
     const k = omega * omega;
     const c = 2 * dampingRatio(this.params.wobble) * omega;
     // The lean follows more softly than the squash so the drop feels heavy, not twitchy.
-    const kl = k * 0.35;
-    const cl = 2 * 0.55 * Math.sqrt(kl);
+    const kl = k * 0.7;
+    const cl = 2 * (this.leanTarget.x || this.leanTarget.y ? 0.8 : 0.48) * Math.sqrt(kl);
     this.carry += Math.min(dt, 0.1);
     while (this.carry >= SUBSTEP) {
       this.carry -= SUBSTEP;

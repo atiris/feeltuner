@@ -74,6 +74,7 @@ export function createGlStage(
   initialParams: DropParams,
   initialPlace: DropPlacement,
   field: Field,
+  foreground?: () => HTMLCanvasElement | undefined,
 ): Stage | null {
   const gl = createContext(canvas);
   if (!gl) return null;
@@ -88,7 +89,7 @@ export function createGlStage(
   let probeLeft = 0;
   let probeLast = 0;
   let probeDone: ((ms: number[]) => void) | null = null;
-  const body = new DropBody({ wobble: params.wobble, arousal: params.arousal });
+  const body = new DropBody({ wobble: params.wobble, arousal: params.arousal, leanRange: 24, leanMax: 0.19 });
   let backdrop: Backdrop;
   let dropPass: DropPass;
   let fieldPass: FieldPass;
@@ -141,7 +142,25 @@ export function createGlStage(
     bindTarget(gl, scene);
     fieldPass.render(back, dye, swirl.amount(), width, height, px, time, field);
     bindTarget(gl, null, canvas);
-    dropPass.render(scene.tex, width, height, px, place, params, body.shape());
+    const layer = place.visible && foreground?.();
+    if (layer) {
+      // Render only Misty's transparent tile, then present the untouched liquid behind the UI.
+      // Keep the rim sharp even when the background runs at half resolution.
+      const tileScale = Math.max(1, px);
+      const size = Math.min(width, height, Math.round(Math.max(params.radius * 2.2, 48) * 1.5 * tileScale));
+      if (layer.width !== size || layer.height !== size) layer.width = layer.height = size;
+      gl.viewport(0, 0, size, size);
+      dropPass.render(scene.tex, width * tileScale / px, height * tileScale / px, tileScale, place, params, body.shape(), size);
+      const ctx = layer.getContext('2d')!;
+      ctx.globalCompositeOperation = 'copy';
+      ctx.drawImage(canvas, 0, height - size, size, size, 0, 0, size, size);
+      gl.bindFramebuffer(gl.READ_FRAMEBUFFER, scene.fbo);
+      gl.blitFramebuffer(0, 0, width, height, 0, 0, width, height, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+      gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null);
+      gl.viewport(0, 0, width, height);
+    } else {
+      dropPass.render(scene.tex, width, height, px, place, params, body.shape());
+    }
 
     if (probeLeft > 0) {
       if (probeLast) probeTimes.push(now - probeLast);

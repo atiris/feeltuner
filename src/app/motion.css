@@ -1,3 +1,14 @@
+/* Shared orientation of the gloss, rim light and shaded side of the liquid. */
+@property --drop-yaw {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+@property --drop-sink {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
 /* Gentle, emotion-specific life of a feeling drop; every cycle is long, the starts staggered.
    --u scales the moves to the drop (1 at 76 px), --delay offsets the start. */
 .mo {
@@ -17,29 +28,21 @@
     animation: mo-spill 7s ease-in-out var(--delay, 0s) infinite;
   }
   .mo-disgust {
-    transform-origin: 50% 50%;
-    animation: mo-shudder 8s ease-in-out var(--delay, 0s) infinite;
+    animation: mo-turn 8s ease-in-out var(--delay, 0s) infinite;
   }
   .mo-anger {
     animation: mo-brood 4.6s ease-in-out var(--delay, 0s) infinite;
   }
   /* The specular highlight glances left and right, like eyes. */
   .mo-fear {
-    animation: none;
+    animation: mo-glance 9s ease-in-out var(--delay, 0s) infinite;
   }
-  .mo-fear::after {
-    content: '';
-    position: absolute;
-    left: 50%;
-    top: 22%;
-    width: 18%;
-    height: 12%;
-    margin-left: -9%;
-    border-radius: 50%;
-    background: rgb(255 255 255 / 0.7);
-    filter: blur(1px);
-    pointer-events: none;
-    animation: mo-glance 3.6s ease-in-out var(--delay, 0s) infinite;
+  @keyframes mo-turn {
+    0%, 35%, 100% { --drop-yaw: 0; --drop-sink: 0; }
+    43% { --drop-yaw: -0.5; }
+    52% { --drop-yaw: 1; --drop-sink: 0.08; }
+    61% { --drop-yaw: -0.3; --drop-sink: 0.24; }
+    76% { --drop-yaw: 0.52; --drop-sink: 1; }
   }
   @keyframes mo-breathe {
     50% {
@@ -72,25 +75,6 @@
       translate: 0 calc(2px * var(--u, 1));
     }
   }
-  @keyframes mo-shudder {
-    0%,
-    90%,
-    100% {
-      rotate: 0deg;
-    }
-    92% {
-      rotate: -5deg;
-    }
-    94% {
-      rotate: 5deg;
-    }
-    96% {
-      rotate: -3deg;
-    }
-    98% {
-      rotate: 2deg;
-    }
-  }
   @keyframes mo-brood {
     50% {
       filter: brightness(0.86);
@@ -98,19 +82,7 @@
     }
   }
   @keyframes mo-glance {
-    0%,
-    36%,
-    100% {
-      translate: calc(-9px * var(--u, 1)) 0;
-    }
-    9% {
-      translate: calc(9px * var(--u, 1)) 0;
-    }
-    18% {
-      translate: calc(-9px * var(--u, 1)) 0;
-    }
-    27% {
-      translate: calc(9px * var(--u, 1)) 0;
-    }
+    0%, 12%, 86%, 100% { --drop-yaw: -0.18; }
+    42%, 54% { --drop-yaw: 0.9; }
   }
 }

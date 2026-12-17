@@ -66,6 +66,25 @@
     .dot {
       animation: wobble 7s ease-in-out infinite alternate;
     }
+    /* Turn the lighting across the curved surface while the silhouette stays put. */
+    :global(.mo-disgust) > .dot,
+    :global(.mo-fear) > .dot {
+      --x: calc(32% + 28% * var(--drop-yaw));
+      --y: calc(26% + 41% * var(--drop-sink));
+      --rx: calc(38% + 21% * var(--drop-sink));
+      --ry: calc(38% - 10% * var(--drop-sink));
+      --lx: calc((-4px + 6px * var(--drop-yaw)) * var(--u));
+      --ly: calc((-6px + 10px * var(--drop-sink)) * var(--u));
+      background:
+        radial-gradient(ellipse var(--rx) var(--ry) at var(--x) var(--y), rgb(255 255 255 / 0.5), transparent),
+        var(--fill);
+      box-shadow:
+        inset calc(-0.2 * var(--lx)) calc(-0.25 * var(--ly)) 1px rgb(255 255 255 / 0.5),
+        inset 0 0 0 1px rgb(255 255 255 / 0.22),
+        inset var(--lx) var(--ly) 12px rgb(0 0 0 / 0.21),
+        0 0 18px -4px var(--glow),
+        0 4px 10px rgb(0 0 0 / 0.22);
+    }
     @keyframes wobble {
       to {
         border-radius: var(--sway);

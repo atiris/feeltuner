@@ -3,11 +3,11 @@
 export function createContext(canvas: HTMLCanvasElement): WebGL2RenderingContext | null {
   try {
     return canvas.getContext('webgl2', {
-      alpha: false,
+      alpha: true,
       antialias: false,
       depth: false,
       stencil: false,
-      premultipliedAlpha: false,
+      premultipliedAlpha: true,
       powerPreference: 'high-performance',
     });
   } catch {

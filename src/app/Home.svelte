@@ -149,7 +149,7 @@
 {/if}
 <PeopleNews />
 {#if finder.mode}<div class="finder-room"><FinderDrops /></div>{/if}
-<div hidden={finder.mode !== null}><HomeDrops onchange={() => load()} /></div>
+<div class="basic-room" hidden={finder.mode !== null}><HomeDrops onchange={() => load()} /></div>
 {#if session.profile.desired && !isGuest() && featureOn('desired') && finder.mode === null}
   <p class="hint" data-testid="home-desired">{t(`desired.toward.${session.profile.desired}`)}</p>
 {/if}
@@ -165,6 +165,9 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
+    width: 100%;
+  }
+  .basic-room {
     width: 100%;
   }
   /* Room under the drops for the sheet docked above the beads. */

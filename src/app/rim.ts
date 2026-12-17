@@ -1,4 +1,5 @@
 import type { Finger } from '../gfx/field';
+import { stepSpring, type SpringState } from '../gfx/spring';
 import { REDUCED_MOTION } from '../gfx/tiers';
 
 /**
@@ -92,6 +93,8 @@ interface Live {
   params: RimParams;
   amount: number;
   vel: number;
+  x: SpringState;
+  y: SpringState;
   /** The last pull's shape: the release springs back along it. */
   shape: Rim;
   warp: Warp | null;
@@ -194,7 +197,7 @@ export function installRim(isStatic: () => boolean, field: RimField): () => void
 
   function step(time: number): void {
     raf = 0;
-    const dt = Math.min(0.032, (time - last) / 1000 || 0.016);
+    const dt = Math.max(0.001, Math.min(0.032, (time - last) / 1000 || 0.016));
     last = time;
     const off = isStatic() || pointer === null;
     if (!off) {
@@ -204,7 +207,7 @@ export function installRim(isStatic: () => boolean, field: RimField): () => void
         if (!g) continue;
         const params = paramsOf(el);
         const want = rimOffset(pointer!, g.centre, g.radius, params);
-        if (want.amount > 0) live.set(el, { params, amount: 0, vel: 0, shape: want, warp: null });
+        if (want.amount > 0) live.set(el, { params, amount: 0, vel: 0, x: { x: 0, v: 0 }, y: { x: 0, v: 0 }, shape: want, warp: null });
       }
     }
     const fingers: Finger[] = [];
@@ -216,6 +219,28 @@ export function installRim(isStatic: () => boolean, field: RimField): () => void
         continue;
       }
       const want = off || quiet(el) ? REST : rimOffset(pointer!, g.centre, g.radius, s.params);
+      if (el.dataset.rim !== 'field') {
+        // Spring the displacement vector, so crossing the centre cannot flip a bulge.
+        const k = 520 * s.params.spring;
+        const c = (want.amount ? 1.55 : 0.93) * Math.sqrt(k);
+        const steps = Math.ceil(dt * 240);
+        for (let i = 0; i < steps; i++) {
+          stepSpring(s.x, want.ux * want.amount, k, c, dt / steps);
+          stepSpring(s.y, want.uy * want.amount, k, c, dt / steps);
+        }
+        const length = Math.hypot(s.x.x, s.y.x);
+        const active = Math.hypot(s.x.v, s.y.v) > 0.15 ||
+          Math.hypot(s.x.x - want.ux * want.amount, s.y.x - want.uy * want.amount) > 0.015;
+        if (!active && !want.amount) {
+          drop(el, s);
+          continue;
+        }
+        moving ||= active;
+        const direction = length || 1;
+        s.warp ??= makeWarp(el);
+        drawWarp(el, s.warp, { ux: s.x.x / direction, uy: s.y.x / direction, amount: length, width: g.radius * 0.86 }, length);
+        continue;
+      }
       if (want.amount > 0) s.shape = want;
       // About 350 ms to the first return, one visible overshoot.
       const k = 320 * s.params.spring;
@@ -226,16 +251,10 @@ export function installRim(isStatic: () => boolean, field: RimField): () => void
         continue;
       }
       moving = true;
-      if (el.dataset.rim === 'field') {
-        // A pool only bulges outward: the finger sinks into it on the back swing.
-        if (s.amount > 0) {
-          const at = g.radius + s.amount - s.shape.width;
-          fingers.push({ x: g.centre.x + s.shape.ux * at, y: g.centre.y + s.shape.uy * at, r: s.shape.width });
-        }
-        continue;
+      if (s.amount > 0) {
+        const at = g.radius + s.amount - s.shape.width;
+        fingers.push({ x: g.centre.x + s.shape.ux * at, y: g.centre.y + s.shape.uy * at, r: s.shape.width });
       }
-      s.warp ??= makeWarp(el);
-      drawWarp(el, s.warp, s.shape, s.amount);
     }
     if (fingers.length || pulling) field.show(fingers);
     pulling = fingers.length > 0;
@@ -260,9 +279,13 @@ export function installRim(isStatic: () => boolean, field: RimField): () => void
 
   document.addEventListener('pointermove', move, { passive: true });
   document.documentElement.addEventListener('pointerleave', leave);
+  window.addEventListener('blur', leave);
+  window.addEventListener('scroll', leave, true);
   return () => {
     document.removeEventListener('pointermove', move);
     document.documentElement.removeEventListener('pointerleave', leave);
+    window.removeEventListener('blur', leave);
+    window.removeEventListener('scroll', leave, true);
     cancelAnimationFrame(raf);
     for (const [el, s] of live) drop(el, s);
     field.show([]);

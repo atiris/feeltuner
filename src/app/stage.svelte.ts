@@ -31,6 +31,7 @@ export const gfx = $state<{
 
 /** The liquid field outlives any stage, so a change of tier keeps the pools. */
 export const field = new Field();
+export const foreground: { canvas?: HTMLCanvasElement } = {};
 
 /** The tilt vector the stage was last given, for a stage built after it. */
 export const tiltVec = { x: 0, y: 0 };
@@ -111,8 +112,8 @@ export function mountStage(canvas: HTMLCanvasElement, tier: Tier): () => void {
   const place = $state.snapshot(gfx.place);
   let s: Stage | null =
     tier === 'static'
-      ? createStaticStage(canvas, params, place, field)
-      : createGlStage(canvas, tier, params, place, field);
+      ? createStaticStage(canvas, params, place, field, () => foreground.canvas)
+      : createGlStage(canvas, tier, params, place, field, () => foreground.canvas);
   if (!s) {
     gfx.tier = 'static';
     return () => {};

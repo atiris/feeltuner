@@ -15,6 +15,7 @@ const UNIFORMS = [
   'uTint',
   'uTintAmt',
   'uVisible',
+  'uTile',
 ] as const;
 
 /** Draws the backdrop texture to the bound framebuffer with the drop composited on top. */
@@ -34,12 +35,14 @@ export class DropPass {
     place: DropPlacement,
     params: DropParams,
     shape: BodyShape,
+    tile = 0,
   ): void {
     const { gl, prog } = this;
     const u = prog.u;
     gl.useProgram(prog.program);
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, backdrop);
+    gl.uniform1f(u.uTile, tile);
     gl.uniform1i(u.uBack, 0);
     gl.uniform2f(u.uRes, width, height);
     gl.uniform2f(u.uCenter, place.x * scale, height - place.y * scale);

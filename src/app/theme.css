@@ -263,6 +263,11 @@ textarea {
   font: inherit;
   font-size: var(--fs-body);
 }
+textarea::placeholder,
+input::placeholder {
+  color: var(--text-dim);
+  opacity: 1;
+}
 input:disabled,
 select:disabled,
 textarea:disabled {

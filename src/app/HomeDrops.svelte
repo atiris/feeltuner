@@ -87,8 +87,9 @@
     gap: 0.6rem;
     width: 100%;
     margin: 1.4rem auto 0;
-    max-width: 30rem;
+    max-width: 34rem;
   }
+
   .error {
     margin: 0;
     color: var(--text-dim);
@@ -101,7 +102,8 @@
     padding: 0;
     display: grid;
     grid-template-columns: repeat(6, 1fr);
-    gap: 0.9rem 0;
+    row-gap: clamp(1.4rem, 4vh, 2.6rem);
+    column-gap: clamp(0px, 12vw - 36px, 1rem);
     width: 100%;
   }
   li {
