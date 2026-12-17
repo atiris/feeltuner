@@ -8,6 +8,8 @@ wants to review the design afterwards as an artifact. Spec: `.specify/design-rul
 
 Depends on: ds-04-new-route.md
 
+Design artifact: https://claude.ai/artifact/MA5BEppr2cwpuo3UwqGTNc
+
 ## Decisions
 - The design step is tagged `[design]`: the runner opens its session with `/design`, so
   the skill is loaded. This plan creates the ONE chained Design artifact "FeelTuner
@@ -38,9 +40,22 @@ Depends on: ds-04-new-route.md
   replacements are `ds-06` ... `ds-09`.
 
 ### Step 1 - Inventory, manual, catalogue, artifact [opus] [design]
-- [ ] Inventory and rewritten manual.
-- [ ] `#/design` route with the existing components; e2e smoke (route renders).
-- [ ] Artifact created, its URL recorded and written into the later design plans' headers.
+- [x] Inventory: `.specify/design-rules.md` `## Inventory` (from a sweep of all of
+  `src/app`, 2026-12-17).
+- [ ] Rewritten manual: per component anatomy, states, sizes/tokens, when, WHY; decide
+  the slider thumb/track, the scale's look and the day rating's 0-9 look. Keep
+  `## Design artifact` and `## Inventory` as they are.
+- [x] `#/design` route (`src/app/Design.svelte`), linked from Settings > About (help has
+  no "about" page; the about block lives in settings), 13 sections from the real
+  components; e2e `e2e/design.spec.ts`. Choice panel shows `LanguagePicker` (the only
+  searchable list today), the scale `DropScale`; the day rating has no component yet
+  (inline digits in `kinds/DayRecord`), so ds-07 adds it to the catalogue.
+  `playwright.config.ts` preview gets `--bypass-lock`: Vite 8's project lock refused the
+  e2e server while another preview of the project ran on another port.
+- [x] Artifact created (Design type, "FeelTuner design"), URL in `design-rules.md` and in
+  the `Design artifact:` header of ds-10, ds-16 ... ds-21.
+- [ ] Artifact section "Manual" filled: canvas.json + artboards per component, chosen
+  variant next to the rejected ones (after the manual rewrite). The canvas is empty now.
 
 ## Finish
 `npm run check`, `npm test`, `npm run e2e`, `git diff --check`; commit with hooks,

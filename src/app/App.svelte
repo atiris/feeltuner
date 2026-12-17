@@ -42,6 +42,7 @@
     park: () => import('./ParkThoughts.svelte'),
     compass: () => import('./Compass.svelte'),
     profiles: () => import('./ProfileChooser.svelte'),
+    design: () => import('./Design.svelte'),
   };
 
   /** A view change moves focus to the new view's heading and names the document after it. */
@@ -145,6 +146,7 @@
     compass: 'compass.title',
     profiles: 'profiles.change',
     new: 'composer.label',
+    design: 'design.title',
   };
 </script>
 

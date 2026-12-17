@@ -7,6 +7,7 @@ and a note; saving creates a body record in the journal - one clear page. Spec:
 `.specify/home-and-records.md` (Body page, Record types `body`), `.specify/design-rules.md`.
 
 Depends on: ds-09-filter-groups.md
+Design artifact: https://claude.ai/artifact/MA5BEppr2cwpuo3UwqGTNc
 
 ## Decisions
 - The design step is tagged `[design]`: the runner opens its session with `/design` and,

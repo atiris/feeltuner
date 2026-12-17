@@ -7,6 +7,7 @@ artifact when the queue is done. Spec: `.specify/design-rules.md` (the manual, i
 `## Design artifact`), `.specify/liquid-interaction.md`, `.specify/home-and-records.md`.
 
 Depends on: ds-19-audit-body-people-partner-day.md
+Design artifact: https://claude.ai/artifact/MA5BEppr2cwpuo3UwqGTNc
 
 ## Decisions
 - The design step is tagged `[design]`: the runner opens its session with `/design` and,

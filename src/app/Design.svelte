@@ -1,0 +1,213 @@
+<script lang="ts">
+  import { t, type MessageKey } from './i18n.svelte';
+  import GlassBead from './GlassBead.svelte';
+  import DropDot from './DropDot.svelte';
+  import FaceDrop from './FaceDrop.svelte';
+  import DropScale from './DropScale.svelte';
+  import LiquidToggle from './LiquidToggle.svelte';
+  import LanguagePicker from './LanguagePicker.svelte';
+  import NeedChips from './NeedChips.svelte';
+  import Sheet from './Sheet.svelte';
+  import { showToast } from './toast-state.svelte';
+
+  /**
+   * The live catalogue of `.specify/design-rules.md`: every component in its states, built
+   * from the real components and the theme's classes, so it cannot drift from the app.
+   * Hover and focus are live: point at a piece or move to it with Tab.
+   */
+  const SECTIONS = ['bead', 'drop', 'button', 'chip', 'tabs', 'choice', 'scale', 'input', 'toggle', 'card', 'sheet', 'frame', 'toast'] as const;
+  const title = (s: (typeof SECTIONS)[number]): string => t(`design.${s}` as MessageKey);
+
+  let tab = $state(0);
+  let scale = $state(3);
+  let toggleOn = $state(true);
+  let toggleOff = $state(false);
+  let needs = $state<string[]>(['rest']);
+  let sheetOpen = $state(false);
+
+  /** The contents jump within the page: a plain anchor would change the route. */
+  function jump(e: MouseEvent, s: string): void {
+    e.preventDefault();
+    document.getElementById(`design-${s}`)?.scrollIntoView();
+  }
+</script>
+
+<div class="design" data-testid="design">
+  <p class="intro">{t('design.intro')}</p>
+  <nav class="toc" aria-label={t('design.contents')}>
+    {#each SECTIONS as s (s)}<a class="chip" href={`#design-${s}`} onclick={(e) => jump(e, s)}>{title(s)}</a>{/each}
+  </nav>
+
+  <section id="design-bead" class="glass-card" aria-labelledby="h-bead">
+    <h3 id="h-bead">{title('bead')}</h3>
+    <div class="row">
+      <figure><GlassBead label={t('design.state.rest')}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6" /><path d="M16 16l4 4" /></svg></GlassBead><figcaption>{t('design.state.rest')}</figcaption></figure>
+      <figure><GlassBead label={t('design.state.selected')} pressed><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg></GlassBead><figcaption>{t('design.state.selected')}</figcaption></figure>
+      <figure><GlassBead label={t('design.state.disabled')} disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6l-6 6 6 6" /></svg></GlassBead><figcaption>{t('design.state.disabled')}</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="design-drop" class="glass-card" aria-labelledby="h-drop">
+    <h3 id="h-drop">{title('drop')}</h3>
+    <div class="row">
+      <figure><DropDot concepts={['joy']} size={40} /><figcaption>{t('design.drop.one')}</figcaption></figure>
+      <figure><DropDot concepts={['fear', 'hope']} size={40} seed={3} /><figcaption>{t('design.drop.mixed')}</figcaption></figure>
+      <figure><FaceDrop concept="joy" size={40} /><figcaption>{t('design.drop.face')}</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="design-button" class="glass-card" aria-labelledby="h-button">
+    <h3 id="h-button">{title('button')}</h3>
+    <div class="row">
+      <button type="button" class="btn primary">{t('design.button.primary')}</button>
+      <button type="button" class="btn">{t('design.button.secondary')}</button>
+      <button type="button" class="btn primary" disabled>{t('design.state.disabled')}</button>
+      <button type="button" class="btn" disabled>{t('design.state.disabled')}</button>
+    </div>
+    <p>{t('design.button.linkBefore')} <a href="#/help">{t('design.button.link')}</a>.</p>
+  </section>
+
+  <section id="design-chip" class="glass-card" aria-labelledby="h-chip">
+    <h3 id="h-chip">{title('chip')}</h3>
+    <div class="row">
+      <button type="button" class="chip" aria-pressed="false">{t('design.state.rest')}</button>
+      <button type="button" class="chip" aria-pressed="true">{t('design.state.selected')}</button>
+      <button type="button" class="chip" disabled>{t('design.state.disabled')}</button>
+    </div>
+    <NeedChips bind:needs label={t('design.chip.group')} />
+  </section>
+
+  <section id="design-tabs" class="glass-card" aria-labelledby="h-tabs">
+    <h3 id="h-tabs">{title('tabs')}</h3>
+    <div class="seg" role="tablist" aria-labelledby="h-tabs">
+      {#each [1, 2, 3] as n, i (n)}
+        <button type="button" role="tab" aria-selected={tab === i} onclick={() => (tab = i)}>{t('design.tabs.tab')} {n}</button>
+      {/each}
+    </div>
+  </section>
+
+  <section id="design-choice" class="glass-card" aria-labelledby="h-choice">
+    <h3 id="h-choice">{title('choice')}</h3>
+    <LanguagePicker />
+  </section>
+
+  <section id="design-scale" class="glass-card" aria-labelledby="h-scale">
+    <h3 id="h-scale">{title('scale')}</h3>
+    <DropScale bind:value={scale} label={t('design.scale.example')} scale="design" />
+    <p class="note">{t('design.scale.next')}</p>
+  </section>
+
+  <section id="design-input" class="glass-card" aria-labelledby="h-input">
+    <h3 id="h-input">{title('input')}</h3>
+    <div class="col">
+      <label>{t('design.input.text')}<input type="text" placeholder={t('design.input.placeholder')} /></label>
+      <label>{t('design.input.search')}<input type="search" placeholder={t('design.input.placeholder')} /></label>
+      <label>{t('design.state.disabled')}<input type="text" disabled value={t('design.state.disabled')} /></label>
+      <label>{t('design.input.area')}<textarea rows="3"></textarea></label>
+    </div>
+  </section>
+
+  <section id="design-toggle" class="glass-card" aria-labelledby="h-toggle">
+    <h3 id="h-toggle">{title('toggle')}</h3>
+    <div class="row">
+      <figure><LiquidToggle checked={toggleOff} label={t('design.state.off')} onchange={(v) => (toggleOff = v)} /><figcaption>{t('design.state.off')}</figcaption></figure>
+      <figure><LiquidToggle checked={toggleOn} label={t('design.state.on')} onchange={(v) => (toggleOn = v)} /><figcaption>{t('design.state.on')}</figcaption></figure>
+      <figure><LiquidToggle checked label={t('design.state.disabled')} disabled onchange={() => {}} /><figcaption>{t('design.state.disabled')}</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="design-card" aria-labelledby="h-card">
+    <h3 id="h-card">{title('card')}</h3>
+    <div class="glass-card"><p>{t('design.card.body')}</p></div>
+  </section>
+
+  <section id="design-sheet" class="glass-card" aria-labelledby="h-sheet">
+    <h3 id="h-sheet">{title('sheet')}</h3>
+    <button type="button" class="btn" data-testid="design-sheet-open" onclick={() => (sheetOpen = true)}>{t('design.sheet.open')}</button>
+    {#if sheetOpen}
+      <Sheet label={title('sheet')} onclose={() => (sheetOpen = false)}>
+        <p>{t('design.sheet.body')}</p>
+        <button type="button" class="btn primary" onclick={() => (sheetOpen = false)}>{t('design.sheet.close')}</button>
+      </Sheet>
+    {/if}
+  </section>
+
+  <section id="design-frame" class="glass-card" aria-labelledby="h-frame">
+    <h3 id="h-frame">{title('frame')}</h3>
+    <p>{t('design.frame.body')}</p>
+  </section>
+
+  <section id="design-toast" class="glass-card" aria-labelledby="h-toast">
+    <h3 id="h-toast">{title('toast')}</h3>
+    <button
+      type="button"
+      class="btn"
+      onclick={() => showToast({ message: t('design.toast.message'), undo: { label: t('design.toast.undo'), run: () => {} } })}
+      >{t('design.toast.show')}</button
+    >
+  </section>
+</div>
+
+<style>
+  .design {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-4);
+    max-width: 40rem;
+    margin: 0 auto;
+    padding: var(--s-4) var(--s-4) calc(var(--dock-top) + var(--s-5) + var(--safe-bottom));
+  }
+  .intro,
+  .note {
+    margin: 0;
+    font-size: var(--fs-meta);
+    color: var(--text-dim);
+  }
+  .toc {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+  }
+  .toc a {
+    text-decoration: none;
+  }
+  section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-3);
+    scroll-margin-top: calc(var(--header-h) + var(--safe-top) + var(--s-3));
+  }
+  section p {
+    margin: 0;
+    font-size: var(--fs-body);
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-4);
+  }
+  .col {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-3);
+  }
+  .col label {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-1);
+    font-size: var(--fs-meta);
+    color: var(--text-dim);
+  }
+  figure {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--s-1);
+    margin: 0;
+  }
+  figcaption {
+    font-size: var(--fs-label);
+    color: var(--text-dim);
+  }
+</style>
