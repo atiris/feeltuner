@@ -6,6 +6,7 @@ import { LOAD_AREAS, dayAreasOf, type DayArea } from '../domain/day';
 import { GUEST_ID, OPT_IN_FEATURES, OWNER_ID, hasFeature, cleanNeedLines, isKidMode, type Feature, type LockMinutes, type NeedCircle, type Profile } from '../domain/profile';
 import type { ShareLevel } from '../domain/share';
 import { cleanOwnTags } from '../domain/sources';
+import { cleanQuestionSwitches } from '../domain/questions';
 import { dock } from './dock-state.svelte';
 import { applyLangSetting, t, type LangSetting } from './i18n.svelte';
 import { dropKey, holdKey } from '../data/private-store';
@@ -79,6 +80,10 @@ export const chooseFeature = (feature: Feature, on: boolean): Promise<void> => {
   const others = dayAreasOf(session.profile.dayAreas, sex).filter((a) => !LOAD_AREAS.includes(a));
   return patchActive({ ...features, dayAreas: dayAreasOf(on ? [...others, ...LOAD_AREAS] : others, sex) });
 };
+
+/** Switches a question game category on or off for the profile (Fine-tuning). */
+export const chooseQuestionCategory = (category: string, on: boolean): Promise<void> =>
+  patchActive({ questions: cleanQuestionSwitches({ ...session.profile.questions, [category]: on }) });
 
 /** Saves the lasting "what I need" lines of one circle (`cleanNeedLines`). */
 export const chooseNeedLines = (circle: NeedCircle, lines: readonly string[]): Promise<void> =>

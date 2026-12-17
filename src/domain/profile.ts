@@ -75,6 +75,8 @@ export interface Profile {
   off?: Feature[];
   /** Opt-in features the profile switched on (`OPT_IN_FEATURES`); none when unset. */
   on?: Feature[];
+  /** Question game categories the profile switched on or off in Fine-tuning (`cleanQuestionSwitches`); the files' defaults when unset. */
+  questions?: Record<string, boolean>;
   /** The areas the day record rates (`dayAreasOf`); the defaults when unset. */
   dayAreas?: DayArea[];
   /** The profile's own energy-source names (`cleanOwnTags`). */

@@ -5,6 +5,7 @@ import { cleanAnchorRows, cleanBodyLog, cutText, isComplete, isEntryKind, type E
 import { cleanAtmosphere, cleanGroup, cleanPerson, type OwnGroup, type Person } from '../domain/people';
 import { FEATURES, GUEST_ID, OPT_IN_FEATURES, OWNER_ID, cleanNeedLines, isLockMinutes, type Feature, type Profile } from '../domain/profile';
 import { cleanOwnTags, cleanSources } from '../domain/sources';
+import { cleanQuestionSwitches } from '../domain/questions';
 import { cleanNeeds, isShareLevel, type NeedsStatus } from '../domain/share';
 import { b64, keyFromSecret, open, randomBytes, seal, unb64 } from './crypto';
 import { cleanEnv, cleanValues, isCompassDay, parseCompass, type CompassRecord } from '../domain/compass';
@@ -252,6 +253,7 @@ function cleanProfile(raw: unknown): Profile | null {
     ...featureList('off', raw.off, (f) => !OPT_IN_FEATURES.includes(f)),
     ...featureList('on', raw.on, (f) => OPT_IN_FEATURES.includes(f)),
     ...(Array.isArray(raw.dayAreas) ? { dayAreas: [...new Set(raw.dayAreas.filter(isDayArea))] } : {}),
+    ...(Object.keys(cleanQuestionSwitches(raw.questions)).length ? { questions: cleanQuestionSwitches(raw.questions) } : {}),
     ...(cleanValues(raw.values).length ? { values: cleanValues(raw.values) } : {}),
     ...(isCompassDay(raw.compassDay) ? { compassDay: raw.compassDay } : {}),
     ...(cleanOwnTags(raw.ownTags).length ? { ownTags: cleanOwnTags(raw.ownTags) } : {}),

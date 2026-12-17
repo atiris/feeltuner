@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { nextQuestion, parseQuestions, QUESTION_CATEGORY } from '../domain/questions';
+import { cleanQuestionSwitches, familyPool, listedCategories, nextQuestion, parseQuestions, partnerPool, QUESTION_CATEGORY } from '../domain/questions';
 import { LOCALES } from './locales';
 import { questionFilePaths } from './questions';
 
@@ -37,6 +37,29 @@ describe('question files', () => {
   it('rejects what is outside the supported subset', () => {
     expect(() => parseQuestions('no front matter')).toThrow();
     expect(() => parseQuestions('---\ncategory: a\ntitle: T\naudience: x\n---\nQ?')).toThrow();
+  });
+});
+
+describe('question pools', () => {
+  const cats = parsed.filter((p) => p.lang === 'en').map((p) => p.file);
+  const by = (id: string) => cats.find((c) => c.category === id)!.questions;
+
+  it('draws the family game by audience and the Fine-tuning switches', () => {
+    const adult = familyPool(cats, { kidMode: false });
+    expect(adult).toContain(by('gratitude')[0]);
+    expect(adult).not.toContain(by('school-day')[0]);
+    expect(adult).not.toContain(by('us-two')[0]);
+    expect(familyPool(cats, { kidMode: false, kidPlayer: true })).toContain(by('school-day')[0]);
+    expect(familyPool(cats, { kidMode: true })).toEqual([...by('animals-and-play'), ...by('school-day')]);
+    expect(familyPool(cats, { kidMode: false, overrides: { gratitude: false } })).not.toContain(by('gratitude')[0]);
+  });
+
+  it('keeps intimate questions to the partner mode with "record sex"', () => {
+    expect(partnerPool(cats, false)).not.toContain(by('intimate')[0]);
+    expect(partnerPool(cats, true)).toContain(by('intimate')[0]);
+    expect(partnerPool(cats, false)).toContain(by('closeness')[0]);
+    expect(listedCategories(cats, false).map((c) => c.category)).not.toContain('us-two');
+    expect(cleanQuestionSwitches({ values: false, 'Bad Id': true, x: 'y' })).toEqual({ values: false });
   });
 });
 

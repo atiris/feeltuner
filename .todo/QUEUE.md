@@ -10,7 +10,6 @@ header (`Depends on:`, `Parallel: yes`, `Touches:`). A plan whose Touches overla
 an earlier open plan waits, so independent plans sit early.
 
 
-- [P2] ds-14-question-game.md - conversation questions, content files like ds-12
 - [P3] ds-15-readme.md - README after every feature it documents
 - [P2] ds-16-audit-whole-app.md - design audit 1/6, its design-fix-1 queues right after it
 - [P2] ds-17-audit-home-misty-new.md - design audit 2/6

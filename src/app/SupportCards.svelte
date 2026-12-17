@@ -46,6 +46,9 @@
       ? msg(trendKey(id))
       : msg(`support.reason.${code}`).replace('{need}', partnerNeed ? msg(`relneed.${partnerNeed}`).toLowerCase() : '');
 
+  /** A communication scenario (one with an article) was offered: the question game is a way to practise it. */
+  const talkOffered = $derived(result.scenarioIds.some((id) => model.scenarios.find((s) => s.id === id)?.article));
+
   let openId = $state<string | null>(null);
   let step = $state(1);
 
@@ -128,6 +131,9 @@
           </li>
         {/each}
       </ul>
+      {#if talkOffered}
+        <p><a class="card glass-card" href="#/talk" data-testid="support-talk">{t('talk.link')}</a></p>
+      {/if}
     {/if}
   </section>
 {/if}

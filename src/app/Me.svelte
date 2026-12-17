@@ -33,7 +33,9 @@
   import LiquidToggle from './LiquidToggle.svelte';
   import Profiles from './Profiles.svelte';
   import { dayAreasOf, offeredDayAreas } from '../domain/day';
-  import { chooseCompassDay, chooseDayArea, chooseFeature, chooseNeedLines, chooseValues, featureOn } from './profile-state.svelte';
+  import { categoryOn, listedCategories } from '../domain/questions';
+  import { ensureQuestions, questionCategories } from './questions.svelte';
+  import { chooseCompassDay, chooseQuestionCategory, chooseDayArea, chooseFeature, chooseNeedLines, chooseValues, featureOn } from './profile-state.svelte';
   import { activeId, isGuest } from './session.svelte';
   import { dock } from './dock-state.svelte';
   import { GROUPS, KID_GROUPS, PERSON_NAME_MAX } from '../domain/people';
@@ -106,6 +108,9 @@
     copied = c;
   }
 
+  onMount(ensureQuestions);
+  const categories = $derived(listedCategories(questionCategories(), dock.kids));
+
   const districtName = (id: string): string => t(`district.${id}.${dock.kids ? 'kidName' : 'name'}` as MessageKey);
 
   /** Turning a feature off also silences what runs by itself. */
@@ -163,6 +168,16 @@
         <p class="muted" data-testid="sex-plain">{t('me.feature.sex.plain')}</p>
       {/if}
     {/each}
+    {#if categories.length}
+      <p class="label">{t('me.questions')}</p>
+      <p class="muted">{t('me.questions.hint')}</p>
+      {#each categories as c (c.category)}
+        <div class="switch" data-question-category={c.category}>
+          <span>{c.title}</span>
+          <LiquidToggle checked={categoryOn(c, session.profile.questions)} label={c.title} onchange={(on) => void chooseQuestionCategory(c.category, on)} />
+        </div>
+      {/each}
+    {/if}
     <p class="label">{t('me.dayAreas')}</p>
     <p class="muted">{t('me.dayAreas.hint')}</p>
     <div class="chips" data-testid="me-day-areas">

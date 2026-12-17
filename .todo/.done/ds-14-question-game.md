@@ -33,10 +33,14 @@ Depends on: ds-13-communication-help.md
 
 ### Step 1 - Content, domain, page, settings
 - [x] Loader, parser, content test, `nextQuestion`, and 4 of the 14 categories (getting-to-know, family-memories, animals-and-play, us-two; 15 questions each, en + sk).
-- [ ] The remaining categories: childhood, dreams-and-plans, gratitude, our-week, values, fun-and-silly, school-day, closeness, future-together (partner), one intimate (`intimate: true`).
-- [ ] `#/talk` page, menu item, Fine-tuning switches, e2e.
-- [ ] Playwright MCP 390x844 then 1440x900.
+- [x] The remaining categories: childhood, dreams-and-plans, gratitude, our-week, values, fun-and-silly, school-day, closeness, future-together (partner), one intimate (`intimate: true`).
+- [x] `#/talk` page, menu item, Fine-tuning switches, e2e.
+- [x] 390x844 and 1440x900 checked with Playwright screenshots (the MCP browser stalled on the preview server).
 
 ## Finish
 `npm run check`, `npm test`, `npm run e2e`, `git diff --check`; commit with hooks,
 push, move to `.todo/.done/`.
+
+## Done - 2026-12-17
+Shipped: ten more categories (en + sk, 15 each), `#/talk` (family game and partner mode), menu item under close people, what-now link after a communication scenario, Fine-tuning switches (`Profile.questions`, kept in backup), unit + e2e tests.
+Decisions: asked-question history is in memory per profile for the visit (nothing stored); named family people play with the all-audience categories, child profiles also get kid ones; kid mode draws only kid categories; the intimate category is partner-only and needs "record sex".

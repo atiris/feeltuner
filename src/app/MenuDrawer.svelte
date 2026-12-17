@@ -80,13 +80,15 @@
         id: 'people',
         title: 'menu.group.people',
         color: 'var(--c-calm)',
-        items:
-          adult && !guest && featureOn('sharing')
+        items: [
+          ...(adult && !guest && featureOn('sharing')
             ? [
                 { id: 'people', label: t('menu.people'), href: routeHref('people'), badge: news.open.length, current: currentRoute() === 'people' },
                 ...(featureOn('boundaries') && news.peers ? [{ id: 'boundary', label: t('boundary.title'), run: () => (boundaryUi.open = true) }] : []),
               ]
-            : [],
+            : []),
+          ...(!guest ? [{ id: 'talk', label: t('talk.title'), href: routeHref('talk'), current: currentRoute() === 'talk' }] : []),
+        ],
       },
       {
         id: 'help-me',

@@ -52,6 +52,39 @@ export function parseQuestions(raw: string): QuestionCategory {
   };
 }
 
+/** Valid stored switches: category ids with a boolean, nothing else. */
+export function cleanQuestionSwitches(raw: unknown): Record<string, boolean> {
+  if (typeof raw !== 'object' || raw === null) return {};
+  return Object.fromEntries(Object.entries(raw).filter(([k, v]) => QUESTION_CATEGORY.test(k) && typeof v === 'boolean'));
+}
+
+/** Who the pool is drawn for: kid mode shows only kid categories, a child player gets the kid ones too. */
+export interface PoolFor {
+  kidMode: boolean;
+  /** The player is a child (a child profile). */
+  kidPlayer?: boolean;
+  /** Fine-tuning switches by category id; the file's default holds when absent. */
+  overrides?: Readonly<Record<string, boolean>>;
+}
+
+/** Categories Fine-tuning lists: not partner-only, not intimate, in the audience of the mode. */
+export const listedCategories = (cats: readonly QuestionCategory[], kidMode: boolean): QuestionCategory[] =>
+  cats.filter((c) => !c.partner && !c.intimate && (kidMode ? c.audience === 'kid' : c.audience !== 'kid'));
+
+export const categoryOn = (c: QuestionCategory, overrides?: Readonly<Record<string, boolean>>): boolean => overrides?.[c.category] ?? c.default;
+
+/** The questions of the family game for one player. */
+export function familyPool(cats: readonly QuestionCategory[], { kidMode, kidPlayer = false, overrides }: PoolFor): string[] {
+  const audiences: QuestionAudience[] = kidMode ? ['kid'] : kidPlayer ? ['all', 'kid'] : ['all'];
+  return cats
+    .filter((c) => !c.partner && !c.intimate && audiences.includes(c.audience) && categoryOn(c, overrides))
+    .flatMap((c) => c.questions);
+}
+
+/** The questions of the partner mode: every partner category, the intimate ones only with "record sex". */
+export const partnerPool = (cats: readonly QuestionCategory[], sex: boolean): string[] =>
+  cats.filter((c) => c.partner && (sex || !c.intimate)).flatMap((c) => c.questions);
+
 /**
  * A random question of the pool that is not in the history; once every question was asked
  * the history starts over (the question just asked is not drawn again at once). Null for an empty pool.
