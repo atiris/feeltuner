@@ -57,7 +57,17 @@ Rerun on 0cda6dc: 27 failed (relay, hardening, journal, smoke sk already green).
       all green on both projects.
 
 ### Step 2 - The rest
-- [ ] Composer, settings and journal failures still open after step 1, by the rule above.
+Full run after step 1: 10 failed / 116 passed - desired:18, dock:73, filter-search:3,
+reco-log:3, smoke:6, each on both projects.
+- [x] filter-search and dock:73: app bugs. The finder sheet (absolute, no z-index) sat under
+      `.ui`'s layer (`z-index: 1`), so `.finder-room` took the chip taps - the sheet now has
+      the dock's `z-index: 5`. The magnetic lean measured the pull from the leaning box, so a
+      pointer resting on a bead flipped the pull and the bead could jitter (desktop click
+      "not stable") - `magnetic.ts` measures from the rest box. dock:73 followed the old
+      composer tabs: the filter/search beads now open their sheet and close it again, and
+      the beads stay on `/#/help` (Dock: beads on every route).
+- [ ] Still failing: desired:18, reco-log:3 (`[data-role="confirm"]`), smoke:6 (sk prompt
+      text) - by the rule above.
 - [ ] `npx playwright test` green on both projects.
 
 ## Finish

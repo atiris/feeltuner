@@ -93,6 +93,18 @@ export function installMagnetic(isStatic: () => boolean): () => void {
     return s.translate === 'none' && s.scale === 'none';
   };
 
+  /**
+   * The element's box without its own lean (the scale keeps the centre), so the pull is measured
+   * from where it rests: measured from the leaning box, a pointer on its centre flips the pull
+   * every frame and the element never settles.
+   */
+  const restRect = (el: HTMLElement, now: Magnet): Box => {
+    const r = el.getBoundingClientRect();
+    const width = r.width / now.sx;
+    const height = r.height / now.sy;
+    return { left: r.left + (r.width - width) / 2 - now.x, top: r.top + (r.height - height) / 2 - now.y, width, height };
+  };
+
   function step(time: number): void {
     raf = 0;
     const dt = Math.min(0.032, (time - last) / 1000 || 0.016);
@@ -112,7 +124,7 @@ export function installMagnetic(isStatic: () => boolean): () => void {
         live.delete(el);
         continue;
       }
-      s.want = off ? REST : magnetOffset(pointer!, el.getBoundingClientRect(), s.params);
+      s.want = off ? REST : magnetOffset(pointer!, restRect(el, s.now), s.params);
       const k = 260 * s.params.spring;
       const c = 2 * 0.35 * Math.sqrt(k);
       let settled = true;

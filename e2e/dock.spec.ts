@@ -109,23 +109,21 @@ test('the beads in Misty\'s row open search, filter and help', async ({ page }) 
   expect(Math.abs(searchThere.x + searchThere.width / 2 - search)).toBeLessThan(2);
   await page.goto('/');
 
-  await page.getByRole('button', { name: 'Filter feelings' }).click();
-  const dialog = page.getByRole('dialog', { name: 'New entry' });
-  await expect(dialog.getByRole('tab', { name: 'Filter' })).toHaveAttribute('aria-selected', 'true');
-  await expect(page.getByRole('button', { name: 'Help', exact: true })).toHaveCount(0);
-  await page.keyboard.press('Escape');
-  await page.keyboard.press('Escape');
-  await expect(dialog).toHaveCount(0);
-
-  await page.getByRole('button', { name: 'Find a feeling' }).click();
-  await expect(dialog.getByRole('tab', { name: 'Questions' })).toHaveAttribute('aria-selected', 'true');
-  await page.keyboard.press('Escape');
-  await page.keyboard.press('Escape');
-  await expect(dialog).toHaveCount(0);
+  // Filter and search open their sheet over the drops; the bead again closes it.
+  for (const [name, mode] of [['Filter feelings', 'filter'], ['Find a feeling', 'search']] as const) {
+    const bead = page.getByRole('button', { name, exact: true });
+    await bead.click();
+    await expect(bead).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator(`[data-finder="${mode}"]`)).toBeVisible();
+    await expect(page.getByRole('dialog', { name: 'New entry' })).toHaveCount(0);
+    await bead.click();
+    await expect(page.locator('[data-finder]')).toHaveCount(0);
+  }
 
   await page.getByRole('button', { name: 'Help', exact: true }).click();
   await expect(page).toHaveURL(/#\/help$/);
-  await expect(page.getByRole('button', { name: 'Find a feeling' })).toHaveCount(0);
+  // The beads stay in Misty's row on every route.
+  await expect(page.getByRole('button', { name: 'Find a feeling' })).toBeVisible();
 });
 
 test('the profile page keeps a feature switched off hidden', async ({ page }) => {

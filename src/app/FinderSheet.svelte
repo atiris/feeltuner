@@ -109,6 +109,8 @@
 <style>
   .sheet {
     position: absolute;
+    /* The dock's layer: above the page (`.ui` is its own layer), so the chips take taps. */
+    z-index: 5;
     left: max(var(--safe-left), 0.6rem);
     right: max(var(--safe-right), 0.6rem);
     display: flex;
