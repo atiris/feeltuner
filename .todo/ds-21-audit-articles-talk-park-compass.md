@@ -36,6 +36,50 @@ Design artifact: https://claude.ai/artifact/MA5BEppr2cwpuo3UwqGTNc
 
 ### Step 1 - Audit, manual, fix plan, artifact [opus] [design]
 - [ ] Walk and compare; findings sorted into fix items and manual changes.
+  Progress (session 1, 2026-12-17): dev server already on 5173; helper
+  `.playwright-mcp/audit.mjs` (run with `browser_run_code_unsafe` `filename`). The MCP
+  context starts at the first run: skip it; compass needs `#/me` "kompas" switch + three
+  values (see `e2e/compass.spec.ts`). Walked at 390: articles library + an article, talk
+  (both modes), park (2 thoughts, time picker open), compass, collection (empty only).
+  Screenshots `.playwright-mcp/a6-*-390.png`. Open: collection with records (shelf,
+  blends, lights; seed via the composer, `e2e/fixtures.ts` `pourFeeling`), sandbox, all
+  routes at 1440 (article text width vs Reading page 40rem). Draft findings:
+  - Articles library (`ArticlesPage`): own search field, label span 16.1 (`--fs-0`) above
+    it, no icon / clear bead - (a) the search pill (`SearchPill.svelte`), no label;
+    a `glass-card` per article, `strong` 15/700 - (a) one card, 56 px rows with
+    hairlines, title 16/600, summary 13 dim (Record list; like help in design-fix-5).
+    Tag chips (9, radiogroup, "Všetko" solid) match Chips - no item.
+  - Article (`#/articles/<code>`): header says only "Články", in-page `h3.title` 20.5
+    (`--fs-2`) - (a) Reading page rule now covers articles: header "Články - <title>"
+    (`placeText` in `App.svelte`, like the help topic), `Markdown skipTitle`, text at most
+    40rem; `Markdown` `h5` uses `--fs-0` - (a) 13 dim. Manual: drop "(ds-21 decides the
+    articles)" from Reading page.
+  - Talk (`QuestionGame`): mode Rodinná hra/Partner as `aria-pressed` chips - (a)
+    segmented tabs; "Prvá otázka"/"Ďalšia" the only action but secondary - (a) primary;
+    question `--fs-2` 20.5/400 - (a) 24 (`--fs-title`) weight 500, Inter: read aloud
+    across a table (rejected 16 row title: too small at arm's length); card padding
+    16/17.7 rem - (a) 16 px; "Pre: Ja" meta fine.
+  - Park (`ParkThoughts`): `.error` in `--c-threat` - (a) Messages; focus outline
+    `--text` - (a) calm ring; `h3` `--fs-1` "due" heading - (a) 13 caps label;
+    "Diktovať" text pill - (a) glass bead mic, listening = selected (Writing sheet);
+    "Odložiť" the only action, secondary - (a) primary; a `glass-card` per thought with
+    five 44 px pills at 13 px (200-306 px per thought at 390) - (b) new rule "Row
+    actions": a list row carries at most one row-action bead; more actions open a sheet
+    of that row (Hotovo / Pustiť secondary pills, "Vráť sa" chips Dnes večer / Zajtra /
+    Vybrať čas + the time input); rows in one card with hairlines, text 15, return time
+    13 meta. Rejected: keep the pills smaller (under 48, breaks Thumb first). Flow
+    changes -> `e2e/parking.spec.ts` update.
+  - Compass (`Compass`): ten digit chips 44 px wrapping to two rows per value - (a) the
+    day-rating value track (`Scale.svelte`, 0-9), name 15/600 in its header; `.note`
+    and `.error` `--fs-0`, error `--c-threat` - (a) 13, Messages; focus outline `--text`
+    - (a); "Uložiť" the only action, secondary - (a) primary. `e2e/compass.spec.ts`
+    clicks `data-digit`: update to the slider (`rateDay`-like).
+  - Collection (`Collection`): section `h3` 16/600 on the page without a card - (a)
+    13 caps section labels; empty lines 15 dim - (a) Empty state 13; `.demo` calm
+    `--fs-0` - (a) 13 dim; shelf fill 0.04 / border 0.14 - (a) card recipe (ledge lines
+    stay); picked day = background 0.08 - (a) the feeling drop ring; a `glass-card` per
+    blend, `small` without size - (a) one card, rows with a 52 px well (DropDot 40),
+    16/600 name, 13 meaning and date. `Jar` (kid home) is out of scope.
 - [ ] `design-rules.md` updated (if needed); `design-fix-6.md` written and queued.
 - [ ] Artifact section published.
 
