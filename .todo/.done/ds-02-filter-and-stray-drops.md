@@ -27,9 +27,12 @@ Depends on: ds-01-spec-audit.md
 ### Step 1 - Fix and remove
 - [x] Filter: not reproducible on main (e2e filter-search and dock pass, MCP 390x844 shows 4 of 12 fitting); the e2e now also checks clear restores the twelve. The backlog lines are already gone.
 - [x] Removed: Pond.svelte (journal ghosts), the Composer bare-water tap; City tap on a district stays (an object, not empty space).
-- [ ] Playwright MCP at 390x844 and 1440x900: filter chips, a tap on empty space on
+- [x] Playwright MCP at 390x844 and 1440x900: filter chips, a tap on empty space on
       home, journal, settings, city - nothing appears; console clean.
 
 ## Finish
 `npm run check`, `npm test`, `npm run e2e`, `git diff --check`; commit with hooks,
 push, move to `.todo/.done/`.
+
+## Done - 2026-12-17
+Shipped: stray drops removed (Pond, Composer bare-water tap), filter e2e checks clear restores the twelve; the filter bug did not reproduce on main. MCP check at 390x844 and 1440x900 on home, journal, settings, city: taps on empty space add nothing, console clean. Nothing left out.
