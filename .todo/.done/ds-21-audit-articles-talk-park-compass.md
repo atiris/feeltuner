@@ -34,8 +34,8 @@ Design artifact: https://claude.ai/artifact/MA5BEppr2cwpuo3UwqGTNc
   is clear. MCP missing: `[~]` with the reason, one backlog line; never block.
 - Defects outside the scope: one backlog line (search first).
 
-### Step 1 - Audit, manual, fix plan, artifact [opus] [design]
-- [ ] Walk and compare; findings sorted into fix items and manual changes.
+### Step 1 - Audit, manual, fix plan, artifact [opus] [design] - done 2026-12-17
+- [x] Walk and compare; findings sorted into fix items and manual changes.
   Progress (session 1, 2026-12-17): dev server already on 5173; helper
   `.playwright-mcp/audit.mjs` (run with `browser_run_code_unsafe` `filename`). The MCP
   context starts at the first run: skip it; compass needs `#/me` "kompas" switch + three
@@ -80,9 +80,24 @@ Design artifact: https://claude.ai/artifact/MA5BEppr2cwpuo3UwqGTNc
     stay); picked day = background 0.08 - (a) the feeling drop ring; a `glass-card` per
     blend, `small` without size - (a) one card, rows with a 52 px well (DropDot 40),
     16/600 name, 13 meaning and date. `Jar` (kid home) is out of scope.
-- [ ] `design-rules.md` updated (if needed); `design-fix-6.md` written and queued.
-- [ ] Artifact section published.
+- [x] `design-rules.md` updated (if needed); `design-fix-6.md` written and queued.
+  Session 2: walked the collection with records (four single-feeling entries; blends
+  judged from code: a second pour in one entry needs the context ring left), the
+  sandbox meaning panel (three primaries -> one) and all routes at 1440 (one 845 px
+  column everywhere; the article text 845 px wide). Manual: Row actions (People "pair
+  again" rows follow it, Profiles' hue and mode are a form, not row actions), the
+  question read aloud (Inter 24/500), Reading page names articles, an Inventory line.
+  The help search's own field (missed by design-fix-5) rides along in design-fix-6.
+- [x] Artifact section published (`project/Audit6.dc.html`, version 1797546421-0969).
 
 ## Finish
 `git diff --check`; commit with hooks (`docs(design): audit 6 articles-talk-park-compass`), push, move to
 `.todo/.done/`.
+
+## Done - 2026-12-17
+
+Shipped: the audit of articles, talk, park, compass, collection and the sandbox at 390
+and 1440; `design-rules.md` gained Row actions and the question read aloud, the Reading
+page covers articles; `design-fix-6.md` (two sonnet steps) queued next; artifact
+section "Audit 6". Left out: blends seen live (judged from code), the kid `Jar` (out of
+scope). Nothing new for the backlog.

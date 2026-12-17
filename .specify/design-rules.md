@@ -77,6 +77,9 @@ help" in six files; colour means a feeling, and a red error reads as "anger".
 - Type: Inter Variable; the page header line in Bricolage Grotesque. Sizes 26 home
   question, 24 page title (`--fs-title`), 16 row title, 15 body, 13 meta, 12 label (the
   minimum). No px font size outside the tokens. Section labels 13 px caps.
+  A question read aloud across a table (the talk game, ds-21) is Inter 24
+  (`--fs-title`) weight 500: it is read at arm's length by two or more people; a 16 px
+  row title is too small there, the display font is kept for the header line.
   Running text is 15 (`--fs-body`), set once on the body, so text without its own size
   inherits 15 - the fluid root size (`--fs-1`) is only the rem base for spacing, never a
   text size. Hint, meta, note and field-label text is 13 (`--fs-meta`), one shared
@@ -301,6 +304,16 @@ One family, one look for a value on a range (ds-07 builds it). Decided here (202
 - Empty state (ds-19): a list with nothing in it yet shows one 13 px dim line where
   the list would stand; an illustration, if any, is clear glass (white), never a
   feeling hue. Rejected: a dashed box (a look the manual lacks), a card for "nothing".
+- Row actions (ds-21): a list row carries at most one row-action glass bead at its
+  right. A row with more actions (done, let go, remind later, remove with a confirm)
+  opens a sheet of that row on tap: its title row names the row, the actions are
+  secondary pills, a choice among times or options is a chip group, and a destructive
+  action asks inside the sheet. Choice controls that set up the active item (the
+  profile's hue and mode in `Profiles`) are a form, not row actions. Why: ds-21 found
+  five 44 px pills under every parked thought (200-306 px per thought at 390) and
+  `People` "pair again" rows with an inline confirm of two pills. Rejected: smaller
+  pills in the row (under 48 px, breaks Thumb first), a "more" menu (a look the manual
+  lacks).
 - Why: six card recipes became one surface.
 
 ### Sheet
@@ -340,11 +353,13 @@ One family, one look for a value on a range (ds-07 builds it). Decided here (202
   Its band is clear frosted glass (blur 10, no tint) fading out at its lower edge.
   Nothing else sits in the header (`home-and-records.md`, Page frame). Its row sits on
   the page column on every route, wide pages included.
-- Reading page (ds-20): a page that is mostly text to read (a help topic; ds-21 decides
-  the articles) carries its title in the header line ("Pomoc - Systém emócií") and has
-  no in-page title; its sub-headings are 16 px weight 600, the text column at most
-  40rem, left on the page column. Why: ds-20 found the topic title twice (header
-  "Pomoc", a 20.5 px heading without a token) and 113-character lines at 1440.
+- Reading page (ds-20, ds-21): a page that is mostly text to read (a help topic, an
+  article) carries its title in the header line ("Pomoc - Systém emócií", "Články -
+  <title of the article>") and has no in-page title; its sub-headings are 16 px weight
+  600, the text column at most 40rem, left on the page column. Why: ds-20 found the
+  topic title twice (header "Pomoc", a 20.5 px heading without a token) and
+  113-character lines at 1440; ds-21 the same in an article (header "Články", an
+  in-page title, the text 845 px wide at 1440).
 - Why: every page starts the same way, and the way back is always in the same place.
 
 ### Footer band and Misty's row
@@ -444,5 +459,13 @@ Later plans replace these and strike them here.
   cards in the settings folds (`AiSettings`, `RelaySettings`, `StorageSettings`); calm
   text, boxes and borders (`RelaySettings`, `AiSettings`, `ProfileChooser`, `FirstRun`,
   `PinPad`, `Me`); `PinPad` keys and slots; `FirstRun` `.skip` text button and `h2`.
+- **Articles, talk, park, compass, collection, sandbox** (ds-21) -> design-fix-6: an own
+  search field and a card per article (`ArticlesPage`); the article title twice
+  (`ArticlesPage`, `Markdown` `h5`); `aria-pressed` chips for the talk mode and a
+  secondary as the only action (`QuestionGame`, `ParkThoughts`, `Compass`); five pills
+  per parked thought (`ParkThoughts`); digit chips (`Compass`); red errors and text
+  focus outlines (`ParkThoughts`, `Compass`); 16 px section titles, a picked day as a
+  fill, a card per blend (`Collection`); three primaries in the meaning panel
+  (`Composer`, seen in the sandbox); two pills inline in `People` "pair again" rows.
 - **Tokens missing**: no pill radius or chip height token (999px, 40px literals); the
   card's 0.08 fill and 0.18 border are literals.

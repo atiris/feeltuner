@@ -10,4 +10,4 @@ header (`Depends on:`, `Parallel: yes`, `Touches:`). A plan whose Touches overla
 an earlier open plan waits, so independent plans sit early.
 
 
-- [P2] ds-21-audit-articles-talk-park-compass.md - design audit 6/6
+- [P2] design-fix-6.md - fixes from design audit 6, right after it
