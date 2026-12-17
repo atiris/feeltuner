@@ -36,11 +36,17 @@ refines. An entropy-gain score and larger pools were tried and were worse. `long
 keeps the default connection face (a slight down mouth): it is already unique, no
 `face.ts` change. Journal alias test now uses `apprehensive` -> anxiety.
 
-### Step 2 - UI check at 390x844 [sonnet]
-- [ ] Playwright MCP (plan 58 could not run a browser): unfold every family in the
+### Step 2 - UI check at 390x844 [sonnet] - done
+Result: all 10 families unfold (4-6 concepts each); sk search finds natesenie, odcudzenie,
+tuzba, nervous; city loads; no horizontal overflow at 390 and 1440, 0 console errors.
+English "left out" finds nothing in the sk UI (expected).
+- [x] Playwright MCP (plan 58 could not run a browser): unfold every family in the
       composer, search a few new words in en and sk (natesenie, odcudzenie, left out),
       open the city; no overflow, Slovak labels fit; then 1440x900.
 
 ## Finish
 `npm run check`, `npm test`, `npm run e2e -- composer journal city`, `git diff --check`;
 move to `.todo/.done/`.
+
+## Done - 2026-12-17
+Tune engine and test expectations fixed for the 132 concepts; UI checked at 390 and 1440. Left out: the journal "long journal" e2e fails on main independent of this plan (already in .todo/BACKLOG.md).

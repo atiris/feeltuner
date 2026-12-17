@@ -9,7 +9,6 @@ is prose; the runner reads dependencies and slot eligibility from each plan's
 header (`Depends on:`, `Parallel: yes`, `Touches:`). A plan whose Touches overlap
 an earlier open plan waits, so independent plans sit early.
 
-- [P1] 58b-tune-large-vocabulary.md - all 8 failing unit tests on main; blocks the first green checkpoint
 - [P1] ui-1-page-frame.md - one header and dock for every route; the later UI plans build on it
 - [P1] ui-2-magnetic-hover.md - after ui-1, global hover on buttons and feelings
 - [P1] ui-3-welcome-gathering.md - after ui-1, coloured gathering and the language card
