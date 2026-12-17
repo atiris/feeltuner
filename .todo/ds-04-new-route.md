@@ -30,9 +30,17 @@ Depends on: ds-03-footer-band-home-journal.md
   `#/new`, back -> journal.
 
 ### Step 1 - Route and wiring
-- [ ] Route, state derived from it, every opener, titles, back behaviour, e2e.
+- [x] Route `#/new[/kind]`, composer open state follows it (`syncComposerRoute` in
+      `composer-state.svelte.ts`, effect in `App.svelte`), every opener navigates, titles
+      `new.title.<kind>`, header bead and Cancel step back (`history.back()` when the
+      opening pushed the entry, else home), `e2e/new-route.spec.ts`; the header moved out of
+      `.ui` to z 5 so it sits over the composer; the composer's controls start below it
+      (`--header-h`, `HEADER` in `composer-math.ts`). Decision: a 360x740 phone loses a
+      picker row to the header (unit test relaxed there). The composer search overlap
+      (folded backlog item) passes on mobile now.
+- [ ] Way-out feeling in the picker's first layer (`suggestConcepts`).
 - [ ] Playwright MCP 390x844 and 1440x900: open from home, journal and the menu;
-      header looks like other pages; back paths.
+      header looks like other pages (390 looked right on `#/new`); back paths at 1440.
 
 ## Finish
 `npm run check`, `npm test`, `npm run e2e`, `git diff --check`; commit with hooks,

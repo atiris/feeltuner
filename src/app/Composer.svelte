@@ -971,7 +971,7 @@
     inset: 0;
     flex-direction: column;
     gap: 0.75rem;
-    padding: calc(var(--safe-top) + var(--space)) calc(var(--safe-right) + var(--space)) calc(var(--safe-bottom) + var(--space))
+    padding: calc(var(--safe-top) + var(--header-h)) calc(var(--safe-right) + var(--space)) calc(var(--safe-bottom) + var(--space))
       calc(var(--safe-left) + var(--space));
     overflow-y: auto;
   }
@@ -983,7 +983,7 @@
     background: color-mix(in oklab, var(--ink-0) 97%, transparent);
     flex-direction: column;
     gap: 0.6rem;
-    padding: calc(var(--safe-top) + 2.5rem) calc(var(--safe-right) + var(--space)) calc(var(--safe-bottom) + var(--space))
+    padding: calc(var(--safe-top) + var(--header-h)) calc(var(--safe-right) + var(--space)) calc(var(--safe-bottom) + var(--space))
       calc(var(--safe-left) + var(--space));
     overflow-y: auto;
   }
@@ -1025,7 +1025,7 @@
     position: absolute;
     left: var(--space);
     right: var(--space);
-    top: calc(var(--safe-top) + var(--space));
+    top: calc(var(--safe-top) + var(--header-h));
     margin: 0;
     color: var(--c-threat);
     text-align: center;
@@ -1034,7 +1034,7 @@
     position: absolute;
     inset: 0;
     overflow-y: auto;
-    padding: calc(var(--safe-top) + var(--space)) calc(var(--safe-right) + var(--space)) 9rem
+    padding: calc(var(--safe-top) + var(--header-h)) calc(var(--safe-right) + var(--space)) 9rem
       calc(var(--safe-left) + var(--space));
     background: color-mix(in oklab, var(--ink-0) 82%, transparent);
     touch-action: auto;

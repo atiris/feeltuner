@@ -1,9 +1,21 @@
 import { describe, expect, it } from 'vitest';
-import { helpTopic, journalHref, journalTab, parkDue, parseHash, settingsHref, settingsSection, shortcutRoute } from './routes';
+import { helpTopic, journalHref, journalTab, newHref, newKind, parkDue, parseHash, settingsHref, settingsSection, shortcutRoute } from './routes';
 
 describe('compass route', () => {
   it('is a route', () => {
     expect(parseHash('#/compass')).toBe('compass');
+  });
+});
+
+describe('new route', () => {
+  it('is a route and names the record type', () => {
+    expect(parseHash('#/new')).toBe('new');
+    expect(parseHash('#/new/body')).toBe('new');
+    expect(newKind('#/new/body')).toBe('body');
+    expect(newKind('#/new')).toBe('');
+    expect(newKind('#/journal/body')).toBe('');
+    expect(newHref('body')).toBe('#/new/body');
+    expect(newHref()).toBe('#/new');
   });
 });
 

@@ -35,6 +35,7 @@ import { getDaySex } from '../data/daysex';
 import { composerLayout, type ComposerLayout } from './composer-math';
 import type { Insets } from './dock-math';
 import { currentRoute, openRoute } from './router.svelte';
+import { newHref, routeHref } from './routes';
 import { dock, markOpened } from './dock-state.svelte';
 import { featureOn } from './profile-state.svelte';
 import { activeId, isGuest } from './session.svelte';
@@ -213,13 +214,13 @@ export function openSearch(mode: SearchMode): void {
 
 /** Opens the composer on the body record kind. */
 export function openBodyRecord(): void {
-  open(false);
+  open(false, 'body');
   composer.kind = 'body';
 }
 
 /** Opens the composer on the day record of the date, to rate it again. */
 export function openDayRecord(key: string): void {
-  open(false);
+  open(false, 'day');
   composer.kind = 'day';
   void openDay(key);
 }
@@ -227,21 +228,46 @@ export function openDayRecord(key: string): void {
 /** Opens the composer in the sandbox mode: it never saves. */
 export const openSandbox = (): void => open(true);
 
-function open(sandbox: boolean): void {
+/** The composer's page is `#/new`: true when the opening pushed that history entry, so closing can step back to where it came from. */
+let pushed = false;
+
+/** Opens the composer; outside the sandbox that is the route `#/new[/kind]`, which the open state follows. */
+function open(sandbox: boolean, kind = ''): void {
   if (composer.open) return;
   finder.mode = null;
   markOpened();
   field.veil();
   Object.assign(composer, { ...fresh(), open: true, sandbox });
+  if (!sandbox && currentRoute() !== 'new') {
+    pushed = true;
+    location.hash = newHref(kind);
+  }
 }
 
-/** Closes the composer; nothing poured is kept. Closing the sandbox leaves its view. */
-export function closeComposer(): void {
-  if (!composer.open) return;
+/** Resets the composer to closed; the route is already elsewhere (or the sandbox leaves its view). */
+function shut(): void {
   const leave = composer.sandbox && currentRoute() === 'sandbox';
   Object.assign(composer, { ...fresh(), open: false, sandbox: false });
+  pushed = false;
   if (leave) openRoute('');
   field.unveil();
+}
+
+/** Closes the composer; nothing poured is kept. On `#/new` that steps back to the route it was opened from (home when the page was loaded directly). */
+export function closeComposer(): void {
+  if (!composer.open) return;
+  if (currentRoute() !== 'new') return shut();
+  if (pushed) history.back();
+  else location.replace(routeHref(''));
+}
+
+/** The route changed: `#/new` opens the composer (a direct load, forward), any other route closes it. */
+export function syncComposerRoute(route: string, kind: string): void {
+  if (route === 'new') {
+    if (composer.open) return;
+    open(false);
+    if ((RECORD_KINDS as readonly string[]).includes(kind)) composer.kind = kind as RecordKind;
+  } else if (composer.open && !composer.sandbox) shut();
 }
 
 /** Marks a drop (null: back to the start ring) at the default strength. */

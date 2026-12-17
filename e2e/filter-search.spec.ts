@@ -34,7 +34,7 @@ test('the filter and the search live at the bottom and act on the drops above', 
   await expect(dialog.locator('[data-role="marked"]')).toHaveAttribute('data-drop', 'concept:joy');
 
   // The search: a phrase shows the matching drop with its family name under the label.
-  await page.reload();
+  await page.goto('/#/');
   await page.locator('[data-bead="search"]').click();
   await page.locator('[data-finder="search"] [data-role="phrase"]').fill('afraid');
   const found = page.getByTestId('finder-found');

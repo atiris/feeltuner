@@ -12,7 +12,7 @@
     /** Where the person is: home's question or the route's title. */
     place: string;
     /** The link and name at the left; `back` draws the back bead, otherwise the logo. */
-    bead: { href: string; label: string; back: boolean };
+    bead: { href: string; label: string; back: boolean; onclick?: (e: MouseEvent) => void };
     /** The city map uses a wider column on desktop. */
     wide?: boolean;
   }
@@ -21,7 +21,7 @@
 
 <header class="frame" class:wide>
   <div class="row">
-    <GlassBead href={bead.href} label={bead.label} data-testid={bead.back ? 'home-link' : 'site-mark'}>
+    <GlassBead href={bead.href} label={bead.label} onclick={bead.onclick} data-testid={bead.back ? 'home-link' : 'site-mark'}>
       {#if bead.back}
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6l-6 6 6 6" /></svg>
       {:else}
@@ -45,7 +45,7 @@
     top: 0;
     left: 0;
     right: 0;
-    z-index: 4;
+    z-index: 5;
     padding: calc(var(--safe-top) + var(--s-3)) calc(var(--safe-right) + var(--space)) var(--s-4)
       calc(var(--safe-left) + var(--space));
     /* No tint: the liquid shows through, only content scrolling beneath is softened. */

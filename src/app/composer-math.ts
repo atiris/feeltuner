@@ -24,6 +24,8 @@ const KIND_LABEL = 18;
 /** The marked drop's largest pool radius; its label hangs below that. */
 export const MARKED_R = 26;
 const EDGE = TARGET / 2 + 4;
+/** The fixed page header (its bead and the gap above it) the composer's controls start under. */
+const HEADER = 60;
 const AIR = 8;
 
 export interface Rect {
@@ -80,7 +82,7 @@ export function composerLayout(vw: number, vh: number, radius: number, safe: Ins
   const bubbleBottom = misty.y - radius - 6;
   const bubble = { x: cx, bottom: bubbleBottom, width: Math.min(width - 2 * AIR, 360) };
 
-  const strip = top + EDGE;
+  const strip = top + HEADER + EDGE;
   const search = { x: cx + width / 2 - EDGE, y: strip };
   const mixer = { left: cx - width / 2 + AIR, top: strip - TARGET / 2, right: search.x - TARGET / 2 - AIR, bottom: strip + TARGET / 2 };
 

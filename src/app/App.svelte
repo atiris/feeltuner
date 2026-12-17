@@ -1,6 +1,6 @@
 <script lang="ts">
   import { currentJournalTab, currentRoute, currentTopic, currentVisit, openRoute } from './router.svelte';
-  import { routeHref, shortcutRoute, type Route } from './routes';
+  import { newKind, routeHref, shortcutRoute, type Route } from './routes';
   import { t, type MessageKey } from './i18n.svelte';
   import CanvasLayer from './CanvasLayer.svelte';
   import Dock from './Dock.svelte';
@@ -23,13 +23,13 @@
 
   import PageHeader from './PageHeader.svelte';
   import { dock } from './dock-state.svelte';
-  import { composer, openComposer } from './composer-state.svelte';
-  import { onMount, tick, type Component } from 'svelte';
+  import { closeComposer, composer, openComposer, syncComposerRoute } from './composer-state.svelte';
+  import { onMount, tick, untrack, type Component } from 'svelte';
   import { installMagnetic } from './magnetic';
   import { gfx } from './stage.svelte';
 
   /** Views load on first visit, so the initial bundle only holds the shell. */
-  const views: Record<Route, () => Promise<{ default: Component }>> = {
+  const views: Record<Exclude<Route, 'new'>, () => Promise<{ default: Component }>> = {
     '': () => import('./Home.svelte'),
     sandbox: () => import('./Sandbox.svelte'),
     lab: () => import('./Lab.svelte'),
@@ -91,17 +91,42 @@
     else openRoute(to);
   }
 
+  // The composer's open state follows the route `#/new`.
+  $effect(() => {
+    const route = currentRoute();
+    const kind = newKind(location.hash);
+    untrack(() => syncComposerRoute(route, kind));
+  });
+
   /** The header's place: home asks its question, every other route names itself. */
   const placeKey = (): MessageKey =>
-    currentRoute() === '' ? (dock.kids ? 'home.prompt.kid' : 'home.prompt') : titleKey[currentRoute()];
+    currentRoute() === ''
+      ? dock.kids
+        ? 'home.prompt.kid'
+        : 'home.prompt'
+      : currentRoute() === 'new'
+        ? (`new.title.${composer.kind}` as MessageKey)
+        : titleKey[currentRoute()];
 
   /** The chooser's header names the profile in use. */
   const placeText = (): string =>
     currentRoute() === 'profiles' ? `${session.profile.name || t('profiles.me')} - ${t('profiles.change')}` : t(placeKey());
 
   /** Home shows the site's drop; a help topic leads back to all of help, every other route home. */
-  function headerBead(): { href: string; label: string; back: boolean } {
+  function headerBead(): { href: string; label: string; back: boolean; onclick?: (e: MouseEvent) => void } {
     if (currentRoute() === '') return { href: routeHref(''), label: t('app.name'), back: false };
+    // The composer's back returns to where it was opened from.
+    if (currentRoute() === 'new') {
+      return {
+        href: routeHref(''),
+        label: t('nav.home'),
+        back: true,
+        onclick: (e) => {
+          e.preventDefault();
+          closeComposer();
+        },
+      };
+    }
     if (currentRoute() === 'help' && currentTopic()) return { href: routeHref('help'), label: t('helpcenter.all'), back: true };
     return { href: routeHref(''), label: t('nav.home'), back: true };
   }
@@ -119,6 +144,7 @@
     park: 'park.title',
     compass: 'compass.title',
     profiles: 'profiles.change',
+    new: 'composer.label',
   };
 </script>
 
@@ -127,24 +153,34 @@
 <CanvasLayer />
 <ScrollThumb />
 
-<div class="ui" class:veiled={firstRun.open || lock.locked} class:composing={composer.open} inert={composer.open}>
+<!-- The header sits above the composer's page too, so `#/new` has the same frame as every route. -->
+<div class="head" class:veiled={firstRun.open || lock.locked}>
   <PageHeader
     context={t('app.name')}
     place={placeText()}
     bead={headerBead()}
     wide={currentRoute() === 'journal' && currentJournalTab() === 'city'}
   />
+</div>
+
+<div class="ui" class:veiled={firstRun.open || lock.locked} class:composing={composer.open}>
 
   <!-- A profile switch rebuilds the views so none keeps the previous profile's data.
        The welcome shows its own pond on the bare canvas, so no view runs behind it
        and the shell is veiled. -->
   {#if !firstRun.open && !lock.locked}
   {#key `${session.profile.id}:${currentVisit()}`}
-  <main data-route={currentRoute() || 'home'} data-tab={currentRoute() === 'journal' ? currentJournalTab() : undefined}>
+  <main
+    data-route={currentRoute() || 'home'}
+    data-tab={currentRoute() === 'journal' ? currentJournalTab() : undefined}
+    inert={composer.open}
+  >
     {#if isGuest()}<p class="guest" data-testid="guest-banner">{t('guest.banner')}</p>{/if}
-    {#await views[currentRoute()]() then { default: View }}
-      <View />
-    {/await}
+    {#if currentRoute() !== 'new'}
+      {#await views[currentRoute() as Exclude<Route, 'new'>]() then { default: View }}
+        <View />
+      {/await}
+    {/if}
   </main>
   {/key}
   {/if}
@@ -187,11 +223,12 @@
     flex-direction: column;
     padding: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
   }
+  .head.veiled,
   .ui.veiled {
     visibility: hidden;
   }
   /* The view fades out under the composer, so nothing of it sits behind the picker. */
-  .ui.composing {
+  .ui.composing main {
     opacity: 0;
     transition: opacity var(--dur-base) var(--ease-out);
   }

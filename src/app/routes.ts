@@ -1,4 +1,4 @@
-export const ROUTES = ['', 'journal', 'me', 'sandbox', 'settings', 'help', 'lab', 'people', 'collection', 'park', 'compass', 'profiles'] as const;
+export const ROUTES = ['', 'journal', 'me', 'sandbox', 'settings', 'help', 'lab', 'people', 'collection', 'park', 'compass', 'profiles', 'new'] as const;
 export type Route = (typeof ROUTES)[number];
 
 /** Maps a location hash to a known route; anything else is home. */
@@ -14,6 +14,14 @@ export const helpTopic = (hash: string): string => {
   const [route, topic] = hash.replace(/^#\/?/, '').split(/[/?]/);
   return route === 'help' ? (topic ?? '') : '';
 };
+
+/** The record type named after `#/new/` (`body`), else an empty string; the composer lives on `#/new`. */
+export const newKind = (hash: string): string => {
+  const [route, kind] = hash.replace(/^#\/?/, '').split(/[/?]/);
+  return route === 'new' ? (kind ?? '') : '';
+};
+
+export const newHref = (kind = ''): string => (kind ? `#/new/${kind}` : '#/new');
 
 export const JOURNAL_TABS = ['entries', 'stats', 'city'] as const;
 export type JournalTab = (typeof JOURNAL_TABS)[number];
