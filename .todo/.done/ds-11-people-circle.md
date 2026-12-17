@@ -30,8 +30,11 @@ Depends on: ds-10-body-page.md
 
 ### Step 1 - Domain, store, composer, management
 - [x] Domain + DB bump (17, new `groups` store) + composer step + management tree; tests. Decisions: person has `group` only (roles dropped, hierarchy replaces them); records carry `groupId` + optional `personId`; group step uses chips, not ChoicePanel; `risingTension` returns built-in group ids only; composer source answers `family`/`around` of mind entries stay (they map areas); e2e `people-groups.spec.ts` (mobile + desktop) and the whole suite pass; locale prefix `peoplerec.` because `people.*` is the pairing page.
-- [ ] Playwright MCP 390x844 then 1440x900.
+- [x] Playwright MCP 390x844 then 1440x900: people tree renders, person added under Work, no overflow at either size, no console errors.
 
 ## Finish
 `npm run check`, `npm test`, `npm run e2e`, `git diff --check`; commit with hooks,
 push, move to `.todo/.done/`.
+
+## Done - 2026-12-17
+Shipped: people kind with groups, groups store (DB 17), composer group step, management tree, e2e. Nothing left out.
