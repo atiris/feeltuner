@@ -62,7 +62,10 @@ Why one table: the audit found eight fill and eight border alphas for the same m
   header); a block of reading text may keep a shorter line inside it, left-aligned to
   the column. Wide pages (the city map, the body figure) let only the picture span the
   screen; their header, tabs and text stay on the column. Home centres its question
-  and drops as one composition and is the one page without a left text edge.
+  and drops as one composition and is the one page without a left text edge: the
+  person row, the drops, the body entry and the desired line form one stack centred
+  in both axes of the free area between the header and Misty's row (ds-17: at 390 the
+  stack ended at y 412 of 844 and the thumb half stayed empty).
 - Space: `--s-1` 4, `--s-2` 8, `--s-3` 12, `--s-4` 16, `--s-5` 24.
 - Type: Inter Variable; the page header line in Bricolage Grotesque. Sizes 26 home
   question, 24 page title (`--fs-title`), 16 row title, 15 body, 13 meta, 12 label (the
@@ -106,7 +109,11 @@ Each entry: anatomy, states beyond the table, sizes and tokens, when to use it, 
   (a feeling that cannot be picked is not shown).
 - Sizes: 76 px on home (3 + 2 cluster), 40 px in lists and the catalogue, at most 26 px
   as a pool in the composer.
-- When: wherever a feeling itself is shown or picked. Never as a control icon.
+- When: wherever a feeling itself is shown or picked. Never as a control icon, nor as
+  a decorative mark on a menu row or a section.
+- Composer exception (ds-17): the marked pool in the composer grows with its poured
+  strength, up to 26 px. There the size is the amount poured by dragging, the one size
+  that means something; every other picked drop keeps the ring-only rule.
 - Why: colour means a feeling; a drop that grows when picked (1.12 today) shifts its
   neighbours and implies "more feeling".
 
@@ -130,6 +137,9 @@ Each entry: anatomy, states beyond the table, sizes and tokens, when to use it, 
   a group; groups are separated by a 16 px gap. General choices sit at the bottom near
   the thumb, finer shades above them. The valence group carries the hint "if you feel
   several things, name one first, then the next".
+- Person chip (ds-17): a chip naming a person (me, a child) may show that person's own
+  20 px profile drop at its left - identity, not a control state; no other chip carries
+  colour. Selected is still the solid look.
 - When: picking one or a few from a short visible set (up to about twelve). More than
   that, or a set that needs searching: the choice panel.
 - Why: a chip row shows every option at once; pouring a group together says which
@@ -228,11 +238,18 @@ One family, one look for a value on a range (ds-07 builds it). Decided here (202
 
 - A floating panel: radius 24 (on a phone the top corners only, docked to the bottom
   edge with the safe area), dark warm glass `--sheet-fill`, border white 0.22, blur 18;
-  a scrim of black 0.45 behind it. Max height 88% of the visual viewport. Opens and
+  a scrim of black 0.45 behind it. Max height 88% of the visual viewport. From 900 px
+  wide it is 36rem wide and centred, never the full screen width (ds-17 found the
+  finder sheets 1419 px wide at 1440). A sheet docked above Misty's row (filter,
+  search, home after-log) ends 8 px above the row and grows up to the header band
+  before it scrolls. Opens and
   closes in `--dur-base` (slides up; opacity only with reduced motion). Closes with
   the scrim, Escape, a swipe down or its close bead.
 - When: a task on top of a page that returns to it (choice panel, filter, a record's
   detail, a confirmation). Pages are routes, not sheets.
+- Drawer: the menu is the same recipe sliding in from the right (radius on its left
+  corners), a glass-bead close, the profile line as a 16 px row title with a chip,
+  13 px caps section labels and 48 px text rows without marks.
 - Why: one overlay recipe; today `Sheet` itself uses another radius and fill.
 
 ### Page header
@@ -253,6 +270,11 @@ One family, one look for a value on a range (ds-07 builds it). Decided here (202
   size in the talk position.
 - The footer band starts a little above the row: the page softens and fades out under
   it like under the header (clear frosted, no tint); Misty's body is cut out of it.
+- Talk position (`#/new`, ds-17): the composer lays out from the bottom up - back,
+  cancel and confirm sit where Misty's home row sits, the record types above them,
+  Misty above those, the choices above him. The search bead keeps 16 px to the page
+  column's right edge (on a phone the screen edge), like the header bead. Rejected:
+  Misty at 58 % of the height (the actions sat mid-screen, 190 px empty below them).
 - Why: every action sits where the thumb already rests, and the content never fights
   the row for contrast.
 
@@ -262,7 +284,13 @@ One family, one look for a value on a range (ds-07 builds it). Decided here (202
   (`--sheet-fill`, border 0.22, blur 18), 15 px message, an optional secondary pill
   action (undo). Stays 5 s; `role="status"`.
 - When: a short confirmation of something done, with undo where it can be undone.
-  Misty's notices and reward moments are Misty speaking, not toasts.
+  Misty's notices and reward moments are Misty speaking, not toasts. A save that
+  opens a follow-up sheet (the home after-log) puts the confirmation and undo in that
+  sheet's top line instead: two surfaces never stack (ds-17 found the toast over the
+  after-log). Rejected: the toast above the sheet (no room at 390), a sheet shortened
+  while the toast shows (it resizes after 5 s).
+- One line: the toast takes the width its text needs, up to the screen width minus
+  32 px.
 - Why: one feedback look, out of the thumb's way.
 
 ## Motion

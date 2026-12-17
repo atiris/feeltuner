@@ -122,10 +122,30 @@ Rest: the MenuDrawer icon decision ((a) neutral stroke icons recommended: colour
 a feeling), everything again at 1440x900, then `design-rules.md`, `design-fix-2.md`
 (more than 80 lines of items -> split into two fix plans) and the artifact section
 (it is made from a type: `list_files` first, edit its own file).
-- [ ] Walk and compare; findings sorted into fix items and manual changes.
-- [ ] `design-rules.md` updated (if needed); `design-fix-2.md` written and queued.
-- [ ] Artifact section published.
+Progress (session 3, 2026-12-17): 1440x900 walk (screenshots `a2-*-1440.png`) confirmed
+the home and composer layout findings and added: the finder filter/search sheets span
+1419 px and the filter sheet scrolls at 378 px with room above (-> manual Sheet: 36rem
+centred from 900 px, docked sheets grow to the header); the finder grid sits left on the
+column; the composer search bead floats at x 1030 off the column; the after-log runs
+177 px under the screen and the save toast covers it (-> manual Toast: a save that opens
+a follow-up sheet carries the confirmation and undo in its top line, no toast). Menu
+icons decided: remove the hue marks, text rows under caps labels (neutral icons
+rejected: twenty icons with no gain). Items exceeded 80 lines: two fix plans,
+`design-fix-2.md` (home, finder, menu) and `design-fix-2b.md` (composer, after-log,
+toast, reward). Artifact: new artboard `project/Audit2.dc.html` + section in the chain.
+- [x] Walk and compare; findings sorted into fix items and manual changes.
+- [x] `design-rules.md` updated (if needed); `design-fix-2.md` written and queued.
+- [x] Artifact section published.
 
 ## Finish
 `git diff --check`; commit with hooks (`docs(design): audit 2 home-misty-new`), push, move to
 `.todo/.done/`.
+
+## Done - 2026-12-17
+Shipped: the audit of home, Misty's row, finder sheets, menu drawer, `#/new`, the home
+after-log, toast and reward at 390x844 and 1440x900; `design-rules.md` gained the home
+stack, composer pool exception, person chip, sheet width/docking, drawer, toast and talk
+position rules (`liquid-interaction.md` 58 % sentence replaced); fix plans
+`design-fix-2.md` and `design-fix-2b.md` queued; artifact section "Audit: Home, Misty and
+`#/new`" (Audit2 artboard). Left out: finder prefix search (already in the backlog);
+`RewardMoment` judged from code only (not triggered live), the fix plan's Finish walks it.

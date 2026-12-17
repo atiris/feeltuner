@@ -30,8 +30,10 @@ or assets verbatim (check each license before borrowing an idea's implementation
   opacity only with reduced motion); a swipe right carries the drawer along and closes it.
 - Home beads: search, filter (left), help and menu (right) are colourless glass beads
   in Misty's row, sized and spaced by `design-rules.md`.
-- Composer: the drop springs, full size, to the talk position (centred, 58% down
-  the safe height) and back home on close; the view behind fades and the field's own
+- Composer: the drop springs, full size, to the talk position (centred, laid out
+  from the bottom up: back, cancel and confirm where Misty's home row sits, the record
+  types above them, Misty above those; `design-rules.md` Footer band) and back home on
+  close; the view behind fades and the field's own
   pools are veiled. His speech bubble (at most three lines) sits right above him.
   Every drop of a layer is a field pool spilled from the marked drop and drained back
   into Misty when the layer changes, so unfolding reads as liquid budding, not
