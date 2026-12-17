@@ -69,6 +69,8 @@
   const home = $derived(composing() ? composerGeometry().misty : dockPoint(vw, vh, radius, safe));
   const eyes = $derived(eyeOffset(pointer.x - x, pointer.y - y, radius * 0.1));
   const beads = $derived(beadPoints(dockPoint(vw, vh, radius, safe), radius, vw, safe));
+  /** The footer band starts a little above the row. */
+  const bandTop = $derived(dockPoint(vw, vh, radius, safe).y - radius - 20);
   const onHome = $derived(currentRoute() === '');
 
   function bead(id: (typeof BEADS)[number]['id']): void {
@@ -324,6 +326,14 @@
 
 <div class="probe" bind:this={probe} aria-hidden="true"></div>
 
+<!-- The footer band: the page softens and fades out under Misty's row, like under the header. Misty's own body is cut out of it, so her glass stays sharp. -->
+{#if !composer.open}<div
+  class="band"
+  aria-hidden="true"
+  style:top="{bandTop}px"
+  style:--hole="radial-gradient(circle at {x}px {y - bandTop}px, transparent {radius * 1.1}px, #000 {radius * 1.1 + 10}px)"
+></div>{/if}
+
 <div class="dock">
   <!-- The composer has its own controls: the menu steps aside while it is open. -->
   {#if !composer.open}
@@ -419,6 +429,17 @@
     height: 100svh;
     visibility: hidden;
     pointer-events: none;
+  }
+  .band {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 4;
+    pointer-events: none;
+    backdrop-filter: blur(10px);
+    mask-image: var(--hole), linear-gradient(to top, #000 70%, transparent);
+    mask-composite: intersect;
   }
   .dock {
     position: fixed;

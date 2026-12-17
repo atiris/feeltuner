@@ -30,7 +30,9 @@ Depends on: ds-02-filter-and-stray-drops.md
   help, profile pages too.
 
 ### Step 1 - Implement and check
-- [ ] Footer band and content fade; backlog line removed. OPEN, finding: Misty's glass body
+- [x] Footer band: `.band` in `Dock.svelte` (z 4, blur, fade upward) with a hole at Misty's
+      position so her glass stays sharp; content still draws over her body as before (second
+      canvas pass left out, in BACKLOG). Finding that led here: Misty's glass body
       is drawn in the WebGL canvas (z 0) below `.ui` (z 1), only her face and the beads are
       DOM in `Dock.svelte` (z 5). A blurred band over the content (z 2-4) would also blur
       her body, and a mask on `main`/`.ui` would clip the fixed `City`/`Sheet` children.
@@ -48,3 +50,6 @@ Depends on: ds-02-filter-and-stray-drops.md
 ## Finish
 `npm run check`, `npm test`, `npm run e2e`, `git diff --check`; commit with hooks,
 push, move to `.todo/.done/`.
+
+## Done - 2026-12-17
+Shipped: footer band, faster fear glance, body entry, journal pill tabs and shared left edge. Left out: Misty drawn above the content (needs a second WebGL pass), put in BACKLOG.
