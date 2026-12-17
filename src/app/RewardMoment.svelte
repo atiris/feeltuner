@@ -35,7 +35,7 @@
   .reward-spot {
     position: fixed;
     left: 50%;
-    top: calc(0.8rem + var(--safe-top));
+    top: calc(var(--header-h) + var(--safe-top));
     transform: translateX(-50%);
     z-index: 60;
     width: max-content;
@@ -49,8 +49,8 @@
     padding: 0.5rem 1.1rem 0.5rem 0.6rem;
     border-radius: 999px;
     border: 1px solid rgb(255 255 255 / 0.22);
-    background: color-mix(in oklab, var(--ink-1) 80%, transparent);
-    backdrop-filter: blur(18px) saturate(1.4);
+    background: var(--sheet-fill);
+    backdrop-filter: blur(18px);
     color: var(--text);
     font: inherit;
     text-align: start;
@@ -68,7 +68,7 @@
     gap: 0.1rem;
   }
   .blend {
-    font-size: var(--fs-0);
+    font-size: var(--fs-meta);
     color: var(--text-dim);
   }
   @media (prefers-reduced-motion: no-preference) {

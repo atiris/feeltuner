@@ -10,7 +10,6 @@ header (`Depends on:`, `Parallel: yes`, `Touches:`). A plan whose Touches overla
 an earlier open plan waits, so independent plans sit early.
 
 
-- [P2] design-fix-2b.md - fixes from audit 2: composer, after-log, toast, reward
 - [P2] ds-18-audit-journal-stats-city.md - design audit 3/6
 - [P2] ds-19-audit-body-people-partner-day.md - design audit 4/6
 - [P2] ds-20-audit-settings-profile-menu-help.md - design audit 5/6

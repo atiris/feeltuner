@@ -43,7 +43,7 @@
   <h3>{about ? t('bodymap.after.for').replace('{name}', about) : t('bodymap.after')}</h3>
   {#if error}<p class="error" role="alert">{t('log.error')}</p>{/if}
   <BodyMap {marks} {hue} {kid} onchange={(m) => void change(m)} />
-  <button type="button" class="chip" onclick={ondone}>{t(marks.length ? 'bodymap.done' : 'bodymap.skip')}</button>
+  <button type="button" class="btn done" class:primary={marks.length > 0} onclick={ondone}>{t(marks.length ? 'bodymap.done' : 'bodymap.skip')}</button>
 </section>
 
 <style>
@@ -54,22 +54,14 @@
   }
   h3 {
     margin: 0;
-    font-size: var(--fs-1);
+    font-size: var(--fs-row);
     font-weight: 600;
   }
   .error {
     margin: 0;
     color: var(--c-threat);
   }
-  .chip {
+  .done {
     align-self: center;
-    min-height: 2.75rem;
-    padding: 0 1.4rem;
-    font: inherit;
-    color: var(--ink-0);
-    border-radius: 999px;
-    border: 0;
-    background: var(--text);
-    cursor: pointer;
   }
 </style>

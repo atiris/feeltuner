@@ -41,6 +41,7 @@
     error = false;
     try {
       after = await logFeeling(id, INTENSITY_DEFAULT, from, {
+        noToast: true,
         // A body mark written after the undo would bring the entry back.
         undoing: (entry) => {
           if (after?.entry.id === entry.id) reset();
@@ -70,7 +71,7 @@
   {#if after}
     <div class="after">
       {#key after.entry.id}
-        <AfterLog entry={after.entry} hue={after.hue} {kid} ondone={reset} />
+        <AfterLog entry={after.entry} hue={after.hue} {kid} undo={after.undo} ondone={reset} />
       {/key}
     </div>
   {:else}
@@ -147,10 +148,26 @@
     hyphens: auto;
   }
   .after {
-    margin-top: 0.4rem;
-    padding: 0.9rem;
-    border-radius: 1.25rem;
-    background: color-mix(in oklab, var(--ink-1) 70%, transparent);
-    backdrop-filter: blur(10px);
+    /* The sheet recipe, docked above Misty's row; the body figure flexes, the action stays visible. */
+    position: fixed;
+    z-index: 5;
+    left: max(var(--safe-left), 0.6rem);
+    right: max(var(--safe-right), 0.6rem);
+    bottom: calc(var(--dock-top) + 8px + var(--safe-bottom));
+    max-height: calc(100dvh - var(--header-h) - var(--safe-top) - var(--dock-top) - 8px - var(--safe-bottom));
+    overflow-y: auto;
+    padding: 0.8rem;
+    border: 1px solid rgb(255 255 255 / 0.22);
+    border-radius: var(--r-sheet);
+    background: var(--sheet-fill);
+    backdrop-filter: blur(18px);
+    box-shadow: 0 6px 22px rgb(0 0 0 / 0.35);
+  }
+  @media (min-width: 900px) {
+    .after {
+      box-sizing: border-box;
+      width: 36rem;
+      margin-inline: auto;
+    }
   }
 </style>

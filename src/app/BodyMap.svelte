@@ -334,7 +334,7 @@
   .hint {
     margin: 0;
     align-self: center;
-    font-size: var(--fs-0);
+    font-size: var(--fs-meta);
     color: var(--text-dim);
     text-align: center;
   }

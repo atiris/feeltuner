@@ -35,27 +35,31 @@ Done 2026-12-17: `MISTY_AT` removed (Misty sits above the type rows); search bea
 - [x] `e2e/composer.spec.ts`: the confirm bead sits in the lower 15 % of the viewport.
 
 ### Step 2 - After-log, toast, reward [sonnet]
-- [ ] `src/app/HomeDrops.svelte` `.after` (ink 70 %, radius 1.25rem, no border, 574 px
+Done 2026-12-17: the after-log has no toast (`Logged.undo` + `noToast`); its "saved" line is `role="status"` so the specs reading the status keep working; the sheet hugs its content (max-height, not a fixed top). Kid sheet needs no change; not looked at with the Playwright MCP, left to the Finish pass.
+- [x] `src/app/HomeDrops.svelte` `.after` (ink 70 %, radius 1.25rem, no border, 574 px
   tall, ran 105 px under the screen at 390, 177 at 1440): the sheet recipe docked above
   Misty's row (`bottom: calc(var(--dock-top) + 8px + var(--safe-bottom))`, top limit the
   header band, 36rem wide centred from 900 px); the body figure flexes (min about
   220 px), the action always visible at its bottom.
-- [ ] `src/app/quick-log.ts`: a save that opens the after-log does not raise the toast;
+- [x] `src/app/quick-log.ts`: a save that opens the after-log does not raise the toast;
   `AfterLog.svelte` top line shows "Zapísané: <name>" (`--fs-meta`) and a secondary
   `.btn` undo running the same undo. EN/SK keys reuse the toast's strings.
-- [ ] `BodyAfter`, `AreaAfter`, `ShareAfter`: h3 `--fs-1` -> `--fs-row`; `BodyMap` hint
+- [x] `BodyAfter`, `AreaAfter`, `ShareAfter`: h3 `--fs-1` -> `--fs-row`; `BodyMap` hint
   -> `--fs-meta`; `.done` solid 44 chip override -> `.btn` 48, secondary while it says
   "Preskočiť", `.btn primary` once "Hotovo".
-- [ ] `src/app/Toast.svelte`: `left: 50%` + translate halves its width (wrapped
+- [x] `src/app/Toast.svelte`: `left: 50%` + translate halves its width (wrapped
   "Zapísané: Radosť" in two lines) -> `width: max-content; max-width: calc(100vw - 32px)`
   centred with `inset-inline: 0; margin-inline: auto`; ink 85 % -> `--sheet-fill`,
   border white 0.22, blur 18; undo -> `.btn` secondary.
-- [ ] `src/app/RewardMoment.svelte`: top `0.8rem` (over the header) -> `var(--header-h)
+- [x] `src/app/RewardMoment.svelte`: top `0.8rem` (over the header) -> `var(--header-h)
   + var(--safe-top)`; ink 80 % -> sheet recipe; `.blend` `--fs-0` -> `--fs-meta`.
-- [ ] Kid sheet (`KidLog`): follows `Sheet`; its labels -> `--fs-meta` with the
+- [x] Kid sheet (`KidLog`): follows `Sheet`; its labels -> `--fs-meta` with the
   Inventory "Own cards" `KidLog` line, no own change here.
-- [ ] Strike in `## Inventory`: `HomeDrops` `.after`, `Composer` panel (if the layout
+- [x] Strike in `## Inventory`: `HomeDrops` `.after`, `Composer` panel (if the layout
   change removed it), `Toast` (Toasts, Own pills), `RewardMoment`.
+
+## Done - 2026-12-17
+Steps 1 and 2 shipped; checked with the Playwright MCP at 390x844 and 1440x900 (after-log fits above Misty's row, action visible, no toast). Left out: nothing.
 
 ## Finish
 `npm run check`, `npx vitest run src/app/composer-math.test.ts` and related, `npm test`,

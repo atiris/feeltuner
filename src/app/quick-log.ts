@@ -13,6 +13,8 @@ export interface Logged {
   entry: Entry;
   /** The mood hue of the entry, for the optional body step. */
   hue: number;
+  /** Deletes the entry again, as the toast's undo does. */
+  undo: () => Promise<void>;
 }
 
 export interface UndoHooks {
@@ -20,6 +22,8 @@ export interface UndoHooks {
   undoing?: (entry: Entry) => void;
   /** Runs once the entry is gone. */
   undone?: () => void;
+  /** The caller shows its own saved line and undo: no toast. */
+  noToast?: boolean;
 }
 
 /** What the composer adds to the entry: whom, where, the body marks and a note. */
@@ -57,18 +61,18 @@ export async function logEntry(
   await saveRewarded(db, entry, mood);
   dock.mood = mood;
   pourIntoDrop(at, feelings[0]!.conceptId);
-  showToast({
-    message: `${t('log.logged')}: ${feelings.map((f) => conceptLabel(f.conceptId)).join(', ')}`,
-    undo: {
-      label: t('toast.undo'),
-      run: async () => {
-        hooks.undoing?.(entry);
-        dock.mood = await setEntryDeleted(db, entry.id, true);
-        hooks.undone?.();
-      },
-    },
-  });
-  return { entry, hue: mood.hue };
+  const undo = async (): Promise<void> => {
+    hooks.undoing?.(entry);
+    dock.mood = await setEntryDeleted(db, entry.id, true);
+    hooks.undone?.();
+  };
+  if (!hooks.noToast) {
+    showToast({
+      message: `${t('log.logged')}: ${feelings.map((f) => conceptLabel(f.conceptId)).join(', ')}`,
+      undo: { label: t('toast.undo'), run: undo },
+    });
+  }
+  return { entry, hue: mood.hue, undo };
 }
 
 /** One tap's log: a single feeling. */

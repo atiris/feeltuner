@@ -14,7 +14,7 @@
   <div class="toast" role="status">
     <span>{toast.current.message}</span>
     {#if toast.current.undo}
-      <button type="button" onclick={undo}>{toast.current.undo.label}</button>
+      <button type="button" class="btn" onclick={undo}>{toast.current.undo.label}</button>
     {/if}
   </div>
 {/if}
@@ -22,30 +22,20 @@
 <style>
   .toast {
     position: fixed;
-    left: 50%;
+    inset-inline: 0;
+    margin-inline: auto;
     /* Above Misty's row, so the toast never covers Misty or the beads. */
     bottom: calc(var(--dock-top) + 0.5rem + var(--safe-bottom));
-    transform: translateX(-50%);
     z-index: 70;
     display: flex;
     align-items: center;
     gap: 0.9rem;
-    max-width: calc(100vw - 2rem);
-    padding: 0.6rem 0.6rem 0.6rem 1.1rem;
+    width: max-content;
+    max-width: calc(100vw - 32px);
+    padding: 0.4rem 0.4rem 0.4rem 1.1rem;
     border-radius: 999px;
-    border: 1px solid rgb(255 255 255 / 0.2);
-    background: color-mix(in oklab, var(--ink-1) 85%, transparent);
-    backdrop-filter: blur(18px) saturate(1.4);
-  }
-  button {
-    font: inherit;
-    font-weight: 600;
-    color: var(--text);
-    min-height: 2.5rem;
-    padding: 0 1rem;
-    border-radius: 999px;
-    border: 1px solid rgb(255 255 255 / 0.25);
-    background: rgb(255 255 255 / 0.1);
-    cursor: pointer;
+    border: 1px solid rgb(255 255 255 / 0.22);
+    background: var(--sheet-fill);
+    backdrop-filter: blur(18px);
   }
 </style>

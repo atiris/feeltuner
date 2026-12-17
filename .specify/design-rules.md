@@ -334,20 +334,20 @@ Later plans replace these and strike them here.
   ~~`MenuDrawer` `.close` 44px~~, `FirstRun` `.confirm`, `EntrySheet`
   `.x`, `SearchPanel` `.close`, `JournalEntries` `.remove`, `kinds/DayRecord`
   `.note-bead` 2rem, `MistyNotice` close, `PinPad` keys 4.4rem, `Home` `.bead` pill.
-- **Own pills**: `Toast` undo, ~~`HomeDrops` `.body-entry`~~, `FinderDrops` `.need`,
+- **Own pills**: ~~`Toast` undo~~, ~~`HomeDrops` `.body-entry`~~, `FinderDrops` `.need`,
   `LanguagePicker` trigger, `BodyMap` `.sense`. Underlined text buttons outside prose:
   ~~`FinderSheet` `.clear`~~, `WhatNow` `.link`.
-- **Chip overrides**: `BodyAfter` (text colour fill, 2.75rem), ~~`MenuDrawer` (36px)~~,
+- **Chip overrides**: ~~`BodyAfter`~~, ~~`MenuDrawer` (36px)~~,
   `SourceChips` `.small` 2rem and `.minus`, `BodyMap` `.mark` coloured, `MistySays` li.
 - **Own cards**: `FirstRun` `.card`/`.choice`, `WhatNow` `.step`/`.anchor-card`/`.safety`,
   `KidLog` faces, `ProfileList` `.who`, `JournalEntries` rows, `Collection` shelf, `Jar`,
   `MistyIntro`, `AiSettings` confirm, `PeopleNews` `.help`.
 - **Sheets and panels**: `Sheet` itself (radius 1.6rem, ink-1 88%, not `--r-sheet` and
   `--sheet-fill`); own panels in `SearchPanel`,
-  `kinds/DiaryRecord`, `Composer`, `HomeDrops` `.after`. Only `MistySays` uses the tokens.
+  `kinds/DiaryRecord`, `Composer`, ~~`HomeDrops` `.after`~~. Only `MistySays` uses the tokens.
 - **Text inputs**: own fields in `AreaChips` `.other`, `FirstRun` `.pill`,
   `SearchPanel` `.phrase`, `Composer` panel input.
 - **Toggle**: plain checkboxes in `People`, `ShareLevelPicker`, `WhatNow`.
-- **Toasts**: `Toast` (ink-1 85%); look-alikes `MistyNotice`, `RewardMoment`.
+- **Toasts**: ~~`Toast`, `RewardMoment`~~ now the sheet fill (design-fix-2b); look-alike `MistyNotice`.
 - **Tokens missing**: no pill radius or chip height token (999px, 40px literals); the
   card's 0.08 fill and 0.18 border are literals.

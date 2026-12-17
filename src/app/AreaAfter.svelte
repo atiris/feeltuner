@@ -43,7 +43,7 @@
   <h3>{t(kid ? 'area.after.kid' : 'area.after')}</h3>
   {#if error}<p class="error" role="alert">{t('log.error')}</p>{/if}
   <AreaChips profileId={entry.profileId} bind:areas bind:other {kid} onchange={() => void save()} />
-  <button type="button" class="done" onclick={ondone}>{t(areas.length ? 'bodymap.done' : 'bodymap.skip')}</button>
+  <button type="button" class="btn done" class:primary={areas.length > 0} onclick={ondone}>{t(areas.length ? 'bodymap.done' : 'bodymap.skip')}</button>
 </section>
 
 <style>
@@ -54,7 +54,7 @@
   }
   h3 {
     margin: 0;
-    font-size: var(--fs-1);
+    font-size: var(--fs-row);
     font-weight: 600;
   }
   .error {
@@ -63,13 +63,5 @@
   }
   .done {
     align-self: center;
-    min-height: 2.75rem;
-    padding: 0 1.4rem;
-    font: inherit;
-    color: var(--ink-0);
-    border-radius: 999px;
-    border: 0;
-    background: var(--text);
-    cursor: pointer;
   }
 </style>

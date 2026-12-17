@@ -47,7 +47,7 @@
   <h3>{t('share.after')}</h3>
   {#if error}<p class="error" role="alert">{t('log.error')}</p>{/if}
   <ShareLevelPicker bind:level bind:talk onchange={() => void save()} />
-  <button type="button" class="done" onclick={() => void done()}>{t('bodymap.done')}</button>
+  <button type="button" class="btn primary done" onclick={() => void done()}>{t('bodymap.done')}</button>
 </section>
 
 <style>
@@ -58,7 +58,7 @@
   }
   h3 {
     margin: 0;
-    font-size: var(--fs-1);
+    font-size: var(--fs-row);
     font-weight: 600;
   }
   .error {
@@ -67,13 +67,5 @@
   }
   .done {
     align-self: center;
-    min-height: 2.75rem;
-    padding: 0 1.4rem;
-    font: inherit;
-    color: var(--ink-0);
-    border-radius: 999px;
-    border: 0;
-    background: var(--text);
-    cursor: pointer;
   }
 </style>
