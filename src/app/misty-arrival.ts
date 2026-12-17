@@ -7,15 +7,15 @@ import type { Point } from './dock-math';
 export const ARRIVAL_MIN = 8;
 export const ARRIVAL_MAX = 12;
 /** Seconds until the pull goes all to the centre instead of half to the largest drop. */
-const CENTER_FULL = 2.4;
+const CENTER_FULL = 2;
 /** Seconds the last pool takes to lose its colour and turn into clear water. */
 export const FADE = 0.6;
 /** The gentle wave sideways to each drop's path: amplitude in px and frequency in Hz. */
 const WAVE_PX = 7;
 const WAVE_HZ = 0.55;
 /** How fast a drop's anchor closes in on where it is pulled, per second, at the start and at the end. */
-const RATE_FROM = 0.55;
-const RATE_TO = 2.2;
+const RATE_FROM = 0.7;
+const RATE_TO = 2.8;
 
 const smooth = (p: number): number => {
   const q = Math.min(Math.max(p, 0), 1);
@@ -153,7 +153,7 @@ export class Arrival {
         const b = balls[j]!;
         if (busy.has(a.id) || busy.has(b.id) || Math.hypot(b.x - a.x, b.y - a.y) > a.r + b.r) continue;
         const [big, small] = a.r >= b.r ? [this.drops[i]!, this.drops[j]!] : [this.drops[j]!, this.drops[i]!];
-        this.field.join(a.id, b.id, gatherMix);
+        this.field.join(a.id, b.id, gatherMix, true);
         this.joining.push([a.id, b.id]);
         busy.add(a.id).add(b.id);
         small.ax = big.ax;

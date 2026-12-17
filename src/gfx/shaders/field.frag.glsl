@@ -82,8 +82,10 @@ void main() {
     vec2 q = frag - b.xy;
     float amt = length(s);
     vec2 u = amt > 0.0 ? s / amt : vec2(0.0);
-    float shrink = 1.0 / (1.0 + amt) - 1.0;
-    vec2 p = q + u * dot(q, u) * shrink;
+    // An egg: round ahead, the tail only slightly drawn out.
+    float along = dot(q, u);
+    float shrink = 1.0 / (1.0 + amt * (along > 0.0 ? 0.3 : 1.0)) - 1.0;
+    vec2 p = q + u * along * shrink;
     float len = max(length(p), 1e-4);
     vec2 g = p / len;
     g += u * dot(g, u) * shrink;

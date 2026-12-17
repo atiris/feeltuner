@@ -49,13 +49,18 @@
   let lastFrame = 0;
   /** The place this layer last gave the stage, so it only hides a drop it showed itself. */
   let shown: typeof gfx.place | null = null;
+  /** His glass drop is on the stage; until then the gathered clear pool stands in for him. */
+  let dropOn = false;
+  /** The arrival has gathered into its clear pool and waits for Continue. */
+  let arrived = false;
+  let pool: Arrival | null = null;
 
   const reduced = (): boolean => matchMedia(REDUCED_MOTION).matches;
 
   function publish(): void {
     x = sx.x;
     y = sy.x;
-    gfx.place = { visible: true, x, y };
+    gfx.place = { visible: dropOn, x, y };
     shown = gfx.place;
   }
 
@@ -86,6 +91,7 @@
     sy.x = target.y = at.y;
     sx.v = sy.v = 0;
     here = true;
+    dropOn = true;
     publish();
   }
 
@@ -99,36 +105,60 @@
 
   // The arrival waits for the render tier: the still tier and reduced motion skip it.
   $effect(() => {
-    if (here || gfx.tier === null) return;
+    if (arrived || dropOn || gfx.tier === null) return;
     if (gfx.tier === 'static' || reduced() || !asking) {
       appear(rest);
       return;
     }
     const arrival = new Arrival(field, center);
+    pool = arrival;
     arrival.start(vw, vh, radius, FAMILIES.map(familyLab), Math.floor(Math.random() * 2 ** 32));
     currentStage()?.touchField();
     let last = performance.now();
     let loop = requestAnimationFrame(function tick(now) {
       arrival.tick(Math.min((now - last) / 1000, 0.05));
       last = now;
+      currentStage()?.touchField();
       if (arrival.gathered) {
-        arrival.stop();
-        currentStage()?.touchField();
-        appear(center);
+        // The clear pool stays until Continue, so nothing swaps at the end of the gathering.
+        arrived = true;
+        sx.x = target.x = center.x;
+        sy.x = target.y = center.y;
+        here = true;
         return;
       }
-      currentStage()?.touchField();
       loop = requestAnimationFrame(tick);
     });
     return () => {
       cancelAnimationFrame(loop);
+      if (arrived) return;
       arrival.stop();
+      pool = null;
       currentStage()?.touchField();
     };
   });
 
+  /** Misty's own glow, in the vivid colour of a random feeling family. */
+  function glow(): void {
+    const [l, a, b] = familyLab(FAMILIES[Math.floor(Math.random() * FAMILIES.length)]!);
+    currentStage()?.swirl(center.x, center.y, [Math.min(l + 0.06, 0.92), a * 1.5, b * 1.5]);
+  }
+
   function goHome(): void {
     if (placed || !asking) return;
+    if (pool) {
+      pool.stop();
+      pool = null;
+      currentStage()?.touchField();
+    }
+    if (!dropOn) {
+      dropOn = true;
+      sx.x = center.x;
+      sy.x = center.y;
+      sx.v = sy.v = 0;
+      publish();
+      if (!reduced()) glow();
+    }
     placed = true;
     window.setTimeout(onhome, reduced() ? 0 : SETTLE_MS);
   }
@@ -143,6 +173,10 @@
     return () => {
       removeEventListener('resize', resize);
       cancelAnimationFrame(raf);
+      if (pool) {
+        pool.stop();
+        currentStage()?.touchField();
+      }
       // The dock that follows the welcome places the drop itself.
       if (gfx.place === shown) gfx.place = { ...gfx.place, visible: false };
     };
