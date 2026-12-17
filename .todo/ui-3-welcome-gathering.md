@@ -29,9 +29,12 @@ Depends on: ui-1-page-frame.md
   (dim text, underline only on focus-visible).
 
 ### Step 1 - The gathering [opus]
-- [ ] Coloured drops, wave, gravity + centre pull, merge with colour mix (pure functions
+- [x] Coloured drops, wave, gravity + centre pull, merge with colour mix (pure functions
       for the mix and the pull, unit tested; `misty-arrival.test.ts` updated).
-- [ ] Clear Misty at the centre; still tier path.
+- [x] Clear Misty at the centre; still tier path. Field.join takes an optional colour mix
+      (`MergeMix`, default `mergeLab`) so the gathering merges by `gatherMix`; joins fire at
+      edge contact, one pending join per drop, the pair shares one anchor. The seed comes
+      from Math.random at runtime, fixed in tests. Gathering lands at about 3-4 s.
 
 ### Step 2 - Hello and language card
 - [ ] Card, i18n keys (en, sk native), LanguagePicker sheet, Pokračovať; no timer.

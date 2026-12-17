@@ -7,9 +7,10 @@
   import { Arrival } from './misty-arrival';
   import { stepSpring, type SpringState } from '../gfx/spring';
   import { REDUCED_MOTION } from '../gfx/tiers';
+  import { FAMILIES, familyLab } from '../gfx/color';
 
   /**
-   * Misty on the welcome: he gathers from clear droplets in the middle of the screen,
+   * Misty on the welcome: he gathers from drops in the feelings' colours in the middle of the screen,
    * introduces himself and glides down to the bottom centre, his home, by himself (a tap
    * sends him at once). The drop itself is the stage's glass drop; this layer only holds
    * his touch target and bubble.
@@ -104,7 +105,7 @@
       return;
     }
     const arrival = new Arrival(field, center);
-    arrival.start(vw, vh, radius);
+    arrival.start(vw, vh, radius, FAMILIES.map(familyLab), Math.floor(Math.random() * 2 ** 32));
     currentStage()?.touchField();
     let last = performance.now();
     let loop = requestAnimationFrame(function tick(now) {

@@ -32,6 +32,9 @@ export interface Ball {
   veiled: boolean;
 }
 
+/** The color of one pool made from two: `a` the larger, `wa`, `wb` their areas. */
+export type MergeMix = (a: Lab, b: Lab, wa: number, wb: number) => Lab;
+
 export interface Ripple {
   x: number;
   y: number;
@@ -93,7 +96,7 @@ export class Field {
   readonly balls: Ball[] = [];
   readonly ripples: Ripple[] = [];
   capacity = MAX_BALLS;
-  private joins: [number, number][] = [];
+  private joins: [number, number, MergeMix][] = [];
   private events: FieldEvent[] = [];
   private nextId = 1;
   private carry = 0;
@@ -219,13 +222,13 @@ export class Field {
     return other.id;
   }
 
-  /** Tells two pools to flow together; they become one when they overlap enough. */
-  join(a: number, b: number): void {
+  /** Tells two pools to flow together; they become one, colored by `mix`, when they overlap enough. */
+  join(a: number, b: number, mix: MergeMix = mergeLab): void {
     const pa = this.get(a);
     const pb = this.get(b);
     if (!pa || !pb || a === b || pa.life || pb.life) return;
     this.joins = this.joins.filter(([p, q]) => p !== a && q !== a && p !== b && q !== b);
-    this.joins.push([a, b]);
+    this.joins.push([a, b, mix]);
     const wa = area(pa);
     const wb = area(pb);
     const mx = (pa.x * wa + pb.x * wb) / (wa + wb);
@@ -426,15 +429,15 @@ export class Field {
       if (b.r0 && b.life === 0) balls.splice(i, 1);
     }
 
-    for (const [p, q] of [...this.joins]) {
+    for (const [p, q, mix] of [...this.joins]) {
       const a = this.get(p);
       const b = this.get(q);
-      if (a && b && Math.hypot(b.x - a.x, b.y - a.y) < Math.max(a.r, b.r) * 0.5) this.merge(a, b);
+      if (a && b && Math.hypot(b.x - a.x, b.y - a.y) < Math.max(a.r, b.r) * 0.5) this.merge(a, b, mix);
     }
   }
 
-  /** One pool from two: area (2D volume), momentum and target kept, colors mixed. */
-  private merge(a: Ball, b: Ball): void {
+  /** One pool from two: area (2D volume), momentum and target kept, colors mixed by `mix`. */
+  private merge(a: Ball, b: Ball, mix: MergeMix): void {
     const [big, small] = a.r >= b.r ? [a, b] : [b, a];
     const wa = area(big);
     const wb = area(small);
@@ -446,7 +449,7 @@ export class Field {
     big.tx = (big.tx * wa + small.tx * wb) / w;
     big.ty = (big.ty * wa + small.ty * wb) / w;
     big.r = Math.sqrt(w);
-    big.lab = mergeLab(big.lab, small.lab, wa, wb);
+    big.lab = mix(big.lab, small.lab, wa, wb);
     this.remove(small.id);
     this.joins = this.joins.filter(([p, q]) => p !== big.id && q !== big.id);
     this.events.push({ type: 'merge', x: big.x, y: big.y, r: big.r, lab: big.lab });
