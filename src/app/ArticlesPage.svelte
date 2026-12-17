@@ -5,6 +5,7 @@
   import { currentArticle } from './router.svelte';
   import { articleOf, articles, ensureArticles } from './articles.svelte';
   import Markdown from './Markdown.svelte';
+  import SearchPill from './SearchPill.svelte';
 
   onMount(ensureArticles);
 
@@ -27,15 +28,12 @@
 <div class="articles">
   {#if code}
     {#if article}
-      <article data-article={article.code}><Markdown source={article.body} /></article>
+      <article data-article={article.code}><Markdown source={article.body} skipTitle /></article>
     {:else}
       <p class="none">{t('articles.none')}</p>
     {/if}
   {:else}
-    <label class="search">
-      <span>{t('articles.search.label')}</span>
-      <input type="search" bind:value={query} placeholder={t('articles.search.placeholder')} autocomplete="off" />
-    </label>
+    <SearchPill bind:value={query} label={t('articles.search.label')} />
     {#if tags.length}
       <div class="tags" role="radiogroup" aria-label={t('articles.search.label')}>
         <button type="button" class="chip" role="radio" aria-checked={tag === ''} onclick={() => (tag = '')}>{t('articles.tags.all')}</button>
@@ -45,10 +43,10 @@
       </div>
     {/if}
     {#if shown.length}
-      <ul class="list" data-testid="article-list">
+      <ul class="list glass-card" data-testid="article-list">
         {#each shown as a (a.code)}
           <li>
-            <a class="glass-card" href={articleHref(a.code)} data-article={a.code}>
+            <a href={articleHref(a.code)} data-article={a.code}>
               <strong>{a.title}</strong>
               <span>{a.summary}</span>
             </a>
@@ -68,16 +66,8 @@
     gap: 0.6rem;
     margin-top: 0.4rem;
   }
-  .search {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-    font-size: var(--fs-0);
-    color: var(--text-dim);
-  }
-  .search input::placeholder {
-    color: var(--text-dim);
-    opacity: 1;
+  article {
+    max-width: 40rem;
   }
   .tags {
     display: flex;
@@ -87,20 +77,24 @@
   .list {
     list-style: none;
     margin: 0;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
+    padding: 0 var(--s-4);
+  }
+  .list li + li {
+    border-top: 1px solid rgb(255 255 255 / 0.12);
   }
   .list a {
     display: flex;
     flex-direction: column;
-    gap: 0.2rem;
-    min-height: 2.75rem;
+    gap: 0.15rem;
     justify-content: center;
-    padding: 0.6rem 0.9rem;
+    min-height: 56px;
+    padding: 0.5rem 0;
     color: var(--text);
     text-decoration: none;
+  }
+  .list strong {
+    font-size: var(--fs-row);
+    font-weight: 600;
   }
   .list span,
   .none {

@@ -56,7 +56,7 @@ import { conceptLabel } from './concept-label';
 
   {#if got}
     <section aria-labelledby="shelf-title">
-      <h3 id="shelf-title">{t(dock.kids ? 'collection.stickers' : 'collection.drops')}</h3>
+      <h3 id="shelf-title" class="group-label">{t(dock.kids ? 'collection.stickers' : 'collection.drops')}</h3>
       {#if got.days.length}
         <ul class="shelf" data-testid="shelf">
           {#each got.days as d (d.key)}
@@ -96,13 +96,13 @@ import { conceptLabel } from './concept-label';
 
     {#if !dock.kids}
       <section aria-labelledby="blends-title">
-        <h3 id="blends-title">{t('collection.blends')}</h3>
+        <h3 id="blends-title" class="group-label">{t('collection.blends')}</h3>
         {#if got.blends.length}
-          <ul class="cards">
+          <ul class="cards glass-card">
             {#each got.blends as b (b.blendId)}
               {@const pair = model.blends.find((x) => x.id === b.blendId)?.pair ?? []}
-              <li class="card glass-card">
-                <DropDot concepts={[...pair]} size={40} />
+              <li class="card">
+                <span class="well"><DropDot concepts={[...pair]} size={40} /></span>
                 <div>
                   <strong>{msg(`blend.${b.blendId}.name`)}</strong>
                   <p>{msg(`blend.${b.blendId}.meaning`)}</p>
@@ -118,7 +118,7 @@ import { conceptLabel } from './concept-label';
 
       {#if lights.length}
         <section aria-labelledby="lights-title">
-          <h3 id="lights-title">{t('collection.lights')}</h3>
+          <h3 id="lights-title" class="group-label">{t('collection.lights')}</h3>
           <p class="hint">{t('collection.lights.hint')}</p>
           <ul class="lights">
             {#each lights as l (l.id)}
@@ -151,9 +151,10 @@ import { conceptLabel } from './concept-label';
     margin: 0;
     color: var(--text-dim);
   }
-  .demo {
-    color: var(--c-calm);
-    font-size: var(--fs-0);
+  .demo,
+  .empty,
+  .caption {
+    font-size: var(--fs-meta);
   }
   ul {
     list-style: none;
@@ -175,10 +176,11 @@ import { conceptLabel } from './concept-label';
         transparent 0 calc(3.6rem - 3px),
         rgb(255 255 255 / 0.16) calc(3.6rem - 3px) 3.6rem
       ),
-      rgb(255 255 255 / 0.04);
+      rgb(255 255 255 / 0.08);
     background-origin: content-box;
     background-repeat: no-repeat;
-    border: 1px solid rgb(255 255 255 / 0.14);
+    border: 1px solid rgb(255 255 255 / 0.18);
+    box-shadow: 0 6px 18px rgb(0 0 0 / 0.16);
   }
   .day {
     display: grid;
@@ -193,7 +195,7 @@ import { conceptLabel } from './concept-label';
     -webkit-tap-highlight-color: transparent;
   }
   .day[aria-pressed='true'] {
-    background: rgb(255 255 255 / 0.08);
+    background: var(--glass-strong);
   }
   .jelly {
     display: inline-grid;
@@ -227,21 +229,37 @@ import { conceptLabel } from './concept-label';
     font-weight: 600;
   }
   .cards {
-    display: grid;
-    gap: 0.6rem;
+    padding: 0 var(--s-4);
   }
   .card {
     display: flex;
-    gap: 0.8rem;
-    align-items: flex-start;
+    gap: var(--s-3);
+    align-items: center;
+    min-height: 68px;
+    padding: var(--s-2) 0;
+  }
+  .card + .card {
+    border-top: 1px solid rgb(255 255 255 / 0.12);
+  }
+  .well {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+  }
+  .card strong {
+    font-size: var(--fs-row);
+    font-weight: 600;
   }
   .card p {
-    margin: 0.2rem 0;
+    margin: 0.1rem 0;
     color: var(--text-dim);
     font-size: var(--fs-meta);
   }
   .card small {
     color: var(--text-dim);
+    font-size: var(--fs-meta);
   }
   .hint {
     margin-bottom: 0.6rem;

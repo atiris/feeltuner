@@ -4,6 +4,7 @@
   import { t, type MessageKey } from './i18n.svelte';
   import { currentTopic } from './router.svelte';
   import Markdown from './Markdown.svelte';
+  import SearchPill from './SearchPill.svelte';
 
   const pageOf = (topic: HelpTopic): string => t(`help.${topic}` as MessageKey);
 
@@ -23,17 +24,14 @@
   {#if topic}
     <article data-topic={topic}><Markdown source={pageOf(topic)} skipTitle /></article>
   {:else}
-    <label class="search">
-      <span>{t('helpcenter.search.label')}</span>
-      <input type="search" bind:value={query} placeholder={t('helpcenter.search.placeholder')} autocomplete="off" />
-    </label>
+    <SearchPill bind:value={query} label={t('helpcenter.search.label')} />
     {#if query.trim()}
       <h3>{t('helpcenter.results')}</h3>
       {#if hits.length}
-        <ul class="list" data-testid="help-results">
+        <ul class="list glass-card" data-testid="help-results">
           {#each hits as h (h.topic + h.heading)}
             <li>
-              <a class="glass-card" href={helpHref(h.topic)}>
+              <a href={helpHref(h.topic)}>
                 <strong>{titleOf(pageOf(h.topic))}{h.heading ? ` › ${h.heading}` : ''}</strong>
                 <span>{h.snippet}</span>
               </a>
@@ -64,40 +62,30 @@
     gap: 0.6rem;
     margin-top: 0.4rem;
   }
-  .search {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-    font-size: var(--fs-meta);
-    color: var(--text-dim);
-  }
-  .search input {
-    font-size: var(--fs-body);
-  }
   article {
     max-width: 40rem;
-  }
-  .search input::placeholder {
-    color: var(--text-dim);
-    opacity: 1;
   }
   .list {
     list-style: none;
     margin: 0;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
+    padding: 0 var(--s-4);
+  }
+  .list li + li {
+    border-top: 1px solid rgb(255 255 255 / 0.12);
   }
   .list a {
     display: flex;
     flex-direction: column;
-    gap: 0.2rem;
-    min-height: 2.75rem;
+    gap: 0.15rem;
     justify-content: center;
-    padding: 0.6rem 0.9rem;
+    min-height: 56px;
+    padding: 0.5rem 0;
     color: var(--text);
     text-decoration: none;
+  }
+  .list strong {
+    font-size: var(--fs-row);
+    font-weight: 600;
   }
   .list span {
     color: var(--text-dim);

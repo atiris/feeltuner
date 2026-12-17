@@ -1,5 +1,6 @@
 <script lang="ts">
   import { currentArticle, currentRoute, currentTopic, currentVisit, openRoute } from './router.svelte';
+  import { articleOf } from './articles.svelte';
   import { newKind, routeHref, shortcutRoute, type Route } from './routes';
   import { t, type MessageKey } from './i18n.svelte';
   import { isHelpTopic, titleOf } from '../domain/help';
@@ -123,7 +124,9 @@
   const placeText = (): string =>
     currentRoute() === 'help' && isHelpTopic(currentTopic())
       ? `${t('nav.help')} - ${titleOf(t(`help.${currentTopic()}` as MessageKey))}`
-      : currentRoute() === 'profiles' ? `${session.profile.name || t('profiles.me')} - ${t('profiles.change')}` : t(placeKey());
+      : currentRoute() === 'articles' && articleOf(currentArticle() ?? '')
+        ? `${t('nav.articles')} - ${articleOf(currentArticle() ?? '')?.title}`
+        : currentRoute() === 'profiles' ? `${session.profile.name || t('profiles.me')} - ${t('profiles.change')}` : t(placeKey());
 
   /** Home shows the site's drop; a help topic leads back to all of help, every other route home. */
   function headerBead(): { href: string; label: string; back: boolean; onclick?: (e: MouseEvent) => void } {

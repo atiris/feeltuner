@@ -55,7 +55,7 @@
     font-weight: 600;
   }
   .md :global(h5) {
-    font-size: var(--fs-0);
+    font-size: var(--fs-meta);
     color: var(--text-dim);
   }
   .md :global(p),

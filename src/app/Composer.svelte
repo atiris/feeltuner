@@ -775,9 +775,9 @@
         {#if pouredConcepts.length > 1 && !blends.length}<p class="gloss">{t('composer.meaning.together')}</p>{/if}
         <div class="row">
           {#if pouredConcepts.length}
-            <button type="button" class="btn primary" data-role="what-now" onclick={() => (whatNow = true)}>{t('composer.meaning.whatnow')}</button>
+            <button type="button" class="btn" data-role="what-now" onclick={() => (whatNow = true)}>{t('composer.meaning.whatnow')}</button>
           {/if}
-          <button type="button" class="btn primary" data-role="empty" onclick={empty}>{t('composer.meaning.empty')}</button>
+          <button type="button" class="btn" data-role="empty" onclick={empty}>{t('composer.meaning.empty')}</button>
           <button type="button" class="btn primary" data-role="panel-done" onclick={closePanel}>{t('composer.meaning.back')}</button>
         </div>
       </div>

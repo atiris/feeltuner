@@ -75,9 +75,9 @@
   <p class="hint">{t(mode === 'partner' ? 'talk.partner.hint' : 'talk.family.hint')}</p>
 
   {#if partnerOn && !dock.kids}
-    <div class="modes" role="group" aria-label={t('talk.title')}>
-      <button type="button" class="chip" class:on={mode === 'family'} aria-pressed={mode === 'family'} data-mode="family" onclick={() => setMode('family')}>{t('talk.mode.family')}</button>
-      <button type="button" class="chip" class:on={mode === 'partner'} aria-pressed={mode === 'partner'} data-mode="partner" onclick={() => setMode('partner')}>{t('talk.mode.partner')}</button>
+    <div class="seg" role="tablist" aria-label={t('talk.title')}>
+      <button type="button" role="tab" aria-selected={mode === 'family'} data-mode="family" onclick={() => setMode('family')}>{t('talk.mode.family')}</button>
+      <button type="button" role="tab" aria-selected={mode === 'partner'} data-mode="partner" onclick={() => setMode('partner')}>{t('talk.mode.partner')}</button>
     </div>
   {/if}
 
@@ -98,7 +98,7 @@
     </section>
   {/if}
 
-  <button type="button" class="btn" data-testid="talk-ask" disabled={!canAsk} onclick={ask}>
+  <button type="button" class="btn primary" data-testid="talk-ask" disabled={!canAsk} onclick={ask}>
     {current ? t('talk.next') : t('talk.start')}
   </button>
 </div>
@@ -116,7 +116,6 @@
     font-size: var(--fs-meta);
     line-height: 1.5;
   }
-  .modes,
   .players {
     display: flex;
     flex-wrap: wrap;
@@ -132,7 +131,7 @@
     display: flex;
     flex-direction: column;
     gap: 0.4rem;
-    padding: 1rem 1.1rem;
+    padding: var(--s-4);
   }
   .who {
     color: var(--text-dim);
@@ -140,7 +139,8 @@
   }
   .question {
     margin: 0;
-    font-size: var(--fs-2, 1.25rem);
+    font-size: var(--fs-title);
+    font-weight: 500;
     line-height: 1.4;
   }
   .btn {

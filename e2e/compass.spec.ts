@@ -1,4 +1,12 @@
+import type { Page } from '@playwright/test';
 import { expect, gotoMe, openMe, rateDay, test } from './fixtures';
+
+async function setValue(page: Page, value: string, score: number): Promise<void> {
+  const slider = page.locator(`[data-value="${value}"]`).getByRole('slider');
+  await slider.focus();
+  await slider.press('Home');
+  for (let i = 0; i < score; i++) await slider.press('ArrowRight');
+}
 
 test('chosen values bring the weekly compass bead on the chosen day until the record is made', async ({ page }) => {
   const errors: string[] = [];
@@ -18,8 +26,8 @@ test('chosen values bring the weekly compass bead on the chosen day until the re
   await page.getByTestId('compass-bead').click();
   await expect(page).toHaveURL(/#\/compass$/);
   await expect(page.getByTestId('compass-save')).toBeDisabled();
-  await page.locator('[data-value="family"] [data-digit="8"]').click();
-  await page.locator('[data-value="calm"] [data-digit="2"]').click();
+  await setValue(page, 'family', 8);
+  await setValue(page, 'calm', 2);
   await page.getByTestId('compass-note').fill('A loud week');
   await page.getByTestId('compass-save').click();
 
