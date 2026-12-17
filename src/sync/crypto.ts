@@ -62,6 +62,15 @@ export function cleanRelayUrl(raw: unknown): string | null {
   }
 }
 
+/** The server the apps use unless the person names their own. */
+export const DEFAULT_RELAY_URL = 'https://api.feeltuner.com';
+
+/** A relay address as typed by a person: https:// is added when no scheme is given, then the usual rules apply. */
+export function typedRelayUrl(raw: string): string | null {
+  const text = raw.trim();
+  return cleanRelayUrl(/^[a-z][a-z0-9+.-]*:\/\//i.test(text) ? text : `https://${text}`);
+}
+
 /** A relay address from a device id and a URL as cards and backups carry them, or undefined. */
 export function cleanRelayAddress(device: unknown, url: unknown): RelayAddress | undefined {
   const clean = cleanRelayUrl(url);

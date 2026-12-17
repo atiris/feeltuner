@@ -34,7 +34,7 @@ Depends on: ui-3-welcome-gathering.md
 
 ### Step 1 - Cards
 - [x] Who card without nav (Back only inside the restore sub-cards). Open: the "Restore from a file" button (reuse DataSettings import).
-- [ ] Server restore form with the own-server switch and https rule (unit test for the
+- [x] Server restore form with the own-server switch and https rule (unit test for the
       address normaliser).
 - [x] AI card texts and buttons (locales, e2e). Open: `.specify/ai-support.md` consent points.
 - [ ] Playwright MCP 390x844 then 1440x900: who -> AI -> home; who -> restore from file

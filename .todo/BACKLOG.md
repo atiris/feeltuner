@@ -41,3 +41,4 @@ Search before adding; an entry is worked only when it is named.
 - [P2] e2e parking and storage specs fail on main — parking.spec.ts (page crash at park-input focus) and storage.spec.ts (3 tests: execution context destroyed, storage-tap missing), same on mobile and desktop, also before the plan 93 changes
 - [P2] e2e journal long-journal spec fails on main — journal.spec.ts:67 'a long journal opens on its newest days and pages back to an old entry', mobile and desktop, before the plan 93 changes too
 - [P2] dock e2e bead test fails — e2e/dock.spec.ts:73 filter bead opens no 'Filter' tab in the New entry dialog (fails without the magnetic change too)
+- [P2] e2e/relay.spec.ts fails 7 of 7 on desktop — getByTestId('relay-settings').getByRole('switch') now matches 2 switches (relay + backup), tests need a name

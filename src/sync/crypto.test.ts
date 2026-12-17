@@ -8,6 +8,7 @@ import {
   importIdentity,
   openFrom,
   readCard,
+  typedRelayUrl,
   safetyCode,
   sealFor,
 } from './crypto';
@@ -67,5 +68,15 @@ describe('pairing crypto', () => {
     // Eve seals with her own key but cannot pass as a.
     const forged = await sealFor(eve, b.publicKey, text('fake'));
     await expect(openFrom(b, a.publicKey, forged)).rejects.toThrow();
+  });
+});
+
+describe('typedRelayUrl', () => {
+  it('adds https when no scheme is typed and rejects plain http', () => {
+    expect(typedRelayUrl('api.feeltuner.com')).toBe('https://api.feeltuner.com');
+    expect(typedRelayUrl(' https://relay.example/ ')).toBe('https://relay.example');
+    expect(typedRelayUrl('http://relay.example')).toBeNull();
+    expect(typedRelayUrl('http://localhost:8787')).toBe('http://localhost:8787');
+    expect(typedRelayUrl('')).toBeNull();
   });
 });

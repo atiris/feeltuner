@@ -268,9 +268,9 @@ test('the backup goes to the relay under a login name, and a wiped phone restore
   await page.reload();
 
   const welcome = page.getByRole('dialog', { name: 'Welcome' });
-  await welcome.getByTestId('misty').focus();
-  await page.keyboard.press('Enter');
+  await welcome.getByTestId('misty-continue').click();
   await welcome.getByTestId('firstrun-restore-relay').click();
+  await welcome.getByRole('switch', { name: 'Own server' }).click();
   await welcome.getByTestId('relay-restore-url').fill(url);
   await welcome.getByTestId('relay-backup-name').fill('misty.pond');
   await welcome.getByTestId('relay-backup-password').fill('wrong-password');

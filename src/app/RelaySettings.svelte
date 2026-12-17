@@ -3,7 +3,7 @@
   import { MIN_PASSWORD } from '../data/backup';
   import type { PinCheck } from '../data/profiles';
   import { OWNER_ID } from '../domain/profile';
-  import { cleanRelayUrl } from '../sync/crypto';
+  import { DEFAULT_RELAY_URL, cleanRelayUrl, typedRelayUrl } from '../sync/crypto';
   import {
     changeRelayPassword,
     cleanName,
@@ -40,6 +40,8 @@
   const isOwner = $derived(session.profile.id === OWNER_ID);
 
   let address = $state('');
+  /** Restore only: the person's own server instead of the default one. */
+  let ownServer = $state(false);
   let status = $state('');
   let busy = $state(false);
 
@@ -199,7 +201,7 @@
   }
 
   async function find(): Promise<void> {
-    const url = cleanRelayUrl(address);
+    const url = ownServer ? typedRelayUrl(address) : DEFAULT_RELAY_URL;
     const who = cleanName(name);
     if (!url) {
       say(t('relay.invalid'), true);
@@ -245,8 +247,8 @@
 </script>
 
 {#if restore}
-  <section class="relay glass-card" data-testid="relay-restore" aria-labelledby="relay-restore-title">
-    <h3 id="relay-restore-title">{t('relayBackup.restore')}</h3>
+  <section class="relay" data-testid="relay-restore" aria-labelledby="relay-restore-title">
+    <h3 id="relay-restore-title">{t('relayBackup.restore.title')}</h3>
     {#if login}
       <fieldset class="versions">
         <legend>{t('relayBackup.versions')}</legend>
@@ -270,10 +272,6 @@
       >
         <p class="muted">{t('relayBackup.restoreHint')}</p>
         <label class="field">
-          {t('relay.url')}
-          <input bind:value={address} type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://" data-testid="relay-restore-url" />
-        </label>
-        <label class="field">
           {t('relayBackup.name')}
           <input bind:value={name} type="text" autocomplete="username" autocapitalize="none" spellcheck="false" data-testid="relay-backup-name" />
         </label>
@@ -281,7 +279,20 @@
           {t('relayBackup.password')}
           <input bind:value={password} type="password" autocomplete="current-password" data-testid="relay-backup-password" />
         </label>
-        <button type="submit" class="btn" disabled={busy || !address || !name || !password} data-testid="relay-restore-find">
+        <div class="row">
+          <span>{t('relay.own')}</span>
+          <LiquidToggle checked={ownServer} label={t('relay.own')} onchange={(on) => {
+              ownServer = on;
+              if (on && !address) address = 'api.feeltuner.com';
+            }} />
+        </div>
+        {#if ownServer}
+          <label class="field">
+            {t('relay.url')}
+            <input bind:value={address} type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://" data-testid="relay-restore-url" />
+          </label>
+        {/if}
+        <button type="submit" class="btn" disabled={busy || (ownServer && !address) || !name || !password} data-testid="relay-restore-find">
           {t('relayBackup.find')}
         </button>
       </form>
