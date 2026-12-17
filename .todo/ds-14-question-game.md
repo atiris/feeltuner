@@ -32,7 +32,8 @@ Depends on: ds-13-communication-help.md
   players shows a question per turn; partner mode shows a shared question.
 
 ### Step 1 - Content, domain, page, settings
-- [ ] Question files, loader, content test, `nextQuestion`.
+- [x] Loader, parser, content test, `nextQuestion`, and 4 of the 14 categories (getting-to-know, family-memories, animals-and-play, us-two; 15 questions each, en + sk).
+- [ ] The remaining categories: childhood, dreams-and-plans, gratitude, our-week, values, fun-and-silly, school-day, closeness, future-together (partner), one intimate (`intimate: true`).
 - [ ] `#/talk` page, menu item, Fine-tuning switches, e2e.
 - [ ] Playwright MCP 390x844 then 1440x900.
 
