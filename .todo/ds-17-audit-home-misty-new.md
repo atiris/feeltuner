@@ -38,6 +38,40 @@ Design artifact: https://claude.ai/artifact/MA5BEppr2cwpuo3UwqGTNc
 - Defects outside the scope: one backlog line (search first).
 
 ### Step 1 - Audit, manual, fix plan, artifact [opus] [design]
+Progress (session 1, 2026-12-17): home, filter sheet, search sheet and menu drawer were walked
+at 390x844 (dev server `npx vite --host 127.0.0.1 --port 5199`, first-run skipped,
+`.playwright-mcp/measure.js` dumps computed styles; screenshots `.playwright-mcp/a2-*.png`).
+Findings so far (a/b/c as in Decisions):
+- Misty on home: visually about 80 px now (`DROP_DEFAULTS.radius` 40, hit area 88); the
+  14 px room to the filter bead holds. The backlog's 108 px no longer applies: no item.
+- (a) `HomeDrops` `.body-entry` "Telesné prejavy": own pill 44 tall, transparent, border
+  0.5, font 15.13 -> secondary `.btn` (48, glass recipe, `--fs-body`).
+- (c) Home cluster sits at y 99-412 of 844, the lower half is empty above Misty's row:
+  centre the stack (children drops, cluster, body entry, desired line) vertically in the
+  free area between header and row (thumb-first); keep sheets docking above the row.
+- (a) `FinderSheet` `.sheet`: radius 1.4rem (22.6), ink 82%, blur 14, border 0.34 ->
+  sheet recipe (`--r-sheet`, `--sheet-fill`, border 0.22, blur 18); `.count` 13.7 px
+  and `.hint` 12.9 px (rem) -> `--fs-meta`; `.clear` underlined 13.7 text -> a 40 px
+  chip (`.chip`, secondary look).
+- (a) Search sheet: no search icon, no clear bead (the browser's own `type=search` x
+  shows), input 44 in a 58 dark pill -> the manual's search pill (48, glass, 20 px icon
+  left, 32 px clear bead in a 48 hit area, hide the native cancel button). Empty-state
+  text sits at the top-left of home -> centred with the composition, 13 meta.
+- (a) `FinderDrops` names 13.1 px and family 11.1 px (rem, below the 12 minimum) ->
+  `--fs-meta` / `--fs-label`.
+- (a) `MenuDrawer`: radius 1.6rem (25.8), ink 80%, blur 22 saturate 1.4 -> sheet recipe;
+  `.close` own 44 px -> `GlassBead`; "Zmeniť profil" chip 36 tall, 16.1 px, fill 0.06
+  border 0.22 -> `.chip` 40; profile name 20.5/650 -> `--fs-row`/600; section `h3`
+  16.1 px dim -> 13 px caps section label; `.item` rows 44 tall radius 14.5 -> 48
+  (`--tap`), 999px like `ChoicePanel` `.row`.
+- Open question for the rest of the walk: `MenuDrawer` item icons are 23 px feeling-hue
+  teardrops per section (colour on a control, Feeling drop "never as a control icon").
+  Decide: (a) neutral 22 px stroke icons, or (b) manual exception for menu section marks.
+- Out of design scope -> backlog: finder search does not match a word prefix ("smut"
+  finds nothing, "smutok" finds Smútok).
+Rest of the walk: `#/new` composer (talk position, picker, mixer, record type row,
+after-log, reward), children drops and the desired line (need fictional data), then
+everything again at 1440x900.
 - [ ] Walk and compare; findings sorted into fix items and manual changes.
 - [ ] `design-rules.md` updated (if needed); `design-fix-2.md` written and queued.
 - [ ] Artifact section published.

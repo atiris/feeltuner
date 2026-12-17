@@ -35,3 +35,4 @@ Search before adding; an entry is worked only when it is named.
 - [P3] Relay backup versions sealed before a password change no longer open - `src/sync/relay-backup.ts` `restoreFromRelay`: the version list offers them and a restore says "not a FeelTuner file"; mark or hide versions whose sealed `salt` differs from the account's `kdfSalt`
 - [P3] Misty's glass body still sits under scrolling content — her body is drawn in the WebGL canvas (z 0); draw it in a pass above .ui (src/gfx/stage.ts) so content never overlays it
 - [P3] Remaining native ranges and digit rows not on Scale - `Compass` digits, `EntrySheet`, `City`, `SoundSettings` ranges, `BodyRecord` sleep hours: move to `Scale`/`Slider` look (ds-07 left them)
+- [P3] Finder search misses word prefixes - `finderWords` (home search sheet): "smut" finds nothing while "smutok" finds Smútok; match the start of a word too
