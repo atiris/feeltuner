@@ -60,7 +60,7 @@ Design artifact: https://claude.ai/artifact/MA5BEppr2cwpuo3UwqGTNc
   e2e server while another preview of the project ran on another port.
 - [x] Artifact created (Design type, "FeelTuner design"), URL in `design-rules.md` and in
   the `Design artifact:` header of ds-10, ds-16 ... ds-21.
-- [ ] Artifact section "Manual" filled: canvas.json + artboards per component, chosen
+- [x] Artifact section "Manual" filled: canvas.json + artboards per component, chosen
   variant next to the rejected ones (after the manual rewrite). Done (artifact slug
   `a33b0a7f-38cd-4cf2-8aee-459ec4aff565`, no design system: the app's own warm-liquid
   glass look, Inter + Bricolage Grotesque): a `section` note "Manual (ds-05)" and
@@ -73,11 +73,27 @@ Design artifact: https://claude.ai/artifact/MA5BEppr2cwpuo3UwqGTNc
     (rejected: underlined tabs, chip rows as tabs).
   - [x] `Surfaces.dc.html` 1240x1320 at 1320,1600: input + search pill, toggle (chosen
     on = solid white; rejected: calm tint), card, sheet, toast.
-  - [ ] `ChoicePanel.dc.html` 390x844 at 0,3040 (ring mode, preferred group, search) and
+  - [x] `ChoicePanel.dc.html` 390x844 at 0,3040 (ring mode, preferred group, search) and
     `PageFrame.dc.html` 390x844 at 470,3040 (header, Misty's row, footer band).
-  - [ ] The type's "Checking a new canvas" read-through of every board, then the plan's
+  - [x] The type's "Checking a new canvas" read-through of every board, then the plan's
     Finish.
 
 ## Finish
 `npm run check`, `npm test`, `npm run e2e`, `git diff --check`; commit with hooks,
 push, move to `.todo/.done/`.
+
+## Done - 2026-12-17
+
+Shipped: the inventory and the rewritten component manual in `.specify/design-rules.md`
+(value track decided: groove, solid fill, 28 px thumb, digits under the day rating's
+dots; one states table; toggle on = the selected look), the missing `--dur-*` /
+`--ease-*` motion tokens, the `#/design` catalogue linked from Settings > About with
+`e2e/design.spec.ts`, and the chained Design artifact "FeelTuner design"
+(https://claude.ai/artifact/MA5BEppr2cwpuo3UwqGTNc), section "Manual (ds-05)" with six
+boards: principles/states/tokens, value track, controls, surfaces, choice panel and
+page frame, each chosen variant next to the rejected ones. The read-through of the
+boards found nothing to fix.
+
+Left out: no component was rebuilt (ds-06 ... ds-09 do it); the day rating has no
+component yet, so ds-07 adds it to the catalogue. Tests: only the catalogue's e2e;
+nothing else skipped for plan 17.
