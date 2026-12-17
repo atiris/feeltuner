@@ -10,7 +10,10 @@ fix the test (new selector, new text, new flow); when the app is wrong (crash, m
 element the spec asks for, broken navigation), fix the app. Never loosen an assertion
 to make it pass, never add `test.skip`.
 
-Depends on: 58b-tune-large-vocabulary.md
+Depends on: 58b-tune-large-vocabulary.md, ui-7-profile-chooser.md
+
+The ui-1..7 plans change the welcome, home, header, settings and profile pages and update
+their own specs; the failures below may have moved since - rerun first, fix what fails.
 
 Failures (spec:line - first error):
 - Home and Misty: trajectory:15 and `firstrun`:85 - Misty button "not stable" or heading

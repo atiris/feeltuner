@@ -10,5 +10,12 @@ header (`Depends on:`, `Parallel: yes`, `Touches:`). A plan whose Touches overla
 an earlier open plan waits, so independent plans sit early.
 
 - [P1] 58b-tune-large-vocabulary.md - all 8 failing unit tests on main; blocks the first green checkpoint
-- [P1] fix-checkpoint-20261217.md - 47 failing e2e on main, after 58b; ends with the first green checkpoint
+- [P1] ui-1-page-frame.md - one header and dock for every route; the later UI plans build on it
+- [P1] ui-2-magnetic-hover.md - after ui-1, global hover on buttons and feelings
+- [P1] ui-3-welcome-gathering.md - after ui-1, coloured gathering and the language card
+- [P1] ui-4-welcome-cards.md - after ui-3, who card, restore choices, AI consent
+- [P1] ui-5-settings.md - after ui-1, automatic quality and tilt, readable settings
+- [P1] ui-6-profile-page.md - after ui-5 (kid mode moves here)
+- [P1] ui-7-profile-chooser.md - after ui-6, the chooser page from the menu
+- [P1] fix-checkpoint-20261217.md - 47 failing e2e on main, after 58b and the UI plans (no fixing tests of UI about to change); ends with the first green checkpoint
 
