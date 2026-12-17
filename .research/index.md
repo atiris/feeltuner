@@ -22,3 +22,5 @@ and WHY a change was chosen or rejected; accepted points are folded into `.speci
   centre axis, reading on top and doing at the bottom, composer handover; open questions Q1-Q7
 - [spec-audit-20261217.md](spec-audit-20261217.md) - the app against wellbeing.md and
   home-and-records.md: verdicts, spec fixes, fix plans ds-01-fix-1..3
+- [communication.md](communication.md) - communication help (ds-13): 12 scenarios and 3
+  articles on talking with partner, kids, colleagues and strangers, dated sources, signals
