@@ -60,8 +60,23 @@ Design artifact: https://claude.ai/artifact/MA5BEppr2cwpuo3UwqGTNc
   e2e server while another preview of the project ran on another port.
 - [x] Artifact created (Design type, "FeelTuner design"), URL in `design-rules.md` and in
   the `Design artifact:` header of ds-10, ds-16 ... ds-21.
-- [ ] Artifact section "Manual" filled: canvas.json + artboards per component, chosen
-  variant next to the rejected ones (after the manual rewrite). The canvas is empty now.
+- [~] Artifact section "Manual" filled: canvas.json + artboards per component, chosen
+  variant next to the rejected ones (after the manual rewrite). Done (artifact slug
+  `a33b0a7f-38cd-4cf2-8aee-459ec4aff565`, no design system: the app's own warm-liquid
+  glass look, Inter + Bricolage Grotesque): a `section` note "Manual (ds-05)" and
+  `Main.dc.html` (principles, states table, tokens) at 0,0 and `ValueTrack.dc.html`
+  (interactive scale and day rating, four rejected variants) at 1320,0, both 1240x1480.
+  Open, read `project/canvas.json` and one board first to reuse its look, then one
+  board per publish, adding each to `boards`/`order` and growing the section:
+  - [ ] `Controls.dc.html` 1240x1320 at 0,1600: bead states, feeling drop (picked = white
+    ring; rejected: grows 1.12), buttons, chips + poured filter group, segmented tabs
+    (rejected: underlined tabs, chip rows as tabs).
+  - [ ] `Surfaces.dc.html` 1240x1320 at 1320,1600: input + search pill, toggle (chosen
+    on = solid white; rejected: calm tint), card, sheet, toast.
+  - [ ] `ChoicePanel.dc.html` 390x844 at 0,3040 (ring mode, preferred group, search) and
+    `PageFrame.dc.html` 390x844 at 470,3040 (header, Misty's row, footer band).
+  - [ ] The type's "Checking a new canvas" read-through of every board, then the plan's
+    Finish.
 
 ## Finish
 `npm run check`, `npm test`, `npm run e2e`, `git diff --check`; commit with hooks,
