@@ -29,3 +29,9 @@ Depends on: ds-01-fix-2.md
 ## Finish
 `npm run check`, `npm test`, `git diff --check`; commit with hooks, push, move to
 `.todo/.done/`.
+
+## Done - 2026-12-17
+Sources added to all 24 scenarios that lacked one (verified NHS pages, Lieberman 2007,
+Holt-Lunstad 2010, Cook 2012); 7 intents set where a weight-table signal fits, the rest
+stay `{}` by design; no new `avoid_when`. Left out: eval before/after hit rates (the
+local model run exceeds 100 s unattended); the backlog line is unchanged.

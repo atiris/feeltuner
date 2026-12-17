@@ -195,3 +195,24 @@ staying-well plans; a long stay is the point where health services advise a doct
 - The brain dump and expressive writing steps name thought parking and the diary in
   text only; a step that opens them, and a real timer step for `focus_timer`, need
   `SupportCards.svelte` (backlog).
+
+## Metadata pass (2026-12-17, ds-01-fix-3)
+
+- Sources: the 24 scenarios without one now carry modest, general sources checked on
+  2026-12-17 (NHS pages: stress, breathing, anger, anxiety in children, advice for
+  parents, exercise for depression, low mood; Lieberman 2007 on affect labelling;
+  Holt-Lunstad 2010 on social relationships; Cook 2012 WRAP for `save_what_worked`).
+  The schema needs a dated https source, so a scenario from the owner's taxonomy without
+  its own study rests on the general page for its area (relationship and communication
+  practices on social relationships, work boundaries on the NHS stress page). The
+  sources support the area, not an efficacy claim for the exact practice.
+- Intent: 7 more scenarios got a signal from `INTENT_WEIGHTS` that truly fits
+  (`chest_slow_breath`, `shoulders_release` calmLow; `cognitive_defusion`, `focus_timer`
+  openThoughts; `implementation_intention` valueLow; `small_step` lowDays; `repair_talk`
+  relNeedMissed). The other empty intents stay `{}` on purpose: their signal is a
+  concept, body, area or audience trigger, and an invented intent would offer them on
+  its own.
+- `avoid_when`: no new contraindication was found that is not already covered by the
+  existing 23; none was invented.
+- `npm run eval:scenarios` (local model) was not run: it did not finish in 100 s in the
+  unattended session, so no before/after hit rates exist; the backlog line stays as it is.

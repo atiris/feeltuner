@@ -22,7 +22,13 @@
   "variants": [
     "gentle"
   ],
-  "sources": [],
+  "sources": [
+    {
+      "title": "NHS: Get help with low mood, sadness or depression",
+      "url": "https://www.nhs.uk/mental-health/feelings-symptoms-behaviours/feelings-and-symptoms/low-mood-sadness-depression/",
+      "checked": "2026-12-17"
+    }
+  ],
   "fixtures": {
     "must": [
       {

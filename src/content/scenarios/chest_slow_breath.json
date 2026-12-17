@@ -2,7 +2,9 @@
   "id": "chest_slow_breath",
   "goal": "body",
   "for": "self",
-  "intent": {},
+  "intent": {
+    "calmLow": true
+  },
   "triggers": {
     "body": [
       {

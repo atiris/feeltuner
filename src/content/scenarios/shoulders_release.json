@@ -2,7 +2,9 @@
   "id": "shoulders_release",
   "goal": "body",
   "for": "self",
-  "intent": {},
+  "intent": {
+    "calmLow": true
+  },
   "triggers": {
     "body": [
       {

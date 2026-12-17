@@ -20,7 +20,13 @@
   "variants": [
     "gentle"
   ],
-  "sources": [],
+  "sources": [
+    {
+      "title": "Cook et al. 2012, A randomized controlled trial of effects of Wellness Recovery Action Planning on depression, anxiety, and recovery (Psychiatric Services)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/22508435/",
+      "checked": "2026-12-16"
+    }
+  ],
   "fixtures": {
     "must": [
       {

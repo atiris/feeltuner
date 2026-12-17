@@ -2,7 +2,9 @@
   "id": "implementation_intention",
   "goal": "redirect",
   "for": "self",
-  "intent": {},
+  "intent": {
+    "valueLow": true
+  },
   "triggers": {
     "concepts": [
       "hesitant",

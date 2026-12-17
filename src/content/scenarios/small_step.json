@@ -2,7 +2,9 @@
   "id": "small_step",
   "goal": "redirect",
   "for": "self",
-  "intent": {},
+  "intent": {
+    "lowDays": true
+  },
   "triggers": {
     "concepts": [
       "boredom",

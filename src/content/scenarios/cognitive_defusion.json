@@ -2,7 +2,9 @@
   "id": "cognitive_defusion",
   "goal": "understand",
   "for": "self",
-  "intent": {},
+  "intent": {
+    "openThoughts": true
+  },
   "triggers": {
     "concepts": [
       "insecure",
