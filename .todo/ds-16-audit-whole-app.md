@@ -35,7 +35,53 @@ Design artifact: https://claude.ai/artifact/MA5BEppr2cwpuo3UwqGTNc
 - Defects outside the scope: one backlog line (search first).
 
 ### Step 1 - Audit, manual, fix plan, artifact [opus] [design]
-- [ ] Walk and compare; findings sorted into fix items and manual changes.
+- [x] Walk and compare; findings sorted into fix items and manual changes (2026-12-17,
+  Playwright MCP over the running dev server 5173, every route at 390x844 and 1440x900,
+  computed styles collected per route; scripts `.playwright-mcp/audit.js`,
+  `audit-desk.js`, git-ignored). `sandbox` and `lab` are dev routes, not audited.
+  Findings (a = page breaks the manual, b = manual change, c = improvement):
+  - a, type: text that inherits the root size renders at 16.14-16.27 px (`--fs-1` is
+    fluid on `html`), so hints, intros, `p.muted`, `dt/dd`, `label.field`, journal
+    `span.meta`, city/park `p.note` are larger than body 15 and than the 13 px meta
+    they mean (me, settings, profiles, help, articles, collection, park, talk, people).
+    Also off scale: home drop names 14.12, composer names 12.5, Misty `p.say` 14.5,
+    `p.tag` 12.1, `design` `p.hint` 12.9, collection `button.day` 13.33 (no
+    `font: inherit`).
+  - b, type: the manual names no root/body size and no class for hint/meta text: add
+    "body text inherits 15 (`--fs-body`); hint, meta, note = 13 (`--fs-meta`)" and that
+    rem radii follow the fluid root (1.2rem = 19.4, 0.8rem = 12.9 at 390).
+  - a, radii off the token set: journal `button.row` 1.1rem (17.75), collection
+    `ul.shelf` 1.2rem and `button.day` 0.8rem, profiles `button.who` 1.2rem (cards = 20).
+  - a, toggle: `LiquidToggle` still the old recipe (fill 0.07, border 0.22, "on" a calm
+    tint, 44 px tall) on me and settings; manual: 52x32 track, on = solid white 0.92 with
+    an ink knob - the manual names ds-16 for this replacement.
+  - a, selected: profile kind `Dospelák`/`Dieťa` (`button.btn` on me and profiles) marks
+    the pick with a calm border, not the solid selected look; should be a single-select
+    chip group (`role="radiogroup"`).
+  - a, chips: articles tag filter uses `button.btn.small` 48 px pills as chips (should be
+    40 px chips, single-select, solid when picked); journal `Filtre` chip is 48 px tall
+    (chip = 40); talk `button.btn` "Prvá otázka" is 44 px (button = 48).
+  - a, i18n defect: articles tag chips show raw keys (`articles.tag.communication`,
+    `articles.tag.conflict`, ...) - missing locale strings; fix in the same fix plan.
+  - a, underlined text buttons outside prose: me `button.welcome` "Ukázať úvod znova",
+    settings/stats `a.help` "Pomoc" (44 px text link), settings "Dizajnový manuál" link,
+    collection "Svetlá v tvojom meste" heading link; -> secondary pills (or prose links
+    where they sit inside a sentence).
+  - a, touch target: me family colour picks `button.drop.pick` are 26 px (min 44).
+  - a, native selects: me "Presunúť do skupiny" / "Skupina" are `<select>` -> choice
+    panel trigger (choice from many, manual Choice panel).
+  - a, home `button.body-entry` own pill (border 0.5, 44 px): already in Inventory.
+  - a, desktop widths: the content column is 845 px on most pages, 774 on articles,
+    talk, help, 704 on people, 686 on home, 672 on `design` starting at x 384 while its
+    header starts at 298; on journal/city and body the header bead jumps to x 18 (full
+    width page) while every other page puts it at 298 -> one page width token and the
+    header always on the same column.
+  - b, page width: the manual has no rule for the content column; add one width (845,
+    `--page-w`) for every page, full-bleed pages (city, body figure) keep the header and
+    text on that column, only the picture spans the screen.
+  - ok: header bead 16/12 and title aligned at 390 on every route; title 24 at 1440 and
+    22.6 at 390 (the allowed scale-down); left edge 16 at 390 everywhere except `design`
+    (32); dock symmetric on every page.
 - [ ] `design-rules.md` updated (if needed); `design-fix-1.md` written and queued.
 - [ ] Artifact section published.
 
