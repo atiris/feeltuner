@@ -76,3 +76,7 @@ route; extend `e2e/profiles.spec.ts` for the radiogroup mode pick and
 of me, settings, profiles, articles, collection, journal, city, body, talk, `#/design`
 at 390x844 and 1440x900. Commit `fix(design): whole-app audit fixes`, push, move to
 `.todo/.done/`.
+
+## Done - 2026-12-17
+
+Shipped both steps: type scale (body 15 px, meta tokens), radii to `--r-card`, one `--page-w` column (city map breaks out; body page is one column on desktop), toggle 52x32, radio chips, text buttons as pills, help bead, feeling-drop colour picks, `ChoicePanel` instead of the Me selects, tag labels with a locale test, inventory struck. Full check, unit tests (733) and e2e (148) pass; left edges and toggle size verified in the browser at 390 and 1440. Left out: native selects in the journal filter sheet (ds-18).
