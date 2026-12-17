@@ -35,6 +35,52 @@ Design artifact: https://claude.ai/artifact/MA5BEppr2cwpuo3UwqGTNc
 - Defects outside the scope: one backlog line (search first).
 
 ### Step 1 - Audit, manual, fix plan, artifact [opus] [design]
+Progress (session 1, 2026-12-17): dev server on `127.0.0.1:5173`; seed with
+`browser_run_code_unsafe` `filename: .playwright-mcp/seed3.js`, then define `window.m3`
+by `browser_evaluate` (body of `.playwright-mcp/m3.js`). Avoid full `browser_snapshot`
+of the body page (the choice panel lists ~150 options): measure with `m3`. Screenshots
+`.playwright-mcp/a4-body-390.png`, `a4-body-panel-390.png`, `a4-people-390.png`,
+`a4-people-add-390.png`, `a4-people-atmo-390.png`. Artifact pattern as ds-18:
+`list_files`, add `project/Audit4.dc.html` (pattern `Audit3.dc.html`) and a section
+note `audit4` below `audit3` in `project/canvas.json`.
+Walked at 390 so far (`#/body`, `#/new/people`):
+- Body OK: header, figure labels 13 caps, scales (15/600 name, 13 value), chip groups
+  on bands, note textarea r 19, save primary 48, the spot ChoicePanel (title row 16/600
+  with close bead, strength Scale, search pill, ring confirm).
+- (a) `BodyPage` `.places-head h2` "Miesta" 16.27/700 (`--fs-1`) -> 16/600 row title.
+- (a) `BodyPage` place rows `li`: a glass pill per row (r 999, glass 0.09/0.34, gap 8)
+  -> Record list look: one `glass-card`, rows min 56 with hairlines; `.place` 15/400
+  -> 16/600 title, `.meta` 13 stays; `.drop` own 40 px round remove -> `GlassBead` (X).
+- (a) `BodyPage` empty `.hint` dashed border r 24: a look the manual lacks -> plain 13
+  meta hint (decide; rejected: a card for an empty state).
+- (a) `BodyPage` `.error` `--fs-0` -> 13; focus outlines `--text` -> `--c-calm`
+  (also in every kinds/* file and DiaryRecord: `outline 2px var(--text)`).
+- Out of scope bug for BACKLOG (search first): the body spot ChoicePanel lists
+  "Patrím sem" twice (two concepts share the SK label).
+- (a) `PeopleRecord` / `PartnerRecord` step tabs are `.chip.step` 36 px that wrap to two
+  rows at 390 and look the same as the group chips under them -> `.seg` track (4 one-word
+  segments fit 358: Kto/Ovzdušie/Potreby/Pocity), `done` mark kept as a dot or dropped.
+- (a) "Ďalej" `.next` tinted `--c-calm` text and border -> plain secondary `btn`.
+- (a) `PeopleRecord` atmosphere: each `Scale` shrinks to its text (211, 208, ... px) and
+  is centred, so the four tracks have four lengths -> scales full width (the `.control`
+  flex `justify-content: center` + wrap; give the scale wrappers `width: 100%`).
+- (a) The record scrolls up under the header band (steps at y 64 when the atmosphere
+  step is open): check the composer's top limit for long records.
+- `PeopleRecord` add person: input 48 glass pill OK; "Pridať" submit is a chip at 48
+  -> `btn` secondary; "+ Pridať človeka" chip that toggles a form: keep (a choice row).
+Code read, still to walk and measure (390 then 1440): `PartnerRecord` (`.head` 0.8rem,
+same step tabs/next), `IntimateRecord` (Scales + radio chips, check widths as above),
+`DayRecord` (`.note-bead` own 32 px button tinted `--c-calm` when it has a note, the
+closed area `.chip.closed` digit, anchor `.tag` own pill with a 32 px "×" button,
+`.date` GlassBeads with text glyphs ‹ ›), `DiaryRecord` (own `.bead` 44 tinted calm,
+mic threat-red when listening, `h2` `--fs-2`, `.error` red, own full-height panel
+`ink-1 82%` blur 22 instead of the Sheet recipe), `BoundaryNow` (title `h2` inside a
+Sheet without `title` prop, labels `--fs-0`, "Ukončiť" chip as action, `.failed` red;
+needs a seeded peer in the `peers` store and `boundaries` on), the people tree in
+`Me.svelte` `me-people` fold (group delete and person delete "×" chips, save chips,
+rename inputs), `People.svelte` (`h4` `--fs-1`, `h5` `--fs-0`, `.talk` `--fs-0`, `.btn.alarm`
+threat-tinted, `.btn.danger` red, DropDot icons inside buttons = colour on a control,
+`.status` calm, `.help-msg` red, native checkbox `.check`).
 - [ ] Walk and compare; findings sorted into fix items and manual changes.
 - [ ] `design-rules.md` updated (if needed); `design-fix-4.md` written and queued.
 - [ ] Artifact section published.
