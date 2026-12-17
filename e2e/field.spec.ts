@@ -32,23 +32,3 @@ test('a pool dragged onto another merges with it', async ({ page }) => {
   await page.mouse.click(to.x + 120, from.y);
   expect(errors).toEqual([]);
 });
-
-test('home shows my city: quiet water before the first log, the district after, a tap opens the city', async ({ page }) => {
-  const errors: string[] = [];
-  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
-  page.on('pageerror', (e) => errors.push(e.message));
-
-  await page.goto('/');
-  const city = page.getByTestId('home-city');
-  await expect(city).toContainText('Nothing logged yet');
-  await page.getByTestId('home-drops').getByRole('button', { name: 'Worry' }).click();
-  await expect(page.getByRole('button', { name: 'Skip' })).toBeVisible();
-  await page.goto('/');
-  await expect(page.getByTestId('home-city-here')).toHaveText('Storm quarter');
-  await expect(page.getByTestId('city-light')).toHaveCount(1);
-  await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBe(0);
-  await city.click();
-  await expect(page).toHaveURL(/#\/journal\/city$/);
-  await expect(page.getByTestId('city-here')).toHaveText('Storm quarter');
-  expect(errors).toEqual([]);
-});

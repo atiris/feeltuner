@@ -49,6 +49,8 @@
   /* Design rules (.specify/design-rules.md): one bead, one card, one sheet, one pill */
   --bead: 48px;
   --tap: 48px;
+  /* Top of Misty's row above the safe area: DOCK_MARGIN (dock-math.ts) and the drop's diameter. */
+  --dock-top: 6rem;
   --glass-fill: rgb(255 255 255 / 0.09);
   --glass-line: rgb(255 255 255 / 0.34);
   --glass-strong: rgb(255 255 255 / 0.92);

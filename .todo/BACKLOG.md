@@ -41,4 +41,4 @@ Search before adding; an entry is worked only when it is named.
 - [P2] e2e parking and storage specs fail on main — parking.spec.ts (page crash at park-input focus) and storage.spec.ts (3 tests: execution context destroyed, storage-tap missing), same on mobile and desktop, also before the plan 93 changes
 - [P2] dock e2e bead test fails — e2e/dock.spec.ts:73 filter bead opens no 'Filter' tab in the New entry dialog (fails without the magnetic change too)
 - [P2] Misty under the content while scrolling — he sits behind the drops/objects on scrolled views; he should be in front, and the bottom button footer should be as opaque as the header (owner, 2026-12-17)
-- [P2] whole.spec fails on main — "home link and titles" expects the Journal heading (level 2) focused after a route change; the page header (ui-1) focuses its h1 instead (e2e/whole.spec.ts:15)
+- [P2] Way-out feeling gone from home — `.specify/emotion-model.md` (Way-out feelings) promises it in the quick row, home now has the fixed five basic drops; `suggestConcepts` in src/domain/journal.ts is unused; settle the spec, then home or the domain

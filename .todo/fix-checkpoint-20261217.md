@@ -32,9 +32,22 @@ Failures (spec:line - first error):
   journal:67 `import-summary` missing.
 
 ### Step 1 - Shared causes [opus]
-- [ ] Home/Misty group: find why the heading, Misty and the home ids moved (git log of
-      `src/app/` since plan 88) and whether `/#` redirects; fix the shared helper or the app.
-- [ ] Relay helper line 42: scope the switch to the relay one (a test id on it if needed).
+Rerun on 0cda6dc: 27 failed (relay, hardening, journal, smoke sk already green).
+- [x] Home/Misty group: the toast (bottom centre) covered Misty and the composer's
+      confirm - app fix: the toast sits above Misty's row (`--dock-top`) and waits while the
+      composer is open. With reduced motion / static tier Misty now steps to his place
+      without the spring (liquid-interaction: still with reduced motion), so the pour click
+      no longer races a moving target. `confirmEntry` waits for the close instead of a 1 s
+      Done click. Home city and the way-out drop left home by owner decision (plan 91,
+      home-and-records.md): the field home-city test and way-out.spec were removed (way-out
+      spec conflict -> backlog). whole.spec expects the header h1 `FeelTuner – Journal`.
+      day-anchors, field, way-out, whole, smoke now pass.
+- [x] Relay helper line 42: already green on 0cda6dc.
+- [ ] Parking focus: App now skips the h1 focus when the view focused a field in `main`,
+      but park:15 still fails (input not focused) - check the order (view mounts after the
+      tick?) in the MCP.
+- [ ] Trajectory mobile still fails at the pour (line 11) and desired desktop at the
+      confirm (line 49) - trace them again after the toast/static fixes.
 - [ ] Parking crash: reproduce in the Playwright MCP at 390x844, fix the cause in the app.
 - [ ] Storage: reload and navigation races after the restore; fix app or wait correctly.
 - [ ] Rerun the touched specs (`npx playwright test <specs>`), note what still fails.

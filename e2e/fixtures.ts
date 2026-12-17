@@ -47,9 +47,10 @@ export async function pourFeeling(page: Page, concept: keyof typeof FEELING_PATH
 /** Confirms the composer and closes the share step that follows when a partner is paired. */
 export async function confirmEntry(dialog: Locator): Promise<void> {
   await dialog.locator('[data-role="confirm"]').click();
+  const done = dialog.getByRole('button', { name: 'Done' });
   await expect(async () => {
     if ((await dialog.count()) === 0) return;
-    await dialog.getByRole('button', { name: 'Done' }).click({ timeout: 1000 });
+    if (await done.isVisible()) await done.click();
     await expect(dialog).toHaveCount(0, { timeout: 1000 });
   }).toPass();
 }

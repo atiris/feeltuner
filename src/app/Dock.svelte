@@ -128,6 +128,14 @@
 
   function follow(to: { x: number; y: number }): void {
     target = to;
+    // Reduced motion and the still tier: Misty steps to his place without a spring.
+    if (gfx.tier === 'static' && !dragging) {
+      cancelAnimationFrame(raf);
+      raf = 0;
+      [sx.x, sy.x, sx.v, sy.v] = [to.x, to.y, 0, 0];
+      publish();
+      return;
+    }
     if (!raf) {
       lastFrame = performance.now();
       raf = requestAnimationFrame(frame);

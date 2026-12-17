@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { composer } from './composer-state.svelte';
   import { dismissToast, toast } from './toast-state.svelte';
 
   async function undo(): Promise<void> {
@@ -8,7 +9,8 @@
   }
 </script>
 
-{#if toast.current}
+<!-- The composer has its controls where the toast sits: the toast waits behind it. -->
+{#if toast.current && !composer.open}
   <div class="toast" role="status">
     <span>{toast.current.message}</span>
     {#if toast.current.undo}
@@ -21,7 +23,8 @@
   .toast {
     position: fixed;
     left: 50%;
-    bottom: calc(1rem + var(--safe-bottom));
+    /* Above Misty's row, so the toast never covers Misty or the beads. */
+    bottom: calc(var(--dock-top) + 0.5rem + var(--safe-bottom));
     transform: translateX(-50%);
     z-index: 70;
     display: flex;

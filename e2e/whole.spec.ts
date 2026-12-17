@@ -12,7 +12,7 @@ test('home link and titles, last backup line, delete everything returns to the f
 
   await page.goto('/#/journal');
   await expect(page).toHaveTitle('Journal · FeelTuner');
-  await expect(page.getByRole('heading', { level: 2, name: 'Journal' })).toBeFocused();
+  await expect(page.getByRole('heading', { level: 1, name: 'FeelTuner – Journal' })).toBeFocused();
   await page.getByTestId('home-link').click();
   await expect(page).toHaveTitle('FeelTuner');
   await expect(page.getByTestId('home-link')).toHaveCount(0);

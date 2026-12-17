@@ -53,7 +53,11 @@
       landed = true;
       return;
     }
-    void tick().then(() => document.querySelector<HTMLElement>('header h1')?.focus({ preventScroll: true }));
+    // A view that put the focus on its own field (the park input) keeps it.
+    void tick().then(() => {
+      if (document.activeElement?.closest('main')) return;
+      document.querySelector<HTMLElement>('header h1')?.focus({ preventScroll: true });
+    });
   });
 
   onMount(() => {
