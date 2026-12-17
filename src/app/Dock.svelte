@@ -343,6 +343,7 @@
   <button
     class="drop"
     type="button"
+    data-magnetic="off"
     bind:this={dropButton}
     aria-label={fill ? t('composer.pour') : t('dock.label')}
     data-fill={fill}

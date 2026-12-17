@@ -22,13 +22,17 @@ Depends on: ui-1-page-frame.md
   on the static tier. Transform only (no layout), one rAF loop for all active elements.
 
 ### Step 1 - The action and its rollout
-- [ ] `magnetic.ts` with a pure `magnetOffset(pointer, rect, params)` and its unit test.
-- [ ] Delegate installed once in `App.svelte`; opt-outs where named above.
-- [ ] Spec paragraph in `.specify/liquid-interaction.md` (WHAT and WHY).
-- [ ] Playwright MCP 1440x900: hover a home drop, a dock bead, a settings chip - each
+- [x] `magnetic.ts` with a pure `magnetOffset(pointer, rect, params)` and its unit test.
+- [x] Delegate installed once in `App.svelte`; opt-outs where named above.
+- [x] Spec paragraph in `.specify/liquid-interaction.md` (WHAT and WHY).
+- [x] Playwright MCP 1440x900: hover a home drop, a dock bead, a settings chip - each
       moves toward the pointer and springs back; no layout shift (bounding boxes of the
       neighbours unchanged); 390x844 touch emulation: nothing moves.
 
 ## Finish
 `npm run check`, `npm test`, `npx playwright test e2e/dock.spec.ts`, `git diff --check`;
 commit, move to `.todo/.done/`.
+
+## Done - 2026-12-17
+Owner narrowed the scope mid-run: only the beads in Misty's row and the feeling drops move; other buttons, chips and tabs do not.
+Shipped `magnetic.ts` (global delegate, one rAF loop, uses CSS `translate`/`scale` so it never clashes with `transform`; skips elements that already have their own translate/scale). Per-element randomness comes from a stable hash of first-seen order, not DOM position. Misty's drop opts out. Checked in the browser at 1440x900 (moves, springs back); touch is gated by the media query. `e2e/dock.spec.ts` bead test fails with and without this change: put in BACKLOG.

@@ -25,6 +25,8 @@
   import { dock } from './dock-state.svelte';
   import { composer, openComposer } from './composer-state.svelte';
   import { onMount, tick, type Component } from 'svelte';
+  import { installMagnetic } from './magnetic';
+  import { gfx } from './stage.svelte';
 
   /** Views load on first visit, so the initial bundle only holds the shell. */
   const views: Record<Route, () => Promise<{ default: Component }>> = {
@@ -62,9 +64,11 @@
     void scheduleReminders();
     const stopLock = startAutoLock();
     const stopNews = startNews();
+    const stopMagnetic = installMagnetic(() => gfx.tier === 'static');
     return () => {
       stopLock();
       stopNews();
+      stopMagnetic();
     };
   });
 

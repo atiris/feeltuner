@@ -49,6 +49,15 @@ or assets verbatim (check each license before borrowing an idea's implementation
   reduced motion he simply appears in the middle. After his hello he glides to
   his place at the bottom centre by himself.
 
+## Magnetic controls
+
+Only the beads in Misty's row and the feeling drops lean a few pixels toward a nearby mouse pointer,
+stretching along that axis, and let go with one soft spring overshoot when the pointer
+leaves. Each control has its own reach, pull and spring, so nothing moves in lockstep.
+WHY: the liquid answers the hand everywhere, not only on the canvas. Only with a fine
+hovering pointer, never on touch, with reduced motion or on the static tier; other buttons stay still and Misty
+himself opts out (own physics, `data-magnetic="off"`), and nothing shifts the layout.
+
 ## The liquid field
 
 - Emotion pools are metaballs (screen-space SDF blend) with per-ball color; colors mix

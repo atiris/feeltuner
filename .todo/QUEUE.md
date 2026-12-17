@@ -9,7 +9,6 @@ is prose; the runner reads dependencies and slot eligibility from each plan's
 header (`Depends on:`, `Parallel: yes`, `Touches:`). A plan whose Touches overlap
 an earlier open plan waits, so independent plans sit early.
 
-- [P1] ui-2-magnetic-hover.md - after ui-1, global hover on buttons and feelings
 - [P1] ui-3-welcome-gathering.md - after ui-1, coloured gathering and the language card
 - [P1] ui-4-welcome-cards.md - after ui-3, who card, restore choices, AI consent
 - [P1] ui-5-settings.md - after ui-1, automatic quality and tilt, readable settings
