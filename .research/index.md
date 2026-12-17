@@ -17,6 +17,7 @@ and WHY a change was chosen or rejected; accepted points are folded into `.speci
   server backup by name + password, alternatives without an own server (Drive, serverless)
 - [own-storage-exchange.md](own-storage-exchange.md) - own Drive/Dropbox/OneDrive for backup only;
   the serverless exchange was drafted and rejected; plans 70-73, 77-78
+- [articles.md](articles.md) - sources behind the articles of `src/content/articles/`
 - [home-layout.md](home-layout.md) - home arrangement proposal (Fable, 2026-12-16): one
   centre axis, reading on top and doing at the bottom, composer handover; open questions Q1-Q7
 - [spec-audit-20261217.md](spec-audit-20261217.md) - the app against wellbeing.md and

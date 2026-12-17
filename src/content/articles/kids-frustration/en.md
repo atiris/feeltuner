@@ -5,7 +5,6 @@ summary: Frustration with children is common. A few small moves help you land so
 tags: [kids, frustration, parenting]
 activation:
   concepts: [frustration, irritation, anger]
-  families: [obstacle]
   areas: [kids]
   keywords: [kids, children, tantrum]
 ---

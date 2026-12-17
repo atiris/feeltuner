@@ -5,7 +5,6 @@ summary: Frustrácia z detí je bežná. Pár malých krokov ti pomôže pristá
 tags: [kids, frustration, parenting]
 activation:
   concepts: [frustration, irritation, anger]
-  families: [obstacle]
   areas: [kids]
   keywords: [kids, children, tantrum]
 ---

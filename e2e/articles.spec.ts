@@ -1,0 +1,25 @@
+import { expect, test } from './fixtures';
+
+test('logging anger about kids offers the article, which opens; the library lists it', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.addLocatorHandler(page.getByTestId('reward-moment'), (moment) => moment.click());
+
+  await page.goto('/#/');
+  await page.getByTestId('home-drops').locator('button[data-concept="anger"]').click();
+  await page.getByTestId('body-after').getByRole('button', { name: 'Skip' }).click();
+  await page.getByTestId('area-after').locator('[data-area="kids"]').click();
+  await page.getByTestId('area-after').getByRole('button', { name: 'Done' }).click();
+
+  const offer = page.getByTestId('article-offer');
+  await expect(offer).toContainText('Want to read about it?');
+  await offer.getByTestId('article-offer-read').click();
+  await expect(page).toHaveURL(/#\/articles\/kids-frustration$/);
+  await expect(page.locator('[data-article="kids-frustration"]')).toBeVisible();
+
+  await page.goto('/#/articles');
+  await expect(page.getByRole('link', { name: /When kids push you to the edge/ })).toBeVisible();
+  expect(errors).toEqual([]);
+});

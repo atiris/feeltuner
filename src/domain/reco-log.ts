@@ -22,6 +22,8 @@ export interface RecoEvent {
   /** The card was opened. */
   taken: boolean;
   helped?: Helped;
+  /** An article offer (`scenarioId` is `article:<code>`) was waved away. */
+  dismissed?: true;
   /** The soft question on a later what-now was shown; it is asked once. */
   askedAgain?: true;
   /** The person's district when it was offered. */
@@ -98,6 +100,7 @@ export function pickVariant(s: Scenario, events: readonly RecoEvent[], now: numb
 export function helpedCounts(events: readonly RecoEvent[]): Map<string, { offered: number; helped: number }> {
   const counts = new Map<string, { offered: number; helped: number }>();
   for (const e of events) {
+    if (isArticleOffer(e)) continue;
     const c = counts.get(e.scenarioId) ?? { offered: 0, helped: 0 };
     c.offered++;
     if (e.helped === 'yes' || e.helped === 'partly') c.helped++;
@@ -105,6 +108,10 @@ export function helpedCounts(events: readonly RecoEvent[]): Map<string, { offere
   }
   return counts;
 }
+
+/** The prefix of an article offer in the log: offered, opened (`taken`) or `dismissed`. */
+export const ARTICLE_PREFIX = 'article:';
+export const isArticleOffer = (e: RecoEvent): boolean => e.scenarioId.startsWith(ARTICLE_PREFIX);
 
 /** A scenario needs this many offers behind it on the "What helped you" list. */
 export const WHAT_HELPED_MIN = 3;
@@ -151,6 +158,7 @@ export function parseRecoEvent(raw: unknown): RecoEvent | null {
     reasons,
     taken: r.taken,
     ...(HELPED.includes(r.helped as Helped) ? { helped: r.helped as Helped } : {}),
+    ...(r.dismissed === true ? { dismissed: true as const } : {}),
     ...(r.askedAgain === true ? { askedAgain: true as const } : {}),
     districtBefore: r.districtBefore,
     ...(district(r.districtAfter) ? { districtAfter: r.districtAfter } : {}),

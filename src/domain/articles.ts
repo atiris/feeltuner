@@ -61,3 +61,66 @@ export function parseArticle(raw: string): Article {
 /** Every `[[article:<code>]]` or `[[article:<code>|text]]` in a text, the codes only. */
 export const articleLinkCodes = (text: string): string[] =>
   [...text.matchAll(/\[\[article:([^\]|]+)(?:\|[^\]]*)?\]\]/g)].map((m) => m[1]!);
+
+/** What `matchArticles` reads of the moment: the entry just logged and the entries of the last 7 days. */
+export interface ArticleInput {
+  conceptIds: readonly string[];
+  families: readonly string[];
+  areas: readonly string[];
+  kind: string;
+  district: string | null;
+  note: string;
+  /** Areas of the entries of the last 7 days, the current one included (one list per entry). */
+  weekAreas: readonly (readonly string[])[];
+  scenarioIds?: readonly string[];
+}
+
+/** One article offer in the recommendation log, reduced to what the matching needs. */
+export interface OfferTrace {
+  code: string;
+  time: number;
+  dismissed: boolean;
+}
+
+export const ARTICLE_THRESHOLD = 5;
+export const OFFER_COOLDOWN_MS = 14 * 86_400_000;
+export const OFFER_MAX_DISMISSED = 2;
+
+const WEIGHTS = { concepts: 3, families: 2, areas: 3, weekAreas: 1, kinds: 1, districts: 1, scenarios: 2, keywords: 1.5 } as const;
+
+/** The score of one article against the moment; 0 when its activation names nothing the moment has. */
+export function articleScore(meta: Pick<ArticleMeta, 'activation'>, input: ArticleInput): number {
+  const a = meta.activation;
+  const has = (key: ActivationKey, values: readonly string[]): boolean => !!a[key]?.some((v) => values.includes(v));
+  const note = input.note.toLowerCase();
+  let score = 0;
+  if (has('concepts', input.conceptIds)) score += WEIGHTS.concepts;
+  if (has('families', input.families)) score += WEIGHTS.families;
+  if (has('areas', input.areas)) score += WEIGHTS.areas;
+  else if (a.areas?.length && input.weekAreas.filter((w) => w.some((x) => a.areas!.includes(x))).length >= 2) score += WEIGHTS.weekAreas;
+  if (has('kinds', [input.kind])) score += WEIGHTS.kinds;
+  if (input.district && has('districts', [input.district])) score += WEIGHTS.districts;
+  if (has('scenarios', input.scenarioIds ?? [])) score += WEIGHTS.scenarios;
+  if (a.keywords?.some((k) => note.includes(k.toLowerCase()))) score += WEIGHTS.keywords;
+  return score;
+}
+
+/**
+ * The one article Misty may offer: the best score at or above the threshold, not offered in
+ * the last 14 days and not dismissed twice. Ties go to the code order.
+ */
+export function matchArticles(
+  input: ArticleInput,
+  articles: readonly Pick<ArticleMeta, 'code' | 'activation'>[],
+  trace: readonly OfferTrace[],
+  now: number,
+): string | undefined {
+  const allowed = articles.filter((a) => {
+    const mine = trace.filter((t) => t.code === a.code);
+    return !mine.some((t) => now - t.time < OFFER_COOLDOWN_MS) && mine.filter((t) => t.dismissed).length < OFFER_MAX_DISMISSED;
+  });
+  return allowed
+    .map((a) => ({ code: a.code, score: articleScore(a, input) }))
+    .filter((x) => x.score >= ARTICLE_THRESHOLD)
+    .sort((a, b) => b.score - a.score || a.code.localeCompare(b.code))[0]?.code;
+}

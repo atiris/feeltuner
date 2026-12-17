@@ -40,9 +40,13 @@ Depends on: ds-11-people-circle.md
 ### Step 1 - Pipeline, library, links, offer, first article
 - [x] Loader, parser, content test, link rendering, scenario `article` field. Decisions: bodies are lazy per file, the active language's articles load together (`loadArticles`, `app/articles.svelte.ts`); `[[article:..]]` is rendered by `Markdown.svelte` (help pages, articles); plain locale texts and scenario steps are not markdown, so scenarios link through the `article` field only; `kids-frustration` en + sk already written, its sources note `.research/articles.md` is still open (next bullet).
 - [x] Library and reading routes (`#/articles`, `ArticlesPage.svelte`), menu item under "help me", search + tag chips; checked in the browser at 390 wide.
-- [ ] Offer (`matchArticles`, Misty once, recommendation log), unit test, e2e, `.research/articles.md` sources for `kids-frustration`.
-- [ ] Playwright MCP 390x844 then 1440x900.
+- [x] Offer: `matchArticles` (`domain/articles.ts`, threshold 5 so anger alone never offers a kids article), offered once as a last step of `AfterLog` (`ArticleOffer.svelte`, not for kids); what-now offer left out. Log events are `article:<code>` (`taken` = opened, `dismissed`), excluded from `helpedCounts`. Sources in `.research/articles.md`.
+- [x] Playwright MCP 390x844 and 1440x900 (Slovak): offer shows, opens the article.
 
 ## Finish
 `npm run check`, `npm test`, `npm run e2e`, `git diff --check`; commit with hooks,
 push, move to `.todo/.done/`.
+
+## Done - 2026-12-17
+
+Article pipeline, library, link syntax, scenario `article` field, offer after logging (`matchArticles`, recommendation log), first article `kids-frustration` en + sk with sources. Left out: the offer in what-now and the model choosing among matched codes (no backlog need yet; communication articles come in ds-13).
