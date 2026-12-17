@@ -68,10 +68,10 @@ Design artifact: https://claude.ai/artifact/MA5BEppr2cwpuo3UwqGTNc
   (interactive scale and day rating, four rejected variants) at 1320,0, both 1240x1480.
   Open, read `project/canvas.json` and one board first to reuse its look, then one
   board per publish, adding each to `boards`/`order` and growing the section:
-  - [ ] `Controls.dc.html` 1240x1320 at 0,1600: bead states, feeling drop (picked = white
+  - [x] `Controls.dc.html` 1240x1320 at 0,1600: bead states, feeling drop (picked = white
     ring; rejected: grows 1.12), buttons, chips + poured filter group, segmented tabs
     (rejected: underlined tabs, chip rows as tabs).
-  - [ ] `Surfaces.dc.html` 1240x1320 at 1320,1600: input + search pill, toggle (chosen
+  - [x] `Surfaces.dc.html` 1240x1320 at 1320,1600: input + search pill, toggle (chosen
     on = solid white; rejected: calm tint), card, sheet, toast.
   - [ ] `ChoicePanel.dc.html` 390x844 at 0,3040 (ring mode, preferred group, search) and
     `PageFrame.dc.html` 390x844 at 470,3040 (header, Misty's row, footer band).
