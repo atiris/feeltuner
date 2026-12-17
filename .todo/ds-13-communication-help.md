@@ -52,7 +52,7 @@ Depends on: ds-12-articles.md
         test rejects unknown ids): add the scenario ids to both languages once the
         scenario files exist. Keywords are one shared en + sk list per code, because
         the test requires the same activation in every language.
-  - [ ] The 12 scenario files, locale texts, fixtures, `article:` fields, spec count.
+  - [x] The 12 scenario files, locale texts, fixtures, `article:` fields, spec count. Done: triggers kept narrow (no `loneliness` / `irritation` concept triggers) so older scenarios keep their top-3 fixtures; the article activation lists the scenarios. `eval:scenarios` not run (needs the on-device model, not available unattended).
 - [ ] Playwright MCP 390x844: a partner record with "felt unheard" offers one of them in
       what-now, its article link opens.
 

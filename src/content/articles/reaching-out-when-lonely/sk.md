@@ -6,6 +6,7 @@ tags: [communication, loneliness, friends]
 activation:
   concepts: [loneliness, isolated, homesick, longing, felt_excluded, distant]
   areas: [friends, community]
+  scenarios: [message_old_friend, hello_to_stranger]
   keywords: [lonely, alone, friend, message, osamelosť, sám, sama, kamarát, správa]
 ---
 # Ozvať sa, keď sa cítiš osamelo

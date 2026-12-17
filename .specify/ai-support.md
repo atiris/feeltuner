@@ -30,8 +30,8 @@ One language-neutral file per scenario, `src/content/scenarios/<id>.json` (the s
   (talk request)
 - `steps`: ordered step ids (texts in locales), optional timer or breathing pacer
 - `avoid_when`: contraindications (e.g. no "reframe" during panic, body first)
-- 58 scenarios: 37 from phase one (the owner's taxonomy and general self-help
-  practice) and 21 research-based ones, among them behavioural activation, opposite action,
+- 70 scenarios: 37 from phase one (the owner's taxonomy and general self-help
+  practice) and 33 research-based ones (12 of them on communication, `.research/communication.md`), among them behavioural activation, opposite action,
   self-compassion break, reappraisal, defusion, values-based action, expressive
   writing, physiological sigh, muscle relaxation for adults and kids, if-then plans,
   nature time, sleep routine, social support, brain dump, one task with a timer and

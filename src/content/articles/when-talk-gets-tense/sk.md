@@ -6,6 +6,7 @@ tags: [communication, conflict, partner]
 activation:
   concepts: [irritation, frustration, resentment, anger, felt_misunderstood]
   areas: [partner, family, work]
+  scenarios: [soft_startup, i_statements, conflict_pause]
   keywords: [quarrel, argument, fight, conflict, hádka, spor, konflikt, výčitky]
 ---
 # Keď rozhovor zhustne
