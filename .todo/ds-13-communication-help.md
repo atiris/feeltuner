@@ -48,6 +48,11 @@ Depends on: ds-12-articles.md
       `when-talk-gets-tense` (soft_startup, i_statements, conflict_pause),
       `reaching-out-when-lonely` (message_old_friend, hello_to_stranger). Signals and
       sources per id in the research file; scenario count 58 -> 70.
+  - [x] The three articles (en + sk). Their `activation` has no `scenarios` yet (the
+        test rejects unknown ids): add the scenario ids to both languages once the
+        scenario files exist. Keywords are one shared en + sk list per code, because
+        the test requires the same activation in every language.
+  - [ ] The 12 scenario files, locale texts, fixtures, `article:` fields, spec count.
 - [ ] Playwright MCP 390x844: a partner record with "felt unheard" offers one of them in
       what-now, its article link opens.
 
