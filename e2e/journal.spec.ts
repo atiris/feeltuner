@@ -15,10 +15,10 @@ test('quick log, edit, undo a delete and pin an event', async ({ page }) => {
   page.on('pageerror', (e) => errors.push(e.message));
   await page.emulateMedia({ reducedMotion: 'reduce' });
 
-  // An empty journal floats a pond and offers the first log.
+  // An empty journal offers the first log, with no drops to drag.
   await page.goto('/#/journal');
   const empty = page.getByTestId('journal-empty');
-  await expect(empty.locator('.pond')).toBeVisible();
+  await expect(empty.getByRole('button', { name: 'Log a feeling' })).toBeVisible();
   await empty.getByRole('button', { name: 'Log a feeling' }).click();
 
   // The composer: a family, a feeling, pour it into Misty, confirm.

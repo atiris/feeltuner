@@ -21,7 +21,6 @@
   import WhatNow from './WhatNow.svelte';
   import { currentLang, t, type MessageKey } from './i18n.svelte';
 import { conceptLabel } from './concept-label';
-  import Pond, { type PondPool } from './Pond.svelte';
   import { composer, openComposer, openDayRecord } from './composer-state.svelte';
   import { shareOut } from './share-out';
   import { ATMOSPHERE, isCircle, type Circle } from '../domain/people';
@@ -34,9 +33,6 @@ import { conceptLabel } from './concept-label';
   type RangeId = (typeof RANGES)[number];
 
   const msg = (key: string): string => t(key as MessageKey);
-
-  /** The empty journal's pond: faint, dim water where the first entries will float. */
-  const GHOSTS: PondPool[] = [20, 15, 17].map((r) => ({ lab: [0.5, -0.015, -0.045], r }));
 
   /** Days rendered at first and added each time the reader nears the end. */
   const PAGE_DAYS = 30;
@@ -397,7 +393,6 @@ import { conceptLabel } from './concept-label';
     <div class="empty" data-testid="journal-empty">
       <p class="note">{t('journal.empty')}</p>
       <button type="button" class="btn primary" onclick={openComposer}>{t('journal.logFirst')}</button>
-      <Pond pools={GHOSTS} />
     </div>
   {/if}
 
@@ -582,9 +577,6 @@ import { conceptLabel } from './concept-label';
     flex-direction: column;
     align-items: flex-start;
     gap: 0.9rem;
-  }
-  .empty :global(.pond) {
-    align-self: stretch;
   }
   .timeline,
   .timeline ul {

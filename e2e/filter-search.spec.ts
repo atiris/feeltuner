@@ -25,6 +25,7 @@ test('the filter and the search live at the bottom and act on the drops above', 
   await expect(sheet.locator('[data-role="finder-count"]')).toContainText('of 12 feelings fit');
   await sheet.locator('[data-role="finder-clear"]').click();
   await expect(drops.locator('[data-fits="false"]')).toHaveCount(0);
+  await expect(drops.locator('[data-finder-drop]')).toHaveCount(12);
 
   // A tapped matching drop opens the composer with it marked.
   await sheet.locator('[data-filter="pleasant"]').click();

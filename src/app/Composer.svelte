@@ -495,11 +495,6 @@
     if (pourMarked()) void focusFirst();
   }
 
-  /** A tap on bare water ripples it. */
-  function water(e: PointerEvent): void {
-    if (e.target === e.currentTarget) currentStage()?.spill(e.clientX, e.clientY);
-  }
-
   // ---- Save.
 
   let confirmEl: HTMLElement | undefined = $state();
@@ -614,7 +609,6 @@
   tabindex="-1"
   bind:this={root}
   onkeydown={keys}
-  onpointerdown={water}
 >
   <p class="sr-only" id="composer-hint">{t('composer.hint')}</p>
 

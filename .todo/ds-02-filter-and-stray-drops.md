@@ -25,8 +25,8 @@ Depends on: ds-01-spec-audit.md
   clear restores the twelve; tap on empty home background adds no drop.
 
 ### Step 1 - Fix and remove
-- [ ] Filter cause found and fixed; e2e.
-- [ ] Background-tap spawning and journal ghost drops removed.
+- [x] Filter: not reproducible on main (e2e filter-search and dock pass, MCP 390x844 shows 4 of 12 fitting); the e2e now also checks clear restores the twelve. The backlog lines are already gone.
+- [x] Removed: Pond.svelte (journal ghosts), the Composer bare-water tap; City tap on a district stays (an object, not empty space).
 - [ ] Playwright MCP at 390x844 and 1440x900: filter chips, a tap on empty space on
       home, journal, settings, city - nothing appears; console clean.
 
