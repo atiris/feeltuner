@@ -1,4 +1,4 @@
-import { expect, logFeeling, test } from './fixtures';
+import { expect, logFeeling, rateDay, test } from './fixtures';
 
 const day = (d: number): Date => new Date(2026, 2, d, 10, 0);
 
@@ -15,7 +15,7 @@ test('a best moment and a win come back in what now after three low days', async
   const dialog = page.getByRole('dialog', { name: 'New entry' });
   await dialog.locator('[data-kind="day"]').click();
   const record = dialog.locator('[data-role="day-record"]');
-  await record.locator('[data-area="overall"]').getByRole('radio').nth(6).click();
+  await rateDay(record, 'overall', 6);
   await expect(record.locator('[data-role="anchor-question"]')).toHaveText('What was the best moment today?');
   await record.locator('[data-role="anchor-input"]').fill('Coffee in the sun');
   await record.locator('[data-role="anchor-add"]').click();

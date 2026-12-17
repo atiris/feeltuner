@@ -1,4 +1,4 @@
-import { expect, gotoMe, logFeeling, test, type Page } from './fixtures';
+import { expect, gotoMe, logFeeling, rateDay, test, type Page } from './fixtures';
 
 const day = (d: number): Date => new Date(2026, 2, d, 10, 0);
 
@@ -9,7 +9,7 @@ async function logNature(page: Page): Promise<void> {
   const dialog = page.getByRole('dialog', { name: 'New entry' });
   await dialog.locator('[data-kind="day"]').click();
   const record = dialog.locator('[data-role="day-record"]');
-  await record.locator('[data-area="overall"]').getByRole('radio').nth(5).click();
+  await rateDay(record, 'overall', 5);
   await record.locator('[data-env="nature"]').click();
   await dialog.locator('[data-role="confirm"]').click();
   await expect(dialog).toHaveCount(0);

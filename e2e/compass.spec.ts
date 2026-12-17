@@ -1,4 +1,4 @@
-import { expect, gotoMe, openMe, test } from './fixtures';
+import { expect, gotoMe, openMe, rateDay, test } from './fixtures';
 
 test('chosen values bring the weekly compass bead on the chosen day until the record is made', async ({ page }) => {
   const errors: string[] = [];
@@ -35,7 +35,7 @@ test('the environment chips of a day are saved and come back', async ({ page }) 
   const dialog = page.getByRole('dialog', { name: 'New entry' });
   await dialog.locator('[data-kind="day"]').click();
   const record = dialog.locator('[data-role="day-record"]');
-  await record.locator('[data-area="overall"]').getByRole('radio').nth(6).click();
+  await rateDay(record, 'overall', 6);
   await record.locator('[data-env="outside"]').click();
   await record.locator('[data-env="daylight"]').click();
   await expect(record.locator('[data-env="outside"]')).toHaveAttribute('aria-pressed', 'true');

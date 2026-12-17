@@ -31,6 +31,17 @@ export async function openMe(page: Page): Promise<void> {
   await page.locator('details.row').evaluateAll((all) => all.forEach((d) => ((d as HTMLDetailsElement).open = true)));
 }
 
+/** Rates one area of the open day record: opens it when closed, then Home and arrows on its slider. */
+export async function rateDay(record: Locator, area: string, value: number): Promise<void> {
+  const row = record.locator(`[data-area="${area}"]`);
+  const open = row.locator('[data-role="day-open"]');
+  if (await open.count()) await open.click();
+  const slider = row.getByRole('slider');
+  await slider.focus();
+  await slider.press('Home');
+  for (let i = 0; i < value; i++) await slider.press('ArrowRight');
+}
+
 /** The drops from the family ring down to a feeling, for the composer. */
 const FEELING_PATH: Readonly<Record<string, string[]>> = {
   worry: ['section:threat', 'concept:worry'],

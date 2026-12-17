@@ -6,19 +6,19 @@
   import { hasOverall } from '../../domain/day';
   import { ENV_CHIPS, toggleEnv } from '../../domain/compass';
   import GlassBead from '../GlassBead.svelte';
+  import Scale from '../Scale.svelte';
   import SourceChips from '../SourceChips.svelte';
   import { composer, openDay } from '../composer-state.svelte';
   import { dock } from '../dock-state.svelte';
   import { featureOn } from '../profile-state.svelte';
   import { currentLang, t, type MessageKey } from '../i18n.svelte';
 
-  /** The day record above Misty: a row of ten digits per area, a note bead each, and the date it rates. */
+  /** The day record above Misty: one scale of ten digits at a time, a note bead each, and the date it rates. */
   interface Props {
     areas: readonly DayArea[];
   }
   let { areas }: Props = $props();
 
-  const DIGITS = Array.from({ length: DAY_VALUE_MAX + 1 }, (_, i) => i);
   const msg = (key: string): string => t(key as MessageKey);
   const day = $derived(composer.day);
   const today = $derived(dayKeyOf(Date.now()));
@@ -32,12 +32,30 @@
 
   const ratingOf = (area: DayArea) => day.ratings.find((r) => r.area === area);
 
-  /** One tap sets the digit; tapping the set digit again clears the area. */
+  const UNSET = -1;
+  const valueOf = (area: DayArea): number => ratingOf(area)?.value ?? UNSET;
+
+  /** The scale sets the digit; `UNSET` (second tap on the same step) clears the area. */
   function rate(area: DayArea, value: number): void {
     const rest = day.ratings.filter((r) => r.area !== area);
-    const had = ratingOf(area);
-    composer.day.ratings = had?.value === value ? rest : [...rest, { ...had, area, value }];
-    if (had?.value === value && day.note === area) composer.day.note = null;
+    if (value === UNSET) {
+      composer.day.ratings = rest;
+      if (day.note === area) composer.day.note = null;
+    } else composer.day.ratings = [...rest, { ...ratingOf(area), area, value }];
+    opened = area;
+  }
+
+  /** One area at a time: the one the owner opened, else the first still unrated. */
+  let opened = $state<DayArea | null>(null);
+  let passed = $state<DayArea[]>([]);
+  const active = $derived(
+    opened && areas.includes(opened) ? opened : (areas.find((a) => !ratingOf(a) && !passed.includes(a)) ?? null),
+  );
+
+  /** Leaves the open area (rated or not) and asks the next unrated one. */
+  function next(area: DayArea): void {
+    if (!ratingOf(area)) passed = [...passed, area];
+    opened = null;
   }
 
   async function openNote(area: DayArea): Promise<void> {
@@ -118,18 +136,25 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 18h4L19 8l-4-4L5 14v4z" /></svg>
         </button>
       </div>
-      <div class="digits" role="radiogroup" aria-label={msg(`day.area.${area}`)}>
-        {#each DIGITS as n (n)}
-          <button
-            type="button"
-            role="radio"
-            class="chip digit"
-            aria-checked={rating?.value === n}
-            aria-label={`${msg(`day.area.${area}`)} ${n}`}
-            onclick={() => rate(area, n)}>{n}</button
-          >
-        {/each}
-      </div>
+      {#if active === area}
+        <Scale
+          label={msg(`day.area.${area}`)}
+          min={0}
+          max={DAY_VALUE_MAX}
+          unset={UNSET}
+          marks
+          bare
+          scale="day"
+          bind:value={() => valueOf(area), (v) => rate(area, v)}
+        />
+        <button type="button" class="btn" data-role="day-next" onclick={() => next(area)}>
+          {t(rating ? 'day.area.next' : 'day.row.skip')}
+        </button>
+      {:else}
+        <button type="button" class="chip closed" data-role="day-open" onclick={() => (opened = area)}>
+          {rating ? rating.value : '-'}
+        </button>
+      {/if}
       {#if day.note === area && rating}
         <input
           type="text"
@@ -279,11 +304,6 @@
     font-size: var(--fs-0);
     color: var(--text-dim);
   }
-  .digits {
-    display: grid;
-    grid-template-columns: repeat(10, 1fr);
-    gap: 2px;
-  }
   .note-bead {
     display: grid;
     place-items: center;
@@ -295,14 +315,9 @@
     opacity: 0.3;
     cursor: default;
   }
-  .digit {
-    aspect-ratio: 1;
-    min-height: 2rem;
-    max-height: 2.6rem;
-    margin-inline: auto;
-    width: 100%;
-    max-width: 2.6rem;
-    padding: 0;
+  .closed {
+    align-self: flex-start;
+    min-width: 2.6rem;
     justify-content: center;
     font-variant-numeric: tabular-nums;
   }

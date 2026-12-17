@@ -36,3 +36,6 @@ Depends on: ds-06-choice-panel.md
 ## Finish
 `npm run check`, `npm test`, `npm run e2e`, `git diff --check`; commit with hooks,
 push, move to `.todo/.done/`.
+
+## Done - 2026-12-17
+Shipped: `Scale.svelte` (slider and scale, marks, bare), every record scale and the day rating on it (one area at a time, next/skip), `DropScale` deleted, atmosphere texts, e2e (`rateDay` helper, no-shift test). Checked 390x844 by hand: tap, second tap, End, Delete, no shift. Left out (BACKLOG): Compass digits, native ranges, BodyRecord sleep hours.

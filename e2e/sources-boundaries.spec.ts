@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures';
+import { expect, rateDay, test } from './fixtures';
 
 test('a day is tagged with signed energy sources and they are saved', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -7,7 +7,7 @@ test('a day is tagged with signed energy sources and they are saved', async ({ p
   const dialog = page.getByRole('dialog', { name: 'New entry' });
   await dialog.locator('[data-kind="day"]').click();
   const record = dialog.locator('[data-role="day-record"]');
-  await record.locator('[data-area="overall"]').getByRole('radio').nth(6).click();
+  await rateDay(record, 'overall', 6);
 
   // One tap gives energy (+), two take it (-), three clear it.
   const nature = record.locator('[data-source="nature"]');

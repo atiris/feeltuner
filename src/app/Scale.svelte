@@ -18,8 +18,12 @@
     /** The value as the reader should hear it; the number by default. */
     format?: (v: number) => string;
     scale?: string;
+    /** Show the step numbers under the dots. */
+    marks?: boolean;
+    /** The name is shown by the surrounding row; only the slider carries it. */
+    bare?: boolean;
   }
-  let { value = $bindable(), label, hint, min = 1, max = 5, step = 1, unset = 0, ends, format = String, scale }: Props = $props();
+  let { value = $bindable(), label, hint, min = 1, max = 5, step = 1, unset = 0, ends, format = String, scale, marks = false, bare = false }: Props = $props();
 
   const THUMB = 28;
   const count = $derived(Math.round((max - min) / step));
@@ -80,7 +84,7 @@
 
 <div class="scale" data-scale={scale}>
   <div class="head">
-    <span class="name">{label}</span>
+    {#if !bare}<span class="name">{label}</span>{/if}
     <span class="value">{isSet ? format(value) : '-'}</span>
   </div>
   {#if hint}<span class="hint">{hint}</span>{/if}
@@ -107,6 +111,11 @@
     {/each}
     {#if isSet}<span class="thumb" style:left={at(frac)}></span>{/if}
   </div>
+  {#if marks}
+    <div class="marks" aria-hidden="true">
+      {#each dots as f, i (f)}<span style:left={at(f)}>{min + i * step}</span>{/each}
+    </div>
+  {/if}
   {#if ends}
     <div class="ends"><span>{ends[0]}</span><span>{ends[1]}</span></div>
   {/if}
@@ -146,6 +155,17 @@
     touch-action: pan-y;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
+  }
+  .marks {
+    position: relative;
+    height: 1.1rem;
+    font-size: var(--fs-meta);
+    font-variant-numeric: tabular-nums;
+    color: var(--text-dim);
+  }
+  .marks span {
+    position: absolute;
+    transform: translateX(-50%);
   }
   .groove,
   .fill {

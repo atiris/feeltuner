@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures';
+import { expect, rateDay, test } from './fixtures';
 
 test('rating today twice keeps one day record, shown in the journal and Patterns', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -9,7 +9,7 @@ test('rating today twice keeps one day record, shown in the journal and Patterns
     await dialog.locator('[data-kind="day"]').click();
     const record = dialog.locator('[data-role="day-record"]');
     for (const [area, value] of Object.entries(digits)) {
-      await record.locator(`[data-area="${area}"]`).getByRole('radio').nth(value).click();
+      await rateDay(record, area, value);
     }
     await dialog.locator('[data-role="confirm"]').click();
     await expect(dialog).toHaveCount(0);
@@ -25,4 +25,22 @@ test('rating today twice keeps one day record, shown in the journal and Patterns
 
   await page.goto('/#/journal/stats');
   await expect(page.getByTestId('stats-days').locator('li')).toHaveCount(2);
+});
+
+test('the day scale shows one area at a time and setting a value moves nothing', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/#/');
+  await page.getByRole('button', { name: 'Misty' }).click();
+  const dialog = page.getByRole('dialog', { name: 'New entry' });
+  await dialog.locator('[data-kind="day"]').click();
+  const record = dialog.locator('[data-role="day-record"]');
+  const slider = record.getByRole('slider');
+  await expect(slider).toHaveCount(1);
+  const before = await slider.boundingBox();
+  await rateDay(record, 'overall', 3);
+  await expect(slider).toHaveAttribute('aria-valuenow', '3');
+  expect(await slider.boundingBox()).toEqual(before);
+  await record.locator('[data-role="day-next"]').click();
+  await expect(record.locator('[data-area="partner"]').getByRole('slider')).toHaveCount(1);
+  await expect(slider).toHaveCount(1);
 });
