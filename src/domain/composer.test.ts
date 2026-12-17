@@ -33,7 +33,7 @@ describe('composer layers', () => {
 
   it('spills a family into its top feelings with the ring neighbours as corrections', () => {
     const layer = layerOf(s('loss'), 'adult');
-    expect(ids(layer.choices)).toEqual(['sadness', 'boredom']);
+    expect(ids(layer.choices)).toEqual(['sadness', 'boredom', 'tired_of_it']);
     expect(ids(layer.corrections)).toEqual(['social', 'body']);
   });
 
@@ -47,7 +47,7 @@ describe('composer layers', () => {
   it('keeps a leaf marked with its siblings on the arc', () => {
     const layer = layerOf(c('emptiness'), 'adult');
     expect(layer.marked).toEqual(c('emptiness'));
-    expect(ids(layer.choices)).toEqual(['helplessness', 'hopelessness', 'despair', 'worthlessness']);
+    expect(ids(layer.choices)).toEqual(['helplessness', 'hopelessness', 'despair', 'worthlessness', 'discouraged']);
   });
 
   it('opens body and need states from the body section', () => {

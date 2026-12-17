@@ -15,8 +15,12 @@ export const CONFIDENT_SHARE = 0.7;
 export const MAX_RESULT = 3;
 /** Questions asked at most; `dont_know` does not count. */
 export const maxQuestions = (audience: Audience): number => (audience === 'kid' ? 3 : 4);
-/** The candidates a question has to split, and the ones `dont_know` compares. */
-const SPLIT_POOL = 16;
+/**
+ * A question whose split score (4p(1-p), 1 = an even split) reaches this counts as useful;
+ * useful questions go in decision-map order, so the family is asked before the tie-breakers.
+ */
+const MIN_SPLIT = 0.5;
+/** The candidates `dont_know` compares. */
 const COMPARE = 3;
 
 export interface Candidate {
@@ -46,6 +50,8 @@ export class Tune {
   private readonly steps: Step[] = [];
   private weights: number[] = [];
   private readonly concepts: Concept[];
+  /** Steps from each concept up to its family's top feeling. */
+  private readonly depths: number[];
 
   constructor(
     readonly audience: Audience,
@@ -53,6 +59,11 @@ export class Tune {
   ) {
     // Kids see the core set only; adults everything.
     this.concepts = m.concepts.filter((c) => audience === 'adult' || c.level === 'core');
+    const depth = (c: Concept): number => {
+      const parent = c.parent && m.concepts.find((p) => p.id === c.parent);
+      return parent ? 1 + depth(parent) : 0;
+    };
+    this.depths = this.concepts.map(depth);
     this.recompute();
   }
 
@@ -76,11 +87,12 @@ export class Tune {
     return this.m.questions.find((q) => q.id === id)!;
   }
 
-  /** All candidates, strongest first. */
+  /** All candidates, strongest first; at an equal share the broader feeling leads. */
   ranked(): Candidate[] {
     return this.concepts
-      .map((concept, i) => ({ concept, share: this.weights[i]! }))
-      .sort((a, b) => b.share - a.share || a.concept.id.localeCompare(b.concept.id));
+      .map((concept, i) => ({ concept, share: this.weights[i]!, depth: this.depths[i]! }))
+      .sort((a, b) => b.share - a.share || a.depth - b.depth || a.concept.id.localeCompare(b.concept.id))
+      .map(({ concept, share }) => ({ concept, share }));
   }
 
   /** The leading candidates: up to three, stopping once they hold the confident share. */
@@ -113,15 +125,22 @@ export class Tune {
     const options = this.m.questions.filter(
       (q) => q.audience === this.audience && !askedIds.has(q.id) && q.stage >= last.stage,
     );
-    const pool = this.ranked().slice(0, SPLIT_POOL);
-    const total = pool.reduce((a, c) => a + c.share, 0);
     let best: Question | null = null;
     let bestScore = 0;
     for (const q of options) {
-      const p = pool.reduce((a, c) => a + (matches(q.match, c.concept) ? c.share : 0), 0) / total;
-      // A fair split of the leaders is the most informative; weight breaks ties.
+      // The split runs over the whole weight, so a large family outweighs a lucky tag split.
+      const p = this.concepts.reduce((a, c, i) => a + (matches(q.match, c) ? this.weights[i]! : 0), 0);
+      // A fair split is the most informative; weight breaks ties.
       const score = 4 * p * (1 - p) * (1 + 0.05 * q.weight);
-      if (score > bestScore) {
+      if (score <= 0) continue;
+      const useful = score >= MIN_SPLIT;
+      const bestUseful = best !== null && bestScore >= MIN_SPLIT;
+      const better =
+        !best ||
+        (useful && !bestUseful) ||
+        (useful === bestUseful &&
+          (useful ? q.stage < best.stage || (q.stage === best.stage && score > bestScore) : score > bestScore));
+      if (better) {
         best = q;
         bestScore = score;
       }

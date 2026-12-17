@@ -20,10 +20,21 @@ Failing after 58 (`npx vitest run src/domain`):
   "longing" is now a concept (loneliness lost the alias; sk "tuzba" now finds
   `longing`): update the expectations to the new concepts.
 
-### Step 1 - Engine and expectations [opus]
-- [ ] Fix the Tune engine so every case in `tune.test.ts` passes with the 132 concepts.
-- [ ] Update `composer.test.ts` and `journal.test.ts` expectations, and `src/app/face.test.ts` (new core `longing` makes 9 cores: the count and the unique-face check need a face for it).
-- [ ] `npx vitest run src/domain` green.
+### Step 1 - Engine and expectations [opus] - done
+- [x] Fix the Tune engine so every case in `tune.test.ts` passes with the 132 concepts.
+- [x] Update `composer.test.ts` and `journal.test.ts` expectations, and `src/app/face.test.ts` (new core `longing` makes 9 cores: the count and the unique-face check need a face for it).
+- [x] `npx vitest run src/domain` green.
+
+Decisions: the engine never asked a family question any more (tag questions split the
+top-16 pool better). Now (1) the split is measured over the whole weight (no
+`SPLIT_POOL`), (2) a question with split score >= `MIN_SPLIT` 0.5 counts as useful and
+useful questions go in decision-map stage order (valence, energy, family, tags), and
+(3) at an equal share the broader feeling (fewer parent steps) ranks first. Simulated
+over all 132 concepts: the result misses the target's family for 10 (was 37); the exact
+target is in the top 3 for 43 (was 48) - 4 yes/no answers cannot pin 132, the composer
+refines. An entropy-gain score and larger pools were tried and were worse. `longing`
+keeps the default connection face (a slight down mouth): it is already unique, no
+`face.ts` change. Journal alias test now uses `apprehensive` -> anxiety.
 
 ### Step 2 - UI check at 390x844 [sonnet]
 - [ ] Playwright MCP (plan 58 could not run a browser): unfold every family in the

@@ -11,7 +11,7 @@ describe('kids faces', () => {
 
   it('gives every core feeling its own expression', () => {
     const keys = core.map((c) => JSON.stringify(faceOf(c.family, c.valence / 2)));
-    expect(core.length).toBe(8);
+    expect(core.length).toBe(9);
     expect(new Set(keys).size).toBe(core.length);
   });
 
