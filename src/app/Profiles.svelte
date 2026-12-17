@@ -5,6 +5,8 @@
   import PinPad from './PinPad.svelte';
   import {
     addProfile,
+    chooseHue,
+    chooseKids,
     chooseLockMinutes,
     clearPin,
     enterGuest,
@@ -18,6 +20,7 @@
     switcher,
     verifyPin,
   } from './profile-state.svelte';
+  import { FAMILIES, familyHue } from '../gfx/color';
   import { dock } from './dock-state.svelte';
   import { isGuest, session } from './session.svelte';
   import { helpHref, routeHref } from './routes';
@@ -25,18 +28,12 @@
 
   type Pad = { title: string; confirm?: boolean; lockOf?: string; submit: (pin: string) => ReturnType<typeof verifyPin> };
 
+  /** The families' hues offered for the profile drop; mixed is no colour. */
+  const HUE_FAMILIES = FAMILIES.filter((f) => f !== 'mixed');
+
   let name = $state('');
   let pad = $state<Pad | null>(null);
   let removing = $state<string | null>(null);
-  /** The profile being renamed and the name typed so far. */
-  let renaming = $state<{ id: string; name: string } | null>(null);
-
-  async function rename(e: SubmitEvent): Promise<void> {
-    e.preventDefault();
-    if (!renaming?.name.trim()) return;
-    await renameProfile(renaming.id, renaming.name);
-    renaming = null;
-  }
   let logFor = $state<Profile | null>(null);
 
   /** A child's own session offers no way to manage people. */
@@ -96,25 +93,49 @@
         <li data-profile={p.id}>
           <div class="head">
             <span class="drop" style:--hue={p.hue}></span>
-            <strong>{label(p)}</strong>
+            {#if manage}
+              <input
+                class="name"
+                type="text"
+                aria-label={t('profiles.shownAs')}
+                value={p.name}
+                placeholder={label(p)}
+                maxlength="30"
+                autocomplete="off"
+                onchange={(e) => {
+                  void renameProfile(p.id, e.currentTarget.value);
+                  if (!e.currentTarget.value.trim()) e.currentTarget.value = p.name;
+                }}
+              />
+            {:else}
+              <strong>{label(p)}</strong>
+            {/if}
             {#if p.kind === 'child'}<span class="muted">{t('profiles.child.tag')}</span>{/if}
             {#if p.id === session.profile.id}<span class="muted">{t('profiles.active')}</span>{/if}
           </div>
-          {#if manage && renaming?.id === p.id}
-            <form class="actions" onsubmit={rename}>
-              <label class="field">
-                {t('profiles.name')}
-                <!-- svelte-ignore a11y_autofocus -->
-                <input type="text" bind:value={renaming.name} maxlength="30" autocomplete="off" autofocus />
-              </label>
-              <button type="submit" class="btn" disabled={!renaming.name.trim()}>{t('profiles.renameSave')}</button>
-              <button type="button" class="btn" onclick={() => (renaming = null)}>{t('pin.cancel')}</button>
-            </form>
-          {:else if manage}
-            <div class="actions">
-              <button type="button" class="btn" onclick={() => (renaming = { id: p.id, name: p.name || label(p) })}
-                >{t('profiles.rename')}</button
-              >
+          {#if p.id === session.profile.id && manage}
+            <div class="actions" role="group" aria-label={t('profiles.hue')} data-testid="profile-hues">
+              {#each HUE_FAMILIES as f (f)}
+                <button
+                  type="button"
+                  class="drop pick"
+                  style:--hue={`var(--hue-${f})`}
+                  aria-label={f}
+                  aria-pressed={Math.round(p.hue) === Math.round(familyHue(f))}
+                  onclick={() => void chooseHue(familyHue(f))}
+                ></button>
+              {/each}
+            </div>
+          {/if}
+          {#if p.id === session.profile.id && p.kind !== 'child'}
+            <div class="actions" role="group" aria-label={t('profiles.mode')} data-testid="profile-mode">
+              <button type="button" class="btn" aria-pressed={!dock.kids} onclick={() => void chooseKids(false)}>{t('firstrun.mode.adult')}</button>
+              <button type="button" class="btn" aria-pressed={dock.kids} onclick={() => void chooseKids(true)}>{t('firstrun.mode.kid')}</button>
+              <span class="muted">{t('profiles.mode.hint')}</span>
+            </div>
+          {/if}
+          {#if manage}
+            <div class="actions pin-row">
               {#if p.kind === 'child'}
                 <button type="button" class="btn" onclick={() => (logFor = p)}>
                   {t('profiles.logFor').replace('{name}', p.name)}
@@ -159,7 +180,6 @@
       </div>
     {/if}
     <button type="button" class="btn" onclick={() => (switcher.open = true)}>{t('profiles.switch')}</button>
-    <p class="muted">{t('profiles.openHint')}</p>
     {#if manage && !ownerHasPin() && roster.profiles.some((p) => p.kind === 'child')}
       <p class="muted" data-testid="profiles-pin-hint">{t('profiles.pinForKids')}</p>
     {/if}
@@ -233,6 +253,22 @@
   .actions [aria-pressed='true'] {
     border-color: var(--c-calm);
     color: var(--text);
+  }
+  .pin-row {
+    margin-top: 0.3rem;
+  }
+  .name {
+    flex: 1;
+    min-width: 8rem;
+    font-weight: 600;
+  }
+  .pick {
+    padding: 0;
+    border: 2px solid transparent;
+    cursor: pointer;
+  }
+  .pick[aria-pressed='true'] {
+    border-color: var(--text);
   }
   .drop {
     width: 1.6rem;

@@ -8,7 +8,8 @@
   let {
     gate = (action: () => Promise<void>) => void action(),
     ondone,
-  }: { gate?: (action: () => Promise<void>) => void; ondone?: () => void } = $props();
+    file: given,
+  }: { gate?: (action: () => Promise<void>) => void; ondone?: () => void; file?: File } = $props();
 
   let text = $state('');
   let name = $state('');
@@ -16,17 +17,23 @@
   let summary = $state<ImportSummary | null>(null);
   let message = $state('');
 
-  async function pick(e: Event): Promise<void> {
-    const input = e.currentTarget as HTMLInputElement;
-    const file = input.files?.[0];
+  async function load(file: File | undefined): Promise<void> {
     summary = null;
     message = '';
     password = '';
     name = file?.name ?? '';
     text = file ? await file.text() : '';
+  }
+
+  async function pick(e: Event): Promise<void> {
+    const input = e.currentTarget as HTMLInputElement;
+    await load(input.files?.[0]);
     // Clear the picker so choosing the same file again fires a change.
     input.value = '';
   }
+
+  // A file chosen before this view opened (the welcome's own picker).
+  $effect(() => void load(given));
 
   async function run(): Promise<void> {
     const read = await readBackup(text, password);

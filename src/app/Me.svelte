@@ -40,10 +40,13 @@
   import { addPerson, loadPeople, people, removePerson, renamePerson } from './people-list.svelte';
 
   const ICONS = {
-    home: 'M4 11l8-7 8 7M6 10v10h12V10M10 20v-6h4v6',
     person: 'M12 8m-3.5 0a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0M5 20c0-4 3.2-6 7-6s7 2 7 6',
     people: 'M9 8m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0M3.5 19c0-3.5 2.5-5 5.5-5s5.5 1.5 5.5 5M17 9a2.5 2.5 0 1 0 0-5M17.5 14c2 .3 3.5 1.7 3.5 5',
     tune: 'M4 8h9m4 0h3M4 16h3m4 0h9M16 8m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0M8 16m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0',
+    about: 'M12 12m-8.5 0a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0-17 0M12 11v5.5M12 7.8v.2',
+    desired: 'M12 12m-8.5 0a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0-17 0M12 12m-4.5 0a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0-9 0M12 12m-.6 0a.6.6 0 1 0 1.2 0a.6.6 0 1 0-1.2 0',
+    values: 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10z',
+    needs: 'M5 5h14v10H11l-4 4v-4H5z',
   };
 
   let newCircle = $state<Circle>('family');
@@ -111,7 +114,7 @@
 
 {#if !isGuest()}
   <details class="row glass-card" data-testid="me-about">
-    <summary>{@render icon(ICONS.home)}{t('me.about')}</summary>
+    <summary>{@render icon(ICONS.about)}{t('me.about')}</summary>
     {#if about}
       <dl>
         <dt>{t('me.about.entries')}</dt>
@@ -171,7 +174,7 @@
 
   {#if featureOn('desired')}
     <details class="row glass-card" id="me-desired" data-testid="me-desired" open={openDesired}>
-      <summary>{@render icon(ICONS.home)}{t('desired.title')}</summary>
+      <summary>{@render icon(ICONS.desired)}{t('desired.title')}</summary>
       <p class="muted">{t('desired.hint')}</p>
       <div class="chips">
         {#each [undefined, ...DESIRED_STATES] as id (id ?? 'none')}
@@ -186,7 +189,7 @@
 
   {#if featureOn('compass')}
     <details class="row glass-card" data-testid="me-values">
-      <summary>{@render icon(ICONS.tune)}{t('me.values')}</summary>
+      <summary>{@render icon(ICONS.values)}{t('me.values')}</summary>
       <p class="muted">{t('me.values.hint')}</p>
       <div class="chips">
         {#each VALUES as id (id)}
@@ -247,7 +250,7 @@
 
   {#if featureOn('boundaries')}
     <details class="row glass-card" data-testid="me-needs">
-      <summary>{@render icon(ICONS.people)}{t('me.needs')}</summary>
+      <summary>{@render icon(ICONS.needs)}{t('me.needs')}</summary>
       <p class="muted">{t('me.needs.hint')}</p>
       {#each NEED_CIRCLES as c (c)}
         <label class="need" data-circle={c}>
@@ -282,6 +285,10 @@
   details.row {
     display: block;
   }
+  /* The summary is the whole closed box: equal space above and below. */
+  details.row:not([open]) {
+    padding-bottom: 0.2rem;
+  }
   .need {
     display: flex;
     flex-direction: column;
@@ -304,6 +311,28 @@
   }
   summary::-webkit-details-marker {
     display: none;
+  }
+  summary::after {
+    content: '';
+    width: 0.55rem;
+    height: 0.55rem;
+    margin-left: auto;
+    flex: none;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg);
+    transition: transform 0.2s;
+  }
+  details[open] > summary {
+    color: var(--c-calm);
+  }
+  details[open] > summary::after {
+    transform: rotate(-135deg);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    summary::after {
+      transition: none;
+    }
   }
   svg {
     width: 1.4rem;

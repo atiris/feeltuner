@@ -24,12 +24,15 @@ Depends on: ui-5-settings.md
 - `.specify/home-and-records.md` Menu paragraph: kid mode on the profile page.
 
 ### Step 1 - Me page
-- [ ] Folds look, icons, padding.
-- [ ] Name field, hue row, PIN row, kid/adult switch; i18n en+sk.
-- [ ] Remove the long-press hint (and code).
-- [ ] Playwright MCP 390x844 then 1440x900: open/close each fold, rename by typing,
+- [x] Folds look, icons, padding.
+- [x] Name field, hue row, PIN row, kid/adult switch; i18n en+sk.
+- [x] Remove the long-press hint (and code).
+- [x] Playwright MCP 390x844 then 1440x900: open/close each fold, rename by typing,
       change colour (menu avatar follows), switch kid mode and back.
 
 ## Finish
 `npm run check`, `npm test`, `npx playwright test e2e/firstrun.spec.ts` (kid mode),
 `git diff --check`; commit, move to `.todo/.done/`.
+
+## Done - 2026-12-17
+Shipped: fold chevron/open look, distinct icons, equal closed padding; editable name field, hue drops (8 families), kid/adult switch for the current non-child profile (stays visible in kid mode so it can be undone), PIN in its own row; long-press hint removed (no long-press code existed). The welcome restore buttons now sit side by side (storage, server, file) and the file button opens the picker at once. Not run at 1440x900 by hand.

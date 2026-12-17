@@ -31,6 +31,7 @@
   const canRestore = storageProviders().length > 0;
   /** Where the backup comes from: the own storage or the relay. */
   let restoring = $state<'storage' | 'relay' | 'file' | null>(null);
+  let pickedFile = $state<File | undefined>();
   onMount(() => {
     void initAi();
     // Back from the provider's consent page: a connected storage with the backup off resumes the restore.
@@ -119,7 +120,7 @@
             <StorageSettings restore ondone={() => void restored()} />
             <button class="btn" onclick={() => (restoring = null)}>{t('firstrun.back')}</button>
           {:else if restoring === 'file'}
-            <BackupImport ondone={() => void restored()} />
+            <BackupImport file={pickedFile} ondone={() => void restored()} />
             <button class="btn" onclick={() => (restoring = null)}>{t('firstrun.back')}</button>
           {:else if restoring === 'relay'}
             <RelaySettings restore fresh ondone={() => void restored()} />
@@ -162,13 +163,28 @@
               </div>
             </form>
             {#if dock.kids}<p class="hint">{t('firstrun.kid.hint')}</p>{/if}
-            {#if canRestore}
-              <button class="btn restore" data-testid="firstrun-restore" onclick={() => (restoring = 'storage')}>{t('storage.restore')}</button>
-            {/if}
-            <button class="btn restore" data-testid="firstrun-restore-file" onclick={() => (restoring = 'file')}>{t('firstrun.restore.file')}</button>
-            <button class="btn restore" data-testid="firstrun-restore-relay" onclick={() => (restoring = 'relay')}>
-              {t('relayBackup.restore')}
-            </button>
+            <div class="restores">
+              {#if canRestore}
+                <button class="btn" data-testid="firstrun-restore" onclick={() => (restoring = 'storage')}>{t('storage.restore')}</button>
+              {/if}
+              <button class="btn" data-testid="firstrun-restore-relay" onclick={() => (restoring = 'relay')}>
+                {t('relayBackup.restore')}
+              </button>
+              <!-- The picker opens at once; the chosen file then waits in the import view. -->
+              <label class="btn file">
+                {t('firstrun.restore.file')}
+                <input
+                  type="file"
+                  accept=".ftbackup,.json,application/json"
+                  data-testid="firstrun-restore-file"
+                  onchange={(e) => {
+                    pickedFile = e.currentTarget.files?.[0];
+                    e.currentTarget.value = '';
+                    if (pickedFile) restoring = 'file';
+                  }}
+                />
+              </label>
+            </div>
           {:else}
             <h2>{t('firstrun.ai.title')}</h2>
             <p class="hint" data-testid="firstrun-ai-body">{aiBody}</p>
@@ -409,7 +425,23 @@
     text-decoration: underline;
     text-underline-offset: 0.2em;
   }
-  .restore {
+  .restores {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
     align-self: flex-start;
+  }
+  .file {
+    position: relative;
+  }
+  .file:focus-within {
+    outline: 2px solid var(--text);
+    outline-offset: 2px;
+  }
+  .file input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
   }
 </style>

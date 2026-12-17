@@ -62,6 +62,8 @@ export const chooseKids = (kids: boolean): Promise<void> => {
   return patchActive({ level: kids ? 'core' : 'full' });
 };
 
+export const chooseHue = (hue: number): Promise<void> => patchActive({ hue });
+
 export const chooseShareDefault = (level: ShareLevel): Promise<void> => patchActive({ shareDefault: level });
 
 /** Whether the active profile has a feature switched on. */

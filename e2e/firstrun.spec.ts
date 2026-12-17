@@ -54,9 +54,8 @@ test('the who card restores from a backup file and the welcome closes', async ({
   await noModel(page);
   const welcome = await sendHome(page);
   await expect(welcome.getByRole('button', { name: /^(Next|Back|Done)$/ })).toHaveCount(0);
-  await welcome.getByTestId('firstrun-restore-file').click();
   const data = { format: 'feeltuner-export', v: 3, profiles: [], entries: [] };
-  await welcome.getByTestId('import-file').setInputFiles({ name: 'b.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(data)) });
+  await welcome.getByTestId('firstrun-restore-file').setInputFiles({ name: 'b.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(data)) });
   await welcome.getByTestId('import-run').click();
   await expect(welcome).toBeHidden();
 });
