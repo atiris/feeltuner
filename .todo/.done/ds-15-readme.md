@@ -26,9 +26,13 @@ Depends on: ds-14-question-game.md
 - `src/content/README.md` points to the README sections instead of repeating them.
 
 ### Step 1 - README
-- [ ] README rewritten, examples checked against the code (copy an example into a temp
+- [x] README rewritten, examples checked against the code (copy an example into a temp
       scenario/article, `npm test` passes, then remove it).
-- [ ] Screenshots retaken.
+- [x] Screenshots retaken (home, body, journal; city.png and tune.png dropped). Finding: a category needs 15 questions and a scenario fixture must reach the top 3 (needs an area), both documented.
 
 ## Finish
 `npm test`, `git diff --check`; commit with hooks, push, move to `.todo/.done/`.
+
+## Done - 2026-12-17
+
+README rewritten to the current app, with copyable examples for scenarios, articles and question categories (each verified with a temp file and `npm test`); `src/content/README.md` points to it; screenshots home, body and journal retaken at 390 px. Nothing left out.

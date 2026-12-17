@@ -8,6 +8,10 @@
   `textKeys` (`concept.<id>.label`, `advice.concept.<id>.step.<goal>`, ...).
   `concept.<id>.aliases` is a comma-separated list used for search and quick log.
 
+- `scenarios/`, `articles/`, `questions/` - one file per scenario, per article and
+  language, per question category and language; how to add them is in the root
+  [README](../../README.md#adding-content).
+
 Texts are licensed CC BY 4.0.
 
 ## Slovak wording (2026-12-15)
