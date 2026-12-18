@@ -74,3 +74,15 @@ children and lends the device to a guest, and only the owner's PIN ends either.
 `npm run check`, `npm test`, `npm run e2e` (update specs that add adult profiles or
 per-profile PINs: `grep -ln "adult\|setPin\|pin-" e2e`), `git diff --check`; commit,
 move to `.todo/.done/`.
+
+## Done - 2026-12-18
+Shipped: kinds owner/child/guest (adult gone, DB version bumped), owner-only PIN enforced in
+the data layer (`switchNeedsOwnerPin` in `enterProfile`, first PIN only in the owner
+session), child `writer` with the "Kto zapisuje?" toggle on adding, the child's page and the
+owner's child sheet, guest and child-written exits by owner PIN, children in the owner's
+backup (imports keep the writer invariant), specs and help en+sk, "Add a child" wording.
+Verified: `npm run check`, `npm test` (813), all e2e except `relay.spec.ts:246` (the
+server's pending-registration outcome, already in BACKLOG) and one load-flaky
+`themes.spec.ts` run that passes alone. Skipped tests for plan 17: unit tests for
+`mergeBackup` writer normalisation and the `putChild` transaction race; e2e for the
+writer toggle on the child's page behind the owner PIN.

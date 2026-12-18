@@ -48,16 +48,12 @@ test('parent logs for a child; guest mode keeps the owner journal out and wipes 
   await page.goto('/#/profiles');
   await page.getByTestId('chooser-guest').click();
 
-  // The sheet warns first: no profile is locked, so it offers a PIN for this one and names Mia.
+  // Only the owner's PIN ends guest mode, so an owner without one chooses it before the guest starts.
   const sheet = page.getByTestId('guest-start');
-  await expect(sheet.getByTestId('guest-warn')).toContainText('safe only when the other profiles are locked');
-  await expect(sheet.getByTestId('guest-others-open')).toHaveText('Several profiles are not locked: yours and Mia.');
-  await sheet.getByTestId('guest-add-pin').click();
-  await pin(page, '1234');
-  await pin(page, '1234');
-  await expect(sheet.getByTestId('guest-own-open')).toHaveCount(0);
-  await expect(sheet.getByTestId('guest-others-open')).toHaveText('Still without a PIN: Mia.');
+  await expect(sheet.getByTestId('guest-pin-ends')).toHaveText('You end guest mode with your PIN.');
   await sheet.getByTestId('guest-start-now').click();
+  await pin(page, '1234');
+  await pin(page, '1234');
   await expect(page.getByTestId('guest-banner')).toBeVisible();
 
   // The guest sees only the demo entries; the owner's entry and the child's are not there.
@@ -108,26 +104,36 @@ test('a parent logs for a child from home in two taps and sees who is in use', a
   await expect(page.getByTestId('ai-settings')).toHaveCount(0);
 });
 
-test('adding a person asks adult or child and a free name, opens their home, and leaves my mode alone', async ({ page }) => {
+test('a child who writes alone needs the owner PIN first and leaves only with it', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/#/profiles');
   await page.getByTestId('chooser-add').click();
   const add = page.getByTestId('add-person');
-  await add.getByRole('button', { name: /^Child/ }).click();
-  await add.getByTestId('firstrun-name').fill('Mia');
-  await add.getByTestId('firstrun-name-confirm').click();
+  await add.getByRole('radio', { name: 'The child', exact: true }).click();
+  await add.getByTestId('add-person-name').fill('Mia');
+  await add.getByTestId('add-person-name-confirm').click();
+  // The owner has no PIN yet: choosing it comes first, then the child's home opens without one.
+  await pin(page, '1234');
+  await pin(page, '1234');
   await expect(page).toHaveURL(/#\/$/);
   await expect(page.getByTestId('home-who-me')).toHaveText('Mia');
 
-  // Back to me: still adult, so the chooser offers adding people; a taken name cannot be confirmed.
+  // Leaving Mia asks the owner's PIN; closing the pad keeps her in.
   await page.getByTestId('home-who-me').click();
   await page.locator('[data-testid="profile-switcher"] [data-profile="default"]').click();
+  await page.getByRole('dialog', { name: 'Enter the PIN' }).getByRole('button', { name: 'Close' }).click();
+  await expect(page.getByTestId('home-who-me')).toHaveText('Mia');
+  await page.getByTestId('home-who-me').click();
+  await page.locator('[data-testid="profile-switcher"] [data-profile="default"]').click();
+  await pin(page, '1234');
   await expect(page.getByTestId('home-who-me')).toHaveText('Me');
+
+  // A taken name cannot be confirmed.
   await page.goto('/#/profiles');
   await page.getByTestId('chooser-add').click();
-  await add.getByTestId('firstrun-name').fill('mia');
+  await add.getByTestId('add-person-name').fill('mia');
   await expect(add.getByTestId('add-person-taken')).toBeVisible();
-  await expect(add.getByTestId('firstrun-name-confirm')).toBeDisabled();
+  await expect(add.getByTestId('add-person-name-confirm')).toBeDisabled();
 });
 
 test('settings picks the mode from radio chips', async ({ page }) => {

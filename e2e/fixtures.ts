@@ -71,14 +71,13 @@ export async function openMe(page: Page): Promise<void> {
   await page.locator('details.fold').evaluateAll((all) => all.forEach((d) => ((d as HTMLDetailsElement).open = true)));
 }
 
-/** Adds a child profile from the chooser, then switches back to the owner (no PIN). */
+/** Adds a child a parent writes for from the chooser, then switches back to the owner (no PIN). */
 export async function addChild(page: Page, name: string): Promise<void> {
   await page.goto('/#/profiles');
   await page.getByTestId('chooser-add').click();
   const add = page.getByTestId('add-person');
-  await add.getByRole('button', { name: /^Child/ }).click();
-  await add.getByTestId('firstrun-name').fill(name);
-  await add.getByTestId('firstrun-name-confirm').click();
+  await add.getByTestId('add-person-name').fill(name);
+  await add.getByTestId('add-person-name-confirm').click();
   await page.waitForURL(/#\/$/);
   await switchTo(page, true);
 }
