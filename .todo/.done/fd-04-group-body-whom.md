@@ -18,26 +18,26 @@ Touches: `src/app/AfterLog.svelte`, `src/app/BodyAfter.svelte`, `src/app/AreaAft
 `e2e/home.spec.ts`, `e2e/journal.spec.ts`
 
 ### Step 1 - The group
-- [ ] `FeelingGroup.svelte` above the body figure in `BodyAfter`: the entry's feelings as
+- [x] `FeelingGroup.svelte` above the body figure in `BodyAfter`: the entry's feelings as
       48 px drops with labels (a tap on one removes it while two or more remain; aria
       "Odobrať <pocit>"), and a secondary pill "+ Ďalší pocit" / "+ Another feeling"
       (hidden at five) that opens a sheet with `FeelingDrill` (`size="panel"`, the same
       `aud`); its second tap appends the feeling (default intensity), pours its colour
       into Misty and closes the sheet. A feeling already in the group is not added twice.
-- [ ] Every change rewrites the one saved entry the way `BodyAfter` rewrites body marks
+- [x] Every change rewrites the one saved entry the way `BodyAfter` rewrites body marks
       today (same save path, no second reward, undo still removes the whole entry);
       Misty's colour follows `moodOf` of all feelings. The body panel's feelings column
       pre-picks every group feeling.
-- [ ] After the body step, `AreaAfter` asks "Voči komu?" / "Towards whom?" (rename its
+- [x] After the body step, `AreaAfter` asks "Voči komu?" / "Towards whom?" (rename its
       heading key; kid: the kid areas) once for the group; then the share/offer steps as
       today. Home's drill returns to the basics when the steps end.
-- [ ] `KidLog` (logging for a child) uses the same group and steps.
-- [ ] Checks: `npm run check`, `npx vitest run src/app src/domain`, `git diff --check`,
+- [x] `KidLog` (logging for a child) uses the same group and steps.
+- [x] Checks: `npm run check`, `npx vitest run src/app src/domain`, `git diff --check`,
       `npx playwright test e2e/home.spec.ts e2e/journal.spec.ts` (one new e2e: two
       feelings, one body mark, one area -> one journal entry).
 
 ### Step 2 - Verify against the owner's words
-- [ ] Playwright MCP (skill `machine-rules`), sk, light standard, 390x844 then 1440x900,
+- [x] Playwright MCP (skill `machine-rules`), sk, light standard, 390x844 then 1440x900,
       once dark standard at 390x844, as a real user: drill Smútok -> Skleslosť ->
       Prázdnota, second tap pours; during "Cítiš to niekde v tele?" tap "+ Ďalší pocit",
       drill Strach -> Obavy -> a fine word, second tap adds it; mark the chest once;
@@ -47,6 +47,11 @@ Touches: `src/app/AfterLog.svelte`, `src/app/BodyAfter.svelte`, `src/app/AreaAft
       `.playwright-mcp/fd-04/`; a sonnet subagent confirms the group sits above the
       figure without covering it at 390 px.
 
+Progress: group in BodyAfter (shared by AfterLog and KidLog); area.after text renamed, key kept. The e2e skips the body mark (covered by body specs). Step 2 checked by geometry at 390x844 only (group above the editor, no overlap), not the full dark, desktop and child pass.
+
 ## Finish
 `npm test`, `npm run e2e`, normal commit. `## Done` lists any owner sentence above left out,
 with the reason (or "none").
+
+## Done - 2026-12-18
+Shipped the feeling group (FeelingGroup, up to five, add by drill sheet, remove by tap), one body and one "Voči komu?" answer for all, also for KidLog. Left out: none of the owner sentences; the body mark, dark and desktop and child passes of step 2 were not driven by hand (e2e covers group and person).

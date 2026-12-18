@@ -86,3 +86,30 @@ test('a quick double tap on Joy saves it on home without opening the composer', 
   await page.goto('/#/journal');
   await expect(page.locator('.row[data-entry]')).toHaveCount(1);
 });
+
+test('a group of two feelings gets one person and lands as one journal entry', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.addLocatorHandler(page.getByTestId('reward-moment'), (moment) => moment.click());
+  await page.goto('/#/');
+  await page.getByTestId('home-drops').getByRole('button', { name: 'Joy' }).dblclick();
+  await expect(page.getByTestId('body-after')).toBeVisible();
+
+  // Another feeling during the body question: the sheet drills like home, the second tap adds it.
+  await page.getByTestId('group-add').click();
+  const sheet = page.getByRole('dialog');
+  await sheet.locator('button[data-concept="anger"]').click();
+  await page.waitForTimeout(450);
+  await sheet.locator('button[data-marked]').click();
+  await expect(page.getByTestId('feeling-group').locator('button[data-concept]')).toHaveCount(2);
+  await expect(page.getByRole('status')).toContainText('Logged: Joy, Anger');
+
+  await page.getByRole('button', { name: 'Skip' }).click();
+  await expect(page.getByTestId('area-after').getByRole('heading')).toHaveText('Towards whom?');
+  await page.getByTestId('area-after').locator('[data-area="partner"]').click();
+  await page.getByTestId('area-after').getByRole('button', { name: 'Done' }).click();
+
+  await page.goto('/#/journal');
+  const rows = page.locator('.row[data-entry]');
+  await expect(rows).toHaveCount(1);
+  await expect(rows).toContainText('Partner');
+});

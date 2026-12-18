@@ -30,7 +30,7 @@
 </script>
 
 <p class="saved" role="status">
-  <span>{t('log.logged')}: {entry.feelings.map((f) => conceptLabel(f.conceptId)).join(', ')}</span>
+  <span>{t('log.logged')}: {current.feelings.map((f) => conceptLabel(f.conceptId)).join(', ')}</span>
   <button type="button" class="btn" onclick={() => void undo()}>{t('toast.undo')}</button>
 </p>
 {#if step === 'body'}
