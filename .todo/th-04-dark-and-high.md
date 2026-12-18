@@ -16,21 +16,27 @@ Touches: `src/app/theme.css`, `src/gfx/backdrop.ts`, `src/gfx/drop.ts`,
 `src/gfx/shaders/*.glsl` (values only), `.specify/themes.md` (values that differ),
 `.research/requirements-check/contrast.md`
 
-### Step 1 - Measure and tune dark standard, dark high, light high [opus]
-- [ ] Run `crawl.mjs` at 390 and 1440 in dark standard, dark high and light high. For a
+### Step 1 - Measure and tune dark standard, dark high, light high [opus] - done
+- [x] Run `crawl.mjs` at 390 and 1440 in dark standard, dark high and light high. For a
       text that fails: first the theme's background palette (field L, chroma, wander),
       then the text token, then the glass under text; never a feeling hue, never a
       per-component colour. The dark theme keeps an evening liquid with visible colour
       (not near-black); high contrast keeps the liquid moving.
-- [ ] Glass on the liquid in each theme: the dock beads' icons reach 3:1 (4.5:1 in high);
+- [x] Glass on the liquid in each theme: the dock beads' icons reach 3:1 (4.5:1 in high);
       the focus ring 3:1; disabled labels (opacity 0.6) 3:1. The emotion drops: the nine
       families stay apart (the gfx unit test from th-02 passes for these palettes too).
-- [ ] Repeat until no text on glass fails in any of the four themes; texts straight on
+- [x] Repeat until no text on glass fails in any of the four themes; texts straight on
       the liquid may stay for th-05 only if their fix is a surface, not a token. Append
       `## Themes - th-04` to `contrast.md` with a table theme x viewport: measured, fail,
       median, worst, and the open fails per view (th-05's input). If a value differs from
       `themes.md` Looks, correct the spec line.
-- [ ] Checks: `npm run check`, `npx vitest run src/gfx`, `git diff --check`.
+- [x] Checks: `npm run check`, `npx vitest run src/gfx`, `git diff --check`.
+- Decisions: dark standard tuned by the palette (fields L 0.42 -> 0.36, chroma to the in-gamut
+  maximum per hue at L 0.33) and `--text-dim` 0.86 -> 0.9, `--card-fill` 0.4 -> 0.5; dark high
+  and light high unchanged (their last fails are under the dock or header, a denser dark-high
+  glass moved nothing and was reverted). High themes judged at 7:1 / 4.5:1 by the new
+  `bars.mjs`, beads and focus ring by `glass.mjs` (both under `.playwright-mcp/contrast/`,
+  ignored by git). `themes.md` Looks still holds, no spec change.
 
 ## Finish
 `npm test`, `npm run e2e`, normal commit. Playwright MCP at 390x844, then 1440x900, in dark

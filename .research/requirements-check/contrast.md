@@ -513,3 +513,58 @@ Open fails (input of th-05):
   2.4-2.6 high, under the 3:1 disabled target. The disabled glass buttons and chips read
   4.2-4.3 (counted as fails by the crawl's 4.5 bar, but above the 3:1 disabled target).
 - Dark themes are not measured here (th-04).
+
+## Themes - th-04
+
+2026-12-18, dark standard, dark high and light high (light standard from th-02, unchanged), same
+method and views. New: `bars.mjs <tag...> [--list]` judges the rows by `themes.md`'s targets for
+their theme (standard 4.5 / 3 large, high 7 / 4.5 large, disabled labels at opacity 0.6: 3); the
+crawl's own `fail` flag stays at the AA bar. `glass.mjs [WxH]` measures the dock and glass beads'
+icons (3:1, 4.5:1 high, 3:1 disabled) and the focus ring's 2 px band (3:1) on `#/`, `#/settings`
+and `#/journal` in all four themes.
+
+Tuned (palette first, then the text token, as planned):
+- Dark standard liquid: fields L 0.42 -> 0.36 (base unchanged at 0.2), field chroma to each
+  hue's in-gamut maximum at L 0.33 (amber 0.066, apricot 0.075, peach 0.1, lemon 0.068, honey
+  0.068). Still an evening liquid with visible colour (olive-amber to brown), not near-black.
+- Dark `--text-dim` oklch(0.86) -> oklch(0.9 0.02 265), dark `--card-fill` 0.4 -> 0.5.
+- Dark high and light high needed no change: denser glass in dark high (0.7 -> 0.78) moved
+  nothing, because its last glass fails are covered by the dock or the header (below), so it
+  was reverted.
+
+| theme | width | fail / texts | median | worst | liquid fail / n (median) | glass fail / n (median) | header | disabled fail / n (worst) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| dark standard (before) | 390 | 39 / 933 | 8.44 | 1.41 | 36 / 316 (5.73) | 2 / 332 (9.22) | 1 | 0 / 13 (3.20) |
+| dark standard | 390 | 8 / 933 | 9.93 | 1.42 | 6 / 316 (7.07) | 1 / 332 (10.83) | 1 | 0 / 13 (3.10) |
+| dark standard | 1440 | 6 / 442 | 11.43 | 3.54 | 6 / 102 (7.22) | 0 / 226 (11.96) | 0 | 0 / 6 (5.57) |
+| dark high | 390 | 11 / 933 | 13.57 | 1.48 | 6 / 316 (9.87) | 3 / 332 (16.00) | 2 | 0 / 13 (3.06) |
+| dark high | 1440 | 6 / 442 | 15.11 | 4.74 | 6 / 102 (10.43) | 0 / 226 (15.94) | 0 | 0 / 6 (6.30) |
+| light high | 390 | 6 / 933 | 17.87 | 2.14 | 0 / 316 (17.53) | 1 / 332 (18.90) | 1 | 4 / 13 (2.42) |
+| light high | 1440 | 0 / 442 | 18.22 | 5.15 | 0 / 102 (17.78) | 0 / 226 (18.75) | 0 | 0 / 6 (5.15) |
+| light standard (th-02 rows) | 390 | 5 / 934 | 13.62 | 2.21 | 0 / 316 (13.25) | 0 / 335 (14.93) | 1 | 4 / 13 (2.21) |
+| light standard (th-02 rows) | 1440 | 0 / 436 | 14.53 | 4.24 | 0 / 102 | 0 / 297 | 0 | 0 / 6 |
+
+Beads and focus ring (`glass-390.txt`, worst of 15 icons / 9 rings per theme): icons light
+standard 11.6, light high 14.7, dark standard 4.8, dark high 5.7; focus ring 3.75, 4.24, 4.94,
+5.75. All pass. The nine family drops keep their tones (`--family-l/c` unchanged; the gfx test
+"the families stay apart" passes).
+
+No text on glass fails for a token: every one left is a surface (th-05's input).
+
+Open fails per view:
+- `#/journal/city` (dark standard, dark high, both widths): the six district labels, 13 px
+  `--text` straight on the district colours of the city drawing (teal 42,143,116; amber
+  169,122,43; rose 168,113,128), 3.3-3.9 standard, 4.7-5.0 high. Not a token: white tops out
+  at about 4.4 on these colours, so they need a surface.
+- `#/me` (all four themes, 390): the clear page header over scrolled content (1.4 dark, 2.1-2.3
+  light), and in light high the "Nothing chosen" chip.on (6.85 of 7) scrolled under the dock
+  bead row (y 740).
+- `#/design` (dark high, 390): the header line at scroll 724 (6.2 of 7) over scrolled content,
+  the "Words of appreciation" chip (6.2) and the 12 px "One feeling" caption (6.6), both
+  scrolled under the dock bead row (y 762 and 786 of 844).
+- Composer open (`overlay:composer-1`, both dark): the home "Body signals" pill under the
+  composer's Misty bubble, 3.9 standard / 5.3 high. The crawl's centre-point occlusion check
+  misses the bubble (a canvas), the pill is not visible to a person; on home it passes.
+- Disabled primary at opacity 0.6 (light standard and light high): "Save to the journal"
+  (`#/body`), "First question" (`#/talk`), "Park it" (`#/park`), "Not available" (`#/design`),
+  2.2-2.6 of 3. The dark themes pass (3.1-6.3).

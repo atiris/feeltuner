@@ -67,7 +67,7 @@
 [data-theme='dark'] {
   --bg: #17182f;
   --text: oklch(0.95 0.01 265);
-  --text-dim: oklch(0.86 0.02 265);
+  --text-dim: oklch(0.9 0.02 265);
   --glass-fill: rgb(18 10 38 / 0.5);
   --glass-line: rgb(255 255 255 / 0.34);
   --glass-fill-hover: rgb(40 30 70 / 0.55);
@@ -81,7 +81,7 @@
   --sheet-fill: rgb(30 14 12 / 0.6);
   --sheet-line: rgb(255 255 255 / 0.22);
   --panel-fill: oklch(0.27 0.05 280 / 0.9);
-  --card-fill: rgb(18 10 38 / 0.4);
+  --card-fill: rgb(18 10 38 / 0.5);
   --card-line: rgb(255 255 255 / 0.18);
   --hairline: rgb(255 255 255 / 0.14);
   --focus: oklch(0.78 0.12 195);

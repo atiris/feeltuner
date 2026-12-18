@@ -47,8 +47,8 @@ export const PALETTES = {
   },
   'dark-standard': {
     base: { l: 0.2, c: 0.04, h: 55 },
-    field: { l: 0.42 },
-    fields: tint(0.075, 0.085, 0.1, 0.075, 0.075),
+    field: { l: 0.36 },
+    fields: tint(0.066, 0.075, 0.1, 0.068, 0.068),
     wander: { field: 0.03, base: 0.015 },
     lift: 1.2,
     sheen: { rgb: [1, 0.96, 0.88], alpha: 0.13 },
