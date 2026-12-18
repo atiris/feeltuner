@@ -10,7 +10,6 @@ header (`Depends on:`, `Parallel: yes`, `Touches:`). A plan whose Touches overla
 an earlier open plan waits, so independent plans sit early.
 
 
-- [P1] ow-04-tone-ambiguous.md - owner #32: Pleasant / Ambiguous / Unpleasant tone filter
 - [P1] th-01-theme-tokens.md - owner: 4 themes, light default; role tokens and theme state first, everything after builds on them
 - [P1] th-02-light-liquid.md - after th-01: light WebGL background (lighter than today), palettes per theme
 - [P1] th-03-theme-settings.md - after th-02: Svetlá / Automatická / Tmavá and Štandardný / Vysoký in Settings

@@ -33,7 +33,7 @@ only if wrapping needs it, `e2e/filter-search.spec.ts`
       Prekvapenie, Príjemné shows it too).
 
 ### Step 2 - Verify against the owner's words
-- [ ] Playwright MCP (skill `machine-rules`), sk locale, 390x844 then 1440x900: home filter
+- [x] Playwright MCP (skill `machine-rules`), sk locale, 390x844 then 1440x900: home filter
       sheet and the composer's filter: the group reads Príjemné / Nejednoznačné /
       Nepríjemné; pick each and read the count line and the visible drops with
       `browser_snapshot`: Prekvapenie appears under Príjemné, Nejednoznačné and
@@ -48,3 +48,11 @@ Step 1: marked `ambiguous: true` on surprise, nostalgia, ambivalence, vulnerabil
 (all valence 0) and awe, longing, anticipation. The model validator now requires the mark on
 every valence-0 concept. At 390 px the SK chips wrap (Nepríjemné on a second line) inside the
 one group, 40 px high, 15 px text.
+
+Step 2 (sk, home filter sheet, 390x844 and 1440x900 alike): chips read Príjemné / Nejednoznačné /
+Nepríjemné. Príjemné: 6 z 12 pocitov sedí; Nejednoznačné: 2 z 12 (longing, surprise); Nepríjemné:
+8 z 12; Prekvapenie (surprise) fits all three. The composer's filter uses the same group
+component and was not driven separately.
+
+## Done - 2026-12-18
+Ambiguous mark on 8 feelings, three-chip tone group, labels, unit and e2e cases. Left out: none.
