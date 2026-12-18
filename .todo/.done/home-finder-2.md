@@ -24,3 +24,15 @@ Owner requests of 2026-12-18 left over from the finder fix (commit "fix(finder):
 ## Checks
 
 `npm run check`, `npm test`, e2e: firstrun, filter-search, dock, body specs.
+
+## Done - 2026-12-18
+
+- Finder fade: FinderSheet sits in a fixed `.dock-room` with a 4rem veil above it (the frame
+  band recipe under a gradient mask). The sheet used to be `absolute` in `#app` and scrolled
+  away with long lists; now it stays docked. Home's finder room grew to 18rem so the last row
+  clears the veil. Checked at 390x844 and 1440x900.
+- Welcome start: "Vytvoriť nový profil" first with a hope face drop, "Obnoviť zo zálohy" with a
+  joy/calm drop, both with new explanations (en + sk); design-rules records the picture rule.
+- Body pill and `home.body` removed; specs and e2e (new-route opens the body page from Misty's
+  quick menu, home no longer expects the pill). dock.spec's one-bead loop flattened.
+- Skipped tests: none beyond the plan's specs (firstrun, filter-search, dock, body, new-route, home all pass).

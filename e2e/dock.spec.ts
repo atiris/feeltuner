@@ -127,15 +127,13 @@ test('the beads in Misty\'s row open search and help', async ({ page }) => {
   await page.goto('/');
 
   // Search opens the one finder sheet over the drops; the bead again closes it.
-  for (const name of ['Find a feeling']) {
-    const bead = page.getByRole('button', { name, exact: true });
-    await bead.click();
-    await expect(bead).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('[data-finder]')).toBeVisible();
-    await expect(page.getByRole('dialog', { name: 'New entry' })).toHaveCount(0);
-    await bead.click();
-    await expect(page.locator('[data-finder]')).toHaveCount(0);
-  }
+  const finderBead = page.getByRole('button', { name: 'Find a feeling', exact: true });
+  await finderBead.click();
+  await expect(finderBead).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('[data-finder]')).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'New entry' })).toHaveCount(0);
+  await finderBead.click();
+  await expect(page.locator('[data-finder]')).toHaveCount(0);
 
   await page.getByRole('button', { name: 'Help', exact: true }).click();
   await expect(page).toHaveURL(/#\/help$/);

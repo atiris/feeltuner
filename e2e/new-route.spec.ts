@@ -20,9 +20,10 @@ test('the composer is the route #/new: Misty and N open it, back returns to wher
   await page.getByTestId('home-link').click();
   await expect(page).toHaveURL(/#\/journal$/);
 
-  // The body entry on home opens the body page; the composer's old body address lands there too.
+  // Home has no body entry; Misty's quick menu opens the body page, and the composer's old body address lands there too.
   await page.goto('/#/');
-  await page.getByTestId('home-body').click();
+  await page.getByRole('button', { name: 'Misty' }).click();
+  await page.getByTestId('misty-menu').getByRole('button', { name: 'Body' }).click();
   await expect(page).toHaveURL(/#\/body$/);
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Body');
   await page.goto('/#/new/body');

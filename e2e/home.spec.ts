@@ -68,7 +68,6 @@ test('home drills down to a fine feeling, a second tap pours it and undo removes
   await expect(page.getByRole('dialog', { name: 'New entry' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Skip' }).click();
   await page.getByRole('button', { name: 'Skip' }).click();
-  await expect(drops.getByRole('button', { name: 'Body signals' })).toBeVisible();
   await expect(drops.locator('button[data-concept]')).toHaveCount(8);
   await page.goto('/#/journal');
   await expect(page.locator('.row[data-entry]')).toHaveCount(1);

@@ -17,6 +17,8 @@
   import { gfx } from './stage.svelte';
   import { MODEL_NAME } from '../ai/local-model';
   import WhoStep from './WhoStep.svelte';
+  import DropDot from './DropDot.svelte';
+  import FaceDrop from './FaceDrop.svelte';
   import NamePill from './NamePill.svelte';
   import LiquidToggle from './LiquidToggle.svelte';
   import MistySays from './MistySays.svelte';
@@ -165,14 +167,17 @@
             </label>
           {:else if STEPS[step] === 'start'}
             <h2>{t('firstrun.start.title')}</h2>
+            <!-- The vocabulary choice's cards: a fresh drop for a new start, a blend of earlier colours for a backup. -->
             <div class="choices">
-              <button type="button" class="chip choice" data-testid="firstrun-restore" onclick={() => (restoring = 'menu')}>
-                <strong>{t('firstrun.start.restore')}</strong>
-                <span>{t('firstrun.start.restore.hint')}</span>
-              </button>
               <button type="button" class="chip choice" data-testid="firstrun-new" onclick={next}>
+                <FaceDrop concept="hope" size={84} />
                 <strong>{t('firstrun.start.new')}</strong>
                 <span>{t('firstrun.start.new.hint')}</span>
+              </button>
+              <button type="button" class="chip choice" data-testid="firstrun-restore" onclick={() => (restoring = 'menu')}>
+                <DropDot concepts={['joy', 'calm']} size={84} />
+                <strong>{t('firstrun.start.restore')}</strong>
+                <span>{t('firstrun.start.restore.hint')}</span>
               </button>
             </div>
           {:else if STEPS[step] === 'name'}
@@ -271,6 +276,10 @@
     text-wrap: balance;
     padding: 0.9rem 0.6rem;
     border-radius: var(--r-card);
+  }
+  .choice :global(.face),
+  .choice :global(.dot) {
+    margin-bottom: 0.4rem;
   }
   .choice span {
     color: var(--text-dim);

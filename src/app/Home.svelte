@@ -222,10 +222,10 @@
   .basic-room {
     width: 100%;
   }
-  /* Room under the drops for the sheet docked above the beads. */
+  /* Room under the drops for the sheet docked above the beads and the veil fading into it. */
   .finder-room {
     width: 100%;
-    padding-bottom: 14rem;
+    padding-bottom: 18rem;
   }
   .hint {
     margin: var(--s-3) 0 0;

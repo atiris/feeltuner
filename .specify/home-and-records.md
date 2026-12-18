@@ -21,10 +21,10 @@ corner on desktop and drifted away from the owner's original idea; logging was o
   the eight basic feeling drops (`emotion-model.md`, Levels) in a 4 + 4 cluster, 76 px
   with 14 px labels (down to 68 px at 360 px), centred horizontally on every width;
   the desired direction is a small line under them; the drill-down and the group
-  (below) decide what a tap does. "Telesné prejavy" (en "Body signals"), a glass pill button that opens the body
-  page (Body page below), sits lower, out of the drop stack, centred just above Misty's
-  row (owner, 2026-12-18: "Telesné prejavy posuň nižšie, a môže to ostať ako
-  tlačidlo"). Why: the feelings are home's point; the body is the second way in. There is no "Iný pocit alebo záznam" entry: Misty's quick menu opens the
+  (below) decide what a tap does. Home has no body button: the body page (Body page
+  below) opens only from Misty's quick menu (owner, 2026-12-18: "Tlačidlo Telesné
+  prejavy ako samostatné tlačidlo som nechcel ... (len z menu)"). Why: the feelings are
+  home's point. There is no "Iný pocit alebo záznam" entry: Misty's quick menu opens the
   other records (owner, 2026-12-17; The quick menu below).
 - **Drill-down** (owner, 2026-12-18: "klik na emóciu ju nepridá hneď ale zobrazí jej
   "nástupcov" a tak ďalej až do úrovne jemných emócií"). A tap on a feeling marks it:
@@ -254,7 +254,7 @@ Every entry has exactly one `kind`. Feelings stay optional where marked.
 
 ## Body page
 
-One clear page (route `#/body`, opened from home's "Telesné prejavy" and the composer's
+One clear page (route `#/body`, opened from Misty's quick menu and the composer's
 body type) built from the owner's prototype (`ideas/body-marker/index.html`, outside
 the repo at `D:/personalspace/feeltuner/ideas/`; the source of truth for the figure,
 newer than v01-v04): a body figure where taps place marks, each mark gets sensations

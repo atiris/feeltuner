@@ -114,10 +114,11 @@
   }
 </script>
 
+<div class="dock-room" style:bottom="{Math.max(above, keyboard + 8)}px">
+<div class="veil" aria-hidden="true"></div>
 <div
   class="sheet"
   data-finder
-  style:bottom="{Math.max(above, keyboard + 8)}px"
   style:max-height="min(46dvh, calc(100dvh - {Math.max(above, keyboard + 8)}px - var(--header-h) - var(--safe-top)))"
   role="group"
   aria-label={t('composer.search.label')}
@@ -161,14 +162,31 @@
     </p>
   {/if}
 </div>
+</div>
 
 <style>
-  .sheet {
-    position: absolute;
-    /* The dock's layer: above the page (`.ui` is its own layer), so the toggles take taps. */
+  /* A box fixed at the sheet's place while the page scrolls; the dock's layer, above the page, so the toggles take taps. */
+  .dock-room {
+    position: fixed;
     z-index: 5;
-    left: max(var(--safe-left), 0.6rem);
-    right: max(var(--safe-right), 0.6rem);
+    left: 0;
+    right: 0;
+    pointer-events: none;
+  }
+  /* The drops scrolling down dissolve into the sheet: the frame band recipe, faded in over 4rem above it. */
+  .veil {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -4rem;
+    bottom: 0;
+    background: var(--bar);
+    backdrop-filter: blur(18px) saturate(1.15);
+    mask-image: linear-gradient(to bottom, transparent, #000 4rem);
+  }
+  .sheet {
+    position: relative;
+    margin-inline: max(var(--safe-left), 0.6rem) max(var(--safe-right), 0.6rem);
     display: flex;
     flex-direction: column;
     gap: 0.7rem;
@@ -184,8 +202,6 @@
   }
   @media (min-width: 900px) {
     .sheet {
-      left: 0;
-      right: 0;
       width: 36rem;
       margin-inline: auto;
     }

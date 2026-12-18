@@ -99,8 +99,7 @@ help" in six files; colour means a feeling, and a red error reads as "anger".
   and drops as one composition and is the one page without a left text edge: the
   person row, the drops and the desired line form one stack centred in both axes of
   the free area between the header and Misty's row (ds-17: at 390 the stack ended at
-  y 412 of 844 and the thumb half stayed empty); the body entry pill sits apart,
-  centred just above Misty's row (owner, 2026-12-18, `home-and-records.md`).
+  y 412 of 844 and the thumb half stayed empty).
 - Space: `--s-1` 4, `--s-2` 8, `--s-3` 12, `--s-4` 16, `--s-5` 24.
 - Type: Inter Variable; the page header line in Bricolage Grotesque. Sizes 26 home
   question, 24 page title (`--fs-title`), 16 row title, 15 body, 13 meta, 12 label (the
@@ -488,7 +487,9 @@ language, backup or new profile, name, vocabulary, on-device AI, local or accoun
   radius `--r-sheet`, padding 20 16, 64 px below the top. Its question is an `h1` 26 px in
   the display font; a 15 px dim explanation under it if needed; then the step's
   controls; its one primary pill (Continue, Yes) last, at the right. Two equal choices
-  (vocabulary, backup or new) are chips stretched to cards (`WhoStep`); options a person
+  (vocabulary, backup or new) are chips stretched to cards (`WhoStep`), an 84 px drop on
+  top and a short explanation under the label (owner, 2026-12-18: "obrázok vhodný hore
+  (asi guličkového dizajnu) a pod tým vhodný text"); options a person
   turns on or off are settings rows with the liquid toggle (Toggle), never checkboxes.
   A picture only where it explains better than words; no decorative shapes or diagrams
   (owner, 2026-12-18: "nechcem obrázky ak to nepomôže lepšie vysvetliť").
