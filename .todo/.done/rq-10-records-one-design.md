@@ -58,12 +58,31 @@ note of an intimate record is stored and shown exactly like the intimate record 
       e2e: private-records (partner + intimate note in the journal, search, lock), diary, relay share.
 - [x] Checks: `npm run check`, `npm test`, journal vitest, affected e2e green (relay backup
       e2e fails on HEAD too - already in BACKLOG).
-- [ ] Review subagent (different model) on the intimate note path: `domain/intimate.ts`,
+- [x] Review subagent (different model) on the intimate note path: `domain/intimate.ts`,
       `record-log.ts`, `JournalEntries.svelte` load/lock, `PrivateActions.svelte` share.
-- [ ] Playwright MCP check below (Finish), fix what it finds.
+- [x] Playwright MCP check below (Finish), fix what it finds.
 
 ## Finish
 Playwright MCP sk 390x844 then 1440x900: every kind - no horizontal overflow
 (`scrollWidth`), width equal to #/body, note saved and shown in the journal. One e2e for a
 partner + intimate note into the journal, `npm test`, `npm run e2e`, commit.
 `## Done` lists C32 C33 C34.
+
+## Done - 2026-12-18
+C32 C33 C34. Shipped: one record column (`.kind-panel` is the one scroller with its own thumb,
+`.kind-col` is the #/body width); a shared `NoteField` ends people, partner, intimate and day
+records and the body page; the note of partner and intimate records sits inside their sealed
+JSON (no schema change); one journal list with private records and diary pages as rows of
+their own type (`PrivateActions` on the row; the type filter hides them, text search finds
+their note); the diary stays a text-only sheet.
+Review (Sonnet second view, intimate note path): sealing, lock/kid/guest visibility, share
+allowlist, backup and profile isolation all hold. Only nits were found (unreadable sealed
+records are dropped silently, as before). No fixes needed.
+Playwright MCP (sk, 390x844 and 1440x900): people/partner/intimate/day have 0 px horizontal
+overflow, column and note width equal the #/body note (357.75 / 844.8 px), a day note saved
+from the composer shows in the journal, no console errors. The partner and intimate notes in
+the journal are covered by the e2e `private-records.spec.ts`.
+Checks: `npm run check`, `npm test` (802), `npm run e2e`: 171 passed; failures are the known
+relay backup spec (BACKLOG P2) and the flaky offline smoke (BACKLOG P3, 6/6 green on rerun).
+Skipped tests for plan 17: unit tests of `NoteField`, a kid/guest e2e of the journal rows, a
+visual test of the one scroller.

@@ -10,7 +10,6 @@ header (`Depends on:`, `Parallel: yes`, `Touches:`). A plan whose Touches overla
 an earlier open plan waits, so independent plans sit early.
 
 
-- [P2] rq-10-records-one-design.md - one record frame and notes for every kind
 - [P2] rq-11-people-groups.md - people chips and needs
 - [P2] rq-12-finder-filter.md - finder + icon filter
 - [P2] rq-13-encrypt-at-rest.md - storage change last before the audit (DB version bump drops data)
