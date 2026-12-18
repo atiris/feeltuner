@@ -84,3 +84,28 @@ four themes (dark ones are only rough here; th-04 tunes them): home with the fiv
 background is lighter than before and sunny, texts dark and readable, every emotion drop
 recognisable by colour and the dock beads as before, dark still selectable. `## Done`
 lists any owner sentence above left out, with the reason (or "none").
+
+## Done - 2026-12-18
+
+Shipped: one liquid palette per theme x contrast (light by default, lighter and sunny), the
+drop, pools and field retoned per theme with a live, reload-free switch, static stage on the same
+palettes, gamut/hue/distance tests (step 1); the light themes measured over the real background
+(light standard 14 / 934 at 390 and 6 / 436 at 1440, light high 5 / 934 and 0 / 436, nothing
+left on the liquid itself) and the header logo wave outlined in `--icon` (step 2).
+
+Verification: `npm run check` clean, `npm test` 776 passed, `npm run e2e` 162 passed + 2 failed:
+the smoke "loads offline" spec failed only under load (passes alone), mobile `private-records`
+is the known baseline (BACKLOG P2). Screenshots of home, `#/new` with a feeling panel and
+`#/journal` in all four themes at 390 and 1440 are in `.playwright-mcp/th-02/`, no console errors.
+A sonnet subagent judged the images: light is lighter than before and warm, texts dark and
+readable, the five drops recognisable in every theme (Fear/Anger the closest pair), the dock
+beads consistent, dark selectable (rough, th-04). Its "washed-out" note on `#/new` is the
+drill's intended dimming of the sibling sections, not a theme effect. The Playwright MCP
+switched themes live at 390 and opened the composer: no errors.
+
+Skipped tests (plan 17): a Playwright spec for the live theme switch of the canvas; the e2e for
+the logo outline (visual only).
+Open fails for th-05 are listed in `contrast.md` `## Themes - th-02` (header over scrolled
+content on `#/me`, disabled primary buttons at 0.6).
+Owner sentences left out: none. Dark mode can already be chosen through the theme state; the
+Settings switch for it is th-03.
