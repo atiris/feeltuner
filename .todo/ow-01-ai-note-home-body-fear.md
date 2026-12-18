@@ -20,22 +20,22 @@ Touches: `src/app/FirstRun.svelte`, `src/app/HomeDrops.svelte`, `src/app/Home.sv
 `src/app/motion.css`, `src/app/DropDot.svelte`, `e2e/firstrun.spec.ts`, `e2e/home.spec.ts`
 
 ### Step 1 - Implement the three changes
-- [ ] `FirstRun.svelte` AI step (~l.174-182): move `<p class="small">{t('firstrun.ai.later')}</p>`
+- [x] `FirstRun.svelte` AI step (~l.174-182): move `<p class="small">{t('firstrun.ai.later')}</p>`
       above the buttons' row: texts, then the note, then Povoliť / Nepremýšľať a neradiť.
-- [ ] Home: take the `home-body` button (`HomeDrops.svelte` l.78) out of the centred drop
+- [x] Home: take the `home-body` button (`HomeDrops.svelte` l.78) out of the centred drop
       stack; it stays a `.btn` (secondary pill, same label and `data-testid`), centred
       horizontally, its bottom 16 px above the top of Misty's row (`--dock-top` plus the
       safe area). The stack (person row, drops, desired line) re-centres in the free area
       without it. Nothing may overlap the button at 390x844 with a child row or the
       desired line shown.
-- [ ] Fear (`motion.css` `.mo-fear`, `@keyframes mo-glance`): 9 s -> 6 s. Keep the owner's
+- [x] Fear (`motion.css` `.mo-fear`, `@keyframes mo-glance`): 9 s -> 6 s. Keep the owner's
       yaw values (-0.18 left, 0.9 right) and ease-in-out. New shape: dwell left 0-40 %,
       cross 40-50 % (fast through the middle), dwell right 50-90 %, cross back 90-100 %.
       Squint: add `@property --drop-squint` (number, inherits, 0); in each dwell it goes
       0 -> 1 -> 0 over about 8 % of the cycle (~0.5 s) once, mid-dwell (about 14-22 % and
       64-72 %). `DropDot.svelte` multiplies the highlight's vertical radius (`--ry`) by
       `(1 - 0.2 * var(--drop-squint))`. No other family changes; reduced motion stays off.
-- [ ] Checks: `npm run check`, `npx vitest run src/app`, `git diff --check`; the affected
+- [x] Checks: `npm run check`, `npx vitest run src/app`, `git diff --check`; the affected
       e2e (`e2e/firstrun.spec.ts`, `e2e/home.spec.ts`; update a position assertion if one
       breaks, not the behaviour).
 

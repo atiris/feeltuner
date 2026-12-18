@@ -9,6 +9,11 @@
   inherits: true;
   initial-value: 0;
 }
+@property --drop-squint {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
 /* Gentle, emotion-specific life of a feeling drop; every cycle is long, the starts staggered.
    --u scales the moves to the drop (1 at 76 px), --delay offsets the start. */
 .mo {
@@ -35,7 +40,7 @@
   }
   /* The specular highlight glances left and right, like eyes. */
   .mo-fear {
-    animation: mo-glance 9s ease-in-out var(--delay, 0s) infinite;
+    animation: mo-glance 6s ease-in-out var(--delay, 0s) infinite;
   }
   @keyframes mo-turn {
     0%, 35%, 100% { --drop-yaw: 0; --drop-sink: 0; }
@@ -81,8 +86,11 @@
       scale: 0.95;
     }
   }
+  /* Dwell at each edge, a quick cross through the middle; a half-second squint in each dwell. */
   @keyframes mo-glance {
-    0%, 12%, 86%, 100% { --drop-yaw: -0.18; }
-    42%, 54% { --drop-yaw: 0.9; }
+    0%, 40%, 100% { --drop-yaw: -0.18; }
+    50%, 90% { --drop-yaw: 0.9; }
+    14%, 22%, 64%, 72% { --drop-squint: 0; }
+    18%, 68% { --drop-squint: 1; }
   }
 }

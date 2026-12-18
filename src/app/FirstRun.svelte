@@ -175,11 +175,11 @@
             <p class="hint" data-testid="firstrun-ai-body">{aiBody}</p>
             <p class="hint">{t('firstrun.ai.how')}</p>
             <p class="hint">{t('firstrun.ai.private')}</p>
+            <p class="small">{t('firstrun.ai.later')}</p>
             <div class="actions">
               <button class="btn" data-testid="firstrun-ai-yes" onclick={() => void finish(true)}>{t('firstrun.ai.yes')}</button>
               <button class="btn" data-testid="firstrun-ai-no" onclick={() => void finish()}>{t('firstrun.ai.no')}</button>
             </div>
-            <p class="small">{t('firstrun.ai.later')}</p>
           {/if}
         </div>
       </div>

@@ -74,7 +74,7 @@
       /* Diffuse the reflection near the bottom without blurring the glass outline. */
       --diffuse: clamp(0, (var(--drop-sink) - 0.58) / 0.42, 1);
       --rx: calc(38% + 21% * var(--drop-sink) + 22% * var(--diffuse));
-      --ry: calc(38% - 10% * var(--drop-sink) + 15% * var(--diffuse));
+      --ry: calc((38% - 10% * var(--drop-sink) + 15% * var(--diffuse)) * (1 - 0.2 * var(--drop-squint)));
       --lx: calc((-4px + 6px * var(--drop-yaw)) * var(--u));
       --ly: calc((-6px + 10px * var(--drop-sink)) * var(--u));
       background:

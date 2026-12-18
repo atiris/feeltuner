@@ -74,8 +74,9 @@
         <AfterLog entry={after.entry} hue={after.hue} {kid} undo={after.undo} ondone={reset} />
       {/key}
     </div>
-  {:else}
-    <button type="button" class="btn" data-testid="home-body" onclick={() => openRoute('body')}>{t('home.body')}</button>
+  {/if}
+  {#if !after}
+    <button type="button" class="btn body-pill" data-testid="home-body" onclick={() => openRoute('body')}>{t('home.body')}</button>
   {/if}
 </section>
 
@@ -88,6 +89,15 @@
     width: 100%;
     margin: 1.4rem auto 0;
     max-width: 34rem;
+  }
+
+  /* Above Misty's row and out of the drop stack, so the stack centres in the room left without it. */
+  .body-pill {
+    position: fixed;
+    z-index: 4;
+    left: 50%;
+    translate: -50% 0;
+    bottom: calc(var(--dock-top) + 16px + var(--safe-bottom));
   }
 
   .error {
