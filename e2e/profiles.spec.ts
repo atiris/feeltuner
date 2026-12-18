@@ -19,7 +19,8 @@ test('parent logs for a child; guest mode keeps the owner journal out and wipes 
   await page.getByTestId('profiles').getByLabel('Name').fill('Mia');
   await page.getByRole('button', { name: 'Add child' }).click();
   await page.getByRole('button', { name: 'Log for Mia' }).click();
-  await page.locator('[data-testid="kid-log"] .face').first().click();
+  await page.locator('[data-testid="kid-log"] button.pick').first().click();
+  await page.locator('[data-testid="kid-log"] [data-marked]').click();
   await expect(page.getByRole('status')).toContainText('Saved for Mia');
   await page.getByTestId('body-after').getByRole('button', { name: 'Skip' }).click();
   await page.getByTestId('area-after').getByRole('button', { name: 'Skip' }).click();
@@ -79,7 +80,8 @@ test('a parent logs for a child from home in two taps and sees who is in use', a
   await page.goto('/#/');
   await expect(page.getByTestId('home-who-me')).toHaveText('Me');
   await page.getByTestId('home-kid').click();
-  await page.locator('[data-testid="kid-log"] .face').first().click();
+  await page.locator('[data-testid="kid-log"] button.pick').first().click();
+  await page.locator('[data-testid="kid-log"] [data-marked]').click();
   await expect(page.getByRole('status')).toContainText('Saved for Mia');
   await page.getByTestId('body-after').getByRole('button', { name: 'Skip' }).click();
   await page.getByTestId('area-after').getByRole('button', { name: 'Skip' }).click();

@@ -25,7 +25,7 @@ Touches: `src/app/BodySpotPanel.svelte`, `src/app/kinds/PartnerRecord.svelte`,
       feelings (`picking` opens the drill in a sheet; second tap adds, as fd-04's sheet),
       `EntrySheet` editing an entry's feelings, `KidLog` (the child's basics, faces kept
       for kids as `FaceDrop`, stops at the middle level).
-Progress: body spot panel done (`FeelingDrill` size panel replaces the flat list; the search pill stays, its hits mark the feeling in the drill via `pathTo`, the second tap picks). Open: partner and people records, `EntrySheet`, `KidLog`.
+Progress: body spot panel done (`FeelingDrill` size panel replaces the flat list; the search pill stays, its hits mark the feeling in the drill via `pathTo`, the second tap picks). `KidLog` done (`FeelingDrill` kid, two taps log; its own faces grid removed). The partner and people records need no change: their `picking` shows the composer's own picker, already the drill since fd-06. Open: `EntrySheet` (its search field and "+ name" buttons become a `FeelingDrill` sheet like `FeelingGroup`'s).
 
 - [ ] No picker keeps its own flat list of concepts; delete lists and helpers only they
       used. Lists that only show feelings (journal, catalogue) stay 40 px.

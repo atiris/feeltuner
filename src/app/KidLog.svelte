@@ -3,11 +3,10 @@
   import { getDb } from '../data/db';
   import { setEntryDeleted } from '../data/entries';
   import { INTENSITY_DEFAULT, moodOf, type Entry } from '../domain/entry';
-  import { basicIds } from '../domain/model';
   import type { Profile } from '../domain/profile';
   import AreaAfter from './AreaAfter.svelte';
   import BodyAfter from './BodyAfter.svelte';
-  import FaceDrop from './FaceDrop.svelte';
+  import FeelingDrill from './FeelingDrill.svelte';
   import { t, type MessageKey } from './i18n.svelte';
 import { conceptLabel } from './concept-label';
   import { session } from './session.svelte';
@@ -22,7 +21,7 @@ import { conceptLabel } from './concept-label';
   let { child, onclose }: Props = $props();
 
   const msg = (key: string): string => t(key as MessageKey);
-  const faces = basicIds('kid');
+  let path = $state<string[]>([]);
   const title = $derived(t('kidlog.title').replace('{name}', child.name));
   let error = $state(false);
   /** The child's entry just logged, waiting for its optional body marks. */
@@ -32,6 +31,7 @@ import { conceptLabel } from './concept-label';
 
   /** One tap writes a feeling into the child's profile, marked as logged by the active profile. */
   async function log(conceptId: string, from: Element): Promise<void> {
+    path = [];
     const at = from.getBoundingClientRect();
     const entry: Entry = {
       id: crypto.randomUUID(),
@@ -81,16 +81,7 @@ import { conceptLabel } from './concept-label';
         <AreaAfter entry={after} kid onsaved={(e) => (after = e)} ondone={onclose} />
       {/if}
     {:else}
-    <ul class="faces">
-      {#each faces as id (id)}
-        <li>
-          <button type="button" class="face" data-concept={id} onclick={(e) => log(id, e.currentTarget)}>
-            <FaceDrop concept={id} size={64} />
-            <span>{conceptLabel(id, true)}</span>
-          </button>
-        </li>
-      {/each}
-    </ul>
+    <FeelingDrill aud="kid" size="panel" bind:path onpour={log} />
     {/if}
   </div>
 </Sheet>
@@ -103,30 +94,5 @@ import { conceptLabel } from './concept-label';
   }
   .error {
     color: var(--c-threat);
-  }
-  .faces {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 0.5rem;
-  }
-  .face {
-    width: 100%;
-    min-height: 6.4rem;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 0.3rem;
-    padding: 0.4rem 0.1rem;
-    font: inherit;
-    font-size: var(--fs-0);
-    color: var(--text);
-    border-radius: 1.2rem;
-    border: 1px solid var(--card-line);
-    background: var(--card-fill);
-    cursor: pointer;
   }
 </style>
