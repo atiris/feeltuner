@@ -40,6 +40,5 @@
   .tablist > a {
     display: grid;
     place-items: center;
-    text-decoration: none;
   }
 </style>

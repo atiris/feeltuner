@@ -353,7 +353,6 @@
     font-size: var(--fs-row);
     font-weight: 600;
     color: var(--text);
-    text-decoration: none;
     overflow-wrap: anywhere;
   }
   .actions {
@@ -391,7 +390,6 @@
     color: var(--text);
     font: inherit;
     text-align: left;
-    text-decoration: none;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
   }

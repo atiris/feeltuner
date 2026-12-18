@@ -15,7 +15,7 @@
     {:else}
       <p data-testid="install-steps">{t('install.other')}</p>
     {/if}
-    <p><a href={helpHref('install')}>{t('install.more')}</a></p>
+    <p><a class="btn" href={helpHref('install')}>{t('install.more')}</a></p>
   </section>
 {/if}
 

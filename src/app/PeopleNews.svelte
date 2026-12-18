@@ -60,7 +60,7 @@
   </div>
 {/if}
 {#if link && news.peers}
-  <a class="link" href="#/people" data-testid="home-people">{t('home.people')}</a>
+  <a class="btn" href="#/people" data-testid="home-people">{t('home.people')}</a>
 {/if}
 
 <style>
@@ -99,13 +99,8 @@
     font-size: var(--fs-0);
     color: var(--c-threat);
   }
-  .link {
+  .btn {
     align-self: flex-start;
     margin-top: 0.4rem;
-    min-height: 2.75rem;
-    display: inline-flex;
-    align-items: center;
-    color: var(--text-dim);
-    font-size: var(--fs-0);
   }
 </style>

@@ -7,7 +7,7 @@
   import { session } from './session.svelte';
 
   const adult = $derived(session.profile.kind !== 'child');
-  const guestOffered = $derived(!dock.kids && featureOn('family') && ownerHasPin());
+  const guestOffered = $derived(!dock.kids && featureOn('family'));
 </script>
 
 <section class="block" data-testid="profile-chooser">
@@ -25,10 +25,12 @@
   {#if guestOffered}
     <h3 class="group-label">{t('menu.guest')}</h3>
     <p class="hint">{t('guest.body')}</p>
+    {#if !ownerHasPin()}<p class="hint">{t('guest.needPin')}</p>{/if}
     <button
       type="button"
       class="btn"
       data-testid="chooser-guest"
+      disabled={!ownerHasPin()}
       onclick={async () => {
         if (await enterGuest()) location.hash = routeHref('');
       }}>{t('guest.start')}</button

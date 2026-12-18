@@ -84,7 +84,7 @@
     <dd>{t('settings.about.licenseText')}</dd>
   </dl>
   <p>{t('settings.about.notTherapy')}</p>
-  <p><a href={ISSUES} target="_blank" rel="noopener noreferrer">{t('settings.about.issues')}</a></p>
+  <p><a class="btn" href={ISSUES} target="_blank" rel="noopener noreferrer">{t('settings.about.issues')}</a></p>
   <div class="srow">
     <p class="hint">{t('settings.about.design.hint')}</p>
     <a class="btn" href="#/design" data-testid="about-design">{t('settings.about.design')}</a>

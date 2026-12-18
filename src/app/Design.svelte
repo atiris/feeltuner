@@ -78,7 +78,7 @@
       <button type="button" class="btn primary" disabled>{t('design.state.disabled')}</button>
       <button type="button" class="btn" disabled>{t('design.state.disabled')}</button>
     </div>
-    <p>{t('design.button.linkBefore')} <a href="#/help">{t('design.button.link')}</a>.</p>
+    <p>{t('design.button.linkBefore')} <a class="inline" href="#/help">{t('design.button.link')}</a>.</p>
   </section>
 
   <section id="design-chip" class="glass-card" aria-labelledby="h-chip">
@@ -192,9 +192,6 @@
     display: flex;
     flex-wrap: wrap;
     gap: var(--s-2);
-  }
-  .toc a {
-    text-decoration: none;
   }
   section {
     display: flex;

@@ -113,7 +113,7 @@
           {/if}
         </div>
         {#if scenario.article}
-          <p><a href={`#/articles/${scenario.article}`} data-testid="support-article">{t('support.read')}: {articleOf(scenario.article)?.title ?? scenario.article}</a></p>
+          <p><a class="btn" href={`#/articles/${scenario.article}`} data-testid="support-article">{t('support.read')}: {articleOf(scenario.article)?.title ?? scenario.article}</a></p>
         {/if}
         {#if step === scenario.steps.length}
           <p class="muted">{t('whatnow.didhelp')}</p>

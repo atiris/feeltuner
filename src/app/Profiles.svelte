@@ -9,7 +9,6 @@
     chooseKids,
     chooseLockMinutes,
     clearPin,
-    enterGuest,
     exitGuest,
     featureOn,
     ownerHasPin,
@@ -23,7 +22,7 @@
   import { FAMILIES, familyHue } from '../gfx/color';
   import { dock } from './dock-state.svelte';
   import { isGuest, session } from './session.svelte';
-  import { helpHref, routeHref } from './routes';
+  import { helpHref } from './routes';
   import { conceptLabel } from './concept-label';
   import { showToast } from './toast-state.svelte';
 
@@ -39,7 +38,7 @@
 
   /** A child's own session offers no way to manage people. */
   const manage = $derived(!dock.kids);
-  /** New people and guests are offered only with family mode on. */
+  /** New people are offered only with family mode on. */
   const family = $derived(manage && featureOn('family'));
   const label = (p: Profile): string => (p.id === OWNER_ID && !p.name ? t('profiles.me') : p.name);
 
@@ -197,17 +196,6 @@
       </div>
     {/if}
   </section>
-
-  {#if family}
-    <section class="block" data-testid="guest-start" aria-labelledby="guest-title">
-      <h3 id="guest-title">{t('guest.title')}</h3>
-      <p class="hint">{t('guest.body')}</p>
-      {#if !ownerHasPin()}<p class="hint">{t('guest.needPin')}</p>{/if}
-      <button type="button" class="btn" disabled={!ownerHasPin()} onclick={async () => {
-          if (await enterGuest()) location.hash = routeHref('');
-        }}>{t('guest.start')}</button>
-    </section>
-  {/if}
 {/if}
 
 {#if pad}

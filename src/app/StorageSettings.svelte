@@ -301,7 +301,7 @@
     <p>{t('storage.intro')}</p>
     <p class="hint">{t('storage.scope')} {t('storage.sees')}</p>
     {#if providers.some((p) => p.id === 'google')}<p class="hint">{t('storage.google')}</p>{/if}
-    <p class="hint"><a href="#/help/storage">{t('storage.more')}</a></p>
+    <a class="btn" href="#/help/storage">{t('storage.more')}</a>
     {#if providers.length === 0}
       <p class="hint">{t('storage.none')}</p>
     {:else}

@@ -162,7 +162,7 @@
     {#if plainHint}
       <p class="hint" data-role="diary-plain">
         {t('diary.plain')}
-        <a href={routeHref('me')} onclick={() => void close().then(closeComposer)}>{t('diary.plain.link')}</a>
+        <a class="inline" href={routeHref('me')} onclick={() => void close().then(closeComposer)}>{t('diary.plain.link')}</a>
       </p>
     {/if}
 

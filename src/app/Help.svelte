@@ -81,7 +81,6 @@
     min-height: 56px;
     padding: 0.5rem 0;
     color: var(--text);
-    text-decoration: none;
   }
   .list strong {
     font-size: var(--fs-row);
@@ -108,7 +107,6 @@
     color: var(--text);
     font-size: var(--fs-row);
     font-weight: 600;
-    text-decoration: none;
   }
   .more {
     align-self: flex-start;

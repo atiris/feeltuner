@@ -24,7 +24,6 @@
     color: var(--text);
     font-size: var(--fs-body);
     font-weight: 600;
-    text-decoration: none;
   }
   /* The glass bead recipe (GlassBead) at the small size of the search pill's clear bead. */
   .help span {

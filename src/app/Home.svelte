@@ -189,7 +189,6 @@
     padding: 0 1.1rem;
     font-size: var(--fs-body);
     color: var(--text);
-    text-decoration: none;
     border-radius: 999px;
     border: 1px solid var(--c-calm);
     background:

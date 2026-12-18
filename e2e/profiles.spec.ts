@@ -46,7 +46,10 @@ test('parent logs for a child; guest mode keeps the owner journal out and wipes 
   await setPin.click();
   await pin(page, '1234');
   await pin(page, '1234');
-  await page.getByRole('button', { name: 'Start guest mode' }).click();
+  // Guest mode starts from the profile chooser only, never from the profile settings.
+  await expect(page.getByRole('button', { name: 'Start guest mode' })).toHaveCount(0);
+  await page.goto('/#/profiles');
+  await page.getByTestId('chooser-guest').click();
   await expect(page.getByTestId('guest-banner')).toBeVisible();
 
   // The guest sees only the demo entries; the owner's entry and the child's are not there.

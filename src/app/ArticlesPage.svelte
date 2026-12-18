@@ -90,7 +90,6 @@
     min-height: 56px;
     padding: 0.5rem 0;
     color: var(--text);
-    text-decoration: none;
   }
   .list strong {
     font-size: var(--fs-row);

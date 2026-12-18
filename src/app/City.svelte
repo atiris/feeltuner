@@ -422,7 +422,6 @@
   .cta {
     display: inline-flex;
     align-items: center;
-    text-decoration: none;
   }
   .now {
     font-size: var(--fs-1);
