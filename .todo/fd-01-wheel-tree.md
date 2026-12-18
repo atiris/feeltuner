@@ -54,9 +54,14 @@ filter.ts, journal.ts, concept-label.ts, finder-ids.ts, KidLog.svelte), `src/app
   - TEMP open: `modelTextKeys` and `conceptGloss` use the kid text only for the kid's basic
     tier until the next bullet writes the middle kid texts; then switch both to
     `tierOf(...,'kid') !== 'fine'` (`visibleTo`).
-- [ ] Fix the TEMP in `src/domain/tune.test.ts`: shame and guilt no longer narrow to the
+- [x] Fix the TEMP in `src/domain/tune.test.ts`: shame and guilt no longer narrow to the
       social family (its feelings are mostly fine now, the "social" question is not asked
       within four); tune the question graph/effects, not the test.
+  Done: the `mixed` question moved to stage 4 (a tie-breaker, as the spec's decision map
+  has no "mixed" at step 3; "pleasant: maybe" still leads there). After "unpleasant, low,
+  not loss" the engine now asks `social`; shame, guilt and envy hit, in_between still
+  found; confusion narrows to its family only. A neutral-weighting `pleasant: no` effect
+  also fixed shame but lost in_between, so it was dropped.
 - [ ] Every middle concept gets a `kid` text in en and sk (a `kidLabel` where the adult
       word is too hard for a 6-year-old), written natively.
 - [ ] `HomeDrops`: the drops are `basicIds(aud)` in a 4 + 4 cluster, 76 px (68 px below

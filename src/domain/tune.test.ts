@@ -33,8 +33,7 @@ describe('Tune', () => {
 
   // Near neighbours that four answers cannot always tell apart: the result stays in the
   // right family, and the "don't know" comparison separates the rest.
-  // TEMP: shame and guilt fall out of their family since the fd-01 tree (social is mostly fine now); fd-01 step 1 open bullet.
-  it.each(['loneliness'])('narrows %s to its family', (id) => {
+  it.each(['shame', 'guilt', 'loneliness'])('narrows %s to its family', (id) => {
     const family = model.concepts.find((c) => c.id === id)!.family;
     const tune = run(id);
     expect(tune.result().some((r) => r.concept.family === family)).toBe(true);

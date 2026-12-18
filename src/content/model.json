@@ -192,8 +192,8 @@
       "next": ["other", "past", "future", "control", "self", "certain", "public", "connection"] },
     { "id": "connection", "audience": "adult", "stage": 3, "weight": 0.8, "match": { "families": ["connection"] },
       "next": ["self", "other", "past", "certain", "close", "public", "control", "loss", "calm"] },
-    { "id": "mixed", "audience": "adult", "stage": 3, "weight": 0.7, "match": { "families": ["mixed"] },
-      "next": ["past", "future", "self", "act", "control", "certain", "close", "threat"] },
+    { "id": "mixed", "audience": "adult", "stage": 4, "weight": 0.7, "match": { "families": ["mixed"] },
+      "next": ["past", "future", "self", "act", "control", "certain", "close"] },
 
     { "id": "control", "audience": "adult", "stage": 4, "weight": 0.6, "match": { "tags": { "control": ["high"] } },
       "next": ["certain", "future", "past", "self", "act", "other", "public", "close"] },
