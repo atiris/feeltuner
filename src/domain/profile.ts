@@ -112,6 +112,12 @@ export function lockoutMs(fails: number): number {
 /** Kid mode: a child profile always, any other profile when its level is `core`. */
 export const isKidMode = (p: Pick<Profile, 'kind' | 'level'>): boolean => p.kind === 'child' || p.level === 'core';
 
+/** Whether another profile is already called `name` (trimmed, case-insensitive); `exceptId` is the one being renamed. */
+export const nameTaken = (profiles: readonly Pick<Profile, 'id' | 'name'>[], name: string, exceptId?: string): boolean => {
+  const wanted = name.trim().toLocaleLowerCase();
+  return !!wanted && profiles.some((p) => p.id !== exceptId && p.name.trim().toLocaleLowerCase() === wanted);
+};
+
 const DAY_MS = 86_400_000;
 
 const DEMO: [day: number, concept: string, intensity: number, area?: AreaId][] = [

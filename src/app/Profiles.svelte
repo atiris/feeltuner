@@ -9,7 +9,6 @@
     chooseKids,
     chooseLockMinutes,
     clearPin,
-    exitGuest,
     featureOn,
     ownerHasPin,
     removeProfile,
@@ -75,15 +74,13 @@
       pad = choosePin(p, current);
     });
   const removePin = (p: Profile): Pad => askCurrent(p, async (current) => void (await clearPin(p.id, current)));
-
-  const leaveGuest = (): Pad => ({ title: t('guest.exitPin'), lockOf: OWNER_ID, submit: exitGuest });
 </script>
 
 {#if isGuest()}
   <section class="block" data-testid="guest-exit">
     <h3>{t('guest.title')}</h3>
-    <p class="hint">{t('guest.banner')}</p>
-    <button type="button" class="btn" onclick={() => (pad = leaveGuest())}>{t('guest.exit')}</button>
+    <p class="hint">{t('guest.ends')}</p>
+    <button type="button" class="btn" onclick={() => (switcher.open = true)}>{t('profiles.switch')}</button>
   </section>
 {:else}
   <section class="block" data-testid="profiles" aria-labelledby="profiles-title">

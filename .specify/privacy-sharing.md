@@ -7,10 +7,15 @@
 - Optional PIN per profile; the PIN seals the profile's private partner and intimate records and diary pages and locks the profile after inactivity.
 - A child profile can be logged into quickly from the owner profile ("log for
   Ema") without leaving the owner's session.
-- Guest mode: started from the owner profile, locked by the owner PIN; the guest sees a
+- Guest mode: started from an adult profile on the profile chooser; the guest sees a
   fresh demo profile with fictional sample data, can try everything, and cannot reach
-  other profiles, export or settings beyond language. Leaving requires the PIN and wipes
-  the guest data.
+  export or settings beyond language. It ends with a normal profile switch, which wipes
+  the guest data; a profile with a PIN asks for it, one without opens. So the start first
+  explains that guest mode is safe only when the other profiles are locked, offers a PIN
+  for the profile in use, names the profiles still without one, and then still starts.
+- Adding a person asks like the first run (adult or child, a name no other profile has)
+  and opens the new person's home. Nothing on the profile chooser changes the mode of the
+  profile in use; each profile's adult/child mode is its own field.
 - With more than one profile, home names the profile in use and opens the switcher, so
   nobody logs into someone else's journal unknowingly.
 - A forgotten PIN cannot be recovered (no account, no server); the app says so when a

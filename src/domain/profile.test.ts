@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FREE_TRIES, demoData, isKidMode, isValidPin, lockoutMs } from './profile';
+import { FREE_TRIES, demoData, isKidMode, isValidPin, lockoutMs, nameTaken } from './profile';
 
 describe('pin rules', () => {
   it('accepts exactly four digits', () => {
@@ -20,6 +20,22 @@ describe('kid mode', () => {
     expect(isKidMode({ kind: 'child', level: 'full' })).toBe(true);
     expect(isKidMode({ kind: 'adult', level: 'core' })).toBe(true);
     expect(isKidMode({ kind: 'owner', level: 'full' })).toBe(false);
+  });
+});
+
+describe('unique names', () => {
+  const people = [
+    { id: 'a', name: 'Mia' },
+    { id: 'b', name: ' Jano ' },
+  ];
+  it('finds a name another profile has, trimmed and in any case', () => {
+    expect(nameTaken(people, 'mia')).toBe(true);
+    expect(nameTaken(people, 'JANO ')).toBe(true);
+    expect(nameTaken(people, 'Ema')).toBe(false);
+    expect(nameTaken(people, '  ')).toBe(false);
+  });
+  it('lets a profile keep its own name', () => {
+    expect(nameTaken(people, 'Mia', 'a')).toBe(false);
   });
 });
 

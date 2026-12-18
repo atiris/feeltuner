@@ -226,17 +226,15 @@
       </a>
       <div class="actions">
         {#if guest}
-          <a class="chip" href={routeHref('me')} onclick={(e) => choose(e, { id: 'leave', label: '', href: routeHref('me') })}>{t('guest.exit')}</a>
+          <a class="chip" href={routeHref('profiles')} onclick={(e) => choose(e, { id: 'leave', label: '', href: routeHref('profiles') })}>{t('guest.exit')}</a>
         {:else if session.profile.pin}
           <button type="button" class="chip" data-testid="menu-lock" onclick={() => { onclose(false); lockNow(); }}>{t('menu.lock')}</button>
         {/if}
       </div>
     </div>
-    {#if !guest}
-      <GlassBead href={routeHref('profiles')} label={t('menu.switchProfile')} data-testid="menu-profiles" onclick={(e) => choose(e, { id: 'profiles', label: '', href: routeHref('profiles') })}>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14M15 4l4 4-4 4M19 16H5M9 12l-4 4 4 4" /></svg>
-      </GlassBead>
-    {/if}
+    <GlassBead href={routeHref('profiles')} label={t('menu.switchProfile')} data-testid="menu-profiles" onclick={(e) => choose(e, { id: 'profiles', label: '', href: routeHref('profiles') })}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14M15 4l4 4-4 4M19 16H5M9 12l-4 4 4 4" /></svg>
+    </GlassBead>
     <GlassBead label={t('menu.close')} onclick={() => onclose(true)}>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" /></svg>
     </GlassBead>

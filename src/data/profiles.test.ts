@@ -9,7 +9,7 @@ import { listEntries, listEvents, saveEntry, saveEvent, setEntryDeleted } from '
 import {
   checkPin,
   clearPin,
-  endGuest,
+  enterProfile,
   getActiveProfile,
   getProfile,
   listProfiles,
@@ -85,24 +85,34 @@ describe('pin', () => {
 });
 
 describe('guest mode', () => {
-  it('needs an owner pin, seeds demo data and wipes it on exit', async () => {
+  it('seeds demo data, leaves by a switch that asks a locked profile its pin, and wipes on leaving', async () => {
     const db = await openDb('t-guest');
     await saveEntry(db, entry('secret', OWNER_ID), { hue: 25, valence: 0 });
-    expect(await startGuest(db, 'Demo')).toBeNull();
     await setPin(db, OWNER_ID, '4321');
     const guest = await startGuest(db, 'Demo');
-    expect(guest?.id).toBe(GUEST_ID);
+    expect(guest.id).toBe(GUEST_ID);
     expect((await getActiveProfile(db)).id).toBe(GUEST_ID);
     expect((await listEntries(db, GUEST_ID)).length).toBeGreaterThan(3);
     expect((await listEntries(db, GUEST_ID)).some((e) => e.id === 'secret')).toBe(false);
-    expect((await endGuest(db, '0000')).ok).toBe(false);
+    expect((await enterProfile(db, OWNER_ID, '0000')).ok).toBe(false);
+    expect((await getActiveProfile(db)).id).toBe(GUEST_ID);
     expect((await listEntries(db, GUEST_ID)).length).toBeGreaterThan(3);
-    expect((await endGuest(db, '4321')).ok).toBe(true);
+    expect((await enterProfile(db, GUEST_ID, '')).ok).toBe(false);
+    expect((await enterProfile(db, OWNER_ID, '4321')).ok).toBe(true);
     expect(await listEntries(db, GUEST_ID)).toEqual([]);
     expect(await listEvents(db, GUEST_ID)).toEqual([]);
     expect(await getProfile(db, GUEST_ID)).toBeUndefined();
     expect((await getActiveProfile(db)).id).toBe(OWNER_ID);
     expect((await listEntries(db, OWNER_ID)).map((e) => e.id)).toEqual(['secret']);
+    db.close();
+  });
+
+  it('starts without any pin; switching to a profile without one needs none and still wipes', async () => {
+    const db = await openDb('t-guest-open');
+    await startGuest(db, 'Demo');
+    expect((await enterProfile(db, OWNER_ID, '')).ok).toBe(true);
+    expect((await getActiveProfile(db)).id).toBe(OWNER_ID);
+    expect(await listEntries(db, GUEST_ID)).toEqual([]);
     db.close();
   });
 });

@@ -49,8 +49,11 @@ export async function getActiveProfile(db: Db): Promise<Profile> {
 
 export const setActiveProfile = (db: Db, id: string): Promise<void> => setSetting(db, ACTIVE, id);
 
-/** Removes a profile with every entry, event, peer, received snapshot, talk message and setting it owns. */
-export async function wipeProfile(db: Db, id: string): Promise<void> {
+/**
+ * Removes a profile with every entry, event, peer, received snapshot, talk message and setting it owns;
+ * `activeAfter` becomes the profile in use in the same transaction.
+ */
+export async function wipeProfile(db: Db, id: string, activeAfter?: string): Promise<void> {
   const tx = db.transaction(
     ['entries', 'events', 'peers', 'snapshots', 'talks', 'people', 'groups', 'private', 'settings', 'profiles'],
     'readwrite',
@@ -67,6 +70,7 @@ export async function wipeProfile(db: Db, id: string): Promise<void> {
   await tx.objectStore('settings').delete(relayDeviceKey(id));
   await tx.objectStore('settings').delete(reminderKey(id));
   await tx.objectStore('profiles').delete(id);
+  if (activeAfter !== undefined) await tx.objectStore('settings').put({ key: ACTIVE, value: activeAfter });
   await tx.done;
 }
 
@@ -153,10 +157,26 @@ export async function unlockProfile(db: Db, id: string, pin: string, now = Date.
   return check;
 }
 
-/** Starts guest mode with fresh fictional data; needs the owner's PIN to be set. */
-export async function startGuest(db: Db, eventTitle: string, now = Date.now()): Promise<Profile | null> {
-  const owner = await getProfile(db, OWNER_ID);
-  if (!owner?.pin) return null;
+/**
+ * Makes another profile the one in use once its PIN is right (none needed without one).
+ * Leaving guest mode this way wipes everything the guest did. The guest is never a target.
+ */
+export async function enterProfile(db: Db, id: string, pin: string, now = Date.now()): Promise<PinCheck> {
+  const target = await getProfile(db, id);
+  if (!target || target.kind === 'guest') return { ok: false, lockedUntil: 0, triesLeft: 0 };
+  const check = await unlockProfile(db, id, pin, now);
+  if (!check.ok) return check;
+  // Leaving the guest switches and wipes in one transaction, so no guest data outlives the switch.
+  if ((await getSetting<string>(db, ACTIVE)) === GUEST_ID) await wipeProfile(db, GUEST_ID, id);
+  else await setActiveProfile(db, id);
+  return check;
+}
+
+/**
+ * Starts guest mode with fresh fictional data. Leaving it is a normal profile switch, so it
+ * keeps the guest out only of profiles that have a PIN; the start sheet says so first.
+ */
+export async function startGuest(db: Db, eventTitle: string, now = Date.now()): Promise<Profile> {
   await wipeProfile(db, GUEST_ID);
   const guest: Profile = { id: GUEST_ID, name: '', kind: 'guest', hue: 40, level: 'full', createdAt: now };
   const { entries, events } = demoData(GUEST_ID, now, eventTitle);
@@ -167,13 +187,4 @@ export async function startGuest(db: Db, eventTitle: string, now = Date.now()): 
   await tx.objectStore('settings').put({ key: ACTIVE, value: GUEST_ID });
   await tx.done;
   return guest;
-}
-
-/** Ends guest mode when the owner's PIN is right: the guest's data is wiped and the owner unlocked. */
-export async function endGuest(db: Db, ownerPin: string, now = Date.now()): Promise<PinCheck> {
-  const check = await unlockProfile(db, OWNER_ID, ownerPin, now);
-  if (!check.ok) return check;
-  await wipeProfile(db, GUEST_ID);
-  await setActiveProfile(db, OWNER_ID);
-  return check;
 }

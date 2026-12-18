@@ -237,7 +237,7 @@
     onclose={() => {}}
   />
 {/if}
-{#if switcher.open && !isGuest()}
+{#if switcher.open}
   <ProfileSwitcher />
 {/if}
 {#if firstRun.open}

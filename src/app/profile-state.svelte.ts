@@ -11,7 +11,7 @@ import { dock } from './dock-state.svelte';
 import { applyLangSetting, t, type LangSetting } from './i18n.svelte';
 import { dropKey, holdKey } from '../data/private-store';
 import { settleLock } from './lock-state.svelte';
-import { isGuest, session } from './session.svelte';
+import { session } from './session.svelte';
 
 /** Every profile on the device except the guest. */
 export const roster = $state<{ profiles: Profile[] }>({ profiles: [] });
@@ -45,12 +45,18 @@ export async function initProfiles(): Promise<void> {
   }
 }
 
-/** Changes fields of the active profile, merged into its stored record (the PIN may be newer than the session's copy). */
+/**
+ * Changes fields of the active profile, merged into its stored record (the PIN may be newer
+ * than the session's copy). The profile is fixed before any wait, so a switch meanwhile
+ * never carries the change to another profile, and a profile wiped meanwhile (a guest left) stays gone.
+ */
 async function patchActive(patch: Partial<Profile>): Promise<void> {
-  session.profile = { ...session.profile, ...patch };
+  const own = { ...session.profile, ...patch };
+  session.profile = own;
   try {
     const db = await getDb();
-    const stored = (await store.getProfile(db, session.profile.id)) ?? session.profile;
+    const stored = await store.getProfile(db, own.id);
+    if (!stored) return;
     await store.saveProfile(db, { ...stored, ...patch });
     await refresh();
   } catch {
@@ -125,15 +131,11 @@ export async function pinLock(id: string): Promise<number> {
 
 export const needsPin =(id: string): boolean => roster.profiles.some((p) => p.id === id && p.pin);
 
-/** Switches profile; a PIN-protected target asks for its PIN. */
+/** Switches profile; a PIN-protected target asks for its PIN. Switching away from a guest ends guest mode. */
 export async function switchProfile(id: string, pin = ''): Promise<store.PinCheck> {
   const db = await getDb();
-  const target = await store.getProfile(db, id);
-  if (!target || target.kind === 'guest') return { ok: true };
-  const check = await store.unlockProfile(db, id, pin);
-  if (!check.ok) return check;
-  await store.setActiveProfile(db, id);
-  await activate(target);
+  const check = await store.enterProfile(db, id, pin);
+  if (check.ok) await activate(await store.getActiveProfile(db));
   return check;
 }
 
@@ -202,19 +204,7 @@ export const chooseLockMinutes = (minutes: LockMinutes): Promise<void> => patchA
 
 export const ownerHasPin = (): boolean => roster.profiles.some((p) => p.id === OWNER_ID && p.pin);
 
-/** Starts guest mode; false when the owner has no PIN yet. */
-export async function enterGuest(): Promise<boolean> {
-  const guest = await store.startGuest(await getDb(), t('guest.demoEvent'));
-  if (!guest) return false;
-  await activate(guest);
-  return true;
-}
-
-/** Leaves guest mode with the owner's PIN; the guest's data is wiped. */
-export async function exitGuest(pin: string): Promise<store.PinCheck> {
-  if (!isGuest()) return { ok: true };
-  const db = await getDb();
-  const check = await store.endGuest(db, pin);
-  if (check.ok) await activate(await store.getActiveProfile(db));
-  return check;
+/** Starts guest mode; it ends with a normal profile switch. */
+export async function enterGuest(): Promise<void> {
+  await activate(await store.startGuest(await getDb(), t('guest.demoEvent')));
 }

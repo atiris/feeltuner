@@ -1,44 +1,39 @@
 <script lang="ts">
   import { t } from './i18n.svelte';
+  import AddPerson from './AddPerson.svelte';
+  import GuestStart from './GuestStart.svelte';
   import ProfileList from './ProfileList.svelte';
-  import { chooseKids, enterGuest, featureOn, ownerHasPin } from './profile-state.svelte';
+  import { featureOn } from './profile-state.svelte';
   import { dock } from './dock-state.svelte';
   import { routeHref } from './routes';
-  import { session } from './session.svelte';
+  import { isGuest } from './session.svelte';
 
-  const adult = $derived(session.profile.kind !== 'child');
-  const guestOffered = $derived(!dock.kids && featureOn('family'));
+  /** The people on the device. Nothing here changes the profile in use: its mode lives on its own profile page. */
+  const family = $derived(!dock.kids && !isGuest() && featureOn('family'));
+  let sheet = $state<'add' | 'guest' | null>(null);
+  const close = (): void => {
+    sheet = null;
+  };
 </script>
 
 <section class="block" data-testid="profile-chooser">
   <ProfileList ondone={() => (location.hash = routeHref(''))} />
+  {#if isGuest()}<p class="hint">{t('guest.ends')}</p>{/if}
 
-  {#if adult}
-    <h3 class="group-label">{t('profiles.mode')}</h3>
-    <div class="row" role="radiogroup" aria-label={t('profiles.mode')} data-testid="chooser-mode">
-      <button type="button" class="chip" role="radio" aria-checked={!dock.kids} onclick={() => void chooseKids(false)}>{t('firstrun.mode.adult')}</button>
-      <button type="button" class="chip" role="radio" aria-checked={dock.kids} onclick={() => void chooseKids(true)}>{t('firstrun.mode.kid')}</button>
-    </div>
-    <p class="hint">{t('profiles.mode.hint')}</p>
-  {/if}
+  {#if family}
+    <button type="button" class="btn" data-testid="chooser-add" onclick={() => (sheet = 'add')}>{t('profiles.addOnMe')}</button>
 
-  {#if guestOffered}
     <h3 class="group-label">{t('menu.guest')}</h3>
-    <p class="hint">{t('guest.body')}</p>
-    {#if !ownerHasPin()}<p class="hint">{t('guest.needPin')}</p>{/if}
-    <button
-      type="button"
-      class="btn"
-      data-testid="chooser-guest"
-      disabled={!ownerHasPin()}
-      onclick={async () => {
-        if (await enterGuest()) location.hash = routeHref('');
-      }}>{t('guest.start')}</button
-    >
+    <p class="hint">{t('guest.short')}</p>
+    <button type="button" class="btn" data-testid="chooser-guest" onclick={() => (sheet = 'guest')}>{t('guest.start')}</button>
   {/if}
-
-  <a class="btn" href={routeHref('me')}>{t('profiles.addOnMe')}</a>
 </section>
+
+{#if sheet === 'add'}
+  <AddPerson onclose={close} />
+{:else if sheet === 'guest'}
+  <GuestStart onclose={close} />
+{/if}
 
 <style>
   .block {
@@ -52,10 +47,5 @@
   }
   h3 {
     margin: 0.8rem 0 0;
-  }
-  .row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
   }
 </style>

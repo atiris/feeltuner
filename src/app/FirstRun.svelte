@@ -14,9 +14,7 @@
   import { currentLang } from './i18n.svelte';
   import { session } from './session.svelte';
   import { MODEL_NAME } from '../ai/local-model';
-  import DropDot from './DropDot.svelte';
-  import GlassBead from './GlassBead.svelte';
-  import FaceDrop from './FaceDrop.svelte';
+  import WhoStep from './WhoStep.svelte';
   import MistyIntro from './MistyIntro.svelte';
   import RelaySettings from './RelaySettings.svelte';
   import StorageSettings from './StorageSettings.svelte';
@@ -55,11 +53,8 @@
   const last = $derived(STEPS[step] === 'ai' || (STEPS[step] === 'who' && !askAi));
   /** What the person wants to be called; a child's nickname makes a child profile, an adult's renames the owner. */
   let name = $state('');
-
-  function confirmName(e: SubmitEvent): void {
-    e.preventDefault();
-    next();
-  }
+  /** The adult/child choice; it changes the profile only when the welcome finishes, never on a tap or a skip. */
+  let kid = $state(dock.kids);
   const megabytes = $derived(new Intl.NumberFormat(currentLang()).format(Math.round((ai.size ?? 0) / 1e6)));
   const aiBody = $derived(
     ai.runtime === 'browser'
@@ -69,18 +64,17 @@
 
   async function finish(download = false): Promise<void> {
     const called = name.trim();
-    if (called) {
-      try {
-        if (dock.kids) {
-          await chooseKids(false);
-          const child = await addProfile(called, 'child', 120);
-          await switchProfile(child.id);
-        } else {
-          await renameProfile(session.profile.id, called);
-        }
-      } catch {
-        // Not stored: the owner stays as is.
+    try {
+      if (kid && called) {
+        // A named child gets a profile of their own; the profile in use keeps its mode.
+        const child = await addProfile(called, 'child', 120);
+        await switchProfile(child.id);
+      } else {
+        if (kid !== dock.kids) await chooseKids(kid);
+        if (called) await renameProfile(session.profile.id, called);
       }
+    } catch {
+      // Not stored: the profile stays as is.
     }
     // The download goes on in the background; Misty tells when it is done.
     if (download) void enableAi(true);
@@ -119,35 +113,9 @@
             <RelaySettings restore fresh ondone={() => void restored()} />
             <button class="btn" onclick={() => (restoring = null)}>{t('firstrun.back')}</button>
           {:else if STEPS[step] === 'who'}
-            <h2>{t('firstrun.who.title')}</h2>
-            <div class="choices">
-              {#each [false, true] as kid (kid)}
-                <button class="chip choice" aria-pressed={dock.kids === kid} onclick={() => chooseKids(kid)}>
-                  {#if kid}<FaceDrop concept="joy" size={84} />{:else}<DropDot concepts={['calm']} size={84} />{/if}
-                  <strong>{t(kid ? 'firstrun.mode.kid' : 'firstrun.mode.adult')}</strong>
-                  <span>{t(kid ? 'firstrun.mode.kid.hint' : 'firstrun.mode.adult.hint')}</span>
-                </button>
-              {/each}
-            </div>
-            <!-- One pill: the name and its drop; Enter or a tap confirms with the keyboard still open. -->
-            <form class="kidname" onsubmit={confirmName}>
-              <label for="firstrun-name">{t(dock.kids ? 'firstrun.kid.name' : 'firstrun.who.name')}</label>
-              <div class="pill">
-                <input
-                  id="firstrun-name"
-                  type="text"
-                  bind:value={name}
-                  maxlength="30"
-                  autocomplete="off"
-                  enterkeyhint="done"
-                  data-testid="firstrun-name"
-                />
-                <GlassBead label={t('firstrun.name.confirm')} type="submit" data-testid="firstrun-name-confirm" onpointerdown={(e) => e.preventDefault()}>
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4 8-9" /></svg>
-                </GlassBead>
-              </div>
-            </form>
-            {#if dock.kids}<p class="hint">{t('firstrun.kid.hint')}</p>{/if}
+            <WhoStep bind:kid bind:name title={t('firstrun.who.title')} nameLabel={t(kid ? 'firstrun.kid.name' : 'firstrun.who.name')} onconfirm={next}>
+              {#if kid}<p class="hint">{t('firstrun.kid.hint')}</p>{/if}
+            </WhoStep>
             <div class="restores">
               {#if canRestore}
                 <button class="btn" data-testid="firstrun-restore" onclick={() => (restoring = 'storage')}>{t('storage.restore')}</button>
@@ -226,22 +194,6 @@
     font-size: 26px;
     font-weight: 600;
   }
-  .kidname {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-    margin-top: 0.8rem;
-    font-size: var(--fs-meta);
-    color: var(--text-dim);
-  }
-  .pill {
-    display: flex;
-    align-items: center;
-    gap: var(--s-2);
-  }
-  .pill input {
-    flex: 1;
-  }
   .actions {
     display: flex;
     flex-wrap: wrap;
@@ -256,33 +208,6 @@
     margin: 0;
     font-size: var(--fs-meta);
     color: var(--text-dim);
-  }
-  .choices {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0.6rem;
-  }
-  /* A chip stretched to a card: the same glass, only the shape differs. */
-  .choice {
-    display: flex;
-    flex-direction: column;
-    gap: 0.3rem;
-    align-items: center;
-    text-align: center;
-    text-wrap: balance;
-    padding: 0.9rem 0.6rem;
-    border-radius: var(--r-card);
-  }
-  .choice :global(.face),
-  .choice :global(.dot) {
-    margin-bottom: 0.4rem;
-  }
-  .choice span {
-    color: var(--text-dim);
-    font-size: var(--fs-meta);
-  }
-  .choice[aria-pressed='true'] span {
-    color: inherit;
   }
   .skip {
     position: absolute;
