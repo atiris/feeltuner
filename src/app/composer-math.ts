@@ -3,7 +3,7 @@ import { BEAD, DOCK_MARGIN, type Insets, type Point } from './dock-math';
 /** Pure geometry of the composer in the talk position (plan 52). */
 
 /** Every drop's touch target, CSS px. */
-export const TARGET = 44;
+export const TARGET = 56;
 /** Least distance between the centres of two targets. */
 export const GAP = 64;
 /** A picker label's width; it hangs below its drop in up to two lines. */
@@ -11,7 +11,7 @@ export const LABEL_W = 84;
 const LABEL_ROOM = 28;
 /** Picker steps: across, a label and a little air; up, a target, its label and air. */
 export const COL = 88;
-export const ROW = 76;
+export const ROW = 84;
 /** The page column (`--page-w`, 48rem): the search bead keeps its margin to its right edge. */
 const PAGE_W = 768;
 /** The search bead's distance to the page column's right edge. */
@@ -23,8 +23,9 @@ export const BUBBLE_H = 70;
 /** A record type bead's one-line label. */
 export const KIND_LABEL_W = 62;
 const KIND_LABEL = 18;
+const KIND_TARGET = 44;
 /** The marked drop's largest pool radius; its label hangs below that. */
-export const MARKED_R = 26;
+export const MARKED_R = 36;
 const EDGE = TARGET / 2 + 4;
 const SEARCH_EDGE = SEARCH_MARGIN + BEAD / 2;
 /** The fixed page header (its bead and the gap above it) the composer's controls start under. */
@@ -85,14 +86,14 @@ export function composerLayout(vw: number, vh: number, radius: number, safe: Ins
   const perRow = fit(right - left, GAP);
   const kindRows = Math.ceil(kinds / perRow);
   const inRow = Math.ceil(kinds / kindRows);
-  const kindStep = TARGET + KIND_LABEL + AIR;
+  const kindStep = KIND_TARGET + KIND_LABEL + AIR;
   const kindPoints: Point[] = [];
   for (let r = 0; r < kindRows; r++) {
     const y = row - (kindRows - r) * kindStep;
     const n = Math.min(inRow, kinds - kindPoints.length);
     kindPoints.push(...across(cx, n, GAP).map((x) => ({ x, y })));
   }
-  const misty = { x: cx, y: row - kindRows * kindStep - TARGET / 2 - AIR - radius };
+  const misty = { x: cx, y: row - kindRows * kindStep - KIND_TARGET / 2 - AIR - radius };
 
   const bubbleBottom = misty.y - radius - 6;
   const bubble = { x: cx, bottom: bubbleBottom, width: Math.min(width - 2 * AIR, 360) };

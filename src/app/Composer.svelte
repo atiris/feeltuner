@@ -61,9 +61,9 @@
   import { REDUCED_MOTION } from '../gfx/tiers';
 
   /** Pool radii, CSS px: a family, a feeling, a faint correction; the marked one grows with its strength. */
-  const R_SECTION = 19;
-  const R_CHOICE = 16;
-  const R_CORRECTION = 11;
+  const R_SECTION = 28;
+  const R_CHOICE = 28;
+  const R_CORRECTION = 20;
   /** Vertical finger travel per strength step, and the travel before a press becomes a drag. */
   const STEP_PX = 22;
   const SLOP = 6;
@@ -249,7 +249,7 @@
     return Math.max(safe.left + 2 - (x - half), Math.min(0, vw - safe.right - 2 - (x + half)));
   }
 
-  const markedR = $derived(dotSize(composer.intensity, 30, MARKED_R * 2) / 2);
+  const markedR = $derived(dotSize(composer.intensity, 56, MARKED_R * 2) / 2);
   const reduced = (): boolean => matchMedia(REDUCED_MOTION).matches;
 
   // ---- The pools: one field ball per shown drop, spilled from the marked drop, drained on change.
@@ -828,20 +828,20 @@
     clip-path: inset(50%);
     white-space: nowrap;
   }
-  /* A clear 44 px target over its pool; the pool itself is drawn by the field. */
+  /* A clear 56 px target over its pool; the pool itself is drawn by the field. */
   .drop {
     position: absolute;
     left: 0;
     top: 0;
-    width: 44px;
-    height: 44px;
+    width: 56px;
+    height: 56px;
     padding: 0;
     border: 0;
     border-radius: 50%;
     background: transparent;
     color: var(--text);
     font: inherit;
-    transform: translate(calc(var(--x) - 22px), calc(var(--y) - 22px));
+    transform: translate(calc(var(--x) - 28px), calc(var(--y) - 28px));
     transition: transform var(--dur-base) var(--ease-spring);
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
@@ -865,7 +865,7 @@
     user-select: none;
   }
   .marked:focus-visible {
-    outline-offset: calc(var(--r) - 18px);
+    outline-offset: calc(var(--r) - 24px);
   }
   .name {
     position: absolute;

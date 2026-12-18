@@ -17,13 +17,13 @@ taps), `src/app/composer-geometry*.ts` if present, `src/app/FinderDrops.svelte`,
 `e2e/composer-search.spec.ts`, `e2e/filter-search.spec.ts`
 
 ### Step 1 - Composer and finder
-- [ ] Composer layers come from `drill.ts` (fd-03) instead of the family ring: the first
+- [x] Composer layers come from `drill.ts` (fd-03) instead of the family ring: the first
       layer = `basicIds(aud)` + the "Body and needs" section for adults (it unfolds into
       body states as today); the way-out feeling still leads the first layer; corrections
       beside a marked concept stay its `similar`. A tap on a shown drop marks it and
       unfolds; a tap on the marked drop pours (`tapMarked` keeps its meaning). Remove the
       section-to-concept path that only the ring start used.
-- [ ] Sizes: choices 56 px, marked 56 -> 72 px with poured strength, picker rows of four
+- [x] Sizes: choices 56 px, marked 56 -> 72 px with poured strength, picker rows of four
       at 390 px (fewer if a label needs two lines), hit area >= 48 px, 8 px apart; update
       `pickerRoom`/`pickerSlots` so a layer of 12 fits at 390x844 without paging when the
       context drops are absent.
@@ -35,6 +35,8 @@ taps), `src/app/composer-geometry*.ts` if present, `src/app/FinderDrops.svelte`,
 - [ ] Checks: `npm run check`, `npx vitest run src/domain/composer.test.ts src/domain/drill.test.ts`,
       `git diff --check`, `npx playwright test e2e/composer.spec.ts e2e/composer-search.spec.ts
       e2e/filter-search.spec.ts`.
+
+Progress: bullets 1-2 done. Bullet 1 needed no code change: `layerOf`/`startDrops` already give basics + Body and needs, the way-out feeling first, corrections as `similar`, tap-marks-then-pours via `tapMarked`. Bullet 2: TARGET 56, ROW 84, MARKED_R 36 (marked 56-72), choice pools r 28, corrections r 20, `.drop` 56 px; the record-type beads keep their own 44 px (`KIND_TARGET`) so 360x740 still holds 8 free / 4 under a marked drop; 390x844 holds 16 / 12 (no paging for 12). Bullet 3 (FinderDrops drill + pour) is open.
 
 ### Step 2 - Verify against the owner's words
 - [ ] Playwright MCP (skill `machine-rules`), sk, light standard, 390x844 then 1440x900,
