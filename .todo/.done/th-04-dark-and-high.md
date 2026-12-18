@@ -45,3 +45,17 @@ standard, dark high and light high: home, `#/settings` (folds open), `#/help`, a
 theme: any hard-to-read text, the dark theme still a coloured liquid, the dock beads and
 emotion drops as before (shape, rim, hue). `## Done` lists any owner sentence above left
 out, with the reason (or "none").
+
+## Done - 2026-12-18
+Shipped: the dark standard liquid tuned (fields L 0.36, chroma at each hue's in-gamut limit),
+dark `--text-dim` 0.9 and `--card-fill` 0.5; dark high and light high measured and left as they
+were. Section `## Themes - th-04` in `contrast.md` holds the table for 390 and 1440 and the open
+fails for th-05: city district labels, header and dock over scrolled content, disabled primary
+in the light themes. Beads, focus ring and the nine families pass in all four themes.
+Visual pass (Playwright MCP, 390 and 1440, screenshots in `.playwright-mcp/th-04/`, sonnet
+review): all text readable; dark is a coloured evening liquid (dark high dimmer, still
+coloured); beads and drops as approved.
+Checks: `npm run check`, `npm test` (776), `npm run e2e` 164 passed. 2-4 failed, and which ones
+changes from run to run: BACKLOG `private-records` mobile (baseline), the flaky-under-load entry
+(smoke), and the new P2 theme-reload race (`themes.spec.ts:17` desktop, from th-03).
+Skipped tests: none beyond this plan's list. Owner sentences left out: none.

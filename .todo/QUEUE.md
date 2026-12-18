@@ -10,7 +10,6 @@ header (`Depends on:`, `Parallel: yes`, `Touches:`). A plan whose Touches overla
 an earlier open plan waits, so independent plans sit early.
 
 
-- [P1] th-04-dark-and-high.md - after th-03: measure and tune dark and both high-contrast themes
 - [P1] th-05-contrast-surfaces.md - after th-04: text on the liquid, #49, #62, disabled 0.6 in all 4 themes
 - [P1] fd-01-wheel-tree.md - after the themes, before the buttons: model only (eight basics incl. Nepohoda, Na pomedzí; derived levels), so ow-08 and the body panel already meet the new tree
 - [P1] fd-02-fine-vocabulary.md - after fd-01: content only, the fine level to the wheel's outer ring
