@@ -136,6 +136,14 @@ describe('owner and children', () => {
     db.close();
   });
 
+  it('a child session cannot choose the first owner pin', async () => {
+    const db = await openDb('t-child-pin');
+    await saveProfile(db, child);
+    expect((await enterProfile(db, 'ema', '')).ok).toBe(true);
+    expect(await setPin(db, OWNER_ID, '1234')).toBeNull();
+    db.close();
+  });
+
   it('a child who writes alone leaves only with the owner pin, and the owner pin sets who writes', async () => {
     const db = await openDb('t-writer');
     await setPin(db, OWNER_ID, '4321');

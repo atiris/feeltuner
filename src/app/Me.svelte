@@ -53,6 +53,7 @@
     chooseQuestionCategory,
     chooseValues,
     featureOn,
+    ownerHasPin,
     renameProfile,
     roster,
   } from './profile-state.svelte';
@@ -247,7 +248,7 @@
         </div>
       {/if}
     </section>
-  {:else}
+  {:else if ownerHasPin()}
     <section class="glass-card" data-testid="me-writer">
       <WriterChoice
         writer={session.profile.writer ?? 'parent'}

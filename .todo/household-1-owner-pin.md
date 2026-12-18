@@ -56,10 +56,19 @@ children and lends the device to a guest, and only the owner's PIN ends either.
       (`privacy-sharing.md` "Profiles on one device", the profile lock line in
       `home-and-records.md`) and help `help.profiles` en+sk (new "Children" and "Backup"
       sections; guest no longer "needs your PIN to start", the owner is already in).
-- [ ] Second view (AGENTS.md, PIN and guest isolation): review subagent on Sonnet over
-      the diff, fix the confirmed findings.
-- [ ] Playwright MCP 390x844 then 1440x900: owner sets PIN, adds a child (child writes),
-      switches in, leaving asks the PIN; guest in, leaving asks the PIN.
+- [x] Second view (AGENTS.md, PIN and guest isolation): review subagent on Sonnet over
+      the diff, fix the confirmed findings. Fixed: a child session could choose the first
+      owner PIN through the writer toggle (`setPin` now refuses a first PIN outside the
+      owner session; the child's Me shows the toggle only once the owner has a PIN);
+      `addChild`/`setWriter` check the owner PIN and write in one `profiles` transaction
+      (`putChild`, also no stale-record overwrite); `mergeBackup` turns imported
+      `writer: child` children to `parent` when the owner here has no PIN. Accepted:
+      wrong guesses in the writer pad feed the owner's lockout (the lockout guards the PIN).
+- [x] Playwright MCP 390x844 then 1440x900: guest without an owner PIN asks to choose one
+      (cancel starts nothing), set, guest in, leaving refuses a wrong PIN and takes the
+      right one; adds Ema (child writes), switches in without a PIN, leaving asks the
+      owner PIN, cancel stays in Ema. The chooser button and sheet now say "Add a child" /
+      "Pridať dieťa" (`profiles.addOnMe` became `profiles.addChild`).
 
 ## Finish
 `npm run check`, `npm test`, `npm run e2e` (update specs that add adult profiles or

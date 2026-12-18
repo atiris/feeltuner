@@ -34,7 +34,8 @@ export const changePin = (p: Profile, show: (pad: Pad) => void): Pad => askCurre
 export const removePin = (p: Profile): Pad => askCurrent(p, async (current) => void (await clearPin(p.id, current)));
 
 /**
- * Changing who writes for a child asks the owner's PIN; an owner without one chooses it first,
+ * Changing who writes for a child asks the owner's PIN; an owner without one chooses it first
+ * (only in the owner's session: a child's page offers the choice only once that PIN exists),
  * since a child who writes alone leaves only with it.
  */
 export const writerPad = (childId: string, writer: ChildWriter): Pad =>

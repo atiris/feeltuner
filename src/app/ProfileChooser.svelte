@@ -23,7 +23,7 @@
   {#if isGuest()}<p class="hint">{t('guest.ends')}</p>{/if}
 
   {#if family}
-    <button type="button" class="btn" data-testid="chooser-add" onclick={() => (sheet = 'add')}>{t('profiles.addOnMe')}</button>
+    <button type="button" class="btn" data-testid="chooser-add" onclick={() => (sheet = 'add')}>{t('profiles.addChild')}</button>
 
     <h3 class="group-label">{t('menu.guest')}</h3>
     <p class="hint">{t('guest.short')}</p>

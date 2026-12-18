@@ -54,7 +54,7 @@
 {#if pinning}
   <PinPad title={pad.title} confirm submit={pad.submit} onclose={() => (pinning = false)} />
 {:else}
-  <Sheet label={t('profiles.addOnMe')} {onclose}>
+  <Sheet label={t('profiles.addChild')} {onclose}>
     <div class="who" data-testid="add-person">
       <h2>{t('profiles.add.title')}</h2>
       <WriterChoice bind:writer />
