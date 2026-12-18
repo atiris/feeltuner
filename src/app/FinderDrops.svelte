@@ -1,8 +1,9 @@
 <script lang="ts">
+  import { pathTo } from '../domain/drill';
   import { filterConcepts } from '../domain/filter';
   import { model } from '../domain/model';
   import type { PhraseRef } from '../domain/phrase-match';
-  import { finder, placeNeed, showFound, openComposer } from './composer-state.svelte';
+  import { drillFound, finder, placeNeed, openComposer } from './composer-state.svelte';
   import { conceptLabel } from './concept-label';
   import { dock } from './dock-state.svelte';
   import DropDot from './DropDot.svelte';
@@ -12,7 +13,7 @@
 
   /**
    * What the finder docked below acts on, right on home: the filter fades the feelings that do
-   * not fit, the search shows the feelings found. A tap opens the composer with the feeling marked.
+   * not fit, the search shows the feelings found. A tap marks the feeling on the home drill, a second tap pours it.
    */
   const SIZE = 64;
   const audience = $derived(dock.kids ? 'kid' : 'adult');
@@ -20,19 +21,13 @@
   const fitting = $derived(new Set(filterConcepts(finder.filter, audience).map((c) => c.id)));
   const fits = (id: string): boolean => !finder.filter.length || fitting.has(id);
 
-  function pickFiltered(id: string): void {
-    showFound([id, ...shown.filter((x) => x !== id && finder.filter.length && fitting.has(x))]);
-  }
+  const pick = (id: string): void => drillFound(pathTo(id, audience));
 
   const feelings = $derived(finderWords.refs.filter((r) => r.kind === 'concept'));
   const needs = $derived(finderWords.refs.filter((r) => r.kind !== 'concept'));
   const familyOf = (id: string): string =>
     t(`family.${model.concepts.find((c) => c.id === id)?.family}.name` as MessageKey);
   const needLabel = (r: PhraseRef): string => t((r.kind === 'need' ? `need.${r.id}` : `relneed.${r.id}`) as MessageKey);
-
-  function pickFound(id: string): void {
-    showFound([id, ...feelings.map((r) => r.id).filter((x) => x !== id)]);
-  }
 
   function pickNeed(r: PhraseRef): void {
     openComposer();
@@ -49,7 +44,7 @@
           data-finder-drop={id}
           data-fits={fits(id)}
           disabled={!fits(id)}
-          onclick={() => pickFiltered(id)}
+          onclick={() => pick(id)}
         >
           <DropDot concepts={[id]} size={SIZE} rim />
           <span class="name">{conceptLabel(id)}</span>
@@ -68,7 +63,7 @@
       <ul class="grid">
         {#each feelings as r (r.id)}
           <li>
-            <button type="button" data-finder-drop={r.id} onclick={() => pickFound(r.id)}>
+            <button type="button" data-finder-drop={r.id} onclick={() => pick(r.id)}>
               <DropDot concepts={[r.id]} size={SIZE} rim />
               <span class="name">{conceptLabel(r.id)}</span>
               <span class="family">{familyOf(r.id)}</span>

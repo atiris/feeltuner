@@ -1,6 +1,8 @@
 <script lang="ts">
   import { INTENSITY_DEFAULT } from '../domain/entry';
+  import { untrack } from 'svelte';
   import AfterLog from './AfterLog.svelte';
+  import { homeDrill } from './composer-state.svelte';
   import { dock } from './dock-state.svelte';
   import FeelingDrill from './FeelingDrill.svelte';
   import { openRoute } from './router.svelte';
@@ -50,6 +52,14 @@
       pouring = false;
     }
   }
+
+  // A feeling found by the finder arrives as a path and is marked in place.
+  $effect(() => {
+    const found = homeDrill.path;
+    if (!found) return;
+    homeDrill.path = null;
+    if (!untrack(() => after)) path = found;
+  });
 
   // While a feeling is marked and not yet poured, a tap on Misty pours it.
   $effect(() => {

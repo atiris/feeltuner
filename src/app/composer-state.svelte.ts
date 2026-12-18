@@ -174,10 +174,13 @@ export function toggleFinder(mode: 'filter' | 'search'): void {
   finder.filter = [];
 }
 
-/** Opens the composer with the found feelings in the picker and the first of them marked. */
-export function showFound(ids: string[]): void {
-  open(false);
-  placeFound(ids);
+/** A feeling found on home waits here as a drill path; the home drill takes it over and marks it. */
+export const homeDrill = $state<{ path: string[] | null }>({ path: null });
+
+/** Closes the finder and marks the found feeling on the home drill, its children shown in place. */
+export function drillFound(path: string[]): void {
+  finder.mode = null;
+  homeDrill.path = path;
 }
 
 /** A found feeling is marked in the picker, the other found feelings beside it; the composer is already open. */

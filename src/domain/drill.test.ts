@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DRILL_ROOT, markedOf, shown, tap, up, type DrillState } from './drill';
+import { DRILL_ROOT, markedOf, pathTo, shown, tap, up, type DrillState } from './drill';
 import { basicIds, drillChildren, tierOf } from './model';
 
 const taps = (ids: string[], aud: 'adult' | 'kid', from: DrillState = DRILL_ROOT): { state: DrillState; pour: string | null } => {
@@ -44,5 +44,11 @@ describe('drill-down', () => {
     expect(up(state)).toEqual({ path: ['sadness', 'dejection'] });
     expect(up(DRILL_ROOT)).toBe(DRILL_ROOT);
     expect(tap(state, 'joy', 'adult')).toEqual({ state, pour: null });
+  });
+
+  it('gives the path that marks a found feeling, from its basic feeling', () => {
+    expect(pathTo('emptiness', 'adult')).toEqual(['sadness', 'dejection', 'emptiness']);
+    expect(pathTo('joy', 'adult')).toEqual(['joy']);
+    expect(taps(pathTo('emptiness', 'adult'), 'adult').state.path).toEqual(pathTo('emptiness', 'adult'));
   });
 });

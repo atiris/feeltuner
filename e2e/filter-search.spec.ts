@@ -40,11 +40,11 @@ test('the filter and the search live at the bottom and act on the drops above', 
   await expect(drops.locator('[data-fits="false"]')).toHaveCount(0);
   await expect(drops.locator('[data-finder-drop]')).toHaveCount(12);
 
-  // A tapped matching drop opens the composer with it marked.
+  // A tapped matching drop is marked on home in place; the finder closes.
   await sheet.locator('[data-filter="pleasant"]').click();
   await drops.locator('[data-finder-drop="joy"]').click();
-  const dialog = page.getByRole('dialog', { name: 'New entry' });
-  await expect(dialog.locator('[data-role="marked"]')).toHaveAttribute('data-drop', 'concept:joy');
+  await expect(page.locator('[data-testid="home-drops"] [data-marked]')).toHaveAttribute('data-concept', 'joy');
+  await expect(page.locator('[data-finder]')).toHaveCount(0);
 
   // The search: a phrase shows the matching drop with its family name under the label.
   await page.goto('/#/');
@@ -54,8 +54,9 @@ test('the filter and the search live at the bottom and act on the drops above', 
   await expect(found.locator('[data-finder-drop="fear"]')).toBeVisible();
   await expect(found.locator('[data-finder-drop="fear"]')).toContainText('Threat and escape');
 
-  // The bead again closes it.
-  await page.locator('[data-bead="search"]').click();
+  // A found drop is marked on home with its path; the bead closes the finder.
+  await found.locator('[data-finder-drop="fear"]').click();
+  await expect(page.locator('[data-testid="home-drops"] [data-marked]')).toHaveAttribute('data-concept', 'fear');
   await expect(page.locator('[data-finder]')).toHaveCount(0);
   expect(errors).toEqual([]);
 });

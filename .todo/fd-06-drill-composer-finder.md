@@ -27,7 +27,7 @@ taps), `src/app/composer-geometry*.ts` if present, `src/app/FinderDrops.svelte`,
       at 390 px (fewer if a label needs two lines), hit area >= 48 px, 8 px apart; update
       `pickerRoom`/`pickerSlots` so a layer of 12 fits at 390x844 without paging when the
       context drops are absent.
-- [ ] Home search and filter results (`FinderDrops`): a tap on a found drop marks it and
+- [x] Home search and filter results (`FinderDrops`): a tap on a found drop marks it and
       shows its children in place (the drill continues from that feeling, crumbs show its
       path); the second tap pours it as on home (the same `onpour` as fd-03, then fd-04's
       group steps) instead of opening the composer. The composer's `SearchPanel` results
@@ -36,7 +36,7 @@ taps), `src/app/composer-geometry*.ts` if present, `src/app/FinderDrops.svelte`,
       `git diff --check`, `npx playwright test e2e/composer.spec.ts e2e/composer-search.spec.ts
       e2e/filter-search.spec.ts`.
 
-Progress: bullets 1-2 done. Bullet 1 needed no code change: `layerOf`/`startDrops` already give basics + Body and needs, the way-out feeling first, corrections as `similar`, tap-marks-then-pours via `tapMarked`. Bullet 2: TARGET 56, ROW 84, MARKED_R 36 (marked 56-72), choice pools r 28, corrections r 20, `.drop` 56 px; the record-type beads keep their own 44 px (`KIND_TARGET`) so 360x740 still holds 8 free / 4 under a marked drop; 390x844 holds 16 / 12 (no paging for 12). Bullet 3 (FinderDrops drill + pour) is open.
+Progress: bullets 1-3 done (3: `drillFound(pathTo(id))` closes the finder and `HomeDrops` takes the path, so crumbs, children and the pour with the group steps are the home drill itself; `showFound` removed; the composer SearchPanel is unchanged). Bullet 4 checks passed. Bullets 1-2: Bullet 1 needed no code change: `layerOf`/`startDrops` already give basics + Body and needs, the way-out feeling first, corrections as `similar`, tap-marks-then-pours via `tapMarked`. Bullet 2: TARGET 56, ROW 84, MARKED_R 36 (marked 56-72), choice pools r 28, corrections r 20, `.drop` 56 px; the record-type beads keep their own 44 px (`KIND_TARGET`) so 360x740 still holds 8 free / 4 under a marked drop; 390x844 holds 16 / 12 (no paging for 12). 
 
 ### Step 2 - Verify against the owner's words
 - [ ] Playwright MCP (skill `machine-rules`), sk, light standard, 390x844 then 1440x900,

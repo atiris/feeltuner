@@ -1,4 +1,4 @@
-import { basicIds, drillChildren, model as defaultModel, type Audience, type Model } from './model';
+import { ancestorsOf, basicIds, drillChildren, model as defaultModel, type Audience, type Model } from './model';
 
 /**
  * The drill-down picker (`.specify/home-and-records.md`, Drill-down): a tap on a feeling
@@ -32,6 +32,17 @@ export function tap(state: DrillState, id: string, aud: Audience, m: Model = def
   if (at >= 0) return { state: { path: state.path.slice(0, at + 1) }, pour: null };
   if (shown(state, aud, m).includes(id)) return { state: { path: [...state.path, id] }, pour: null };
   return { state, pour: null };
+}
+
+/** The drill path that marks `id`: from the basic feeling above it (or `id` itself when it has none) down to it. */
+export function pathTo(id: string, aud: Audience, m: Model = defaultModel): string[] {
+  const chain = [...ancestorsOf(id, m).reverse(), id];
+  const basic = basicIds(aud, m);
+  let from = 0;
+  chain.forEach((c, i) => {
+    if (basic.includes(c)) from = i;
+  });
+  return chain.slice(from);
 }
 
 /** One level up; the basic feelings stay where they are. */
