@@ -2,10 +2,10 @@
   import { OWNER_ID, type Profile } from '../domain/profile';
   import { t } from './i18n.svelte';
   import PinPad from './PinPad.svelte';
-  import { needsPin, roster, switchProfile } from './profile-state.svelte';
+  import { roster, switchAsksPin, switchProfile } from './profile-state.svelte';
   import { session } from './session.svelte';
 
-  /** The people on this device as drops; a tap switches, asking for the PIN first when the profile has one. `ondone` runs after a choice or a closed pad. */
+  /** The people on this device as drops; a tap switches, asking for the owner's PIN first where the switch needs it (`switchNeedsOwnerPin`). `ondone` runs after a choice or a closed pad. */
   let { ondone }: { ondone?: () => void } = $props();
 
   let asking = $state<Profile | null>(null);
@@ -14,7 +14,7 @@
 
   async function pick(p: Profile): Promise<void> {
     if (p.id === session.profile.id) return ondone?.();
-    if (needsPin(p.id)) {
+    if (switchAsksPin(p)) {
       asking = p;
       return;
     }
@@ -37,7 +37,7 @@
 {#if asking}
   <PinPad
     title={t('pin.enter')}
-    lockOf={asking.id}
+    lockOf={OWNER_ID}
     submit={(pin) => switchProfile(asking!.id, pin)}
     onclose={() => {
       asking = null;

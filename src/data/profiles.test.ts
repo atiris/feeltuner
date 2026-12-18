@@ -7,6 +7,7 @@ import { getSetting, moodKey, openDb, type Db } from './db';
 import type { Mood } from '../domain/entry';
 import { listEntries, listEvents, saveEntry, saveEvent, setEntryDeleted } from './entries';
 import {
+  addChild,
   checkPin,
   clearPin,
   enterProfile,
@@ -16,6 +17,7 @@ import {
   saveProfile,
   setActiveProfile,
   setPin,
+  setWriter,
   startGuest,
 } from './profiles';
 
@@ -90,7 +92,7 @@ describe('guest mode', () => {
     await saveEntry(db, entry('secret', OWNER_ID), { hue: 25, valence: 0 });
     await setPin(db, OWNER_ID, '4321');
     const guest = await startGuest(db, 'Demo');
-    expect(guest.id).toBe(GUEST_ID);
+    expect(guest?.id).toBe(GUEST_ID);
     expect((await getActiveProfile(db)).id).toBe(GUEST_ID);
     expect((await listEntries(db, GUEST_ID)).length).toBeGreaterThan(3);
     expect((await listEntries(db, GUEST_ID)).some((e) => e.id === 'secret')).toBe(false);
@@ -107,12 +109,47 @@ describe('guest mode', () => {
     db.close();
   });
 
-  it('starts without any pin; switching to a profile without one needs none and still wipes', async () => {
+  it('never starts while the owner has no pin, and leaving to a child still asks the owner pin', async () => {
     const db = await openDb('t-guest-open');
-    await startGuest(db, 'Demo');
-    expect((await enterProfile(db, OWNER_ID, '')).ok).toBe(true);
+    expect(await startGuest(db, 'Demo')).toBeNull();
     expect((await getActiveProfile(db)).id).toBe(OWNER_ID);
+    await saveProfile(db, child);
+    await setPin(db, OWNER_ID, '4321');
+    await startGuest(db, 'Demo');
+    expect((await enterProfile(db, 'ema', '')).ok).toBe(false);
+    expect((await enterProfile(db, 'ema', '4321')).ok).toBe(true);
     expect(await listEntries(db, GUEST_ID)).toEqual([]);
+    db.close();
+  });
+});
+
+describe('owner and children', () => {
+  it('only the owner gets a pin; a child the parent writes for comes and goes freely', async () => {
+    const db = await openDb('t-household');
+    await saveProfile(db, child);
+    expect(await setPin(db, 'ema', '1234')).toBeNull();
+    expect(await addChild(db, 'Ela', 'child', 10)).toBeNull();
+    await setPin(db, OWNER_ID, '4321');
+    expect((await enterProfile(db, 'ema', '')).ok).toBe(true);
+    expect((await enterProfile(db, OWNER_ID, '')).ok).toBe(false);
+    expect((await enterProfile(db, OWNER_ID, '4321')).ok).toBe(true);
+    db.close();
+  });
+
+  it('a child who writes alone leaves only with the owner pin, and the owner pin sets who writes', async () => {
+    const db = await openDb('t-writer');
+    await setPin(db, OWNER_ID, '4321');
+    const ela = (await addChild(db, 'Ela', 'child', 10))!;
+    await saveProfile(db, child);
+    expect((await enterProfile(db, ela.id, '')).ok).toBe(true);
+    expect((await enterProfile(db, 'ema', '')).ok).toBe(false);
+    expect((await enterProfile(db, 'ema', '4321')).ok).toBe(true);
+    expect((await setWriter(db, ela.id, 'parent', '0000')).ok).toBe(false);
+    expect((await setWriter(db, ela.id, 'parent', '4321')).ok).toBe(true);
+    await setWriter(db, ela.id, 'child', '4321');
+    // Removing the owner's PIN hands every child back to a parent writing.
+    await clearPin(db, OWNER_ID, '4321');
+    expect((await getProfile(db, ela.id))?.writer).toBe('parent');
     db.close();
   });
 });

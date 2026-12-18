@@ -9,7 +9,7 @@
   import { t } from './i18n.svelte';
   import { dock } from './dock-state.svelte';
   import { closeFirstRun } from './first-run.svelte';
-  import { addProfile, chooseKids, initProfiles, renameProfile, switchProfile } from './profile-state.svelte';
+  import { addChild, chooseKids, initProfiles, renameProfile, switchProfile } from './profile-state.svelte';
   import { ai, enableAi, initAi } from './ai-state.svelte';
   import { currentLang } from './i18n.svelte';
   import { session } from './session.svelte';
@@ -67,8 +67,8 @@
     try {
       if (kid && called) {
         // A named child gets a profile of their own; the profile in use keeps its mode.
-        const child = await addProfile(called, 'child', 120);
-        await switchProfile(child.id);
+        const child = await addChild(called, 'parent', 120);
+        if (child) await switchProfile(child.id);
       } else {
         if (kid !== dock.kids) await chooseKids(kid);
         if (called) await renameProfile(session.profile.id, called);

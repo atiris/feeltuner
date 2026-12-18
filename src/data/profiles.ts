@@ -5,6 +5,8 @@ import {
   demoData,
   isValidPin,
   lockoutMs,
+  switchNeedsOwnerPin,
+  type ChildWriter,
   type PinRecord,
   type Profile,
 } from '../domain/profile';
@@ -86,14 +88,20 @@ interface LockState {
 }
 
 /**
- * Stores a profile's new PIN (or none) in one transaction with where its private key goes: a
+ * Stores the owner's new PIN (or none) in one transaction with where its private key goes: a
  * PIN wraps it (`next`), no PIN keeps it on the device. No record is re-encrypted. A key held
- * for the profile follows to the new PIN.
+ * for the owner follows to the new PIN.
  */
 async function changePin(db: Db, profile: Profile, next: PinRecord | null, key: CryptoKey): Promise<void> {
   const { pin: _pin, ...rest } = profile;
   const tx = db.transaction(['profiles', 'settings', 'keys'], 'readwrite');
   await tx.objectStore('profiles').put(next ? { ...rest, pin: next } : rest);
+  // Without the owner's PIN nothing keeps a child in their profile: every child goes back to a parent writing.
+  if (!next) {
+    for (const p of await tx.objectStore('profiles').getAll()) {
+      if (p.kind === 'child' && p.writer === 'child') await tx.objectStore('profiles').put({ ...p, writer: 'parent' });
+    }
+  }
   await tx.objectStore('settings').delete(lockKey(profile.id));
   const { private: _old, ...kept } = (await tx.objectStore('keys').get(profile.id)) ?? { profileId: profile.id };
   await tx.objectStore('keys').put(next ? kept : { ...kept, private: key });
@@ -105,12 +113,12 @@ async function changePin(db: Db, profile: Profile, next: PinRecord | null, key: 
 }
 
 /**
- * Sets a PIN; a profile that has one must pass it as `oldPin`. Returns the private key
- * (the caller holds it when the profile is in use), or null when refused.
+ * Sets a PIN; only the owner has one, and an owner who has one must pass it as `oldPin`.
+ * Returns the private key (the caller holds it when the profile is in use), or null when refused.
  */
 export async function setPin(db: Db, id: string, pin: string, oldPin?: string): Promise<ProfileKey | null> {
   const profile = await getProfile(db, id);
-  if (!profile || !isValidPin(pin)) return null;
+  if (profile?.id !== OWNER_ID || !isValidPin(pin)) return null;
   if (profile.pin && (oldPin === undefined || !(await pinMatches(profile.pin, oldPin)))) return null;
   const { key } = profile.pin && oldPin !== undefined ? await deriveKey(oldPin, profile.pin) : { key: await looseKey(db, id) };
   const next = await hashPin(pin, key);
@@ -159,14 +167,22 @@ export async function unlockProfile(db: Db, id: string, pin: string, now = Date.
   return check;
 }
 
+const refused: PinCheck = { ok: false, lockedUntil: 0, triesLeft: 0 };
+
 /**
- * Makes another profile the one in use once its PIN is right (none needed without one).
+ * Makes another profile the one in use, once the owner's PIN is right where the switch asks for
+ * it (`switchNeedsOwnerPin`; none while the owner has none). Entering the owner unlocks its key.
  * Leaving guest mode this way wipes everything the guest did. The guest is never a target.
  */
 export async function enterProfile(db: Db, id: string, pin: string, now = Date.now()): Promise<PinCheck> {
   const target = await getProfile(db, id);
-  if (!target || target.kind === 'guest') return { ok: false, lockedUntil: 0, triesLeft: 0 };
-  const check = await unlockProfile(db, id, pin, now);
+  if (!target || target.kind === 'guest') return refused;
+  const from = await getActiveProfile(db);
+  const check: PinCheck = !switchNeedsOwnerPin(from, target)
+    ? { ok: true }
+    : id === OWNER_ID
+      ? await unlockProfile(db, OWNER_ID, pin, now)
+      : await checkPin(db, OWNER_ID, pin, now);
   if (!check.ok) return check;
   // Leaving the guest switches and wipes in one transaction, so no guest data outlives the switch.
   if ((await getSetting<string>(db, ACTIVE)) === GUEST_ID) await wipeProfile(db, GUEST_ID, id);
@@ -175,10 +191,11 @@ export async function enterProfile(db: Db, id: string, pin: string, now = Date.n
 }
 
 /**
- * Starts guest mode with fresh fictional data. Leaving it is a normal profile switch, so it
- * keeps the guest out only of profiles that have a PIN; the start sheet says so first.
+ * Starts guest mode with fresh fictional data; only an owner with a PIN can, since only that PIN
+ * ends it. Null when the owner has none.
  */
-export async function startGuest(db: Db, eventTitle: string, now = Date.now()): Promise<Profile> {
+export async function startGuest(db: Db, eventTitle: string, now = Date.now()): Promise<Profile | null> {
+  if (!(await getProfile(db, OWNER_ID))?.pin) return null;
   await wipeProfile(db, GUEST_ID);
   const guest: Profile = { id: GUEST_ID, name: '', kind: 'guest', hue: 40, level: 'full', createdAt: now };
   const { entries, events } = demoData(GUEST_ID, now, eventTitle);
@@ -192,4 +209,21 @@ export async function startGuest(db: Db, eventTitle: string, now = Date.now()): 
   await tx.objectStore('settings').put({ key: ACTIVE, value: GUEST_ID });
   await tx.done;
   return guest;
+}
+
+/** Adds a child; one who writes alone needs the owner's PIN to leave, so the owner must have one first (null otherwise). */
+export async function addChild(db: Db, name: string, writer: ChildWriter, hue: number, now = Date.now()): Promise<Profile | null> {
+  if (writer === 'child' && !(await getProfile(db, OWNER_ID))?.pin) return null;
+  const child: Profile = { id: crypto.randomUUID(), name: name.trim(), kind: 'child', hue, level: 'core', writer, createdAt: now };
+  await saveProfile(db, child);
+  return child;
+}
+
+/** Changes who writes a child's entries once the owner's PIN is right; `child` needs an owner with a PIN. */
+export async function setWriter(db: Db, id: string, writer: ChildWriter, ownerPin: string, now = Date.now()): Promise<PinCheck> {
+  const child = await getProfile(db, id);
+  if (child?.kind !== 'child' || (writer === 'child' && !(await getProfile(db, OWNER_ID))?.pin)) return refused;
+  const check = await checkPin(db, OWNER_ID, ownerPin, now);
+  if (check.ok) await saveProfile(db, { ...child, writer });
+  return check;
 }

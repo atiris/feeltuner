@@ -71,7 +71,7 @@ describe('private records', () => {
   it('skips tampered records, keeps profiles apart and wipes', async () => {
     const db = await openDb('t-private-wipe');
     await saveProfile(db, owner);
-    await saveProfile(db, { ...owner, id: 'other', kind: 'adult' });
+    await saveProfile(db, { ...owner, id: 'other', kind: 'child' });
     await setPin(db, OWNER_ID, '1234');
     await unlockProfile(db, OWNER_ID, '1234');
     await saveIntimate(db, OWNER_ID, intimateEntry('a', 1, { desire: 2 }));

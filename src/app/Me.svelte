@@ -36,7 +36,8 @@
   import NamePill from './NamePill.svelte';
   import PinPad from './PinPad.svelte';
   import Sheet from './Sheet.svelte';
-  import { changePin, choosePin, removePin, type Pad } from './pin-flows';
+  import { changePin, choosePin, removePin, writerPad, type Pad } from './pin-flows';
+  import WriterChoice from './WriterChoice.svelte';
   import { settingsHref } from './routes';
   import { dayAreasOf, offeredDayAreas } from '../domain/day';
   import { categoryOn, listedCategories } from '../domain/questions';
@@ -66,7 +67,7 @@
 
   /** The families' hues offered for the profile drop; mixed is no colour. */
 
-  /** A child profile's own session sets neither its mode nor its PIN: a parent does, from their profile. */
+  /** A child's own session sets neither its mode nor a PIN (only the owner has one); who writes changes behind the owner's PIN. */
   const child = $derived(session.profile.kind === 'child');
 
   // The name pill confirms only a changed name no other profile has.
@@ -245,6 +246,16 @@
           {/each}
         </div>
       {/if}
+    </section>
+  {:else}
+    <section class="glass-card" data-testid="me-writer">
+      <WriterChoice
+        writer={session.profile.writer ?? 'parent'}
+        onpick={(w) => {
+          if (w !== (session.profile.writer ?? 'parent')) pad = writerPad(session.profile.id, w);
+        }}
+      />
+      <p class="hint">{t('profiles.writer.hint')}</p>
     </section>
   {/if}
 

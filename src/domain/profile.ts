@@ -6,7 +6,10 @@ import type { ValueId } from './compass';
 import type { DesiredState } from './desired';
 import { cutText } from './entry';
 
-export type ProfileKind = 'owner' | 'adult' | 'child' | 'guest';
+/** One adult owns the device; children and a guest borrow it. */
+export type ProfileKind = 'owner' | 'child' | 'guest';
+/** Who writes a child's entries: the child alone, or a parent for the child. */
+export type ChildWriter = 'child' | 'parent';
 /** `core` shows the small kid-friendly set of feelings, `full` the whole model. */
 export type ProfileLevel = 'core' | 'full';
 
@@ -68,7 +71,10 @@ export interface Profile {
   hue: number;
   level: ProfileLevel;
   language?: 'auto' | 'en' | 'sk';
+  /** Only the owner ever has a PIN. */
   pin?: PinRecord;
+  /** A child's writer; `parent` when unset. Leaving a profile the child writes asks the owner's PIN. */
+  writer?: ChildWriter;
   /** Auto-lock delay of a profile with a PIN; `DEFAULT_LOCK_MINUTES` when unset. */
   lockMinutes?: LockMinutes;
   /** Share level new entries start with; private when unset. */
@@ -110,6 +116,14 @@ export function lockoutMs(fails: number): number {
   if (fails < FREE_TRIES) return 0;
   return Math.min(LOCK_MAX_MS, LOCK_BASE_MS * 2 ** (fails - FREE_TRIES));
 }
+
+/**
+ * Whether switching `from` one profile `to` another asks for the owner's PIN (when the owner has
+ * one): entering the owner, leaving the guest, and leaving a child who writes alone. Entering a
+ * child and leaving a child a parent writes for need none.
+ */
+export const switchNeedsOwnerPin = (from: Pick<Profile, 'id' | 'kind' | 'writer'>, to: Pick<Profile, 'id'>): boolean =>
+  from.id !== to.id && (to.id === OWNER_ID || from.kind === 'guest' || (from.kind === 'child' && from.writer === 'child'));
 
 /** Kid mode: a child profile always, any other profile when its level is `core`. */
 export const isKidMode = (p: Pick<Profile, 'kind' | 'level'>): boolean => p.kind === 'child' || p.level === 'core';

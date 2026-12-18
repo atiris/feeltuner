@@ -8,14 +8,14 @@ import { getDb } from '../data/db';
 import { getProfile } from '../data/profiles';
 import { OWNER_ID } from '../domain/profile';
 import { dock } from './dock-state.svelte';
-import { addProfile, initProfiles, switchProfile } from './profile-state.svelte';
+import { addChild, initProfiles, switchProfile } from './profile-state.svelte';
 import { session } from './session.svelte';
 
 describe('a mode belongs to its own profile', () => {
   it('adding a child and visiting them leaves my adult mode as it was', async () => {
     await initProfiles();
     expect(dock.kids).toBe(false);
-    const mia = await addProfile('Mia', 'child', 120);
+    const mia = (await addChild('Mia', 'parent', 120))!;
     expect(session.profile.id).toBe(OWNER_ID);
     expect(dock.kids).toBe(false);
     await switchProfile(mia.id);

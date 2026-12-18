@@ -3,7 +3,21 @@ import { latestMood } from '../data/entries';
 import * as store from '../data/profiles';
 import { cleanValues, type ValueId } from '../domain/compass';
 import { LOAD_AREAS, dayAreasOf, type DayArea } from '../domain/day';
-import { GUEST_ID, OPT_IN_FEATURES, OWNER_ID, hasFeature, cleanNeedLines, isKidMode, nameTaken, type Feature, type LockMinutes, type NeedCircle, type Profile } from '../domain/profile';
+import {
+  GUEST_ID,
+  OPT_IN_FEATURES,
+  OWNER_ID,
+  hasFeature,
+  cleanNeedLines,
+  isKidMode,
+  nameTaken,
+  switchNeedsOwnerPin,
+  type ChildWriter,
+  type Feature,
+  type LockMinutes,
+  type NeedCircle,
+  type Profile,
+} from '../domain/profile';
 import type { ShareLevel } from '../domain/share';
 import { cleanOwnTags } from '../domain/sources';
 import { cleanQuestionSwitches } from '../domain/questions';
@@ -129,9 +143,10 @@ export async function pinLock(id: string): Promise<number> {
   return store.pinLockedUntil(await getDb(), id);
 }
 
-export const needsPin =(id: string): boolean => roster.profiles.some((p) => p.id === id && p.pin);
+/** Whether switching from the profile in use to `target` asks for the owner's PIN (`switchNeedsOwnerPin`). */
+export const switchAsksPin = (target: Profile): boolean => ownerHasPin() && switchNeedsOwnerPin(session.profile, target);
 
-/** Switches profile; a PIN-protected target asks for its PIN. Switching away from a guest ends guest mode. */
+/** Switches profile, with the owner's PIN where the switch asks for it. Switching away from a guest ends guest mode. */
 export async function switchProfile(id: string, pin = ''): Promise<store.PinCheck> {
   const db = await getDb();
   const check = await store.enterProfile(db, id, pin);
@@ -139,18 +154,19 @@ export async function switchProfile(id: string, pin = ''): Promise<store.PinChec
   return check;
 }
 
-export async function addProfile(name: string, kind: 'adult' | 'child', hue: number): Promise<Profile> {
-  const profile: Profile = {
-    id: crypto.randomUUID(),
-    name: name.trim(),
-    kind,
-    hue,
-    level: kind === 'child' ? 'core' : 'full',
-    createdAt: Date.now(),
-  };
-  await store.saveProfile(await getDb(), profile);
+/** Adds a child; null when the child would write alone and the owner has no PIN yet. */
+export async function addChild(name: string, writer: ChildWriter, hue: number): Promise<Profile | null> {
+  const child = await store.addChild(await getDb(), name, writer, hue);
   await refresh();
-  return profile;
+  return child;
+}
+
+/** Changes who writes a child's entries, with the owner's PIN. */
+export async function setWriter(id: string, writer: ChildWriter, ownerPin: string): Promise<store.PinCheck> {
+  const check = await store.setWriter(await getDb(), id, writer, ownerPin);
+  await refresh();
+  await reloadActive(id);
+  return check;
 }
 
 /** Renames a profile; an empty name or one another profile has is refused. */
@@ -204,7 +220,9 @@ export const chooseLockMinutes = (minutes: LockMinutes): Promise<void> => patchA
 
 export const ownerHasPin = (): boolean => roster.profiles.some((p) => p.id === OWNER_ID && p.pin);
 
-/** Starts guest mode; it ends with a normal profile switch. */
-export async function enterGuest(): Promise<void> {
-  await activate(await store.startGuest(await getDb(), t('guest.demoEvent')));
+/** Starts guest mode; only the owner's PIN ends it, so it needs one (false without). */
+export async function enterGuest(): Promise<boolean> {
+  const guest = await store.startGuest(await getDb(), t('guest.demoEvent'));
+  if (guest) await activate(guest);
+  return guest !== null;
 }

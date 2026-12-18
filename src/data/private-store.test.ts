@@ -15,11 +15,13 @@ describe('private store crypto', () => {
   it('round-trips with a fresh nonce per seal and never opens under another PIN record', async () => {
     const db = await openDb('t-private-crypto');
     await saveProfile(db, owner);
-    await saveProfile(db, { ...owner, id: 'other', kind: 'adult' });
     await setPin(db, OWNER_ID, '1234');
-    await setPin(db, 'other', '1234');
+    // Only the owner has a PIN: the other PIN record is another device's owner.
+    const elsewhere = await openDb('t-private-crypto-other');
+    await setPin(elsewhere, OWNER_ID, '1234');
     const mine = (await db.get('profiles', OWNER_ID))!.pin!;
-    const theirs = (await db.get('profiles', 'other'))!.pin!;
+    const theirs = (await elsewhere.get('profiles', OWNER_ID))!.pin!;
+    elsewhere.close();
     expect(mine.keySalt).not.toBe(mine.salt);
 
     holdKey(OWNER_ID, await deriveKey('1234', mine));

@@ -235,9 +235,11 @@ function featureList(key: 'on' | 'off', raw: unknown, fits: (f: Feature) => bool
 
 function cleanProfile(raw: unknown): Profile | null {
   if (!isObject(raw) || !str(raw.id) || !str(raw.name) || !num(raw.hue) || !num(raw.createdAt) || raw.id === GUEST_ID) return null;
-  const kind = (['owner', 'adult', 'child'] as const).find((k) => k === raw.kind);
+  const kind = (['owner', 'child'] as const).find((k) => k === raw.kind);
   if (!kind || (kind === 'owner') !== (raw.id === OWNER_ID)) return null;
+  // Only the owner has a PIN; a child carries who writes for them.
   const pin =
+    kind === 'owner' &&
     isObject(raw.pin) &&
     isB64(raw.pin.salt) &&
     isB64(raw.pin.hash) &&
@@ -255,6 +257,7 @@ function cleanProfile(raw: unknown): Profile | null {
     level: raw.level === 'core' ? 'core' : 'full',
     ...(raw.language === 'auto' || raw.language === 'en' || raw.language === 'sk' ? { language: raw.language } : {}),
     ...(pin ? { pin } : {}),
+    ...(kind === 'child' && (raw.writer === 'child' || raw.writer === 'parent') ? { writer: raw.writer } : {}),
     ...(pin && isLockMinutes(raw.lockMinutes) ? { lockMinutes: raw.lockMinutes } : {}),
     ...(isShareLevel(raw.shareDefault) ? { shareDefault: raw.shareDefault } : {}),
     ...featureList('off', raw.off, (f) => !OPT_IN_FEATURES.includes(f)),

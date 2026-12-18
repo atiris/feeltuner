@@ -7,7 +7,7 @@ import type { KeyRecord, Vaulted } from './vault';
 import type { TokenRecord } from '../storage/oauth';
 
 export const DB_NAME = 'feeltuner';
-export const DB_VERSION = 20;
+export const DB_VERSION = 21;
 
 export interface SettingRecord {
   key: string;

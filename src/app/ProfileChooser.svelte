@@ -6,10 +6,12 @@
   import { featureOn } from './profile-state.svelte';
   import { dock } from './dock-state.svelte';
   import { routeHref } from './routes';
-  import { isGuest } from './session.svelte';
+  import { isGuest, session } from './session.svelte';
+  import { OWNER_ID } from '../domain/profile';
 
   /** The people on the device. Nothing here changes the profile in use: its mode lives on its own profile page. */
-  const family = $derived(!dock.kids && !isGuest() && featureOn('family'));
+  // Only the owner adds a child or lends the device to a guest.
+  const family = $derived(session.profile.id === OWNER_ID && !dock.kids && featureOn('family'));
   let sheet = $state<'add' | 'guest' | null>(null);
   const close = (): void => {
     sheet = null;

@@ -1,16 +1,17 @@
 <script lang="ts">
-  import { OWNER_ID, nameTaken, type Profile } from '../domain/profile';
+  import { nameTaken, type Profile } from '../domain/profile';
   import { t } from './i18n.svelte';
   import GlassBead from './GlassBead.svelte';
   import KidLog from './KidLog.svelte';
   import NamePill from './NamePill.svelte';
   import PinPad from './PinPad.svelte';
   import Sheet from './Sheet.svelte';
-  import { changePin, choosePin, removePin, type Pad } from './pin-flows';
+  import { writerPad, type Pad } from './pin-flows';
+  import WriterChoice from './WriterChoice.svelte';
   import { ownerHasPin, removeProfile, renameProfile, roster } from './profile-state.svelte';
   import { session } from './session.svelte';
 
-  /** The other people on the device, one row each; a row's bead opens that person's sheet (name, PIN, log for, remove). */
+  /** The owner's children on the device, one row each; a row's bead opens that child's sheet (name, log for, who writes, remove). */
   const others = $derived(roster.profiles.filter((p) => p.id !== session.profile.id));
 
   let open = $state<Profile | null>(null);
@@ -45,7 +46,7 @@
           <span class="drop" style:--hue={p.hue} aria-hidden="true"></span>
           <span class="who">
             <span class="name">{p.name}</span>
-            <span class="hint">{[p.kind === 'child' ? t('profiles.child.tag') : '', p.pin ? t('profiles.pinOn') : ''].filter(Boolean).join(' · ')}</span>
+            {#if p.kind === 'child'}<span class="hint">{t('profiles.child.tag')}</span>{/if}
           </span>
           <GlassBead small label={`${t('me.person.edit')}: ${p.name}`} data-role="person-open" onclick={() => show(p)}>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
@@ -68,16 +69,18 @@
         {#if person.kind === 'child'}
           <button type="button" class="btn" onclick={() => then(() => (logFor = person))}>{t('profiles.logFor').replace('{name}', person.name)}</button>
         {/if}
-        {#if person.pin}
-          <button type="button" class="btn" onclick={() => then(() => (pad = changePin(person, (next) => (pad = next))))}>{t('profiles.pinChange')}</button>
-          <button type="button" class="btn" onclick={() => then(() => (pad = removePin(person)))}>{t('profiles.pinClear')}</button>
-        {:else}
-          <button type="button" class="btn" onclick={() => then(() => (pad = choosePin(person)))}>{t('profiles.pinSet')}</button>
-        {/if}
       </div>
-      {#if person.id === OWNER_ID}
-        <!-- the owner is never removed -->
-      {:else if removing}
+      {#if person.kind === 'child'}
+        <div>
+          <WriterChoice
+            writer={person.writer ?? 'parent'}
+            onpick={(w) => {
+              if (w !== (person.writer ?? 'parent')) then(() => (pad = writerPad(person.id, w)));
+            }}
+          />
+        </div>
+      {/if}
+      {#if removing}
         <p class="hint">{t('profiles.removeConfirm').replace('{name}', person.name)}</p>
         <div class="actions">
           <button type="button" class="btn" onclick={() => then(() => void removeProfile(person.id))}>{t('profiles.removeYes')}</button>

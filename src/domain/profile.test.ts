@@ -18,7 +18,7 @@ describe('pin rules', () => {
 describe('kid mode', () => {
   it('follows the kind child or the core level', () => {
     expect(isKidMode({ kind: 'child', level: 'full' })).toBe(true);
-    expect(isKidMode({ kind: 'adult', level: 'core' })).toBe(true);
+    expect(isKidMode({ kind: 'owner', level: 'core' })).toBe(true);
     expect(isKidMode({ kind: 'owner', level: 'full' })).toBe(false);
   });
 });

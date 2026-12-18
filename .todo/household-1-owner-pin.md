@@ -34,11 +34,26 @@ children and lends the device to a guest, and only the owner's PIN ends either.
   owner's backup); `help` article "Profiles, PIN and guest" in en+sk to match.
 
 ### Step 1 - Kinds, owner PIN, writer, guest exit [opus]
-- [ ] Domain + data: kinds, `writer`, DB version bump, owner-only PIN guards.
-- [ ] UI: AddPerson child-only with the writer toggle, chooser, Me page PIN rows,
-      GuestStart, PIN on leaving guest and `writer: child` profiles (ProfileList, menu
-      "Ukončiť hosťa", lock screen switch).
-- [ ] Backup covers children; specs and help en+sk; i18n keys removed with their users.
+- [x] Domain + data: kinds, `writer`, DB version bump, owner-only PIN guards.
+      Decisions: the rule is one pure `switchNeedsOwnerPin(from, to)` (entering the owner,
+      leaving the guest, leaving a `writer: child` child), enforced in `enterProfile`
+      (data), so every UI path (ProfileList in chooser, lock-screen switcher, menu) obeys
+      it. `startGuest` returns null and `addChild(…, 'child')` / `setWriter(…, 'child')`
+      refuse while the owner has no PIN. Clearing the owner PIN sets every `writer: child`
+      back to `parent` in the same transaction (invariant: a child-written profile implies
+      an owner PIN). FirstRun's named child is `writer: parent`.
+- [x] UI (code; browser check in the Playwright bullet): AddPerson child-only (new
+      `WriterChoice.svelte`, toggle before the name pill whose bead confirms), chooser
+      add/guest only for the owner (`family` default on, gate kept), Me PIN card stays
+      owner-only, child's Me page gets the writer toggle behind `writerPad` (owner PIN, or
+      choose one first), owner's child sheet (HouseholdPeople) lost the PIN buttons and
+      got the same toggle, GuestStart rewritten, ProfileList asks the owner PIN via
+      `switchAsksPin`.
+- [ ] Backup covers children (done: `collectBackup` exports every non-guest profile;
+      `cleanProfile` takes kinds owner/child, a PIN only for the owner, `writer` for a
+      child); i18n done (guest.warn/ownOpen/othersOpen/severalOpen/addPin removed;
+      guest.pinEnds, profiles.writer* added; guest.ends reworded). Open: specs and help
+      en+sk.
 - [ ] Second view (AGENTS.md, PIN and guest isolation): review subagent on Sonnet over
       the diff, fix the confirmed findings.
 - [ ] Playwright MCP 390x844 then 1440x900: owner sets PIN, adds a child (child writes),
