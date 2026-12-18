@@ -32,7 +32,7 @@ taps), `src/app/composer-geometry*.ts` if present, `src/app/FinderDrops.svelte`,
       path); the second tap pours it as on home (the same `onpour` as fd-03, then fd-04's
       group steps) instead of opening the composer. The composer's `SearchPanel` results
       follow the composer's taps.
-- [ ] Checks: `npm run check`, `npx vitest run src/domain/composer.test.ts src/domain/drill.test.ts`,
+- [x] Checks: `npm run check`, `npx vitest run src/domain/composer.test.ts src/domain/drill.test.ts`,
       `git diff --check`, `npx playwright test e2e/composer.spec.ts e2e/composer-search.spec.ts
       e2e/filter-search.spec.ts`.
 
