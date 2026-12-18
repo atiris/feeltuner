@@ -147,6 +147,14 @@ html::-webkit-scrollbar {
   display: none;
 }
 
+/* An inner scroll area with its own ScrollThumb (target) hides the native bar the same way. */
+[data-own-thumb] {
+  scrollbar-width: none;
+}
+[data-own-thumb]::-webkit-scrollbar {
+  display: none;
+}
+
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;

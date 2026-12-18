@@ -142,3 +142,33 @@ test('the profile page keeps a feature switched off hidden', async ({ page }) =>
   await page.goto('/#/settings');
   await expect(page.getByTestId('fold-share')).toHaveCount(1);
 });
+
+test('the scroll thumb stays between the header and the footer band', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/#/settings');
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  const thumb = page.getByTestId('scroll-thumb').locator('.thumb');
+  await expect(thumb).toBeVisible();
+  const [t, head, foot] = await Promise.all([
+    thumb.boundingBox(),
+    page.locator('[data-frame="head"]').boundingBox(),
+    page.locator('[data-frame="foot"]').boundingBox(),
+  ]);
+  expect(t!.y).toBeGreaterThanOrEqual(head!.y + head!.height - 1);
+  expect(t!.y + t!.height).toBeLessThanOrEqual(foot!.y + 1);
+});
+
+test('the menu drawer has its own thumb inside its bounds and no native bar', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 360 });
+  await page.goto('/#/settings');
+  await page.getByRole('button', { name: 'Menu', exact: true }).click();
+  const drawer = page.getByTestId('menu-drawer');
+  await expect(drawer).toBeVisible();
+  await drawer.evaluate((el) => el.scrollTo(0, el.scrollHeight));
+  const thumb = page.getByTestId('scroll-thumb').last().locator('.thumb');
+  await expect(thumb).toBeVisible();
+  const [t, d] = await Promise.all([thumb.boundingBox(), drawer.boundingBox()]);
+  expect(t!.y).toBeGreaterThanOrEqual(d!.y);
+  expect(t!.y + t!.height).toBeLessThanOrEqual(d!.y + d!.height);
+  expect(await drawer.evaluate((el: HTMLElement) => el.offsetWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+});

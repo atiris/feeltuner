@@ -3,6 +3,7 @@
   import { orderChoices, type ChoiceOption } from './choice-order';
   import { currentLang, t } from './i18n.svelte';
   import GlassBead from './GlassBead.svelte';
+  import ScrollThumb from './ScrollThumb.svelte';
 
   /**
    * The one choice from many (`.specify/design-rules.md`, Choice panel): a trigger pill and
@@ -194,7 +195,7 @@
             </button>
           {/if}
         </div>
-        <ul id="choice-list" class="list" role="listbox" aria-label={label} aria-multiselectable={multiple} bind:this={list}>
+        <ul id="choice-list" class="list" role="listbox" aria-label={label} aria-multiselectable={multiple} bind:this={list} data-own-thumb>
           {#if rows.preferred.length}
             <li role="presentation" class="caps">{t('choice.preferred')}</li>
           {/if}
@@ -234,6 +235,7 @@
             <li role="presentation" class="empty">{t('choice.empty')}</li>
           {/each}
         </ul>
+        {#if list}<ScrollThumb target={list} />{/if}
         {#if secondary}
           <button type="button" class="secondary" onclick={() => { close(); secondary.onclick(); }}>{secondary.label}</button>
         {/if}

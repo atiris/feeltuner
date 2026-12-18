@@ -6,6 +6,7 @@
   import { t, type MessageKey } from './i18n.svelte';
   import { dock } from './dock-state.svelte';
   import GlassBead from './GlassBead.svelte';
+  import ScrollThumb from './ScrollThumb.svelte';
   import { installedNow } from './install.svelte';
   import { news } from './people-news.svelte';
   import { boundaryUi } from './boundary-state.svelte';
@@ -225,6 +226,7 @@
   data-testid="menu-drawer"
   tabindex="-1"
   bind:this={panel}
+  data-own-thumb
   style:translate="{shift}px 0"
   transition:stretch
   onkeydown={keys}
@@ -281,6 +283,7 @@
     {/each}
   </nav>
 </div>
+{#if panel}<ScrollThumb target={panel} />{/if}
 
 <style>
   .scrim {
@@ -301,7 +304,6 @@
     flex-direction: column;
     overflow-y: auto;
     overscroll-behavior: contain;
-    scrollbar-width: thin;
     touch-action: pan-y;
     padding: calc(var(--safe-top) + 0.9rem) calc(var(--safe-right) + 0.9rem) calc(var(--safe-bottom) + 1.5rem) 1.1rem;
     border-left: 1px solid rgb(255 255 255 / 0.22);

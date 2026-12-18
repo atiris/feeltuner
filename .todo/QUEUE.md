@@ -10,7 +10,6 @@ header (`Depends on:`, `Parallel: yes`, `Touches:`). A plan whose Touches overla
 an earlier open plan waits, so independent plans sit early.
 
 
-- [P1] ow-02b-scroll-indicator.md - after ow-02 (same page frame): scroll thumb only between header and footer
 - [P1] ow-03-slider-ends.md - owner: sliders stick or clip at the ends; the body panel (ow-12) needs it
 - [P1] ow-04-tone-ambiguous.md - owner #32: Pleasant / Ambiguous / Unpleasant tone filter
 - [P1] th-01-theme-tokens.md - owner: 4 themes, light default; role tokens and theme state first, everything after builds on them

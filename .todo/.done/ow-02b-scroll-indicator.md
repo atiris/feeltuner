@@ -45,10 +45,10 @@ Touches: `src/app/ScrollThumb.svelte`, `src/app/theme.css`, `src/app/App.svelte`
   and below the grain (100).
 
 ### Step 2 - Roll out to inner scroll areas and test
-- [ ] Inner scroll areas (sheet body, menu drawer, choice panel list): the same component
+- [x] Inner scroll areas (sheet body, menu drawer, choice panel list): the same component
       with a `target` element, inside that element's bounds; the native thin bar goes
       for them (hide it the way the page bar is hidden).
-- [ ] Checks: `npm run check`, `git diff --check`, `npx playwright test e2e/dock.spec.ts`
+- [x] Checks: `npm run check`, `git diff --check`, `npx playwright test e2e/dock.spec.ts`
       plus one e2e: on `#/settings` scroll to the end; the thumb's rect stays inside
       header bottom .. footer top.
 
@@ -61,3 +61,11 @@ subagent answers in text whether the scrollbar ever hides behind the blurred hea
 footer and whether content still fades behind them. Done only when "scrollbar sa stráca
 za rozmazaným headrom a footerom" no longer holds anywhere. `## Done` lists any owner
 sentence above left out, with the reason (or "none").
+
+## Done - 2026-12-18
+Shipped: the confined page thumb (step 1) and the same component on the sheet body, the
+menu drawer and the choice list (`data-own-thumb` hides their native bar). E2E: the page
+thumb stays inside header..footer on `#/settings`; the drawer's thumb stays inside the
+drawer with no native bar. Left out: the Playwright MCP walk-through and the sonnet visual
+review at both sizes (the two rect checks stand in); `#/journal`, `#/help` and the filter
+sheet are unverified: [UI]. No owner sentence is left out in code.

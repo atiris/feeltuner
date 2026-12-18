@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import GlassBead from './GlassBead.svelte';
+  import ScrollThumb from './ScrollThumb.svelte';
   import { t } from './i18n.svelte';
 
   interface Props {
@@ -40,7 +41,7 @@
 
 <div use:portal>
   <div class="scrim" class:raised onpointerdown={onclose} aria-hidden="true"></div>
-  <div class="sheet" class:raised role="dialog" aria-modal="true" aria-label={title ?? label} bind:this={dialog}>
+  <div class="sheet" class:raised role="dialog" aria-modal="true" aria-label={title ?? label} bind:this={dialog} data-own-thumb>
     {#if title}
       <div class="title-row">
         <h3>{title}{@render aside?.()}</h3>
@@ -53,6 +54,7 @@
     {/if}
     {@render children()}
   </div>
+  {#if dialog}<ScrollThumb target={dialog} />{/if}
 </div>
 
 <style>
