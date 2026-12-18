@@ -57,3 +57,10 @@ opens its record, back returns home, the Games bead opens its menu and the cards
 clientWidth` / height check on the menu and its ancestors), child sees only its kinds.
 `e2e/dock.spec.ts`, `e2e/new-route.spec.ts`, `npm test`, `npm run e2e`, commit.
 `## Done` lists C09 C39.
+
+## Done - 2026-12-18
+Shipped C09 C39: Misty's bead menu and the Games bead (step 1). Finish: MCP pass dark 1440x900
+(six beads, no scroller anywhere up the ancestors), `npm test` green, full `npm run e2e` green
+except `relay.spec.ts:248` (already in the backlog, server-side pending registration).
+Also fixed the e2e helpers that still clicked the removed "Pour into Misty" button (rq-04 left
+them stale): they now tap the marked drop.

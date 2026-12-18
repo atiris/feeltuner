@@ -25,7 +25,7 @@ test('quick log, edit, undo a delete and pin an event', async ({ page }) => {
   const dialog = page.getByRole('dialog', { name: 'New entry' });
   await dialog.locator('[data-drop="concept:fear"]').click();
   await dialog.locator('[data-drop="concept:worry"]').click();
-  await page.getByRole('button', { name: 'Pour into Misty' }).click();
+  await dialog.locator('[data-role="marked"]').click();
   await dialog.locator('[data-role="confirm"]').click();
   await expect(dialog).toHaveCount(0);
 

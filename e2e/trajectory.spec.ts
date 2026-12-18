@@ -9,7 +9,7 @@ async function logSurprise(page: Page): Promise<void> {
   await page.getByTestId('misty-menu').getByRole('button', { name: 'Feelings' }).click();
   const dialog = page.getByRole('dialog', { name: 'New entry' });
   for (const drop of ['concept:in_between', 'concept:surprise']) await dialog.locator(`[data-drop="${drop}"]`).click();
-  await page.getByRole('button', { name: 'Pour into Misty' }).click();
+  await dialog.locator('[data-role="marked"]').click();
   await confirmEntry(dialog);
 }
 

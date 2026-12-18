@@ -12,10 +12,10 @@ test('the sandbox pours two feelings, shows their blend and saves nothing', asyn
 
   // Joy, then fear: two pours; no context drops in the sandbox.
   await dialog.locator('[data-drop="concept:joy"]').click();
-  await page.getByRole('button', { name: 'Pour into Misty' }).click();
+  await dialog.locator('[data-role="marked"]').click();
   await expect(dialog.locator('[data-drop="context:source"]')).toHaveCount(0);
   await dialog.locator('[data-drop="concept:fear"]').click();
-  await page.getByRole('button', { name: 'Pour into Misty' }).click();
+  await dialog.locator('[data-role="marked"]').click();
 
   // Confirm shows the meaning and the known blend instead of saving.
   await dialog.locator('[data-role="confirm"]').click();

@@ -57,7 +57,7 @@ export async function pourFeeling(page: Page, concept: keyof typeof FEELING_PATH
   await page.getByTestId('misty-menu').getByRole('button', { name: 'Feelings' }).click();
   const dialog = page.getByRole('dialog', { name: 'New entry' });
   for (const drop of FEELING_PATH[concept]!) await dialog.locator(`[data-drop="${drop}"]`).click();
-  await page.getByRole('button', { name: 'Pour into Misty' }).click();
+  await dialog.locator('[data-role="marked"]').click();
   return dialog;
 }
 
