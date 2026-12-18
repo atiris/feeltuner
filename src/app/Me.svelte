@@ -25,13 +25,13 @@
   import { DEFAULT_COMPASS_DAY, VALUES, VALUES_MAX, cleanValues, toggleValue, valuesMissing } from '../domain/compass';
   import { districtHistory } from '../domain/districts';
   import { ADULT_FEATURES, DEFAULT_LOCK_MINUTES, FEATURES, LOCK_MINUTES, NEED_CIRCLES, NEED_LINES_MAX, NEED_LINE_MAX, nameTaken, type Feature, type NeedCircle } from '../domain/profile';
-  import { FAMILIES, familyHue } from '../gfx/color';
   import { changeReminder } from './reminder';
   import { setSound } from './sound';
   import { conceptLabel } from './concept-label';
   import { openFirstRun } from './first-run.svelte';
   import { currentLang, t, type MessageKey } from './i18n.svelte';
   import LiquidToggle from './LiquidToggle.svelte';
+  import ColourMixer from './ColourMixer.svelte';
   import HouseholdPeople from './HouseholdPeople.svelte';
   import NamePill from './NamePill.svelte';
   import PinPad from './PinPad.svelte';
@@ -63,7 +63,6 @@
   import { addGroup, addPerson, groupName, loadPeople, movePerson, people, removeGroup, removePerson, renameGroup, renamePerson } from './people-list.svelte';
 
   /** The families' hues offered for the profile drop; mixed is no colour. */
-  const HUE_FAMILIES = FAMILIES.filter((f) => f !== 'mixed');
 
   /** A child profile's own session sets neither its mode nor its PIN: a parent does, from their profile. */
   const child = $derived(session.profile.kind === 'child');
@@ -408,20 +407,7 @@
 {/if}
 
 {#if colours}
-  <Sheet label={t('profiles.hue')} title={t('profiles.hue')} onclose={() => (colours = false)}>
-    <div class="swatches" role="group" aria-label={t('profiles.hue')} data-testid="profile-hues">
-      {#each HUE_FAMILIES as f (f)}
-        <button
-          type="button"
-          class="drop pick"
-          style:--hue={`var(--hue-${f})`}
-          aria-label={t(`family.${f}.name` as MessageKey)}
-          aria-pressed={Math.round(session.profile.hue) === Math.round(familyHue(f))}
-          onclick={() => void pickHue(familyHue(f))}
-        ></button>
-      {/each}
-    </div>
-  </Sheet>
+  <ColourMixer hue={session.profile.hue} onconfirm={(hue) => void pickHue(hue)} oncancel={() => (colours = false)} />
 {/if}
 {#if pad}
   {#key pad}
@@ -461,29 +447,6 @@
     height: 1.6rem;
     border-radius: 58% 42% 52% 48% / 50% 56% 44% 50%;
     background: radial-gradient(circle at 32% 26%, rgb(var(--glint) / 0.55), transparent 40%), hsl(var(--hue) 70% 62%);
-  }
-  .swatches {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--s-3);
-    padding: var(--s-2) 0 var(--s-4);
-  }
-  /* A feeling drop at 40 px with a 48 px hit area; the picked one wears the white ring. */
-  .drop.pick {
-    position: relative;
-    width: 40px;
-    height: 40px;
-    padding: 0;
-    border: 0;
-    cursor: pointer;
-  }
-  .drop.pick::after {
-    content: '';
-    position: absolute;
-    inset: -4px;
-  }
-  .drop.pick[aria-pressed='true'] {
-    box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--text);
   }
   .need {
     display: flex;

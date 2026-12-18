@@ -10,7 +10,6 @@ header (`Depends on:`, `Parallel: yes`, `Touches:`). A plan whose Touches overla
 an earlier open plan waits, so independent plans sit early.
 
 
-- [P3] rq-09-colour-mixer.md - after rq-08 (colour bead lives on Môj profil)
 - [P2] rq-10-records-one-design.md - one record frame and notes for every kind
 - [P2] rq-11-people-groups.md - people chips and needs
 - [P2] rq-12-finder-filter.md - finder + icon filter
