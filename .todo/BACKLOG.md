@@ -44,3 +44,4 @@ Search before adding; an entry is worked only when it is named.
 - [P3] Close the Buttons inventory in design-rules.md after ow-11..14 - write "done" with the kept exceptions once the body plans strike their lines (`.specify/design-rules.md` Buttons to the one glass)
 - [P3] Offline shell test is flaky - `e2e/smoke.spec.ts:6` fails now and then (heading missing after `setOffline` + reload) and passes on rerun; the service worker precache may not be ready yet
 - [P2] Devices of one account do not sync - the relay's /v1/sync change log (docs/server-api.md) is unused; only manual restore
+- [P3] Home news card lags a help call - `src/app/people-news.svelte.ts`: a help call from a paired person shows on the People page but the home card only appears after a second page reload (20-30 s), found by the live partner scenario
