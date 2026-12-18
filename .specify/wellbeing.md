@@ -22,7 +22,7 @@ time and everything is skippable, so the day record never becomes a form.
 
 ## Emotion vocabulary
 
-About 130-140 concepts instead of 59. The words and their grouping in the common
+About 190 concepts instead of 59. The words and their grouping in the common
 feelings wheel (Roberts' wheel, e.g. the Daylio emotion-wheel image) are a base: words
 and categories are free to use; the artwork and its exact arrangement are not copied.
 Our families stay (they are built on appraisal and drive the ring, districts and

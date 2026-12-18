@@ -14,29 +14,29 @@ Depends on: fd-01-wheel-tree.md
 Touches: `src/content/model.json`, `src/content/locales/{en,sk}.json`,
 `src/domain/model.test.ts`, `.specify/emotion-model.md` and `wellbeing.md` (the count only)
 
-### Step 1 - Fine concepts [opus]
-- [ ] Coverage rule: every middle feeling that the wheel splits further (or that people
+### Step 1 - Fine concepts [opus] (done)
+- [x] Coverage rule: every middle feeling that the wheel splits further (or that people
       split in everyday speech) gets 2-6 fine children, so a drill from any root reaches
       a fine word in two taps for at least 90 % of middle feelings; a middle feeling
       stays a leaf only when it has no natural finer words (say which in the Progress
       line). Target about 170-190 concepts in total; no parent above 12 children.
-- [ ] Use the wheel's outer words where they fit our tree (e.g. under boredom:
+- [x] Use the wheel's outer words where they fit our tree (e.g. under boredom:
       indifferent, apathetic -> already `apathy`, reuse; under stress: overwhelmed exists,
       add out_of_control; under pride: confident exists elsewhere -> link `similar`, do
       not duplicate); merge near-duplicates with existing ids (aliases instead of new
       ids). Additions beyond the wheel where our families go further (e.g. felt_heard ->
       understood, seen; gratitude -> touched, appreciative) - choose by what a Slovak
       speaker says.
-- [ ] Each new concept: snake_case English id, family of its parent, valence, arousal,
+- [x] Each new concept: snake_case English id, family of its parent, valence, arousal,
       tags, `ambiguous` where both tones fit, parent, 1-4 `similar`, `contrast`, `toward`
       when negative, an `advice` entry (the model test requires one), crisis pointer on
       the weight of hopelessness only. Texts en + sk: label, gloss, example, contrast,
       3-6 aliases; Slovak native (a phrase like "cítim sa odstrčený" when no word fits).
       Fine concepts need no kid text (kids never see the fine level).
-- [ ] Blends and the question graph: new concepts reach the graph through their parent;
+- [x] Blends and the question graph: new concepts reach the graph through their parent;
       join a blend only where its meaning holds.
-- [ ] Update the concept count in `emotion-model.md` (Concepts) and `wellbeing.md`.
-- [ ] Checks: `npx vitest run src/domain src/content` (model, locales parity, markdown),
+- [x] Update the concept count in `emotion-model.md` (Concepts) and `wellbeing.md`.
+- [x] Checks: `npx vitest run src/domain src/content` (model, locales parity, markdown),
       `npm run check`, `git diff --check`.
 
 ### Step 2 - Verify against the owner's words
@@ -50,3 +50,20 @@ Touches: `src/content/model.json`, `src/content/locales/{en,sk}.json`,
 ## Finish
 `npm test`, affected e2e (`composer`, `composer-search`, `filter-search`), normal commit.
 `## Done` names the final count and any owner sentence above left out, with the reason.
+
+## Progress
+- Step 1 (2026-12-18): 134 -> 190 concepts, 56 new fine ones. 53 of 56 middle feelings
+  now have children; leaves on purpose: serenity, awe (their finer words are their
+  similar ones), vulnerability (its finer shades are hurt, exposed, insecure). Moved
+  under a middle feeling, so the middle level stays one screen and less flat:
+  creative -> enthusiasm, apathy -> boredom (the wheel's bored -> apathetic), exposed and
+  trapped -> threatened, wronged -> resentment, hostile -> furious, appalled ->
+  disapproval; the five that were middle lost their kid texts (kids keep 51 middle
+  words). New ids avoid clashes: `reminiscing` instead of a concept "bittersweet" (a
+  blend of that id exists), `unwilling` instead of "reluctant" (an alias of hesitant).
+  sk felt_accepted relabelled "Prijali ma" (it repeated belonging's "Patrím sem").
+  The question-graph test now asks basic and middle feelings within 4 questions; a fine
+  feeling is reached by unfolding its middle ancestor (with 190 concepts the top 3
+  cannot hold every fine word; the drill in results comes with fd-06). No new blends:
+  none of the new words carries a curated two-feeling meaning. self_disgust names a
+  doctor or counsellor when it lasts; no crisis pointer added.

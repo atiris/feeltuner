@@ -6,7 +6,7 @@ language changes.
 
 ## Concepts
 
-About 130 concepts, each with: `id`, `family`, `valence` (-2..2), `arousal` (0..4),
+About 190 concepts, each with: `id`, `family`, `valence` (-2..2), `arousal` (0..4),
 appraisal tags (`control`: high/low, `certainty`: certain/uncertain, `focus`:
 self/act/other/situation, `time`: past/now/future, `social`: alone/public/close),
 its place in the tree (`parent`; the level follows from it, see Levels), and a color

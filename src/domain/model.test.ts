@@ -54,9 +54,10 @@ describe('emotion model', () => {
     expect(modelErrors(model)).toEqual([]);
   });
 
-  it('reaches every adult concept within 4 questions', () => {
+  it('reaches every basic and middle feeling within 4 adult questions', () => {
+    // A fine feeling is reached through its middle ancestor, by unfolding it.
     const hit = reachable(model, 'adult', 4);
-    expect(model.concepts.map((c) => c.id).filter((id) => !hit.has(id))).toEqual([]);
+    expect(model.concepts.filter((c) => tierOf(c.id, 'adult') !== 'fine' && !hit.has(c.id)).map((c) => c.id)).toEqual([]);
   });
 
   it('reaches every basic feeling within 3 kid questions', () => {
