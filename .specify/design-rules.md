@@ -546,13 +546,13 @@ The shared recipe, rim and press live in `theme.css` (`.glass`, `.btn`, `.chip`,
 `.glass.key`), `rim.ts` and `press.ts` (ow-07). Every control below moves to one of them
 and drops its own border, background, radius, shadow and hover; the plan strikes its line.
 
-- ow-08 (home, sheets, first run): `Home` `.bead` links (icon pills); `FinderDrops`
+- ~~ow-08 (home, sheets, first run): `Home` `.bead` links (icon pills); `FinderDrops`
   `.need` (own pill); `SearchPanel` `.close` (own round); `ChoicePanel` `.trigger`,
   `.clear`, `.secondary` (own pills and round); `ChipGroup` `.band .chip` (fill and line
   overridden, highlight lost); `MistyNotice` close `×` (own round, a glyph); `FirstRun`
   `.choice`, `.confirm`; `PinPad` `.key` (-> `.glass.key`, 64 px); `ArticleOffer` read
   and `.later` (unstyled buttons); `RewardMoment` `.moment` (the toast itself is a tap
-  target: its action becomes a pill).
+  target: its action becomes a pill)~~ done (ow-08); `FirstRun` `.confirm` was already the bead, `RewardMoment` keeps its tap-to-dismiss surface and gains a small close bead instead of a pill (the message has no action).
 - ow-09 (composer, records, journal): `SourceChips` `.plus`/`.minus` and `.small`
   (chip fill and size overridden); `kinds/DayRecord` `.closed` (a fold-like row button);
   `kinds/PartnerRecord`, `kinds/PeopleRecord` tabs (check they sit on `.seg`);

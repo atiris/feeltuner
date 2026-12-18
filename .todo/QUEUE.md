@@ -10,7 +10,6 @@ header (`Depends on:`, `Parallel: yes`, `Touches:`). A plan whose Touches overla
 an earlier open plan waits, so independent plans sit early.
 
 
-- [P2] ow-08-buttons-home-sheets-firstrun.md - after ow-07: rollout home, sheets, menu, first run, PIN
 - [P2] ow-09-buttons-composer-records-journal.md - after ow-07: rollout composer, records, journal
 - [P2] ow-10-buttons-settings-people-pages.md - after ow-07: rollout settings, profile, people, pages
 - [P1] ow-11-body-figure.md - after ow-07: the prototype's double figure as one component

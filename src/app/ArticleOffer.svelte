@@ -86,8 +86,8 @@
     <p class="say">{t('articles.offer.say')}</p>
     <p class="title">{offered.article.title}</p>
     <div class="row">
-      <button type="button" data-testid="article-offer-read" onclick={() => answer(true)}>{t('articles.offer.read')}</button>
-      <button type="button" class="later" data-testid="article-offer-later" onclick={() => answer(false)}>{t('articles.offer.later')}</button>
+      <button type="button" class="btn primary" data-testid="article-offer-read" onclick={() => answer(true)}>{t('articles.offer.read')}</button>
+      <button type="button" class="btn" data-testid="article-offer-later" onclick={() => answer(false)}>{t('articles.offer.later')}</button>
     </div>
   </section>
 {/if}
@@ -109,8 +109,5 @@
   .row {
     display: flex;
     gap: 0.6rem;
-  }
-  .later {
-    opacity: 0.8;
   }
 </style>

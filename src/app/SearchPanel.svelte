@@ -9,6 +9,7 @@
   import { conceptLabel } from './concept-label';
   import ChipGroup from './ChipGroup.svelte';
   import DropDot from './DropDot.svelte';
+  import GlassBead from './GlassBead.svelte';
   import { t, type MessageKey } from './i18n.svelte';
 
   interface Props {
@@ -115,7 +116,7 @@
         <div class="chips" role="group" aria-label={t('composer.search.phrase.needs')}>
           {#each needs as r (`${r.kind}.${r.id}`)}
             <button type="button" class="chip bead" data-found="{r.kind}.{r.id}" onclick={() => pickNeed(r)}>
-              <span class="glass" aria-hidden="true"></span>{needLabel(r)}
+              <span class="pearl" aria-hidden="true"></span>{needLabel(r)}
             </button>
           {/each}
         </div>
@@ -132,9 +133,11 @@
     <button type="button" role="tab" class="chip" aria-selected={tab === 'filter'} onclick={() => (tab = 'filter')}>
       {t('composer.search.filter')}
     </button>
-    <button type="button" class="close" data-role="panel-done" aria-label={t('composer.body.done')} onclick={onclose}>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" /></svg>
-    </button>
+    <span class="close">
+      <GlassBead label={t('composer.body.done')} data-role="panel-done" onclick={onclose}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" /></svg>
+      </GlassBead>
+    </span>
   </div>
 
   {#if tab === 'questions'}
@@ -224,7 +227,7 @@
     gap: 0.45rem;
     padding-left: 0.55rem;
   }
-  .glass {
+  .pearl {
     width: 1.1rem;
     height: 1.1rem;
     border-radius: 50%;
@@ -238,24 +241,6 @@
   }
   .close {
     margin-left: auto;
-    display: grid;
-    place-items: center;
-    width: 2.75rem;
-    height: 2.75rem;
-    padding: 0;
-    color: var(--text);
-    border: 0;
-    border-radius: 50%;
-    background: transparent;
-    cursor: pointer;
-  }
-  .close svg {
-    width: 1.4rem;
-    height: 1.4rem;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2;
-    stroke-linecap: round;
   }
   .q {
     margin: 0;

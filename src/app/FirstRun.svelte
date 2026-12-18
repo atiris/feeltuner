@@ -122,7 +122,7 @@
             <h2>{t('firstrun.who.title')}</h2>
             <div class="choices">
               {#each [false, true] as kid (kid)}
-                <button class="choice" aria-pressed={dock.kids === kid} onclick={() => chooseKids(kid)}>
+                <button class="chip choice" aria-pressed={dock.kids === kid} onclick={() => chooseKids(kid)}>
                   {#if kid}<FaceDrop concept="joy" size={84} />{:else}<DropDot concepts={['calm']} size={84} />{/if}
                   <strong>{t(kid ? 'firstrun.mode.kid' : 'firstrun.mode.adult')}</strong>
                   <span>{t(kid ? 'firstrun.mode.kid.hint' : 'firstrun.mode.adult.hint')}</span>
@@ -262,9 +262,8 @@
     grid-template-columns: 1fr 1fr;
     gap: 0.6rem;
   }
+  /* A chip stretched to a card: the same glass, only the shape differs. */
   .choice {
-    font: inherit;
-    color: var(--text);
     display: flex;
     flex-direction: column;
     gap: 0.3rem;
@@ -273,9 +272,6 @@
     text-wrap: balance;
     padding: 0.9rem 0.6rem;
     border-radius: var(--r-card);
-    border: 1px solid var(--glass-line);
-    background: var(--glass-fill);
-    cursor: pointer;
   }
   .choice :global(.face),
   .choice :global(.dot) {
@@ -284,11 +280,6 @@
   .choice span {
     color: var(--text-dim);
     font-size: var(--fs-meta);
-  }
-  .choice[aria-pressed='true'] {
-    border-color: transparent;
-    background: var(--solid-fill);
-    color: var(--solid-ink);
   }
   .choice[aria-pressed='true'] span {
     color: inherit;

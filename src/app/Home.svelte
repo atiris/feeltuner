@@ -142,10 +142,10 @@
   {/if}
 {/if}
 {#if waiting}
-  <a class="bead" data-testid="park-bead" href={parkHref(true)}>{t('park.bead')}</a>
+  <a class="btn near" data-testid="park-bead" href={parkHref(true)}>{t('park.bead')}</a>
 {/if}
 {#if compassSoft}
-  <a class="bead" data-testid="compass-bead" href={routeHref('compass')}>{t('compass.bead')}</a>
+  <a class="btn near" data-testid="compass-bead" href={routeHref('compass')}>{t('compass.bead')}</a>
 {/if}
 <PeopleNews />
 {#if finder.mode}<div class="finder-room"><FinderDrops /></div>{/if}
@@ -181,28 +181,8 @@
     color: var(--text-dim);
     text-align: center;
   }
-  .bead {
-    display: inline-flex;
-    align-items: center;
-    min-height: 2.75rem;
+  .near {
     margin-top: 0.5rem;
-    padding: 0 1.1rem;
-    font-size: var(--fs-body);
-    color: var(--text);
-    border-radius: 999px;
-    border: 1px solid var(--c-calm);
-    background:
-      radial-gradient(circle at 20% 26%, rgb(var(--glint) / 0.3) 0 9%, transparent 30%),
-      var(--glass-fill);
-    transition: box-shadow var(--dur-fast) var(--ease-out);
-  }
-  /* Hover (theme.css, Hover): the glass catches more light and rises in its shadow. */
-  @media (hover: hover) and (pointer: fine) {
-    .bead:hover {
-      box-shadow:
-        inset 0 0 0 100vmax rgb(var(--glint) / 0.08),
-        var(--lift-hover);
-    }
   }
   .who-row {
     display: flex;

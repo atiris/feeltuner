@@ -1,6 +1,7 @@
 <script lang="ts">
   import { fade } from 'svelte/transition';
   import DayDrop from './DayDrop.svelte';
+  import GlassBead from './GlassBead.svelte';
   import { t, type MessageKey } from './i18n.svelte';
   import { dismissReward, reward } from './reward-state.svelte';
 
@@ -17,7 +18,8 @@
 <div class="reward-spot" aria-live="polite">
   {#if reward.current}
     {@const m = reward.current}
-    <button type="button" class="moment" data-testid="reward-moment" onclick={dismissReward} out:fade={{ duration: 400 }}>
+    <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+    <div class="moment" data-testid="reward-moment" onclick={dismissReward} out:fade={{ duration: 400 }}>
       {#if m.day}
         <span class="drop"><DayDrop day={m.day} size={44} sticker={m.sticker} /></span>
       {/if}
@@ -27,7 +29,10 @@
           <span class="blend">{t('reward.blend').replace('{name}', msg(`blend.${b.blendId}.name`))}</span>
         {/each}
       </span>
-    </button>
+      <GlassBead small label={t('misty.notice.close')} onclick={dismissReward}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17" /></svg>
+      </GlassBead>
+    </div>
   {/if}
 </div>
 
@@ -52,10 +57,8 @@
     background: var(--sheet-fill);
     backdrop-filter: blur(18px);
     color: var(--text);
-    font: inherit;
     text-align: start;
     pointer-events: auto;
-    cursor: pointer;
   }
   .drop {
     display: grid;

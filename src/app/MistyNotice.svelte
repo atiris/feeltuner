@@ -4,6 +4,7 @@
   import { firstRun } from './first-run.svelte';
   import { gfx } from './stage.svelte';
   import { t, type MessageKey } from './i18n.svelte';
+  import GlassBead from './GlassBead.svelte';
 
   /** Status of the optional local AI download. */
   const SHOW_MS = 9000;
@@ -38,7 +39,9 @@
     onclick={close}
   >
     <p>{t(text)}</p>
-    <button type="button" onclick={close} aria-label={t('misty.notice.close')}>&times;</button>
+    <GlassBead small label={t('misty.notice.close')} onclick={close}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17" /></svg>
+    </GlassBead>
   </div>
 {/if}
 
@@ -67,18 +70,6 @@
   p {
     margin: 0;
     flex: 1;
-  }
-  button {
-    font: inherit;
-    font-size: var(--fs-2);
-    line-height: 1;
-    min-width: 2.75rem;
-    min-height: 2.75rem;
-    margin: -0.5rem -0.2rem 0 0;
-    color: var(--text-dim);
-    border: 0;
-    background: none;
-    cursor: pointer;
   }
   @keyframes show {
     from {

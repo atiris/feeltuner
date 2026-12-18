@@ -153,7 +153,7 @@
 <svelte:window onkeydown={(e) => open && e.key === 'Escape' && close()} />
 
 {#if summary !== undefined}
-  <button type="button" class="trigger" data-testid={testid} aria-haspopup="dialog" aria-label={bare ? `${label}: ${summary}` : undefined} onclick={show}>
+  <button type="button" class="btn trigger" data-testid={testid} aria-haspopup="dialog" aria-label={bare ? `${label}: ${summary}` : undefined} onclick={show}>
     {#if !bare}<span class="name">{label}</span>{/if}
     <span class="value">{summary}</span>
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5" /></svg>
@@ -188,11 +188,11 @@
             onkeydown={onkey}
           />
           {#if query}
-            <button type="button" class="clear" aria-label={t('choice.clear')} onclick={() => { query = ''; input?.focus(); }}>
-              <span aria-hidden="true">
-                <svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17" /></svg>
-              </span>
-            </button>
+            <span class="clear">
+              <GlassBead small label={t('choice.clear')} onclick={() => { query = ''; input?.focus(); }}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17" /></svg>
+              </GlassBead>
+            </span>
           {/if}
         </div>
         <ul id="choice-list" class="list" role="listbox" aria-label={label} aria-multiselectable={multiple} bind:this={list} data-own-thumb>
@@ -237,7 +237,7 @@
         </ul>
         {#if list}<ScrollThumb target={list} />{/if}
         {#if secondary}
-          <button type="button" class="secondary" onclick={() => { close(); secondary.onclick(); }}>{secondary.label}</button>
+          <button type="button" class="btn secondary" onclick={() => { close(); secondary.onclick(); }}>{secondary.label}</button>
         {/if}
       </div>
     </div>
@@ -247,19 +247,7 @@
 <style>
   .trigger {
     display: flex;
-    align-items: center;
     gap: var(--s-3);
-    min-height: var(--tap);
-    padding: 0 var(--s-4);
-    font: inherit;
-    color: var(--text);
-    border-radius: 999px;
-    border: 1px solid var(--glass-line);
-    background: var(--glass-fill);
-    cursor: pointer;
-  }
-  .name {
-    font-weight: 600;
   }
   .value {
     margin-left: auto;
@@ -388,30 +376,8 @@
     top: 0;
     width: var(--tap);
     height: var(--tap);
-    padding: 0;
     display: grid;
     place-items: center;
-    border: 0;
-    background: none;
-    color: var(--text);
-    cursor: pointer;
-  }
-  .clear span {
-    display: grid;
-    place-items: center;
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    border: 1px solid var(--glass-line);
-    background: var(--glass-fill);
-  }
-  .clear svg {
-    width: 16px;
-    height: 16px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2;
-    stroke-linecap: round;
   }
   .list {
     list-style: none;
@@ -479,18 +445,7 @@
   }
   .secondary {
     flex: none;
-    min-height: var(--tap);
-    padding: 0 var(--s-4);
-    font: inherit;
-    color: var(--text);
-    border-radius: 999px;
-    border: 1px solid var(--glass-line);
-    background: none;
-    cursor: pointer;
   }
-  .trigger:focus-visible,
-  .secondary:focus-visible,
-  .clear:focus-visible,
   input:focus-visible {
     outline: 2px solid var(--text);
     outline-offset: 2px;

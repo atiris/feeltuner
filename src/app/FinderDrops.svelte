@@ -80,7 +80,7 @@
     {#if needs.length}
       <div class="needs">
         {#each needs as r (`${r.kind}.${r.id}`)}
-          <button type="button" class="need" data-finder-drop="{r.kind}.{r.id}" onclick={() => pickNeed(r)}>{needLabel(r)}</button>
+          <button type="button" class="chip" data-finder-drop="{r.kind}.{r.id}" onclick={() => pickNeed(r)}>{needLabel(r)}</button>
         {/each}
       </div>
     {/if}
@@ -106,7 +106,7 @@
   li.off {
     opacity: 0.55;
   }
-  button[data-finder-drop]:not(.need) {
+  button[data-finder-drop]:not(.chip) {
     width: 100%;
     min-height: 5.6rem;
     display: flex;
@@ -154,15 +154,5 @@
     flex-wrap: wrap;
     gap: 0.4rem;
     margin-top: 0.6rem;
-  }
-  .need {
-    min-height: 2.75rem;
-    padding: 0 1rem;
-    font: inherit;
-    color: var(--text);
-    border: 1px solid var(--glass-line);
-    border-radius: 999px;
-    background: transparent;
-    cursor: pointer;
   }
 </style>

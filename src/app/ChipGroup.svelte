@@ -53,15 +53,6 @@
     background: var(--glass-fill);
     box-shadow: inset 0 1px 0 rgb(var(--glint) / 0.3);
   }
-  /* A chip on the band is a bead of it, not a pill of its own. */
-  .band .chip {
-    border-color: transparent;
-    background: transparent;
-    backdrop-filter: none;
-  }
-  .band .chip[aria-pressed='true'] {
-    background: var(--solid-fill);
-  }
   .hint {
     margin: 0;
     padding: 0 0.6rem;

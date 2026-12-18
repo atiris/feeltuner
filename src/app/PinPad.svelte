@@ -103,11 +103,11 @@
     </p>
     <div class="keys">
       {#each KEYS as d (d)}
-        <button type="button" class="key" disabled={locked} onclick={() => press(d)}>{d}</button>
+        <button type="button" class="glass key" disabled={locked} onclick={() => press(d)}>{d}</button>
       {/each}
       <span></span>
-      <button type="button" class="key" disabled={locked} onclick={() => press('0')}>0</button>
-      <button type="button" class="key" aria-label={t('pin.erase')} onclick={erase}>
+      <button type="button" class="glass key" disabled={locked} onclick={() => press('0')}>0</button>
+      <button type="button" class="glass key" aria-label={t('pin.erase')} onclick={erase}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11v12H9l-6-6zM12.5 9.5l5 5M17.5 9.5l-5 5" /></svg>
       </button>
     </div>
@@ -171,21 +171,6 @@
     grid-template-columns: repeat(3, 64px);
     gap: 12px;
   }
-  .key {
-    width: 64px;
-    height: 64px;
-    display: grid;
-    place-items: center;
-    padding: 0;
-    font: inherit;
-    font-size: 24px;
-    color: var(--text);
-    border-radius: 50%;
-    border: 1px solid var(--glass-line);
-    background: var(--glass-fill);
-    backdrop-filter: blur(10px);
-    cursor: pointer;
-  }
   .key svg {
     width: 22px;
     height: 22px;
@@ -194,9 +179,5 @@
     stroke-width: 2;
     stroke-linecap: round;
     stroke-linejoin: round;
-  }
-  .key:disabled {
-    opacity: 0.6;
-    cursor: default;
   }
 </style>
