@@ -100,7 +100,7 @@
     {:else if step === 'atmosphere'}
       {#each ATMOSPHERE as id (id)}
         <div data-atmosphere={id}>
-          <Scale bind:value={() => log.atmosphere[id] ?? 0, (v) => rate(id, v)} label={msg(`atmosphere.${id}`)} hint={msg(`atmosphere.${id}.hint`)} scale={id} />
+          <Scale bind:value={() => log.atmosphere[id] ?? 0, (v) => rate(id, v)} label={msg(`atmosphere.${id}`)} hint={msg(`atmosphere.${id}.hint`)} levels={[1, 2, 3, 4, 5].map((n) => msg(`atmosphere.${id}.${n}`))} scale={id} />
         </div>
       {/each}
     {:else if step === 'needs'}

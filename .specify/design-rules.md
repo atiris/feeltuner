@@ -276,7 +276,7 @@ One family, one look for a value on a range (ds-07 builds it). Decided here (202
   the right in a fixed slot of 13 px tabular numbers, "-" when unset), an optional
   13 px hint under the name, then the track row, 48 px tall (the hit area). Every
   scale's name says what it measures, or its hint does ("Teplo" becomes "Vrúcnosť").
-- Numeric scales with a word per step (feeling strength, energy, sleep quality) put the
+- Numeric scales with a word per step (feeling strength, energy, sleep quality, desire, satisfaction, atmosphere; not the 0-9 day rating) put the
   whole reading in the header: "**Title** · word · 3/5" on one line, the title in the text
   colour and weight 600, the word and the fraction muted, wrapping after a dot. The
   slider's own value text carries the same words (owner, 2026-12-18).
