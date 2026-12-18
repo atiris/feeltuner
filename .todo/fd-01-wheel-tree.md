@@ -62,8 +62,12 @@ filter.ts, journal.ts, concept-label.ts, finder-ids.ts, KidLog.svelte), `src/app
   not loss" the engine now asks `social`; shame, guilt and envy hit, in_between still
   found; confusion narrows to its family only. A neutral-weighting `pleasant: no` effect
   also fixed shame but lost in_between, so it was dropped.
-- [ ] Every middle concept gets a `kid` text in en and sk (a `kidLabel` where the adult
+- [x] Every middle concept gets a `kid` text in en and sk (a `kidLabel` where the adult
       word is too hard for a 6-year-old), written natively.
+  Done: 57 kid texts; the TEMP above is closed (`modelTextKeys` and `conceptGloss` use
+  `visibleTo(...,'kid')`). A kid label in one language gets its pair (the adult word where
+  it is already a child's word), so both locales keep the same keys. The sk kid texts keep
+  the generic masculine the existing kid and adult texts use.
 - [ ] `HomeDrops`: the drops are `basicIds(aud)` in a 4 + 4 cluster, 76 px (68 px below
       380 px wide); the new drops' gentle motion per spec (calm 8 s breath, surprise
       puff, out_of_sorts sag); one tap still logs as today (the drill-down is fd-03).

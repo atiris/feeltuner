@@ -428,7 +428,7 @@ export const textKeys = {
 export function modelTextKeys(model: Model): string[] {
   return [
     ...model.families.flatMap((f) => textKeys.family(f.id)),
-    ...model.concepts.flatMap((c) => textKeys.concept(c, tierOf(c.id, 'kid', model) === 'basic')),
+    ...model.concepts.flatMap((c) => textKeys.concept(c, visibleTo(c.id, 'kid', model))),
     ...textKeys.ringBody,
     ...model.bodyStates.flatMap((b) => textKeys.body(b.id)),
     ...model.questions.flatMap(textKeys.question),
