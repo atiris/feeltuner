@@ -152,8 +152,8 @@
     right: 4px;
     width: 5px;
     border-radius: 999px;
-    border: 1px solid var(--glass-line);
-    background: var(--glass-fill-hover);
+    border: 1px solid var(--bg);
+    background: var(--text-dim);
     opacity: 0;
     transition:
       opacity var(--dur-base) var(--ease-out),
@@ -165,7 +165,7 @@
   }
   .track:hover .thumb {
     width: 7px;
-    background: var(--solid-fill-hover);
+    background: var(--text);
   }
   @media (hover: none) {
     .track {

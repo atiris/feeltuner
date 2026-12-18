@@ -568,3 +568,24 @@ Open fails per view:
 - Disabled primary at opacity 0.6 (light standard and light high): "Save to the journal"
   (`#/body`), "First question" (`#/talk`), "Park it" (`#/park`), "Not available" (`#/design`),
   2.2-2.6 of 3. The dark themes pass (3.1-6.3).
+
+## Themes - th-05
+
+2026-12-18, same method, all four themes at 390 and 1440. Changes: the clear page header gets a
+75% tint of the page base, the city district labels sit on a glass pill, the disabled primary
+button reads at opacity 0.78 (0.6 gave 2.2-2.6 of 3), the scroll thumb is the dim text colour
+(full text colour on hover) with a page-base rim.
+
+| theme | 390 fail / texts (worst) | 1440 fail / texts (worst) |
+| --- | --- | --- |
+| light standard | 0 / 933 (4.04) | 0 / 439 (4.24) |
+| dark standard | 1 / 933 (4.41) | 0 / 442 (5.56) |
+| dark high | 3 / 933 (5.25) | 0 / 442 (6.30) |
+| light high | 1 / 933 (4.85) | 0 / 442 (5.15) |
+
+The five left at 390 are not visible to a person (the crawl measures the pixel behind the
+centre of a text that something else covers): the home "Body signals" pill under the Misty
+bubble of the composer (dark standard 4.41, dark high 5.25), the design page "Words of
+appreciation" and the 12 px "One feeling" caption scrolled under the dock bead row (dark high),
+the me page "Nothing chosen" under the dock bead row (light high). Thumb contrast was set by
+token (dim text on the page base), not measured by the crawl.

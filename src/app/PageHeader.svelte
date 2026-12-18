@@ -49,7 +49,8 @@
     z-index: 5;
     padding: calc(var(--safe-top) + var(--s-3)) calc(var(--safe-right) + var(--space)) var(--s-4)
       calc(var(--safe-left) + var(--space));
-    /* No tint: the liquid shows through, only content scrolling beneath is softened. */
+    /* A light tint of the page base: the liquid shows through, content scrolling beneath is softened and stays behind the title. */
+    background: color-mix(in srgb, var(--bg) 75%, transparent);
     backdrop-filter: blur(10px);
     mask-image: linear-gradient(to bottom, #000 70%, transparent);
   }

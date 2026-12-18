@@ -412,6 +412,10 @@ textarea:disabled {
   opacity: 0.6;
   cursor: default;
 }
+/* The solid fill and its ink sink into the liquid at 0.6; 0.78 keeps the label at 3:1. */
+.btn.primary:disabled {
+  opacity: 0.78;
+}
 
 /* A choice chip: a glass pill, the primary look once pressed. */
 .chip {

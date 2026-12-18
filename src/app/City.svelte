@@ -476,6 +476,10 @@
   .spot span {
     max-width: 6.5rem;
     margin-top: 2.4rem;
+    padding: 1px var(--s-2);
+    border-radius: 999px;
+    background: var(--glass-fill);
+    backdrop-filter: blur(6px);
   }
   .spot.here span {
     font-weight: 600;
