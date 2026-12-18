@@ -87,43 +87,47 @@ Partner, Intívne a podobne... podľa toho čo je povolené. Telesné prejavy z 
 
 ## Ledger
 
-- [ ] C01 Menu drawer opens with a "pour" (rozliatie) animation - rq-01
-- [ ] C02 Settings: springy button/select motion subtle, never past its slot - rq-02
-- [ ] C03 Header and footer one shared colour: light = slightly lighter than the page (less than today), dark = slightly darker (less dark than today, mainly the header) - rq-01
-- [ ] C04 "Múdre návrhy priamo v zariadení" card full width - rq-02
-- [ ] C05 "len v dňoch bez kvapky" -> "len v dňoch bez záznamu" - rq-02
-- [ ] C06 Reminder hint text replaced by the owner's sentence - rq-02
-- [ ] C07 Reminder on: no divider above "Čas"; hint "Približný čas notifikácie" - rq-02
-- [ ] C08 Menu button in the header row right, back/logo left; wide: edges of the centre column; narrow: title on two lines, slightly smaller - rq-01
-- [ ] C09 Footer: Games where the menu button was; it opens a bead menu, first (only) bead Komunikačné karty - rq-05
-- [ ] C10 Emotion idle motion: random start per drop, duration +/-30 % - rq-04
-- [ ] C11 A feeling is added only by tapping an already marked one; Misty tap + small plus removed - rq-04
-- [ ] C12 ZOZADU / SPREDU right above the figures' heads - rq-06
-- [ ] C13 Body: (+) between the figures at knee height = multi-mark mode, becomes (check) after the first mark, confirm opens the feeling panel - rq-06
-- [ ] C14 Strength slider header "Sila pocitu · Stredne · 3/5" (title strong, rest dimmed) - rq-03
-- [ ] C15 Every numeric slider uses the same header (e.g. Kvalita spánku) - rq-03
-- [ ] C16 Menu: change-profile button (arrows or better) right left of X - rq-01
-- [ ] C17 My adult/child mode never changes through an edit of other profiles - rq-07
-- [ ] C18 Guest mode: explain on tap, offer a PIN for the current profile; several unlocked profiles: warn, offer PIN, still allow; guest ends by a normal profile switch - rq-07
-- [ ] C19 Add a person: onboarding-like flow (adult/child, name), then their home - rq-07
-- [ ] C20 "O mne" + "Upraviť profil" merged into "Môj profil" - rq-08
-- [ ] C21 Name row: no "používa sa"; a check button like first run, enabled only for a unique name - rq-08
-- [ ] C22 Môj profil redesigned as a whole - rq-08
-- [ ] C23 Colour as a paint mixer (watery centre, rainbow + black + white around; centre confirms, outside cancels) - rq-09
-- [ ] C24 No "Zmeniť profil" button in Môj profil - rq-08
-- [ ] C25 Menu: the colour bead opens the profile too; no M/N shortcut hints in the menu (keys stay in the app) - rq-01
-- [ ] C26 #/people "Otvoriť súbor": one cursor over the whole button - rq-02
-- [ ] C27 Hint "Bez PIN-u na profile sú záznamy..." removed - rq-13
-- [ ] C28 Records stored unreadable without a PIN too, decrypted on open, if fast enough - rq-13
-- [ ] C29 Conversation questions in their own settings block "Otázky na rozhovor", not in Doladenie - rq-02
-- [ ] C30 People and groups redesigned: group chips, people chips per group, x removes, + adds - rq-11
-- [ ] C31 "Čo potrebujem od svojich ľudí" also shows my relationship-needs setting - rq-11
-- [ ] C32 Intimate record takes a text note like every record; all kinds land in the one journal - rq-10
-- [ ] C33 The diary record is text only - rq-10
-- [ ] C34 #/new/<kind> records: no flickering scrollbars, a note on each, constant width like #/body, one design (keep what is already good) - rq-10
-- [ ] C35 Finder search and filter on one screen: input with the filter toggles above - rq-12
-- [ ] C36 "Ak mám strach o iných?" folded into the filter's "S inými" category - rq-12
-- [ ] C37 Filter as icon toggles in dot-separated groups + "Filter: pokojné · o mne · sám" under the input - rq-12
-- [ ] C38 Open menu hides Misty and the bottom row - rq-01
-- [ ] C39 Misty tap: bead menu (feeling beads move up or away, new beads slide out per allowed kinds); no scrolling pill column - rq-05
-- [ ] C40 Body expressions out of the main menu - rq-01
+- [x] C01 Menu drawer opens with a "pour" (rozliatie) animation - rq-01
+- [x] C02 Settings: springy button/select motion subtle, never past its slot - rq-02
+- [x] C03 Header and footer one shared colour: light = slightly lighter than the page (less than today), dark = slightly darker (less dark than today, mainly the header) - rq-01
+- [x] C04 "Múdre návrhy priamo v zariadení" card full width - rq-02
+- [x] C05 "len v dňoch bez kvapky" -> "len v dňoch bez záznamu" - rq-02
+- [x] C06 Reminder hint text replaced by the owner's sentence - rq-02
+- [x] C07 Reminder on: no divider above "Čas"; hint "Približný čas notifikácie" - rq-02
+- [x] C08 Menu button in the header row right, back/logo left; wide: edges of the centre column; narrow: title on two lines, slightly smaller - rq-01
+- [x] C09 Footer: Games where the menu button was; it opens a bead menu, first (only) bead Komunikačné karty - rq-05
+- [x] C10 Emotion idle motion: random start per drop, duration +/-30 % - rq-04
+- [x] C11 A feeling is added only by tapping an already marked one; Misty tap + small plus removed - rq-04
+- [x] C12 ZOZADU / SPREDU right above the figures' heads - rq-06
+- [x] C13 Body: (+) between the figures at knee height = multi-mark mode, becomes (check) after the first mark, confirm opens the feeling panel - rq-06
+- [x] C14 Strength slider header "Sila pocitu · Stredne · 3/5" (title strong, rest dimmed) - rq-03
+- [x] C15 Every numeric slider uses the same header (e.g. Kvalita spánku) - rq-03
+- [x] C16 Menu: change-profile button (arrows or better) right left of X - rq-01
+- [x] C17 My adult/child mode never changes through an edit of other profiles - rq-07
+- [x] C18 Guest mode: explain on tap, offer a PIN for the current profile; several unlocked profiles: warn, offer PIN, still allow; guest ends by a normal profile switch - rq-07
+- [x] C19 Add a person: onboarding-like flow (adult/child, name), then their home - rq-07
+- [x] C20 "O mne" + "Upraviť profil" merged into "Môj profil" - rq-08
+- [x] C21 Name row: no "používa sa"; a check button like first run, enabled only for a unique name - rq-08
+- [x] C22 Môj profil redesigned as a whole - rq-08
+- [x] C23 Colour as a paint mixer (watery centre, rainbow + black + white around; centre confirms, outside cancels) - rq-09
+- [x] C24 No "Zmeniť profil" button in Môj profil - rq-08
+- [x] C25 Menu: the colour bead opens the profile too; no M/N shortcut hints in the menu (keys stay in the app) - rq-01
+- [x] C26 #/people "Otvoriť súbor": one cursor over the whole button - rq-02
+- [x] C27 Hint "Bez PIN-u na profile sú záznamy..." removed - rq-13
+- [x] C28 Records stored unreadable without a PIN too, decrypted on open, if fast enough - rq-13
+- [x] C29 Conversation questions in their own settings block "Otázky na rozhovor", not in Doladenie - rq-02
+- [x] C30 People and groups redesigned: group chips, people chips per group, x removes, + adds - rq-11
+- [x] C31 "Čo potrebujem od svojich ľudí" also shows my relationship-needs setting - rq-11
+- [x] C32 Intimate record takes a text note like every record; all kinds land in the one journal - rq-10
+- [x] C33 The diary record is text only - rq-10
+- [x] C34 #/new/<kind> records: no flickering scrollbars, a note on each, constant width like #/body, one design (keep what is already good) - rq-10
+- [x] C35 Finder search and filter on one screen: input with the filter toggles above - rq-12
+- [x] C36 "Ak mám strach o iných?" folded into the filter's "S inými" category - rq-12
+- [x] C37 Filter as icon toggles in dot-separated groups + "Filter: pokojné · o mne · sám" under the input - rq-12
+- [x] C38 Open menu hides Misty and the bottom row - rq-01
+- [x] C39 Misty tap: bead menu (feeling beads move up or away, new beads slide out per allowed kinds); no scrolling pill column - rq-05
+- [x] C40 Body expressions out of the main menu - rq-01
+
+## Done - 2026-12-18
+Audit (rq-14): all C01-C40 ticked. Each rq plan Done holds the evidence; re-checked in the running app (sk, 390x844, dark for theme): reminder and AI texts and widths (C04-C07), file button cursor (C26), open menu without Misty and bottom row, change-profile arrows (C16 C38 C40), Misty bead menu (C39), body labels and (+) bead (C12 C13), Moj profil content (C20 C22 C24 C29 C31).
+Not re-driven by hand (covered by the plans e2e): colour mixer cancel, guest flows, dark/high-contrast pixel look of the bar (chosen by eye in rq-01). Nothing fixed, nothing moved to new plans.

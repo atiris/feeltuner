@@ -10,4 +10,3 @@ header (`Depends on:`, `Parallel: yes`, `Touches:`). A plan whose Touches overla
 an earlier open plan waits, so independent plans sit early.
 
 
-- [P1] rq-14-audit.md - checks every ID of the 2026-12-18 request against the app
