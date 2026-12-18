@@ -6,7 +6,9 @@ or assets verbatim (check each license before borrowing an idea's implementation
 - The background: a clear, sunny surface in warm light with soft color fields and
   nothing on it, no drops on any tier. It changes gently over time: the hue and
   lightness of its color stops wander a little over one to two minutes, never visible
-  at a glance, and hold still with reduced motion and on the still tier.
+  at a glance, and hold still with reduced motion and on the still tier. Its colours
+  come from the theme (`themes.md`): light by default (a pale, sunny surface under dark
+  text), an evening version in the dark theme, flatter fields in high contrast.
 - The Drop itself: https://codepen.io/soju22/pen/myVWBGa (lightly tinted to stay visible)
 - Merging and mixing: https://tympanus.net/Tutorials/InteractiveBubbleMetaballs/ ,
   https://codetap.org/project/water-droplets/live-preview ,

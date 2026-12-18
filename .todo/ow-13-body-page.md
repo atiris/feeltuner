@@ -27,7 +27,8 @@ Touches: `src/app/BodyPage.svelte`, `e2e/body.spec.ts`, `src/content/locales/{en
 - [ ] Checks: `npm run check`, `git diff --check`, `npx playwright test e2e/body.spec.ts`.
 
 ### Step 2 - Verify against the owner's words
-- [ ] Playwright MCP (skill `machine-rules`), sk, 390x844 then 1440x900, side by side with
+- [ ] Playwright MCP (skill `machine-rules`), sk, 390x844 then 1440x900, in light standard
+      and dark standard (`.specify/themes.md`), side by side with
       the prototype file: hover regions (1440), tap a region, read the panel with
       `browser_snapshot` (title, two columns, "Stredne · 3/5", pills multi-select, finder
       right), mark two places, save, open the journal. Screenshots to

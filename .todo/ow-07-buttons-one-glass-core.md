@@ -10,10 +10,12 @@ Do not fix #38, #39, #41, #42 as reported in `.research/requirements-check/intak
 Reference: the beads of Misty's row (`src/app/Dock.svelte` -> `GlassBead.svelte`,
 `data-rim`, wobble) and the header back bead (`PageHeader.svelte`). Specs (already
 updated): `.specify/design-rules.md` (Principles: One glass; States; Glass bead; Buttons),
-`.specify/liquid-interaction.md` (Soap-bubble hover). Fills: after ow-05, text buttons use
-the dark `--glass-fill`, beads keep `--bead-fill`; everything else is identical.
+`.specify/liquid-interaction.md` (Soap-bubble hover), `.specify/themes.md`. Colours: only
+the theme role tokens from th-01 (`--glass-fill`, `--glass-line`, their `-hover`/`-press`,
+`--solid-fill`, `--solid-ink`, `--icon`, `--focus`), never a literal white or ink; beads and
+pills share one fill per theme.
 
-Depends on: ow-05-contrast-tokens.md
+Depends on: th-05-contrast-surfaces.md
 
 Touches: `src/app/theme.css`, `src/app/GlassBead.svelte`, `src/app/rim.ts` (+ test),
 new `src/app/press.ts`, `src/app/App.svelte`, `src/app/Design.svelte`, `.specify/design-rules.md`
@@ -23,7 +25,7 @@ new `src/app/press.ts`, `src/app/App.svelte`, `src/app/Design.svelte`, `.specify
       shadow, blur and hover (`--glass-line-hover`, fill hover, `--lift-hover`) become
       shared tokens/classes in `theme.css` used by `GlassBead` and by `.btn`, `.chip`,
       `.seg > *` (segments: hover on the segment, the track keeps its glass), the PIN key
-      and the choice-panel confirm ring. Selected stays solid white 0.92 + ink.
+      and the choice-panel confirm ring. Selected is `--solid-fill` + `--solid-ink`.
 - [ ] Press: one global delegate `press.ts` (installed in `App.svelte` like `installRim`)
       adds the bead's wobble (480 ms, same keyframes, moved to `theme.css`) on pointerdown
       to `.bead, .btn, .chip, .seg > *, [data-press]`, cleared on animationend; GlassBead
@@ -46,12 +48,13 @@ new `src/app/press.ts`, `src/app/App.svelte`, `src/app/Design.svelte`, `.specify
       `npx playwright test e2e/design.spec.ts e2e/dock.spec.ts`.
 
 ### Step 2 - Verify against the owner's words
-- [ ] Playwright MCP (skill `machine-rules`), 1440x900 then 390x844: on `#/design` and home
+- [ ] Playwright MCP (skill `machine-rules`), 390x844 then 1440x900, in light standard and
+      dark standard (`setTheme` from `theme-state.svelte.ts`): on `#/design` and home
       hover with `browser_hover` near then on a dock bead, a pill, a chip, a segment:
       `browser_evaluate` reads the rim state and computed border/shadow; they match the
       dock bead. Press each: the wobble runs. Screenshots to `.playwright-mcp/ow-07/`; a
-      sonnet subagent compares a pill and a dock bead in text ("totožné okraje"). At 390
-      no hover effects, the press still wobbles. Dock beads look as before.
+      sonnet subagent compares a pill and a dock bead in text ("totožné okraje") in each
+      theme. At 390 no hover effects, the press still wobbles. Dock beads look as before.
 
 ## Finish
 `npm test`, `npm run e2e`, normal commit. `## Done` lists any owner sentence above left out,

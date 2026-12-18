@@ -38,15 +38,18 @@ new `src/app/BodySpotPanel.svelte`, `src/app/Design.svelte`
       chips and the feeling finder (the search pill + list used by the body page today);
       a "Odstrániť miesto"/"Remove place" secondary pill at the end. If a column cannot
       hold its content at 390 (chips cut, search under 150 px), stack right under left
-      below 400 px and name it in `## Done`. Show it in `#/design`.
+      below 400 px and name it in `## Done`. Show it in `#/design`. Colours only from
+      the theme role tokens (`.specify/themes.md`; sheet, chips, track), no literals.
 - [ ] Checks: `npm run check`, `npx vitest run src/domain src/data src/ai`, `git diff --check`.
 
 ### Step 2 - Verify against the owner's words
 - [ ] Playwright MCP (skill `machine-rules`), `#/design` panel (and `#/body` if ow-13's
-      wiring is not needed for it), sk, 390x844 then 1440x900: strength reads "Stredne ·
+      wiring is not needed for it), sk, 390x844 then 1440x900, in light standard and dark
+      standard: strength reads "Stredne ·
       3/5" at first and changes in words; several sensation pills can be on at once;
       feelings and the finder are in the right column. Screenshots to
-      `.playwright-mcp/ow-12/`; a sonnet subagent checks two columns and the narrower body.
+      `.playwright-mcp/ow-12/`; a sonnet subagent checks two columns, the narrower body and
+      that every text and pill is readable in both themes.
 
 ## Finish
 `npm test`, affected e2e, normal commit. `## Done` lists any owner sentence above left out,

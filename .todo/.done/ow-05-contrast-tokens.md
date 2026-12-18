@@ -44,3 +44,9 @@ Touches: `src/app/theme.css`, `src/app/Dock.svelte`, `src/app/PageHeader.svelte`
 ## Finish
 `npm test`, affected e2e, normal commit. `## Done` lists any owner sentence above left out,
 with the reason (or "none").
+
+## Dropped - 2026-12-18
+
+Superseded by the owner's theme decision (`.specify/themes.md`): "tiež si neviem celkom
+predstaviť to tmavšie pozadie.. spravme teda aj svetlú / tmavú tému". The dark-glass fix is
+replaced by `th-01`..`th-05` (light default, dark, high contrast).

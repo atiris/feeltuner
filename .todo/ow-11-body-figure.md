@@ -36,6 +36,10 @@ Touches: new `src/app/BodyMarker.svelte`, `src/app/body-spots-geometry.ts` (+ te
       A marked region with feelings glows in its first feeling's hue, otherwise the
       prototype's light. Left out: double-tap group, the Celé telo/Späť/Vymazať buttons
       (the app has a whole-body mark and a marks list) - name them in `## Done`.
+- [ ] Themes (`.specify/themes.md`): the figure's skin, clothing and hair gradients are
+      the prototype's own colours in every theme; outlines, detail strokes, the hover
+      `.preview` and picked `.glow` use the theme role tokens (`--icon`, `--text`,
+      `--focus`) so the figure and its highlights read on the light and the dark liquid.
 - [ ] Props: `marks`, `active`, `onpick(spot)`, `readonly` (no hover/tap, for journal and
       stats; a region-only mark lights all spots of its region). `BodyPage`,
       `JournalEntries`, `Stats` use it; delete `BodyPageFigure.svelte`. `BodyMap`/old
@@ -44,11 +48,12 @@ Touches: new `src/app/BodyMarker.svelte`, `src/app/body-spots-geometry.ts` (+ te
       `npx playwright test e2e/body.spec.ts e2e/journal.spec.ts`.
 
 ### Step 2 - Verify against the owner's words
-- [ ] Playwright MCP, 390x844 then 1440x900: `#/body` beside the prototype. A sonnet
-      subagent compares `proto-*.png` with `.playwright-mcp/ow-11/app-*.png` (rest, hover
-      on a region, hover on a border, picked) and answers in text: same double figure,
-      raised right hand of the person seen from behind, hover highlight as in the
-      prototype. Done only when it says so; fix and repeat otherwise.
+- [ ] Playwright MCP, 390x844 then 1440x900, in light standard and dark standard:
+      `#/body` beside the prototype. A sonnet subagent compares `proto-*.png` with
+      `.playwright-mcp/ow-11/app-<theme>-*.png` (rest, hover on a region, hover on a
+      border, picked) and answers in text: same double figure, raised right hand of the
+      person seen from behind, hover highlight as in the prototype and visible in both
+      themes. Done only when it says so; fix and repeat otherwise.
 
 ## Finish
 `npm test`, affected e2e, normal commit. `## Done` lists any owner sentence above left out

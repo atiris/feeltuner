@@ -1,0 +1,66 @@
+# th-01 - Themes: role tokens, the theme attribute, light by default
+
+Owner (2026-12-18, verbatim): "tiež si neviem celkom predstaviť to tmavšie pozadie.. spravme
+teda aj svetlú / tmavú tému a špeciálny kontrastný režim (teda 4 témy) pričom bude v
+nastaveniach prepínač témy: svetlá, automatická, tmavá, a potom kontrast štandardný a vysoký -
+sprav na to plány, chcem aby defaultný režim mal svetlé pozadie (asi svetlejšie ako teraz) a
+tmavé texty. ale aby bolo možné zvoliť aj tmavý režim." Keep: "tlačidlá dole aj základné
+emócie sú ok", "#37 nemeň".
+
+Spec: `.specify/themes.md` (all of it), `.specify/design-rules.md` (Principles: Selected,
+Four themes; States; Tokens: Colour roles). Audit and method:
+`.research/requirements-check/contrast.md` (scripts in `.playwright-mcp/contrast/`).
+This plan does CSS and state; the WebGL background is th-02, the switches th-03.
+
+Touches: `src/app/theme.css`, new `src/app/theme-state.svelte.ts` (+ test), `index.html`,
+`src/main.ts` or `src/app/App.svelte` (init), PWA manifest/`theme-color` config,
+components with literal white/ink colours (`grep -rn "255 255 255\|oklch(0\.\|--ink-" src/app`)
+
+### Step 1 - Token architecture and state [opus]
+- [ ] State: `theme-state.svelte.ts` holds `themeSetting: 'light' | 'auto' | 'dark'`
+      (default `light`) and `contrastSetting: 'standard' | 'high'` (default `standard`),
+      stored per device in the IndexedDB `settings` store (keys `theme`, `contrast`, like
+      `tier`), and resolves `theme` and `contrast` with `matchMedia` listeners for
+      `prefers-color-scheme: dark` and `prefers-contrast: more` (the latter only raises,
+      only while the setting is `auto`; themes.md). It writes `data-theme` and
+      `data-contrast` on `<html>`, `color-scheme`, and `<meta name="theme-color">`.
+      Export `setTheme`, `setContrast` and a `themeChanged` subscription for the gfx.
+      Unit test the resolution table (3 x 2 settings x system dark/light x more/none).
+- [ ] No flash: mirror the two settings in `localStorage` key `ft-look`; a tiny inline
+      script in `index.html` sets the attributes before paint; the boot `<style>` uses
+      light colours by default and dark under `[data-theme=dark]`. IndexedDB stays the
+      source of truth (`keep.ts` wipe clears both: the next start is light).
+- [ ] `theme.css`: every colour becomes a role token (design-rules Tokens: Colour roles)
+      defined in four blocks, `:root` = light standard, `[data-contrast=high]`,
+      `[data-theme=dark]`, `[data-theme=dark][data-contrast=high]`. Starting values, to
+      be measured in step 2: light `--text` oklch(0.24 0.03 270), `--text-dim`
+      oklch(0.42 0.03 270), glass fill white 0.45, line oklch(0.3 0.03 270 / 0.22),
+      solid = ink oklch(0.27 0.05 280 / 0.92) with light text; light high text 0.15,
+      dim 0.30, glass white 0.75, line 0.45. Dark standard: text 0.95, dim 0.86, glass
+      `rgb(18 10 38 / 0.5)`, line white 0.34, solid white 0.92 + ink, sheet
+      `rgb(30 14 12 / 0.6)`; dark high: text 0.99, dim 0.93, glass 0.7, sheet 0.78.
+      `--family-l` light 0.64 / dark 0.74, `--family-c` 0.15 / 0.14. `--focus` calm hue,
+      L 0.5 light / 0.78 dark. Disabled opacity 0.6. Delete `--ink-*` and every literal
+      colour in components (a component keeps none; design-rules Principles).
+- [ ] The approved looks: the dock beads, the header bead and the feeling drops keep
+      shape, highlight, rim, wobble; only `--glass-line` and `--icon` follow the theme.
+      Write that adaptation in one line in `themes.md` (What stays) if a value differs
+      from the line there.
+- [ ] Checks: `npm run check`, `npx vitest run src/app`, `git diff --check`.
+
+### Step 2 - Measure the text tokens on today's background [opus]
+- [ ] Extend `.playwright-mcp/contrast/crawl.mjs` with `--theme light|dark` and
+      `--contrast standard|high` (applied in the page through
+      `await import('/src/app/theme-state.svelte.ts')` before the crawl) and a summary
+      per theme. Run light standard at 390: tune only the text/glass tokens until the
+      texts on glass pass; texts straight on the liquid wait for th-02's background.
+      Append `## Themes - th-01` to `contrast.md` (counts per theme, open fails).
+
+## Finish
+`npm test`, `npm run e2e` (themes change every view), normal commit. Playwright MCP at
+390x844, then 1440x900, in all four themes (`setTheme`/`setContrast` from the page):
+home, `#/settings`, the filter sheet, `#/journal`. Screenshots to `.playwright-mcp/th-01/`; a
+sonnet subagent answers in text: light = light surfaces with dark text ("defaultný režim
+... tmavé texty"), dark selectable and readable, dock beads and emotion drops unchanged in
+shape and behaviour. `## Done` lists any owner sentence above left out (the background is
+th-02, the switches th-03), with the reason.

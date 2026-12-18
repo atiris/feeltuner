@@ -10,6 +10,8 @@ WHAT and WHY of FeelTuner. Plans in `.todo/` point here; read the files a plan n
   visual references, mobile first
 - [design-rules.md](design-rules.md) - one design system: glass bead, home row, surfaces,
   buttons, type, motion
+- [themes.md](themes.md) - light (default) and dark, standard and high contrast: the
+  switches, what stays the same, the contrast targets
 - [privacy-sharing.md](privacy-sharing.md) - profiles, guest, share levels, partner
   exchange, backup, backend seam
 - [home-and-records.md](home-and-records.md) - redesign 2026-12-16: Misty centred,

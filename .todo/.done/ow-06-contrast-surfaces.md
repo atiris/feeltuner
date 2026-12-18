@@ -42,3 +42,9 @@ home labels, first run, collection, people, body, articles), `src/app/theme.css`
 ## Finish
 `npm test`, `npm run e2e`, normal commit. `## Done` lists any owner sentence above left out,
 with the reason (or "none").
+
+## Dropped - 2026-12-18
+
+Superseded by the owner's theme decision (`.specify/themes.md`): "tiež si neviem celkom
+predstaviť to tmavšie pozadie.. spravme teda aj svetlú / tmavú tému". The dark-glass fix is
+replaced by `th-01`..`th-05` (light default, dark, high contrast).

@@ -26,7 +26,8 @@ Touches: `src/app/BodyAfter.svelte`, `src/app/Composer.svelte` (body step only),
       `npx playwright test e2e/composer.spec.ts e2e/journal.spec.ts e2e/home.spec.ts`.
 
 ### Step 2 - Verify against the owner's words
-- [ ] Playwright MCP (skill `machine-rules`), sk, 390x844 then 1440x900: log Strach from
+- [ ] Playwright MCP (skill `machine-rules`), sk, 390x844 then 1440x900, in light standard
+      and dark standard (`.specify/themes.md`): log Strach from
       home -> "Cítiš to niekde v tele?" shows the double figure; tap a region, the panel
       matches `#/body`'s; save. Same in the composer and when editing the entry in the
       journal, and once as a child profile. Screenshots to `.playwright-mcp/ow-14/`; a

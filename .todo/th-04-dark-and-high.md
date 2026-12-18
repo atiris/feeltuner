@@ -1,0 +1,41 @@
+# th-04 - Themes: tune the dark theme and both high-contrast variants
+
+Owner (2026-12-18, verbatim): "spravme teda aj svetlú / tmavú tému a špeciálny kontrastný
+režim (teda 4 témy) ... ale aby bolo možné zvoliť aj tmavý režim." Earlier: "vidím aj na
+veľa miestach nečitateľné písmo - buď je treba zmeniť background, alebo písmo". Keep:
+"tlačidlá dole aj základné emócie sú ok", "#37 nemeň".
+
+Spec: `.specify/themes.md` (Contrast targets: standard AA, high 7:1; Looks; What stays).
+Method and input: `.research/requirements-check/contrast.md` (sections `## Themes - th-01`,
+`th-02`), `.playwright-mcp/contrast/crawl.mjs --theme --contrast`. Tokens: `src/app/theme.css`
+(four blocks, th-01); palettes: `src/gfx/backdrop.ts` (per theme, th-02).
+
+Depends on: th-03-theme-settings.md
+
+Touches: `src/app/theme.css`, `src/gfx/backdrop.ts`, `src/gfx/drop.ts`,
+`src/gfx/shaders/*.glsl` (values only), `.specify/themes.md` (values that differ),
+`.research/requirements-check/contrast.md`
+
+### Step 1 - Measure and tune dark standard, dark high, light high [opus]
+- [ ] Run `crawl.mjs` at 390 and 1440 in dark standard, dark high and light high. For a
+      text that fails: first the theme's background palette (field L, chroma, wander),
+      then the text token, then the glass under text; never a feeling hue, never a
+      per-component colour. The dark theme keeps an evening liquid with visible colour
+      (not near-black); high contrast keeps the liquid moving.
+- [ ] Glass on the liquid in each theme: the dock beads' icons reach 3:1 (4.5:1 in high);
+      the focus ring 3:1; disabled labels (opacity 0.6) 3:1. The emotion drops: the nine
+      families stay apart (the gfx unit test from th-02 passes for these palettes too).
+- [ ] Repeat until no text on glass fails in any of the four themes; texts straight on
+      the liquid may stay for th-05 only if their fix is a surface, not a token. Append
+      `## Themes - th-04` to `contrast.md` with a table theme x viewport: measured, fail,
+      median, worst, and the open fails per view (th-05's input). If a value differs from
+      `themes.md` Looks, correct the spec line.
+- [ ] Checks: `npm run check`, `npx vitest run src/gfx`, `git diff --check`.
+
+## Finish
+`npm test`, `npm run e2e`, normal commit. Playwright MCP at 390x844, then 1440x900, in dark
+standard, dark high and light high: home, `#/settings` (folds open), `#/help`, a sheet,
+`#/journal`. Screenshots to `.playwright-mcp/th-04/`; a sonnet subagent answers in text per
+theme: any hard-to-read text, the dark theme still a coloured liquid, the dock beads and
+emotion drops as before (shape, rim, hue). `## Done` lists any owner sentence above left
+out, with the reason (or "none").

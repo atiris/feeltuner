@@ -9,7 +9,8 @@ jednotných a dodržiavať tento dizajn ak chce nejaká špecifikácia niečo in
 Spec: `.specify/design-rules.md` (One glass, Buttons; `## Inventory` -> "Buttons to the one
 glass", lines marked ow-09). The shared recipe, rim and press come from ow-07: a migrated
 control only uses `GlassBead`, `.btn` (`.primary`), `.chip` or `.seg` and deletes its own
-border/background/radius/shadow/hover CSS. Icon-only -> `GlassBead`; text -> pill.
+border/background/radius/shadow/hover CSS. Icon-only -> `GlassBead`; text -> pill. Colours only from the theme role tokens
+(`.specify/themes.md`, th-01); a literal white, ink or rgb colour in a migrated control goes.
 Body files (`BodyMap`, `BodyAfter`, `BodyPage*`) are left to ow-11..14.
 
 Depends on: ow-07-buttons-one-glass-core.md
@@ -29,12 +30,13 @@ Touches: `Composer`, `kinds/*`, `SourceChips`, `AreaChips`, `NeedChips`, `QuickM
       e2e/journal.spec.ts e2e/day.spec.ts e2e/people-record.spec.ts e2e/city.spec.ts`.
 
 ### Step 2 - Verify against the owner's words
-- [ ] Playwright MCP (skill `machine-rules`), 390x844 then 1440x900: `#/new` (each record
+- [ ] Playwright MCP (skill `machine-rules`), 390x844 then 1440x900, in light
+      standard and dark standard: `#/new` (each record
       kind, the search panel, a feeling panel), journal (3 tabs, an entry sheet, a row
       action), what now, stats, city. At 1440 hover each button kind and read the computed
       border/shadow/rim state: identical to the dock bead's recipe; press: wobble.
       Screenshots to `.playwright-mcp/ow-09/`; a sonnet subagent lists any button that does
-      not look like the bottom row's glass. Done only when none (or recorded exceptions).
+      not look like the bottom row's glass (in either theme). Done only when none (or recorded exceptions).
 
 ## Finish
 `npm test`, affected e2e, normal commit. `## Done` lists any owner sentence above left out,

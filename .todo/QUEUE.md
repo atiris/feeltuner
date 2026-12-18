@@ -12,11 +12,15 @@ an earlier open plan waits, so independent plans sit early.
 
 - [P1] ow-01-ai-note-home-body-fear.md - owner 2026-12-18 small fixes (#22, home body pill, fear glance), independent, first
 - [P1] ow-02-footer-fade-every-page.md - owner #35: every page fades under the footer like #/settings
+- [P1] ow-02b-scroll-indicator.md - after ow-02 (same page frame): scroll thumb only between header and footer
 - [P1] ow-03-slider-ends.md - owner: sliders stick or clip at the ends; the body panel (ow-12) needs it
 - [P1] ow-04-tone-ambiguous.md - owner #32: Pleasant / Ambiguous / Unpleasant tone filter
-- [P1] ow-05-contrast-tokens.md - contrast tokens early: the buttons (ow-07..10) and body (ow-11..14) build on them
-- [P1] ow-06-contrast-surfaces.md - after ow-05: text on the liquid, settings #49, help search #62
-- [P1] ow-07-buttons-one-glass-core.md - one glass recipe, rim and press for every button; after ow-05 tokens
+- [P1] th-01-theme-tokens.md - owner: 4 themes, light default; role tokens and theme state first, everything after builds on them
+- [P1] th-02-light-liquid.md - after th-01: light WebGL background (lighter than today), palettes per theme
+- [P1] th-03-theme-settings.md - after th-02: Svetlá / Automatická / Tmavá and Štandardný / Vysoký in Settings
+- [P1] th-04-dark-and-high.md - after th-03: measure and tune dark and both high-contrast themes
+- [P1] th-05-contrast-surfaces.md - after th-04: text on the liquid, #49, #62, disabled 0.6 in all 4 themes
+- [P1] ow-07-buttons-one-glass-core.md - after the theme series: one glass recipe, rim and press for every button in theme tokens
 - [P2] ow-08-buttons-home-sheets-firstrun.md - after ow-07: rollout home, sheets, menu, first run, PIN
 - [P2] ow-09-buttons-composer-records-journal.md - after ow-07: rollout composer, records, journal
 - [P2] ow-10-buttons-settings-people-pages.md - after ow-07: rollout settings, profile, people, pages

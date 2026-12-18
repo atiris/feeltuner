@@ -9,7 +9,8 @@ jednotných a dodržiavať tento dizajn ak chce nejaká špecifikácia niečo in
 Spec: `.specify/design-rules.md` (One glass, Buttons; `## Inventory` -> "Buttons to the one
 glass", lines marked ow-08). The shared recipe, rim and press come from ow-07: a migrated
 control only uses `GlassBead`, `.btn` (`.primary`), `.chip` or `.seg` and deletes its own
-border/background/radius/shadow/hover CSS. Icon-only -> `GlassBead`; text -> pill.
+border/background/radius/shadow/hover CSS. Icon-only -> `GlassBead`; text -> pill. Colours only from the theme role tokens
+(`.specify/themes.md`, th-01); a literal white, ink or rgb colour in a migrated control goes.
 
 Depends on: ow-07-buttons-one-glass-core.md
 
@@ -27,12 +28,13 @@ Touches: `Home`, `HomeDrops`, `FinderDrops`, `FinderSheet`, `SearchPanel`, `Sear
       e2e/menu.spec.ts e2e/firstrun.spec.ts e2e/pin.spec.ts e2e/filter-search.spec.ts`.
 
 ### Step 2 - Verify against the owner's words
-- [ ] Playwright MCP (skill `machine-rules`), 390x844 then 1440x900: home, filter and
+- [ ] Playwright MCP (skill `machine-rules`), 390x844 then 1440x900, in light
+      standard and dark standard: home, filter and
       search sheets, menu drawer, choice panel (language), first run (all steps), a Misty
       notice, a toast, the PIN pad, the profile chooser. At 1440 hover each button kind and
       read the computed border/shadow/rim state with `browser_evaluate`: identical to the
       dock bead's recipe; press: wobble. Screenshots to `.playwright-mcp/ow-08/`; a sonnet
-      subagent lists any button that does not look like the bottom row's glass.
+      subagent lists any button that does not look like the bottom row's glass (in either theme).
       Done only when it lists none (or only the recorded exceptions).
 
 ## Finish

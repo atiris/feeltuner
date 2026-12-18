@@ -25,8 +25,14 @@ of one, is added here first. Tokens live in `src/app/theme.css`; the live catalo
   bead, Buttons). Only shape and size differ. A spec that wants another look for a
   button is changed to this one. Why: the app had many button looks; one is learned
   once.
-- **"Selected" has exactly one look**: solid white glass 0.92 with dark ink. Why: three
-  selected looks made people guess what was on.
+- **"Selected" has exactly one look**: the theme's solid glass (`--solid-fill` with
+  `--solid-ink`: white 0.92 with dark ink in the dark theme, dark ink with light text in
+  the light theme). Why: three selected looks made people guess what was on; white on a
+  light liquid would not read as "on".
+- **Four themes, one system** (`themes.md`): light (default) and dark, each in standard
+  and high contrast. Every colour on this page is a role token in `theme.css` with a
+  value per theme; a literal white or ink alpha in a component is a bug. Numbers written
+  below as "white 0.09" or "ink" describe the dark standard values of that role.
 - **Nothing moves the layout.** Hover, press, pick and clear change light and fill,
   never size or position; a value appearing never pushes its neighbours. Why: a control
   that shifts under the finger makes the next tap miss.
@@ -41,19 +47,20 @@ Every interactive component has these six states, with the same recipe everywher
 
 | State | Clear glass (bead, secondary, chip, track) | Solid glass (primary, selected) |
 |---|---|---|
-| Rest | the bead's glass: fill white 0.09, border white 0.34, top-left highlight, inset top light, shadow 0 3px 8px / 0.28, blur 10 | fill white 0.92, no border, ink text, the same highlight and shadow |
-| Hover (fine pointer only) | fill 0.17, border 0.55, shadow lifts (`--lift-hover`) | fill 0.80 |
-| Pressed (while held) | fill 0.05 | fill 0.72 |
+| Rest | the bead's glass: `--glass-fill`, `--glass-line`, top-left highlight, inset top light, shadow 0 3px 8px / 0.28, blur 10 | `--solid-fill`, no border, `--solid-ink` text, the same highlight and shadow |
+| Hover (fine pointer only) | `--glass-fill-hover`, `--glass-line-hover`, shadow lifts (`--lift-hover`) | `--solid-fill-hover` |
+| Pressed (while held) | `--glass-fill-press` | `--solid-fill-press` |
 | Selected | becomes solid glass | - |
-| Disabled | opacity 0.4, no hover, no press | opacity 0.4 |
-| Focus (keyboard) | 2 px outline `--c-calm`, offset 2 | the same |
+| Disabled | opacity 0.6, no hover, no press | opacity 0.6 |
+| Focus (keyboard) | 2 px outline `--focus`, offset 2 | the same |
 
 Hover never moves or resizes anything; every button (bead, pill, chip, segment, key)
 and the feeling drops add the soap-bubble rim (`liquid-interaction.md`). Pressed adds
 the bead's short liquid wobble on every button (owner, 2026-12-18: "totožné
 správanie"), none with reduced motion; it is a transform of the control's own paint
 only, so the layout never shifts. Focus is the one place a feeling hue (calm)
-appears on a control: the ring must be seen on white glass and on the warm liquid alike.
+appears on a control (`--focus`, its lightness per theme): the ring must be seen on the
+glass and on the liquid alike, 3:1 in every theme.
 Why one table: the audit found eight fill and eight border alphas for the same meaning.
 
 Messages (ds-19): a status, a "sent", a failure or an error line is 13 px text in
@@ -65,8 +72,12 @@ help" in six files; colour means a feeling, and a red error reads as "anger".
 
 ## Tokens
 
-- Glass: `--glass-fill` 0.09, `--glass-line` 0.34, `--glass-strong` 0.92, `--glass-ink`,
-  their `-hover` pair, `--lift-hover`. Sheet: `--sheet-fill` rgb(70 30 12 / 0.34).
+- Colour roles, one value per theme (`themes.md`; the attribute `data-theme` and
+  `data-contrast` on `<html>` pick the set): `--bg` (first paint), `--text`,
+  `--text-dim`, `--glass-fill`, `--glass-line`, their `-hover` and `-press`, `--solid-fill`,
+  `--solid-ink` and their `-hover`/`-press`, `--sheet-fill`, `--sheet-line`, `--card-fill`,
+  `--card-line`, `--hairline`, `--icon`, `--focus`, `--track`, `--family-l`, `--family-c`,
+  `--lift-hover`. The feeling hues (`--hue-*`) are the same in every theme.
 - Radii: 50% (bead, drop, thumb), 999 px (pill), `--r-card` 20, `--r-sheet` 24 - nothing
   else, always from the tokens. A radius in rem follows the fluid root (1.2rem is 19.4
   on a phone, 21 on desktop), so it never matches the set (ds-16 audit: rows, shelves
@@ -101,16 +112,27 @@ help" in six files; colour means a feeling, and a red error reads as "anger".
   legends and table cells came from (ds-18 found it in some 40 files); each use
   becomes meta 13 or body 15, and the token goes once the last use is gone.
 - Contrast (owner, 2026-12-18: "vidím aj na veľa miestach nečitateľné písmo - buď je
-  treba zmeniť background, alebo písmo"): every text, placeholder and icon meets WCAG
-  AA against what is really behind it - the WebGL backdrop at its brightest, through
-  the glass: 4.5:1 for normal text, 3:1 for text from 24 px (or 19 px bold) and for
-  icons. The text tokens and the glass under text are set for that first; a surface
-  that still fails gets a denser glass under its text, never a feeling hue.
+  treba zmeniť background, alebo písmo"): every text, placeholder and icon meets the
+  target of its theme (`themes.md`: AA in standard, 7:1 in high) against what is really
+  behind it - the WebGL backdrop at its worst, through the glass. The background and
+  the text tokens are set for that first; a surface that still fails gets a denser
+  glass under its text, never a feeling hue.
 - Motion: `--dur-fast` 200 (hover, press, fades), `--dur-base` 300 (open, close),
   `--dur-pour` 450 (liquid pours), `--dur-slow` 700; `--ease-out`, `--ease-spring`.
   Reduced motion drops pours and springs to an instant change, keeps fades.
 - To add when the next plans touch them (ds-06 ... ds-09): `--r-pill` 999px, `--chip-h`
-  40px, `--card-fill` 0.08 and `--card-line` 0.18 (literals today).
+  40px (literals today).
+- Scroll indicator (owner, 2026-12-18: "nepáči sa mi že sa scrollbar stráca za
+  rozmazaným headrom a footerom .. ale asi ani v popredí by sa mi veľmi nepáčil.. dá sa
+  dať prípadne len dovnútra, alebo nejako vymyslieť ináč"): the page's own scrollbar is
+  hidden; one thin glass thumb lives only in the band between the header's lower edge and
+  the top of the footer band, inset from the right edge, in theme tokens. It shows while
+  the page moves or on hover and fades out, a mouse can drag it, wheel, keys and touch
+  scroll as before; with reduced motion it appears and hides without a fade. A sheet or
+  panel with its own scroll gets the same thumb inside its own bounds. Content still fades
+  behind the header and footer (#35). Why: a bar that runs under the blur looks broken,
+  one over the blur would cover the frame; inside the band it measures only what can be
+  read.
 
 ## Components
 
