@@ -2,6 +2,7 @@
   import type { HelpTopic } from '../domain/help';
   import { t } from './i18n.svelte';
   import { helpHref } from './routes';
+  import GlassBead from './GlassBead.svelte';
 
   interface Props {
     topic: HelpTopic;
@@ -9,40 +10,18 @@
   let { topic }: Props = $props();
 </script>
 
-<a class="help" href={helpHref(topic)} aria-label={t('helpcenter.open')} title={t('helpcenter.open')}><span>?</span></a>
+<span class="help">
+  <GlassBead small href={helpHref(topic)} label={t('helpcenter.open')} title={t('helpcenter.open')}>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 9.2a2.6 2.6 0 1 1 3.6 2.4c-.8.4-1.1.9-1.1 1.7M12 17h.01" /></svg>
+  </GlassBead>
+</span>
 
 <style>
-  /* A 44 px target around the small mark. */
+  /* The small bead sits on a heading or a row line without growing it. */
   .help {
-    display: inline-grid;
-    place-items: center;
+    display: inline-flex;
     flex: none;
-    width: 2.75rem;
-    height: 2.75rem;
-    margin: -0.55rem -0.55rem -0.55rem -0.15rem;
+    margin-block: -0.4rem;
     vertical-align: middle;
-    color: var(--text);
-    font-size: var(--fs-body);
-    font-weight: 600;
-  }
-  /* The glass bead recipe (GlassBead) at the small size of the search pill's clear bead. */
-  .help span {
-    display: grid;
-    place-items: center;
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    border: 1px solid var(--glass-line);
-    background:
-      radial-gradient(circle at 32% 26%, rgb(var(--glint) / 0.5) 0 6%, transparent 22%),
-      var(--glass-fill);
-    box-shadow:
-      inset 0 1px 0 rgb(var(--glint) / 0.3),
-      0 3px 8px rgb(var(--shade) / 0.28);
-    transition: border-color var(--dur-fast) var(--ease-out);
-  }
-  .help:hover span,
-  .help:focus-visible span {
-    border-color: var(--glass-line-hover);
   }
 </style>

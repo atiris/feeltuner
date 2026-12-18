@@ -563,10 +563,14 @@ and drops its own border, background, radius, shadow and hover; the plan strikes
   is a `.btn`; `City` `.cta` lost its override; the tabs and `Stats` range were already
   on `.seg`, `JournalEntries` `.remove` already a `GlassBead`. Left as rows: `AnchorShelf`
   open and `JournalEntries` `.open` (the body of a list row, like `.row`).
-- ow-10 (settings, profile, people, pages): `HelpLink` `.help` (must be the small bead);
+- ~~ow-10 (settings, profile, people, pages): `HelpLink` `.help` (must be the small bead);
   `Help` `.more` and topic links; `ArticlesPage` article links; `QuestionGame` tabs;
   `LookSettings` (on `.seg`, check); `Collection` `.btn` link; `ParkThoughts` actions;
-  `Design` toc chips (links as `.chip`).
+  `Design` toc chips (links as `.chip`).~~ done (ow-10): `HelpLink` is the small
+  `GlassBead` link; the rest was already on `.btn`, `.chip` or `.seg` (only layout
+  overrides such as `align-self` remain). Left as rows: the `Help` topic and search-hit
+  links and the `ArticlesPage` article links (list rows in a card, like `.row`);
+  `Profiles` `.drop.pick` is a feeling-hue drop.
 - ow-11 .. ow-14 (body): `BodyMap` `.sense` (own pill), `.mark` (coloured chip), `.scrim`;
   `BodyPage` `.chip.whole`.
 - Exceptions, kept with their reason: the feeling drops (`HomeDrops`, `FinderDrops`

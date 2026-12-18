@@ -22,12 +22,12 @@ Touches: `Settings`, `AiSettings`, `DataSettings`, `InstallSettings`, `LookSetti
 `.specify/design-rules.md`
 
 ### Step 1 - Migrate
-- [ ] Every Inventory line marked ow-10 and every button in the files above: to the shared
+- [x] Every Inventory line marked ow-10 and every button in the files above: to the shared
       control. `LiquidToggle` stays (a liquid switch, design-rules Toggle); fold summaries
       are card rows, not buttons, unless the Inventory says otherwise.
-- [ ] When every line is struck, the Inventory's button section says "done 2026-12-18"
+- [ ] (waits for ow-11..14) When every line is struck, the Inventory's button section says "done 2026-12-18"
       with the kept exceptions.
-- [ ] Checks: `npm run check`, `git diff --check`, `npx playwright test e2e/settings-look.spec.ts
+- [x] Checks: `npm run check`, `git diff --check`, `npx playwright test e2e/settings-look.spec.ts
       e2e/profiles.spec.ts e2e/people.spec.ts e2e/parking.spec.ts e2e/compass.spec.ts
       e2e/talk.spec.ts e2e/articles.spec.ts e2e/data.spec.ts`.
 
