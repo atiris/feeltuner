@@ -33,6 +33,8 @@ export interface DropPlacement {
   visible: boolean;
   /** Up to four colours suspended in the dock button. */
   pigments?: Rgb[];
+  /** Progress of the welcome glass growing over the incoming streams. */
+  forming?: number;
   x: number;
   y: number;
 }

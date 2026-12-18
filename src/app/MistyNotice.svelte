@@ -4,12 +4,8 @@
   import { firstRun } from './first-run.svelte';
   import { gfx } from './stage.svelte';
   import { t, type MessageKey } from './i18n.svelte';
-  import { hint } from './concept-hint.svelte';
 
-  /**
-   * Misty's one short bubble above him: the AI the welcome asked for is ready (or
-   * failed), or, the first time Tune opens, that he explains a feeling he is dragged onto.
-   */
+  /** Status of the optional local AI download. */
   const SHOW_MS = 9000;
 
   onMount(() => void initAi());
@@ -17,7 +13,7 @@
   const text = $derived.by((): MessageKey | null => {
     if (firstRun.open) return null;
     if (ai.notice) return ai.notice === 'error' ? 'firstrun.ai.notice.error' : 'firstrun.ai.notice.ready';
-    return hint.tip ? 'misty.hint.tip' : null;
+    return null;
   });
 
   $effect(() => {
@@ -27,8 +23,7 @@
   });
 
   function close(): void {
-    if (ai.notice) ai.notice = null;
-    else hint.tip = false;
+    ai.notice = null;
   }
 </script>
 

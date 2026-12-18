@@ -1,3 +1,5 @@
+import { oklabToSrgb } from './color';
+import type { Ball } from './field';
 import { dropTint, type DropParams, type DropPlacement } from './drop-params';
 import { createProgram, drawFullscreen } from './gl';
 import type { BodyShape } from './spring';
@@ -19,6 +21,9 @@ const UNIFORMS = [
   'uAbsorb',
   'uPigments',
   'uOrbit',
+  'uGather',
+  'uStream',
+  'uColor',
 ] as const;
 
 /** Draws the backdrop texture to the bound framebuffer with the drop composited on top. */
@@ -48,6 +53,7 @@ export class DropPass {
     tile = 0,
     seconds = 0,
     absorb?: { color: readonly [number, number, number]; strength: number },
+    streams?: Ball[],
   ): void {
     const { gl, prog } = this;
     const u = prog.u;
@@ -55,6 +61,16 @@ export class DropPass {
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, backdrop);
     gl.uniform1f(u.uTile, tile);
+    const progress = place.forming ?? 0;
+    gl.uniform2f(u.uGather, streams?.length ?? 0, progress);
+    if (streams?.length) {
+      gl.uniform3fv(u.uStream, streams.flatMap(b => [
+        (b.x - place.x) / params.radius * (1 - progress),
+        (place.y - b.y) / params.radius * (1 - progress),
+        b.r / params.radius,
+      ]));
+      gl.uniform3fv(u.uColor, streams.flatMap(b => oklabToSrgb(b.lab)));
+    }
     const colors = place.pigments;
     if (colors?.length) {
       this.orbit.fill(0);
@@ -82,7 +98,7 @@ export class DropPass {
     gl.uniform1f(u.uRadius, params.radius * scale);
     gl.uniform2f(u.uScale, shape.sx, shape.sy);
     gl.uniform2f(u.uLean, shape.leanX, shape.leanY);
-    gl.uniform1f(u.uFlatten, tile ? 0.025 : params.flatten);
+    gl.uniform1f(u.uFlatten, tile || streams ? 0.025 : params.flatten);
     gl.uniform1f(u.uRefract, params.refraction);
     gl.uniform3f(u.uTint, ...dropTint(params.tintHue));
     gl.uniform1f(u.uTintAmt, params.tintAmount);

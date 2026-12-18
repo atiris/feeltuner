@@ -138,35 +138,42 @@ export function createGlStage(
     field.step(dt);
     for (const e of field.drain()) bigMoment(e.x, e.y, e.r, e.lab);
     const back = backdrop.render(width, height, time, wanderTime, sheen.x, sheen.y);
-    const dye = swirl.step(dt, width, height);
-    scene = ensureTarget(gl, scene, width, height);
-    bindTarget(gl, scene);
-    fieldPass.render(back, dye, swirl.amount(), width, height, px, time, field);
-    bindTarget(gl, null, canvas);
     const layer = place.visible && foreground?.();
-    if (layer) {
-      // Render only Misty's transparent tile, then present the untouched liquid behind the UI.
-      // Keep the rim sharp even when the background runs at half resolution.
-      const tileScale = Math.max(1, px);
-      const size = Math.min(width, height, Math.round(Math.max(params.radius * 2.2, 48) * 1.5 * tileScale));
-      if (layer.width !== size || layer.height !== size) layer.width = layer.height = size;
-      gl.viewport(0, 0, size, size);
-      const elapsed = arrival ? (time - arrival.start) / 0.95 : 1;
-      if (elapsed >= 1) arrival = null;
-      const absorb = arrival ? {
-        color: arrival.color,
-        strength: Math.min(1, elapsed * 8) * (1 - elapsed) ** 2,
-      } : undefined;
-      dropPass.render(scene.tex, width * tileScale / px, height * tileScale / px, tileScale, place, params, body.shape(), size, wanderTime, absorb);
-      const ctx = layer.getContext('2d')!;
-      ctx.globalCompositeOperation = 'copy';
-      ctx.drawImage(canvas, 0, height - size, size, size, 0, 0, size, size);
-      gl.bindFramebuffer(gl.READ_FRAMEBUFFER, scene.fbo);
-      gl.blitFramebuffer(0, 0, width, height, 0, 0, width, height, gl.COLOR_BUFFER_BIT, gl.NEAREST);
-      gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null);
-      gl.viewport(0, 0, width, height);
+    if (place.forming !== undefined && !layer) {
+      // Draw the gathering once, with the same glass shader as the dock.
+      bindTarget(gl, null, canvas);
+      dropPass.render(back, width, height, px, place, params, body.shape(), 0, wanderTime, undefined, field.pools);
     } else {
-      dropPass.render(scene.tex, width, height, px, place, params, body.shape());
+      const dye = swirl.step(dt, width, height);
+      scene = ensureTarget(gl, scene, width, height);
+      bindTarget(gl, scene);
+      fieldPass.render(back, dye, swirl.amount(), width, height, px, time, field);
+      bindTarget(gl, null, canvas);
+      if (layer) {
+        // Render only Misty's transparent tile, then present the untouched liquid behind the UI.
+        // Keep the rim sharp even when the background runs at half resolution.
+        const tileScale = Math.max(1, px);
+        const size = Math.min(width, height, Math.round(Math.max(params.radius * 2.2, 48) * 1.5 * tileScale));
+        if (layer.width !== size || layer.height !== size) layer.width = layer.height = size;
+        gl.viewport(0, 0, size, size);
+        const elapsed = arrival ? (time - arrival.start) / 0.95 : 1;
+        if (elapsed >= 1) arrival = null;
+        const absorb = arrival ? {
+          color: arrival.color,
+          strength: Math.min(1, elapsed * 8) * (1 - elapsed) ** 2,
+        } : undefined;
+        dropPass.render(scene.tex, width * tileScale / px, height * tileScale / px,
+          tileScale, place, params, body.shape(), size, wanderTime, absorb);
+        const ctx = layer.getContext('2d')!;
+        ctx.globalCompositeOperation = 'copy';
+        ctx.drawImage(canvas, 0, height - size, size, size, 0, 0, size, size);
+        gl.bindFramebuffer(gl.READ_FRAMEBUFFER, scene.fbo);
+        gl.blitFramebuffer(0, 0, width, height, 0, 0, width, height, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+        gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null);
+        gl.viewport(0, 0, width, height);
+      } else {
+        dropPass.render(scene.tex, width, height, px, place, params, body.shape());
+      }
     }
 
     if (probeLeft > 0) {

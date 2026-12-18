@@ -1,6 +1,6 @@
 import { expect, test } from './fixtures';
 
-test('Misty rests centred, the menu drop at the row end opens the grouped drawer, a drag springs back', async ({ page }) => {
+test('Misty stays centred during pointer movement and the menu opens the grouped drawer', async ({ page }) => {
   const errors: string[] = [];
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   page.on('pageerror', (e) => errors.push(e.message));
@@ -52,14 +52,19 @@ test('Misty rests centred, the menu drop at the row end opens the grouped drawer
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog', { name: 'New entry' })).toHaveCount(0);
 
-  // A drag only wobbles him: let go anywhere, he springs back to the bottom centre.
+  // Moving away from the button cancels the press without moving Misty or opening a card.
+  await page.goto('/#/');
+  const feeling = await page.locator('.home-drops .dot').first().boundingBox();
   const box = (await misty.boundingBox())!;
   const from = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
   await page.mouse.move(from.x, from.y);
   await page.mouse.down();
   await page.mouse.move(from.x - 120, from.y - 60, { steps: 6 });
-  await page.mouse.move(60, from.y - 120, { steps: 8 });
+  await page.mouse.move(feeling!.x + 30, feeling!.y + 30, { steps: 8 });
+  expect(await misty.boundingBox()).toEqual(box);
   await page.mouse.up();
+  await expect(page.getByTestId('concept-card')).toHaveCount(0);
+  await expect(page.getByRole('dialog', { name: 'New entry' })).toHaveCount(0);
   await expect
     .poll(async () => {
       const b = (await misty.boundingBox())!;

@@ -5,7 +5,7 @@
   import { t, type MessageKey } from './i18n.svelte';
   import Sheet from './Sheet.svelte';
 
-  /** What Misty tells about a feeling he was dropped on: its meaning, an example, how it differs, what it says. */
+  /** Details of a feeling: its meaning, an example, how it differs, what it says. */
   interface Props {
     id: string;
     /** Selects the feeling in the current view; null where the view cannot. */

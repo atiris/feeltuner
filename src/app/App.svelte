@@ -120,13 +120,17 @@
         ? (`new.title.${composer.kind}` as MessageKey)
         : titleKey[currentRoute()];
 
-  /** The chooser's header names the profile in use. */
-  const placeText = (): string =>
-    currentRoute() === 'help' && isHelpTopic(currentTopic())
+  const homeName = $derived(isGuest() ? '' : session.profile.name.trim());
+
+  /** Personalise the greeting only on the active profile's home page. */
+  function placeText(): string {
+    if (currentRoute() === '' && homeName) return t('home.prompt.named').replace('{name}', () => homeName);
+    return currentRoute() === 'help' && isHelpTopic(currentTopic())
       ? `${t('nav.help')} - ${titleOf(t(`help.${currentTopic()}` as MessageKey))}`
       : currentRoute() === 'articles' && articleOf(currentArticle() ?? '')
         ? `${t('nav.articles')} - ${articleOf(currentArticle() ?? '')?.title}`
         : currentRoute() === 'profiles' ? `${session.profile.name || t('profiles.me')} - ${t('profiles.change')}` : t(placeKey());
+  }
 
   /** Home shows the site's drop; a help topic leads back to all of help, every other route home. */
   function headerBead(): { href: string; label: string; back: boolean; onclick?: (e: MouseEvent) => void } {

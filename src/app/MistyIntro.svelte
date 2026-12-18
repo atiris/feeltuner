@@ -1,22 +1,21 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import { langSetting, t } from './i18n.svelte';
   import { currentStage, field, gfx } from './stage.svelte';
   import { readSafeInsets } from './dock-state.svelte';
-  import { dockPoint, type Insets, type Point } from './dock-math';
+  import { dockPoint, type Insets } from './dock-math';
   import ChoicePanel from './ChoicePanel.svelte';
   import GlassBead from './GlassBead.svelte';
   import { languageOptions, languageSummary, pickLanguage } from './language-choice';
   import { Arrival } from './misty-arrival';
-  import { stepSpring, type SpringState } from '../gfx/spring';
+  import MistySurface, { pigments } from './MistySurface.svelte';
   import { REDUCED_MOTION } from '../gfx/tiers';
   import { FAMILIES, familyLab } from '../gfx/color';
 
   /**
    * Misty on the welcome: he gathers from drops in the feelings' colours in the middle of the screen,
    * introduces himself, asks the language and, on Continue, glides down to the bottom centre,
-   * his home. The drop itself is the stage's glass drop; this layer only holds his
-   * hello card.
+   * his home. The same glass surface continues in Dock.
    */
   interface Props {
     /** He is introducing himself; otherwise he just sits at home while the welcome goes on. */
@@ -26,8 +25,7 @@
   }
   let { asking, onhome }: Props = $props();
 
-  /** A beat at home before the welcome moves on. */
-  const SETTLE_MS = 450;
+  const DESCENT_MS = 520;
 
   let vw = $state(document.documentElement.clientWidth);
   let vh = $state(innerHeight);
@@ -36,133 +34,71 @@
   /** He has left the middle; going back to the welcome's start does not ask again. */
   let placed = $state(false);
   let languageOpen = $state(false);
-  let x = $state(0);
-  let y = $state(0);
+  let travel = $state(0);
+  let glass = $state(0);
+  let descent = 0;
 
   const radius = $derived(gfx.params.radius);
   const hit = $derived(Math.max(radius * 2.2, 48));
   const center = $derived({ x: vw / 2, y: vh / 2 });
-  const rest = $derived(placed || !asking ? dockPoint(vw, vh, radius, safe) : center);
+  const home = $derived(dockPoint(vw, vh, radius, safe));
+  const progress = $derived(asking ? travel : 1);
+  const x = $derived(center.x + (home.x - center.x) * progress);
+  const y = $derived(center.y + (home.y - center.y) * progress);
+  // The initial performance probe may switch high to low during the gathering.
+  const ready = $derived(gfx.tier !== null);
+  const reduced = $derived(gfx.tier === 'static' || matchMedia(REDUCED_MOTION).matches);
 
-  const sx: SpringState = { x: 0, v: 0 };
-  const sy: SpringState = { x: 0, v: 0 };
-  let target: Point = { x: 0, y: 0 };
-  let raf = 0;
-  let lastFrame = 0;
-  /** The place this layer last gave the stage, so it only hides a drop it showed itself. */
-  let shown: typeof gfx.place | null = null;
-  /** His glass drop is on the stage; until then the gathered clear pool stands in for him. */
-  let dropOn = false;
-  /** The arrival has gathered into its clear pool and waits for Continue. */
-  let arrived = false;
-  let pool: Arrival | null = null;
-
-  const reduced = (): boolean => matchMedia(REDUCED_MOTION).matches;
-
-  function publish(): void {
-    x = sx.x;
-    y = sy.x;
-    gfx.place = { visible: dropOn, x, y };
-    shown = gfx.place;
-  }
-
-  function frame(now: number): void {
-    raf = 0;
-    const dt = Math.min((now - lastFrame) / 1000, 0.05);
-    lastFrame = now;
-    const k = 120;
-    const c = 2 * 0.5 * Math.sqrt(k);
-    for (let i = 0; i < 4; i++) {
-      stepSpring(sx, target.x, k, c, dt / 4);
-      stepSpring(sy, target.y, k, c, dt / 4);
-    }
-    publish();
-    if (Math.hypot(sx.x - target.x, sy.x - target.y) < 0.2 && Math.hypot(sx.v, sy.v) < 2) {
-      sx.x = target.x;
-      sy.x = target.y;
-      sx.v = sy.v = 0;
-      publish();
-    } else {
-      raf = requestAnimationFrame(frame);
-    }
-  }
-
-  /** He appears where he rests, still: the end of the arrival, or at once on a still screen. */
-  function appear(at: Point): void {
-    sx.x = target.x = at.x;
-    sy.x = target.y = at.y;
-    sx.v = sy.v = 0;
-    here = true;
-    dropOn = true;
-    publish();
-  }
-
-  // Resizes and going home: the springs carry him to rest.
+  // Resize changes the endpoints, never the progress of the descent.
+  let shown: typeof gfx.place | undefined;
   $effect(() => {
-    target = rest;
-    if (!here || raf) return;
-    lastFrame = performance.now();
-    raf = requestAnimationFrame(frame);
+    if (!here && (!ready || reduced)) return;
+    gfx.place = { visible: true, x, y, pigments, forming: here ? undefined : glass };
+    shown = untrack(() => gfx.place);
   });
 
-  // The arrival waits for the render tier: the still tier and reduced motion skip it.
   $effect(() => {
-    if (arrived || dropOn || gfx.tier === null) return;
-    if (gfx.tier === 'static' || reduced() || !asking) {
-      appear(rest);
+    if (here || !ready) return;
+    if (reduced || !asking) {
+      here = true;
       return;
     }
-    const arrival = new Arrival(field, center);
-    pool = arrival;
-    arrival.start(vw, vh, radius, FAMILIES.map(familyLab), Math.floor(Math.random() * 2 ** 32));
+    const destination = untrack(() => ({ ...center }));
+    const arrival = new Arrival(field, destination);
+    untrack(() => arrival.start(vw, vh, radius, FAMILIES.map(familyLab), Math.floor(Math.random() * 2 ** 32)));
     currentStage()?.touchField();
     let last = performance.now();
     let loop = requestAnimationFrame(function tick(now) {
+      Object.assign(destination, center);
       arrival.tick(Math.min((now - last) / 1000, 0.05));
       last = now;
       currentStage()?.touchField();
-      if (arrival.gathered) {
-        // The clear pool stays until Continue, so nothing swaps at the end of the gathering.
-        arrived = true;
-        sx.x = target.x = center.x;
-        sy.x = target.y = center.y;
-        here = true;
-        return;
-      }
-      loop = requestAnimationFrame(tick);
+      glass = arrival.glass;
+      if (glass === 1) here = true;
+      else loop = requestAnimationFrame(tick);
     });
     return () => {
       cancelAnimationFrame(loop);
-      if (arrived) return;
       arrival.stop();
-      pool = null;
       currentStage()?.touchField();
     };
   });
 
-  /** Misty's own glow, in the vivid colour of a random feeling family. */
-  function glow(): void {
-    const [l, a, b] = familyLab(FAMILIES[Math.floor(Math.random() * FAMILIES.length)]!);
-    currentStage()?.swirl(center.x, center.y, [Math.min(l + 0.06, 0.92), a * 1.5, b * 1.5]);
-  }
-
   function goHome(): void {
     if (placed || !asking) return;
-    if (pool) {
-      pool.stop();
-      pool = null;
-      currentStage()?.touchField();
-    }
-    if (!dropOn) {
-      dropOn = true;
-      sx.x = center.x;
-      sy.x = center.y;
-      sx.v = sy.v = 0;
-      publish();
-      if (!reduced()) glow();
-    }
     placed = true;
-    window.setTimeout(onhome, reduced() ? 0 : SETTLE_MS);
+    if (reduced) {
+      travel = 1;
+      onhome();
+      return;
+    }
+    const start = performance.now();
+    descent = requestAnimationFrame(function slide(now) {
+      const t = Math.max(0, Math.min(1, (now - start) / DESCENT_MS));
+      travel = t * t * (3 - 2 * t);
+      if (t < 1) descent = requestAnimationFrame(slide);
+      else onhome();
+    });
   }
 
   onMount(() => {
@@ -174,11 +110,7 @@
     addEventListener('resize', resize);
     return () => {
       removeEventListener('resize', resize);
-      cancelAnimationFrame(raf);
-      if (pool) {
-        pool.stop();
-        currentStage()?.touchField();
-      }
+      cancelAnimationFrame(descent);
       // The dock that follows the welcome places the drop itself.
       if (gfx.place === shown) gfx.place = { ...gfx.place, visible: false };
     };
@@ -186,7 +118,7 @@
 </script>
 
 {#if asking && here && !placed}
-  <div class="card" style:--y="{rest.y + radius + 18}px" id="misty-bubble" data-testid="misty-bubble">
+  <div class="card" style:--y="{center.y + radius + 18}px" id="misty-bubble" data-testid="misty-bubble">
     <p>{t('firstrun.misty.hello')}</p>
     <p class="ask" data-testid="misty-language-ask">{t('firstrun.misty.language')}</p>
     <div class="actions">
@@ -213,7 +145,7 @@
     aria-describedby={asking && !placed ? 'misty-bubble' : undefined}
     disabled
     data-testid="misty"
-  ></button>
+  ><MistySurface /></button>
 {/if}
 
 <style>

@@ -1,20 +1,20 @@
 <script lang="ts">
-  import { onMount, tick } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import { t } from './i18n.svelte';
   import { currentRoute, openRoute } from './router.svelte';
   import { helpHref } from './routes';
-  import { oklabToSrgb } from '../gfx/color';
-  import { conceptLab, currentStage, foreground, gfx } from './stage.svelte';
+  import MistySurface, { pigments } from './MistySurface.svelte';
+  import { currentStage, gfx } from './stage.svelte';
   import { dock, readSafeInsets } from './dock-state.svelte';
   import { activeId } from './session.svelte';
   import { getDb } from '../data/db';
   import { listEntries } from '../data/entries';
   import type { Entry } from '../domain/entry';
-  import { BEAD, beadPoints, clampToScreen, dockPoint, eyeOffset, mouthPath, rubberBand, type Insets } from './dock-math';
+  import { BEAD, beadPoints, dockPoint, eyeOffset, mouthPath, rubberBand, type Insets } from './dock-math';
   import { stepSpring, type SpringState } from '../gfx/spring';
   import { composer, composerGeometry, composing, finder, openComposer, pourMarked, toggleFinder } from './composer-state.svelte';
   import { pourable } from '../domain/composer';
-  import { chooserOf, conceptAt, conceptOfFocus, hint, type HintTarget } from './concept-hint.svelte';
+  import { chooserOf, conceptOfFocus } from './concept-hint.svelte';
   import ConceptCard from './ConceptCard.svelte';
   import GlassBead from './GlassBead.svelte';
   import MenuDrop from './MenuDrop.svelte';
@@ -30,9 +30,6 @@
     { id: 'help', key: 'nav.help', icon: 'M9.2 9a2.9 2.9 0 1 1 3.9 2.7c-.7.3-1.1.9-1.1 1.6v.7M12 17.5v.01' },
   ] as const;
 
-  /** Finger travel before a press becomes a drag. */
-  const DRAG_SLOP = 8;
-
   /**
    * The screen Misty lives on: the layout width and the small viewport
    * height (100svh), which stays put while a phone's address bar slides away on scroll.
@@ -44,23 +41,13 @@
   /** Where the drop is drawn; the springs below move it. */
   let x = $state(0);
   let y = $state(0);
-  let pointer = $state({ x: 0, y: 0 });
+  let pointer = $state<{ x: number; y: number } | null>(null);
   let blink = $state(false);
-  let dropButton: HTMLButtonElement | undefined = $state();
   let menuButton: HTMLElement | undefined = $state();
 
   const sx: SpringState = { x: 0, v: 0 };
   const sy: SpringState = { x: 0, v: 0 };
   let target = { x: 0, y: 0 };
-  let dragging = false;
-  let grab = { x: 0, y: 0 };
-  let press: { x: number; y: number; moved: boolean } | null = null;
-  /** The click that follows a drag must not open the composer. */
-  let swallowClick = false;
-  /** The feeling under the dragged drop. */
-  let over: HintTarget | null = null;
-  /** The card came from a drag: closing it hands the focus back to Misty. */
-  let cardFromDrag = false;
   let raf = 0;
   let lastFrame = 0;
 
@@ -68,7 +55,7 @@
   const hit = $derived(Math.max(radius * 2.2, 48));
   /** While the composer is open Misty springs up to the talk position. */
   const home = $derived(composing() ? composerGeometry().misty : dockPoint(vw, vh, radius, safe));
-  const eyes = $derived(eyeOffset(pointer.x - x, pointer.y - y, radius * 0.1));
+  const eyes = $derived(pointer ? eyeOffset(pointer.x - x, pointer.y - y, 1.25) : { x: 0, y: 0 });
   const beads = $derived(beadPoints(dockPoint(vw, vh, radius, safe), radius, vw, safe));
   /** The footer band starts a little above the row. */
   const bandTop = $derived(dockPoint(vw, vh, radius, safe).y - radius - 36);
@@ -96,26 +83,19 @@
     composer.screen = { vw, vh, safe };
   });
 
-  // Pick once per mount, independently of the journal and of pointer movement.
-  const available = ['joy', 'sadness', 'anger', 'fear', 'disgust'];
-  const pigments = Array.from({ length: 2 + Math.floor(Math.random() * 3) }, () => {
-    const [id] = available.splice(Math.floor(Math.random() * available.length), 1);
-    return oklabToSrgb(conceptLab(id!));
-  });
-
   const publish = (): void => {
     x = sx.x;
     y = sy.x;
     gfx.place = { visible: true, x, y, pigments: composer.open ? [] : pigments };
   };
 
-  /** Spring follow: stiff while a finger holds the drop, loose and jelly once it is let go. */
+  /** Travel between the dock and the composer. */
   function frame(now: number): void {
     raf = 0;
     const dt = Math.min((now - lastFrame) / 1000, 0.05);
     lastFrame = now;
-    const k = dragging ? 520 : 120;
-    const c = 2 * (dragging ? 0.85 : 0.5) * Math.sqrt(k);
+    const k = 120;
+    const c = 2 * 0.75 * Math.sqrt(k);
     for (let i = 0; i < 4; i++) {
       stepSpring(sx, target.x, k, c, dt / 4);
       stepSpring(sy, target.y, k, c, dt / 4);
@@ -125,7 +105,7 @@
       if (band.y !== sy.x) [sy.x, sy.v] = [band.y, (band.y - sy.x) * sy.v > 0 ? sy.v : 0];
     }
     publish();
-    const settled = Math.hypot(sx.x - target.x, sy.x - target.y) < 0.2 && Math.hypot(sx.v, sy.v) < 2 && !dragging;
+    const settled = Math.hypot(sx.x - target.x, sy.x - target.y) < 0.2 && Math.hypot(sx.v, sy.v) < 2;
     if (settled) {
       sx.x = target.x;
       sy.x = target.y;
@@ -136,10 +116,10 @@
     }
   }
 
-  function follow(to: { x: number; y: number }): void {
+  function follow(to: { x: number; y: number }, snap = false): void {
     target = to;
     // Reduced motion and the still tier: Misty steps to his place without a spring.
-    if (gfx.tier === 'static' && !dragging) {
+    if (snap || gfx.tier === 'static') {
       cancelAnimationFrame(raf);
       raf = 0;
       [sx.x, sy.x, sx.v, sy.v] = [to.x, to.y, 0, 0];
@@ -152,9 +132,13 @@
     }
   }
 
-  // Resizes send the drop home; the springs carry it there.
+  // Layout changes track the row immediately. Only an intentional mode change travels.
+  let previousMode = composing();
   $effect(() => {
-    if (!dragging) follow(home);
+    const mode = composing();
+    const destination = home;
+    untrack(() => follow(destination, mode === previousMode));
+    previousMode = mode;
   });
 
   // The drop wears the color of the latest entry.
@@ -163,61 +147,15 @@
   });
 
   function down(e: PointerEvent): void {
-    if (e.button !== 0) return;
-    swallowClick = false;
-    dropButton?.setPointerCapture(e.pointerId);
-    grab = { x: e.clientX - sx.x, y: e.clientY - sy.x };
-    currentStage()?.pressAt(sx.x, sy.x);
-    press = { x: e.clientX, y: e.clientY, moved: false };
-  }
-
-  function move(e: PointerEvent): void {
-    // While the composer is open Misty stays where it put him.
-    if (!press || composer.open) return;
-    if (!press.moved && Math.hypot(e.clientX - press.x, e.clientY - press.y) > DRAG_SLOP) {
-      press.moved = true;
-      dragging = true;
-      closeMenu();
-      // A drag is no press: Misty springs back round and only leans and wobbles as he moves.
-      currentStage()?.release();
-    }
-    if (dragging) {
-      follow(clampToScreen({ x: e.clientX - grab.x, y: e.clientY - grab.y }, vw, vh, radius));
-      if (dropButton) hover(conceptAt(e.clientX, e.clientY, dropButton));
-    }
-  }
-
-  /** The feeling under Misty glows softly while he is dragged over it. */
-  function hover(next: HintTarget | null): void {
-    if (over?.el !== next?.el) {
-      over?.el?.removeAttribute('data-hint-over');
-      next?.el?.setAttribute('data-hint-over', '');
-    }
-    over = next;
-    hint.over = next?.id ?? null;
+    if (e.button === 0) currentStage()?.pressAt(x, y);
   }
 
   function up(): void {
-    if (!press) return;
-    const was = press;
-    press = null;
     currentStage()?.release();
-    if (was.moved) swallowClick = true;
-    if (!dragging) return;
-    dragging = false;
-    const target = over;
-    hover(null);
-    // Dropped on a feeling he tells about it; either way he springs back home.
-    if (target) openCard(target, true);
-    follow(home);
   }
 
-  /** A tap on Misty opens the composer; while it is open, it pours the marked feeling into him. */
+  /** A tap opens the composer or pours the marked feeling. */
   function click(): void {
-    if (swallowClick) {
-      swallowClick = false;
-      return;
-    }
     if (!composer.open) {
       closeMenu();
       openComposer();
@@ -246,20 +184,6 @@
 
   let card = $state<{ id: string; choose: (() => void) | null } | null>(null);
 
-  function openCard(target: HintTarget, fromDrag: boolean): void {
-    cardFromDrag = fromDrag;
-    hint.tip = false;
-    card = { id: target.id, choose: chooserOf(target) };
-  }
-
-  async function closeCard(): Promise<void> {
-    card = null;
-    if (!cardFromDrag) return;
-    // After the sheet has handed the focus back to its opener.
-    await tick();
-    dropButton?.focus();
-  }
-
   function chooseFromCard(): void {
     const choose = card?.choose;
     card = null;
@@ -267,19 +191,18 @@
   }
 
   function windowKeys(e: KeyboardEvent): void {
-    swallowClick = false;
     if (e.key === '?' && !card && !(e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement)) {
       const target = conceptOfFocus(document.activeElement);
       if (target) {
         e.preventDefault();
-        openCard(target, false);
+        card = { id: target.id, choose: chooserOf(target) };
       }
     }
   }
 
   function track(e: PointerEvent): void {
     currentStage()?.pointerMove(e.clientX, e.clientY, e.pointerType === 'mouse');
-    if (dock.kids) pointer = { x: e.clientX, y: e.clientY };
+    if (dock.kids) pointer = e.pointerType === 'mouse' ? { x: e.clientX, y: e.clientY } : null;
   }
 
   onMount(() => {
@@ -295,7 +218,10 @@
     target = home0;
     publish();
 
-    const leave = (): void => currentStage()?.pointerLeave();
+    const leave = (): void => {
+      pointer = null;
+      currentStage()?.pointerLeave();
+    };
     // Window resizes and rotations reach the probe; a scrolling address bar does not.
     const sizeWatch = new ResizeObserver(resize);
     sizeWatch.observe(probe!);
@@ -325,7 +251,7 @@
       document.documentElement.removeEventListener('pointerleave', leave);
       clearTimeout(blinkTimer);
       cancelAnimationFrame(raf);
-      hover(null);
+      up();
       dock.open = false;
       gfx.place = { ...gfx.place, visible: false };
     };
@@ -364,7 +290,6 @@
   <button
     class="drop"
     type="button"
-    bind:this={dropButton}
     aria-label={fill ? t('composer.pour') : t('dock.label')}
     data-fill={fill}
     style:visibility={covered ? 'hidden' : undefined}
@@ -374,25 +299,32 @@
     style:height="{hit}px"
     style:transform="translate({x - hit / 2}px, {y - hit / 2}px)"
     onpointerdown={down}
-    onpointermove={move}
+    onpointerleave={up}
     onpointerup={up}
     onpointercancel={up}
     onclick={click}
   >
-    <canvas bind:this={foreground.canvas} aria-hidden="true"></canvas>
+    <MistySurface />
     {#if dock.kids}
       <svg class="face" viewBox="-30 -30 60 60" aria-hidden="true">
-        <!-- Light whites with a dark rim and dark pupils read on every tint, light or deep. -->
-        <g class="eyes" class:blink>
-          <ellipse class="white" cx="-10" cy="-7" rx="5.6" ry="6.6" />
-          <ellipse class="white" cx="10" cy="-7" rx="5.6" ry="6.6" />
-          <g class="pupils" style:transform="translate({eyes.x}px, {eyes.y}px)">
-            <ellipse cx="-10" cy="-6.4" rx="3.3" ry="4" />
-            <ellipse cx="10" cy="-6.4" rx="3.3" ry="4" />
+        <defs>
+          <radialGradient id="misty-cheek">
+            <stop stop-color="#ff7891" stop-opacity=".5" />
+            <stop offset="1" stop-color="#ff7891" stop-opacity="0" />
+          </radialGradient>
+        </defs>
+        {#each [-1, 1] as side}
+          <ellipse cx={side * 13} cy="3" rx="5.6" ry="3.1" fill="url(#misty-cheek)" />
+        {/each}
+        <g class="pupils" style:transform="translate({eyes.x}px, {eyes.y}px)">
+          <g class="eyes" class:blink>
+            {#each [-9, 9] as cx}
+              <ellipse {cx} cy="-4" rx="3.2" ry="3.85" fill="currentColor" />
+              <circle cx={cx - 0.9} cy="-5.35" r="1.05" fill="white" />
+            {/each}
           </g>
         </g>
-        <path class="mouth-halo" d={mouthPath(dock.mood?.valence ?? 0.4)} transform="translate(0 9)" />
-        <path class="mouth" d={mouthPath(dock.mood?.valence ?? 0.4)} transform="translate(0 9)" />
+        <path class="mouth" d={mouthPath(dock.mood?.valence ?? 0.88)} transform="translate(0 2) scale(.8 1)" />
       </svg>
     {/if}
     {#if fill}<span class="plus" aria-hidden="true">+</span>{/if}
@@ -419,7 +351,7 @@
 
 {#if card}
   {#key card.id}
-    <ConceptCard id={card.id} onchoose={card.choose && chooseFromCard} onclose={() => void closeCard()} />
+    <ConceptCard id={card.id} onchoose={card.choose && chooseFromCard} onclose={() => (card = null)} />
   {/key}
 {/if}
 
@@ -461,7 +393,7 @@
     background: transparent;
     color: var(--ink-0);
     pointer-events: auto;
-    touch-action: none;
+    touch-action: manipulation;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
   }
@@ -510,49 +442,27 @@
     box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.55);
     pointer-events: none;
   }
-  .drop canvas {
-    position: absolute;
-    inset: -25%;
-    width: 150%;
-    height: 150%;
-    pointer-events: none;
-  }
   .face {
     position: relative;
     width: 100%;
     height: 100%;
     pointer-events: none;
   }
-  .face ellipse {
-    fill: currentColor;
-  }
-  .face .white {
-    fill: rgb(255 255 255 / 0.94);
-    stroke: currentColor;
-    stroke-width: 1.4;
-  }
-  .face .mouth,
-  .face .mouth-halo {
+  .face .mouth {
     fill: none;
     stroke-linecap: round;
-  }
-  .face .mouth {
     stroke: currentColor;
-    stroke-width: 3.2;
-  }
-  .face .mouth-halo {
-    stroke: rgb(255 255 255 / 0.85);
-    stroke-width: 6.4;
+    stroke-width: 2.45;
   }
   .pupils {
     transition: transform var(--dur-fast) var(--ease-out);
   }
-  .eyes ellipse {
+  .eyes {
     transform-box: fill-box;
     transform-origin: center;
-    transition: transform var(--dur-instant);
+    transition: transform 75ms ease-in-out;
   }
-  .eyes.blink ellipse {
+  .eyes.blink {
     transform: scaleY(0.12);
   }
   /* Holds one bead; the menu drawer grows out of the menu's. */
@@ -560,6 +470,9 @@
     position: absolute;
   }
   @media (prefers-reduced-motion: reduce) {
+    .eyes.blink {
+      transform: none;
+    }
     .pupils {
       transition-duration: 0.01s !important;
       transition-delay: 0s !important;

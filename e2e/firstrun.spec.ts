@@ -39,15 +39,43 @@ const noModel = (page: Page) =>
     Object.defineProperty(navigator, 'gpu', { value: undefined });
   });
 
+test('one glass surface travels from the greeting to the dock and stays centred on resize', async ({ page }) => {
+  await noModel(page);
+  await page.goto('/');
+  await expect(page.getByTestId('misty-continue')).toBeVisible({ timeout: 20000 });
+  const glass = await page.getByTestId('misty').locator('canvas').elementHandle();
+  await page.getByTestId('misty-continue').click();
+  await expect(page.getByTestId('firstrun-name')).toBeVisible();
+  expect(await glass.evaluate((el) => el.isConnected)).toBe(true);
+  await page.getByTestId('firstrun-name-confirm').click();
+  await expect(page.locator('.dock .drop canvas')).toBeVisible();
+  expect(await glass.evaluate((el) => !!el.closest('.dock'))).toBe(true);
+  const { width, height } = page.viewportSize()!;
+  await page.setViewportSize({ width: width + 140, height });
+  await page.evaluate(() => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))));
+  const box = await glass.boundingBox();
+  expect(Math.abs(box!.x + box!.width / 2 - (width + 140) / 2)).toBeLessThan(1);
+});
+
 test('an adult with a name renames the owner profile', async ({ page }) => {
   await noModel(page);
   const welcome = await sendHome(page);
   // The drop beside the name confirms it with the keyboard still open.
-  await welcome.getByTestId('firstrun-name').fill('Mira');
+  const name = welcome.getByTestId('firstrun-name');
+  await name.fill('Mira');
+  // The dialog can already be gone when click resolves. Observe focus at submission.
+  const focus = await name.evaluateHandle((input) => {
+    const state = { retained: false };
+    input.closest('form')!.addEventListener('submit', () => {
+      state.retained = document.activeElement === input;
+    }, { once: true });
+    return state;
+  });
   await welcome.getByTestId('firstrun-name-confirm').click();
-  await expect(welcome.getByTestId('firstrun-name')).toBeFocused();
+  expect(await focus.evaluate((state) => state.retained)).toBe(true);
   await expect(welcome).toBeHidden();
   await expect.poll(() => profileNames(page)).toEqual([{ kind: 'owner', name: 'Mira' }]);
+  await expect(page.getByRole('heading', { level: 1, name: 'FeelTuner – How do you feel, Mira?' })).toBeVisible();
 });
 
 test('the who card restores from a backup file and the welcome closes', async ({ page }) => {

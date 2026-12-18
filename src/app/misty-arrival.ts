@@ -8,8 +8,6 @@ export const ARRIVAL_MIN = 8;
 export const ARRIVAL_MAX = 12;
 /** Seconds until the pull goes all to the centre instead of half to the largest drop. */
 const CENTER_FULL = 2;
-/** Seconds the last pool takes to lose its colour and turn into clear water. */
-export const FADE = 0.6;
 /** The gentle wave sideways to each drop's path: amplitude in px and frequency in Hz. */
 const WAVE_PX = 7;
 const WAVE_HZ = 0.55;
@@ -31,28 +29,6 @@ export const pullPoint = (largest: Point, center: Point, wc: number): Point => (
   y: largest.y + (center.y - largest.y) * wc,
 });
 
-/**
- * The colour of two gathering drops become (`a` the larger, `wa`, `wb` their areas): the
- * hue turns along the shorter arc by the smaller one's share of the area, the chroma is
- * the larger of the two so nothing greys, the lightness is the area-weighted average.
- */
-export function gatherMix(a: Lab, b: Lab, wa: number, wb: number): Lab {
-  const sum = wa + wb;
-  if (sum <= 0) return a;
-  const share = wb / sum;
-  const ca = Math.hypot(a[1], a[2]);
-  const cb = Math.hypot(b[1], b[2]);
-  const l = a[0] + (b[0] - a[0]) * share;
-  const c = Math.max(ca, cb);
-  const ha = Math.atan2(a[2], a[1]);
-  const hb = Math.atan2(b[2], b[1]);
-  // A grey drop has no hue to give or keep.
-  let h = ha;
-  if (ca < 1e-6) h = hb;
-  else if (cb >= 1e-6) h = ha + Math.atan2(Math.sin(hb - ha), Math.cos(hb - ha)) * share;
-  return [l, c * Math.cos(h), c * Math.sin(h)];
-}
-
 interface Drop {
   id: number;
   /** The point the drop drifts along; the wave is added on top. */
@@ -64,17 +40,18 @@ interface Drop {
 
 /**
  * Misty's arrival on the liquid field: drops in the colours of the feeling families appear
- * at random spots, drift with a gentle wave toward the largest drop and the centre, merge
- * where they touch, and the last pool at the centre fades into clear water of Misty's
- * size. Pure over the field; `seed` picks the count, sizes, spots and colours.
+ * at random spots and drift towards the centre. The glass shader combines their
+ * areas continuously, so no pair is replaced by a bigger, differently lit ball.
  */
 export class Arrival {
   private drops: Drop[] = [];
-  /** Pairs told to flow together that have not merged yet. */
-  private joining: [number, number][] = [];
   private age = 0;
-  private fading = 0;
-  private hue: Lab = WATER;
+  private radius = 0;
+  private formingFor = 0;
+  /** Final approach to the centre, where the last traces of dye clear. */
+  get glass(): number {
+    return smooth(this.formingFor / 0.95);
+  }
 
   constructor(
     private readonly field: Field,
@@ -83,6 +60,7 @@ export class Arrival {
 
   /** Adds the drops over a vw x vh screen in `colors`; their areas add up to a pool of `radius`. */
   start(vw: number, vh: number, radius: number, colors: readonly Lab[], seed: number): void {
+    this.radius = radius;
     const rnd = (k: number): number => unit(seed, k);
     const n = ARRIVAL_MIN + Math.floor(rnd(0) * (ARRIVAL_MAX - ARRIVAL_MIN + 1));
     const weights = Array.from({ length: n }, (_, i) => 0.35 + rnd(10 + i));
@@ -105,6 +83,7 @@ export class Arrival {
       }
       const id = this.field.add(x, y, r, [...(colors[(turn + i) % colors.length] ?? WATER)]);
       if (id === null) return;
+      this.field.grab(id, x, y); // Allow overlap without the field's usual repulsion.
       placed.push({ x, y, r });
       this.drops.push({ id, ax: x, ay: y, phase: rnd(20 + i) * Math.PI * 2 });
     });
@@ -116,18 +95,13 @@ export class Arrival {
     this.drops = this.drops.filter((d) => this.field.get(d.id));
     const balls = this.drops.map((d) => this.field.get(d.id)!);
     if (!balls.length) return;
-    if (balls.length === 1) {
-      const b = balls[0]!;
-      this.drops[0]!.ax = this.center.x;
-      this.drops[0]!.ay = this.center.y;
-      this.field.setTarget(b.id, this.center.x, this.center.y);
-      if (this.fading === 0 && !this.settled(b)) return;
-      // The colour fades out into clear water.
-      if (this.fading === 0) this.hue = [...b.lab];
-      this.fading = Math.min(this.fading + dt, FADE);
-      const p = smooth(this.fading / FADE);
-      const [l, a, bb] = this.hue;
-      b.lab = [l + (WATER[0] - l) * p, a + (WATER[1] - a) * p, bb + (WATER[2] - bb) * p];
+    if (this.formingFor > 0 || balls.every(b => Math.hypot(b.x - this.center.x, b.y - this.center.y) < this.radius * 1.65)) {
+      for (const b of balls) {
+        const pull = 0.22 + 0.24 * this.glass;
+        this.field.drag(b.id, b.x + (this.center.x - b.x) * pull, b.y + (this.center.y - b.y) * pull);
+      }
+      this.formingFor += dt;
+      if (this.glass === 1) this.stop();
       return;
     }
     const largest = balls.reduce((m, b) => (b.r > m.r ? b : m));
@@ -144,38 +118,11 @@ export class Arrival {
       const wave = dist > 1e-3 ? (WAVE_PX * Math.min(dist / 80, 1) * Math.sin(this.age * WAVE_HZ * Math.PI * 2 + d.phase)) / dist : 0;
       this.field.setTarget(d.id, d.ax - dy * wave, d.ay + dx * wave);
     });
-    // Drops whose edges touch flow together; the pair then drifts as one until it merges.
-    const busy = new Set(this.joining.filter(([a, b]) => this.field.get(a) && this.field.get(b)).flat());
-    this.joining = this.joining.filter(([a]) => busy.has(a));
-    for (let i = 0; i < balls.length; i++) {
-      for (let j = i + 1; j < balls.length; j++) {
-        const a = balls[i]!;
-        const b = balls[j]!;
-        if (busy.has(a.id) || busy.has(b.id) || Math.hypot(b.x - a.x, b.y - a.y) > a.r + b.r) continue;
-        const [big, small] = a.r >= b.r ? [this.drops[i]!, this.drops[j]!] : [this.drops[j]!, this.drops[i]!];
-        this.field.join(a.id, b.id, gatherMix, true);
-        this.joining.push([a.id, b.id]);
-        busy.add(a.id).add(b.id);
-        small.ax = big.ax;
-        small.ay = big.ay;
-        small.phase = big.phase;
-      }
-    }
-  }
-
-  private settled(b: { x: number; y: number; vx: number; vy: number }): boolean {
-    return Math.hypot(b.x - this.center.x, b.y - this.center.y) < 6 && Math.hypot(b.vx, b.vy) < 40;
-  }
-
-  /** The single clear pool left at the centre once every drop has merged and lost its colour. */
-  get gathered(): boolean {
-    return this.drops.length === 1 && this.fading >= FADE;
   }
 
   /** Takes the drops off the field (Misty himself takes over, or the welcome closed). */
   stop(): void {
     for (const d of this.drops) this.field.remove(d.id);
     this.drops = [];
-    this.joining = [];
   }
 }

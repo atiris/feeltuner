@@ -30,7 +30,7 @@
         </svg>
       {/if}
     </GlassBead>
-    <h1 tabindex="-1">
+    <h1 tabindex="-1" class:greeting={!bead.back}>
       <span class="context">{context}</span><span class="dash">{' – '}</span>{place}
     </h1>
   </div>
@@ -70,6 +70,12 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+  h1.greeting {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+    font-size: clamp(16px, 4.9vw, var(--fs-title));
   }
   h1:focus {
     outline: none;

@@ -15,6 +15,9 @@ uniform float uRefract; // lens strength; above 1 the view through the drop flip
 uniform vec3 uTint;     // mood color
 uniform float uTintAmt; // how much of it the water carries
 uniform vec3 uPigments[4];
+uniform vec2 uGather; // stream count and final approach
+uniform vec3 uStream[12]; // centres and radii in units of Misty's radius
+uniform vec3 uColor[12];
 uniform vec2 uOrbit[4]; // angle and opacity per stream
 uniform vec4 uAbsorb; // incoming feeling colour and strength
 uniform float uTile; // side of the transparent foreground tile, or zero for the lab
@@ -65,6 +68,42 @@ void main() {
   if (uTile > 0.0) frag += uCenter - vec2(uTile * 0.5);
   vec3 back = uTile > 0.0 ? vec3(0.0) : backAt(frag);
   vec2 p = (frag - uCenter) / uRadius;
+  bool glassSurface = uTile > 0.0 || uGather.x > 0.0;
+  vec3 dye = vec3(0.0);
+  float concentration = 0.0;
+  float radius = uRadius;
+  vec2 center = uCenter;
+  if (uGather.x > 0.0) {
+    // One continuous surface. At coincidence sum(r_i^2) = 1, exactly the
+    // resting glass. The more colours share a point, the clearer it becomes.
+    float density = 0.0;
+    float dyeWeight = 0.0;
+    float squares = 0.0;
+    vec2 moment = vec2(0.0);
+    for (int i = 0; i < 12; ++i) {
+      if (float(i) >= uGather.x) break;
+      vec3 stream = uStream[i];
+      vec2 delta = p - stream.xy;
+      float w = stream.z * stream.z / max(dot(delta, delta), 0.00001);
+      density += w;
+      moment += w * stream.xy;
+      // Use a wider kernel for pigment than for the silhouette. No saturated
+      // pinpoints survive at the centres when the streams meet.
+      float pigment = w / (1.0 + w);
+      dyeWeight += pigment;
+      squares += pigment * pigment;
+      dye += pigment * uColor[i];
+    }
+    if (density < 0.19) { outColor = vec4(back, 1.0); return; }
+    vec2 origin = moment / density;
+    center += origin * uRadius;
+    vec2 offset = p - origin;
+    float distanceToSurface = inversesqrt(density);
+    p = offset * distanceToSurface / max(length(offset), 0.0001);
+    radius *= clamp(length(offset) / distanceToSurface, 0.2, 1.0);
+    dye /= dyeWeight;
+    concentration = 0.88 * squares / (dyeWeight * dyeWeight) * (1.0 - uGather.y);
+  }
   if (uVisible <= 0.0 || dot(p, p) > 5.0) {
     outColor = uTile > 0.0 ? vec4(0.0) : vec4(back, 1.0);
     return;
@@ -81,11 +120,12 @@ void main() {
   float contact = (1.0 - smoothstep(1.0, 1.1, r)) * 0.12;
   vec3 ground = back * (1.0 - (shadow + contact) * uVisible);
 
-  if (uTile > 0.0) {
+  if (glassSurface) {
     shadow *= 0.68;
     contact = 0.0;
   }
-  float aa = (uTile > 0.0 ? 0.7 : 1.3) / uRadius;
+  if (uGather.x > 0.0) ground = back * (1.0 - shadow);
+  float aa = (glassSurface ? 0.7 : 1.3) / radius;
   float mask = 1.0 - smoothstep(1.0 - aa, 1.0 + aa, r);
   if (mask <= 0.0) {
     outColor = uTile > 0.0 ? vec4(0.0, 0.0, 0.0, shadow + contact) : vec4(ground, 1.0);
@@ -96,10 +136,10 @@ void main() {
   float h = heightAt(p) / DOME;
 
   vec3 col;
-  if (uTile > 0.0) {
+  if (glassSurface) {
     // Frosted glass samples only the liquid backdrop, never the UI beneath the dock.
-    vec2 sampleAt = uCenter - q * uRadius * 0.78;
-    vec2 blur = vec2(0.38 * uRadius, 0.0);
+    vec2 sampleAt = center - q * radius * 0.78;
+    vec2 blur = vec2(0.38 * radius, 0.0);
     vec3 glass = 0.25 * (backAt(sampleAt + blur) + backAt(sampleAt - blur)
       + backAt(sampleAt + blur.yx) + backAt(sampleAt - blur.yx));
     vec3 base = mix(glass, vec3(0.86, 0.94, 1.0), 0.28);
@@ -117,6 +157,7 @@ void main() {
       ribbon *= smoothstep(-0.15, 0.22, dot(flow, axis)) * (1.0 - smoothstep(0.65, 0.99, r));
       base = mix(base, uPigments[i], 0.46 * fade * ribbon);
     }
+    base = mix(base, dye, concentration);
     base = mix(base, uAbsorb.rgb, uAbsorb.a);
     col = base * (0.66 + 0.23 * h + 0.22 * max(dot(n, L), 0.0));
     col += vec3(0.16) * smoothstep(0.0, 0.08, length(uLean))
@@ -156,7 +197,7 @@ void main() {
 
   // The band just inside the rim where light escapes sideways reads darker.
   float band = smoothstep(0.72, 0.96, r) * (1.0 - smoothstep(0.96, 1.0, r));
-  if (uTile == 0.0) col *= 1.0 - band * 0.18;
+  if (!glassSurface) col *= 1.0 - band * 0.18;
 
   // Inner caustic: light focused through the drop pools on the side away from the light.
   vec2 dir = q / max(r, 1e-4);
@@ -169,11 +210,11 @@ void main() {
   // Fresnel rim reflecting a pale sky above, dimmer below.
   float fres = 0.02 + 0.98 * pow(1.0 - clamp(n.z, 0.0, 1.0), 5.0);
   vec3 sky = mix(vec3(0.32, 0.36, 0.46), vec3(0.88, 0.93, 1.0), clamp(n.y * 0.5 + 0.55, 0.0, 1.0));
-  if (uTile == 0.0) col = mix(col, sky, fres * 0.55);
+  if (!glassSurface) col = mix(col, sky, fres * 0.55);
   // A hairline of light right at the edge, brightest toward the light, defines the outline.
   float hair = smoothstep(0.93, 0.985, r) * (1.0 - smoothstep(0.985, 1.0, r));
-  if (uTile > 0.0) {
-    float edge = (1.0 - r) * uRadius;
+  if (glassSurface) {
+    float edge = (1.0 - r) * radius;
     col = mix(col, vec3(1.0), 0.34 * (1.0 - smoothstep(0.5, 1.45, edge)));
   } else col += sky * hair * (0.12 + 0.2 * max(dot(dir, normalize(L.xy)), 0.0));
 
