@@ -167,14 +167,14 @@ const fresh = () => ({
 
 /**
  * The finder docked at the bottom of home: the filter toggles and the search field on one
- * sheet, acting on the drops above. `mode` is the bead that opened it and where the focus goes.
+ * sheet, acting on the drops above; the search bead opens and closes it.
  */
-export const finder = $state<{ mode: 'filter' | 'search' | null; filter: FilterId[] }>({ mode: null, filter: [] });
+export const finder = $state<{ open: boolean; filter: FilterId[] }>({ open: false, filter: [] });
 
-/** Opens the finder on its toggles or its field; the pressed bead closes it, the other bead moves the focus and keeps the choice. */
-export function toggleFinder(mode: 'filter' | 'search'): void {
-  if (finder.mode === null) finder.filter = [];
-  finder.mode = finder.mode === mode ? null : mode;
+/** Opens the finder fresh, with no toggle on, or closes it. */
+export function toggleFinder(): void {
+  if (!finder.open) finder.filter = [];
+  finder.open = !finder.open;
 }
 
 /** A feeling found on home waits here as a drill path; the home drill takes it over and marks it. */
@@ -182,7 +182,7 @@ export const homeDrill = $state<{ path: string[] | null }>({ path: null });
 
 /** Closes the finder and marks the found feeling on the home drill, its children shown in place. */
 export function drillFound(path: string[]): void {
-  finder.mode = null;
+  finder.open = false;
   homeDrill.path = path;
 }
 
@@ -247,7 +247,7 @@ let pushed = false;
 /** Opens the composer; outside the sandbox that is the route `#/new[/kind]`, which the open state follows. */
 function open(sandbox: boolean, kind = ''): void {
   if (composer.open) return;
-  finder.mode = null;
+  finder.open = false;
   markOpened();
   field.veil();
   Object.assign(composer, { ...fresh(), open: true, sandbox });

@@ -37,6 +37,10 @@
   let restoring = $state<'menu' | 'storage' | 'file' | null>(null);
   let pickedFile = $state<File | undefined>();
   onMount(() => {
+    const resize = (): void => {
+      screen = { vw: document.documentElement.clientWidth, vh: innerHeight, safe: readSafeInsets() };
+    };
+    addEventListener('resize', resize);
     void initAi();
     // Back from the provider's consent page: a connected storage with the backup off resumes the restore.
     if (canRestore)
@@ -48,6 +52,7 @@
           }
         })
         .catch(() => {});
+    return () => removeEventListener('resize', resize);
   });
 
   async function restored(): Promise<void> {
@@ -71,10 +76,11 @@
   );
   /** Misty's line at home, for the steps that have one. */
   const says = $derived(({ name: 'firstrun.say.name', vocab: 'firstrun.say.vocab', ai: 'firstrun.say.ai' } as Record<string, MessageKey | undefined>)[STEPS[step] ?? '']);
-  const safe = readSafeInsets();
+  /** The screen, measured again on every resize so Misty's line stays above him. */
+  let screen = $state({ vw: document.documentElement.clientWidth, vh: innerHeight, safe: readSafeInsets() });
   const bubble = $derived.by(() => {
-    const vw = document.documentElement.clientWidth;
-    const home = dockPoint(vw, innerHeight, gfx.params.radius, safe);
+    const { vw, vh, safe } = screen;
+    const home = dockPoint(vw, vh, gfx.params.radius, safe);
     return { x: home.x, bottom: home.y - gfx.params.radius - 6, width: Math.min(320, vw - 32) };
   });
 

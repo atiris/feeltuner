@@ -72,25 +72,26 @@ corner on desktop and drifted away from the owner's original idea; logging was o
 - Until Misty is first tapped, a thin ring leaves his rim and only grows outward
   (to 1.45 times, every 3.2 s, fading); nothing is drawn under or inside him.
 - Light, always visible access to **help** (`?`), the **filter** and the **search** of
-  feelings: glass beads in one row with Misty, two left of him (search, filter), one
-  right (help), on every route but the lab; the slot right of help holds the Games bead (dice; not for a guest), which builds the same bead menu as Misty with one bead per game - today only Komunikačné karty (en "Conversation cards", `#/talk`). The row spreads with the width: the clear
+  feelings: glass beads in one row with Misty, one left of him (search; the filter lives
+  in its sheet, owner 2026-12-18: "lupa a filter je zbytočne dvojmo"), one right (help), on every route but the lab; the slot right of help holds the Games bead (dice; not for a guest), which builds the same bead menu as Misty with one bead per game - today only Komunikačné karty (en "Conversation cards", `#/talk`). The row spreads with the width: the clear
   room between neighbours (14 px at 390 px) grows linearly to 1.8 times at 900 px and
   wider. From another
-  route search and filter go home with the finder open. Search and filter never open the composer and never cover
-  the top: both beads open one floating glass finder sheet docked right above the bead
+  route search goes home with the finder open. It never opens the composer and never covers
+  the top: the bead opens one floating glass finder sheet docked right above the bead
   row (owner, 2026-12-18: "na jednej obrazovke môžem písať a nad tým mám nejaké
-  tlačidlá"); the bead that opened it is pressed and takes the focus (the filter bead
-  onto the toggles, the search bead into the field), the other bead moves the focus and
-  keeps what is chosen. On top sit the filter toggles as icon beads in groups divided by
+  tlačidlá"); the bead is pressed and the focus goes into the field. The sheet is only as
+  tall as its rows: toggles, field, the line of chosen toggles. On top sit the filter toggles as icon beads in groups divided by
   a dot - pleasant and unpleasant face; calm (leaf) and tense (siren); about me (inward
   spiral), about someone (voice reaching out), about the situation (compass); past (back
   arrow), present (centre dot), future (forward arrow); alone (a dot) and with someone (a
-  dot in a five-node mesh) - each with its name for screen readers. Under them the search
+  dot in a five-node mesh) - each with its name for screen readers and, on a mouse hover, as a small label under it
+  (the first after a short rest, then at once from toggle to toggle until the pointer has
+  left the row for a while). Under them the search
   pill; under that, while a toggle is on, the line "Filter: pokojné · o mne · sám" in group
   order with a clear action. Toggles combine with AND across groups and OR inside one;
   words and toggles combine too. The drops above show twelve everyday feelings (nine for a
-  child) while nothing is chosen, every fitting feeling (the finest first, the general ones
-  nearest the thumb) with toggles only, and with words the feelings and needs found
+  child) while nothing is chosen, every fitting feeling with toggles only (the general ones on top, the finer under them;
+  three drops a row on a narrow phone, four where there is room), and with words the feelings and needs found
   among the fitting ones, each feeling with its family name under the label; a typed
   word start is enough ("smut" finds Smútok). The sheet rides above the on-screen
   keyboard. A tapped drop is marked on home. The sheet closes with its bead, Escape or a

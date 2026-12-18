@@ -180,9 +180,9 @@
   <a class="btn near" data-testid="compass-bead" href={routeHref('compass')}>{t('compass.bead')}</a>
 {/if}
 <PeopleNews />
-{#if finder.mode}<div class="finder-room"><FinderDrops /></div>{/if}
-<div class="basic-room" hidden={finder.mode !== null}><HomeDrops onchange={() => load()} /></div>
-{#if session.profile.desired && !isGuest() && featureOn('desired') && finder.mode === null}
+{#if finder.open}<div class="finder-room"><FinderDrops /></div>{/if}
+<div class="basic-room" hidden={finder.open}><HomeDrops onchange={() => load()} /></div>
+{#if session.profile.desired && !isGuest() && featureOn('desired') && !finder.open}
   <p class="hint" data-testid="home-desired">{t(`desired.toward.${session.profile.desired}`)}</p>
 {/if}
 </div>

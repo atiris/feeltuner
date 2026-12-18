@@ -41,11 +41,12 @@ export const toggleFilter = (chosen: readonly FilterId[], id: FilterId): FilterI
 export const inGroupOrder = (chosen: readonly FilterId[]): FilterId[] =>
   FILTER_GROUPS.flatMap((g) => g.options).filter((o) => chosen.includes(o));
 
-/** The feelings that match every group with a chosen chip, the finest first and the general ones last, nearest the thumb; no chip chosen means no filter (empty). */
-export function filterConcepts(chosen: readonly FilterId[], aud: Audience, m: Model = defaultModel): Concept[] {
+/** The feelings that match every group with a chosen chip, by default the finest first and the general ones last, nearest the thumb (the composer arc); `generalFirst` turns that round (the home finder lists top down). No chip chosen means no filter (empty). */
+export function filterConcepts(chosen: readonly FilterId[], aud: Audience, m: Model = defaultModel, generalFirst = false): Concept[] {
+  const way = generalFirst ? -1 : 1;
   if (!chosen.length) return [];
   const groups = FILTER_GROUPS.map((g) => g.options.filter((o) => chosen.includes(o))).filter((g) => g.length);
   return m.concepts
     .filter((c) => visibleTo(c.id, aud, m) && groups.every((g) => g.some((o) => TEST[o](c))))
-    .sort((a, b) => TIER_ORDER[tierOf(a.id, aud, m)] - TIER_ORDER[tierOf(b.id, aud, m)] || a.id.localeCompare(b.id));
+    .sort((a, b) => way * (TIER_ORDER[tierOf(a.id, aud, m)] - TIER_ORDER[tierOf(b.id, aud, m)]) || a.id.localeCompare(b.id));
 }

@@ -7,16 +7,16 @@ test('the finder combines words and filter toggles on one sheet and acts on the 
   await page.emulateMedia({ reducedMotion: 'reduce' });
 
   await page.goto('/#/');
-  const filterBead = page.locator('[data-bead="filter"]');
-  await filterBead.click();
+  const searchBead = page.locator('[data-bead="search"]');
+  await searchBead.click();
 
-  // The composer stays closed; the sheet shows the toggles and the field, the first toggle has the focus.
-  await expect(filterBead).toHaveAttribute('aria-pressed', 'true');
+  // The composer stays closed; the sheet shows the toggles over the field, which has the focus.
+  await expect(searchBead).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByRole('dialog', { name: 'New entry' })).toHaveCount(0);
   const sheet = page.locator('[data-finder]');
   await expect(sheet.locator('[data-group]')).toHaveCount(5);
   await expect(sheet.locator('[data-filter]')).toHaveCount(12);
-  await expect(sheet.locator('[data-filter="pleasant"]')).toBeFocused();
+  await expect(sheet.locator('[data-role="phrase"]')).toBeFocused();
   const found = page.getByTestId('finder-found');
   await expect(found.locator('[data-finder-drop]')).toHaveCount(12);
   await expect(sheet.locator('[data-role="finder-filter"]')).toHaveCount(0);
@@ -28,10 +28,8 @@ test('the finder combines words and filter toggles on one sheet and acts on the 
   await expect(found.locator('[data-finder-drop="worry_for"]')).toBeVisible();
   await expect(found.locator('[data-finder-drop="joy"]')).toHaveCount(0);
 
-  // The search bead moves the focus into the field and keeps the toggles; words narrow further, a word start is enough.
-  await page.locator('[data-bead="search"]').click();
+  // Words narrow further, a word start is enough.
   const field = sheet.locator('[data-role="phrase"]');
-  await expect(field).toBeFocused();
   await field.fill('afr');
   await expect(found.locator('[data-finder-drop="worry_for"]')).toBeVisible();
   await expect(found.locator('[data-finder-drop="fear"]')).toHaveCount(0);

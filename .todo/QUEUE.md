@@ -10,3 +10,4 @@ header (`Depends on:`, `Parallel: yes`, `Touches:`). A plan whose Touches overla
 an earlier open plan waits, so independent plans sit early.
 
 
+- [P1] home-finder-2.md - owner's open home and welcome requests of 2026-12-18

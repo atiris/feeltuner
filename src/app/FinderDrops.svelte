@@ -13,8 +13,8 @@
 
   /**
    * What the finder docked below acts on, right on home: without words or toggles the twelve
-   * everyday feelings, with toggles the feelings that fit them (the finest first, the general
-   * ones nearest the thumb), with words the feelings and needs found among those. A tap marks
+   * everyday feelings, with toggles the feelings that fit them (the general ones on top, the
+   * finer under them, fading behind the sheet), with words the feelings and needs found among those. A tap marks
    * the feeling on the home drill, a second tap pours it.
    */
   const SIZE = 64;
@@ -25,7 +25,7 @@
     typed
       ? finderWords.refs.filter((r) => r.kind === 'concept').map((r) => r.id)
       : finder.filter.length
-        ? filterConcepts(finder.filter, audience).map((c) => c.id)
+        ? filterConcepts(finder.filter, audience, model, true).map((c) => c.id)
         : finderIds(audience),
   );
   const needs = $derived(typed ? finderWords.refs.filter((r) => r.kind !== 'concept') : []);
@@ -73,7 +73,8 @@
     margin: 1rem 0 0;
     padding: 0;
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    /* Four drops a row where there is room, three on a narrow phone. */
+    grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
     gap: 0.4rem 0.2rem;
     width: 100%;
     max-width: 30rem;

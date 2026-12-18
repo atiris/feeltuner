@@ -38,12 +38,12 @@
     vv?.addEventListener('resize', trackKeyboard);
     vv?.addEventListener('scroll', trackKeyboard);
     const keys = (e: KeyboardEvent): void => {
-      if (e.key === 'Escape') finder.mode = null;
+      if (e.key === 'Escape') finder.open = false;
     };
     // A tap outside the sheet, its bead and the drops it acts on closes it.
     const outside = (e: PointerEvent): void => {
       const target = e.target instanceof Element ? e.target : null;
-      if (!target?.closest('[data-finder], [data-bead], [data-finder-drop]')) finder.mode = null;
+      if (!target?.closest('[data-finder], [data-bead], [data-finder-drop]')) finder.open = false;
     };
     addEventListener('keydown', keys);
     addEventListener('pointerdown', outside);
@@ -56,13 +56,42 @@
     };
   });
 
-  // The search bead puts the focus into the field, the filter bead onto the first toggle.
-  $effect(() => {
-    const mode = finder.mode;
-    void tick().then(() => {
-      if (mode === 'search') field?.focus();
-      else if (mode === 'filter') toggles?.querySelector<HTMLElement>('[data-filter]')?.focus();
-    });
+  // The search bead opens the sheet with the focus in the field.
+  onMount(() => void tick().then(() => field?.focus()));
+
+  /**
+   * A toggle's name over it on a mouse hover: the first after a short rest, then at once
+   * from toggle to toggle until the pointer leaves the row for a while.
+   */
+  const TIP_DELAY = 500;
+  const TIP_COOL = 600;
+  let tip = $state<{ id: FilterId; x: number; y: number } | null>(null);
+  let warm = false;
+  let waiting = 0;
+  let cooling = 0;
+
+  function hover(e: PointerEvent, id: FilterId): void {
+    if (e.pointerType !== 'mouse') return;
+    clearTimeout(waiting);
+    clearTimeout(cooling);
+    const bead = (e.currentTarget as HTMLElement).getBoundingClientRect();
+    const box = toggles!.getBoundingClientRect();
+    const show = (): void => {
+      warm = true;
+      tip = { id, x: bead.left + bead.width / 2 - box.left, y: bead.bottom - box.top };
+    };
+    if (warm) show();
+    else waiting = window.setTimeout(show, TIP_DELAY);
+  }
+
+  function unhover(): void {
+    clearTimeout(waiting);
+    tip = null;
+    cooling = window.setTimeout(() => (warm = false), TIP_COOL);
+  }
+  $effect(() => () => {
+    clearTimeout(waiting);
+    clearTimeout(cooling);
   });
 
   const line = $derived(
@@ -105,12 +134,17 @@
             aria-pressed={finder.filter.includes(o)}
             data-filter={o}
             onclick={() => toggle(o)}
+            onpointerenter={(e: PointerEvent) => hover(e, o)}
+            onpointerleave={unhover}
           >
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d={FILTER_ICONS[o]} /></svg>
           </GlassBead>
         {/each}
       </span>
     {/each}
+    {#if tip}
+      <span class="tip" role="tooltip" data-role="finder-tip" style:left="{tip.x}px" style:top="{tip.y}px">{msg(`composer.filter.${tip.id}`)}</span>
+    {/if}
   </div>
   <SearchPill
     data-role="phrase"
@@ -158,6 +192,7 @@
   }
   /* The groups wrap as wholes; a small dot stands between two groups. */
   .toggles {
+    position: relative;
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
@@ -175,6 +210,20 @@
     margin-inline: 0.2rem;
     border-radius: 50%;
     background: var(--text-dim);
+  }
+  /* The hovered toggle's name, a small glass label right under it (above it the sheet would clip it); it takes no pointer. */
+  .tip {
+    position: absolute;
+    z-index: 1;
+    transform: translate(-50%, 6px);
+    padding: 0.15rem 0.6rem;
+    white-space: nowrap;
+    font-size: var(--fs-label);
+    color: var(--text);
+    border: 1px solid var(--sheet-line);
+    border-radius: 999px;
+    background: var(--sheet-fill);
+    pointer-events: none;
   }
   .line {
     margin: 0;

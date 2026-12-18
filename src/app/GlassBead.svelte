@@ -42,6 +42,8 @@
   }
   .bead {
     --cap: var(--bead);
+    /* Always round: a long title or row beside it never squeezes the bead. */
+    flex: none;
     width: var(--bead);
     height: var(--bead);
     padding: 0;

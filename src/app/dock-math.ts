@@ -42,7 +42,6 @@ const BEAD_EDGE = 12;
 
 export interface Beads {
   search: Point;
-  filter: Point;
   help: Point;
   menu: Point;
 }
@@ -61,8 +60,7 @@ export function beadPoints(dock: Point, radius: number, vw: number, safe: Insets
   const gap = BEAD + space;
   const at = (dx: number): Point => ({ x: dock.x + dx, y: dock.y });
   return {
-    search: at(-near - gap),
-    filter: at(-near),
+    search: at(-near),
     help: at(near),
     menu: at(near + gap),
   };

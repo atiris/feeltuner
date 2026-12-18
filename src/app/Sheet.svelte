@@ -99,6 +99,8 @@
   }
   .sheet :global(h3) {
     margin: 0;
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
   .sheet :global(label) {
     display: flex;

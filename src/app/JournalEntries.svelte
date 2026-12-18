@@ -552,6 +552,10 @@
     align-items: center;
     gap: 0.5rem;
   }
+  /* The field takes the row's room and wraps above the chips when the row is narrow. */
+  .bar > :global(.pill) {
+    flex: 1 1 12rem;
+  }
   .filters {
     display: flex;
     flex-direction: column;

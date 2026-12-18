@@ -27,10 +27,9 @@
   import FinderSheet from './FinderSheet.svelte';
   import { boundaryUi } from './boundary-state.svelte';
 
-  /** Glass beads in Misty's row on every route: the search and the filter, docked above it, and help. */
+  /** Glass beads in Misty's row on every route: the search (its sheet holds the filter too) and help. */
   const BEADS = [
     { id: 'search', key: 'composer.search.label', icon: 'M10.5 10.5m-6 0a6 6 0 1 0 12 0a6 6 0 1 0-12 0M15 15l5 5' },
-    { id: 'filter', key: 'home.bead.filter', icon: 'M4 6h16M7 12h10M10 18h4' },
     { id: 'help', key: 'nav.help', icon: 'M9.2 9a2.9 2.9 0 1 1 3.9 2.7c-.7.3-1.1.9-1.1 1.6v.7M12 17.5v.01' },
   ] as const;
 
@@ -87,12 +86,12 @@
     if (id === 'help') return openRoute('help');
     // The finder lives on home: from another route the bead goes there with it open.
     if (!onHome) openRoute('');
-    toggleFinder(id);
+    toggleFinder();
   }
 
   // The finder belongs to home.
   $effect(() => {
-    if (!onHome) finder.mode = null;
+    if (!onHome) finder.open = false;
   });
 
   /** A full-screen composer panel covers the talk position: Misty steps out of its way. */
@@ -325,8 +324,8 @@
           label={t(b.key)}
           data-rim=""
           data-bead={b.id}
-          pressed={finder.mode === b.id}
-          aria-pressed={b.id === 'help' ? undefined : finder.mode === b.id}
+          pressed={b.id === 'search' && finder.open}
+          aria-pressed={b.id === 'help' ? undefined : finder.open}
           onclick={() => bead(b.id)}
         >
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d={b.icon} /></svg>
@@ -400,7 +399,7 @@
   {/key}
 {/if}
 
-{#if finder.mode && onHome}<FinderSheet above={vh - (dockPoint(vw, vh, radius, safe).y - radius) + 12} />{/if}
+{#if finder.open && onHome}<FinderSheet above={vh - (dockPoint(vw, vh, radius, safe).y - radius) + 12} />{/if}
 
 {#if boundaryUi.open}<BoundaryNow />{/if}
 
