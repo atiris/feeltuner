@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { filterConcepts, toggleFilter } from './filter';
+import { tierOf } from './model';
 
 describe('filter', () => {
   it('shows nothing without a chip', () => {
@@ -23,9 +24,9 @@ describe('filter', () => {
     expect(fits('fear')).toEqual(['unpleasant']);
   });
 
-  it('keeps kids to the core feelings and lists the general ones last', () => {
-    expect(filterConcepts(['pleasant'], 'kid').every((c) => c.level === 'core')).toBe(true);
-    expect(filterConcepts(['pleasant'], 'adult').at(-1)!.level).toBe('core');
+  it('keeps kids to the basic and middle feelings and lists the general ones last', () => {
+    expect(filterConcepts(['pleasant'], 'kid').every((c) => tierOf(c.id, 'kid') !== 'fine')).toBe(true);
+    expect(tierOf(filterConcepts(['pleasant'], 'adult').at(-1)!.id, 'adult')).toBe('basic');
   });
 
   it('toggles a chip', () => {

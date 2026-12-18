@@ -1,12 +1,10 @@
 import type { AreaId } from './area';
 import type { DiaryEntry, Entry, KeyEvent } from './entry';
-import { model as defaultModel, type Audience, type Concept, type FamilyId, type Model } from './model';
-
-const allowed = (c: Concept, audience: Audience): boolean => audience === 'adult' || c.level === 'core';
+import { ancestorsOf, model as defaultModel, visibleTo, type Audience, type Concept, type FamilyId, type Model } from './model';
 
 /**
  * The way-out feeling to keep in the picker's first layer: when the latest entry's main
- * feeling is negative, its `toward` feeling (calm when a child cannot see it), else null.
+ * feeling is negative, its `toward` feeling (for a child its nearest ancestor a child sees), else null.
  */
 export function wayOutOf(entries: readonly Entry[], audience: Audience, m: Model = defaultModel): string | null {
   const latest = entries.reduce<Entry | undefined>((a, e) => (!a || e.time > a.time ? e : a), undefined);
@@ -17,7 +15,7 @@ export function wayOutOf(entries: readonly Entry[], audience: Audience, m: Model
   const from = m.concepts.find((c) => c.id === main?.conceptId);
   if (!from || from.valence >= 0 || !from.toward) return null;
   const to = m.concepts.find((c) => c.id === from.toward);
-  return to && allowed(to, audience) ? to.id : 'calm';
+  return (to && [to.id, ...ancestorsOf(to.id, m)].find((id) => visibleTo(id, audience, m))) ?? 'calm';
 }
 
 /** Lower case without accents, so "obavy" finds "Obavy" and "uzkost" finds "úzkosť". */
@@ -45,7 +43,7 @@ export function searchConcepts(
   if (!q) return [];
   const hits: { id: string; rank: number }[] = [];
   for (const c of m.concepts) {
-    if (!allowed(c, audience)) continue;
+    if (!visibleTo(c.id, audience, m)) continue;
     const label = fold(text(`concept.${c.id}.label`));
     const aliases = text(`concept.${c.id}.aliases`)
       .split(',')

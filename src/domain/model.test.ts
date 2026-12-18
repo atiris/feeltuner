@@ -4,8 +4,13 @@ import {
   type Audience,
   type Concept,
   type Model,
+  CHILDREN,
   FAMILY_IDS,
-  LEVEL_PRIOR,
+  TIER_PRIOR,
+  basicIds,
+  drillChildren,
+  tierOf,
+  visibleTo,
   MAX_DEPTH,
   answerFactor,
   childrenOf,
@@ -23,7 +28,7 @@ import {
  * follows the graph from the root within `depth` questions.
  */
 function reachable(m: Model, audience: Audience, depth: number): Set<string> {
-  const pool: Concept[] = m.concepts.filter((c) => audience === 'adult' || c.level === 'core');
+  const pool: Concept[] = m.concepts.filter((c) => visibleTo(c.id, audience, m));
   const byId = new Map(m.questions.map((q) => [q.id, q]));
   const found = new Set<string>();
   const walk = (qid: string, weights: number[], asked: string[]) => {
@@ -40,7 +45,7 @@ function reachable(m: Model, audience: Audience, depth: number): Set<string> {
       }
     }
   };
-  walk(m.roots[audience], pool.map((c) => LEVEL_PRIOR[c.level]), []);
+  walk(m.roots[audience], pool.map((c) => TIER_PRIOR[tierOf(c.id, audience, m)]), []);
   return found;
 }
 
@@ -54,11 +59,9 @@ describe('emotion model', () => {
     expect(model.concepts.map((c) => c.id).filter((id) => !hit.has(id))).toEqual([]);
   });
 
-  it('reaches every core concept within 3 kid questions', () => {
+  it('reaches every basic feeling within 3 kid questions', () => {
     const hit = reachable(model, 'kid', 3);
-    const core = model.concepts.filter((c) => c.level === 'core').map((c) => c.id);
-    expect(core.length).toBeGreaterThanOrEqual(6);
-    expect(core.filter((id) => !hit.has(id))).toEqual([]);
+    expect(basicIds('kid').filter((id) => !hit.has(id))).toEqual([]);
   });
 
   it('puts every concept into exactly one district by first match', () => {
@@ -75,18 +78,40 @@ describe('emotion model', () => {
   });
 
   describe('tree', () => {
-    /** Concepts reached by unfolding every family from its top feelings, kid mode keeps core only. */
-    const unfold = (keep: (c: Concept) => boolean) => {
+    /** Concepts reached by tapping down from the basic feelings. */
+    const unfold = (aud: Audience) => {
       const seen = new Set<string>();
-      const visit = (cs: Concept[]) => {
-        for (const c of cs.filter(keep)) {
-          seen.add(c.id);
-          visit(childrenOf(model, { concept: c.id }));
+      const visit = (ids: string[]) => {
+        for (const id of ids) {
+          seen.add(id);
+          visit(drillChildren(id, aud));
         }
       };
-      for (const f of FAMILY_IDS) visit(childrenOf(model, { family: f }));
+      visit(basicIds(aud));
       return seen;
     };
+
+    it('has eight roots, the basic feelings, in 4 + 4 order', () => {
+      expect(model.concepts.filter((c) => c.parent === undefined).map((c) => c.id).sort()).toEqual([...model.basic].sort());
+      expect(basicIds('adult')).toEqual(['joy', 'calm', 'in_between', 'out_of_sorts', 'sadness', 'fear', 'anger', 'disgust']);
+      expect(basicIds('kid')).toEqual(['joy', 'calm', 'surprise', 'out_of_sorts', 'sadness', 'fear', 'anger', 'disgust']);
+    });
+
+    it('derives the level from the depth, for a child with surprise as a root', () => {
+      expect(['joy', 'worry', 'nervous'].map((id) => tierOf(id, 'adult'))).toEqual(['basic', 'middle', 'fine']);
+      expect(['in_between', 'surprise', 'startled'].map((id) => tierOf(id, 'adult'))).toEqual(['basic', 'middle', 'fine']);
+      expect(['surprise', 'startled', 'confusion', 'in_between'].map((id) => tierOf(id, 'kid'))).toEqual(['basic', 'middle', 'fine', 'fine']);
+    });
+
+    it('keeps every parent at 2-12 children and crosses families only below a root', () => {
+      for (const c of model.concepts) {
+        const n = childrenOf(model, c.id).length;
+        if (n) expect(n, c.id).toBeGreaterThanOrEqual(CHILDREN.min);
+        expect(n, c.id).toBeLessThanOrEqual(CHILDREN.max);
+        const up = model.concepts.find((x) => x.id === c.parent);
+        if (up && up.family !== c.family) expect(up.parent, c.id).toBeUndefined();
+      }
+    });
 
     it('has no cycles and stays within the depth limit', () => {
       for (const c of model.concepts) expect(conceptDepth(model, c), c.id).toBeLessThanOrEqual(MAX_DEPTH);
@@ -101,17 +126,22 @@ describe('emotion model', () => {
       }
     });
 
-    it('never leaves a parent with a single child', () => {
-      for (const c of model.concepts) expect(childrenOf(model, { concept: c.id }).length, c.id).not.toBe(1);
+    it('reaches every concept by unfolding the basic feelings', () => {
+      expect(unfold('adult').size).toBe(model.concepts.length);
     });
 
-    it('reaches every concept by unfolding the families', () => {
-      expect(unfold(() => true).size).toBe(model.concepts.length);
+    it('lets a child unfold exactly the basic and middle levels', () => {
+      const hit = unfold('kid');
+      expect([...hit].every((id) => tierOf(id, 'kid') !== 'fine')).toBe(true);
+      expect(model.concepts.filter((c) => visibleTo(c.id, 'kid') && !hit.has(c.id)).map((c) => c.id)).toEqual([]);
+      expect(drillChildren('surprise', 'kid')).toEqual(['startled', 'amazed', 'shocked']);
+      expect(drillChildren('worry', 'kid')).toEqual([]);
     });
 
-    it('reaches every core concept in kid mode', () => {
-      const hit = unfold((c) => c.level === 'core');
-      expect(model.concepts.filter((c) => c.level === 'core' && !hit.has(c.id)).map((c) => c.id)).toEqual([]);
+    it('reports a root that is not a basic feeling', () => {
+      const broken: Model = structuredClone(model);
+      delete broken.concepts.find((c) => c.id === 'worry')!.parent;
+      expect(modelErrors(broken).some((e) => e.includes('"worry": a root that is not a basic feeling'))).toBe(true);
     });
 
     it('reports a parent cycle', () => {

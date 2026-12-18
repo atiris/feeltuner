@@ -28,8 +28,11 @@ describe('wayOutOf', () => {
     expect(wayOutOf(entries, 'adult')).toBe('hope');
   });
 
-  it('gives a child calm when the way-out feeling is not core', () => {
-    expect(wayOutOf([entry('1', NOW, ['worry'])], 'kid')).toBe('calm');
+  it('gives a child the middle ancestor when the way-out feeling is fine', () => {
+    expect(wayOutOf([entry('1', NOW, ['betrayed'])], 'adult')).toBe('felt_safe');
+    const m = structuredClone(model);
+    m.concepts.find((c) => c.id === 'despair')!.toward = 'optimistic';
+    expect(wayOutOf([entry('1', NOW, ['despair'])], 'kid', m)).toBe('hope');
   });
 
   it('is null when the latest entry is not negative or there is none', () => {

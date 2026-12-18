@@ -77,6 +77,9 @@ export function t(key: MessageKey): string {
   return text(key);
 }
 
+/** Whether the active catalog has a text, for optional keys such as a concept's `kidLabel`. */
+export const hasText = (key: string): boolean => catalogs[state.lang]![key] !== undefined;
+
 /** The plural form a count takes: English has one and other, Slovak adds few (2 to 4). */
 export function pluralForm(lang: Lang, n: number): 'one' | 'few' | 'other' {
   const form = new Intl.PluralRules(lang).select(n);

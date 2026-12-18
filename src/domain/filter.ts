@@ -1,4 +1,4 @@
-import { model as defaultModel, type Audience, type Concept, type Model } from './model';
+import { model as defaultModel, tierOf, visibleTo, type Audience, type Concept, type Model, type Tier } from './model';
 
 /**
  * The composer's filter (plan 46): plain-word chips over a feeling's valence, arousal and
@@ -31,7 +31,7 @@ const TEST: Record<FilterId, (c: Concept) => boolean> = {
   others: (c) => c.tags.social !== 'alone',
 };
 
-const LEVEL_ORDER = { deep: 0, extended: 1, core: 2 } as const;
+const TIER_ORDER: Record<Tier, number> = { fine: 0, middle: 1, basic: 2 };
 
 /** Adds the chip, or removes it when it is already chosen. */
 export const toggleFilter = (chosen: readonly FilterId[], id: FilterId): FilterId[] =>
@@ -42,6 +42,6 @@ export function filterConcepts(chosen: readonly FilterId[], aud: Audience, m: Mo
   if (!chosen.length) return [];
   const groups = FILTER_GROUPS.map((g) => g.options.filter((o) => chosen.includes(o))).filter((g) => g.length);
   return m.concepts
-    .filter((c) => (aud === 'adult' || c.level === 'core') && groups.every((g) => g.some((o) => TEST[o](c))))
-    .sort((a, b) => LEVEL_ORDER[a.level] - LEVEL_ORDER[b.level] || a.id.localeCompare(b.id));
+    .filter((c) => visibleTo(c.id, aud, m) && groups.every((g) => g.some((o) => TEST[o](c))))
+    .sort((a, b) => TIER_ORDER[tierOf(a.id, aud, m)] - TIER_ORDER[tierOf(b.id, aud, m)] || a.id.localeCompare(b.id));
 }

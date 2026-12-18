@@ -17,13 +17,11 @@ test('the composer unfolds a family, pours a feeling into Misty and saves the en
   const box = (await confirm.boundingBox())!;
   expect(box.y + box.height / 2).toBeGreaterThan(page.viewportSize()!.height * 0.85);
 
-  // The ring of families; a family spills its feelings, a feeling its children.
-  await expect(dialog.locator('[data-role="choice"][data-drop^="section:"]')).toHaveCount(10);
-  await dialog.locator('[data-drop="section:loss"]').click();
-  await expect(dialog.locator('[data-role="marked"]')).toHaveAttribute('data-drop', 'section:loss');
-  // The two ring neighbours stay as faint correction drops.
-  await expect(dialog.locator('[data-role="correction"]')).toHaveCount(2);
+  // The eight basic feelings and the body section; a feeling unfolds its children.
+  await expect(dialog.locator('[data-role="choice"][data-drop^="concept:"]')).toHaveCount(8);
+  await expect(dialog.locator('[data-role="choice"][data-drop="section:body"]')).toHaveCount(1);
   await dialog.locator('[data-drop="concept:sadness"]').click();
+  await expect(dialog.locator('[data-role="marked"]')).toHaveAttribute('data-drop', 'concept:sadness');
   await dialog.locator('[data-drop="concept:grief"]').click();
   const marked = dialog.locator('[data-role="marked"]');
   await expect(marked).toHaveAttribute('data-drop', 'concept:grief');

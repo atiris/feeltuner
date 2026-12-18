@@ -1,5 +1,5 @@
 import { fold } from './journal';
-import { model as defaultModel, type Audience, type Concept, type Model } from './model';
+import { basicIds, model as defaultModel, visibleTo, type Audience, type Concept, type Model } from './model';
 import { NEEDS, RELATIONSHIP_NEEDS, type Need, type RelationshipNeed } from './share';
 
 /**
@@ -130,7 +130,7 @@ function items(text: TextOf, opts: PhraseOptions, m: Model): Item[] {
   return out;
 }
 
-const usable = (m: Model, audience: Audience): Concept[] => m.concepts.filter((c) => audience === 'adult' || c.level === 'core');
+const usable = (m: Model, audience: Audience): Concept[] => m.concepts.filter((c) => visibleTo(c.id, audience, m));
 
 /** Every item the phrase touches, best first; the score adds the best match of each phrase word. */
 export function rankPhrase(phrase: string, text: TextOf, opts: PhraseOptions, m: Model = defaultModel): PhraseHit[] {
@@ -179,8 +179,8 @@ export const MAX_CANDIDATES = 40;
 const WORD_CANDIDATES = 20;
 
 /**
- * What the model may choose from: the word matching's top 20, each family's top
- * feelings, then the needs, at most 40 in all.
+ * What the model may choose from: the word matching's top 20, the basic feelings,
+ * then the needs, at most 40 in all.
  */
 export function phraseCandidates(ranked: readonly PhraseHit[], opts: PhraseOptions, m: Model = defaultModel): PhraseRef[] {
   const out = new Map<string, PhraseRef>();
@@ -188,15 +188,8 @@ export function phraseCandidates(ranked: readonly PhraseHit[], opts: PhraseOptio
     if (out.size < MAX_CANDIDATES) out.set(phraseKey(r), { kind: r.kind, id: r.id });
   };
   ranked.slice(0, WORD_CANDIDATES).forEach(add);
-  // Family tops before the needs: the needs alone could fill the list.
-  if (opts.kinds.includes('concept')) {
-    const roots = usable(m, opts.audience).filter((c) => c.parent === undefined);
-    for (const f of m.families) {
-      const own = roots.filter((c) => c.family === f.id);
-      const core = own.filter((c) => c.level === 'core');
-      for (const c of core.length ? core : own.slice(0, 1)) add({ kind: 'concept', id: c.id });
-    }
-  }
+  // The basic feelings before the needs: the needs alone could fill the list.
+  if (opts.kinds.includes('concept')) for (const id of basicIds(opts.audience, m)) add({ kind: 'concept', id });
   if (opts.kinds.includes('need')) for (const id of NEEDS) add({ kind: 'need', id });
   if (opts.kinds.includes('relneed')) for (const id of RELATIONSHIP_NEEDS) add({ kind: 'relneed', id });
   return [...out.values()];

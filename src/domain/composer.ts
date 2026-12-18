@@ -1,17 +1,17 @@
 import { KID_AREAS, PLACES, type AreaId, type PlaceId } from './area';
 import { cleanMarks, type BodyMark } from './body';
 import { clampIntensity, cleanBodyLog, INTENSITY_DEFAULT, NOTE_MAX, type Entry, type Feeling } from './entry';
-import { childrenOf, model as defaultModel, ringNeighbours, similarOf, type Model, type RingSection } from './model';
+import { ancestorsOf, basicIds, drillChildren, model as defaultModel, similarOf, tierOf, visibleTo, type Model } from './model';
 
 /**
- * The composer's layers (plan 44): a ring of families unfolds into feelings, a marked
- * feeling into its finer ones, and each marked drop keeps a few correction drops beside
- * it. Pure: the view only renders a `Layer` and calls these functions.
+ * The composer's layers (plan 44): the eight basic feelings unfold into finer ones, the
+ * body section into body and need states, and each marked feeling keeps a few correction
+ * drops beside it. Pure: the view only renders a `Layer` and calls these functions.
  */
 
-/** A drop the composer shows: a ring section, a feeling, or a body or need state. */
+/** A drop the composer shows: the body and needs section, a feeling, or a body or need state. */
 export type DropRef =
-  | { kind: 'section'; id: RingSection }
+  | { kind: 'section'; id: 'body' }
   | { kind: 'concept'; id: string }
   | { kind: 'body'; id: string }
   | { kind: 'context'; id: ContextId }
@@ -108,7 +108,7 @@ export interface Layer {
   marked: DropRef | null;
   /** The drops on the wide arc: what the marked drop unfolds into, or its siblings for a leaf. */
   choices: DropRef[];
-  /** Faint drops at the edges of the arc: ring neighbours of a section, similar feelings of a feeling. */
+  /** Faint drops at the edges of the arc: similar feelings of a feeling. */
   corrections: DropRef[];
 }
 
@@ -118,59 +118,40 @@ export interface Poured {
   intensity: number;
 }
 
-const section = (id: RingSection): DropRef => ({ kind: 'section', id });
+const BODY: DropRef = { kind: 'section', id: 'body' };
 const concept = (id: string): DropRef => ({ kind: 'concept', id });
 
 export const sameDrop = (a: DropRef | null, b: DropRef | null): boolean =>
   !!a && !!b && a.kind === b.kind && a.id === b.id;
 
-/** Kid mode shows only the everyday (`core`) feelings. */
-const visible = (aud: Audience, m: Model) => (id: string): boolean =>
-  aud === 'adult' || m.concepts.find((c) => c.id === id)?.level === 'core';
+/** A child sees the basic and middle feelings only. */
+const visible = (aud: Audience, m: Model) => (id: string): boolean => visibleTo(id, aud, m);
 
-/** The start ring: every section in ring order; a child gets its core feelings straight away. */
+/** The first layer: the eight basic feelings, and for an adult the body and needs beside them. */
 export function startDrops(aud: Audience, m: Model = defaultModel): DropRef[] {
-  if (aud === 'kid') {
-    const order = new Map(m.ring.map((s, i) => [s, i]));
-    return m.concepts
-      .filter((c) => c.level === 'core')
-      .sort((a, b) => order.get(a.family)! - order.get(b.family)!)
-      .map((c) => concept(c.id));
-  }
-  return m.ring.map(section);
+  const basic = basicIds(aud, m).map(concept);
+  return aud === 'kid' ? basic : [...basic, BODY];
 }
 
 /** The drops a marked drop unfolds into; empty for a leaf. */
 export function childrenDrops(ref: DropRef, aud: Audience, m: Model = defaultModel): DropRef[] {
-  if (ref.kind !== 'section' && ref.kind !== 'concept') return [];
-  if (ref.kind === 'section') {
-    if (aud === 'kid') return [];
-    return ref.id === 'body'
-      ? m.bodyStates.map((b): DropRef => ({ kind: 'body', id: b.id }))
-      : childrenOf(m, { family: ref.id }).map((c) => concept(c.id));
-  }
-  return childrenOf(m, { concept: ref.id })
-    .map((c) => c.id)
-    .filter(visible(aud, m))
-    .map(concept);
+  if (ref.kind === 'section') return aud === 'kid' ? [] : m.bodyStates.map((b): DropRef => ({ kind: 'body', id: b.id }));
+  return ref.kind === 'concept' ? drillChildren(ref.id, aud, m).map(concept) : [];
 }
 
-/** One layer up: a feeling's parent feeling or its family section, a body state's section; null at the top. */
+/** One layer up: a feeling's parent feeling, a body state's section; null at the top. */
 export function parentDrop(ref: DropRef, aud: Audience, m: Model = defaultModel): DropRef | null {
   if (ref.kind === 'section' || ref.kind === 'context') return null;
   if (ref.kind === 'source') return contextDrop('source');
   if (ref.kind === 'area') return aud === 'kid' ? contextDrop('source') : { kind: 'source', id: 'around' };
   if (ref.kind === 'place') return contextDrop('place');
-  if (ref.kind === 'body') return section('body');
-  const c = m.concepts.find((x) => x.id === ref.id);
-  if (!c) return null;
-  if (c.parent !== undefined) return concept(c.parent);
-  // A child's top feelings sit on the start ring itself.
-  return aud === 'kid' ? null : section(c.family);
+  if (ref.kind === 'body') return BODY;
+  const up = ancestorsOf(ref.id, m)[0];
+  // The basic feelings, a child's surprise among them, sit on the first layer itself.
+  return up === undefined || tierOf(ref.id, aud, m) === 'basic' ? null : concept(up);
 }
 
 function correctionsOf(ref: DropRef, aud: Audience, m: Model): DropRef[] {
-  if (ref.kind === 'section') return aud === 'kid' ? [] : ringNeighbours(m, ref.id).map(section);
   if (ref.kind !== 'concept') return [];
   return similarOf(m, ref.id)
     .map((c) => c.id)

@@ -3,7 +3,7 @@
   import { getDb } from '../data/db';
   import { setEntryDeleted } from '../data/entries';
   import { INTENSITY_DEFAULT, moodOf, type Entry } from '../domain/entry';
-  import { model } from '../domain/model';
+  import { basicIds } from '../domain/model';
   import type { Profile } from '../domain/profile';
   import AreaAfter from './AreaAfter.svelte';
   import BodyAfter from './BodyAfter.svelte';
@@ -22,7 +22,7 @@ import { conceptLabel } from './concept-label';
   let { child, onclose }: Props = $props();
 
   const msg = (key: string): string => t(key as MessageKey);
-  const faces = model.concepts.filter((c) => c.level === 'core').slice(0, 8);
+  const faces = basicIds('kid');
   const title = $derived(t('kidlog.title').replace('{name}', child.name));
   let error = $state(false);
   /** The child's entry just logged, waiting for its optional body marks. */
@@ -82,11 +82,11 @@ import { conceptLabel } from './concept-label';
       {/if}
     {:else}
     <ul class="faces">
-      {#each faces as c (c.id)}
+      {#each faces as id (id)}
         <li>
-          <button type="button" class="face" data-concept={c.id} onclick={(e) => log(c.id, e.currentTarget)}>
-            <FaceDrop concept={c.id} size={64} />
-            <span>{conceptLabel(c.id, true)}</span>
+          <button type="button" class="face" data-concept={id} onclick={(e) => log(id, e.currentTarget)}>
+            <FaceDrop concept={id} size={64} />
+            <span>{conceptLabel(id, true)}</span>
           </button>
         </li>
       {/each}

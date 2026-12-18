@@ -182,7 +182,7 @@
       case 'place':
         return msg(`composer.place.${ref.id}`);
       default:
-        return msg(ref.id === 'body' ? 'ring.body.name' : `family.${ref.id}.name`);
+        return t('ring.body.name');
     }
   };
 
@@ -220,7 +220,7 @@
       case 'body':
         return { say: msg(`body.${ref.id}.gloss`), ask: pour };
       case 'section':
-        return { say: ref.id === 'body' ? t('composer.say.body') : msg(`family.${ref.id}.gloss`) };
+        return { say: t('composer.say.body') };
       case 'context':
         return { say: msg(`composer.say.${ref.id === 'place' ? 'place' : 'source'}`), chips };
       case 'source':

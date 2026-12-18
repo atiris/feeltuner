@@ -22,26 +22,41 @@ filter.ts, journal.ts, concept-label.ts, finder-ids.ts, KidLog.svelte), `src/app
 (the list of drops only), `e2e/home.spec.ts`
 
 ### Step 1 - Tree, levels, readers [opus]
-- [ ] New concepts `out_of_sorts` (family loss, valence -1, arousal 1, root; sk Nepohoda,
+- [x] New concepts `out_of_sorts` (family loss, valence -1, arousal 1, root; sk Nepohoda,
       en Out of sorts, kidLabel sk Mrzuto / en Blah; aliases per spec) and `in_between`
       (family mixed, `ambiguous`, root, `kidBasic: "surprise"`; sk Na pomedzí, en In
       between) with every text and field the model test requires (gloss, kid, example,
       contrast, aliases, similar, advice entry, toward for out_of_sorts: calm).
-- [ ] Re-parent per the spec mapping so exactly eight roots remain (joy, calm, in_between,
+- [x] Re-parent per the spec mapping so exactly eight roots remain (joy, calm, in_between,
       out_of_sorts, sadness, fear, anger, disgust); worry and stress go under fear /
       out_of_sorts as the spec says (stress -> out_of_sorts, worry -> fear). Cross-family
       parent only on a root -> middle link; at most 12 children per parent; a parent has 2+.
-- [ ] Remove `level` from concepts and `LEVELS`; add pure helpers in `model.ts`:
+- [x] Remove `level` from concepts and `LEVELS`; add pure helpers in `model.ts`:
       `basicIds(aud)` (in ring-like order joy, calm, in_between, out_of_sorts / sadness,
       fear, anger, disgust; kid: surprise in place of in_between), `tierOf(id, aud)`
       (`basic|middle|fine`), `drillChildren(id, aud)` (kid: none below middle; kid's
       surprise unfolds to its children), `ancestorsOf(id)`. Unit tests: eight roots,
       every concept reachable, depth <= 4, child limits, kid sees only basic + middle.
-- [ ] Every reader of `level === 'core'` now uses `tierOf(...) !== 'fine'` for kids;
+- [x] Every reader of `level === 'core'` now uses `tierOf(...) !== 'fine'` for kids;
       `startDrops` (composer) starts with `basicIds` (+ the body section for adults);
       the way-out fallback for a kid is the middle ancestor (spec, Way-out feelings).
       The question graph (`roots.adult` "pleasant") reaches both new concepts through
       their tone; `profile.level 'core'` is the kid mode switch and stays.
+  Done 2026-12-18 (session 1), decisions:
+  - `model.json` has `basic` (the eight in display order); a root must be listed there.
+    `under_pressure` stays under `stress` (stress needs 2+ children); `creative` moved from
+    curiosity to joy (as a fine feeling it tied with eager/courageous/determined and fell
+    out of the 4-question reach). `childrenOf(m, id)` lost its family form; the composer's
+    only section drop is `body` (no family sections, no ring-neighbour corrections).
+  - Kid tier: a root with `kidBasic` is replaced by it; the rest of that root's subtree is
+    `fine` for a child (hidden). `visibleTo(id, aud)` is the one "may a child see it" test.
+  - `kidLabel` is optional (`hasText` in i18n); `kid` is required where a child sees it.
+  - TEMP open: `modelTextKeys` and `conceptGloss` use the kid text only for the kid's basic
+    tier until the next bullet writes the middle kid texts; then switch both to
+    `tierOf(...,'kid') !== 'fine'` (`visibleTo`).
+- [ ] Fix the TEMP in `src/domain/tune.test.ts`: shame and guilt no longer narrow to the
+      social family (its feelings are mostly fine now, the "social" question is not asked
+      within four); tune the question graph/effects, not the test.
 - [ ] Every middle concept gets a `kid` text in en and sk (a `kidLabel` where the adult
       word is too hard for a 6-year-old), written natively.
 - [ ] `HomeDrops`: the drops are `basicIds(aud)` in a 4 + 4 cluster, 76 px (68 px below

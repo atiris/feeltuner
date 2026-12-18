@@ -51,20 +51,20 @@ describe('matchPhrase', () => {
 });
 
 describe('phraseCandidates', () => {
-  it('lists the word hits first, then the needs and family tops, at most 40 and once each', () => {
+  it('lists the word hits first, then the basic feelings and the needs, at most 40 and once each', () => {
     const ranked = rankPhrase('I need my partner to be romantic', EN, ALL);
     const list = phraseCandidates(ranked, ALL).map(phraseKey);
     expect(list[0]).toBe('relneed.romance');
     expect(list.length).toBeLessThanOrEqual(MAX_CANDIDATES);
     expect(new Set(list).size).toBe(list.length);
-    expect(list).toEqual(expect.arrayContaining(['need.space', 'relneed.fun', 'worry', 'joy']));
+    expect(list).toEqual(expect.arrayContaining(['need.space', 'relneed.fun', 'out_of_sorts', 'joy']));
   });
 
-  it('keeps every family top even when many words match', () => {
+  it('keeps every basic feeling even when many words match', () => {
     const ranked = rankPhrase('sad angry scared alone tired hurt hug help time talk fair fun', EN, ALL);
     expect(ranked.length).toBeGreaterThan(20);
     const list = phraseCandidates(ranked, ALL).map(phraseKey);
     expect(list.length).toBeLessThanOrEqual(MAX_CANDIDATES);
-    expect(list).toEqual(expect.arrayContaining(['worry', 'fear', 'anger', 'disgust', 'sadness', 'joy', 'calm', 'longing', 'surprise']));
+    expect(list).toEqual(expect.arrayContaining(['joy', 'calm', 'in_between', 'out_of_sorts', 'sadness', 'fear', 'anger', 'disgust']));
   });
 });

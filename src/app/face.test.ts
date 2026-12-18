@@ -1,15 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { model } from '../domain/model';
+import { basicIds, model } from '../domain/model';
 import { faceOf } from './face';
 
 describe('kids faces', () => {
-  const core = model.concepts.filter((c) => c.level === 'core');
+  const core = model.concepts.filter((c) => basicIds('kid').includes(c.id) || c.id === 'worry');
   const face = (id: string) => {
     const c = core.find((x) => x.id === id)!;
     return faceOf(c.family, c.valence / 2);
   };
 
-  it('gives every core feeling its own expression', () => {
+  it('gives every basic feeling its own expression', () => {
     const keys = core.map((c) => JSON.stringify(faceOf(c.family, c.valence / 2)));
     expect(core.length).toBe(9);
     expect(new Set(keys).size).toBe(core.length);

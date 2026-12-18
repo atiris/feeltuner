@@ -25,8 +25,8 @@ export const FAMILY_IDS = [
 ] as const;
 export type FamilyId = (typeof FAMILY_IDS)[number];
 
-export const LEVELS = ['core', 'extended', 'deep'] as const;
-export type Level = (typeof LEVELS)[number];
+/** A concept's depth in the tree (emotion-model.md, Levels): the roots, their children, everything deeper. */
+export type Tier = 'basic' | 'middle' | 'fine';
 
 export const TAG_VALUES = {
   control: ['high', 'low'],
@@ -65,9 +65,10 @@ export interface Concept {
   /** 0..4 */
   arousal: number;
   tags: Tags;
-  level: Level;
-  /** The broader feeling of the same family this one refines; absent for a family's top feelings. */
+  /** The broader feeling this one refines; absent for the eight basic feelings (the roots). */
   parent?: string;
+  /** A root only: its child that stands in for it as a child's basic feeling (in between -> surprise). */
+  kidBasic?: string;
   /** 1-4 feelings of any family a person might confuse this one with. */
   similar: string[];
   /** The nearest neighbor the `contrast` text compares against. */
@@ -81,8 +82,10 @@ export interface Concept {
 /** A section of the family ring: a family, or the body and need states. */
 export type RingSection = FamilyId | 'body';
 
-/** Levels a feeling may sit below its family: top, finer, finest. */
-export const MAX_DEPTH = 3;
+/** Levels of the tree: basic, middle, fine, finest. */
+export const MAX_DEPTH = 4;
+/** Children one parent may have: never a lone child, at most one screen at 390 px. */
+export const CHILDREN = { min: 2, max: 12 } as const;
 
 export type BodyKind = 'body' | 'need';
 export interface BodyState {
@@ -97,7 +100,6 @@ export interface BodyState {
 export interface Matcher {
   concepts?: string[];
   families?: FamilyId[];
-  levels?: Level[];
   /** Inclusive [min, max]. */
   valence?: [number, number];
   arousal?: [number, number];
@@ -274,6 +276,8 @@ export interface Model {
   ring: RingSection[];
   bodyStates: BodyState[];
   roots: { adult: string; kid: string };
+  /** The eight basic feelings, the tree's roots, in display order (4 + 4). */
+  basic: string[];
   questions: Question[];
   blends: Blend[];
   districts: District[];
@@ -287,13 +291,12 @@ export const DEFAULT_EFFECTS: Record<Exclude<Answer, 'dont_know'>, AnswerEffect>
   maybe: { in: 1, out: 0.6 },
 };
 
-/** Starting weight of a concept: everyday feelings come up more often than deep ones. */
-export const LEVEL_PRIOR: Record<Level, number> = { core: 1, extended: 0.9, deep: 0.75 };
+/** Starting weight of a concept: broad feelings come up more often than fine ones. */
+export const TIER_PRIOR: Record<Tier, number> = { basic: 1, middle: 0.9, fine: 0.75 };
 
 export function matches(m: Matcher, c: Concept): boolean {
   if (m.concepts && !m.concepts.includes(c.id)) return false;
   if (m.families && !m.families.includes(c.family)) return false;
-  if (m.levels && !m.levels.includes(c.level)) return false;
   if (m.valence && (c.valence < m.valence[0] || c.valence > m.valence[1])) return false;
   if (m.arousal && (c.arousal < m.arousal[0] || c.arousal > m.arousal[1])) return false;
   if (m.tags) {
@@ -326,11 +329,43 @@ export function districtOf(model: Model, c: Concept): District | undefined {
   return model.districts.find((d) => matches(d.match, c));
 }
 
-/** The finer feelings directly below a concept, or a family's top feelings. */
-export function childrenOf(model: Model, parent: { concept: string } | { family: FamilyId }): Concept[] {
-  return 'concept' in parent
-    ? model.concepts.filter((c) => c.parent === parent.concept)
-    : model.concepts.filter((c) => c.family === parent.family && c.parent === undefined);
+/** The finer feelings directly below a concept, in model order. */
+export function childrenOf(m: Model, id: string): Concept[] {
+  return m.concepts.filter((c) => c.parent === id);
+}
+
+/** A concept's parent chain, nearest first, up to its root; empty for a root or an unknown id. */
+export function ancestorsOf(id: string, m: Model = model): string[] {
+  const byId = new Map(m.concepts.map((c) => [c.id, c]));
+  const out: string[] = [];
+  for (let at = byId.get(id)?.parent; at !== undefined && !out.includes(at); at = byId.get(at)?.parent) out.push(at);
+  return out;
+}
+
+/** The eight basic feelings in display order; a child gets a root's `kidBasic` in its place. */
+export function basicIds(aud: Audience, m: Model = model): string[] {
+  if (aud === 'adult') return [...m.basic];
+  return m.basic.map((id) => m.concepts.find((c) => c.id === id)?.kidBasic ?? id);
+}
+
+/**
+ * A concept's level for one audience. A child's tree swaps a root for its `kidBasic`,
+ * so the rest of that root's subtree is out of a child's reach (`fine`, never shown).
+ */
+export function tierOf(id: string, aud: Audience, m: Model = model): Tier {
+  const chain = [id, ...ancestorsOf(id, m)];
+  const kidRoot = aud === 'kid' ? m.concepts.find((c) => c.id === chain.at(-1))?.kidBasic : undefined;
+  const depth = kidRoot === undefined ? chain.length : chain.indexOf(kidRoot) + 1;
+  return depth === 1 ? 'basic' : depth === 2 ? 'middle' : 'fine';
+}
+
+/** Adults reach every feeling; a child the basic and middle levels only. */
+export const visibleTo = (id: string, aud: Audience, m: Model = model): boolean => aud === 'adult' || tierOf(id, aud, m) !== 'fine';
+
+/** What a tap on a feeling unfolds: its children; a child sees no further than the middle level. */
+export function drillChildren(id: string, aud: Audience, m: Model = model): string[] {
+  if (aud === 'kid' && tierOf(id, aud, m) !== 'basic') return [];
+  return childrenOf(m, id).map((c) => c.id);
 }
 
 /** Feelings a person might confuse this one with, in model order of `similar`. */
@@ -347,12 +382,12 @@ export function ringNeighbours(model: Model, section: RingSection): [RingSection
   return [model.ring[(i - 1 + n) % n]!, model.ring[(i + 1) % n]!];
 }
 
-/** Levels below the family: 1 for a top feeling; Infinity on a cycle or a broken parent. */
-export function conceptDepth(model: Model, c: Concept): number {
+/** Levels from the root: 1 for a basic feeling; Infinity on a cycle or a broken parent. */
+export function conceptDepth(m: Model, c: Concept): number {
   let depth = 1;
   for (let at = c; at.parent !== undefined; depth++) {
-    const up = model.concepts.find((x) => x.id === at.parent);
-    if (!up || depth > model.concepts.length) return Infinity;
+    const up = m.concepts.find((x) => x.id === at.parent);
+    if (!up || depth > m.concepts.length) return Infinity;
     at = up;
   }
   return depth;
@@ -361,13 +396,14 @@ export function conceptDepth(model: Model, c: Concept): number {
 /** Locale keys for every model text; one place so content and code agree. */
 export const textKeys = {
   family: (id: string) => [`family.${id}.name`, `family.${id}.gloss`],
-  concept: (c: Concept) => [
+  /** A child sees `kid`; `kidLabel` is optional, only where the adult word is too hard. */
+  concept: (c: Concept, kidVisible: boolean) => [
     `concept.${c.id}.label`,
     `concept.${c.id}.gloss`,
     `concept.${c.id}.example`,
     `concept.${c.id}.contrast`,
     `concept.${c.id}.aliases`,
-    ...(c.level === 'core' ? [`concept.${c.id}.kid`, `concept.${c.id}.kidLabel`] : []),
+    ...(kidVisible ? [`concept.${c.id}.kid`] : []),
   ],
   ringBody: ['ring.body.name'],
   body: (id: string) => [`body.${id}.label`, `body.${id}.gloss`],
@@ -392,7 +428,7 @@ export const textKeys = {
 export function modelTextKeys(model: Model): string[] {
   return [
     ...model.families.flatMap((f) => textKeys.family(f.id)),
-    ...model.concepts.flatMap(textKeys.concept),
+    ...model.concepts.flatMap((c) => textKeys.concept(c, tierOf(c.id, 'kid', model) === 'basic')),
     ...textKeys.ringBody,
     ...model.bodyStates.flatMap((b) => textKeys.body(b.id)),
     ...model.questions.flatMap(textKeys.question),
@@ -441,7 +477,6 @@ export function modelErrors(m: Model): string[] {
   const checkMatcher = (where: string, mt: Matcher) => {
     for (const id of mt.concepts ?? []) if (!concepts.has(id)) err(`${where}: unknown concept "${id}"`);
     for (const id of mt.families ?? []) if (!FAMILY_IDS.includes(id)) err(`${where}: unknown family "${id}"`);
-    for (const l of mt.levels ?? []) if (!LEVELS.includes(l)) err(`${where}: unknown level "${l}"`);
     for (const [name, values] of Object.entries(mt.tags ?? {})) {
       const allowed: readonly string[] | undefined = TAG_VALUES[name as TagName];
       if (!allowed) err(`${where}: unknown tag "${name}"`);
@@ -457,7 +492,6 @@ export function modelErrors(m: Model): string[] {
     if (c.ambiguous !== undefined && c.ambiguous !== true) err(`${at}: ambiguous is true or absent`);
     if (c.valence === 0 && !c.ambiguous) err(`${at}: a neutral valence is an ambiguous feeling`);
     if (!Number.isInteger(c.arousal) || !inRange(c.arousal, 0, 4)) err(`${at}: arousal out of 0..4`);
-    if (!LEVELS.includes(c.level)) err(`${at}: unknown level "${c.level}"`);
     for (const name of Object.keys(TAG_VALUES) as TagName[]) {
       const allowed: readonly string[] = TAG_VALUES[name];
       if (!allowed.includes(c.tags?.[name])) err(`${at}: tag ${name} "${c.tags?.[name]}" invalid`);
@@ -468,14 +502,21 @@ export function modelErrors(m: Model): string[] {
     if (c.valence >= 0 && c.toward !== undefined) err(`${at}: toward only belongs to negative concepts`);
     if (c.parent !== undefined) {
       const up = m.concepts.find((o) => o.id === c.parent);
-      if (!up || up.id === c.id || up.family !== c.family) err(`${at}: parent "${c.parent}" is not a concept of its family`);
-      else if (c.level === 'core' && up.level !== 'core') err(`${at}: a core concept needs a core parent`);
-    }
-    if (conceptDepth(m, c) > MAX_DEPTH) err(`${at}: deeper than ${MAX_DEPTH} below its family, or in a parent cycle`);
+      if (!up || up.id === c.id) err(`${at}: unknown parent "${c.parent}"`);
+      // Only a middle feeling may sit under a basic feeling of another family.
+      else if (up.family !== c.family && up.parent !== undefined) err(`${at}: parent "${c.parent}" is of another family and not a basic feeling`);
+    } else if (!m.basic.includes(c.id)) err(`${at}: a root that is not a basic feeling`);
+    if (c.kidBasic !== undefined && (c.parent !== undefined || !m.concepts.some((k) => k.id === c.kidBasic && k.parent === c.id)))
+      err(`${at}: kidBasic "${c.kidBasic}" is not a child of this root`);
+    const kids = childrenOf(m, c.id).length;
+    if (kids && (kids < CHILDREN.min || kids > CHILDREN.max)) err(`${at}: has ${kids} children, not ${CHILDREN.min}-${CHILDREN.max}`);
+    if (conceptDepth(m, c) > MAX_DEPTH) err(`${at}: deeper than ${MAX_DEPTH} levels, or in a parent cycle`);
     const sim = c.similar ?? [];
     if (sim.length < 1 || sim.length > 4 || new Set(sim).size !== sim.length) err(`${at}: needs 1-4 distinct similar`);
     for (const id of sim) if (id === c.id || !concepts.has(id)) err(`${at}: similar "${id}" invalid`);
   }
+  if (m.basic.length !== 8 || new Set(m.basic).size !== 8 || !m.basic.every((id) => m.concepts.some((c) => c.id === id && c.parent === undefined)))
+    err('basic must list the eight roots once');
 
   const sections: readonly string[] = [...FAMILY_IDS, 'body'];
   if (m.ring.length !== sections.length || !sections.every((s) => m.ring.includes(s as RingSection)))

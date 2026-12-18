@@ -1,7 +1,9 @@
 import {
-  LEVEL_PRIOR,
+  TIER_PRIOR,
   answerFactor,
   matches,
+  tierOf,
+  visibleTo,
   model as defaultModel,
   type Answer,
   type Audience,
@@ -57,8 +59,8 @@ export class Tune {
     readonly audience: Audience,
     private readonly m: Model = defaultModel,
   ) {
-    // Kids see the core set only; adults everything.
-    this.concepts = m.concepts.filter((c) => audience === 'adult' || c.level === 'core');
+    // Kids see the basic and middle levels only; adults everything.
+    this.concepts = m.concepts.filter((c) => visibleTo(c.id, audience, m));
     const depth = (c: Concept): number => {
       const parent = c.parent && m.concepts.find((p) => p.id === c.parent);
       return parent ? 1 + depth(parent) : 0;
@@ -72,7 +74,7 @@ export class Tune {
   }
 
   private recompute(): void {
-    let w = this.concepts.map((c) => LEVEL_PRIOR[c.level]);
+    let w = this.concepts.map((c) => TIER_PRIOR[tierOf(c.id, this.audience, this.m)]);
     for (const s of this.steps) {
       const q = this.question(s.question);
       w = w.map((x, i) => x * answerFactor(q, s.answer, this.concepts[i]!));

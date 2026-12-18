@@ -37,7 +37,7 @@ import { dock, markOpened } from './dock-state.svelte';
 import { featureOn } from './profile-state.svelte';
 import { activeId, isGuest } from './session.svelte';
 import { conceptLab, currentStage, field, gfx } from './stage.svelte';
-import { familyLab, type Lab } from '../gfx/color';
+import { type Lab } from '../gfx/color';
 
 /** The search panel's two ways to a feeling. */
 export type SearchMode = 'questions' | 'filter';
@@ -264,10 +264,9 @@ export function mark(ref: DropRef | null): void {
 /** Body and need states have no family: a pale, cool water. */
 const BODY_LAB: Lab = [0.82, -0.01, -0.03];
 
-/** A drop's pool color: its family, its feeling, or the body water. */
+/** A drop's pool color: its feeling, or the body water. */
 export function dropLab(ref: DropRef): Lab {
   if (ref.kind === 'concept') return conceptLab(ref.id);
-  if (ref.kind === 'section' && ref.id !== 'body') return familyLab(ref.id);
   return [...BODY_LAB];
 }
 

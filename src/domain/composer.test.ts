@@ -17,31 +17,23 @@ import {
   unpour,
   type DropRef,
 } from './composer';
-import { model } from './model';
+import { basicIds, model, tierOf } from './model';
 
 const c = (id: string): DropRef => ({ kind: 'concept', id });
 const s = (id: string): DropRef => ({ kind: 'section', id }) as DropRef;
 const ids = (list: DropRef[]): string[] => list.map((d) => d.id);
 
 describe('composer layers', () => {
-  it('starts on the ring of ten sections for an adult and on the core feelings for a child', () => {
-    expect(ids(startDrops('adult'))).toEqual(model.ring);
-    const kid = startDrops('kid');
-    expect(kid.every((d) => d.kind === 'concept')).toBe(true);
-    expect(kid.map((d) => model.concepts.find((x) => x.id === d.id)!.level)).toEqual(kid.map(() => 'core'));
+  it('starts on the eight basic feelings, for an adult with the body section beside them', () => {
+    expect(startDrops('adult')).toEqual([...basicIds('adult').map(c), s('body')]);
+    expect(startDrops('kid')).toEqual(basicIds('kid').map(c));
   });
 
   it('leads the first layer with the way-out feeling once', () => {
-    expect(ids(layerOf(null, 'adult', undefined, { wayOut: 'hope' }).choices)).toEqual(['hope', ...model.ring]);
+    expect(ids(layerOf(null, 'adult', undefined, { wayOut: 'hope' }).choices)).toEqual(['hope', ...basicIds('adult'), 'body']);
     const kid = ids(layerOf(null, 'kid', undefined, { wayOut: 'calm' }).choices);
     expect(kid[0]).toBe('calm');
     expect(kid.filter((id) => id === 'calm')).toHaveLength(1);
-  });
-
-  it('spills a family into its top feelings with the ring neighbours as corrections', () => {
-    const layer = layerOf(s('loss'), 'adult');
-    expect(ids(layer.choices)).toEqual(['sadness', 'boredom', 'tired_of_it']);
-    expect(ids(layer.corrections)).toEqual(['social', 'body']);
   });
 
   it('unfolds a feeling into its children with its similar feelings as corrections', () => {
@@ -62,20 +54,20 @@ describe('composer layers', () => {
     expect(parentDrop({ kind: 'body', id: 'tired' }, 'adult')).toEqual(s('body'));
   });
 
-  it('goes one layer up: feeling, family, start', () => {
+  it('goes one layer up: feeling, basic feeling, start', () => {
     expect(parentDrop(c('emptiness'), 'adult')).toEqual(c('dejection'));
-    expect(parentDrop(c('sadness'), 'adult')).toEqual(s('loss'));
-    expect(parentDrop(s('loss'), 'adult')).toBeNull();
-    expect(parentDrop(c('sadness'), 'kid')).toBeNull();
+    expect(parentDrop(c('worry'), 'adult')).toEqual(c('fear'));
+    expect(parentDrop(c('sadness'), 'adult')).toBeNull();
+    expect(parentDrop(c('startled'), 'kid')).toEqual(c('surprise'));
+    expect(parentDrop(c('surprise'), 'kid')).toBeNull();
   });
 
-  it('shows a child only core feelings, also among corrections', () => {
+  it('shows a child only basic and middle feelings, also among corrections', () => {
     for (const d of startDrops('kid')) {
       const layer = layerOf(d, 'kid');
-      for (const x of [...layer.choices, ...layer.corrections]) {
-        expect(model.concepts.find((k) => k.id === x.id)?.level).toBe('core');
-      }
+      for (const x of [...layer.choices, ...layer.corrections]) expect(tierOf(x.id, 'kid'), x.id).not.toBe('fine');
     }
+    expect(ids(layerOf(c('surprise'), 'kid').choices)).toEqual(['startled', 'amazed', 'shocked']);
   });
 });
 
