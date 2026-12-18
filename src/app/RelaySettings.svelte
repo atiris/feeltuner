@@ -52,6 +52,7 @@
   let password = $state('');
   let note = $state('');
   let failed = $state(false);
+  let portal = $state(false);
   let pad = $state<{ submit: (pin: string) => Promise<PinCheck> } | null>(null);
 
   let login = $state<Login | null>(null);
@@ -68,7 +69,7 @@
     backup.at === undefined ? t('storage.backup.notYet') : t('storage.backup.last').replace('{time}', timeText(backup.at)),
   );
 
-  const REASONS = ['login', 'taken', 'offline', 'busy', 'missing'] as const;
+  const REASONS = ['login', 'taken', 'pending', 'closed', 'offline', 'busy', 'missing'] as const;
   function failure(reason: string): string {
     if (reason === 'invalid') return t('data.import.invalid');
     return (REASONS as readonly string[]).includes(reason) ? t(`relayBackup.${reason}` as MessageKey) : t('data.error');
@@ -77,6 +78,13 @@
   function say(text: string, bad = false): void {
     note = text;
     failed = bad;
+    portal = false;
+  }
+
+  /** A reason the account portal answers: its link is offered on the default relay only. */
+  function sayReason(reason: string, url: string): void {
+    say(failure(reason), true);
+    portal = (reason === 'pending' || reason === 'closed') && url === DEFAULT_RELAY_URL;
   }
 
   async function refresh(): Promise<void> {
@@ -158,7 +166,7 @@
     if (!login) return;
     const result = await startRelayBackup(relayConfig.url, login, password);
     if (result !== 'on') {
-      say(failure(result), true);
+      sayReason(result, relayConfig.url);
       return;
     }
     // A backup that already existed under this name was merged in first.
@@ -213,7 +221,7 @@
     }
     const result = await logIn(url, who, password);
     if (!result.ok) {
-      say(failure(result.reason), true);
+      sayReason(result.reason, url);
       return;
     }
     versions = await listVersions(result);
@@ -283,7 +291,7 @@
           <span>{t('relay.own')}</span>
           <LiquidToggle checked={ownServer} label={t('relay.own')} onchange={(on) => {
               ownServer = on;
-              if (on && !address) address = 'feeltuner.pazin.sk';
+              if (on && !address) address = 'api.feeltuner.com';
             }} />
         </div>
         {#if ownServer}
@@ -298,6 +306,7 @@
       </form>
     {/if}
     {#if note}<p role={failed ? 'alert' : 'status'} class:bad={failed} data-testid="relay-backup-message">{note}</p>{/if}
+    {#if portal}<a href="https://account.feeltuner.com" target="_blank" rel="noopener noreferrer" data-testid="relay-portal-link">{t('relayBackup.portal')}</a>{/if}
   </section>
 {:else}
   <section class="relay" data-testid="relay-settings" aria-labelledby="relay-title">
@@ -406,6 +415,7 @@
           </form>
         {/if}
         {#if note}<p role={failed ? 'alert' : 'status'} class:bad={failed} data-testid="relay-backup-message">{note}</p>{/if}
+    {#if portal}<a href="https://account.feeltuner.com" target="_blank" rel="noopener noreferrer" data-testid="relay-portal-link">{t('relayBackup.portal')}</a>{/if}
       </div>
     {/if}
   </section>

@@ -130,8 +130,10 @@ export class BackupAccountClient {
     return { kdfSalt, rounds };
   }
 
-  async register(name: string, kdfSalt: string, rounds: number, authKey: string): Promise<void> {
-    await this.json('POST', '/v1/accounts', { json: { name, kdfSalt, rounds, authKey } });
+  /** `pending`: the relay keeps the request until its owner approves it. */
+  async register(name: string, kdfSalt: string, rounds: number, authKey: string): Promise<'created' | 'pending'> {
+    const raw = await this.json('POST', '/v1/accounts', { json: { name, kdfSalt, rounds, authKey } });
+    return isObject(raw) && raw.status === 'pending' ? 'pending' : 'created';
   }
 
   async login(name: string, authKey: string): Promise<Session> {
@@ -325,8 +327,12 @@ export async function relayBackupStatus(): Promise<RelayBackupStatus> {
 
 export const relayBackUpNow = (): Promise<UploadOutcome> => scheduler.now();
 
-/** `taken`: the name is someone else's, or this password does not open it (the relay does not say which). */
-export type StartOutcome = 'on' | 'taken' | 'offline' | 'busy' | 'error';
+/**
+ * `taken`: the name is someone else's, or this password does not open it (the relay does not say
+ * which). `pending`: the account waits for the relay owner's approval; `closed`: the relay takes
+ * no new accounts.
+ */
+export type StartOutcome = 'on' | 'taken' | 'pending' | 'closed' | 'offline' | 'busy' | 'error';
 
 const failureOf = (e: unknown): 'offline' | 'busy' | 'error' => {
   if (!(e instanceof RelayBackupError)) return 'error';
@@ -353,9 +359,10 @@ export async function startRelayBackup(url: string, name: string, password: stri
     const keys = await deriveRelayKeys(password, kdfSalt, RELAY_ROUNDS);
     const account: RelayAccount = { url, name, kdfSalt: b64url(kdfSalt), rounds: RELAY_ROUNDS, ...keys };
     try {
-      await api.register(name, account.kdfSalt, RELAY_ROUNDS, await authKeyOf(keys.master));
+      if ((await api.register(name, account.kdfSalt, RELAY_ROUNDS, await authKeyOf(keys.master))) === 'pending') return 'pending';
       await useAccount(account);
     } catch (e) {
+      if (e instanceof RelayBackupError && e.code === 'registration_closed') return 'closed';
       if (!(e instanceof RelayBackupError) || e.code !== 'name_taken') throw e;
       const login = await logIn(url, name, password);
       if (!login.ok) return login.reason === 'login' ? 'taken' : login.reason;
@@ -374,7 +381,7 @@ export async function startRelayBackup(url: string, name: string, password: stri
   return 'on';
 }
 
-export type LoginFailure = { ok: false; reason: 'login' | 'offline' | 'busy' | 'error' };
+export type LoginFailure = { ok: false; reason: 'login' | 'pending' | 'offline' | 'busy' | 'error' };
 export interface Login {
   ok: true;
   account: RelayAccount;
@@ -391,6 +398,7 @@ export async function logIn(url: string, name: string, password: string): Promis
     return { ok: true, account: { url, name, kdfSalt: b64url(kdfSalt), rounds, ...keys }, session: s };
   } catch (e) {
     if (e instanceof RelayBackupError && e.code === 'bad_login') return { ok: false, reason: 'login' };
+    if (e instanceof RelayBackupError && e.code === 'account_pending') return { ok: false, reason: 'pending' };
     return { ok: false, reason: failureOf(e) };
   }
 }

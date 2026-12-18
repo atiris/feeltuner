@@ -133,10 +133,14 @@ Endpoints, unsigned (no device key), JSON, errors as above (`{ "error": "<code>"
 
 - `GET /v1/accounts/{name}/salt` answers `{ "kdfSalt", "kdf": { "name": "PBKDF2-SHA256", "rounds" } }`;
   an unknown name gets a stable made-up salt and 600 000 rounds.
-- `POST /v1/accounts` `{ name, kdfSalt, rounds, authKey }` -> `201`; `409 name_taken`.
-  Names are lowercase `[a-z0-9._-]{1,32}` (the server lowercases first).
+- `GET /v1/registration` -> `{ mode }`, `closed`, `approval` or `open`.
+- `POST /v1/accounts` `{ name, kdfSalt, rounds, authKey }` -> `201`; `202 { status: "pending" }`
+  in `approval` mode (the account waits for the owner); `403 registration_closed` in `closed`;
+  `409 name_taken`. Names are lowercase `[a-z0-9._-]{1,32}` (the server lowercases first).
 - `POST /v1/sessions` `{ name, authKey }` -> `200 { token, expiresAt }`, a 30 minute
-  token; `401 bad_login`.
+  token; `401 bad_login`; `403 account_pending` for the right key of a waiting account.
+- The account portal and payments live on `account.feeltuner.com`, outside the client; payment
+  covers server storage, sync and notifications only.
 - With `Authorization: Bearer <token>` (`401 bad_token` when stale):
   - `PUT /v1/backup`, raw body (`application/octet-stream`, at most 32 MiB) ->
     `201 { version, size, at }`; the last 5 versions are kept.

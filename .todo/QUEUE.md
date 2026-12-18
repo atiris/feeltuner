@@ -10,4 +10,3 @@ header (`Depends on:`, `Parallel: yes`, `Touches:`). A plan whose Touches overla
 an earlier open plan waits, so independent plans sit early.
 
 
-- [P1] relay-api-default.md - after fd-07: default relay api.feeltuner.com, pending/closed registration outcomes

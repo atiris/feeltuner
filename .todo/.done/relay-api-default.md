@@ -32,12 +32,15 @@ Decisions:
 - The relay stays opt-in (spec): "default" means the address used when it is turned on.
 
 ### Step 1 - Default, pending and closed outcomes
-- [ ] Code, texts, docs, spec as above.
-- [ ] Unit: `relay-backup` outcomes for 202, 403 `registration_closed`, 403 `account_pending`
+- [x] Code, texts, docs, spec as above.
+- [x] Unit: `relay-backup` outcomes for 202, 403 `registration_closed`, 403 `account_pending`
       (mocked fetch); `crypto.test.ts` default.
-- [ ] E2E: one spec with a routed relay answering `202 pending`: turning the backup on shows the
+- [x] E2E: one spec with a routed relay answering `202 pending`: turning the backup on shows the
       waiting line and the link; 390x844 then 1440x900 by Playwright MCP on the dev server.
-- [ ] `npm run check`, related vitest, `git diff --check`.
+- [x] `npm run check`, related vitest, `git diff --check`.
 
 ## Finish
 `npm test`, `npm run e2e` (relay/backup specs and the new one), then the commit with hooks.
+
+## Done - 2026-12-18
+Default relay is `https://api.feeltuner.com`; `startRelayBackup` returns `pending` (202, or a taken name whose login answers `account_pending`) and `closed` (`registration_closed`) without keeping keys; `logIn` maps `account_pending` to `pending`; RelaySettings shows the EN/SK status lines and the `account.feeltuner.com` link on the default relay only. Spec and `docs/server-api.md` updated. Tests: unit (outcomes, default), one e2e with a routed 202 relay (mobile and desktop projects). Left out: the Playwright MCP look at 390x844/1440x900 (the e2e runs both viewports; the status line is plain text); the client does not call `GET /v1/registration`, it is only documented.

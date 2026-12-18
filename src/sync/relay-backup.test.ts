@@ -1,9 +1,9 @@
 import 'fake-indexeddb/auto';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { encryptBackupWith, readBackupWith, type BackupData } from '../data/backup';
 import { importAesKey, open, seal } from '../data/crypto';
 import { unb64url } from './crypto';
-import { authKeyOf, BackupAccountClient, cleanName, deriveRelayKeys, RelayBackupError } from './relay-backup';
+import { authKeyOf, BackupAccountClient, cleanName, deriveRelayKeys, logIn, RelayBackupError, relayBackupStatus, startRelayBackup } from './relay-backup';
 
 // Computed apart from WebCrypto with Node's pbkdf2Sync and hkdfSync (empty HKDF salt).
 const VECTOR = {
@@ -60,6 +60,28 @@ describe('BackupAccountClient', () => {
     await expect(answering({ error: 'bad_login' }, 401).login('alex', 'x')).rejects.toMatchObject({ status: 401, code: 'bad_login' });
     const down = new BackupAccountClient('https://relay.test', (() => Promise.reject(new TypeError('down'))) as typeof fetch);
     await expect(down.login('alex', 'x')).rejects.toEqual(new RelayBackupError(0, 'offline'));
+  });
+
+  it('maps a waiting or closed registration to its own outcome and keeps no account', async () => {
+    const answers = (status: number, body: unknown) =>
+      vi.stubGlobal('fetch', async () => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } }));
+    answers(202, { status: 'pending' });
+    await expect(startRelayBackup('https://pending.test', 'alex', 'password1')).resolves.toBe('pending');
+    answers(403, { error: 'registration_closed' });
+    await expect(startRelayBackup('https://closed.test', 'alex', 'password1')).resolves.toBe('closed');
+    expect(await relayBackupStatus()).toEqual({});
+    const json = { 'content-type': 'application/json' };
+    // A taken name whose account still waits: the login says so.
+    const kdfSalt = 'BwcHBwcHBwcHBwcHBwcHBw';
+    vi.stubGlobal('fetch', async (input: string, init?: RequestInit) => {
+      const path = new URL(input).pathname;
+      if (path === '/v1/accounts') return new Response('{"error":"name_taken"}', { status: 409, headers: json });
+      if (init?.method === 'POST') return new Response('{"error":"account_pending"}', { status: 403, headers: json });
+      return new Response(JSON.stringify({ kdfSalt, kdf: { name: 'PBKDF2-SHA256', rounds: 600_000 } }), { status: 200, headers: json });
+    });
+    await expect(startRelayBackup('https://waiting.test', 'alex', 'password1')).resolves.toBe('pending');
+    await expect(logIn('https://waiting.test', 'alex', 'password1')).resolves.toEqual({ ok: false, reason: 'pending' });
+    vi.unstubAllGlobals();
   });
 
   it('keeps login names to what the relay accepts', () => {

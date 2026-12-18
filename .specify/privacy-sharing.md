@@ -86,7 +86,10 @@ or guest session never sees it.
 
 ## Relay server (opt-in)
 
-The default relay is `https://feeltuner.pazin.sk`; the first-run restore uses it unless the
+The default relay is `https://api.feeltuner.com` (the address used when the relay is turned
+on; it stays opt-in). Backup accounts may wait for the owner's approval, and people register
+and pay on `https://account.feeltuner.com`; payment covers server storage, sync and
+notifications only. The first-run restore uses it unless the
 person switches on "own server" and types another address. Login names are 1 to 32 characters
 of lowercase letters, digits, dot, dash or underscore. An address typed without a
 scheme gets `https://`; plain `http://` is refused (only localhost is allowed, for development).
@@ -96,7 +99,7 @@ end-to-end encrypted blobs (snapshots, talk requests, help calls) addressed by
 device key, and receive Web Push notifications ("Lucia wants to talk", "new state
 from Peter") whose payload carries no readable content. Off by default; enabled in
 settings with a server URL, after which it is the only runtime call besides the AI
-model download. No accounts and no payment yet; blobs expire after delivery or 30
+model download. Blobs expire after delivery or 30
 days. The relay never sees plain content, names or keys.
 
 With the relay on, sharing goes out by itself: a saved entry with a shared level or a

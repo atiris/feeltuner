@@ -63,7 +63,7 @@ export function cleanRelayUrl(raw: unknown): string | null {
 }
 
 /** The server the apps use unless the person names their own. */
-export const DEFAULT_RELAY_URL = 'https://feeltuner.pazin.sk';
+export const DEFAULT_RELAY_URL = 'https://api.feeltuner.com';
 
 /** A relay address as typed by a person: https:// is added when no scheme is given, then the usual rules apply. */
 export function typedRelayUrl(raw: string): string | null {
