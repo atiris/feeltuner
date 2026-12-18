@@ -17,13 +17,13 @@ export interface OwnGroup {
   name: string;
 }
 
-/** A person the profile defined once, under exactly one group; local to the profile, never shared, never sent to a model. */
+/** A person the profile defined once, under any number of groups (none: ungrouped); local to the profile, never shared, never sent to a model. */
 export interface Person {
   id: string;
   profileId: string;
   name: string;
-  /** A built-in group id or an `OwnGroup` id. */
-  group: string;
+  /** Built-in group ids and `OwnGroup` ids, each once. */
+  groups: string[];
 }
 
 /** The atmosphere scales of a people record, each 1-5 and optional. */
@@ -47,18 +47,18 @@ export function cleanAtmosphere(raw: unknown): Atmosphere {
 /** A trimmed, cut name of a person or group; empty when there is nothing left. */
 export const cleanName = (raw: unknown): string => (typeof raw === 'string' ? cutText(raw.trim(), PERSON_NAME_MAX) : '');
 
-/** A person with a fresh id, or null for an empty name or group. */
-export function newPerson(profileId: string, name: string, group: string, id: string = crypto.randomUUID()): Person | null {
+/** A person with a fresh id, or null for an empty name; the groups are kept once each. */
+export function newPerson(profileId: string, name: string, groups: readonly string[], id: string = crypto.randomUUID()): Person | null {
   const clean = cleanName(name);
-  return clean && group ? { id, profileId, name: clean, group } : null;
+  return clean ? { id, profileId, name: clean, groups: [...new Set(groups.filter(Boolean))] } : null;
 }
 
 /** A stored person in the shape the app expects, or null. */
 export function cleanPerson(raw: unknown): Person | null {
   if (typeof raw !== 'object' || raw === null) return null;
   const r = raw as Record<string, unknown>;
-  if (typeof r.id !== 'string' || typeof r.profileId !== 'string' || typeof r.group !== 'string') return null;
-  return newPerson(r.profileId, cleanName(r.name), r.group, r.id);
+  if (typeof r.id !== 'string' || typeof r.profileId !== 'string' || !Array.isArray(r.groups)) return null;
+  return newPerson(r.profileId, cleanName(r.name), r.groups.filter((g): g is string => typeof g === 'string'), r.id);
 }
 
 /** An own group with a fresh id, or null for an empty name. */

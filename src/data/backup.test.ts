@@ -265,7 +265,7 @@ describe('backup', () => {
 
   it('carries people, own groups and people records with their atmosphere, and drops a wrong person id', async () => {
     const from = await seeded();
-    await savePerson(from, { id: 'mum', profileId: OWNER_ID, name: 'Mum', group: 'g1' });
+    await savePerson(from, { id: 'mum', profileId: OWNER_ID, name: 'Mum', groups: ['g1', 'family'] });
     await saveGroup(from, { id: 'g1', profileId: OWNER_ID, name: 'Choir' });
     await saveRecord(from, { ...entry('f', OWNER_ID, 3000), kind: 'people', groupId: 'g1', feelings: [], personId: 'mum', atmosphere: { warmth: 4, tension: 9 } as never });
     const read = await readBackup(plainExport(await collectBackup(from)));
@@ -273,7 +273,7 @@ describe('backup', () => {
     expect(read.data.people).toHaveLength(1);
     const to = await fresh();
     await mergeBackup(to, read.data);
-    expect((await to.get('people', 'mum'))?.name).toBe('Mum');
+    expect(await to.get('people', 'mum')).toMatchObject({ name: 'Mum', groups: ['g1', 'family'] });
     expect((await to.get('groups', 'g1'))?.name).toBe('Choir');
     expect(await to.get('entries', 'f')).toMatchObject({ kind: 'people', groupId: 'g1', personId: 'mum', atmosphere: { warmth: 4 } });
     expect((await to.get('entries', 'f'))?.atmosphere).not.toHaveProperty('tension');

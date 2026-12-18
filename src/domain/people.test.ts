@@ -26,11 +26,11 @@ function rec(groupId: string, daysAgo: number, atmosphere: Entry['atmosphere'], 
 
 describe('people', () => {
   it('trims and cuts names, rejects an empty name or group; groups are built-in or own', () => {
-    expect(newPerson('owner', '   ', 'family')).toBeNull();
-    expect(newPerson('owner', 'Ann', '')).toBeNull();
-    expect(newPerson('owner', 'x'.repeat(60), 'family')?.name).toHaveLength(40);
-    expect(newPerson('owner', 'Ann', 'work', 'p1')).toEqual({ id: 'p1', profileId: 'owner', name: 'Ann', group: 'work' });
-    expect(cleanPerson({ id: 'p', profileId: 'owner', name: 'Dad', group: 3 })).toBeNull();
+    expect(newPerson('owner', '   ', ['family'])).toBeNull();
+    expect(newPerson('owner', 'Ann', [], 'p0')).toEqual({ id: 'p0', profileId: 'owner', name: 'Ann', groups: [] });
+    expect(newPerson('owner', 'x'.repeat(60), ['family'])?.name).toHaveLength(40);
+    expect(newPerson('owner', 'Ann', ['work', 'family', 'work'], 'p1')).toEqual({ id: 'p1', profileId: 'owner', name: 'Ann', groups: ['work', 'family'] });
+    expect(cleanPerson({ id: 'p', profileId: 'owner', name: 'Dad', groups: 3 })).toBeNull();
     expect(newGroup('owner', '  Choir ', 'g1')).toEqual({ id: 'g1', profileId: 'owner', name: 'Choir' });
     expect(newGroup('owner', ' ')).toBeNull();
     expect(GROUPS).toContain('work');

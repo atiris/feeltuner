@@ -60,7 +60,9 @@
   import { GROUPS, KID_GROUPS, PERSON_NAME_MAX } from '../domain/people';
   import ChoicePanel from './ChoicePanel.svelte';
   import GlassBead from './GlassBead.svelte';
-  import { addGroup, addPerson, groupName, loadPeople, movePerson, people, removeGroup, removePerson, renameGroup, renamePerson } from './people-list.svelte';
+  import { addGroup, addPerson, groupName, joinGroup, leaveGroup, loadPeople, people, removeGroup, removePerson } from './people-list.svelte';
+  import { getNeedsStatus } from '../data/share';
+  import { routeHref } from './routes';
 
   /** The families' hues offered for the profile drop; mixed is no colour. */
 
@@ -80,22 +82,62 @@
 
   /** The groups of the tree: the built-in ones of the mode, then the profile's own. */
   const groupIds = $derived([...(dock.kids ? KID_GROUPS : GROUPS), ...people.groups.map((g) => g.id)]);
-  const groupOptions = $derived(groupIds.map((id) => ({ id, label: groupName(id) ?? id })));
   const dayOptions = [1, 2, 3, 4, 5, 6, 0].map((d) => ({ id: String(d), label: new Date(2024, 0, 7 + d).toLocaleDateString(currentLang(), { weekday: 'long' }) }));
-  let newGroupId = $state<string>('family');
+  /** The group whose people are shown although it is empty (its chip was tapped). */
+  let picked = $state<string | null>(null);
+  /** Groups that show their people: those with people, and the tapped one. */
+  const shown = $derived(groupIds.filter((g) => g === picked || people.list.some((p) => p.groups.includes(g))));
+  const ungrouped = $derived(people.list.filter((p) => !p.groups.length));
+  /** The group the "add a person" panel is open for. */
+  let panelGroup = $state('');
+  let panelOpen = $state(false);
+  const panelOptions = $derived(people.list.filter((p) => !p.groups.includes(panelGroup)).map((p) => ({ id: p.id, label: p.name })));
+  /** The group a new person is being named for, and the name. */
+  let namingIn = $state<string | null>(null);
   let newName = $state('');
+  let addingGroup = $state(false);
   let newGroupName = $state('');
+  /** The own group whose delete awaits a confirmation (it has people). */
+  let confirmGroup = $state<string | null>(null);
 
   async function addNew(): Promise<void> {
-    if (await addPerson(newName, newGroupId)) newName = '';
+    if (namingIn && (await addPerson(newName, namingIn))) {
+      newName = '';
+      namingIn = null;
+    }
   }
 
   async function addOwnGroup(): Promise<void> {
     const group = await addGroup(newGroupName);
     if (!group) return;
     newGroupName = '';
-    newGroupId = group.id;
+    addingGroup = false;
+    picked = group.id;
   }
+
+  function dropGroup(id: string): void {
+    if (people.list.some((p) => p.groups.includes(id))) confirmGroup = id;
+    else void removeGroup(id);
+  }
+
+  async function confirmDrop(): Promise<void> {
+    if (confirmGroup) await removeGroup(confirmGroup);
+    confirmGroup = null;
+  }
+
+  function joinPicked(id: string): void {
+    const person = people.list.find((p) => p.id === id);
+    if (person) void joinGroup(person, panelGroup);
+  }
+
+  /** My current "what helps me now" needs: the status shared on the People page. */
+  let nowNeeds = $state<string[]>([]);
+  onMount(() => {
+    void getDb()
+      .then((db) => getNeedsStatus(db, activeId()))
+      .then((s) => (nowNeeds = s?.needs ?? []))
+      .catch(() => undefined);
+  });
 
   const chosenValues = $derived(cleanValues(session.profile.values));
   const dayAreas = $derived(dayAreasOf(session.profile.dayAreas, featureOn('sex')));
@@ -261,6 +303,13 @@
     <section class="glass-card" data-testid="me-needs" aria-labelledby="me-needs-title">
       <h3 id="me-needs-title">{t('me.needs')}</h3>
       <p class="hint">{t('me.needs.hint')}</p>
+      <div class="now" data-testid="me-needs-now">
+        <span class="hint">{t('share.status.title')}</span>
+        <div class="chips">
+          {#each nowNeeds as id (id)}<span class="chip" aria-pressed="true" data-need={id}>{t(`need.${id}` as MessageKey)}</span>{:else}<span class="hint">{t('me.needs.nowNone')}</span>{/each}
+        </div>
+        <a class="btn" href={routeHref('people')} data-role="needs-now-edit">{t('me.needs.nowEdit')}</a>
+      </div>
       {#each NEED_CIRCLES as c (c)}
         <label class="need" data-circle={c}>
           <span class="hint">{t(`me.needs.${c}` as MessageKey)}</span>
@@ -284,56 +333,75 @@
   <section class="glass-card" data-testid="me-people" aria-labelledby="me-people-title">
     <h3 id="me-people-title">{t('me.people')}</h3>
     <p class="hint">{t('me.people.hint')}</p>
-    <ul class="tree">
+    <div class="chips" role="group" aria-label={t('peoplerec.group')} data-role="group-chips">
       {#each groupIds as g (g)}
         {@const own = people.groups.find((x) => x.id === g)}
-        {@const members = people.list.filter((p) => p.group === g)}
-        <li class="group" data-group={g}>
+        <span class="pair" data-group-chip={g}>
+          <button type="button" class="chip" aria-pressed={shown.includes(g)} onclick={() => (picked = picked === g ? null : g)}>{groupName(g)}</button>
           {#if own}
-            <input data-role="group-rename" aria-label={t('me.people.rename')} maxlength={PERSON_NAME_MAX} value={own.name} onchange={(e) => void renameGroup(own, e.currentTarget.value)} />
-            <GlassBead small data-role="group-delete" disabled={members.length > 0} label={`${t('me.people.delete')}: ${own.name}`} onclick={() => void removeGroup(own.id)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17" /></svg></GlassBead>
-          {:else}
-            <span class="group-name">{groupName(g)}</span>
+            <GlassBead small data-role="group-delete" label={`${t('me.people.delete')}: ${own.name}`} onclick={() => dropGroup(own.id)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17" /></svg></GlassBead>
           {/if}
-          <ul class="people">
-            {#each members as p (p.id)}
-              <li data-person={p.id}>
-                <input aria-label={t('me.people.rename')} maxlength={PERSON_NAME_MAX} value={p.name} onchange={(e) => void renamePerson(p, e.currentTarget.value)} />
-                <ChoicePanel
-                  label={`${t('me.people.move')}: ${p.name}`}
-                  options={groupOptions}
-                  value={[p.group]}
-                  summary={groupName(p.group) ?? p.group}
-                  bare
-                  searchLabel={t('choice.search')}
-                  onconfirm={([id]) => void movePerson(p, id!)}
-                  testid="person-move"
-                />
-                <GlassBead small data-role="person-delete" label={`${t('me.people.delete')}: ${p.name}`} onclick={() => void removePerson(p.id)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17" /></svg></GlassBead>
-              </li>
-            {/each}
-          </ul>
-        </li>
+        </span>
       {/each}
-    </ul>
+      {#if addingGroup}
+        <form class="inline" onsubmit={(e) => { e.preventDefault(); void addOwnGroup(); }}>
+          <input data-role="new-group-name" aria-label={t('me.people.newGroup')} placeholder={t('me.people.newGroup')} maxlength={PERSON_NAME_MAX} bind:value={newGroupName} />
+          <GlassBead small type="submit" data-role="new-group-save" disabled={!newGroupName.trim()} label={t('peoplerec.save')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4 8-9" /></svg></GlassBead>
+        </form>
+      {:else}
+        <button type="button" class="chip plus" data-role="group-add" aria-label={t('me.people.newGroup')} onclick={() => (addingGroup = true)}>+</button>
+      {/if}
+    </div>
+    {#if confirmGroup}
+      <div class="inline" data-role="group-confirm">
+        <span class="hint">{t('me.people.groupConfirm').replace('{name}', groupName(confirmGroup) ?? '')}</span>
+        <button type="button" class="btn" data-role="group-confirm-yes" onclick={() => void confirmDrop()}>{t('me.people.delete')}</button>
+        <button type="button" class="btn" onclick={() => (confirmGroup = null)}>{t('people.cancel')}</button>
+      </div>
+    {/if}
+    {#each shown as g (g)}
+      <div class="members" data-group={g}>
+        <h4>{groupName(g)}</h4>
+        <div class="chips">
+          {#each people.list.filter((p) => p.groups.includes(g)) as p (p.id)}
+            <button type="button" class="chip" data-person={p.id} data-role="person-leave" aria-label={t('me.people.removeFrom').replace('{name}', p.name).replace('{group}', groupName(g) ?? '')} onclick={() => void leaveGroup(p, g)}>
+              {p.name} <span aria-hidden="true">×</span>
+            </button>
+          {/each}
+          {#if namingIn === g}
+            <form class="inline" onsubmit={(e) => { e.preventDefault(); void addNew(); }}>
+              <input data-role="new-name" aria-label={t('peoplerec.name')} placeholder={t('peoplerec.name')} maxlength={PERSON_NAME_MAX} bind:value={newName} />
+              <GlassBead small type="submit" data-role="new-save" disabled={!newName.trim()} label={t('peoplerec.save')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4 8-9" /></svg></GlassBead>
+            </form>
+          {:else}
+            <button type="button" class="chip plus" data-role="member-add" aria-label={t('me.people.addTo').replace('{group}', groupName(g) ?? '')} onclick={() => ((panelGroup = g), (panelOpen = true))}>+</button>
+          {/if}
+        </div>
+      </div>
+    {/each}
+    {#if ungrouped.length}
+      <div class="members" data-role="ungrouped">
+        <h4>{t('me.people.ungrouped')}</h4>
+        <div class="chips">
+          {#each ungrouped as p (p.id)}
+            <button type="button" class="chip" data-person={p.id} data-role="person-delete" aria-label={`${t('me.people.delete')}: ${p.name}`} onclick={() => void removePerson(p.id)}>
+              {p.name} <span aria-hidden="true">×</span>
+            </button>
+          {/each}
+        </div>
+      </div>
+    {/if}
     {#if people.list.length}<p class="hint">{t('me.people.deleteHint')}</p>{/if}
-    <form class="adder" onsubmit={(e) => { e.preventDefault(); void addNew(); }}>
-      <ChoicePanel
-        label={t('peoplerec.group')}
-        options={groupOptions}
-        value={[newGroupId]}
-        summary={groupName(newGroupId) ?? newGroupId}
-        searchLabel={t('choice.search')}
-        onconfirm={([id]) => (newGroupId = id!)}
-        testid="new-group"
-      />
-      <input data-role="new-name" aria-label={t('peoplerec.name')} placeholder={t('peoplerec.name')} maxlength={PERSON_NAME_MAX} bind:value={newName} />
-      <button type="submit" class="btn" data-role="new-save" disabled={!newName.trim()}>{t('peoplerec.save')}</button>
-    </form>
-    <form class="adder" onsubmit={(e) => { e.preventDefault(); void addOwnGroup(); }}>
-      <input data-role="new-group-name" aria-label={t('me.people.newGroup')} placeholder={t('me.people.newGroup')} maxlength={PERSON_NAME_MAX} bind:value={newGroupName} />
-      <button type="submit" class="btn" data-role="new-group-save" disabled={!newGroupName.trim()}>{t('peoplerec.save')}</button>
-    </form>
+    <ChoicePanel
+      label={t('me.people.addTo').replace('{group}', groupName(panelGroup) ?? '')}
+      options={panelOptions}
+      value={[]}
+      bind:open={panelOpen}
+      searchLabel={t('choice.search')}
+      onconfirm={([id]) => joinPicked(id!)}
+      secondary={{ label: t('me.people.newPerson'), onclick: () => ((namingIn = panelGroup), (newName = '')) }}
+      testid="member-add-panel"
+    />
   </section>
 
   <details class="fold glass-card" data-testid="me-tuning">
@@ -475,63 +543,32 @@
     gap: var(--s-2);
     margin-top: var(--s-3);
   }
-  .people {
-    display: flex;
-    flex-direction: column;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .people li {
-    display: flex;
+  .pair,
+  .inline {
+    display: inline-flex;
     align-items: center;
-    gap: var(--s-2);
-    min-height: 56px;
+    gap: 0.25rem;
   }
-  .people li + li {
-    border-top: 1px solid var(--hairline);
-  }
-  .people li input {
-    flex: 1;
+  .inline input {
     min-width: 0;
+    width: 11rem;
   }
-  .group-name {
-    flex: 1;
+  .members {
+    margin-top: var(--s-3);
+  }
+  .members h4 {
+    margin: 0;
     font-size: var(--fs-label);
     font-weight: 600;
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--text-dim);
   }
-  .group > input {
-    flex: 1;
-    min-width: 0;
-  }
-  .tree {
-    margin: var(--s-2) 0;
-    padding: 0;
-    list-style: none;
-  }
-  .group {
+  .now {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.4rem;
-    margin-bottom: 0.4rem;
-  }
-  .group > .people {
-    flex-basis: 100%;
-    min-width: 0;
-    margin: 0;
-  }
-  .adder {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.4rem;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--s-1);
     margin-top: var(--s-2);
-  }
-  .adder input {
-    flex: 1 1 100%;
   }
 </style>

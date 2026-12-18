@@ -18,26 +18,26 @@ export async function loadPeople(): Promise<void> {
   }
 }
 
-/** Adds a person under a group; null for an empty name. Throws when the save fails. */
-export async function addPerson(name: string, group: string): Promise<Person | null> {
-  const person = newPerson(activeId(), name, group);
+/** Adds a person, in a group or (null) in none; null for an empty name. Throws when the save fails. */
+export async function addPerson(name: string, group: string | null): Promise<Person | null> {
+  const person = newPerson(activeId(), name, group ? [group] : []);
   if (!person) return null;
   await savePerson(await getDb(), person);
   await loadPeople();
   return person;
 }
 
-/** Renames a person; an empty name changes nothing. Throws when the save fails. */
-export async function renamePerson(person: Person, name: string): Promise<void> {
-  const next = newPerson(person.profileId, name, person.group, person.id);
+/** Puts a person into a group too; their records keep the group they were written under. */
+export async function joinGroup(person: Person, group: string): Promise<void> {
+  const next = newPerson(person.profileId, person.name, [...person.groups, group], person.id);
   if (!next) return;
   await savePerson(await getDb(), next);
   await loadPeople();
 }
 
-/** Moves a person to another group; their records keep the group they were written under. */
-export async function movePerson(person: Person, group: string): Promise<void> {
-  await savePerson(await getDb(), { ...person, group });
+/** Takes a person out of one group; they stay in the others, or ungrouped. */
+export async function leaveGroup(person: Person, group: string): Promise<void> {
+  await savePerson(await getDb(), { ...person, groups: person.groups.filter((g) => g !== group) });
   await loadPeople();
 }
 
@@ -56,20 +56,12 @@ export async function addGroup(name: string): Promise<OwnGroup | null> {
   return group;
 }
 
-/** Renames an own group; an empty name changes nothing. */
-export async function renameGroup(group: OwnGroup, name: string): Promise<void> {
-  const next = newGroup(group.profileId, name, group.id);
-  if (!next) return;
-  await saveGroup(await getDb(), next);
+/** Removes an own group; its people stay, in their other groups or ungrouped. */
+export async function removeGroup(id: string): Promise<void> {
+  const db = await getDb();
+  for (const p of people.list.filter((x) => x.groups.includes(id))) await savePerson(db, { ...p, groups: p.groups.filter((g) => g !== id) });
+  await deleteGroup(db, id);
   await loadPeople();
-}
-
-/** Removes an own group, only while nobody is in it; false when it still has people. */
-export async function removeGroup(id: string): Promise<boolean> {
-  if (people.list.some((p) => p.group === id)) return false;
-  await deleteGroup(await getDb(), id);
-  await loadPeople();
-  return true;
 }
 
 /** A person's name, or null when the id is no longer defined. */

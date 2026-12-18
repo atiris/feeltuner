@@ -27,3 +27,20 @@ Spec: `home-and-records.md` / `wellbeing.md` (people hierarchy, needs). Files:
 Playwright MCP sk 390x844 then 1440x900: add/remove group, add/remove person in two groups,
 needs visible. One e2e for the chip editor, `npm test`, `npm run e2e`, commit.
 `## Done` lists C30 C31.
+
+## Done - 2026-12-18
+C30 C31. A person now holds `groups: string[]` (none = ungrouped; DB version 19, no migration,
+backup round trip tested). Me, "People and groups": a row of group chips (own groups have a
+x bead, with a confirm when they hold people; the people stay), a trailing "+" for a new own
+group; under it, per group with people (or the tapped chip) the person chips: x leaves the
+group, "+" opens the shared choice panel of other people with a "New person" action. People
+without a group sit under "No group", where x deletes the person. "What I need from my
+people": above the texts the current "What helps me now" chips (read-only, the only lasting
+relationship-needs setting there is) with a Change link to the People page.
+Decisions: built-in groups cannot be removed (records name them by id), so only own groups
+carry the x; renaming a person or an own group is dropped from the chip editor (not asked
+for); `talk.spec.ts` adapted to the new adder.
+Checks: `npm run check`, `npm test` (802), `npm run e2e` 171 of 176 (known relay backup and
+offline smoke, both in BACKLOG; talk spec fixed). Unverified: [UI] the Playwright MCP browser
+could not load the app (the dev server on 5199 served HTML for the JSON fetches); the e2e
+drove the chip editor at 390 and 1440 instead.

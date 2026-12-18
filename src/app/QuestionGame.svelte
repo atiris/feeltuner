@@ -27,7 +27,7 @@
   /** The household: the device's profiles and the named people of the family group. */
   const players = $derived<Player[]>([
     ...roster.profiles.map((p) => ({ id: `p:${p.id}`, name: p.name || t('profiles.me'), kid: p.kind === 'child' })),
-    ...people.list.filter((p) => p.group === 'family').map((p) => ({ id: `n:${p.id}`, name: p.name, kid: false })),
+    ...people.list.filter((p) => p.groups.includes('family')).map((p) => ({ id: `n:${p.id}`, name: p.name, kid: false })),
   ]);
 
   const partnerOn = $derived(featureOn('partner'));

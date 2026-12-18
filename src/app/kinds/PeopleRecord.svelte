@@ -21,10 +21,10 @@
   /** The built-in groups of the mode, then the own ones; groups with people first, otherwise in order. */
   const groups = $derived.by(() => {
     const all = [...(dock.kids ? KID_GROUPS : GROUPS), ...people.groups.map((g) => g.id)];
-    const filled = (id: string): number => (people.list.some((p) => p.group === id) ? 0 : 1);
+    const filled = (id: string): number => (people.list.some((p) => p.groups.includes(id)) ? 0 : 1);
     return all.map((id, i) => ({ id, i })).sort((a, b) => filled(a.id) - filled(b.id) || a.i - b.i).map((g) => g.id);
   });
-  const members = $derived(people.list.filter((p) => p.group === log.groupId));
+  const members = $derived(people.list.filter((p) => p.groups.includes(log.groupId ?? '')));
 
   onMount(() => void loadPeople());
 

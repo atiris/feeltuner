@@ -8,8 +8,12 @@ test('family game gives each player a question in turn; partner mode shows a sha
 
   // A second player: a named person of the family.
   await gotoMe(page);
+  await page.locator('[data-group-chip="family"] .chip').click();
+  await page.locator('[data-group="family"] [data-role="member-add"]').click();
+  await page.getByRole('button', { name: 'New person' }).click();
   await page.locator('[data-role="new-name"]').fill('Oma');
-  await page.getByRole('button', { name: 'Add', exact: true }).first().click();
+  await page.locator('[data-role="new-save"]').click();
+  await expect(page.locator('[data-group="family"] [data-person]')).toHaveCount(1);
 
   await page.goto('/#/talk');
   await expect(page.getByTestId('talk-ask')).toBeDisabled();

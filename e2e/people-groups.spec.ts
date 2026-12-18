@@ -40,17 +40,22 @@ test('add a colleague under work, log a people record about them, see it in the 
 
   await page.goto('/#/me');
   const me = page.getByTestId('me-people');
-  await expect(me.locator('[data-group="work"] li')).toHaveCount(1);
+  await expect(me.locator('[data-group="work"] [data-person]')).toHaveCount(1);
+  // A new own group, then Ann joins it too: she is in two groups.
+  await me.locator('[data-role="group-add"]').click();
   await me.locator('[data-role="new-group-name"]').fill('Choir');
   await me.locator('[data-role="new-group-save"]').click();
-  await me.locator('[data-person]').getByTestId('person-move').click();
-  await page.getByRole('option', { name: 'Choir' }).click();
-  await expect(me.locator('[data-group="work"] li')).toHaveCount(0);
-  await expect(me.locator('[data-role="group-delete"]')).toBeDisabled();
-  await me.locator('[data-person] input').fill('Anna');
-  await me.locator('[data-person] input').blur();
-  await expect(me.locator('[data-person] input')).toHaveValue('Anna');
+  await expect(me.locator('[data-group]:not([data-group-chip])')).toHaveCount(2);
+  await me.locator('[data-group]:not([data-group="work"]) [data-role="member-add"]').click();
+  await page.getByRole('option', { name: 'Ann' }).click();
+  await expect(me.locator('[data-person]')).toHaveCount(2);
+  // Leaving one group keeps her in the other.
+  await me.locator('[data-group="work"] [data-role="person-leave"]').click();
+  await expect(me.locator('[data-person]')).toHaveCount(1);
+  // Deleting the own group (she is in it) asks, then leaves her ungrouped.
+  await me.locator('[data-role="group-delete"]').click();
+  await me.locator('[data-role="group-confirm-yes"]').click();
+  await expect(me.locator('[data-role="ungrouped"] [data-person]')).toHaveCount(1);
   await me.locator('[data-role="person-delete"]').click();
   await expect(me.locator('[data-person]')).toHaveCount(0);
-  await expect(me.locator('[data-role="group-delete"]')).toBeEnabled();
 });
