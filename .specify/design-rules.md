@@ -17,6 +17,14 @@ of one, is added here first. Tokens live in `src/app/theme.css`; the live catalo
 - **Colour means a feeling, never a control.** Controls are colourless glass; only
   feeling drops (and charts of feelings) carry concept colours. Why: the liquid is the
   person's feelings, the chrome must not compete with it.
+- **One glass for every button** (owner, 2026-12-18): "všetky tlačidlá prerobí na
+  'sklenené' také ako mám na paneli tlačidiel dole - totožné okraje, totožný hover
+  efekt, totožné správanie (tiež tlačidlo späť je asi dobrý príklad)". The reference
+  is the glass bead of Misty's row and the header's back bead; every bead, pill, chip,
+  segment and key has the same rim, the same hover and the same press (States, Glass
+  bead, Buttons). Only shape and size differ. A spec that wants another look for a
+  button is changed to this one. Why: the app had many button looks; one is learned
+  once.
 - **"Selected" has exactly one look**: solid white glass 0.92 with dark ink. Why: three
   selected looks made people guess what was on.
 - **Nothing moves the layout.** Hover, press, pick and clear change light and fill,
@@ -33,16 +41,18 @@ Every interactive component has these six states, with the same recipe everywher
 
 | State | Clear glass (bead, secondary, chip, track) | Solid glass (primary, selected) |
 |---|---|---|
-| Rest | fill white 0.09, border white 0.34 | fill white 0.92, no border, ink text |
+| Rest | the bead's glass: fill white 0.09, border white 0.34, top-left highlight, inset top light, shadow 0 3px 8px / 0.28, blur 10 | fill white 0.92, no border, ink text, the same highlight and shadow |
 | Hover (fine pointer only) | fill 0.17, border 0.55, shadow lifts (`--lift-hover`) | fill 0.80 |
 | Pressed (while held) | fill 0.05 | fill 0.72 |
 | Selected | becomes solid glass | - |
 | Disabled | opacity 0.4, no hover, no press | opacity 0.4 |
 | Focus (keyboard) | 2 px outline `--c-calm`, offset 2 | the same |
 
-Hover never moves or resizes anything; the beads in Misty's row and the feeling drops
-add only the soap-bubble rim (`liquid-interaction.md`). Pressed adds no transform; the
-beads in Misty's row also wobble (liquid). Focus is the one place a feeling hue (calm)
+Hover never moves or resizes anything; every button (bead, pill, chip, segment, key)
+and the feeling drops add the soap-bubble rim (`liquid-interaction.md`). Pressed adds
+the bead's short liquid wobble on every button (owner, 2026-12-18: "totožné
+správanie"), none with reduced motion; it is a transform of the control's own paint
+only, so the layout never shifts. Focus is the one place a feeling hue (calm)
 appears on a control: the ring must be seen on white glass and on the warm liquid alike.
 Why one table: the audit found eight fill and eight border alphas for the same meaning.
 
@@ -70,9 +80,10 @@ help" in six files; colour means a feeling, and a red error reads as "anger".
   the column. Wide pages (the city map, the body figure) let only the picture span the
   screen; their header, tabs and text stay on the column. Home centres its question
   and drops as one composition and is the one page without a left text edge: the
-  person row, the drops, the body entry and the desired line form one stack centred
-  in both axes of the free area between the header and Misty's row (ds-17: at 390 the
-  stack ended at y 412 of 844 and the thumb half stayed empty).
+  person row, the drops and the desired line form one stack centred in both axes of
+  the free area between the header and Misty's row (ds-17: at 390 the stack ended at
+  y 412 of 844 and the thumb half stayed empty); the body entry pill sits apart,
+  centred just above Misty's row (owner, 2026-12-18, `home-and-records.md`).
 - Space: `--s-1` 4, `--s-2` 8, `--s-3` 12, `--s-4` 16, `--s-5` 24.
 - Type: Inter Variable; the page header line in Bricolage Grotesque. Sizes 26 home
   question, 24 page title (`--fs-title`), 16 row title, 15 body, 13 meta, 12 label (the
@@ -89,6 +100,12 @@ help" in six files; colour means a feeling, and a red error reads as "anger".
   17.6 on desktop) is no text size either: it is where those 16.1 px notes, labels,
   legends and table cells came from (ds-18 found it in some 40 files); each use
   becomes meta 13 or body 15, and the token goes once the last use is gone.
+- Contrast (owner, 2026-12-18: "vidím aj na veľa miestach nečitateľné písmo - buď je
+  treba zmeniť background, alebo písmo"): every text, placeholder and icon meets WCAG
+  AA against what is really behind it - the WebGL backdrop at its brightest, through
+  the glass: 4.5:1 for normal text, 3:1 for text from 24 px (or 19 px bold) and for
+  icons. The text tokens and the glass under text are set for that first; a surface
+  that still fails gets a denser glass under its text, never a feeling hue.
 - Motion: `--dur-fast` 200 (hover, press, fades), `--dur-base` 300 (open, close),
   `--dur-pour` 450 (liquid pours), `--dur-slow` 700; `--ease-out`, `--ease-spring`.
   Reduced motion drops pours and springs to an instant change, keeps fades.
@@ -112,6 +129,9 @@ Each entry: anatomy, states beyond the table, sizes and tokens, when to use it, 
 - Help mark (ds-18 records what design-fix-1 built): the "?" next to a heading or a
   tab row (`HelpLink`) is the bead at 32 px inside a 44 px hit area, like the search
   pill's clear bead: a full 48 bead would outweigh the heading it explains.
+- Reference (owner, 2026-12-18): the beads of Misty's row and the header's back bead
+  are the look every other button copies (Buttons); a change to this recipe is a
+  change to all of them, made once in the shared code.
 - Why: one round thing that always means "an action" is learned once; the audit found
   eleven own round buttons (`## Inventory`).
 
@@ -135,9 +155,14 @@ Each entry: anatomy, states beyond the table, sizes and tokens, when to use it, 
 
 ### Buttons
 
-- Primary: a solid white 0.92 pill, ink text 15 px weight 600, min height 48, padding
-  0 24. Secondary: the glass recipe as a pill, the same size and type. Text link: only
-  inside prose, underlined, inherits the colour.
+- Every button is the glass bead's glass (owner, 2026-12-18, Principles): a pill is
+  the bead stretched to its label - the same border, highlight, inset light, shadow,
+  blur, hover, soap-bubble rim and press wobble. Primary: that pill solid white 0.92,
+  ink text 15 px weight 600, min height 48, padding 0 24. Secondary: the clear glass
+  pill, the same size and type. Text link: only inside prose, underlined, inherits the
+  colour. An icon-only action is the round bead, never a pill.
+- Rejected (owner, 2026-12-18): the reported fixes of hover only on beads and drops,
+  a scale-only hover and a pill recipe of its own; they are replaced by the one glass.
 - One primary per view at most (save, confirm); everything else is secondary. A
   destructive action is secondary with a clear verb; its confirmation sheet holds the
   primary.
@@ -219,6 +244,10 @@ One family, one look for a value on a range (ds-07 builds it). Decided here (202
 - Day rating (0-9): the scale with ten steps and a digit 12 px under every dot (the
   picked digit full white, weight 600); the thumb carries the picked digit in ink 13 px.
   One area at a time (`wellbeing.md`), each skippable.
+- Ends (owner, 2026-12-18: "keď ťahám slider z úplne ľavej strany tak sa mi niekedy
+  zasekne ... gulička je orezaná"): the thumb and its press halo are fully visible at
+  the minimum and the maximum in every container (sheet, card, panel), and a drag that
+  starts on the thumb or the groove at either end always moves it.
 - Unset: no fill and no thumb, only the groove and the dots. Clear: a second tap on the
   picked step or the thumb, or Delete; no "x" appears, nothing shifts.
 - Width (ds-19): a track fills its column; it never shrinks to its name. Every record

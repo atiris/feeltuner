@@ -20,16 +20,21 @@ corner on desktop and drifted away from the owner's original idea; logging was o
   cítiš?" is home's place in the page header (Page frame below); the page starts with
   the five basic feeling drops (joy, sadness, fear, anger, disgust; later the profile's
   usual ones) in a 3 + 2 cluster, 76 px with 14 px labels, each logged with one tap,
-  centred horizontally on every width; under them a white "Telesné prejavy" (en "Body
-  signals") opens the body page (Body page below); the desired direction is a small
-  line under that. There is no "Iný pocit alebo záznam" entry: Misty opens the composer
+  centred horizontally on every width; the desired direction is a small line under
+  them. "Telesné prejavy" (en "Body signals"), a glass pill button that opens the body
+  page (Body page below), sits lower, out of the drop stack, centred just above Misty's
+  row (owner, 2026-12-18: "Telesné prejavy posuň nižšie, a môže to ostať ako
+  tlačidlo"). Why: the feelings are home's point; the body is the second way in. There is no "Iný pocit alebo záznam" entry: Misty opens the composer
   (owner, 2026-12-17). My city is not on home: it
   lives in the journal (Mesto tab) and Menu > my overview. Why: home is the fastest
   path to an entry; the city is a place to visit, not a header.
 - The drops are alive, very gently, each basic feeling its own way: joy hops (squash, 9 px,
   about every 5 s), sadness spills (a 7 s widen and sink), disgust shudders (a short
   5 degree shake about every 8 s), anger broods (a 4.6 s darkening and press), fear
-  glances (its highlight darts left and right, quick: fear is fast, owner 2026-12-17);
+  glances (its highlight looks left and right like eyes, owner 2026-12-17; tuned by the
+  owner, then 2026-12-18: a third faster, about 6 s a cycle, the gaze crosses the middle
+  quickly and dwells at each edge, where it squints about 20 % for half a second
+  before looking to the other side; subtle);
   the rest breathe quietly. Every finer concept moves like the basic feeling above it
   in the emotion tree wherever its drop shows (the five are concepts, not the
   appraisal families of `emotion-model.md`). Starts are staggered so they never sync. Off with reduced motion and on the static
@@ -67,7 +72,10 @@ placed their own header and dock, home sat off-centre and the wordmark was bland
 
 The bottom bead row sits on its own **footer band**, as opaque as the header's, on
 every route; the content scrolls and fades away under it as under the header, and
-Misty and the beads are always in front of it (owner, 2026-12-17). The content column
+Misty and the beads are always in front of it (owner, 2026-12-17). `#/settings` is the
+reference the owner confirmed (2026-12-18): every route lets its content disappear
+behind the footer band exactly as settings does, never visible through or between the
+beads. The content column
 shares the header's width and left edge: the back bead lines up with the first tab,
 panel and text below it.
 
@@ -118,7 +126,7 @@ Every entry has exactly one `kind`. Feelings stay optional where marked.
 | kind | what it records | feelings |
 |---|---|---|
 | `mind` (default) | a feeling and where it comes from; Misty keeps asking whether it comes from the body, the partner, the family, the surroundings or the day, and the answer becomes the entry's life areas | required |
-| `body` | the state of the body without a feeling, recorded on the body page: body map marks (region + sensation or feeling), energy, sleep (hours, quality), a state and a note | none |
+| `body` | the state of the body without a feeling, recorded on the body page: body map marks (place, strength, sensations and feelings), energy, sleep (hours, quality), a state and a note | none |
 | `partner` | adults only: what I miss and what I would like to give (up to three relationship needs each), the air between us 1-5, feelings; sealed with the profile PIN, no reward | one tap |
 | `intimate` | only with "record sex": desire, what happened, satisfaction, all 1-5 or a choice; sealed like `partner` | none |
 | `people` | life with the people in my circles (owner, 2026-12-17: `family` and `around` became one type): the first step picks the group (family, work, school, friends, ... or an own group), then a person of it or the whole group; the atmosphere, what I need from them | optional |
@@ -160,9 +168,10 @@ Every entry has exactly one `kind`. Feelings stay optional where marked.
 ## Body page
 
 One clear page (route `#/body`, opened from home's "Telesné prejavy" and the composer's
-body type) built from the owner's prototype (`ideas/body-marker/`, outside the repo; its
-`index.html` is the latest of v01-v04): a body figure where taps place marks, each mark
-gets a sensation or feeling; simple controls from the design manual for energy, sleep
+body type) built from the owner's prototype (`ideas/body-marker/index.html`, outside
+the repo at `D:/personalspace/feeltuner/ideas/`; the source of truth for the figure,
+newer than v01-v04): a body figure where taps place marks, each mark gets sensations
+and feelings; simple controls from the design manual for energy, sleep
 quality and sleep hours; a state and a note. Saving creates one `body` record in the
 journal. Why: the earlier body section was hard to read and spread over steps; marking
 the body is spatial and wants the whole screen.
@@ -172,14 +181,28 @@ the body is spatial and wants the whole screen.
 - Fine places (forehead, left side of the belly, right knee, ...) each belong to one of
   the coarse regions that stats and support scenarios use; a tap on the border of two
   places takes both.
-- A mark holds either a body sensation or a feeling, and an optional strength 1-5; it is
-  chosen in the choice panel that opens on the tap, and a tap on the mark or its row
-  edits or removes it. Up to 8 marks; "whole body" is its own mark.
+- The figure is the prototype's "double figure" (owner, 2026-12-18, the first port was
+  wrong): the person seen from behind (left, with the raised right hand) and from the
+  front (right). Hovering a place lights it up with the prototype's soft bright edge
+  (on touch there is no hover); a tap selects it, lit until removed.
+- A mark (owner, 2026-12-18) holds a strength, any number of body sensations and the
+  feelings felt there, at once. After the tap a panel opens on the place: under its
+  title a narrower body in two columns, left the strength and the sensations, right
+  the feelings and the feeling finder. Strength is the value track 1/5-5/5 shown in
+  words with the fraction ("Stredne · 3/5"), never a bare number, set to 3/5 at first.
+  Sensations are clickable pills, several at once: bolesť, chvenie, motýle,
+  mravenčanie, necitlivosť, tŕpnutie, stiahnutie, studené, ťažké, teplé, opuchnuté and
+  a few more. A tap on the mark or its row edits or removes it. Up to 8 marks;
+  "whole body" is its own mark.
+- One body component everywhere (owner, 2026-12-18): the same double figure and the
+  same panel on `#/body` and in a feeling record's "Cítiš to niekde v tele?" step,
+  children included (they get their simpler sensations).
 - Under the figure the marks as a list, then energy, sleep quality, sleep hours, state
   (body states and needs), a note and one Save. On a wide screen the figure is the left
   column, the rest the right one.
-- Rejected: one big figure with a front / back toggle (hides the other side's marks)
-  and the old steps (the record is never seen whole).
+- Rejected: one big figure with a front / back toggle (hides the other side's marks),
+  the old steps (the record is never seen whole), a mark of either a sensation or a
+  feeling (the owner feels both at once in one place) and a strength in digits.
 
 ## Finding words with the local model
 

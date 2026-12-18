@@ -1,0 +1,38 @@
+# ow-14 - Body: the same double figure in "Cítiš to niekde v tele?"
+
+Owner (2026-12-18, verbatim): "Taká istá "dvojpostava" má byť aj na paneli zapísanej
+emócie ktorý sa pýta "Cítiš to niekde v tele?" - samostatný plán, ktorý to spraví dobre a
+všade jednotne!"
+
+Spec: `.specify/home-and-records.md` (Body page: one body component everywhere, children
+included). Built pieces: `BodyMarker.svelte` (ow-11), `BodySpotPanel.svelte` (ow-12), the
+`#/body` wiring (ow-13) as the model to copy.
+
+Depends on: ow-13-body-page.md
+
+Touches: `src/app/BodyAfter.svelte`, `src/app/Composer.svelte` (body step only),
+`src/app/EntrySheet.svelte`, delete `src/app/BodyMap.svelte`, `src/app/BodyFigure.svelte`,
+`src/app/body-figure.ts`, `e2e/composer.spec.ts`, `e2e/journal.spec.ts`
+
+### Step 1 - One figure everywhere
+- [ ] `BodyAfter` (home after-log "Cítiš to niekde v tele?"), the composer's body step and
+      `EntrySheet` (edit an entry's body marks) use `BodyMarker` + `BodySpotPanel` exactly
+      as `#/body` does; the logged feeling is pre-picked in the panel's feelings.
+      In a sheet the figure scales to the sheet width, both figures always visible.
+- [ ] Kids: the same double figure; the panel shows `KID_SENSATIONS` and core feelings.
+- [ ] Delete `BodyMap.svelte`, the old `BodyFigure.svelte` and `body-figure.ts`; grep that
+      nothing imports them. Strike their lines in design-rules `## Inventory`.
+- [ ] Checks: `npm run check`, `npx vitest run src/app`, `git diff --check`,
+      `npx playwright test e2e/composer.spec.ts e2e/journal.spec.ts e2e/home.spec.ts`.
+
+### Step 2 - Verify against the owner's words
+- [ ] Playwright MCP (skill `machine-rules`), sk, 390x844 then 1440x900: log Strach from
+      home -> "Cítiš to niekde v tele?" shows the double figure; tap a region, the panel
+      matches `#/body`'s; save. Same in the composer and when editing the entry in the
+      journal, and once as a child profile. Screenshots to `.playwright-mcp/ow-14/`; a
+      sonnet subagent compares them with `.playwright-mcp/ow-13/` and confirms in text
+      "všade jednotne". Done only then.
+
+## Finish
+`npm test`, `npm run e2e`, normal commit. `## Done` lists any owner sentence above left out,
+with the reason (or "none").

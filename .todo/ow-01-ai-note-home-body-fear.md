@@ -1,0 +1,55 @@
+# ow-01 - AI note above the buttons, home body button lower, faster fear glance
+
+Owner requests of 2026-12-18 (verbatim, Slovak), checked in
+`.research/requirements-check/intake-ui.md` (#22) and `intake-design.md` (#27):
+
+- "fixni #22" - #22: "a pod tým Toto rozhodnutie môžeš kedykoľvek zmeniť v Nastaveniach.
+  Tlačidlá: Povoliť alebo Nepremýšľať a neradiť"
+- "Telesné prejavy posuň nižšie, a môže to ostať ako tlačidlo"
+- "animáciu strachu som opravoval .. ale môžeš ju zrýchliť asi o tretinu ale tak aby zmena
+  pohľadu zľava do prava či naopak bola rýchla v strede a potom dostatočne čakala na
+  okraji, kde môže akoby prižmúriť trocha (krátke polsekundové prižmúrenie o 20% a návrat
+  späť a potom pokračovanie animácie na opačnú stranu, ale veľmi výrazne to nemeň, to som
+  už ladil..)"
+- Do not change: "#37 nemeň", "tlačidlá dole aj základné emócie sú ok".
+
+Specs: `.specify/ai-support.md` (Offered in the welcome), `.specify/home-and-records.md`
+(Home: body pill, fear glance), `.specify/design-rules.md` (Page column: home).
+
+Touches: `src/app/FirstRun.svelte`, `src/app/HomeDrops.svelte`, `src/app/Home.svelte`,
+`src/app/motion.css`, `src/app/DropDot.svelte`, `e2e/firstrun.spec.ts`, `e2e/home.spec.ts`
+
+### Step 1 - Implement the three changes
+- [ ] `FirstRun.svelte` AI step (~l.174-182): move `<p class="small">{t('firstrun.ai.later')}</p>`
+      above the buttons' row: texts, then the note, then Povoliť / Nepremýšľať a neradiť.
+- [ ] Home: take the `home-body` button (`HomeDrops.svelte` l.78) out of the centred drop
+      stack; it stays a `.btn` (secondary pill, same label and `data-testid`), centred
+      horizontally, its bottom 16 px above the top of Misty's row (`--dock-top` plus the
+      safe area). The stack (person row, drops, desired line) re-centres in the free area
+      without it. Nothing may overlap the button at 390x844 with a child row or the
+      desired line shown.
+- [ ] Fear (`motion.css` `.mo-fear`, `@keyframes mo-glance`): 9 s -> 6 s. Keep the owner's
+      yaw values (-0.18 left, 0.9 right) and ease-in-out. New shape: dwell left 0-40 %,
+      cross 40-50 % (fast through the middle), dwell right 50-90 %, cross back 90-100 %.
+      Squint: add `@property --drop-squint` (number, inherits, 0); in each dwell it goes
+      0 -> 1 -> 0 over about 8 % of the cycle (~0.5 s) once, mid-dwell (about 14-22 % and
+      64-72 %). `DropDot.svelte` multiplies the highlight's vertical radius (`--ry`) by
+      `(1 - 0.2 * var(--drop-squint))`. No other family changes; reduced motion stays off.
+- [ ] Checks: `npm run check`, `npx vitest run src/app`, `git diff --check`; the affected
+      e2e (`e2e/firstrun.spec.ts`, `e2e/home.spec.ts`; update a position assertion if one
+      breaks, not the behaviour).
+
+### Step 2 - Verify against the owner's words in the browser
+- [ ] Load skill `machine-rules`; `npm run dev`; Playwright MCP, one tab; 390x844, then
+      1440x900. First run AI card (stub `LanguageModel` as `intake-ui.md` did): the note is
+      read above both buttons. Home: "Telesné prejavy" is a pill just above Misty's row,
+      lower than before, still opens `#/body`. Fear drop: sample `--drop-yaw` and
+      `--drop-squint` with `browser_evaluate` every 100 ms over one cycle: ~6 s, crossing
+      ~0.6 s, a ~0.5 s squint at each edge; a sonnet subagent compares two screenshots
+      (edge, squint) for "subtle". Dock beads and the other four emotions unchanged.
+- [ ] Write what you saw under this step. Done only when each owner sentence above is
+      visibly true.
+
+## Finish
+`npm test`, the affected e2e, then a normal commit with hooks. `## Done` lists every owner
+sentence above left out, with the reason (or "none").

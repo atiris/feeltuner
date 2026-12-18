@@ -1,0 +1,58 @@
+# ow-07 - One glass for every button: shared recipe, rim and press
+
+Owner (2026-12-18, verbatim): "#38, #39, #41 a 42 NIE - vytvor nový plán ktorý však všetky
+tlačidlá prerobí na "sklenené" také ako mám na paneli tlačidiel dole - totožné okraje,
+totožný hover efekt, totožné správanie (tiež tlačidlo späť je asi dobrý príklad) - čo
+najviac tlačidiel má byť jednotných a dodržiavať tento dizajn ak chce nejaká špecifikácia
+niečo iné tak fixni špec." Keep: "#37 nemeň", "tlačidlá dole aj základné emócie sú ok".
+Do not fix #38, #39, #41, #42 as reported in `.research/requirements-check/intake-ui.md`.
+
+Reference: the beads of Misty's row (`src/app/Dock.svelte` -> `GlassBead.svelte`,
+`data-rim`, wobble) and the header back bead (`PageHeader.svelte`). Specs (already
+updated): `.specify/design-rules.md` (Principles: One glass; States; Glass bead; Buttons),
+`.specify/liquid-interaction.md` (Soap-bubble hover). Fills: after ow-05, text buttons use
+the dark `--glass-fill`, beads keep `--bead-fill`; everything else is identical.
+
+Depends on: ow-05-contrast-tokens.md
+
+Touches: `src/app/theme.css`, `src/app/GlassBead.svelte`, `src/app/rim.ts` (+ test),
+new `src/app/press.ts`, `src/app/App.svelte`, `src/app/Design.svelte`, `.specify/design-rules.md`
+
+### Step 1 - Shared mechanics and the inventory [opus]
+- [ ] Recipe in one place: the bead's highlight (radial top-left), inset top light,
+      shadow, blur and hover (`--glass-line-hover`, fill hover, `--lift-hover`) become
+      shared tokens/classes in `theme.css` used by `GlassBead` and by `.btn`, `.chip`,
+      `.seg > *` (segments: hover on the segment, the track keeps its glass), the PIN key
+      and the choice-panel confirm ring. Selected stays solid white 0.92 + ink.
+- [ ] Press: one global delegate `press.ts` (installed in `App.svelte` like `installRim`)
+      adds the bead's wobble (480 ms, same keyframes, moved to `theme.css`) on pointerdown
+      to `.bead, .btn, .chip, .seg > *, [data-press]`, cleared on animationend; GlassBead
+      drops its own copy. None with reduced motion. Wobble is a transform of the control
+      only (no layout shift).
+- [ ] Rim: `rim.ts` targets also `.btn, .chip, .seg > *` (not only `[data-rim]`); for a
+      pill the centre is the nearest point on its axis segment and the radius half its
+      height, so the rim bulges from the nearest edge. Do not change `RIM_MAX`, reach,
+      pull, spring or the bead/drop behaviour (#37). Unit test the capsule geometry.
+- [ ] Inventory: grep `src/app` for every `<button`, `role="button"`, link-buttons,
+      pills, chips and own round controls that do not use `GlassBead`/`.btn`/`.chip`/
+      `.seg`, or override their border, background, radius, shadow or hover. Replace the
+      button lines of design-rules `## Inventory` with `### Buttons to the one glass
+      (2026-12-18)`: file -> what -> plan (ow-08 home/sheets/first run, ow-09 composer/
+      records/journal, ow-10 settings/profile/people/pages; body files -> ow-11..14).
+      Exceptions kept with reason (feeling drops, Misty, the liquid toggle knob, list
+      rows, body regions, slider thumb).
+- [ ] `#/design` shows bead, primary, secondary, chip, segment, key in rest/hover/press.
+- [ ] Checks: `npm run check`, `npx vitest run src/app`, `git diff --check`,
+      `npx playwright test e2e/design.spec.ts e2e/dock.spec.ts`.
+
+### Step 2 - Verify against the owner's words
+- [ ] Playwright MCP (skill `machine-rules`), 1440x900 then 390x844: on `#/design` and home
+      hover with `browser_hover` near then on a dock bead, a pill, a chip, a segment:
+      `browser_evaluate` reads the rim state and computed border/shadow; they match the
+      dock bead. Press each: the wobble runs. Screenshots to `.playwright-mcp/ow-07/`; a
+      sonnet subagent compares a pill and a dock bead in text ("totožné okraje"). At 390
+      no hover effects, the press still wobbles. Dock beads look as before.
+
+## Finish
+`npm test`, `npm run e2e`, normal commit. `## Done` lists any owner sentence above left out,
+with the reason (or "none").

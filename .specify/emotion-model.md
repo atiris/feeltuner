@@ -31,6 +31,15 @@ wheel (e.g. the emotion-wheel image on https://daylio.net/how-to-track-moods/) m
 used as a base for our vocabulary; its artwork and exact arrangement are not copied.
 Target size and additions: `wellbeing.md` (Emotion vocabulary).
 
+**Ambiguous tone** (owner, 2026-12-18): a feeling can be pleasant and unpleasant at once
+or by turns (surprise, nostalgia, ambivalence), whatever its family. Such a concept
+carries an `ambiguous` mark beside its `valence`; the tone filter has three options,
+Príjemné / Nejednoznačné / Nepríjemné (en Pleasant / Ambiguous / Unpleasant), and an
+ambiguous concept fits all three. Why: "prekvapenie môže byť zaradené aj medzi
+príjemné pocity aj nepríjemné" - a filter that hides it under one tone hides it from
+half of the people looking for it. There is no "ambiguous" family; `mixed` stays a
+family of hues, and not every ambiguous concept is in it.
+
 Body and need states (tired, hungry, overloaded, need to be heard) are a separate
 small set that can accompany a feeling, so tiredness is not mistaken for sadness.
 

@@ -53,15 +53,20 @@ or assets verbatim (check each license before borrowing an idea's implementation
 
 ## Soap-bubble hover
 
-The beads in Misty's row and the feeling drops never move as a whole. When a mouse
-pointer comes near, only their **rim stretches toward it**, like a soap bubble toward
-a soapy finger, and when the pointer leaves the rim lets go and snaps back with one
-soft wobble (owner, 2026-12-17; it replaces the earlier magnetic lean of the whole
-control). Each control has its own reach and spring, so nothing moves in lockstep.
-WHY: the liquid answers the hand, and a surface that pulls is liquid, while a button
-that slides is not. Only with a fine hovering pointer, never on touch, with reduced
-motion or on the static tier; other buttons stay still, Misty has his own physics, and
-nothing shifts the layout.
+Buttons and the feeling drops never move as a whole. When a mouse pointer comes near,
+only their **rim stretches toward it**, like a soap bubble toward a soapy finger, and
+when the pointer leaves the rim lets go and snaps back with one soft wobble (owner,
+2026-12-17; it replaces the earlier magnetic lean of the whole control). Each control
+has its own reach and spring, so nothing moves in lockstep. The rim's look and feel as
+tuned on the beads in Misty's row stays as it is (owner, 2026-12-18: "#37 nemeň").
+It applies to **every button**, not only the beads in Misty's row (owner, 2026-12-17:
+"takto bude reagovať aj každá emócia aj každé tlačidlo"; 2026-12-18: all buttons get
+"totožné okraje, totožný hover efekt, totožné správanie" as the bottom row): glass
+beads, pills, chips, segments and PIN keys; a pill's rim stretches from its nearest
+edge. WHY: the liquid answers the hand, and a surface that pulls is liquid, while a
+button that slides is not; one behaviour everywhere is learned once. Only with a fine
+hovering pointer, never on touch, with reduced motion or on the static tier; Misty has
+his own physics, and nothing shifts the layout.
 
 ## The liquid field
 

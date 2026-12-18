@@ -128,7 +128,8 @@ own model, that nothing has to be downloaded), and two choices, allow or not. Th
 consent card asks "May I think about what to suggest?" and says three things: the model
 is downloaded onto (or already in) this device; with the person's permission the device
 processes the feelings they log and can suggest what to do with them; all feelings stay
-theirs, nothing written leaves the device. A small line says the choice can be changed
-in Settings at any time.
+theirs, nothing written leaves the device. A small line right above the two buttons
+says the choice can be changed in Settings at any time (owner, 2026-12-18: it is read
+before choosing, not after).
 The download goes on after the welcome closes; Misty says once, in a short bubble
 above him, when it is ready, or calmly that it failed and where to retry (settings).
