@@ -13,7 +13,14 @@ describe('filter', () => {
     expect(both.length).toBeGreaterThan(unpleasant.length);
     expect(future.length).toBeGreaterThan(0);
     expect(future.length).toBeLessThan(unpleasant.length);
-    expect(future.every((c) => c.valence < 0 && c.tags.time === 'future')).toBe(true);
+    expect(future.every((c) => (c.valence < 0 || c.ambiguous) && c.tags.time === 'future')).toBe(true);
+  });
+
+  it('lets an ambiguous feeling fit all three tones', () => {
+    const fits = (id: string) => (['pleasant', 'ambiguous', 'unpleasant'] as const).filter((t) => filterConcepts([t], 'adult').some((c) => c.id === id));
+    expect(fits('surprise')).toEqual(['pleasant', 'ambiguous', 'unpleasant']);
+    expect(fits('joy')).toEqual(['pleasant']);
+    expect(fits('fear')).toEqual(['unpleasant']);
   });
 
   it('keeps kids to the core feelings and lists the general ones last', () => {

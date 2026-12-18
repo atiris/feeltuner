@@ -2957,6 +2957,7 @@
   "composer.filter.count": "{n} feelings fit",
   "composer.filter.tone": "Pleasantness",
   "composer.filter.pleasant": "Pleasant",
+  "composer.filter.ambiguous": "Ambiguous",
   "composer.filter.unpleasant": "Unpleasant",
   "composer.filter.energy": "Energy",
   "composer.filter.calm": "Calm",

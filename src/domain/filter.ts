@@ -5,7 +5,7 @@ import { model as defaultModel, type Audience, type Concept, type Model } from '
  * appraisal tags. Chips of one group widen the choice, groups narrow it.
  */
 export const FILTER_GROUPS = [
-  { id: 'tone', options: ['pleasant', 'unpleasant'] },
+  { id: 'tone', options: ['pleasant', 'ambiguous', 'unpleasant'] },
   { id: 'energy', options: ['calm', 'tense'] },
   { id: 'focus', options: ['me', 'someone', 'situation'] },
   { id: 'time', options: ['past', 'now', 'future'] },
@@ -16,8 +16,9 @@ export type FilterGroupId = (typeof FILTER_GROUPS)[number]['id'];
 export type FilterId = (typeof FILTER_GROUPS)[number]['options'][number];
 
 const TEST: Record<FilterId, (c: Concept) => boolean> = {
-  pleasant: (c) => c.valence > 0,
-  unpleasant: (c) => c.valence < 0,
+  pleasant: (c) => c.valence > 0 || c.ambiguous === true,
+  ambiguous: (c) => c.ambiguous === true,
+  unpleasant: (c) => c.valence < 0 || c.ambiguous === true,
   calm: (c) => c.arousal <= 1,
   tense: (c) => c.arousal >= 3,
   me: (c) => c.tags.focus === 'self' || c.tags.focus === 'act',

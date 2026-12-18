@@ -20,7 +20,7 @@ test('the filter and the search live at the bottom and act on the drops above', 
 
   // The chips of a group sit on one band; the tone group carries the "several feelings" hint.
   await expect(sheet.locator('[data-group]')).toHaveCount(5);
-  await expect(sheet.locator('[data-group="tone"] [data-filter]')).toHaveCount(2);
+  await expect(sheet.locator('[data-group="tone"] [data-filter]')).toHaveCount(3);
   await expect(sheet).toContainText('Name one first');
 
   // "Pleasant" fades sadness and keeps joy; the count line follows.
@@ -28,6 +28,14 @@ test('the filter and the search live at the bottom and act on the drops above', 
   await expect(drops.locator('[data-finder-drop="sadness"]')).toHaveAttribute('data-fits', 'false');
   await expect(drops.locator('[data-finder-drop="joy"]')).toHaveAttribute('data-fits', 'true');
   await expect(sheet.locator('[data-role="finder-count"]')).toContainText('of 12 feelings fit');
+  // Surprise is pleasant and unpleasant at once, so "Ambiguous" keeps it and drops joy.
+  await expect(drops.locator('[data-finder-drop="surprise"]')).toHaveAttribute('data-fits', 'true');
+  await sheet.locator('[data-filter="pleasant"]').click();
+  await sheet.locator('[data-filter="ambiguous"]').click();
+  await expect(drops.locator('[data-finder-drop="surprise"]')).toHaveAttribute('data-fits', 'true');
+  await expect(drops.locator('[data-finder-drop="joy"]')).toHaveAttribute('data-fits', 'false');
+  await sheet.locator('[data-filter="ambiguous"]').click();
+  await sheet.locator('[data-filter="pleasant"]').click();
   await sheet.locator('[data-role="finder-clear"]').click();
   await expect(drops.locator('[data-fits="false"]')).toHaveCount(0);
   await expect(drops.locator('[data-finder-drop]')).toHaveCount(12);

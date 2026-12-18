@@ -89,7 +89,7 @@
       <button type="button" class="chip" disabled>{t('design.state.disabled')}</button>
     </div>
     <NeedChips bind:needs label={t('design.chip.group')} />
-    <ChipGroup id="tone" options={['pleasant', 'unpleasant']} chosen={tone} ontoggle={(id) => (tone = toggleFilter(tone, id))} hint="filter.hint.several" />
+    <ChipGroup id="tone" options={['pleasant', 'ambiguous', 'unpleasant']} chosen={tone} ontoggle={(id) => (tone = toggleFilter(tone, id))} hint="filter.hint.several" />
   </section>
 
   <section id="design-tabs" class="glass-card" aria-labelledby="h-tabs">

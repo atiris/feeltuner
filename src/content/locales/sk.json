@@ -2957,6 +2957,7 @@
   "composer.filter.count": "Pocitov, ktoré sedia: {n}",
   "composer.filter.tone": "Príjemnosť",
   "composer.filter.pleasant": "Príjemné",
+  "composer.filter.ambiguous": "Nejednoznačné",
   "composer.filter.unpleasant": "Nepríjemné",
   "composer.filter.energy": "Energia",
   "composer.filter.calm": "Pokojné",

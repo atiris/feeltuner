@@ -60,6 +60,8 @@ export interface Concept {
   family: FamilyId;
   /** -2..2 */
   valence: number;
+  /** A feeling people commonly feel as pleasant and unpleasant at once (the tone filter's middle chip). */
+  ambiguous?: true;
   /** 0..4 */
   arousal: number;
   tags: Tags;
@@ -452,6 +454,8 @@ export function modelErrors(m: Model): string[] {
     const at = `concept "${c.id}"`;
     if (!FAMILY_IDS.includes(c.family)) err(`${at}: unknown family "${c.family}"`);
     if (!Number.isInteger(c.valence) || !inRange(c.valence, -2, 2)) err(`${at}: valence out of -2..2`);
+    if (c.ambiguous !== undefined && c.ambiguous !== true) err(`${at}: ambiguous is true or absent`);
+    if (c.valence === 0 && !c.ambiguous) err(`${at}: a neutral valence is an ambiguous feeling`);
     if (!Number.isInteger(c.arousal) || !inRange(c.arousal, 0, 4)) err(`${at}: arousal out of 0..4`);
     if (!LEVELS.includes(c.level)) err(`${at}: unknown level "${c.level}"`);
     for (const name of Object.keys(TAG_VALUES) as TagName[]) {
