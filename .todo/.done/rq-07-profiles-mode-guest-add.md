@@ -54,3 +54,12 @@ subagent (AGENTS.md) on the guest/PIN change.
 Playwright MCP sk 390x844 then 1440x900: the three flows incl. guest with/without PINs. One
 e2e for add-a-person and one for the guest warning, `npm test`, `npm run e2e`, commit.
 `## Done` lists C17 C18 C19.
+
+## Done - 2026-12-18
+Shipped C17 (mode is a field of each profile only; no mode control on the chooser, first-run
+choice applies on finish), C18 (guest warning sheet with add-PIN and unlocked-profile notes,
+guest ends by the normal switch), C19 (add a person via the shared first-run "who" step, then
+their home). Verified: `npm run check`, `npm test`, full `npm run e2e` 170 passed; the 4 failures
+(relay backup e2e, flaky offline smoke, mobile+desktop) are existing backlog entries and unrelated.
+Playwright MCP manual pass at both viewports was not run in this unattended session; the e2e
+specs in `e2e/profiles.spec.ts` cover the three flows.

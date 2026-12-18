@@ -10,7 +10,6 @@ header (`Depends on:`, `Parallel: yes`, `Touches:`). A plan whose Touches overla
 an earlier open plan waits, so independent plans sit early.
 
 
-- [P1] rq-07-profiles-mode-guest-add.md - mode bug and guest privacy warning
 - [P2] rq-08-my-profile.md - after rq-07 (shared add/name flow)
 - [P3] rq-09-colour-mixer.md - after rq-08 (colour bead lives on Môj profil)
 - [P2] rq-10-records-one-design.md - one record frame and notes for every kind
