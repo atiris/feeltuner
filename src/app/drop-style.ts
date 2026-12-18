@@ -12,10 +12,10 @@ export function conceptCss(id: string): string {
   return c ? css(conceptColor(model, c)) : 'oklch(0.7 0.02 265)';
 }
 
-/** The five feelings whose drops move in their own way; every feeling below one in the tree inherits it. */
-const MOTIONS = ['joy', 'sadness', 'fear', 'anger', 'disgust'];
+/** The basic feelings whose drops move in their own way; every feeling below one in the tree inherits it. */
+const MOTIONS = ['joy', 'calm', 'in_between', 'out_of_sorts', 'sadness', 'fear', 'anger', 'disgust'];
 
-/** The motion a concept's drop takes: its tree root's own when that is one of the five, else the plain breathing (empty). */
+/** The motion a concept's drop takes: its tree root's own when it has one, else the plain breathing (empty). */
 export function motionOf(id: string): string {
   let at = concepts.get(id);
   for (let hops = 0; at?.parent !== undefined && hops < concepts.size; hops++) at = concepts.get(at.parent);

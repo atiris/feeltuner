@@ -1,5 +1,6 @@
 <script lang="ts">
   import { INTENSITY_DEFAULT } from '../domain/entry';
+  import { basicIds } from '../domain/model';
   import AfterLog from './AfterLog.svelte';
   import { dock } from './dock-state.svelte';
   import { openRoute } from './router.svelte';
@@ -10,9 +11,9 @@
   import { logFeeling, type Logged } from './quick-log';
 
   /**
-   * The five basic feelings as living drops right on home: a tap logs one (the quick
+   * The eight basic feelings as living drops right on home: a tap logs one (the quick
    * log's path), the others step aside and the optional body and area steps open below.
-   * Undo or done brings the row back. Each family moves in its own very gentle way.
+   * Undo or done brings the cluster back. Each basic feeling moves in its own very gentle way.
    */
   interface Props {
     /** The journal changed: an entry was logged or undone. */
@@ -20,11 +21,12 @@
   }
   let { onchange }: Props = $props();
 
-  /** Joy, sadness, fear, anger, disgust: a 3 + 2 cluster. */
-  const BASIC = ['joy', 'sadness', 'fear', 'anger', 'disgust'] as const;
   const kid = dock.kids;
-  /** Drop diameter, px. */
-  const SIZE = 76;
+  /** The eight basic feelings in a 4 + 4 cluster; a child sees surprise in place of "in between". */
+  const BASIC = basicIds(kid ? 'kid' : 'adult');
+  let viewport = $state(innerWidth);
+  /** Drop diameter, px: four in a row still fit with their labels on the narrowest phones. */
+  const size = $derived(viewport < 380 ? 68 : 76);
 
   let chosen = $state<string | null>(null);
   let after = $state<Logged | null>(null);
@@ -56,13 +58,15 @@
   }
 </script>
 
+<svelte:window bind:innerWidth={viewport} />
+
 <section class="home-drops" aria-label={t('log.basic')} data-testid="home-drops">
   {#if error}<p class="error" role="alert">{t('log.error')}</p>{/if}
   <ul class="row" class:picked={chosen !== null}>
     {#each BASIC as id (id)}
       <li class:chosen={chosen === id} class:aside={chosen !== null && chosen !== id}>
         <button type="button" data-concept={id} disabled={chosen !== null} onclick={(e) => void pick(id, e.currentTarget)}>
-          {#if kid}<FaceDrop concept={id} size={SIZE} rim />{:else}<DropDot concepts={[id]} size={SIZE} rim />{/if}
+          {#if kid}<FaceDrop concept={id} {size} rim />{:else}<DropDot concepts={[id]} {size} rim />{/if}
           <span class="name">{conceptLabel(id)}</span>
         </button>
       </li>
@@ -105,26 +109,20 @@
     color: var(--text-dim);
     font-size: var(--fs-meta);
   }
-  /* Three drops on top, two below, the pair centred between them. */
+  /* Four drops on top, four below. */
   .row {
     list-style: none;
     margin: 0;
     padding: 0;
     display: grid;
-    grid-template-columns: repeat(6, 1fr);
-    row-gap: clamp(1.4rem, 4vh, 2.6rem);
+    grid-template-columns: repeat(4, 1fr);
+    row-gap: clamp(1rem, 3vh, 2.2rem);
     column-gap: clamp(0px, 12vw - 36px, 1rem);
     width: 100%;
   }
   li {
-    grid-column: span 2;
+    min-width: 0;
     transition: opacity var(--dur-fast) linear;
-  }
-  li:nth-child(4) {
-    grid-column: 2 / span 2;
-  }
-  li:nth-child(5) {
-    grid-column: 4 / span 2;
   }
   /* Nothing resizes on a pick: the rest fade, the chosen drop gets a white ring. */
   .aside {
@@ -154,7 +152,7 @@
     cursor: default;
   }
   .name {
-    font-size: var(--fs-meta);
+    font-size: 14px;
     line-height: 1.2;
     text-align: center;
     letter-spacing: -0.015em;

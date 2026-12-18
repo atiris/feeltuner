@@ -68,11 +68,16 @@ filter.ts, journal.ts, concept-label.ts, finder-ids.ts, KidLog.svelte), `src/app
   `visibleTo(...,'kid')`). A kid label in one language gets its pair (the adult word where
   it is already a child's word), so both locales keep the same keys. The sk kid texts keep
   the generic masculine the existing kid and adult texts use.
-- [ ] `HomeDrops`: the drops are `basicIds(aud)` in a 4 + 4 cluster, 76 px (68 px below
+- [x] `HomeDrops`: the drops are `basicIds(aud)` in a 4 + 4 cluster, 76 px (68 px below
       380 px wide); the new drops' gentle motion per spec (calm 8 s breath, surprise
       puff, out_of_sorts sag); one tap still logs as today (the drill-down is fd-03).
-- [ ] Checks: `npm run check`, `npx vitest run src/domain src/content`, `git diff --check`,
-      `npx playwright test e2e/home.spec.ts e2e/composer.spec.ts`.
+  Done: the size follows `innerWidth` (DropDot takes px); labels 14 px as the spec says
+  (no token at that size). The puff is the motion of the `in_between` root, so a child's
+  surprise, which sits below it, puffs too. The sag holds low a moment and stays narrower
+  than sadness's spill. Misty's first-run pigments still draw from the five old basics
+  (not on this plan's Touches; harmless).
+- [x] Checks: `npm run check`, `npx vitest run src/domain src/content`, `git diff --check`,
+      `npx playwright test e2e/home.spec.ts e2e/composer.spec.ts` (+ dock, articles): green.
 
 ### Step 2 - Verify against the owner's words
 - [ ] Playwright MCP (skill `machine-rules`), sk, light standard, 390x844 then 1440x900,

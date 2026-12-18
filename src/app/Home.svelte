@@ -23,7 +23,7 @@
   import { OWNER_ID, type Profile } from '../domain/profile';
 
   /**
-   * Home is the fastest path to an entry: the question, the five basic feelings as drops
+   * Home is the fastest path to an entry: the question, the eight basic feelings as drops
    * that log with one tap, and the news and requests of close people above them.
    */
 

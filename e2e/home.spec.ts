@@ -8,10 +8,13 @@ test('quick-add from home logs an entry and undo removes it', async ({ page }) =
   // The first log of a day earns a short reward moment; a tap ends it.
   await page.addLocatorHandler(page.getByTestId('reward-moment'), (moment) => moment.click());
 
-  // Home shows the five basic drops, no menu needed.
+  // Home shows the eight basic drops in two rows of four, no menu needed.
   await page.goto('/#/');
   const drops = page.getByTestId('home-drops');
-  await expect(drops.locator('button[data-concept]')).toHaveCount(5);
+  await expect(drops.locator('button[data-concept]')).toHaveCount(8);
+  const tops = await drops.locator('li').evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)));
+  expect(new Set(tops.slice(0, 4)).size + new Set(tops.slice(4)).size).toBe(2);
+  expect(tops[4]).toBeGreaterThan(tops[0]!);
   const first = drops.locator('button[data-concept]').first();
   const concept = (await first.getAttribute('data-concept'))!;
   const label = (await first.textContent())!.trim();
@@ -25,7 +28,7 @@ test('quick-add from home logs an entry and undo removes it', async ({ page }) =
   await drops.locator(`button[data-concept="${concept}"]`).click();
   expect(await sizes()).toEqual(before);
   await expect(page.getByRole('status')).toContainText(`Logged: ${label}`);
-  await expect(drops.locator('li.aside')).toHaveCount(4);
+  await expect(drops.locator('li.aside')).toHaveCount(7);
   await expect(page.getByTestId('body-after')).toBeVisible();
   await page.getByRole('button', { name: 'Undo' }).click();
   await expect(page.getByTestId('body-after')).toHaveCount(0);
