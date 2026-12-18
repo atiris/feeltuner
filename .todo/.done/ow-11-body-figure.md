@@ -56,14 +56,19 @@ included"); Stats' all-families heat glows in the figure light, one family in it
 - [x] Checks: `npm run check`, `npx vitest run src/app src/domain`, `git diff --check`,
       `npx playwright test e2e/body.spec.ts e2e/journal.spec.ts`.
 
-### Step 2 - Verify against the owner's words
-- [ ] Playwright MCP, 390x844 then 1440x900, in light standard and dark standard:
+### Step 2 - Verify against the owner's words - done
+- [x] Playwright MCP, 390x844 then 1440x900, in light standard and dark standard:
       `#/body` beside the prototype. A sonnet subagent compares `proto-*.png` with
       `.playwright-mcp/ow-11/app-<theme>-*.png` (rest, hover on a region, hover on a
       border, picked) and answers in text: same double figure, raised right hand of the
       person seen from behind, hover highlight as in the prototype and visible in both
       themes. Done only when it says so; fix and repeat otherwise.
+Result: a sonnet subagent over all 30 captures (dark applied through Settings, not the dataset) said PASS: same double figure with the raised right hand, hover and border hover (2 regions) visible in both themes, picked glow visible; light-theme highlights are softer than the prototype (accepted, the light liquid needs the teal). Hand hover was re-captured in a fresh context (`hand-light-d.png`, `hand-dark-d.png`): the raised hand lights in both.
 
 ## Finish
 `npm test`, affected e2e, normal commit. `## Done` lists any owner sentence above left out
 (the panel is ow-12, the record ow-14), with the reason.
+
+## Done - 2026-12-18
+Shipped: `BodyMarker.svelte`, the prototype's double figure (back with the raised right hand, front), with hover, border hover (2 regions), picked glow and keyboard; used by the body page, journal and stats; `BodyPageFigure.svelte` deleted. Verified in light and dark at 390x844 and 1440x900.
+Left out: the prototype's double-tap group and the Celé telo/Späť/Vymazať buttons (the app has a whole-body mark and a marks list). The panel "Cítiš to niekde v tele?" is ow-12, the record ow-14; `BodyMap`/old `BodyFigure` stay until ow-14. Light-theme highlights are softer than the prototype's by design. Skipped tests for plan 17: none beyond the geometry test.
