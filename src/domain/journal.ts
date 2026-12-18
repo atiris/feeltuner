@@ -1,6 +1,8 @@
 import type { AreaId } from './area';
 import type { DiaryEntry, Entry, KeyEvent } from './entry';
 import { ancestorsOf, model as defaultModel, visibleTo, type Audience, type Concept, type FamilyId, type Model } from './model';
+import type { IntimateEntry } from './intimate';
+import type { PartnerEntry } from './partner';
 
 /**
  * The way-out feeling to keep in the picker's first layer: when the latest entry's main
@@ -112,11 +114,26 @@ export function filterEntries(entries: readonly Entry[], f: JournalFilter, m: Mo
  * criteria hides them; the text is searched only in memory, after the page was opened.
  */
 export function filterDiary(pages: readonly DiaryEntry[], f: JournalFilter): DiaryEntry[] {
-  if (f.family || f.conceptId || f.tag || f.area) return [];
+  if (typeFiltered(f)) return [];
   return pages.filter((p) => (f.from === undefined || p.time >= f.from) && (!f.text || matchesText(f.text, p.text)));
 }
 
-export type TimelineItem = { kind: 'entry'; entry: Entry } | { kind: 'event'; event: KeyEvent };
+/** A private partner or intimate record, read from its sealed box while the profile is open. */
+export type PrivateRecord = ({ record: 'partner' } & PartnerEntry) | ({ record: 'intimate' } & IntimateEntry);
+
+/** Private records that satisfy the filter: like diary pages, any type criterion hides them; the text searches their note. */
+export function filterPrivate(records: readonly PrivateRecord[], f: JournalFilter): PrivateRecord[] {
+  if (typeFiltered(f)) return [];
+  return records.filter((r) => (f.from === undefined || r.time >= f.from) && (!f.text || matchesText(f.text, r.note)));
+}
+
+const typeFiltered = (f: JournalFilter): boolean => !!(f.family || f.conceptId || f.tag || f.area);
+
+export type TimelineItem =
+  | { kind: 'entry'; entry: Entry }
+  | { kind: 'event'; event: KeyEvent }
+  | { kind: 'private'; record: PrivateRecord }
+  | { kind: 'page'; page: DiaryEntry };
 
 export interface Day {
   /** Local calendar day, `YYYY-MM-DD`. */
@@ -126,18 +143,26 @@ export interface Day {
   items: TimelineItem[];
 }
 
-const itemTime = (i: TimelineItem): number => (i.kind === 'entry' ? i.entry.time : i.event.time);
+const itemTime = (i: TimelineItem): number =>
+  i.kind === 'entry' ? i.entry.time : i.kind === 'event' ? i.event.time : i.kind === 'private' ? i.record.time : i.page.time;
 
 export function dayKey(time: number): string {
   const d = new Date(time);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
-/** Entries and events merged, newest first, grouped by local day; empty days do not appear. */
-export function groupByDay(entries: readonly Entry[], events: readonly KeyEvent[]): Day[] {
+/** Entries, events, private records and diary pages merged, newest first, grouped by local day; empty days do not appear. */
+export function groupByDay(
+  entries: readonly Entry[],
+  events: readonly KeyEvent[],
+  records: readonly PrivateRecord[] = [],
+  pages: readonly DiaryEntry[] = [],
+): Day[] {
   const items: TimelineItem[] = [
     ...entries.map((entry): TimelineItem => ({ kind: 'entry', entry })),
     ...events.map((event): TimelineItem => ({ kind: 'event', event })),
+    ...records.map((record): TimelineItem => ({ kind: 'private', record })),
+    ...pages.map((page): TimelineItem => ({ kind: 'page', page })),
   ].sort((a, b) => itemTime(b) - itemTime(a));
   const days: Day[] = [];
   for (const item of items) {

@@ -111,10 +111,8 @@ test('one private partner record is shared on purpose and arrives as needs only'
   await expect(dialog).toHaveCount(0);
 
   await a.goto('/#/journal');
-  const list = a.getByTestId('private-records');
-  await list.locator('[data-role="private-toggle"]').click();
-  await list.locator('[data-role="private-share"]').click();
-  await expect(list.getByRole('status')).toHaveText('Sent.');
+  await a.locator('[data-record="partner"] [data-role="private-share"]').click();
+  await expect(a.getByText('Private record sent')).toBeVisible();
 
   await b.goto('/#/people');
   await b.reload();

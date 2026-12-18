@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import en from '../content/locales/en.json';
 import sk from '../content/locales/sk.json';
-import type { Entry, KeyEvent } from './entry';
-import { countConcepts, filterEntries, groupByDay, searchBodyStates, searchConcepts, wayOutOf } from './journal';
+import type { DiaryEntry, Entry, KeyEvent } from './entry';
+import { countConcepts, filterEntries, filterPrivate, groupByDay, searchBodyStates, searchConcepts, wayOutOf, type PrivateRecord } from './journal';
 import { model } from './model';
 
 const entry = (id: string, time: number, conceptIds: string[], tag = ''): Entry => ({
@@ -104,8 +104,31 @@ describe('groupByDay', () => {
     const ev: KeyEvent = { id: 'x', profileId: 'default', time: new Date(2026, 5, 10, 12).getTime(), title: 't', note: '' };
     const days = groupByDay([e1, e2, e3], [ev]);
     expect(days.map((d) => d.key)).toEqual(['2026-06-10', '2026-06-07']);
-    expect(days[0]!.items.map((i) => (i.kind === 'entry' ? i.entry.id : i.event.id))).toEqual(['b', 'x', 'a']);
+    expect(days[0]!.items.map((i) => (i.kind === 'entry' ? i.entry.id : i.kind === 'event' ? i.event.id : ''))).toEqual(['b', 'x', 'a']);
     expect(days[0]!.start).toBe(new Date(2026, 5, 10).getTime());
+  });
+
+  it('puts private records and diary pages into the same days as rows of their own', () => {
+    const e1 = entry('a', new Date(2026, 5, 10, 9).getTime(), ['worry']);
+    const r: PrivateRecord = { record: 'intimate', id: 'r', time: new Date(2026, 5, 10, 22).getTime(), desire: 3, note: 'n' };
+    const p: DiaryEntry = { id: 'p', time: new Date(2026, 5, 8, 21).getTime(), updated: new Date(2026, 5, 8, 21).getTime(), text: 'page' };
+    const days = groupByDay([e1], [], [r], [p]);
+    expect(days.map((d) => d.items.map((i) => i.kind))).toEqual([['private', 'entry'], ['page']]);
+  });
+});
+
+describe('filterPrivate', () => {
+  const records: PrivateRecord[] = [
+    { record: 'partner', id: 'a', time: 100, miss: [], give: [], feelings: [], note: 'Výlet k moru' },
+    { record: 'intimate', id: 'b', time: 200, satisfaction: 4 },
+  ];
+  it('searches the note, accents ignored, and keeps the period', () => {
+    expect(filterPrivate(records, { text: 'vylet' }).map((r) => r.id)).toEqual(['a']);
+    expect(filterPrivate(records, { from: 150 }).map((r) => r.id)).toEqual(['b']);
+  });
+  it('hides them under any type filter', () => {
+    expect(filterPrivate(records, { tag: 'x' })).toEqual([]);
+    expect(filterPrivate(records, { family: 'threat' })).toEqual([]);
   });
 });
 

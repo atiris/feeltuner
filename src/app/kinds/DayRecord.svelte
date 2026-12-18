@@ -271,8 +271,6 @@
     flex-direction: column;
     gap: 0.35rem;
     width: 100%;
-    max-width: 26rem;
-    margin-inline: auto;
   }
   .date {
     display: flex;

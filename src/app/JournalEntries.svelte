@@ -5,8 +5,15 @@
   import { AREAS, type AreaId } from '../domain/area';
   import { cutText, diaryTitle, moodOf, type DiaryEntry, type Entry, type KeyEvent } from '../domain/entry';
   import BodyMarker, { figureMarks } from './BodyMarker.svelte';
-  import { filterDiary, filterEntries, groupByDay, type JournalFilter } from '../domain/journal';
+  import { filterDiary, filterEntries, filterPrivate, groupByDay, type JournalFilter, type PrivateRecord } from '../domain/journal';
   import { listDiary } from '../data/private-store';
+  import { listIntimate } from '../data/intimate';
+  import { listPartner } from '../data/partner';
+  import { listPeers, type Peer } from '../data/peers';
+  import { isKidMode } from '../domain/profile';
+  import { lock } from './lock-state.svelte';
+  import { relayConfig } from './relay-state.svelte';
+  import { reachable } from './share-out';
   import DiaryRecord from './kinds/DiaryRecord.svelte';
   import { featureOn } from './profile-state.svelte';
   import { activeId, isGuest, session } from './session.svelte';
@@ -18,13 +25,13 @@
   import EntrySheet from './EntrySheet.svelte';
   import GlassBead from './GlassBead.svelte';
   import SearchPill from './SearchPill.svelte';
-  import { EVENT_ICON, KIND_ICON } from './record-kinds';
+  import { DIARY_ICON, EVENT_ICON, KIND_ICON } from './record-kinds';
   import type { ChoiceOption } from './choice-order';
-  import PrivateRecords from './PrivateRecords.svelte';
+  import PrivateActions from './PrivateActions.svelte';
   import EventSheet from './EventSheet.svelte';
   import WhatNow from './WhatNow.svelte';
   import { currentLang, t, type MessageKey } from './i18n.svelte';
-import { conceptLabel } from './concept-label';
+  import { conceptLabel } from './concept-label';
   import { composer, openComposer, openDayRecord } from './composer-state.svelte';
   import { shareOut } from './share-out';
   import { ATMOSPHERE } from '../domain/people';
@@ -59,11 +66,16 @@ import { conceptLabel } from './concept-label';
   /** Diary pages, decrypted in memory only while the profile is open; gone with the view on a lock. */
   let pages = $state.raw<DiaryEntry[]>([]);
   let openPage = $state<DiaryEntry | null>(null);
-  let allPages = $state(false);
+  /** Private partner and intimate records, decrypted in memory only while the profile is open, like the diary pages. */
+  let records = $state.raw<PrivateRecord[]>([]);
+  /** Paired people the relay reaches: a private record goes to the one chosen, never to all. */
+  let peers = $state.raw<Peer[]>([]);
   let query = $state('');
 
   /** The personal diary is for grown-ups in their own profile. */
   const diaryOn = $derived(featureOn('diary') && !dock.kids && !isGuest());
+  /** Partner and intimate records belong to a grown-up's own profile, never a kid's or a guest's. */
+  const privateOn = $derived(!isGuest() && !isKidMode(session.profile));
   const from = $derived(range === 'all' ? undefined : Date.now() - Number(range) * DAY_MS);
   const active = $derived(!!family || !!conceptId || !!tag || !!area || range !== 'all');
   const filter = $derived<JournalFilter>({
@@ -75,12 +87,11 @@ import { conceptLabel } from './concept-label';
     ...(query.trim() ? { text: query.trim() } : {}),
   });
   const visibleEntries = $derived(filterEntries(entries, filter));
-  /** A few newest pages, all of them on request or while searching. */
-  const PAGES_SHOWN = 3;
   const visiblePages = $derived(filterDiary(pages, filter));
-  const listedPages = $derived(allPages || filter.text ? visiblePages : visiblePages.slice(0, PAGES_SHOWN));
+  const visibleRecords = $derived(filterPrivate(records, filter));
   const visibleEvents = $derived(from === undefined ? events : events.filter((e) => e.time >= from));
-  const days = $derived(groupByDay(visibleEntries, visibleEvents));
+  const days = $derived(groupByDay(visibleEntries, visibleEvents, visibleRecords, visiblePages));
+  const anything = $derived(entries.length + events.length + pages.length + records.length > 0);
   const pageDays = $derived(days.slice(0, shown));
   // A new filter starts again from the newest page.
   $effect(() => {
@@ -106,15 +117,33 @@ import { conceptLabel } from './concept-label';
   const pinnedIds = $derived(new Set(events.map((e) => e.entryId)));
   const pinnedEvent = $derived(openEntry ? events.find((e) => e.entryId === openEntry!.id) : undefined);
 
+  /** Bumped by each load and each lock: a load that finishes after a newer one or a lock is dropped. */
+  let epoch = 0;
+
   async function load(): Promise<void> {
+    const mine = ++epoch;
     try {
       const db = await getDb();
-      [entries, events, pages] = await Promise.all([
-        listRecords(db, activeId()),
-        listEvents(db, activeId()),
-        // Locked, the pages stay sealed: nothing to list.
-        diaryOn ? listDiary(db, activeId()).catch(() => []) : Promise.resolve([]),
+      const id = activeId();
+      // Locked, the sealed lists stay sealed: they throw until the PIN opens the profile.
+      const [e, ev, p, partner, intimate, reach] = await Promise.all([
+        listRecords(db, id),
+        listEvents(db, id),
+        diaryOn ? listDiary(db, id).catch(() => []) : Promise.resolve([]),
+        privateOn ? listPartner(db, id).catch(() => []) : Promise.resolve([]),
+        privateOn && featureOn('sex') ? listIntimate(db, id).catch(() => []) : Promise.resolve([]),
+        privateOn && relayConfig.enabled ? listPeers(db, id).then((all) => all.filter(reachable)) : Promise.resolve([]),
       ]);
+      if (mine !== epoch) return;
+      [entries, events] = [e, ev];
+      if (!lock.locked) {
+        pages = p;
+        records = [
+          ...partner.map((r): PrivateRecord => ({ record: 'partner', ...r })),
+          ...intimate.map((r): PrivateRecord => ({ record: 'intimate', ...r })),
+        ];
+        peers = reach;
+      }
       failed = false;
     } catch {
       failed = true;
@@ -132,6 +161,18 @@ import { conceptLabel } from './concept-label';
     const open = composer.open;
     if (wasOpen && !open) void load();
     wasOpen = open;
+  });
+  // Locked: nothing sealed stays in memory here; the PIN brings it back.
+  let wasLocked = false;
+  $effect(() => {
+    const locked = lock.locked;
+    if (locked) {
+      epoch++;
+      pages = [];
+      records = [];
+      openPage = null;
+    } else if (wasLocked) void load();
+    wasLocked = locked;
   });
 
   const dayLabel = (start: number): string =>
@@ -185,6 +226,23 @@ import { conceptLabel } from './concept-label';
           ];
     return parts.join(' · ') || t('journal.record.empty');
   }
+  /** A private record's line: a partner record its needs and air, an intimate one its ratings. */
+  function privateSummary(r: PrivateRecord): string {
+    const parts =
+      r.record === 'partner'
+        ? [
+            r.miss.length ? `${t('people.recordMiss')}: ${r.miss.map((n) => msg(`relneed.${n}`)).join(', ')}` : '',
+            r.give.length ? `${t('people.recordGive')}: ${r.give.map((n) => msg(`relneed.${n}`)).join(', ')}` : '',
+            r.atmosphere ? `${t('partner.atmosphere')} ${r.atmosphere}/5` : '',
+            ...r.feelings.map((f) => conceptLabel(f.conceptId)),
+          ]
+        : [
+            r.desire ? `${t('intimate.desire')} ${r.desire}/5` : '',
+            r.activity ? msg(`intimate.activity.${r.activity}`) : '',
+            r.satisfaction ? `${t('intimate.satisfaction')} ${r.satisfaction}/5` : '',
+          ];
+    return parts.filter(Boolean).join(' · ') || t('journal.record.empty');
+  }
   const preview = (note: string): string => (note.length > 90 ? `${cutText(note, 90)}…` : note);
 
   /** The "any" row first, then the options; the filter's value is the id, empty for any. */
@@ -202,13 +260,6 @@ import { conceptLabel } from './concept-label';
     area = '';
     range = 'all';
   }
-
-  const pageDate = (time: number): string =>
-    new Date(time).toLocaleDateString(currentLang(), {
-      day: 'numeric',
-      month: 'short',
-      ...(new Date(time).getFullYear() === new Date().getFullYear() ? {} : { year: 'numeric' }),
-    });
 
   async function pageClosed(): Promise<void> {
     openPage = null;
@@ -305,6 +356,7 @@ import { conceptLabel } from './concept-label';
       <span class="title" data-role="record-summary">{recordSummary(e)}</span>
       {#if e.kind !== 'day'}<span class="meta">{timeLabel(e.time)}</span>{/if}
     {/if}
+    {#if e.note}<span class="preview" data-role="record-note">{preview(e.note)}</span>{/if}
   </span>
   {#if e.body.length}
     <span class="body" role="img" aria-label={bodyLabel(e)}>
@@ -314,8 +366,7 @@ import { conceptLabel } from './concept-label';
 {/snippet}
 
 <div class="journal">
-  <PrivateRecords />
-  {#if entries.length || pages.length}
+  {#if anything}
     <div class="bar">
       <SearchPill data-testid="journal-search" label={t('journal.search')} bind:value={query} />
       {#if entries.length}
@@ -325,32 +376,6 @@ import { conceptLabel } from './concept-label';
         <button type="button" class="btn" onclick={addEvent}>{t('journal.addEvent')}</button>
       {/if}
     </div>
-  {/if}
-
-  {#if visiblePages.length}
-    <section class="diary" data-testid="journal-diary" aria-labelledby="journal-diary-title">
-      <h3 id="journal-diary-title">{t('diary.title')}</h3>
-      <ul class="list glass-card">
-        {#each listedPages as p (p.id)}
-          <li>
-            <button type="button" class="row page" data-page={p.id} onclick={() => (openPage = p)}>
-              <span class="text">
-                <span class="title">{preview(diaryTitle(p.text))}</span>
-                <span class="meta">{pageDate(p.time)}</span>
-              </span>
-              {#if session.profile.pin}
-                <svg class="lock" viewBox="0 0 24 24" role="img" aria-label={t('diary.sealed')}><path d="M7 11V8a5 5 0 0 1 10 0v3M5.5 11h13v9h-13z" /></svg>
-              {/if}
-            </button>
-          </li>
-        {/each}
-      </ul>
-      {#if listedPages.length < visiblePages.length}
-        <button type="button" class="btn" onclick={() => (allPages = true)}>
-          {t('diary.all').replace('{n}', String(visiblePages.length))}
-        </button>
-      {/if}
-    </section>
   {/if}
 
   {#if entries.length && showFilters}
@@ -375,9 +400,9 @@ import { conceptLabel } from './concept-label';
 
   {#if failed}
     <p class="note" role="alert">{t('journal.error')}</p>
-  {:else if loaded && (entries.length || events.length || pages.length) && !days.length && !visiblePages.length}
+  {:else if loaded && anything && !days.length}
     <p class="note">{t('journal.noMatch')}</p>
-  {:else if loaded && !days.length && !pages.length}
+  {:else if loaded && !anything}
     <div class="empty" data-testid="journal-empty">
       <p class="note">{t('journal.empty')}</p>
       <button type="button" class="btn primary" onclick={openComposer}>{t('journal.logFirst')}</button>
@@ -389,7 +414,7 @@ import { conceptLabel } from './concept-label';
       <li class="day">
         <h3>{dayLabel(day.start)}</h3>
         <ul class="list glass-card">
-          {#each day.items as item (item.kind === 'entry' ? item.entry.id : item.event.id)}
+          {#each day.items as item (item.kind === 'entry' ? item.entry.id : item.kind === 'event' ? item.event.id : item.kind === 'private' ? item.record.id : item.page.id)}
             <li>
               {#if item.kind === 'entry' && item.entry.kind !== 'mind'}
                 {@const e = item.entry}
@@ -423,6 +448,31 @@ import { conceptLabel } from './concept-label';
                     <span class="body" role="img" aria-label={bodyLabel(e)} data-testid="journal-body">
                       <BodyMarker readonly marks={figureMarks(e.body, moodOf(e.feelings)?.hue ?? null)} />
                     </span>
+                  {/if}
+                </button>
+              {:else if item.kind === 'private'}
+                {@const r = item.record}
+                <div class="row record" data-record={r.record} data-id={r.id}>
+                  <span class="open">
+                    <span class="well">{@render glyph(KIND_ICON[r.record])}</span>
+                    <span class="text">
+                      <span class="title" data-role="record-summary">{privateSummary(r)}</span>
+                      <span class="meta">{timeLabel(r.time)} · {msg(`composer.kind.${r.record}`)}</span>
+                      {#if r.note}<span class="preview" data-role="record-note">{preview(r.note)}</span>{/if}
+                    </span>
+                  </span>
+                  <PrivateActions record={r} {peers} onremoved={() => void load()} />
+                </div>
+              {:else if item.kind === 'page'}
+                {@const p = item.page}
+                <button type="button" class="row page" data-page={p.id} onclick={() => (openPage = p)}>
+                  <span class="well">{@render glyph(DIARY_ICON)}</span>
+                  <span class="text">
+                    <span class="title">{preview(diaryTitle(p.text))}</span>
+                    <span class="meta">{timeLabel(p.time)} · {t('composer.kind.diary')}</span>
+                  </span>
+                  {#if session.profile.pin}
+                    <svg class="lock" viewBox="0 0 24 24" role="img" aria-label={t('diary.sealed')}><path d="M7 11V8a5 5 0 0 1 10 0v3M5.5 11h13v9h-13z" /></svg>
                   {/if}
                 </button>
               {:else}
@@ -522,26 +572,13 @@ import { conceptLabel } from './concept-label';
     flex-wrap: wrap;
     gap: 0.5rem;
   }
-  .diary {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.3rem;
-  }
-  .diary .list {
-    align-self: stretch;
-  }
-  .day h3,
-  .diary h3 {
+  .day h3 {
     margin: 0.8rem 0 0.4rem;
     font-size: var(--fs-meta);
     font-weight: 600;
     letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--text-dim);
-  }
-  .diary h3 {
-    margin: 0;
   }
   .page .lock {
     flex: none;

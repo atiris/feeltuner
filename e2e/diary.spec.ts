@@ -76,8 +76,7 @@ test('a diary page is sealed, survives a lock, is found by a word, and takes on-
   await expect(page.getByRole('dialog', { name: 'New entry' })).toHaveCount(0);
 
   await page.goto('/#/journal');
-  const diary = page.getByTestId('journal-diary');
-  await expect(diary.locator('[data-page]')).toContainText('Quiet morning at the harbour.');
+  await expect(page.locator('[data-page]')).toContainText('Quiet morning at the harbour.');
 
   // Left alone, the profile locks; the PIN opens it and the search finds the page by a word.
   await page.clock.fastForward('10:00');
@@ -85,9 +84,9 @@ test('a diary page is sealed, survives a lock, is found by a word, and takes on-
   await expect(page.getByText('Quiet morning')).toHaveCount(0);
   await pin(page, '1234');
   await page.getByTestId('journal-search').fill('gulls');
-  await expect(page.getByTestId('journal-diary').locator('[data-page]')).toHaveCount(1);
+  await expect(page.locator('[data-page]')).toHaveCount(1);
   await page.getByTestId('journal-search').fill('mountains');
-  await expect(page.getByTestId('journal-diary')).toHaveCount(0);
+  await expect(page.locator('[data-page]')).toHaveCount(0);
 
   expect(errors).toEqual([]);
 });

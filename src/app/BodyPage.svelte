@@ -2,7 +2,7 @@
   import { BODY_MARKS_MAX, STRENGTH_MAX, newMark, type BodyMark, type BodyRegion } from '../domain/body';
   import { spotRegion } from '../domain/body-spots';
   import { bodyLogged, emptyBodyLog } from '../domain/composer';
-  import { NOTE_MAX, SLEEP_HOURS_MAX } from '../domain/entry';
+  import { SLEEP_HOURS_MAX } from '../domain/entry';
   import { conceptColor, model } from '../domain/model';
   import { idName, spotName, WHOLE } from './body-names';
   import BodyMarker, { figureMarks } from './BodyMarker.svelte';
@@ -10,6 +10,7 @@
   import BodySpotPanel from './BodySpotPanel.svelte';
   import { FIGURE_X, HEAD_TOP, KNEE_Y, VIEW_H, VIEW_W } from './body-spots-geometry';
   import GlassBead from './GlassBead.svelte';
+  import NoteField from './NoteField.svelte';
   import { conceptLabel } from './concept-label';
   import { dock } from './dock-state.svelte';
   import { t, type MessageKey } from './i18n.svelte';
@@ -192,7 +193,7 @@
     <ChipGroup id="state" title={t('bodypage.state')} options={states('body')} chosen={log.states} ontoggle={(id) => (log.states = toggle(log.states, id))} labelOf={stateName} />
     <ChipGroup id="need" title={t('bodypage.need')} options={states('need')} chosen={log.states} ontoggle={(id) => (log.states = toggle(log.states, id))} labelOf={stateName} />
 
-    <textarea rows="3" maxlength={NOTE_MAX} data-testid="body-note" aria-label={t('bodypage.note')} placeholder={t('bodypage.note')} bind:value={log.note}></textarea>
+    <NoteField bind:value={log.note} label={t('bodypage.note')} testid="body-note" />
 
     {#if failed}<p class="error" role="alert">{t('bodypage.error')}</p>{/if}
     <button type="submit" class="btn primary save" data-testid="body-save" disabled={!bodyLogged(log) || saving}>{t('bodypage.save')}</button>
@@ -333,10 +334,6 @@
     font-size: var(--fs-meta);
     color: var(--text-dim);
   }
-  textarea {
-    width: 100%;
-    min-height: 5rem;
-  }
   .error {
     margin: 0;
     color: var(--text-dim);
@@ -345,8 +342,7 @@
   .save {
     width: 100%;
   }
-  .row:focus-visible,
-  textarea:focus-visible {
+  .row:focus-visible {
     outline: 2px solid var(--focus);
     outline-offset: 2px;
   }

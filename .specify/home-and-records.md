@@ -196,6 +196,18 @@ Every entry has exactly one `kind`. Feelings stay optional where marked.
 | `people` | life with the people in my circles (owner, 2026-12-17: `family` and `around` became one type): the first step picks the group (family, work, school, friends, ... or an own group), then a person of it or the whole group; the atmosphere, what I need from them | optional |
 | `day` | the rating of a day: a number 0-9 overall and per area, each with an optional short note | none |
 
+- **One journal, a note on every record.** Every record type ends with the same optional
+  free note (owner, 2026-12-18), and every record lands in one journal: the day timeline
+  holds feelings, body, day, people, partner and intimate records, key events and diary
+  pages as rows of their own type, each with its note shown under it. The diary is only
+  text. Partner and intimate rows and their notes stay sealed like the record and are gone
+  while the profile is locked; a type filter (feeling, family, tag, area) hides them and
+  the diary pages, the text search finds them by their note. Why: one place to look back,
+  instead of a private fold and a diary section beside the timeline.
+- **One record frame.** Every non-feeling record in the composer sits in the same column
+  as the body page (full width on a phone, the page width on a desktop), with one scroll
+  area and no sideways scrolling. Why: changing widths and flickering scrollbars made the
+  records feel unfinished.
 - **Day rating.** One record per calendar day, kept apart from the moment entries: a
   quick look back at the whole day. "Overall" is always there; the areas to rate are
   chosen per profile in Fine-tuning (defaults: overall, partner, kids, work, people
@@ -218,7 +230,7 @@ Every entry has exactly one `kind`. Feelings stay optional where marked.
   without it. There is no separate PIN: the partner type replaces the separate
   intimate diary, and its protection is the profile's own PIN. Never shown in kid,
   guest or shared views unless a single item is shared on purpose with the paired
-  partner, from the private list at the top of the journal (needs or ratings only, no text).
+  partner, from its row in the journal (needs or ratings only, no text).
 - **Profile lock.** A profile with a PIN stays unlocked while I use the app and locks
   itself after a period without activity (default 5 minutes, adjustable on the profile page:
   1, 5, 15, 60 minutes) and when the app goes to the background for longer than that.

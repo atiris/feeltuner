@@ -36,10 +36,6 @@
     align-items: stretch;
     gap: 0.5rem;
     width: 100%;
-    max-width: 26rem;
-    margin-inline: auto;
-    max-height: 100%;
-    overflow-y: auto;
   }
   .beads {
     display: flex;

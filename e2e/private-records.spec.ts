@@ -28,6 +28,7 @@ test('partner and intimate records are saved sealed, locked away by the auto-loc
   await partner.locator('[data-need="romance"]').click();
   await partner.locator('[data-role="partner-next"]').click();
   await partner.locator('[data-need="time_together"]').click();
+  await dialog.getByTestId('record-note').fill('Dinner by the river');
   await dialog.locator('[data-role="confirm"]').click();
   await expect(dialog).toHaveCount(0);
 
@@ -39,24 +40,32 @@ test('partner and intimate records are saved sealed, locked away by the auto-loc
   const satisfaction = intimate.locator('[data-scale="satisfaction"]').getByRole('slider');
   await satisfaction.press('End');
   await satisfaction.press('ArrowLeft');
+  await dialog.getByTestId('record-note').fill('Slow evening');
   await dialog.locator('[data-role="confirm"]').click();
   await expect(dialog).toHaveCount(0);
 
   await page.goto('/#/journal');
-  const list = page.getByTestId('private-records');
-  await list.locator('[data-role="private-toggle"]').click();
-  await expect(list.locator('li[data-record="partner"]')).toContainText('Romance');
-  await expect(list.locator('li[data-record="partner"]')).toContainText('Time together');
-  await expect(list.locator('li[data-record="intimate"]')).toContainText('Satisfaction 4/5');
+  // Both land in the one journal as rows of their own type, each with its note.
+  const partnerRow = page.locator('[data-record="partner"]');
+  const intimateRow = page.locator('[data-record="intimate"]');
+  await expect(partnerRow).toContainText('Romance');
+  await expect(partnerRow).toContainText('Time together');
+  await expect(partnerRow.locator('[data-role="record-note"]')).toHaveText('Dinner by the river');
+  await expect(intimateRow).toContainText('Satisfaction 4/5');
+  await expect(intimateRow.locator('[data-role="record-note"]')).toHaveText('Slow evening');
+  await page.getByTestId('journal-search').fill('river');
+  await expect(partnerRow).toHaveCount(1);
+  await expect(intimateRow).toHaveCount(0);
+  await page.getByTestId('journal-search').fill('');
 
   // Left alone, the profile locks; the PIN opens it and both records are readable again.
   await page.clock.fastForward('10:00');
   await expect(page.getByTestId('pin-pad')).toBeVisible();
+  await expect(page.getByText('Slow evening')).toHaveCount(0);
   await pin(page, '1234');
   await expect(page.getByTestId('pin-pad')).toHaveCount(0);
-  await page.getByTestId('private-records').locator('[data-role="private-toggle"]').click();
-  await expect(page.locator('li[data-record="partner"]')).toHaveCount(1);
-  await expect(page.locator('li[data-record="intimate"]')).toHaveCount(1);
+  await expect(partnerRow).toHaveCount(1);
+  await expect(intimateRow).toHaveCount(1);
 
   expect(errors).toEqual([]);
 });

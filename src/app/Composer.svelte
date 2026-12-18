@@ -16,7 +16,7 @@
   import { peopleLogged } from '../domain/people';
   import { dayAreasOf, hasOverall } from '../domain/day';
   import { besideMarked, BUBBLE_H, LABEL_W, MARKED_R, pickerRoom, pickerSlots } from './composer-math';
-  import { KIND_ICON } from './record-kinds';
+  import { DIARY_ICON, KIND_ICON } from './record-kinds';
   import { dockPoint, type Point } from './dock-math';
   import {
     pickArea,
@@ -41,6 +41,8 @@
   import PeopleRecord from './kinds/PeopleRecord.svelte';
   import PartnerRecord from './kinds/PartnerRecord.svelte';
   import IntimateRecord from './kinds/IntimateRecord.svelte';
+  import NoteField from './NoteField.svelte';
+  import ScrollThumb from './ScrollThumb.svelte';
   import { partnerLogged } from '../domain/partner';
   import { intimateLogReady } from '../domain/intimate';
   import { dock } from './dock-state.svelte';
@@ -71,7 +73,6 @@
   const STREAMS = 3;
 
   /** The diary's bead icon. */
-  const DIARY_ICON = 'M6 3.5h10.5a1.5 1.5 0 0 1 1.5 1.5v14.5a1 1 0 0 1-1 1H6zM9 3.5v17M12 8h3.5M12 11h3.5';
 
   const audience = $derived(dock.kids ? 'kid' : 'adult');
   const kinds = $derived(kindsOffered());
@@ -382,6 +383,8 @@
   // ---- Focus and keys.
 
   let root: HTMLElement | undefined = $state();
+  /** The one scroller of a non-feeling record: the kinds below never scroll on their own. */
+  let kindPanel: HTMLElement | undefined = $state();
 
   /** The open panel first (the composer may open straight into search), else the marked drop or the first choice. */
   async function focusFirst(): Promise<void> {
@@ -742,19 +745,25 @@
       <div
         class="kind-panel"
         data-kind={composer.kind}
+        data-own-thumb
+        bind:this={kindPanel}
         style:--top="{geo.mixer.top}px"
         style:--bottom="{composer.screen.vh - (geo.bubble.bottom - BUBBLE_H)}px"
       >
-        {#if peopleKind}
-          <PeopleRecord />
-        {:else if composer.kind === 'partner'}
-          <PartnerRecord />
-        {:else if composer.kind === 'intimate'}
-          <IntimateRecord />
-        {:else}
-          <DayRecord areas={dayAreas} />
-        {/if}
+        <div class="kind-col">
+          {#if peopleKind}
+            <PeopleRecord />
+          {:else if composer.kind === 'partner'}
+            <PartnerRecord />
+          {:else if composer.kind === 'intimate'}
+            <IntimateRecord />
+          {:else}
+            <DayRecord areas={dayAreas} />
+          {/if}
+          <NoteField bind:value={composer.context.note} label={t('composer.note.label')} testid="record-note" />
+        </div>
       </div>
+      {#if kindPanel}<ScrollThumb target={kindPanel} />{/if}
     {/if}
 
     {#if composer.panel === 'search'}
@@ -915,12 +924,24 @@
     right: calc(var(--safe-right) + var(--space));
     display: flex;
     flex-direction: column;
+    overflow-x: hidden;
     overflow-y: auto;
     touch-action: pan-y;
   }
-  /* A long day list starts at its top and scrolls; a short one sits just above the bubble. */
-  .kind-panel > :global(*) {
+  /* The #/body column: full width on a phone, --page-w on a desktop. A long record starts at its top and scrolls; a short one sits just above the bubble. */
+  .kind-col {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    width: 100%;
+    min-width: 0;
     margin-top: auto;
+    margin-inline: auto;
+  }
+  @media (min-width: 900px) {
+    .kind-col {
+      max-width: var(--page-w);
+    }
   }
   /* A chosen choice keeps a ring, so a toggled area or place can be told from the rest. */
   .chosen::before {

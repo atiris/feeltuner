@@ -10,5 +10,8 @@ export const KIND_ICON: Record<RecordKind, string> = {
   intimate: 'M15 4a8 8 0 1 0 5 12A7 7 0 0 1 15 4z',
 };
 
+/** The diary's page, beside the record kinds in the composer, the dock and the journal. */
+export const DIARY_ICON = 'M6 3.5h10.5a1.5 1.5 0 0 1 1.5 1.5v14.5a1 1 0 0 1-1 1H6zM9 3.5v17M12 8h3.5M12 11h3.5';
+
 /** The pin that marks a key event. */
 export const EVENT_ICON = 'M12 21s-6-5.3-6-10a6 6 0 0 1 12 0c0 4.700-6 10-6 10zM12 11m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0';

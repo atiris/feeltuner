@@ -9,7 +9,7 @@
   import { activeId, isGuest } from './session.svelte';
   import { menuKinds } from '../domain/composer';
   import { featureOn } from './profile-state.svelte';
-  import { KIND_ICON } from './record-kinds';
+  import { DIARY_ICON, KIND_ICON } from './record-kinds';
   import type { MessageKey } from './i18n.svelte';
   import type { MenuBead } from './MistyMenu.svelte';
   import { getDb } from '../data/db';
@@ -40,7 +40,6 @@
   const GAMES = [
     { id: 'cards', key: 'games.cards', icon: 'M4.5 5.5h15v10h-8l-4 3.5v-3.5h-3zM8.5 10.5h7', route: 'talk' },
   ] as const;
-  const DIARY_ICON = 'M6 3.5h10.5a1.5 1.5 0 0 1 1.5 1.5v14.5a1 1 0 0 1-1 1H6zM9 3.5v17M12 8h3.5M12 11h3.5';
 
   /** Misty's beads: exactly the record kinds the composer offers the profile. */
   const kindBeads = $derived<MenuBead[]>(
