@@ -17,7 +17,7 @@
   let { context, place, bead }: Props = $props();
 </script>
 
-<header class="frame">
+<header class="frame" data-frame="head">
   <div class="row">
     <GlassBead href={bead.href} label={bead.label} onclick={bead.onclick} data-testid={bead.back ? 'home-link' : 'site-mark'}>
       {#if bead.back}

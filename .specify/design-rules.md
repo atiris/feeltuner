@@ -133,6 +133,12 @@ help" in six files; colour means a feeling, and a red error reads as "anger".
   behind the header and footer (#35). Why: a bar that runs under the blur looks broken,
   one over the blur would cover the frame; inside the band it measures only what can be
   read.
+  Chosen (ow-02b): "len dovnútra" - the track is the band between the header's lower edge
+  and the footer band's top, at the screen's right edge on every width, 5 px glass
+  (`--glass-fill-hover`, `--glass-line`). Rejected: a full-height thumb in the foreground
+  over the blur, which the owner only half accepted ("v popredí ... neviem"). Also rejected:
+  the page column's right edge plus 12 px on desktop, because a thumb there would sit next
+  to the content, and a mouse looks for it at the screen's edge.
 
 ## Components
 

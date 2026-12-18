@@ -18,7 +18,7 @@ Touches: `src/app/ScrollThumb.svelte`, `src/app/theme.css`, `src/app/App.svelte`
 `.specify/design-rules.md`, `e2e/dock.spec.ts`
 
 ### Step 1 - Design and build the confined thumb [opus]
-- [ ] Measure at 390x844 and 1440x900 (Playwright MCP, skill `machine-rules`): the
+- [x] Measure at 390x844 and 1440x900 (Playwright MCP, skill `machine-rules`): the
       header's lower edge and the footer band's top on every route (they may differ:
       home, `#/new` talk position, pages). Choose between the spec's direction (thumb
       only inside the band) and the one alternative: a thumb in the foreground over the
@@ -33,6 +33,16 @@ Touches: `src/app/ScrollThumb.svelte`, `src/app/theme.css`, `src/app/App.svelte`
       reduced motion: shows and hides without the fade. Drag maps the band, not
       `innerHeight`. Wheel, keys, touch unchanged. Give it a `target` prop (default the
       page) so step 2 reuses it. Checks: `npm run check`, `git diff --check`.
+- Done 2026-12-18: the header's lower edge is 76 px on every route, the footer band's top
+  712 / 768 px; `#/new` has no band and does not scroll (the track falls back to the
+  screen bottom). "len dovnútra" is chosen and recorded in design-rules; desktop keeps the
+  screen's right edge. The track is read from `[data-frame="head"]` (PageHeader) and
+  `[data-frame="foot"]` (Dock band) on every scroll, resize, hashchange and growth of
+  `#app`. It watches `#app` and not body, because body keeps the viewport's height (the
+  old observer missed content that grew). The thumb is 5 px of glass, 7 px on hover, and
+  hidden when idle. A press beside the thumb centres it there. `target` measures the
+  element and lifts the track to the body at z 92, above the Sheet/ChoicePanel layers (91)
+  and below the grain (100).
 
 ### Step 2 - Roll out to inner scroll areas and test
 - [ ] Inner scroll areas (sheet body, menu drawer, choice panel list): the same component

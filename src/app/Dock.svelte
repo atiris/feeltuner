@@ -260,7 +260,7 @@
 
 <div class="probe" bind:this={probe} aria-hidden="true"></div>
 
-{#if !composer.open}<div class="band" aria-hidden="true" style:top="{bandTop}px"></div>{/if}
+{#if !composer.open}<div class="band" data-frame="foot" aria-hidden="true" style:top="{bandTop}px"></div>{/if}
 
 <div class="dock">
   <!-- The composer has its own controls: the menu steps aside while it is open. -->
