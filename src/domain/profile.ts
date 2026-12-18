@@ -16,7 +16,7 @@ export type Feature = (typeof FEATURES)[number];
 /** Features that stay off until a profile switches them on (`Profile.on`); the rest are on until switched off. */
 export const OPT_IN_FEATURES: readonly Feature[] = ['sex', 'parking', 'compass'];
 /** Features kid mode never has, whatever the profile's switches say. */
-export const ADULT_FEATURES: readonly Feature[] = ['diary', 'boundaries', 'parking', 'compass', 'desired', 'partner'];
+export const ADULT_FEATURES: readonly Feature[] = ['diary', 'sex', 'boundaries', 'parking', 'compass', 'desired', 'partner'];
 
 /** Whether a profile has a feature on; kid mode never has an adult feature. */
 export const hasFeature = (p: Pick<Profile, 'on' | 'off'> & Partial<Pick<Profile, 'kind' | 'level'>>, feature: Feature): boolean => {

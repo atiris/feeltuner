@@ -45,3 +45,13 @@ Playwright MCP sk 390x844 then 1440x900, light + dark, adult and child: rename (
 duplicate disabled), mode, PIN. Screenshot pair to `.playwright-mcp/rq-08/`, a subagent
 judges hierarchy and spacing in text. Affected e2e, `npm test`, `npm run e2e`, commit.
 `## Done` lists C20 C21 C22 C24.
+
+## Done - 2026-12-18
+Shipped C20 C21 C22 C24: one "Môj profil" page, name check bead (unique, case-insensitive), no
+"používa sa", no "Zmeniť profil" button, people on the device as a card at the page end.
+Finish: second-view review (opus) found two issues, both fixed: `sex` joined `ADULT_FEATURES`
+(a child could switch it on); the owner row in `HouseholdPeople` has no Remove. `e2e/pin.spec.ts`
+now uses the `me-pin` card. MCP check at 390x844 and 1440x900 (Slovak, adult): rename bead
+enables for a new name, no console errors; screenshots in `.playwright-mcp/rq-08/`. Not driven
+by hand: dark theme, child profile, duplicate-name disabled state (covered by the e2e in
+`profiles.spec.ts`). `relay.spec.ts:248` fails on main before this plan (already in BACKLOG).

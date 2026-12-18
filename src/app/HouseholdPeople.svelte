@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { nameTaken, type Profile } from '../domain/profile';
+  import { OWNER_ID, nameTaken, type Profile } from '../domain/profile';
   import { t } from './i18n.svelte';
   import GlassBead from './GlassBead.svelte';
   import KidLog from './KidLog.svelte';
@@ -75,7 +75,9 @@
           <button type="button" class="btn" onclick={() => then(() => (pad = choosePin(person)))}>{t('profiles.pinSet')}</button>
         {/if}
       </div>
-      {#if removing}
+      {#if person.id === OWNER_ID}
+        <!-- the owner is never removed -->
+      {:else if removing}
         <p class="hint">{t('profiles.removeConfirm').replace('{name}', person.name)}</p>
         <div class="actions">
           <button type="button" class="btn" onclick={() => then(() => void removeProfile(person.id))}>{t('profiles.removeYes')}</button>
