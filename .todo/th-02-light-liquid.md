@@ -58,15 +58,23 @@ Step 1 done (2026-12-18), all bullets. Decisions:
   The test asserts >= 0.045 (the dark look's gap) and the on-screen hue within 6 degrees.
 
 ### Step 2 - Measure the light themes over the real background [opus]
-- [ ] `crawl.mjs` for light standard and light high at 390 and 1440 (dark is th-04):
+- [x] `crawl.mjs` for light standard and light high at 390 and 1440 (dark is th-04):
       tune the palette (field L/C, wander) before the text tokens until texts straight on
       the liquid reach the targets (themes.md), keeping the sunny look. Append
       `## Themes - th-02` to `contrast.md` with counts per theme and the open fails
       (input of th-05).
-- [ ] The header bead's logo wave (`PageHeader.svelte`, literal `#fff` and `#ffde89` strokes
+- [x] The header bead's logo wave (`PageHeader.svelte`, literal `#fff` and `#ffde89` strokes
       on the clear 0.09 bead) was already faint on light glass in th-01's screenshots: on the
       lighter liquid keep it visible (e.g. a thin `--icon` outline under the white stroke),
       never recolour the logo itself.
+
+Step 2 done (2026-12-18). Decisions:
+- No palette tuning: on step 1's light palettes every text straight on the liquid passes
+  (worst 8.3 standard, 10.6 high), so field L/C and wander stay. Light standard 14 / 934 fails
+  at 390, 6 / 436 at 1440; light high 5 / 934 and 0 / 436; all off the liquid (one header over
+  scrolled content, disabled labels), listed for th-05 in `contrast.md`.
+- Logo wave: each stroke drawn over a `--icon` outline (+7 units, about 0.8 px a side, opacity
+  0.55); the strokes keep their own colours.
 
 ## Finish
 `npm test`, `npm run e2e`, normal commit. Playwright MCP at 390x844, then 1440x900, in all

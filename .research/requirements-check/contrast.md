@@ -485,3 +485,31 @@ Open fails:
 - Dark standard: `--text-dim` oklch(0.86) on dark cards 3.8-4.5 (90 texts, journal meta, me
   hints); dark high: one `#/design` label 4.28 and the composer "Body signals" pill 2.82. Tuned
   in th-04 once the dark liquid exists.
+
+## Themes - th-02
+
+2026-12-18, the light palettes of th-02 step 1 (light standard base oklch(0.96 0.02 85), fields
+L 0.88; light high base 0.97, fields L 0.93), same method and views: 934 texts at 390x844, 436
+at 1440x900. No palette tuning was needed: every text straight on the liquid passes with a wide
+margin, so the field L/C and wander stay as step 1 set them. Run one crawl at a time: parallel
+runs on the software renderer measured some frames before the liquid was painted (a light-high
+run read 3-4 on the header and 109 fails, alone it reads 5).
+
+| theme | width | fail / texts | glass | liquid | dialog | fill | off the liquid: header / disabled / other |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| light standard | 390 | 14 / 934 | 14 / 504 (median 14.7) | 0 / 316 (median 13.3, worst 8.3) | 0 / 69 | 0 / 45 | 1 / 13 / 0 |
+| light standard | 1440 | 6 / 436 | 6 / 297 (median 14.7) | 0 / 102 (median 13.6, worst 8.7) | 0 / 18 | 0 / 19 | 0 / 6 / 0 |
+| light high | 390 | 5 / 934 | 5 / 504 (median 18.5) | 0 / 316 (median 17.5, worst 10.6) | 0 / 69 | 0 / 45 | 1 / 4 / 0 |
+| light high | 1440 | 0 / 436 | 0 / 297 (median 18.7) | 0 / 102 (median 17.8, worst 10.7) | 0 / 18 | 0 / 19 | 0 / 0 / 0 |
+
+Against th-01 (190 / 137 fails at 390): the 109 page-header fails are gone, since the title now
+sits on the cream liquid (ratio ~15), and so are the 68 / 23 texts straight on the liquid.
+
+Open fails (input of th-05):
+- Page header over scrolled content: `#/me` "FeelTuner" at scroll 2896, 2.31 (standard) / 2.14
+  (high), the clear header blurs a dark element (rgb 99 99 116) of the page beneath it.
+- Disabled primary buttons at 0.6: "Save to the journal" (`#/body`), "First question"
+  (`#/talk`), "Park it" (`#/park`), "Not available" (`#/design`), 2.2-2.4 standard and
+  2.4-2.6 high, under the 3:1 disabled target. The disabled glass buttons and chips read
+  4.2-4.3 (counted as fails by the crawl's 4.5 bar, but above the 3:1 disabled target).
+- Dark themes are not measured here (th-04).

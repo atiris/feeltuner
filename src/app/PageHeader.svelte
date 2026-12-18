@@ -23,9 +23,12 @@
       {#if bead.back}
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6l-6 6 6 6" /></svg>
       {:else}
-        <!-- Only the wave of the app's logo (`public/favicon.svg`), its two strokes in their colours. -->
+        <!-- Only the wave of the app's logo (`public/favicon.svg`), its two strokes in their colours,
+             each over a thin outline in the theme's ink so it holds on a light liquid. -->
         <svg viewBox="16 16 96 96" aria-hidden="true">
+          <path class="rim" stroke-width="16" d="M21 65C38 65 38 94 58 72S83 46 107 65" />
           <path stroke="#ffde89" stroke-width="9" d="M21 65C38 65 38 94 58 72S83 46 107 65" />
+          <path class="rim" stroke-width="18" d="M21 65C39 65 39 15 62 60S83 46 107 65" />
           <path stroke="#fff" stroke-width="11" d="M21 65C39 65 39 15 62 60S83 46 107 65" />
         </svg>
       {/if}
@@ -57,6 +60,10 @@
   }
   .row > :global(.bead) {
     flex: none;
+  }
+  .rim {
+    stroke: var(--icon);
+    opacity: 0.55;
   }
   h1 {
     margin: 0;
