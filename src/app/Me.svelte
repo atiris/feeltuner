@@ -416,9 +416,6 @@
           onchange={(on) => void setFeature(feature, on)}
         />
       </div>
-      {#if feature === 'sex' && featureOn(feature) && !session.profile.pin}
-        <p class="hint" data-testid="sex-plain">{t('me.feature.sex.plain')}</p>
-      {/if}
     {/each}
     <p class="group-label">{t('me.dayAreas')}</p>
     <p class="hint">{t('me.dayAreas.hint')}</p>

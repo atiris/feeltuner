@@ -3757,7 +3757,6 @@
   "profiles.lockAfter": "Lock after",
   "profiles.lockMinutes": "{n} min",
   "me.feature.sex": "Record sex",
-  "me.feature.sex.plain": "Without a PIN on your profile, partner and intimate records are stored unencrypted on this device.",
   "intimate.desire": "Desire",
   "intimate.desire.1": "None",
   "intimate.desire.2": "Faint",

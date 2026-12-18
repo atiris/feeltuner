@@ -23,7 +23,9 @@ someone who opens the app. Critical (crypto, data): second-view review subagent 
 - [ ] All record stores encrypted per record (id and timestamp stay clear for indexes);
       alpha: bump the DB version, old data is dropped. Backup export/import unchanged in
       format (it already seals the backup) - round-trip test.
-- [ ] Remove the "Bez PIN-u ... nešifrované" hint and its keys (C27).
+- [x] Remove the "Bez PIN-u ... nešifrované" hint and its keys (C27): `me.feature.sex.plain` gone.
+- [ ] Remove `diary.plain` (+ `.link`) and `diaryPlainKey` together with the private-store
+      encryption (the hint is true until then).
 - [ ] Unit tests: encrypt/decrypt round trip, PIN wrap/unwrap, wrong PIN fails. Review
       subagent on the diff; fix confirmed findings.
 - [ ] Checks: `npm run check`, crypto/data vitest, `git diff --check`.
