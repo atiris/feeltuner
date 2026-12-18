@@ -59,3 +59,7 @@ Progress (2026-12-18, step 1 done):
 Playwright MCP sk 390x844 then 1440x900, light + dark: type + toggles combine, filter line
 text, fear-for-others reachable by "s niekým". e2e for the finder, `npm test`, `npm run e2e`,
 commit. `## Done` lists C35 C36 C37.
+
+## Done - 2026-12-18
+Shipped C35 C36 C37: one finder sheet (12 icon toggles in 5 dot-separated groups, input, "Filter: ..." line), toggles AND across groups / OR inside, "S niekým" reaches the new fine concept `worry_for`, prefix matching. Checks: `npm run check`, `npm test` (807), `npm run e2e` (171 passed; profiles flaked once, passes alone; relay backup spec fails, see backlog).
+Left out: a manual Playwright MCP look at 390x844 / 1440x900 light+dark (the e2e runs both viewports and asserts the combine and the filter line).
