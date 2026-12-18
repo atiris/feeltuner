@@ -23,8 +23,8 @@
   import { OWNER_ID, type Profile } from '../domain/profile';
 
   /**
-   * Home is the fastest path to an entry: the question, the eight basic feelings as drops
-   * that log with one tap, and the news and requests of close people above them.
+   * Home is the fastest path to an entry: the question, the feelings as a drill-down
+   * that pours with a second tap, and the news and requests of close people above them.
    */
 
   let today = $state<string[]>([]);

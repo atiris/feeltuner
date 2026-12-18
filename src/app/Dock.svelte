@@ -74,8 +74,8 @@
     if (!onHome) finder.mode = null;
   });
 
-  /** Misty asks to be filled while a pourable drop is marked. */
-  const fill = $derived(composing() && pourable(composer.marked));
+  /** Misty asks to be filled while a pourable drop is marked, in the composer or on home. */
+  const fill = $derived(composing() ? pourable(composer.marked) : !composer.open && dock.pour !== null);
   /** A full-screen composer panel covers the talk position: Misty steps out of its way. */
   const covered = $derived(composer.panel === 'body' || composer.panel === 'meaning');
 
@@ -154,9 +154,12 @@
     currentStage()?.release();
   }
 
-  /** A tap opens the composer or pours the marked feeling. */
+  /** A tap pours the feeling marked on home or in the composer, else opens the composer. */
   function click(): void {
-    if (!composer.open) {
+    if (!composer.open && dock.pour) {
+      dock.pour();
+      navigator.vibrate?.(10);
+    } else if (!composer.open) {
       closeMenu();
       openComposer();
     } else if (pourMarked()) navigator.vibrate?.(10);

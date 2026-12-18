@@ -6,6 +6,7 @@
   import ChipGroup from './ChipGroup.svelte';
   import GlassBead from './GlassBead.svelte';
   import DropDot from './DropDot.svelte';
+  import FeelingDrill from './FeelingDrill.svelte';
   import FaceDrop from './FaceDrop.svelte';
   import Scale from './Scale.svelte';
   import LiquidToggle from './LiquidToggle.svelte';
@@ -100,6 +101,10 @@
       <figure><DropDot concepts={['joy']} size={40} rim /><figcaption>{t('design.drop.one')}</figcaption></figure>
       <figure><DropDot concepts={['fear', 'hope']} size={40} seed={3} rim /><figcaption>{t('design.drop.mixed')}</figcaption></figure>
       <figure><FaceDrop concept="joy" size={40} rim /><figcaption>{t('design.drop.face')}</figcaption></figure>
+    </div>
+    <div class="drill-demo">
+      <FeelingDrill aud="adult" size="panel" path={['sadness']} onpour={() => {}} />
+      <p class="note">{t('design.drop.drill')}</p>
     </div>
     <p class="note">{t('design.rim')}</p>
   </section>
@@ -229,6 +234,12 @@
     gap: var(--s-4);
     margin: 0;
     padding: var(--s-4) var(--s-4) calc(var(--dock-top) + var(--s-5) + var(--safe-bottom));
+  }
+  .drill-demo {
+    display: grid;
+    gap: var(--s-2);
+    max-width: 24rem;
+    margin-block: var(--s-3);
   }
   .intro,
   .note {

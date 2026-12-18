@@ -1,19 +1,16 @@
 <script lang="ts">
   import { INTENSITY_DEFAULT } from '../domain/entry';
-  import { basicIds } from '../domain/model';
   import AfterLog from './AfterLog.svelte';
   import { dock } from './dock-state.svelte';
+  import FeelingDrill from './FeelingDrill.svelte';
   import { openRoute } from './router.svelte';
-  import DropDot from './DropDot.svelte';
-  import FaceDrop from './FaceDrop.svelte';
   import { t } from './i18n.svelte';
-  import { conceptLabel } from './concept-label';
   import { logFeeling, type Logged } from './quick-log';
 
   /**
-   * The eight basic feelings as living drops right on home: a tap logs one (the quick
-   * log's path), the others step aside and the optional body and area steps open below.
-   * Undo or done brings the cluster back. Each basic feeling moves in its own very gentle way.
+   * The feelings right on home as the drill-down: a tap unfolds a feeling's finer ones, a
+   * second tap (or a tap on Misty) pours the marked one into Misty and saves it, then the
+   * optional body and area steps open below. Undo or done brings the basic feelings back.
    */
   interface Props {
     /** The journal changed: an entry was logged or undone. */
@@ -22,24 +19,20 @@
   let { onchange }: Props = $props();
 
   const kid = dock.kids;
-  /** The eight basic feelings in a 4 + 4 cluster; a child sees surprise in place of "in between". */
-  const BASIC = basicIds(kid ? 'kid' : 'adult');
-  let viewport = $state(innerWidth);
-  /** Drop diameter, px: four in a row still fit with their labels on the narrowest phones. */
-  const size = $derived(viewport < 380 ? 68 : 76);
-
-  let chosen = $state<string | null>(null);
+  let path = $state<string[]>([]);
+  let markedEl = $state<Element | null>(null);
+  let pouring = $state(false);
   let after = $state<Logged | null>(null);
   let error = $state(false);
 
   function reset(): void {
-    chosen = null;
     after = null;
+    path = [];
   }
 
-  async function pick(id: string, from: Element): Promise<void> {
-    if (chosen) return;
-    chosen = id;
+  async function pour(id: string, from: Element): Promise<void> {
+    if (pouring || after) return;
+    pouring = true;
     error = false;
     try {
       after = await logFeeling(id, INTENSITY_DEFAULT, from, {
@@ -52,26 +45,26 @@
       });
       onchange();
     } catch {
-      chosen = null;
       error = true;
+    } finally {
+      pouring = false;
     }
   }
-</script>
 
-<svelte:window bind:innerWidth={viewport} />
+  // While a feeling is marked and not yet poured, a tap on Misty pours it.
+  $effect(() => {
+    const id = path.at(-1);
+    const from = markedEl;
+    dock.pour = id && from && !after ? () => void pour(id, from) : null;
+    return () => {
+      dock.pour = null;
+    };
+  });
+</script>
 
 <section class="home-drops" aria-label={t('log.basic')} data-testid="home-drops">
   {#if error}<p class="error" role="alert">{t('log.error')}</p>{/if}
-  <ul class="row" class:picked={chosen !== null}>
-    {#each BASIC as id (id)}
-      <li class:chosen={chosen === id} class:aside={chosen !== null && chosen !== id}>
-        <button type="button" data-concept={id} disabled={chosen !== null} onclick={(e) => void pick(id, e.currentTarget)}>
-          {#if kid}<FaceDrop concept={id} {size} rim />{:else}<DropDot concepts={[id]} {size} rim />{/if}
-          <span class="name">{conceptLabel(id)}</span>
-        </button>
-      </li>
-    {/each}
-  </ul>
+  <FeelingDrill aud={kid ? 'kid' : 'adult'} bind:path bind:markedEl locked={after !== null || pouring} history onpour={(id, from) => void pour(id, from)} />
   {#if after}
     <div class="after">
       {#key after.entry.id}
@@ -108,55 +101,6 @@
     margin: 0;
     color: var(--text-dim);
     font-size: var(--fs-meta);
-  }
-  /* Four drops on top, four below. */
-  .row {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    row-gap: clamp(1rem, 3vh, 2.2rem);
-    column-gap: clamp(0px, 12vw - 36px, 1rem);
-    width: 100%;
-  }
-  li {
-    min-width: 0;
-    transition: opacity var(--dur-fast) linear;
-  }
-  /* Nothing resizes on a pick: the rest fade, the chosen drop gets a white ring. */
-  .aside {
-    opacity: 0.55;
-  }
-  .chosen :global(.dot) {
-    outline: 2px solid var(--text);
-    outline-offset: 2px;
-  }
-  button[data-concept] {
-    width: 100%;
-    min-height: 7.6rem;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 0.35rem;
-    padding: 0.3rem 0;
-    font: inherit;
-    color: var(--text);
-    background: none;
-    border: 0;
-    border-radius: 1rem;
-    cursor: pointer;
-  }
-  button:disabled {
-    cursor: default;
-  }
-  .name {
-    font-size: 14px;
-    line-height: 1.2;
-    text-align: center;
-    letter-spacing: -0.015em;
-    hyphens: auto;
   }
   .after {
     /* The sheet recipe, docked above Misty's row; the body figure flexes, the action stays visible. */

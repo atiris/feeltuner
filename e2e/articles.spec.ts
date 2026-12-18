@@ -9,6 +9,7 @@ test('logging anger about kids offers the article, which opens; the library list
 
   await page.goto('/#/');
   await page.getByTestId('home-drops').locator('button[data-concept="anger"]').click();
+  await page.getByTestId('home-drops').locator('button[data-marked]').click();
   await page.getByTestId('body-after').getByRole('button', { name: 'Skip' }).click();
   await page.getByTestId('area-after').locator('[data-area="kids"]').click();
   await page.getByTestId('area-after').getByRole('button', { name: 'Done' }).click();
@@ -38,6 +39,7 @@ test('anger about the partner offers a communication scenario in what-now, its a
 
   await page.goto('/#/');
   await page.getByTestId('home-drops').locator('button[data-concept="anger"]').click();
+  await page.getByTestId('home-drops').locator('button[data-marked]').click();
   await page.getByTestId('body-after').getByRole('button', { name: 'Skip' }).click();
   await page.getByTestId('area-after').locator('[data-area="partner"]').click();
   await page.getByTestId('area-after').getByRole('button', { name: 'Done' }).click();
