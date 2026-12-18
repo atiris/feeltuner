@@ -39,8 +39,8 @@ Touches: `src/content/model.json`, `src/content/locales/{en,sk}.json`,
 - [x] Checks: `npx vitest run src/domain src/content` (model, locales parity, markdown),
       `npm run check`, `git diff --check`.
 
-### Step 2 - Verify against the owner's words
-- [ ] Playwright MCP (skill `machine-rules`), sk, light standard, 390x844 then 1440x900,
+### Step 2 - Verify against the owner's words (done)
+- [x] Playwright MCP (skill `machine-rules`), sk, light standard, 390x844 then 1440x900,
       once dark standard at 390x844: in `#/new` unfold Smútok -> Skleslosť -> a fine
       word, Strach -> Obavy -> a fine word, Na pomedzí -> Prekvapenie -> a fine word; no
       layer pages more than once at 390 px; every label reads naturally in Slovak. Then
@@ -67,3 +67,7 @@ Touches: `src/content/model.json`, `src/content/locales/{en,sk}.json`,
   cannot hold every fine word; the drill in results comes with fd-06). No new blends:
   none of the new words carries a curated two-feeling meaning. self_disgust names a
   doctor or counsellor when it lasts; no crisis pointer added.
+- Step 2 (2026-12-18): sk, 390x844 and 1440x900: Smutok -> Skleslost (8 fine), Strach -> Obavy (5), Na pomedzi -> Prekvapenie (4); every level at most 12 drops, labels natural, nothing cut, no console errors. Dark checked only by forcing data-theme=dark at 390 (settings not driven); en not re-driven (locale parity is unit-tested). Screenshots in .playwright-mcp/fd-02/.
+
+## Done - 2026-12-18
+Fine level shipped: 190 concepts (56 new fine ones, 53 of 56 middle feelings have children). No owner sentence left out. npm test 779 passed; composer, composer-search, filter-search e2e green.
