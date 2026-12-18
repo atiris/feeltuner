@@ -172,16 +172,6 @@
         <p class="hint" data-testid="sex-plain">{t('me.feature.sex.plain')}</p>
       {/if}
     {/each}
-    {#if categories.length}
-      <p class="group-label">{t('me.questions')}</p>
-      <p class="hint">{t('me.questions.hint')}</p>
-      {#each categories as c (c.category)}
-        <div class="srow" data-question-category={c.category}>
-          <span class="name">{c.title}</span>
-          <LiquidToggle checked={categoryOn(c, session.profile.questions)} label={c.title} onchange={(on) => void chooseQuestionCategory(c.category, on)} />
-        </div>
-      {/each}
-    {/if}
     <p class="group-label">{t('me.dayAreas')}</p>
     <p class="hint">{t('me.dayAreas.hint')}</p>
     <div class="chips" data-testid="me-day-areas">
@@ -202,6 +192,19 @@
       {/each}
     </div>
   </details>
+
+  {#if categories.length}
+    <details class="row glass-card" data-testid="me-questions">
+      <summary>{@render icon(ICONS.needs)}{t('me.questions')}</summary>
+      <p class="hint">{t('me.questions.hint')}</p>
+      {#each categories as c (c.category)}
+        <div class="srow" data-question-category={c.category}>
+          <span class="name">{c.title}</span>
+          <LiquidToggle checked={categoryOn(c, session.profile.questions)} label={c.title} onchange={(on) => void chooseQuestionCategory(c.category, on)} />
+        </div>
+      {/each}
+    </details>
+  {/if}
 
   {#if featureOn('desired')}
     <details class="row glass-card" id="me-desired" data-testid="me-desired" open={openDesired}>

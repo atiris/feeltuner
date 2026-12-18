@@ -752,10 +752,15 @@
     outline: 2px solid var(--text);
     outline-offset: 2px;
   }
+  .file input,
+  .file input::file-selector-button {
+    cursor: pointer;
+  }
   .file input {
     position: absolute;
     inset: 0;
+    width: 100%;
+    height: 100%;
     opacity: 0;
-    cursor: pointer;
   }
 </style>

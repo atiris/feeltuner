@@ -36,3 +36,11 @@ Playwright MCP sk 390x844 then 1440x900: hover/press a settings button and selec
 overflow), AI card width equals neighbours, reminder on/off texts, questions block, file
 button cursor top and bottom (`getComputedStyle` at both points). Affected e2e, `npm test`,
 commit. `## Done` lists C02 C04 C05 C06 C07 C26 C29 as done or left out with the reason.
+
+## Done - 2026-12-18
+C02 C04 C05 C06 C07 C26 C29 done: wobble keyframes capped at scale 1.03 (shared `.wobble` in theme.css);
+AI card max-width removed; reminder texts, no divider and the time help line; questions moved
+into their own `me-questions` block on the profile page (no routed section, so `routes.ts` is unchanged);
+file button cursor set on the input and its `::file-selector-button`, input fills the label.
+Checks: svelte-check, `npm test`, `e2e/dock.spec.ts`. Not driven in the Playwright MCP
+(unverified: [UI] cursor at top and bottom of the file button, visual spring size).

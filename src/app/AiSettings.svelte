@@ -84,7 +84,6 @@
     display: flex;
     flex-direction: column;
     gap: 0.6rem;
-    max-width: 36rem;
   }
   p {
     margin: 0;
