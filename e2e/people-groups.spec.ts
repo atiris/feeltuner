@@ -40,7 +40,6 @@ test('add a colleague under work, log a people record about them, see it in the 
 
   await page.goto('/#/me');
   const me = page.getByTestId('me-people');
-  await me.locator('summary').click();
   await expect(me.locator('[data-group="work"] li')).toHaveCount(1);
   await me.locator('[data-role="new-group-name"]').fill('Choir');
   await me.locator('[data-role="new-group-save"]').click();

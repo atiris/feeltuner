@@ -11,19 +11,34 @@ Spec: `design-rules.md`, `home-and-records.md` / `privacy-sharing.md` (profile).
 `Me.svelte`, `Profiles.svelte`, drawer entries in `MenuDrawer.svelte`.
 
 ### Step 1 - Merge and redesign [opus]
-- [ ] One route/page "Môj profil" (en "My profile") replaces "O mne" and "Upraviť profil";
+- [x] One route/page "Môj profil" (en "My profile") replaces "O mne" and "Upraviť profil";
       drawer and links point to it; the other route goes (routes.ts, tests).
-- [ ] Layout, top to bottom, one column at the settings width, cards in the one-glass style
+- [x] Layout, top to bottom, one column at the settings width, cards in the one-glass style
       of `design-rules.md`: identity (colour bead - opens the colour choice; until rq-09 the
       current swatches in a sheet - name input with the first-run check bead, enabled only
       when the trimmed name differs and no other profile has it, case-insensitive),
       mode adult/child, PIN (set/change/remove, clear spacing from the name), desired state,
       relationship needs, feature switches (diary switch hidden in kid mode), data of this
       profile. Every section always open where it needs writing; no "používa sa" text.
-- [ ] No "Zmeniť profil" button on the page (switching lives in the drawer, rq-01).
-- [ ] Fix while here (backlog lines on this page): the swatch aria-labels read the family
+- [x] No "Zmeniť profil" button on the page (switching lives in the drawer, rq-01).
+- [x] Fix while here (backlog lines on this page): the swatch aria-labels read the family
       name, not `concept.threat.label`; remove those backlog lines.
-- [ ] Checks: `npm run check`, related vitest, `git diff --check`.
+- [x] Checks: `npm run check`, related vitest, `git diff --check`.
+
+- Decisions: "O mne" and "Upraviť profil" were two folds of the one route `#/me`, not two
+  routes; no route went, `#/me` is titled Môj profil / My profile (`nav.me`). The other
+  people on the device (name, PIN, log for a child, remove) moved from the old
+  `Profiles.svelte` list to a "Ľudia na tomto zariadení" card at the page end
+  (`HouseholdPeople.svelte`, one row bead opens their sheet, design-rules Row actions);
+  adding people stays only on the chooser (rq-07). Kept cards the plan list did not name:
+  values/compass day and people & groups (open, they need writing); switches and question
+  categories stay folds (no writing). Kid mode hides the adult feature switches; a child
+  profile sees neither mode nor PIN (a parent sets it). Shared `NamePill.svelte` (first-run
+  pill, now used by WhoStep, Môj profil and the person sheet), `pin-flows.ts`;
+  `renameProfile` refuses a taken name. e2e: `addChild`/`switchTo` fixtures replace the
+  removed "Add child" and "Switch profile" buttons.
+- Left for Finish: a second-view review subagent (AGENTS.md, PIN flows moved to
+  `pin-flows.ts` and the person sheet) besides the MCP check.
 
 ## Finish
 Playwright MCP sk 390x844 then 1440x900, light + dark, adult and child: rename (unique /

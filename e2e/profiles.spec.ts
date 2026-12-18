@@ -1,4 +1,4 @@
-import { expect, gotoMe, gotoSettings, logFeeling, test, type Page } from './fixtures';
+import { addChild, expect, gotoMe, gotoSettings, logFeeling, switchTo, test, type Page } from './fixtures';
 
 async function pin(page: Page, digits: string): Promise<void> {
   for (const d of digits) await page.getByTestId('pin-pad').getByRole('button', { name: d, exact: true }).click();
@@ -14,11 +14,18 @@ test('parent logs for a child; guest mode keeps the owner journal out and wipes 
   await logFeeling(page, 'calm');
   await expect(page.getByRole('status')).toContainText('Logged: Calm');
 
-  // Settings: add a child and log a feeling for them.
+  // Add a child; my profile lists them, and their sheet logs a feeling for them.
+  await addChild(page, 'Mia');
   await gotoMe(page);
-  await page.getByTestId('profiles').getByLabel('Name').fill('Mia');
-  await page.getByRole('button', { name: 'Add child' }).click();
-  await page.getByRole('button', { name: 'Log for Mia' }).click();
+  // My name takes only a name no other profile has.
+  await page.getByTestId('me-name').fill('mia');
+  await expect(page.getByTestId('me-name-taken')).toBeVisible();
+  await expect(page.getByTestId('me-name-confirm')).toBeDisabled();
+  await page.getByTestId('me-name').fill('Jo');
+  await page.getByTestId('me-name-confirm').click();
+  await expect(page.getByTestId('me-name-confirm')).toBeDisabled();
+  await page.getByTestId('me-household').getByRole('button', { name: 'Edit: Mia' }).click();
+  await page.getByTestId('person-sheet').getByRole('button', { name: 'Log for Mia' }).click();
   await page.locator('[data-testid="kid-log"] button.pick').first().click();
   await page.locator('[data-testid="kid-log"] [data-marked]').click();
   await expect(page.getByRole('status')).toContainText('Saved for Mia');
@@ -26,8 +33,7 @@ test('parent logs for a child; guest mode keeps the owner journal out and wipes 
   await page.getByTestId('area-after').getByRole('button', { name: 'Skip' }).click();
 
   // The child sees the entry, marked as logged by a parent, in their own journal only.
-  await page.getByRole('button', { name: 'Switch profile' }).click();
-  await page.locator('[data-testid="profile-switcher"] [data-profile]:not([data-profile="default"])').click();
+  await switchTo(page, false);
   await page.goto('/#/journal');
   await expect(page.locator('.row[data-entry]')).toHaveCount(1);
   await page.locator('.row[data-entry]').first().click();
@@ -35,10 +41,10 @@ test('parent logs for a child; guest mode keeps the owner journal out and wipes 
   await page.keyboard.press('Escape');
 
   // Back to the owner, who starts guest mode from the chooser, never from the profile settings.
+  await switchTo(page, true);
   await gotoMe(page);
-  await page.getByRole('button', { name: 'Switch profile' }).click();
-  await page.locator('[data-testid="profile-switcher"] [data-profile="default"]').click();
   await expect(page.getByRole('button', { name: 'Start guest mode' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Change profile' })).toHaveCount(0);
   await page.goto('/#/profiles');
   await page.getByTestId('chooser-guest').click();
 
@@ -59,8 +65,9 @@ test('parent logs for a child; guest mode keeps the owner journal out and wipes 
   await expect(page.locator('.row[data-entry]')).toHaveCount(7);
 
   // Leaving is a normal switch: a wrong PIN keeps the guest in; the right one leaves and the guest's data is gone.
-  await gotoMe(page);
-  await expect(page.getByTestId('profiles')).toHaveCount(0);
+  await page.goto('/#/me');
+  await expect(page.getByTestId('guest-exit')).toBeVisible();
+  await expect(page.getByTestId('me-identity')).toHaveCount(0);
   await page.goto('/#/profiles');
   await page.getByTestId('profile-chooser').locator('[data-profile="default"]').click();
   await pin(page, '9999');
@@ -75,11 +82,7 @@ test('parent logs for a child; guest mode keeps the owner journal out and wipes 
 
 test('a parent logs for a child from home in two taps and sees who is in use', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await gotoMe(page);
-  await page.getByTestId('profiles').getByLabel('Name').fill('Mia');
-  await page.getByRole('button', { name: 'Add child' }).click();
-
-  await page.goto('/#/');
+  await addChild(page, 'Mia');
   await expect(page.getByTestId('home-who-me')).toHaveText('Me');
   await page.getByTestId('home-kid').click();
   await page.locator('[data-testid="kid-log"] button.pick').first().click();

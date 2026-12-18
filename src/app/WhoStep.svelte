@@ -3,7 +3,7 @@
   import { t } from './i18n.svelte';
   import DropDot from './DropDot.svelte';
   import FaceDrop from './FaceDrop.svelte';
-  import GlassBead from './GlassBead.svelte';
+  import NamePill from './NamePill.svelte';
 
   /**
    * Who a person is: adult or child as two cards, then the name pill with its check bead.
@@ -28,11 +28,6 @@
     /** Hints under the name pill. */
     children?: Snippet;
   } = $props();
-
-  function confirm(e: SubmitEvent): void {
-    e.preventDefault();
-    if (ready) onconfirm();
-  }
 </script>
 
 <h2>{title}</h2>
@@ -45,22 +40,7 @@
     </button>
   {/each}
 </div>
-<!-- One pill: the name and its drop; Enter or a tap confirms with the keyboard still open. -->
-<form class="kidname" onsubmit={confirm}>
-  <label for="who-name">{nameLabel}</label>
-  <div class="pill">
-    <input id="who-name" type="text" bind:value={name} maxlength="30" autocomplete="off" enterkeyhint="done" data-testid="firstrun-name" />
-    <GlassBead
-      label={t('firstrun.name.confirm')}
-      type="submit"
-      disabled={!ready}
-      data-testid="firstrun-name-confirm"
-      onpointerdown={(e) => e.preventDefault()}
-    >
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4 8-9" /></svg>
-    </GlassBead>
-  </div>
-</form>
+<div class="kidname"><NamePill bind:value={name} label={nameLabel} {ready} {onconfirm} /></div>
 {@render children?.()}
 
 <style>
@@ -70,20 +50,7 @@
     font-weight: 600;
   }
   .kidname {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
     margin-top: 0.8rem;
-    font-size: var(--fs-meta);
-    color: var(--text-dim);
-  }
-  .pill {
-    display: flex;
-    align-items: center;
-    gap: var(--s-2);
-  }
-  .pill input {
-    flex: 1;
   }
   .choices {
     display: grid;

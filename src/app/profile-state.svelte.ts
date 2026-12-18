@@ -3,7 +3,7 @@ import { latestMood } from '../data/entries';
 import * as store from '../data/profiles';
 import { cleanValues, type ValueId } from '../domain/compass';
 import { LOAD_AREAS, dayAreasOf, type DayArea } from '../domain/day';
-import { GUEST_ID, OPT_IN_FEATURES, OWNER_ID, hasFeature, cleanNeedLines, isKidMode, type Feature, type LockMinutes, type NeedCircle, type Profile } from '../domain/profile';
+import { GUEST_ID, OPT_IN_FEATURES, OWNER_ID, hasFeature, cleanNeedLines, isKidMode, nameTaken, type Feature, type LockMinutes, type NeedCircle, type Profile } from '../domain/profile';
 import type { ShareLevel } from '../domain/share';
 import { cleanOwnTags } from '../domain/sources';
 import { cleanQuestionSwitches } from '../domain/questions';
@@ -153,11 +153,11 @@ export async function addProfile(name: string, kind: 'adult' | 'child', hue: num
   return profile;
 }
 
-/** Renames a profile; an empty name is refused. */
+/** Renames a profile; an empty name or one another profile has is refused. */
 export async function renameProfile(id: string, name: string): Promise<void> {
   const db = await getDb();
   const stored = await store.getProfile(db, id);
-  if (!stored || !name.trim()) return;
+  if (!stored || !name.trim() || nameTaken(roster.profiles, name, id)) return;
   await store.saveProfile(db, { ...stored, name: name.trim() });
   if (session.profile.id === id) session.profile = { ...session.profile, name: name.trim() };
   await refresh();

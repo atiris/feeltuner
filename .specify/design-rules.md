@@ -392,7 +392,7 @@ One family, one look for a value on a range (ds-07 builds it). Decided here (202
   opens a sheet of that row on tap: its title row names the row, the actions are
   secondary pills, a choice among times or options is a chip group, and a destructive
   action asks inside the sheet. Choice controls that set up the active item (the
-  profile's hue and mode in `Profiles`) are a form, not row actions. Why: ds-21 found
+  profile's hue and mode on My profile, `Me`) are a form, not row actions. Why: ds-21 found
   five 44 px pills under every parked thought (200-306 px per thought at 390) and
   `People` "pair again" rows with an inline confirm of two pills. Rejected: smaller
   pills in the row (under 48 px, breaks Thumb first), a "more" menu (a look the manual

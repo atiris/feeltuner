@@ -1,4 +1,4 @@
-import { confirmWipe, expect, gotoMe, gotoSettings, logFeeling, openFolds, test, type Page } from './fixtures';
+import { addChild, confirmWipe, expect, gotoSettings, logFeeling, openFolds, switchTo, test, type Page } from './fixtures';
 
 test('the backup goes to own storage, and a wiped phone restores it on first run', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -129,11 +129,8 @@ test('the owner connects own storage, sees the account and disconnects', async (
 
 test('a child profile has no storage section', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await gotoMe(page);
-  await page.getByTestId('profiles').getByLabel('Name').fill('Mia');
-  await page.getByRole('button', { name: 'Add child' }).click();
-  await page.getByRole('button', { name: 'Switch profile' }).click();
-  await page.locator('[data-testid="profile-switcher"] [data-profile]:not([data-profile="default"])').click();
+  await addChild(page, 'Mia');
+  await switchTo(page, false);
   await gotoSettings(page);
   await expect(page.getByTestId('storage-settings')).toHaveCount(0);
 });

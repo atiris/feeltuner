@@ -38,9 +38,7 @@ Search before adding; an entry is worked only when it is named.
 - [P3] Visual pass of journal, stats, city, what-now after design-fix-3 - Playwright MCP at 390x844 and 1440x900 not done; only e2e ran
 - [P3] Body spot choice panel lists "Patrím sem" twice - `#/body` spot `ChoicePanel`: two concepts share the Slovak label; give one its own native name in `src/content/`
 - [P3] Menu drawer ignores Escape when focus is outside it - `MenuDrawer.svelte` listens for keydown only on the panel (l.230); a click on the scrim area or page leaves Escape dead
-- [P3] Profile colour swatches announce raw i18n keys - `#/me` hue swatches get aria-labels like `concept.threat.label` instead of the family name (requirements check 2026-12-18)
 - [P2] Theme or contrast picked just before a reload is lost - `src/app/theme-state.svelte.ts`: the boot paints from the localStorage mirror, then the IndexedDB read (write not yet committed) overrides it; `e2e/themes.spec.ts:17` fails on desktop
-- [P3] Profile hue picker labels are raw keys - `src/app/Profiles.svelte:123`: `conceptLabel(f)` gets a colour family (threat, obstacle, loss) with no `concept.<id>.label`, so the aria-label reads `concept.threat.label`
 - [P3] Close the Buttons inventory in design-rules.md after ow-11..14 - write "done" with the kept exceptions once the body plans strike their lines (`.specify/design-rules.md` Buttons to the one glass)
 - [P3] Offline shell test is flaky - `e2e/smoke.spec.ts:6` fails now and then (heading missing after `setOffline` + reload) and passes on rerun; the service worker precache may not be ready yet
 - [P2] Devices of one account do not sync - the relay's /v1/sync change log (docs/server-api.md) is unused; only manual restore

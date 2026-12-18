@@ -25,10 +25,29 @@ export async function gotoMe(page: Page): Promise<void> {
   await openMe(page);
 }
 
-/** Expands every collapsed row of the profile page. */
+/** Expands every collapsed card of the profile page. */
 export async function openMe(page: Page): Promise<void> {
-  await page.getByTestId('me-profile').waitFor();
-  await page.locator('details.row').evaluateAll((all) => all.forEach((d) => ((d as HTMLDetailsElement).open = true)));
+  await page.getByTestId('me-identity').waitFor();
+  await page.locator('details.fold').evaluateAll((all) => all.forEach((d) => ((d as HTMLDetailsElement).open = true)));
+}
+
+/** Adds a child profile from the chooser, then switches back to the owner (no PIN). */
+export async function addChild(page: Page, name: string): Promise<void> {
+  await page.goto('/#/profiles');
+  await page.getByTestId('chooser-add').click();
+  const add = page.getByTestId('add-person');
+  await add.getByRole('button', { name: /^Child/ }).click();
+  await add.getByTestId('firstrun-name').fill(name);
+  await add.getByTestId('firstrun-name-confirm').click();
+  await page.waitForURL(/#\/$/);
+  await switchTo(page, true);
+}
+
+/** Switches from the chooser page to the owner, or to the first other profile; no PIN. */
+export async function switchTo(page: Page, owner: boolean): Promise<void> {
+  await page.goto('/#/profiles');
+  await page.getByTestId('profile-chooser').locator(owner ? '[data-profile="default"]' : '[data-profile]:not([data-profile="default"])').click();
+  await page.waitForURL(/#\/$/);
 }
 
 /** Rates one area of the open day record: opens it when closed, then Home and arrows on its slider. */

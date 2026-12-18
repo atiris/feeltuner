@@ -24,18 +24,37 @@
   import { listEntries } from '../data/entries';
   import { DEFAULT_COMPASS_DAY, VALUES, VALUES_MAX, cleanValues, toggleValue, valuesMissing } from '../domain/compass';
   import { districtHistory } from '../domain/districts';
-  import { FEATURES, NEED_CIRCLES, NEED_LINES_MAX, NEED_LINE_MAX, type Feature, type NeedCircle } from '../domain/profile';
+  import { ADULT_FEATURES, DEFAULT_LOCK_MINUTES, FEATURES, LOCK_MINUTES, NEED_CIRCLES, NEED_LINES_MAX, NEED_LINE_MAX, nameTaken, type Feature, type NeedCircle } from '../domain/profile';
+  import { FAMILIES, familyHue } from '../gfx/color';
   import { changeReminder } from './reminder';
   import { setSound } from './sound';
   import { conceptLabel } from './concept-label';
   import { openFirstRun } from './first-run.svelte';
   import { currentLang, t, type MessageKey } from './i18n.svelte';
   import LiquidToggle from './LiquidToggle.svelte';
-  import Profiles from './Profiles.svelte';
+  import HouseholdPeople from './HouseholdPeople.svelte';
+  import NamePill from './NamePill.svelte';
+  import PinPad from './PinPad.svelte';
+  import Sheet from './Sheet.svelte';
+  import { changePin, choosePin, removePin, type Pad } from './pin-flows';
+  import { settingsHref } from './routes';
   import { dayAreasOf, offeredDayAreas } from '../domain/day';
   import { categoryOn, listedCategories } from '../domain/questions';
   import { ensureQuestions, questionCategories } from './questions.svelte';
-  import { chooseCompassDay, chooseQuestionCategory, chooseDayArea, chooseFeature, chooseNeedLines, chooseValues, featureOn } from './profile-state.svelte';
+  import {
+    chooseCompassDay,
+    chooseDayArea,
+    chooseFeature,
+    chooseHue,
+    chooseKids,
+    chooseLockMinutes,
+    chooseNeedLines,
+    chooseQuestionCategory,
+    chooseValues,
+    featureOn,
+    renameProfile,
+    roster,
+  } from './profile-state.svelte';
   import { activeId, isGuest } from './session.svelte';
   import { dock } from './dock-state.svelte';
   import { GROUPS, KID_GROUPS, PERSON_NAME_MAX } from '../domain/people';
@@ -43,15 +62,22 @@
   import GlassBead from './GlassBead.svelte';
   import { addGroup, addPerson, groupName, loadPeople, movePerson, people, removeGroup, removePerson, renameGroup, renamePerson } from './people-list.svelte';
 
-  const ICONS = {
-    person: 'M12 8m-3.5 0a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0M5 20c0-4 3.2-6 7-6s7 2 7 6',
-    people: 'M9 8m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0M3.5 19c0-3.5 2.5-5 5.5-5s5.5 1.5 5.5 5M17 9a2.5 2.5 0 1 0 0-5M17.5 14c2 .3 3.5 1.7 3.5 5',
-    tune: 'M4 8h9m4 0h3M4 16h3m4 0h9M16 8m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0M8 16m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0',
-    about: 'M12 12m-8.5 0a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0-17 0M12 11v5.5M12 7.8v.2',
-    desired: 'M12 12m-8.5 0a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0-17 0M12 12m-4.5 0a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0-9 0M12 12m-.6 0a.6.6 0 1 0 1.2 0a.6.6 0 1 0-1.2 0',
-    values: 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10z',
-    needs: 'M5 5h14v10H11l-4 4v-4H5z',
-  };
+  /** The families' hues offered for the profile drop; mixed is no colour. */
+  const HUE_FAMILIES = FAMILIES.filter((f) => f !== 'mixed');
+
+  /** A child profile's own session sets neither its mode nor its PIN: a parent does, from their profile. */
+  const child = $derived(session.profile.kind === 'child');
+
+  // The name pill confirms only a changed name no other profile has.
+  let draft = $state(session.profile.name);
+  const taken = $derived(nameTaken(roster.profiles, draft, session.profile.id));
+  const nameReady = $derived(!!draft.trim() && draft.trim() !== session.profile.name.trim() && !taken);
+
+  let colours = $state(false);
+  let pad = $state<Pad | null>(null);
+
+  /** Kid mode never has the adult features, so their switches are not offered. */
+  const features = $derived(dock.kids ? FEATURES.filter((f) => !ADULT_FEATURES.includes(f)) : FEATURES);
 
   /** The groups of the tree: the built-in ones of the mode, then the profile's own. */
   const groupIds = $derived([...(dock.kids ? KID_GROUPS : GROUPS), ...people.groups.map((g) => g.id)]);
@@ -78,11 +104,9 @@
   /** What the journal says about the profile: entries, the feelings logged most, the district it stands in. */
   let about = $state<{ count: number; frequent: string[]; district: string | null } | null>(null);
 
-  /** The menu's "Where I want to get" opens the Me page with that section open (`#/me/desired`). */
-  let openDesired = $state(false);
+  /** The menu's "Where I want to get" opens this page at that card (`#/me/desired`). */
   function followHash(): void {
-    openDesired = location.hash === '#/me/desired';
-    if (openDesired) requestAnimationFrame(() => document.getElementById('me-desired')?.scrollIntoView({ block: 'start' }));
+    if (location.hash === '#/me/desired') requestAnimationFrame(() => document.getElementById('me-desired')?.scrollIntoView({ block: 'start' }));
   }
 
   onMount(() => {
@@ -124,91 +148,68 @@
     if (feature === 'sound') await setSound({ enabled: false });
     if (feature === 'reminders') await changeReminder(activeId(), null);
   }
+
+  async function pickHue(hue: number): Promise<void> {
+    colours = false;
+    await chooseHue(hue);
+  }
 </script>
 
-{#snippet icon(path: string)}
-  <svg viewBox="0 0 24 24" aria-hidden="true"><path d={path} /></svg>
-{/snippet}
-
-{#if !isGuest()}
-  <details class="row glass-card" data-testid="me-about">
-    <summary>{@render icon(ICONS.about)}{t('me.about')}</summary>
-    {#if about}
-      <dl>
-        <dt>{t('me.about.entries')}</dt>
-        <dd>{about.count}</dd>
-        {#if about.frequent.length}
-          <dt>{t('me.about.frequent')}</dt>
-          <dd>{about.frequent.map((id) => conceptLabel(id)).join(', ')}</dd>
-        {/if}
-        {#if about.district}
-          <dt>{t('me.about.district')}</dt>
-          <dd>{districtName(about.district)}</dd>
-        {/if}
-      </dl>
-    {/if}
-  </details>
-{/if}
-
-<details class="row glass-card" data-testid="me-profile">
-  <summary>{@render icon(ICONS.person)}{t('me.profile')}</summary>
-  <Profiles />
-</details>
-
-{#if !isGuest()}
-  <details class="row glass-card" data-testid="me-tuning">
-    <summary>{@render icon(ICONS.tune)}{t('me.tuning')}</summary>
-    <p class="hint">{t('me.tuning.hint')}</p>
-    {#each FEATURES as feature (feature)}
-      <div class="srow">
-        <span class="name">{t(`me.feature.${feature}` as MessageKey)}</span>
-        <LiquidToggle
-          checked={featureOn(feature)}
-          label={t(`me.feature.${feature}` as MessageKey)}
-          onchange={(on) => void setFeature(feature, on)}
-        />
-      </div>
-      {#if feature === 'sex' && featureOn(feature) && !session.profile.pin}
-        <p class="hint" data-testid="sex-plain">{t('me.feature.sex.plain')}</p>
-      {/if}
-    {/each}
-    <p class="group-label">{t('me.dayAreas')}</p>
-    <p class="hint">{t('me.dayAreas.hint')}</p>
-    <div class="chips" data-testid="me-day-areas">
-      {#each offeredDayAreas(featureOn('sex')) as area (area)}
-        {@const on = dayAreas.includes(area)}
-        {#if area === 'overall'}
-          <span class="hint" data-area={area}>{t(`day.area.${area}` as MessageKey)}</span>
-        {:else}
-        <button
-          type="button"
-          class="chip"
-          class:on
-          aria-pressed={on}
-          data-area={area}
-          onclick={() => void chooseDayArea(area, !on)}>{t(`day.area.${area}` as MessageKey)}</button
-        >
-        {/if}
-      {/each}
+{#if isGuest()}
+  <section class="glass-card" data-testid="guest-exit">
+    <h3>{t('guest.title')}</h3>
+    <p class="hint">{t('guest.ends')}</p>
+  </section>
+{:else}
+  <!-- Who I am: the colour of my drop and my name, one row. -->
+  <section class="glass-card identity" data-testid="me-identity" aria-label={t('profiles.name')}>
+    <GlassBead label={t('profiles.hue')} data-testid="me-hue" onclick={() => (colours = true)}>
+      <span class="drop" style:--hue={session.profile.hue} aria-hidden="true"></span>
+    </GlassBead>
+    <div class="grow">
+      <NamePill bind:value={draft} label={t('profiles.name')} ready={nameReady} testid="me-name" onconfirm={() => void renameProfile(session.profile.id, draft)} />
+      {#if taken}<p class="hint" data-testid="me-name-taken">{t('profiles.add.taken')}</p>{/if}
     </div>
-  </details>
+  </section>
 
-  {#if categories.length}
-    <details class="row glass-card" data-testid="me-questions">
-      <summary>{@render icon(ICONS.needs)}{t('me.questions')}</summary>
-      <p class="hint">{t('me.questions.hint')}</p>
-      {#each categories as c (c.category)}
-        <div class="srow" data-question-category={c.category}>
-          <span class="name">{c.title}</span>
-          <LiquidToggle checked={categoryOn(c, session.profile.questions)} label={c.title} onchange={(on) => void chooseQuestionCategory(c.category, on)} />
+  {#if !child}
+    <section class="glass-card" data-testid="profile-mode" aria-labelledby="me-mode-title">
+      <h3 id="me-mode-title">{t('profiles.mode')}</h3>
+      <div class="chips" role="radiogroup" aria-labelledby="me-mode-title">
+        <button type="button" class="chip" role="radio" aria-checked={!dock.kids} onclick={() => void chooseKids(false)}>{t('firstrun.mode.adult')}</button>
+        <button type="button" class="chip" role="radio" aria-checked={dock.kids} onclick={() => void chooseKids(true)}>{t('firstrun.mode.kid')}</button>
+      </div>
+      <p class="hint">{t('profiles.mode.hint')}</p>
+    </section>
+
+    <section class="glass-card" data-testid="me-pin" aria-labelledby="me-pin-title">
+      <h3 id="me-pin-title">{t('me.pin')}</h3>
+      <p class="hint">{session.profile.pin ? t('profiles.pinOn') : t('me.pin.none')}</p>
+      <div class="chips">
+        {#if session.profile.pin}
+          <button type="button" class="btn" onclick={() => (pad = changePin(session.profile, (next) => (pad = next)))}>{t('profiles.pinChange')}</button>
+          <button type="button" class="btn" onclick={() => (pad = removePin(session.profile))}>{t('profiles.pinClear')}</button>
+        {:else}
+          <button type="button" class="btn" onclick={() => (pad = choosePin(session.profile))}>{t('profiles.pinSet')}</button>
+        {/if}
+      </div>
+      {#if session.profile.pin}
+        {@const delay = session.profile.lockMinutes ?? DEFAULT_LOCK_MINUTES}
+        <p class="group-label" id="me-lock-title">{t('profiles.lockAfter')}</p>
+        <div class="chips" role="radiogroup" aria-labelledby="me-lock-title" data-testid="lock-minutes">
+          {#each LOCK_MINUTES as m (m)}
+            <button type="button" class="chip" role="radio" aria-checked={m === delay} onclick={() => void chooseLockMinutes(m)}
+              >{t('profiles.lockMinutes').replace('{n}', String(m))}</button
+            >
+          {/each}
         </div>
-      {/each}
-    </details>
+      {/if}
+    </section>
   {/if}
 
   {#if featureOn('desired')}
-    <details class="row glass-card" id="me-desired" data-testid="me-desired" open={openDesired}>
-      <summary>{@render icon(ICONS.desired)}{t('desired.title')}</summary>
+    <section class="glass-card" id="me-desired" data-testid="me-desired" aria-labelledby="me-desired-title">
+      <h3 id="me-desired-title">{t('desired.title')}</h3>
       <p class="hint">{t('desired.hint')}</p>
       <div class="chips">
         {#each [undefined, ...DESIRED_STATES] as id (id ?? 'none')}
@@ -218,12 +219,12 @@
           >
         {/each}
       </div>
-    </details>
+    </section>
   {/if}
 
   {#if featureOn('compass')}
-    <details class="row glass-card" data-testid="me-values">
-      <summary>{@render icon(ICONS.values)}{t('me.values')}</summary>
+    <section class="glass-card" data-testid="me-values" aria-labelledby="me-values-title">
+      <h3 id="me-values-title">{t('me.values')}</h3>
       <p class="hint">{t('me.values.hint')}</p>
       <div class="chips">
         {#each VALUES as id (id)}
@@ -254,11 +255,35 @@
         />
       </div>
       <p class="hint">{t('me.compassDay.hint')}</p>
-    </details>
+    </section>
   {/if}
 
-  <details class="row glass-card" data-testid="me-people">
-    <summary>{@render icon(ICONS.people)}{t('me.people')}</summary>
+  {#if featureOn('boundaries')}
+    <section class="glass-card" data-testid="me-needs" aria-labelledby="me-needs-title">
+      <h3 id="me-needs-title">{t('me.needs')}</h3>
+      <p class="hint">{t('me.needs.hint')}</p>
+      {#each NEED_CIRCLES as c (c)}
+        <label class="need" data-circle={c}>
+          <span class="hint">{t(`me.needs.${c}` as MessageKey)}</span>
+          <textarea
+            rows={NEED_LINES_MAX}
+            maxlength={NEED_LINES_MAX * (NEED_LINE_MAX + 1)}
+            placeholder={t('me.needs.placeholder')}
+            value={linesOf(c)}
+            onchange={(e) => void chooseNeedLines(c, e.currentTarget.value.split('\n'))}
+          ></textarea>
+        </label>
+        {#if linesOf(c)}
+          <button type="button" class="chip" data-role="needs-copy" onclick={() => void copyLines(c)}>
+            {copied === c ? t('me.needs.copied') : t('me.needs.copy')}
+          </button>
+        {/if}
+      {/each}
+    </section>
+  {/if}
+
+  <section class="glass-card" data-testid="me-people" aria-labelledby="me-people-title">
+    <h3 id="me-people-title">{t('me.people')}</h3>
     <p class="hint">{t('me.people.hint')}</p>
     <ul class="tree">
       {#each groupIds as g (g)}
@@ -310,103 +335,167 @@
       <input data-role="new-group-name" aria-label={t('me.people.newGroup')} placeholder={t('me.people.newGroup')} maxlength={PERSON_NAME_MAX} bind:value={newGroupName} />
       <button type="submit" class="btn" data-role="new-group-save" disabled={!newGroupName.trim()}>{t('peoplerec.save')}</button>
     </form>
+  </section>
+
+  <details class="fold glass-card" data-testid="me-tuning">
+    <summary>{t('me.tuning')}</summary>
+    <p class="hint">{t('me.tuning.hint')}</p>
+    {#each features as feature (feature)}
+      <div class="srow">
+        <span class="name">{t(`me.feature.${feature}` as MessageKey)}</span>
+        <LiquidToggle
+          checked={featureOn(feature)}
+          label={t(`me.feature.${feature}` as MessageKey)}
+          onchange={(on) => void setFeature(feature, on)}
+        />
+      </div>
+      {#if feature === 'sex' && featureOn(feature) && !session.profile.pin}
+        <p class="hint" data-testid="sex-plain">{t('me.feature.sex.plain')}</p>
+      {/if}
+    {/each}
+    <p class="group-label">{t('me.dayAreas')}</p>
+    <p class="hint">{t('me.dayAreas.hint')}</p>
+    <div class="chips" data-testid="me-day-areas">
+      {#each offeredDayAreas(featureOn('sex')) as area (area)}
+        {@const on = dayAreas.includes(area)}
+        {#if area === 'overall'}
+          <span class="hint" data-area={area}>{t(`day.area.${area}` as MessageKey)}</span>
+        {:else}
+          <button type="button" class="chip" class:on aria-pressed={on} data-area={area} onclick={() => void chooseDayArea(area, !on)}
+            >{t(`day.area.${area}` as MessageKey)}</button
+          >
+        {/if}
+      {/each}
+    </div>
   </details>
 
-  {#if featureOn('boundaries')}
-    <details class="row glass-card" data-testid="me-needs">
-      <summary>{@render icon(ICONS.needs)}{t('me.needs')}</summary>
-      <p class="hint">{t('me.needs.hint')}</p>
-      {#each NEED_CIRCLES as c (c)}
-        <label class="need" data-circle={c}>
-          <span class="hint">{t(`me.needs.${c}` as MessageKey)}</span>
-          <textarea
-            rows={NEED_LINES_MAX}
-            maxlength={NEED_LINES_MAX * (NEED_LINE_MAX + 1)}
-            placeholder={t('me.needs.placeholder')}
-            value={linesOf(c)}
-            onchange={(e) => void chooseNeedLines(c, e.currentTarget.value.split('\n'))}
-          ></textarea>
-        </label>
-        {#if linesOf(c)}
-          <button type="button" class="chip" data-role="needs-copy" onclick={() => void copyLines(c)}>
-            {copied === c ? t('me.needs.copied') : t('me.needs.copy')}
-          </button>
-        {/if}
+  {#if categories.length}
+    <details class="fold glass-card" data-testid="me-questions">
+      <summary>{t('me.questions')}</summary>
+      <p class="hint">{t('me.questions.hint')}</p>
+      {#each categories as c (c.category)}
+        <div class="srow" data-question-category={c.category}>
+          <span class="name">{c.title}</span>
+          <LiquidToggle checked={categoryOn(c, session.profile.questions)} label={c.title} onchange={(on) => void chooseQuestionCategory(c.category, on)} />
+        </div>
       {/each}
     </details>
   {/if}
 
-  <button type="button" class="btn" onclick={openFirstRun}>{t('settings.welcome')}</button>
+  <section class="glass-card" data-testid="me-about" aria-labelledby="me-data-title">
+    <h3 id="me-data-title">{t('me.data')}</h3>
+    {#if about}
+      <dl>
+        <dt>{t('me.about.entries')}</dt>
+        <dd>{about.count}</dd>
+        {#if about.frequent.length}
+          <dt>{t('me.about.frequent')}</dt>
+          <dd>{about.frequent.map((id) => conceptLabel(id)).join(', ')}</dd>
+        {/if}
+        {#if about.district}
+          <dt>{t('me.about.district')}</dt>
+          <dd>{districtName(about.district)}</dd>
+        {/if}
+      </dl>
+    {/if}
+    <div class="chips">
+      {#if !dock.kids}<a class="btn" href={settingsHref('data')}>{t('settings.fold.data')}</a>{/if}
+      <button type="button" class="btn" onclick={openFirstRun}>{t('settings.welcome')}</button>
+    </div>
+  </section>
+
+  {#if !dock.kids}<HouseholdPeople />{/if}
+{/if}
+
+{#if colours}
+  <Sheet label={t('profiles.hue')} title={t('profiles.hue')} onclose={() => (colours = false)}>
+    <div class="swatches" role="group" aria-label={t('profiles.hue')} data-testid="profile-hues">
+      {#each HUE_FAMILIES as f (f)}
+        <button
+          type="button"
+          class="drop pick"
+          style:--hue={`var(--hue-${f})`}
+          aria-label={t(`family.${f}.name` as MessageKey)}
+          aria-pressed={Math.round(session.profile.hue) === Math.round(familyHue(f))}
+          onclick={() => void pickHue(familyHue(f))}
+        ></button>
+      {/each}
+    </div>
+  </Sheet>
+{/if}
+{#if pad}
+  {#key pad}
+    <PinPad title={pad.title} lockOf={pad.lockOf} confirm={pad.confirm ?? false} submit={pad.submit} onclose={() => (pad = null)} />
+  {/key}
 {/if}
 
 <style>
-  .row {
+  section,
+  details {
+    margin-top: var(--s-4);
+  }
+  section:first-child {
+    margin-top: 0;
+  }
+  section > .hint,
+  details > .hint {
+    margin-top: var(--s-1);
+  }
+  /* The identity card has no title row: the colour bead and the name pill are its first line. */
+  .identity {
     display: flex;
-    align-items: center;
-    gap: 0.7rem;
-    margin-top: 0.8rem;
+    align-items: flex-end;
+    gap: var(--s-3);
+    padding-top: var(--s-4);
   }
-  details.row {
+  .grow {
+    flex: 1;
+    min-width: 0;
+  }
+  .grow .hint {
+    margin-top: var(--s-1);
+  }
+  .drop {
     display: block;
+    width: 1.6rem;
+    height: 1.6rem;
+    border-radius: 58% 42% 52% 48% / 50% 56% 44% 50%;
+    background: radial-gradient(circle at 32% 26%, rgb(var(--glint) / 0.55), transparent 40%), hsl(var(--hue) 70% 62%);
   }
-  /* The summary is the whole closed box: equal space above and below. */
-  details.row:not([open]) {
-    padding-bottom: 0.2rem;
+  .swatches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+    padding: var(--s-2) 0 var(--s-4);
+  }
+  /* A feeling drop at 40 px with a 48 px hit area; the picked one wears the white ring. */
+  .drop.pick {
+    position: relative;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 0;
+    cursor: pointer;
+  }
+  .drop.pick::after {
+    content: '';
+    position: absolute;
+    inset: -4px;
+  }
+  .drop.pick[aria-pressed='true'] {
+    box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--text);
   }
   .need {
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
-    margin-top: 0.5rem;
-  }
-  summary {
-    display: flex;
-    align-items: center;
-    gap: 0.7rem;
-    min-height: var(--tap);
-    font-size: var(--fs-row);
-    font-weight: 600;
-    cursor: pointer;
-    color: var(--text);
-    list-style: none;
-  }
-  summary::-webkit-details-marker {
-    display: none;
-  }
-  summary::after {
-    content: '';
-    width: 0.55rem;
-    height: 0.55rem;
-    margin-left: auto;
-    flex: none;
-    border-right: 2px solid currentColor;
-    border-bottom: 2px solid currentColor;
-    transform: rotate(45deg);
-    transition: transform 0.2s;
-  }
-  details[open] > summary::after {
-    transform: rotate(-135deg);
-  }
-  @media (prefers-reduced-motion: reduce) {
-    summary::after {
-      transition: none;
-    }
-  }
-  svg {
-    width: 1.4rem;
-    height: 1.4rem;
-    flex: none;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.8;
-    stroke-linecap: round;
-    stroke-linejoin: round;
+    margin-top: var(--s-2);
   }
   dl {
     display: grid;
     grid-template-columns: auto 1fr;
-    gap: 0.3rem 1rem;
-    margin: 0.5rem 0;
+    gap: var(--s-1) var(--s-4);
+    margin: var(--s-2) 0 var(--s-3);
     font-size: var(--fs-meta);
   }
   dt {
@@ -420,8 +509,8 @@
     align-items: center;
     display: flex;
     flex-wrap: wrap;
-    gap: 0.4rem;
-    margin-top: 0.5rem;
+    gap: var(--s-2);
+    margin-top: var(--s-3);
   }
   .people {
     display: flex;
@@ -455,14 +544,8 @@
     flex: 1;
     min-width: 0;
   }
-  .adder {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.4rem;
-  }
   .tree {
-    margin: 0.5rem 0;
+    margin: var(--s-2) 0;
     padding: 0;
     list-style: none;
   }
@@ -479,7 +562,11 @@
     margin: 0;
   }
   .adder {
-    margin-top: 0.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: var(--s-2);
   }
   .adder input {
     flex: 1 1 100%;
