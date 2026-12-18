@@ -42,3 +42,4 @@ Search before adding; an entry is worked only when it is named.
 - [P2] Theme or contrast picked just before a reload is lost - `src/app/theme-state.svelte.ts`: the boot paints from the localStorage mirror, then the IndexedDB read (write not yet committed) overrides it; `e2e/themes.spec.ts:17` fails on desktop
 - [P3] Profile hue picker labels are raw keys - `src/app/Profiles.svelte:123`: `conceptLabel(f)` gets a colour family (threat, obstacle, loss) with no `concept.<id>.label`, so the aria-label reads `concept.threat.label`
 - [P3] Close the Buttons inventory in design-rules.md after ow-11..14 - write "done" with the kept exceptions once the body plans strike their lines (`.specify/design-rules.md` Buttons to the one glass)
+- [P3] Offline shell test is flaky - `e2e/smoke.spec.ts:6` fails now and then (heading missing after `setOffline` + reload) and passes on rerun; the service worker precache may not be ready yet

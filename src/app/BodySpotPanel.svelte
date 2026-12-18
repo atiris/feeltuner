@@ -1,6 +1,6 @@
 <script lang="ts">
   import { BODY_SENSATIONS, KID_SENSATIONS, STRENGTH_MAX, type BodyMark, type BodySensation } from '../domain/body';
-  import { model } from '../domain/model';
+  import { basicIds, model } from '../domain/model';
   import { orderChoices } from './choice-order';
   import { conceptLabel } from './concept-label';
   import { currentLang, t, type MessageKey } from './i18n.svelte';
@@ -31,10 +31,12 @@
   /** "Moderately · 3/5": the words, then the fraction; never a bare digit. */
   const strengthText = (n: number): string => `${msg(`bodypage.strength.${n}`)} · ${n}/${STRENGTH_MAX}`;
 
+  /** A child picks from the core feelings only. */
+  const kidCore = new Set(basicIds('kid'));
   let query = $state('');
   const found = $derived(
     orderChoices(
-      model.concepts.filter((c) => !mark.conceptIds.includes(c.id)).map((c) => ({ id: c.id, label: conceptLabel(c.id) })),
+      model.concepts.filter((c) => !mark.conceptIds.includes(c.id) && (!kid || kidCore.has(c.id))).map((c) => ({ id: c.id, label: conceptLabel(c.id) })),
       currentLang(),
       query,
     ).all,

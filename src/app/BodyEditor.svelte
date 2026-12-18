@@ -75,6 +75,8 @@
     flex-direction: column;
     gap: var(--s-2);
     width: 100%;
+    max-width: 30rem;
+    margin: 0 auto;
   }
   .labels {
     display: grid;

@@ -30,7 +30,7 @@ Touches: `src/app/BodyAfter.svelte`, `src/app/Composer.svelte` (body step only),
       Journal label now lists the pre-picked feeling ("chest tightness, Worry").
 
 ### Step 2 - Verify against the owner's words
-- [ ] Playwright MCP (skill `machine-rules`), sk, 390x844 then 1440x900, in light standard
+- [x] Playwright MCP (skill `machine-rules`), sk, 390x844 then 1440x900, in light standard
       and dark standard (`.specify/themes.md`): log Strach from
       home -> "Cítiš to niekde v tele?" shows the double figure; tap a region, the panel
       matches `#/body`'s; save. Same in the composer and when editing the entry in the
@@ -41,3 +41,15 @@ Touches: `src/app/BodyAfter.svelte`, `src/app/Composer.svelte` (body step only),
 ## Finish
 `npm test`, `npm run e2e`, normal commit. `## Done` lists any owner sentence above left out,
 with the reason (or "none").
+
+## Done - 2026-12-18
+Shipped: one `BodyEditor` (double figure, whole-body chip, `BodySpotPanel`) in the home
+after-log, the composer body step, the entry sheet and the child's after-log; the logged
+feelings are pre-picked on a new mark; a child's panel lists only the core feelings
+(`basicIds('kid')`) and `KID_SENSATIONS`. `BodyMap`, `BodyFigure`, `body-figure.ts` deleted.
+Verified with Playwright (sk, 390x844 and 1440x900, light and dark standard; screenshots in
+`.playwright-mcp/ow-14/`, not committed): same figure and panel everywhere, no console
+errors; a sonnet subagent found the 1440 composer figure oversized, fixed with a 30rem max
+width on the editor and re-checked. The child run used the sk labels too.
+Owner sentence left out: none. Full `npm run e2e`: only the known flaky offline smoke test
+and the known theme-reload test (both in BACKLOG) failed; both pass or are tracked.
