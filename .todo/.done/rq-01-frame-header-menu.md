@@ -43,3 +43,15 @@ a long title page; drawer pour open/close; Misty and footer hidden while open; p
 and colour bead targets; the footer slot is empty. Update the e2e that used the footer menu
 bead. `npm test`, `npm run e2e`, commit. `## Done` lists C01 C03 C08 C16 C25 C38 C40 as
 done or left out with the reason.
+
+## Done - 2026-12-18
+Shipped: header row (back/logo left, menu bead right, title wraps balanced and smaller, no
+ellipsis), menu bead out of the footer (slot empty, `beads.menu` kept in dock-math for the
+Games bead of rq-05), Misty and the bottom row fade out with the open drawer, the drawer is
+poured from the header bead (350 ms clip-path; reduced/still = fade), change-profile arrows
+bead left of X, avatar opens Môj profil, drawer letters/kbd and the body entry removed,
+shared `--bar` surface (light: white 8 %, dark: black 12 %, high contrast: bg 82 %).
+Decisions: bar values chosen by eye (no measured baseline); the drawer's own key handling
+reduced to Tab/arrows/Escape (app keys M/N/J unchanged). e2e dock spec updated.
+C01 C03 C08 C16 C25 C38 C40: all done. Left out: dark/high-contrast visual pass only
+partly checked (light 390 px verified in browser); relay e2e failure is pre-existing (backlog).

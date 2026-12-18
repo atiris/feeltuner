@@ -17,7 +17,6 @@
   import { chooserOf, conceptOfFocus } from './concept-hint.svelte';
   import ConceptCard from './ConceptCard.svelte';
   import GlassBead from './GlassBead.svelte';
-  import MenuDrop from './MenuDrop.svelte';
   import MenuDrawer from './MenuDrawer.svelte';
   import MistyMenu from './MistyMenu.svelte';
   import BoundaryNow from './BoundaryNow.svelte';
@@ -44,7 +43,6 @@
   let y = $state(0);
   let pointer = $state<{ x: number; y: number } | null>(null);
   let blink = $state(false);
-  let menuButton: HTMLElement | undefined = $state();
 
   const sx: SpringState = { x: 0, v: 0 };
   const sy: SpringState = { x: 0, v: 0 };
@@ -87,7 +85,7 @@
   const publish = (): void => {
     x = sx.x;
     y = sy.x;
-    gfx.place = { visible: true, x, y, pigments: composer.open ? [] : pigments };
+    gfx.place = { visible: !dock.open, x, y, pigments: composer.open ? [] : pigments };
   };
 
   /** Travel between the dock and the composer. */
@@ -166,16 +164,25 @@
     } else if (pourMarked()) navigator.vibrate?.(10);
   }
 
-  function toggleMenu(): void {
-    if (dock.open) closeMenu(true);
-    else dock.open = true;
+  /** The menu bead lives in the page header; the drawer is poured from its centre. */
+  const menuButton = (): HTMLElement | null => document.querySelector<HTMLElement>('[data-testid="menu-drop"]');
+
+  function menuOrigin(): { top: number; right: number } {
+    const r = menuButton()?.getBoundingClientRect();
+    return r ? { top: r.top + r.height / 2, right: vw - (r.left + r.width / 2) } : { top: 0, right: 0 };
   }
 
   function closeMenu(refocus = false): void {
     if (!dock.open) return;
     dock.open = false;
-    if (refocus) menuButton?.focus();
+    if (refocus) menuButton()?.focus();
   }
+
+  // Misty is drawn on the canvas: he leaves it while the menu is open.
+  $effect(() => {
+    const visible = !dock.open;
+    untrack(() => (gfx.place = { ...gfx.place, visible }));
+  });
 
   /** What now from the menu reads the latest entry's feelings; without one, its help page. */
   let whatNow = $state<Entry | null>(null);
@@ -264,19 +271,13 @@
 
 <div class="probe" bind:this={probe} aria-hidden="true"></div>
 
-{#if !composer.open}<div class="band" data-frame="foot" aria-hidden="true" style:top="{bandTop}px"></div>{/if}
+{#if !composer.open}<div class="band" class:away={dock.open} data-frame="foot" aria-hidden="true" style:top="{bandTop}px"></div>{/if}
 
 <div class="dock">
-  <!-- The composer has its own controls: the menu steps aside while it is open. -->
-  {#if !composer.open}
-    <div class="corner" style:left="{beads.menu.x - BEAD / 2}px" style:top="{beads.menu.y - BEAD / 2}px">
-      <MenuDrop bind:el={menuButton} expanded={dock.open} controls="menu-drawer" onclick={toggleMenu} />
-    </div>
-  {/if}
-
+  <!-- The row and Misty make way while the menu is open; the slot right of help stays empty. -->
   {#if !composer.open}
     {#each BEADS as b (b.id)}
-      <div class="corner" style:left="{beads[b.id].x - BEAD / 2}px" style:top="{beads[b.id].y - BEAD / 2}px">
+      <div class="corner" class:away={dock.open} style:left="{beads[b.id].x - BEAD / 2}px" style:top="{beads[b.id].y - BEAD / 2}px">
         <GlassBead
           label={t(b.key)}
           data-rim=""
@@ -298,6 +299,7 @@
     data-fill={fill}
     style:visibility={covered ? 'hidden' : undefined}
     class:pulse={!dock.opened}
+    class:away={dock.open}
     style:--rim={(radius * 2) / hit}
     style:width="{hit}px"
     style:height="{hit}px"
@@ -336,7 +338,7 @@
 
   {#if dock.open && !composer.open}
     <MenuDrawer
-      origin={{ top: beads.menu.y, right: vw - beads.menu.x }}
+      origin={menuOrigin()}
       onclose={closeMenu}
       onwhatnow={() => void openWhatNow()}
     />
@@ -386,7 +388,7 @@
     bottom: 0;
     z-index: 4;
     pointer-events: none;
-    background: linear-gradient(to top, rgb(var(--glint) / 0.13), rgb(var(--glint) / 0.04));
+    background: var(--bar);
     backdrop-filter: blur(18px) saturate(1.15);
     mask-image: linear-gradient(to bottom, transparent, #000 43%);
   }
@@ -478,9 +480,19 @@
   .eyes.blink {
     transform: scaleY(0.12);
   }
-  /* Holds one bead; the menu drawer grows out of the menu's. */
+  /* Holds one bead. */
   .corner {
     position: absolute;
+  }
+  /* While the menu is open Misty and the whole bottom row fade out. */
+  .away {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .band,
+  .corner,
+  .drop {
+    transition: opacity var(--dur-base) var(--ease-out);
   }
   @media (prefers-reduced-motion: reduce) {
     .eyes.blink {

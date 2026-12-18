@@ -1,10 +1,12 @@
 <script lang="ts">
   import GlassBead from './GlassBead.svelte';
+  import MenuDrop from './MenuDrop.svelte';
+  import { dock } from './dock-state.svelte';
 
   /**
    * The one page header (`.specify/home-and-records.md`, Page frame): at the left the app's
-   * logo on home, the back bead elsewhere - and one line `<context> - <place>`
-   * in the display font. It stays fixed at the top; the content scrolls below it.
+   * logo on home, the back bead elsewhere, at the right the menu bead - and between them
+   * `<context> - <place>` in the display font. It stays fixed at the top; the content scrolls below it.
    */
   interface Props {
     /** Whose page this is: the app's name, or a profile's on its own pages. */
@@ -33,9 +35,10 @@
         </svg>
       {/if}
     </GlassBead>
-    <h1 tabindex="-1" class:greeting={!bead.back}>
+    <h1 tabindex="-1">
       <span class="context">{context}</span><span class="dash">{' – '}</span>{place}
     </h1>
+    <MenuDrop expanded={dock.open} controls="menu-drawer" onclick={() => (dock.open = !dock.open)} />
   </div>
 </header>
 
@@ -49,8 +52,8 @@
     z-index: 5;
     padding: calc(var(--safe-top) + var(--s-3)) calc(var(--safe-right) + var(--space)) var(--s-4)
       calc(var(--safe-left) + var(--space));
-    /* A light tint of the page base: the liquid shows through, content scrolling beneath is softened and stays behind the title. */
-    background: color-mix(in srgb, var(--bg) 75%, transparent);
+    /* The frame surface, shared with the footer band: the liquid shows through, content scrolling beneath is softened and stays behind the title. */
+    background: var(--bar);
     backdrop-filter: blur(10px);
     mask-image: linear-gradient(to bottom, #000 70%, transparent);
   }
@@ -70,20 +73,14 @@
     margin: 0;
     min-width: 0;
     font-family: var(--font-display);
-    /* One line on every route: a narrow phone scales it down a little, an ellipsis is the last resort. */
-    font-size: min(var(--fs-title), 5.8vw);
+    flex: 1;
+    /* A narrow phone sets the title one step smaller, over two balanced lines when it needs them. */
+    font-size: clamp(16px, 4.9vw, var(--fs-title));
     font-weight: 600;
     line-height: 1.15;
     letter-spacing: -0.01em;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  h1.greeting {
-    white-space: normal;
     overflow-wrap: anywhere;
     text-wrap: balance;
-    font-size: clamp(16px, 4.9vw, var(--fs-title));
   }
   h1:focus {
     outline: none;

@@ -11,7 +11,8 @@
   import { news } from './people-news.svelte';
   import { boundaryUi } from './boundary-state.svelte';
   import { featureOn } from './profile-state.svelte';
-  import { currentRoute, openRoute } from './router.svelte';
+  import { currentRoute } from './router.svelte';
+  import { gfx } from './stage.svelte';
   import { journalHref, parkHref, routeHref, settingsHref } from './routes';
   import { dayKeyOf } from '../domain/day';
   import { openComposer, openDayRecord, openSearch } from './composer-state.svelte';
@@ -32,8 +33,6 @@
     label: string;
     href?: string;
     run?: () => void;
-    /** The letter that chooses it while the drawer is open (shown on a fine pointer). */
-    letter?: string;
     badge?: number;
     current?: boolean;
   }
@@ -59,8 +58,7 @@
         id: 'record',
         title: 'menu.group.record',
         items: [
-          { id: 'new', label: t('composer.label'), run: openComposer, letter: 'N' },
-          ...(adult ? [{ id: 'body', label: t('new.title.body'), href: routeHref('body'), current: currentRoute() === 'body' }] : []),
+          { id: 'new', label: t('composer.label'), run: openComposer },
           ...(adult && !guest ? [{ id: 'rate-day', label: t('menu.rateDay'), run: () => openDayRecord(dayKeyOf(Date.now())) }] : []),
           ...(adult && !guest && featureOn('compass') ? [{ id: 'compass', label: t('nav.compass'), href: routeHref('compass'), current: currentRoute() === 'compass' }] : []),
         ],
@@ -69,7 +67,7 @@
         id: 'overview',
         title: 'menu.group.overview',
         items: [
-          { id: 'journal', label: t('nav.journal'), href: journalHref('entries'), letter: 'J', current: currentRoute() === 'journal' },
+          { id: 'journal', label: t('nav.journal'), href: journalHref('entries'), current: currentRoute() === 'journal' },
           ...(adult ? [{ id: 'patterns', label: t('journal.tab.stats'), href: journalHref('stats') }] : []),
           { id: 'city', label: t('menu.city'), href: journalHref('city') },
           ...(guest ? [] : [{ id: 'collection', label: t('nav.collection'), href: routeHref('collection'), current: currentRoute() === 'collection' }]),
@@ -124,16 +122,16 @@
   let panel: HTMLElement | undefined = $state();
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /** The drop stretches into the drawer: a circle at the drop grows over the whole panel. */
+  /** The menu is poured: a circle spreads from the menu bead over the whole panel, closing runs back. */
   function stretch(node: HTMLElement): { duration: number; easing?: (t: number) => number; css: (t: number) => string } {
-    if (reduced) return { duration: 160, css: (k) => `opacity: ${k}` };
+    if (reduced || gfx.tier === 'static') return { duration: 160, css: (k) => `opacity: ${k}` };
     const { width, height } = node.getBoundingClientRect();
     const x = width - origin.right;
     const far = Math.hypot(x, height - origin.top);
     return {
-      duration: 300,
+      duration: 350,
       easing: cubicOut,
-      css: (k) => `clip-path: circle(${22 + (far - 22) * k}px at ${x}px ${origin.top}px)`,
+      css: (k) => `clip-path: circle(${24 + (far - 24) * k}px at ${x}px ${origin.top}px)`,
     };
   }
 
@@ -143,9 +141,9 @@
     item.run?.();
   }
 
-  const focusables = (): HTMLElement[] => [...(panel?.querySelectorAll<HTMLElement>('a[href], button') ?? [])];
+  const focusables = (): HTMLElement[] => [...(panel?.querySelectorAll<HTMLElement>('a[href]:not([tabindex="-1"]), button') ?? [])];
 
-  /** Tab stays inside the drawer, arrows walk the items, a letter chooses its item. */
+  /** Tab stays inside the drawer, arrows walk the items. */
   function keys(e: KeyboardEvent): void {
     const list = focusables();
     const at = list.indexOf(document.activeElement as HTMLElement);
@@ -161,21 +159,6 @@
     else if (e.key === 'ArrowUp') to(at - 1);
     else if (e.key === 'Home') to(0);
     else if (e.key === 'End') to(list.length - 1);
-    else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.length === 1) {
-      const letter = e.key.toUpperCase();
-      if (letter === 'M') {
-        e.preventDefault();
-        onclose(false);
-        openRoute('me');
-        return;
-      }
-      const item = groups.flatMap((g) => g.items).find((i) => i.letter === letter);
-      if (!item) return;
-      e.preventDefault();
-      onclose(false);
-      if (item.href) location.hash = item.href;
-      item.run?.();
-    }
   }
 
   /** A finger swiping the drawer to the right carries it along; far enough, it closes. */
@@ -236,22 +219,24 @@
   onpointercancel={swipeEnd}
 >
   <header class="profile">
-    <span class="avatar" style:--hue={hue} aria-hidden="true"></span>
+    <a class="avatar" style:--hue={hue} href={routeHref('me')} tabindex="-1" aria-hidden="true" onclick={(e) => choose(e, { id: 'me', label: name, href: routeHref('me') })}></a>
     <div class="who">
       <a class="name" href={routeHref('me')} aria-current={currentRoute() === 'me' ? 'page' : undefined} onclick={(e) => choose(e, { id: 'me', label: name, href: routeHref('me') })}>
-        {name}<kbd aria-hidden="true">M</kbd>
+        {name}
       </a>
       <div class="actions">
         {#if guest}
           <a class="chip" href={routeHref('me')} onclick={(e) => choose(e, { id: 'leave', label: '', href: routeHref('me') })}>{t('guest.exit')}</a>
-        {:else}
-          <a class="chip" href={routeHref('profiles')} onclick={(e) => choose(e, { id: 'profiles', label: '', href: routeHref('profiles') })}>{t('menu.switchProfile')}</a>
-          {#if session.profile.pin}
-            <button type="button" class="chip" data-testid="menu-lock" onclick={() => { onclose(false); lockNow(); }}>{t('menu.lock')}</button>
-          {/if}
+        {:else if session.profile.pin}
+          <button type="button" class="chip" data-testid="menu-lock" onclick={() => { onclose(false); lockNow(); }}>{t('menu.lock')}</button>
         {/if}
       </div>
     </div>
+    {#if !guest}
+      <GlassBead href={routeHref('profiles')} label={t('menu.switchProfile')} data-testid="menu-profiles" onclick={(e) => choose(e, { id: 'profiles', label: '', href: routeHref('profiles') })}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14M15 4l4 4-4 4M19 16H5M9 12l-4 4 4 4" /></svg>
+      </GlassBead>
+    {/if}
     <GlassBead label={t('menu.close')} onclick={() => onclose(true)}>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" /></svg>
     </GlassBead>
@@ -265,15 +250,13 @@
           {#each g.items as item (item.id)}
             <li>
               {#if item.href}
-                <a class="item" href={item.href} data-item={item.id} aria-current={item.current ? 'page' : undefined} aria-keyshortcuts={item.letter} onclick={(e) => choose(e, item)}>
+                <a class="item" href={item.href} data-item={item.id} aria-current={item.current ? 'page' : undefined} onclick={(e) => choose(e, item)}>
                   <span class="label">{item.label}</span>
                   {#if item.badge}<span class="badge">{item.badge}<span class="sr-only"> {t('menu.waiting')}</span></span>{/if}
-                  {#if item.letter}<kbd aria-hidden="true">{item.letter}</kbd>{/if}
                 </a>
               {:else}
-                <button type="button" class="item" data-item={item.id} aria-keyshortcuts={item.letter} onclick={(e) => choose(e, item)}>
+                <button type="button" class="item" data-item={item.id} onclick={(e) => choose(e, item)}>
                   <span class="label">{item.label}</span>
-                  {#if item.letter}<kbd aria-hidden="true">{item.letter}</kbd>{/if}
                 </button>
               {/if}
             </li>
@@ -333,6 +316,7 @@
   /* A drop in the profile's mood colour, with Misty's highlight. */
   .avatar {
     flex: none;
+    display: block;
     width: 48px;
     height: 48px;
     border-radius: 52% 48% 50% 50% / 48% 50% 50% 52%;
@@ -423,23 +407,6 @@
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
-  }
-  /* The letter shows only where a keyboard is likely. */
-  kbd {
-    display: none;
-    margin-left: 0.5rem;
-    padding: 0 0.35rem;
-    border: 1px solid var(--glass-line);
-    border-radius: 0.35rem;
-    font: inherit;
-    font-size: 0.75rem;
-    font-weight: 400;
-    color: var(--text-dim);
-  }
-  @media (pointer: fine) {
-    kbd {
-      display: inline;
-    }
   }
   @media (prefers-reduced-motion: reduce) {
     .drawer {

@@ -72,8 +72,8 @@ corner on desktop and drifted away from the owner's original idea; logging was o
 - Until Misty is first tapped, a thin ring leaves his rim and only grows outward
   (to 1.45 times, every 3.2 s, fading); nothing is drawn under or inside him.
 - Light, always visible access to **help** (`?`), the **filter** and the **search** of
-  feelings: glass beads in one row with Misty, two left of him (search, filter), two
-  right (help, menu), on every route but the lab. The row spreads with the width: the clear
+  feelings: glass beads in one row with Misty, two left of him (search, filter), one
+  right (help), on every route but the lab; the slot right of help is kept for the Games bead. The row spreads with the width: the clear
   room between neighbours (14 px at 390 px) grows linearly to 1.8 times at 900 px and
   wider. From another
   route search and filter go home with their sheet open. Search and filter never open the composer and never cover
@@ -85,8 +85,7 @@ corner on desktop and drifted away from the owner's original idea; logging was o
   the on-screen keyboard; the feelings it finds appear above as drops with their
   family name under the label. A tapped matching drop opens the composer with it
   marked. The sheet closes with its bead, Escape or a tap outside. The composer keeps
-  its own search panel (questions and filter). The menu is a glass drop at the right
-  end of the row (Menu below).
+  its own search panel (questions and filter). The menu bead is in the page header (Page frame).
 - The children's drops, talk requests and help calls stay on home, compact, above the drops.
 
 ## Page frame
@@ -94,11 +93,19 @@ corner on desktop and drifted away from the owner's original idea; logging was o
 Every route but the lab has the same frame (owner, 2026-12-17): one header fixed at
 the top, Misty's bead row at the bottom, the content scrolling between them. The
 header holds, at the left, a glass bead - on home the wave of the app's logo (a link
-home), elsewhere the way back - and one line `<context> – <place>` in the display font
-(Bricolage Grotesque, bundled) at the title size. The context is FeelTuner (a profile's
-own pages may name the profile); the place is home's question or the route's title.
-Nothing else sits in the header, and its band is clear, not darkened. Why: pages
-placed their own header and dock, home sat off-centre and the wordmark was bland.
+home), elsewhere the way back - at the right the **menu bead**, and between them one
+line `<context> – <place>` in the display font
+(Bricolage Grotesque, bundled) at the title size. The two beads always sit at the edges
+of the centred content column (the viewport edges on a phone); under about 420 px the
+title is one step smaller and wraps to two balanced lines instead of an ellipsis. The
+context is FeelTuner (a profile's own pages may name the profile); the place is home's
+question or the route's title. Nothing else sits in the header. Why: pages
+placed their own header and dock, home sat off-centre and the wordmark was bland; the
+menu in the footer competed with Misty's row (owner, 2026-12-18).
+
+Header and footer share one surface (`--bar`): a touch lighter than the page in light
+themes, a touch darker in dark ones (owner, 2026-12-18: the old bands were too light and,
+at the top, too dark).
 
 The bottom bead row sits on its own **footer band**, as opaque as the header's, on
 every route; the content scrolls and fades away under it as under the header, and
@@ -111,8 +118,12 @@ panel and text below it.
 
 ## Menu
 
-A refractive glass droplet at the right end of Misty's row stretches into a frosted drawer.
-It holds what people expect in a journal app, grouped: the profile (a "Change profile" chip under the name opens `#/profiles`, the chooser page: the people on the device, the other mode, guest mode;
+The glass menu bead at the right of the page header is poured open: the frosted drawer
+spreads from the bead like liquid (about 350 ms) and closing runs back; reduced motion and
+the still tier only fade. While it is open Misty and the bottom row are hidden. It holds
+what people expect in a journal app, grouped: the profile (the colour drop and the name open
+Môj profil; a change-profile bead with two opposed arrows left of the close button opens
+`#/profiles`, the chooser page: the people on the device, the other mode, guest mode;
 lock), record (new entry, rate the day), my overview (journal, patterns, city,
 collection), close people, help me (find a feeling, what now, sandbox), settings, and
 help and about. Settings is one page, so the menu has one Settings item that opens
@@ -120,7 +131,8 @@ help and about. Settings is one page, so the menu has one Settings item that ope
 and notices. Features turned off in Fine-tuning hide their items; kid
 mode (switched on the profile page) shows a short list (profile, new entry, journal, city, collection, help). It
 closes on the scrim, Escape, a swipe right or a chosen item; the focus stays inside
-while it is open and returns to the drop. Why: three buds were poor and hid settings and help two levels
+while it is open and returns to the bead. The body signals are not in the menu and no shortcut
+letters are shown in it (the keys M, N, J work in the app). Why: three buds were poor and hid settings and help two levels
 deep on the profile page; a familiar grouped menu is found without learning.
 
 ## Tilt

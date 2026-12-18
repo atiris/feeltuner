@@ -84,30 +84,29 @@ test('the beads in Misty\'s row open search, filter and help', async ({ page }) 
   const misty = (await page.getByRole('button', { name: 'Misty' }).boundingBox())!;
   const row = misty.y + misty.height / 2;
   const centres: number[] = [];
-  for (const name of ['Find a feeling', 'Filter feelings', 'Help', 'Menu']) {
+  for (const name of ['Find a feeling', 'Filter feelings', 'Help']) {
     const box = (await page.getByRole('button', { name, exact: true }).boundingBox())!;
     expect(Math.abs(box.y + box.height / 2 - row)).toBeLessThan(2);
     expect(box.width).toBe(48);
     expect(box.height).toBe(48);
     centres.push(box.x + box.width / 2);
   }
-  // Five slots, symmetric around Misty: search, filter | Misty | help, menu.
+  // Search, filter | Misty | help; the menu now sits in the header and the slot right of help is empty.
   const mid = misty.x + misty.width / 2;
-  const [search, filter, help, menu] = centres as [number, number, number, number];
-  expect(Math.abs(mid - search - (menu - mid))).toBeLessThan(2);
+  const [search, filter, help] = centres as [number, number, number];
   expect(Math.abs(mid - filter - (help - mid))).toBeLessThan(2);
+  expect(((await page.getByRole('button', { name: 'Menu', exact: true }).boundingBox())!.y)).toBeLessThan(row - 100);
   // One clear room edge to edge, bead to bead and Misty's rim (radius 40, his button is
   // wider) to the nearest bead; 14 px at 390, 1.8 times from 900 px.
   const width = page.viewportSize()!.width;
   const room = 14 * (1 + 0.8 * Math.min(Math.max((width - 390) / 510, 0), 1));
   expect(Math.abs(filter - search - 48 - room)).toBeLessThan(2);
-  expect(Math.abs(menu - help - 48 - room)).toBeLessThan(2);
   expect(Math.abs(help - 24 - (mid + 40) - room)).toBeLessThan(2);
 
   // Every other route keeps the same header place and the same row.
   // The bead and the line's start; the place's own length changes only the line's end.
   const lead = async (): Promise<number[]> => {
-    const bead = (await page.locator('header .bead').boundingBox())!;
+    const bead = (await page.locator('header .bead').first().boundingBox())!;
     const line = (await page.getByRole('heading', { level: 1 }).boundingBox())!;
     return [bead.x, bead.y, bead.width, line.x];
   };
