@@ -1,11 +1,12 @@
 #version 300 es
-// Slowly drifting abstract backdrop: soft color fields of the family hues on ink, no
+// Slowly drifting abstract backdrop: soft color fields of warm hues on the base, no
 // point lights (the drop's lens would turn them into sparkles).
 precision highp float;
 
 uniform vec2 uRes;
 uniform float uTime;
 uniform vec3 uInk;
+uniform float uLift; // the top of the base is this much lighter than its bottom
 uniform vec3 uHues[5];
 // The tilt sheen: centre in uv (y up) and radius in screens; warm white color and alpha.
 uniform vec3 uSheen;
@@ -24,7 +25,7 @@ void main() {
   vec2 p = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);
   float span = max(aspect, 1.0);
 
-  vec3 col = uInk * mix(1.0, 1.2, uv.y);
+  vec3 col = min(uInk * mix(1.0, uLift, uv.y), vec3(1.0));
 
   for (int i = 0; i < 5; i++) {
     float fi = float(i);

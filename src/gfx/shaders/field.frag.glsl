@@ -23,6 +23,7 @@ uniform vec4 uRipple[MAX_RIPPLES]; // x, y, age 0..1, reach
 uniform float uDyeAmt;
 uniform int uFingerCount;
 uniform vec4 uFinger[MAX_FINGERS]; // x, y, radius, unused
+uniform float uLight; // 1 on a light ground: a deeper contact shade, a dimmer sky in the rim
 
 out vec4 outColor;
 
@@ -122,7 +123,7 @@ void main() {
   // Faint water (a tap's drops, clear pond water) stays in the background: the pools
   // with feelings are the main thing.
   float opacity = wSum > 0.0 ? mix(1.0, 0.3, faintSum / wSum) : 1.0;
-  if (uCount > 0) col *= 1.0 - (1.0 - smoothstep(0.0, 12.0 * uPx, d)) * 0.16 * opacity;
+  if (uCount > 0) col *= 1.0 - (1.0 - smoothstep(0.0, 12.0 * uPx, d)) * (0.16 + 0.1 * uLight) * opacity;
 
   if (uCount > 0 && d < aa) {
     vec3 lab = labSum / wSum;
@@ -166,6 +167,7 @@ void main() {
 
     float fres = 0.02 + 0.98 * pow(1.0 - n.z, 5.0);
     vec3 sky = mix(vec3(0.32, 0.36, 0.46), vec3(0.88, 0.93, 1.0), clamp(n.y * 0.5 + 0.55, 0.0, 1.0));
+    sky *= 1.0 - 0.2 * uLight;
     body = mix(body, sky, fres * 0.5);
     float hair = (1.0 - smoothstep(0.0, 0.12, t)) * smoothstep(-0.02, 0.03, t);
     body += sky * hair * (0.1 + 0.22 * max(dot(ng, normalize(L.xy)), 0.0));

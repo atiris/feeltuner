@@ -22,6 +22,7 @@ uniform vec2 uOrbit[4]; // angle and opacity per stream
 uniform vec4 uAbsorb; // incoming feeling colour and strength
 uniform float uTile; // side of the transparent foreground tile, or zero for the lab
 uniform float uVisible; // 0 hides the drop, 1 shows it
+uniform float uLight; // 1 on a light ground: the shadow carries the shape, the rim darkens
 
 out vec4 outColor;
 
@@ -116,8 +117,8 @@ void main() {
   // Ground under the drop: a soft shadow cast away from the light and a tight contact
   // shade right at the rim.
   float rShadow = length(shapeSpace(p + L.xy * 0.16 + vec2(0.0, 0.06)));
-  float shadow = (1.0 - smoothstep(0.7, 1.7, rShadow)) * 0.22;
-  float contact = (1.0 - smoothstep(1.0, 1.1, r)) * 0.12;
+  float shadow = (1.0 - smoothstep(0.7, 1.7, rShadow)) * (0.22 + 0.1 * uLight);
+  float contact = (1.0 - smoothstep(1.0, 1.1, r)) * (0.12 + 0.06 * uLight);
   vec3 ground = back * (1.0 - (shadow + contact) * uVisible);
 
   if (glassSurface) {
@@ -210,12 +211,14 @@ void main() {
   // Fresnel rim reflecting a pale sky above, dimmer below.
   float fres = 0.02 + 0.98 * pow(1.0 - clamp(n.z, 0.0, 1.0), 5.0);
   vec3 sky = mix(vec3(0.32, 0.36, 0.46), vec3(0.88, 0.93, 1.0), clamp(n.y * 0.5 + 0.55, 0.0, 1.0));
+  sky *= 1.0 - 0.25 * uLight;
   if (!glassSurface) col = mix(col, sky, fres * 0.55);
   // A hairline of light right at the edge, brightest toward the light, defines the outline.
   float hair = smoothstep(0.93, 0.985, r) * (1.0 - smoothstep(0.985, 1.0, r));
   if (glassSurface) {
     float edge = (1.0 - r) * radius;
-    col = mix(col, vec3(1.0), 0.34 * (1.0 - smoothstep(0.5, 1.45, edge)));
+    vec3 rimColor = mix(vec3(1.0), vec3(0.3, 0.3, 0.38), 0.5 * uLight);
+    col = mix(col, rimColor, 0.34 * (1.0 - smoothstep(0.5, 1.45, edge)));
   } else col += sky * hair * (0.12 + 0.2 * max(dot(dir, normalize(L.xy)), 0.0));
 
   // A soft window crescent along the upper-left rim with a small specular inside it, plus

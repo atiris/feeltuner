@@ -1,7 +1,8 @@
 import { getDb, getSetting, setSetting } from '../data/db';
 import { DROP_DEFAULTS, type DropParams, type DropPlacement } from '../gfx/drop-params';
 import { conceptColor, model } from '../domain/model';
-import { oklchToOklab, type Lab } from '../gfx/color';
+import { paletteFor } from '../gfx/backdrop';
+import { oklchToOklab, retone, themeTone, type Lab, type Tone } from '../gfx/color';
 import { Field, WATER } from '../gfx/field';
 import { createGlStage, type Stage } from '../gfx/stage';
 import { createStaticStage } from '../gfx/static-stage';
@@ -14,6 +15,7 @@ import {
   type Tier,
   type TierSetting,
 } from '../gfx/tiers';
+import { look, themeChanged } from './theme-state.svelte';
 
 /** Reactive render state: the UI edits params and placement, CanvasLayer pushes them on. */
 export const gfx = $state<{
@@ -41,13 +43,26 @@ let probePending = false;
 
 export const currentStage = (): Stage | null => stage;
 
-/** A feeling's pool color in OKLab (clear water for an unknown id). */
+/** A feeling's pool color in OKLab, in the theme's family tone (clear water for an unknown id). */
 export function conceptLab(conceptId: string): Lab {
   const c = model.concepts.find((k) => k.id === conceptId);
   if (!c) return WATER;
   const o = conceptColor(model, c);
-  return oklchToOklab(o.l, o.c, o.h);
+  const base = model.families.find((f) => f.id === c.family)!.color;
+  return retone(oklchToOklab(o.l, o.c, o.h), base, themeTone());
 }
+
+/** The family tone the pools on the field were coloured in. */
+let fieldTone: Tone | null = null;
+
+// A theme change repaints the liquid and moves every pool to the new family tone.
+themeChanged((l) => {
+  const tone = themeTone();
+  if (fieldTone) for (const b of field.balls) b.lab = retone(b.lab, fieldTone, tone);
+  fieldTone = tone;
+  stage?.setPalette(paletteFor(l));
+  stage?.touchField();
+});
 
 /** A saved feeling pours from the control that saved it (its rect) into the drop. */
 export function pourIntoDrop(from: DOMRect | null | undefined, conceptId: string): void {
@@ -110,10 +125,12 @@ export async function chooseTier(setting: TierSetting): Promise<void> {
 export function mountStage(canvas: HTMLCanvasElement, tier: Tier): () => void {
   const params = $state.snapshot(gfx.params);
   const place = $state.snapshot(gfx.place);
+  const palette = paletteFor(look);
+  fieldTone ??= themeTone();
   let s: Stage | null =
     tier === 'static'
-      ? createStaticStage(canvas, params, place, field, () => foreground.canvas)
-      : createGlStage(canvas, tier, params, place, field, () => foreground.canvas);
+      ? createStaticStage(canvas, params, place, palette, field, () => foreground.canvas)
+      : createGlStage(canvas, tier, params, place, palette, field, () => foreground.canvas);
   if (!s) {
     gfx.tier = 'static';
     return () => {};

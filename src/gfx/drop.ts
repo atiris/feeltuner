@@ -24,11 +24,14 @@ const UNIFORMS = [
   'uGather',
   'uStream',
   'uColor',
+  'uLight',
 ] as const;
 
 /** Draws the backdrop texture to the bound framebuffer with the drop composited on top. */
 export class DropPass {
   private readonly prog;
+  /** 1 on a light ground (`BackdropColors.light`). */
+  light = 0;
   // Each stream has its own clock. Start mid-fade so the first frame already has colour.
   private readonly streams = Array.from({ length: 4 }, (_, i) => ({
     speed: 0.86 + Math.random() * 0.42,
@@ -58,6 +61,7 @@ export class DropPass {
     const { gl, prog } = this;
     const u = prog.u;
     gl.useProgram(prog.program);
+    gl.uniform1f(prog.u.uLight, this.light);
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, backdrop);
     gl.uniform1f(u.uTile, tile);

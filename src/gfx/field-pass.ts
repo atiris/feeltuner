@@ -17,6 +17,7 @@ const UNIFORMS = [
   'uDyeAmt',
   'uFingerCount',
   'uFinger',
+  'uLight',
 ] as const;
 
 /** How far a ripple ring travels, CSS px. */
@@ -25,6 +26,8 @@ const RIPPLE_REACH = 110;
 /** Draws the backdrop with the field's pools, ripples and swirl dye into the bound target. */
 export class FieldPass {
   private readonly prog;
+  /** 1 on a light ground (`BackdropColors.light`). */
+  light = 0;
   private readonly ball = new Float32Array(MAX_BALLS * 4);
   private readonly lab = new Float32Array(MAX_BALLS * 4);
   private readonly ripple = new Float32Array(MAX_RIPPLES * 4);
@@ -62,6 +65,7 @@ export class FieldPass {
 
     const u = prog.u;
     gl.useProgram(prog.program);
+    gl.uniform1f(prog.u.uLight, this.light);
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, backdrop);
     gl.uniform1i(u.uBack, 0);

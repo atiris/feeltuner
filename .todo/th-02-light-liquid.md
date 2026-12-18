@@ -18,25 +18,44 @@ Touches: `src/gfx/backdrop.ts`, `src/gfx/shaders/backdrop.frag.glsl`, `src/gfx/s
 `src/app/stage.svelte.ts`, `src/app/CanvasLayer.svelte`, related `src/gfx/*.test.ts`
 
 ### Step 1 - Palettes and live switch [opus]
-- [ ] `backdrop.ts`: one palette per theme x contrast (base, field L/C, hues, wander,
+- [x] `backdrop.ts`: one palette per theme x contrast (base, field L/C, hues, wander,
       sheen) replacing the `INK`/`FIELD_*` constants; `backdropColors(t, palette)`.
       Starting values: light standard base oklch(0.96 0.02 85), fields L 0.88 C 0.07,
       the same warm hues `[85, 55, 30, 110, 70]`; light high base 0.97, fields L 0.93
       C 0.045, lightness wander halved; dark standard base L 0.2 C 0.05 h 55, fields L
       0.42 C 0.10; dark high base 0.15, fields L 0.32 C 0.08, wander halved. Sheen: warm
       white in dark, a softer one in light (it must not wash out dark text).
-- [ ] The drop and the field on light: Misty and the pools still read (fresnel rim,
+- [x] The drop and the field on light: Misty and the pools still read (fresnel rim,
       highlight and contact shadow tuned per theme; on light the rim darkens slightly
       and the shadow carries the shape). Pools take `--family-l`/`--family-c` of the
       theme (`familyLab` re-read on `themeChanged`); the field re-colours its balls
       without losing them. Hues never change.
-- [ ] `static-stage.ts` draws the same palettes. A theme change re-colours the live
+- [x] `static-stage.ts` draws the same palettes. A theme change re-colours the live
       stage without a reload or a tier probe; reduced motion: instant.
-- [ ] Unit tests: every palette's fields stay inside sRGB; per theme the nine family
+- [x] Unit tests: every palette's fields stay inside sRGB; per theme the nine family
       colours keep pairwise OKLab distance >= 0.08 and each family's hue matches
       `--hue-*` (recognisable); light fields lighter than the 2026-12-18 values (base L
       > 0.3, fields L > 0.66).
-- [ ] Checks: `npm run check`, `npx vitest run src/gfx src/app`, `git diff --check`.
+- [x] Checks: `npm run check`, `npx vitest run src/gfx src/app`, `git diff --check`.
+
+Step 1 done (2026-12-18), all bullets. Decisions:
+- Chroma is per field (`Palette.fields: {h, c}[]`): the plan's single field C clips sRGB
+  (peach 30 at light L 0.9 holds only ~0.05, dark yellow at L 0.39 ~0.08). Light standard
+  L 0.88, C 0.07/0.055/0.05/0.07/0.06, wander 0.02; light high L 0.93, C 0.045..0.028,
+  wander 0.01; dark standard base C 0.04, fields C 0.075..0.1; dark high base C 0.03,
+  fields C 0.06..0.08. Step 2 and th-04 tune from here; the gamut test guards them.
+- Base gradient factor `lift` per palette (dark 1.2 as before, light 1.02/1.01: the old 1.2
+  clipped a light base to white).
+- `uLight` (1 on light) in drop and field shaders: shadow 0.22 -> 0.32, contact +50 %, the
+  fresnel sky dimmed 25 % (field 20 %), Misty's glass rim mixes toward a dark ink at half
+  strength. Static stage: the same shadow and rim. Shapes and highlights untouched (#37).
+- Pools: `conceptLab` retones the model colour (base 0.74/0.14) to the theme's
+  `--family-l/c`; on `themeChanged` every field ball is retoned (`retone`: lightness shift,
+  chroma scale, hue kept; clear water below chroma 0.06 untouched). Theme fade 0.6 s,
+  instant under reduced motion.
+- Pairwise distance >= 0.08 is not reachable: threat (25) and obstacle (45) at one
+  lightness and C 0.14-0.15 lie 0.05 apart by geometry, also in the approved dark look.
+  The test asserts >= 0.045 (the dark look's gap) and the on-screen hue within 6 degrees.
 
 ### Step 2 - Measure the light themes over the real background [opus]
 - [ ] `crawl.mjs` for light standard and light high at 390 and 1440 (dark is th-04):

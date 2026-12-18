@@ -1,4 +1,4 @@
-import { Backdrop } from './backdrop';
+import { Backdrop, backdropColors, mixColors, type BackdropColors, type Palette } from './backdrop';
 import { oklabToSrgb, type Lab, type Rgb } from './color';
 import { DropPass } from './drop';
 import { hitsDrop, type DropParams, type DropPlacement } from './drop-params';
@@ -40,6 +40,8 @@ export interface Stage {
   /** Starts a press when the point is on the drop; returns whether it was. */
   pressAt(x: number, y: number): boolean;
   release(): void;
+  /** The theme's liquid: a short fade to it, at once under reduced motion. */
+  setPalette(palette: Palette): void;
   /** The tilt vector in [-1, 1]^2 (right and down positive): where the backdrop's sheen lies. */
   setTilt(x: number, y: number): void;
   /** The field was edited (pools added, dragged, joined, split): show it. */
@@ -62,6 +64,9 @@ export interface Stage {
 /** How long a pour takes to reach the drop (see `POUR_LIFE`). */
 const POUR_ARRIVE_MS = 350;
 
+/** How long the liquid fades from one theme to the next. */
+const PALETTE_FADE_S = 0.6;
+
 /** After this long without input the ambient drift and breathing pause to save power. */
 const IDLE_AFTER_MS = 45_000;
 
@@ -73,6 +78,7 @@ export function createGlStage(
   initialTier: 'high' | 'low',
   initialParams: DropParams,
   initialPlace: DropPlacement,
+  initialPalette: Palette,
   field: Field,
   foreground?: () => HTMLCanvasElement | undefined,
 ): Stage | null {
@@ -98,8 +104,20 @@ export function createGlStage(
   let pourTimer = 0;
   let arrival: { color: Rgb; start: number } | null = null;
   let wanderTime = 0;
+  let palette = initialPalette;
+  /** The look a theme change fades from, and when the fade began (stage seconds). */
+  let fade: { from: BackdropColors; start: number } | null = null;
   const sheen = { x: 0, y: 0 };
   const still = matchMedia(REDUCED_MOTION);
+  const colorsAt = (): BackdropColors => {
+    const next = backdropColors(wanderTime, palette);
+    const k = fade ? (time - fade.start) / PALETTE_FADE_S : 1;
+    if (!fade || k >= 1) {
+      fade = null;
+      return next;
+    }
+    return mixColors(fade.from, next, k * k * (3 - 2 * k));
+  };
 
   const build = (): void => {
     scene = null;
@@ -137,7 +155,9 @@ export function createGlStage(
     body.step(dt);
     field.step(dt);
     for (const e of field.drain()) bigMoment(e.x, e.y, e.r, e.lab);
-    const back = backdrop.render(width, height, time, wanderTime, sheen.x, sheen.y);
+    const colors = colorsAt();
+    dropPass.light = fieldPass.light = colors.light;
+    const back = backdrop.render(width, height, time, colors, sheen.x, sheen.y);
     const layer = place.visible && foreground?.();
     if (place.forming !== undefined && !layer) {
       // Draw the gathering once, with the same glass shader as the dock.
@@ -238,6 +258,11 @@ export function createGlStage(
     release() {
       if (!body.isPressed) return;
       body.release();
+      touched();
+    },
+    setPalette(next) {
+      fade = still.matches ? null : { from: colorsAt(), start: time };
+      palette = next;
       touched();
     },
     setTilt(x, y) {

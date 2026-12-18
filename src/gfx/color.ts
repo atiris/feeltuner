@@ -105,12 +105,38 @@ export function familyHue(family: Family): number {
   return Number.parseFloat(raw) || 0;
 }
 
+/** A family colour's lightness and chroma. */
+export interface Tone {
+  l: number;
+  c: number;
+}
+
+/** The theme's family lightness and chroma (`--family-l`, `--family-c`). */
+export function themeTone(): Tone {
+  const style = getComputedStyle(document.documentElement);
+  return {
+    l: Number.parseFloat(style.getPropertyValue('--family-l')) || 0.74,
+    c: Number.parseFloat(style.getPropertyValue('--family-c')) || 0.14,
+  };
+}
+
 /** A family's pool color in OKLab, from the theme's family lightness, chroma and hue. */
 export function familyLab(family: Family): Lab {
-  const style = getComputedStyle(document.documentElement);
-  const l = Number.parseFloat(style.getPropertyValue('--family-l')) || 0.74;
-  const c = Number.parseFloat(style.getPropertyValue('--family-c')) || 0.14;
+  const { l, c } = themeTone();
   return oklchToOklab(l, c, familyHue(family));
+}
+
+/** Below this chroma a pool is clear water, which looks the same in every theme. */
+const WATER_CHROMA = 0.06;
+
+/**
+ * A colour made for one family tone moved to another: lightness shifts and chroma scales
+ * by the same amount as the family colour's, the hue stays (a feeling keeps its hue).
+ */
+export function retone([l, a, b]: Lab, from: Tone, to: Tone): Lab {
+  if (Math.hypot(a, b) < WATER_CHROMA) return [l, a, b];
+  const k = to.c / from.c;
+  return [Math.min(Math.max(l + to.l - from.l, 0), 1), a * k, b * k];
 }
 
 export const toCss =([r, g, b]: Rgb, alpha = 1): string =>

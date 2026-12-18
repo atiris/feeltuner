@@ -1,4 +1,4 @@
-import { backdropColors, SHEEN, sheenSpot } from './backdrop';
+import { backdropColors, SHEEN_RADIUS, sheenSpot, type BackdropColors, type Palette } from './backdrop';
 import { oklabToSrgb, toCss, type Rgb } from './color';
 import { dropTint, hitsDrop, type DropParams, type DropPlacement } from './drop-params';
 import { BLEND, sampleField, type Field } from './field';
@@ -16,6 +16,7 @@ export function createStaticStage(
   canvas: HTMLCanvasElement,
   initialParams: DropParams,
   initialPlace: DropPlacement,
+  initialPalette: Palette,
   field: Field,
   foreground?: () => HTMLCanvasElement | undefined,
 ): Stage {
@@ -24,7 +25,7 @@ export function createStaticStage(
   field.capacity = fieldCapacity('static');
   // No droplets on this tier: drop any a faster tier left in flight.
   for (const b of field.balls.filter((b) => b.life)) field.remove(b.id);
-  const colors = backdropColors();
+  let colors = backdropColors(0, initialPalette);
   let params = initialParams;
   let place = initialPlace;
   let pressed = false;
@@ -41,20 +42,20 @@ export function createStaticStage(
       canvas.height = h;
     }
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
-    drawBackdrop(ctx, canvas.clientWidth, canvas.clientHeight, colors.ink, colors.fields, sheen);
+    drawBackdrop(ctx, canvas.clientWidth, canvas.clientHeight, colors, sheen);
     field.settle();
     field.drain();
     if (field.shown.length) drawPools(ctx, pools, field, canvas.clientWidth, canvas.clientHeight);
     if (!place.visible) return;
     const layer = foreground?.();
-    if (!layer) return drawDrop(ctx, place, params, pressed, scale);
+    if (!layer) return drawDrop(ctx, place, params, pressed, scale, colors.light);
     const size = Math.round(Math.max(params.radius * 2.2, 48) * 1.5 * scale);
     if (layer.width !== size || layer.height !== size) layer.width = layer.height = size;
     const front = layer.getContext('2d')!;
     front.resetTransform();
     front.clearRect(0, 0, size, size);
     front.setTransform(scale, 0, 0, scale, size / 2 - place.x * scale, size / 2 - place.y * scale);
-    drawDrop(front, place, params, pressed, scale, canvas);
+    drawDrop(front, place, params, pressed, scale, colors.light, canvas);
   };
   const redraw = (): void => {
     queued ||= requestAnimationFrame(draw);
@@ -84,6 +85,10 @@ export function createStaticStage(
     release() {
       if (!pressed) return;
       pressed = false;
+      redraw();
+    },
+    setPalette(next) {
+      colors = backdropColors(0, next);
       redraw();
     },
     setTilt(x, y) {
@@ -117,12 +122,11 @@ function drawBackdrop(
   ctx: CanvasRenderingContext2D,
   w: number,
   h: number,
-  ink: Rgb,
-  fields: Rgb[],
+  { base: ink, fields, lift, sheen: [sr, sg, sb, sa] }: BackdropColors,
   sheen: { x: number; y: number },
 ): void {
   const base = ctx.createLinearGradient(0, 0, 0, h);
-  base.addColorStop(0, toCss(ink.map((c) => c * 1.2) as Rgb));
+  base.addColorStop(0, toCss(ink.map((c) => Math.min(c * lift, 1)) as Rgb));
   base.addColorStop(1, toCss(ink));
   ctx.fillStyle = base;
   ctx.fillRect(0, 0, w, h);
@@ -137,9 +141,9 @@ function drawBackdrop(
   });
   const sx = sheen.x * w;
   const sy = sheen.y * h;
-  const light = ctx.createRadialGradient(sx, sy, 0, sx, sy, SHEEN.radius * Math.max(w, h));
-  light.addColorStop(0, toCss(SHEEN.rgb, SHEEN.alpha * 1.4));
-  light.addColorStop(1, toCss(SHEEN.rgb, 0));
+  const light = ctx.createRadialGradient(sx, sy, 0, sx, sy, SHEEN_RADIUS * Math.max(w, h));
+  light.addColorStop(0, toCss([sr, sg, sb], sa * 1.4));
+  light.addColorStop(1, toCss([sr, sg, sb], 0));
   ctx.fillStyle = light;
   ctx.fillRect(0, 0, w, h);
 }
@@ -231,6 +235,8 @@ function drawDrop(
   params: DropParams,
   pressed: boolean,
   scale: number,
+  /** 1 on a light ground: a deeper shadow carries the shape, the rim darkens. */
+  ground: number,
   source?: HTMLCanvasElement,
 ): void {
   const { x, y } = place;
@@ -246,7 +252,7 @@ function drawDrop(
   ctx.translate(x + r * 0.1, cy + r * 0.18);
   ctx.scale(1, ry / rx);
   const shadow = ctx.createRadialGradient(0, 0, rx * 0.6, 0, 0, rx * 1.5);
-  shadow.addColorStop(0, 'rgb(0 0 0 / 0.22)');
+  shadow.addColorStop(0, `rgb(0 0 0 / ${0.22 + 0.1 * ground})`);
   shadow.addColorStop(1, 'rgb(0 0 0 / 0)');
   ctx.fillStyle = shadow;
   ctx.fillRect(-rx * 2, -rx * 2, rx * 4, rx * 4);
@@ -301,7 +307,7 @@ function drawDrop(
   body.addColorStop(0.72, toCss(tint, 0.04 + a * 0.2));
   if (source) {
     body.addColorStop(1 - 1.4 / rx, 'rgb(255 255 255 / 0)');
-    body.addColorStop(1, 'rgb(255 255 255 / 0.48)');
+    body.addColorStop(1, toCss(ground ? [0.65, 0.65, 0.69] : [1, 1, 1], 0.48));
   } else {
     body.addColorStop(0.9, 'rgb(8 10 20 / 0.1)');
     body.addColorStop(0.975, 'rgb(200 215 240 / 0.55)');
