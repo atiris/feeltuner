@@ -69,7 +69,7 @@
   class:field={finder.mode === 'search'}
   data-finder={finder.mode}
   style:bottom="{Math.max(above, keyboard + 8)}px"
-  style:max-height="calc(100dvh - {Math.max(above, keyboard + 8)}px - var(--header-h) - var(--safe-top))"
+  style:max-height="min(34dvh, calc(100dvh - {Math.max(above, keyboard + 8)}px - var(--header-h) - var(--safe-top)))"
   role="group"
   aria-label={t(finder.mode === 'search' ? 'composer.search.label' : 'home.bead.filter')}
 >

@@ -39,7 +39,7 @@ taps), `src/app/composer-geometry*.ts` if present, `src/app/FinderDrops.svelte`,
 Progress: bullets 1-3 done (3: `drillFound(pathTo(id))` closes the finder and `HomeDrops` takes the path, so crumbs, children and the pour with the group steps are the home drill itself; `showFound` removed; the composer SearchPanel is unchanged). Bullet 4 checks passed. Bullets 1-2: Bullet 1 needed no code change: `layerOf`/`startDrops` already give basics + Body and needs, the way-out feeling first, corrections as `similar`, tap-marks-then-pours via `tapMarked`. Bullet 2: TARGET 56, ROW 84, MARKED_R 36 (marked 56-72), choice pools r 28, corrections r 20, `.drop` 56 px; the record-type beads keep their own 44 px (`KIND_TARGET`) so 360x740 still holds 8 free / 4 under a marked drop; 390x844 holds 16 / 12 (no paging for 12). 
 
 ### Step 2 - Verify against the owner's words
-- [ ] Playwright MCP (skill `machine-rules`), sk, light standard, 390x844 then 1440x900,
+- [x] Playwright MCP (skill `machine-rules`), sk, light standard, 390x844 then 1440x900,
       once dark standard at 390x844: Misty menu -> Pocit: the eight basics + Telo a
       potreby; drill Hnev -> Podráždenie -> Netrpezlivosť, second tap pours, strength drag
       grows it; home search "prázd" -> Prázdnota, tap shows its place, second tap pours
@@ -47,6 +47,11 @@ Progress: bullets 1-3 done (3: `drillFound(pathTo(id))` closes the finder and `H
       composer stops at the middle level. Measure hit boxes with `browser_evaluate`.
       Screenshots to `.playwright-mcp/fd-06/`; a sonnet subagent checks sizes and labels.
 
+Progress 2: verified with the Playwright MCP at 390x844 (sk, light) and 1440x900: the composer first layer = eight basics + Telo a potreby, all 56x56 at 88 px pitch; Hnev -> Podraždenosť -> Netrpezlivosť stops at the middle level and the second tap pours into the context step; home search "prázd" marks Prázdnota with its crumbs and the second tap opens the group flow; filter Nepríjemné -> Hnev drills in place with its children and pours. Found: at 390x844 the filter sheet (473 px) covered rows 2-3 of the found drops, so they could not be tapped; the sheet is now capped at 34dvh (it scrolls inside): the last drop row ends at 442 px, the sheet starts at 449 px. Dark standard: screenshot only (no size depends on the theme), no subagent check; screenshots in `.playwright-mcp/fd-06/`.
+
 ## Finish
 `npm test`, `npm run e2e`, normal commit. `## Done` lists any owner sentence above left out,
 with the reason (or "none").
+
+## Done - 2026-12-18
+Shipped: composer layers with 56 px choices and a 56-72 px marked drop, finder results that drill and pour on home, the filter sheet no longer covers the found drops at 390x844. Owner sentences left out: none. Not done: the subagent size check (sizes were measured with `browser_evaluate`).
