@@ -6,11 +6,12 @@
 
   /** The intimate record's compact controls above Misty: desire, what happened, satisfaction; all optional. */
   const msg = (key: string): string => t(key as MessageKey);
+  const levels = (key: string): string[] => [1, 2, 3, 4, 5].map((n) => msg(`${key}.${n}`));
   const log = $derived(composer.intimate);
 </script>
 
 <div class="record" data-role="intimate-record">
-  <Scale bind:value={() => log.desire, (v) => (composer.intimate.desire = v)} label={t('intimate.desire')} scale="desire" />
+  <Scale bind:value={() => log.desire, (v) => (composer.intimate.desire = v)} label={t('intimate.desire')} levels={levels('intimate.desire')} scale="desire" />
   <div class="beads" role="radiogroup" aria-label={t('intimate.activity')}>
     {#each INTIMATE_ACTIVITIES as a (a)}
       <button
@@ -25,7 +26,7 @@
       </button>
     {/each}
   </div>
-  <Scale bind:value={() => log.satisfaction, (v) => (composer.intimate.satisfaction = v)} label={t('intimate.satisfaction')} scale="satisfaction" />
+  <Scale bind:value={() => log.satisfaction, (v) => (composer.intimate.satisfaction = v)} label={t('intimate.satisfaction')} levels={levels('intimate.satisfaction')} scale="satisfaction" />
 </div>
 
 <style>

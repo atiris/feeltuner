@@ -40,7 +40,7 @@
         {/each}
       </div>
     {:else if step === 'atmosphere'}
-      <Scale bind:value={() => log.atmosphere, (v) => (composer.partner.atmosphere = v)} label={t('partner.atmosphere')} scale="partner-atmosphere" />
+      <Scale bind:value={() => log.atmosphere, (v) => (composer.partner.atmosphere = v)} label={t('partner.atmosphere')} levels={[1, 2, 3, 4, 5].map((n) => msg('partner.atmosphere.' + n))} scale="partner-atmosphere" />
     {:else}
       <button type="button" class="chip" data-role="partner-feelings" onclick={() => (composer.partner.picking = true)}>
         {composer.poured.length ? t('peoplerec.feelings.count').replace('{n}', String(composer.poured.length)) : t('peoplerec.feelings.add')}

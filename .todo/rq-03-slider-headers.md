@@ -14,8 +14,8 @@ Spec: `.specify/design-rules.md` (sliders) - write the header rule there.
       wraps after a dot on narrow screens. The value part is `aria-live="polite"` off (the
       slider's own aria-valuetext carries "Stredne, 3 z 5").
 - [ ] Every numeric slider uses it. Done: feeling strength (body spot, entry sheet), energy,
-      sleep quality (aria-valuetext uses "word · n/N"). Open: intimate desire/satisfaction,
-      partner/people atmosphere, Compass and Day marks scales - each needs its own native
+      sleep quality, intimate desire/satisfaction, partner atmosphere (aria-valuetext "word · n/N"). Open:
+      people atmosphere (per-id scales), Compass and Day marks scales - each needs its own native
       SK/EN level words, then `levels={...}` (grep usages; the backlog line about native ranges in
       Compass/SoundSettings/BodyRecord stays out unless the control is already a Scale). Each
       scale gets native SK/EN level words in `src/content/locales/` if it has none
