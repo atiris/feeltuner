@@ -50,6 +50,18 @@ Touches: `src/app/FirstRun.svelte`, `src/app/HomeDrops.svelte`, `src/app/Home.sv
 - [ ] Write what you saw under this step. Done only when each owner sentence above is
       visibly true.
 
+Progress (2026-12-18, Haiku session, dev server on 5187, Playwright MCP, one tab):
+- Home 390x844: "Telesné prejavy" pill bottom 731 px, Misty's row top 748 px, rule
+  bottom = --dock-top + 16 px holds; drop stack (284-587 px) does not overlap it. Still opens `#/body`
+  (not clicked yet). 1440x900: pill bottom 778 px, rule holds with the desktop root size.
+- Fear: sampled every 100 ms over 6.4 s: cycle ~6 s, yaw dwells -0.18 / 0.9 (about 2.4 s each),
+  crossing ~0.4-0.6 s, squint peak 0.93-0.95 once in each dwell (~0.5 s). Matches the spec.
+- Screenshots: `.playwright-mcp/ow01-fear-edge.png`, `ow01-fear-squint.png` (gitignored). A sonnet
+  subagent answered "subtle: yes", but at ~75 px it could not see the squint: the squint is
+  effectively invisible in a still frame. Open question for the owner.
+- NOT done: the first-run AI card (note above both buttons) needs a `LanguageModel` stub; the
+  `#/body` click and the 1440x900 fear check are open too.
+
 ## Finish
 `npm test`, the affected e2e, then a normal commit with hooks. `## Done` lists every owner
 sentence above left out, with the reason (or "none").
