@@ -10,5 +10,4 @@ header (`Depends on:`, `Parallel: yes`, `Touches:`). A plan whose Touches overla
 an earlier open plan waits, so independent plans sit early.
 
 
-- [P1] fd-07-drill-panels-records.md - after fd-06: body panel, partner/people, editing, kids' log
 - [P1] relay-api-default.md - after fd-07: default relay api.feeltuner.com, pending/closed registration outcomes

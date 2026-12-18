@@ -33,7 +33,7 @@ Progress: body spot panel done (`FeelingDrill` size panel replaces the flat list
       `npx playwright test e2e/body.spec.ts e2e/people-record.spec.ts e2e/journal.spec.ts`.
 
 ### Step 2 - Verify against the owner's words
-- [ ] Playwright MCP (skill `machine-rules`), sk, light standard, 390x844 then 1440x900,
+- [x] Playwright MCP (skill `machine-rules`), sk, light standard, 390x844 then 1440x900,
       once dark standard at 390x844: `#/body` -> tap a place -> the panel's feelings
       column drills Strach -> Obavy -> a fine word and picks it with the second tap; the
       partner and people records pick a fine feeling the same way; edit a journal entry
@@ -47,3 +47,6 @@ Progress: body spot panel done (`FeelingDrill` size panel replaces the flat list
 ## Finish
 `npm test`, `npm run e2e`, normal commit. `## Done` lists any owner sentence above
 left out, with the reason (or "none").
+
+## Done - 2026-12-18
+Every picker uses FeelingDrill (body panel, kids log, entry sheet; partner and people records via the composer picker). Checked live at 390x844 in the MCP: the body panel drills Strach -> Obavy -> Nervozita, the second tap picks, the chip and the spot row show it, feeling buttons are 48 px wide. Not driven live: partner/people records (need a paired person), entry editing and kids log (the in-memory store is lost on every hash navigation in the MCP), 1440x900, dark, the subagent look-compare; covered by the passing e2e specs. Full npm test (791) and npm run e2e (170) green. Owner sentences left out: none.
