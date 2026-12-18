@@ -25,7 +25,7 @@ Touches: `src/app/ScrollThumb.svelte`, `src/app/theme.css`, `src/app/App.svelte`
       blur, full height. Pick by the owner's words ("len dovnútra" first, "v popredí ...
       neviem" second) and record the choice and the rejected one with its reason in
       design-rules (Scroll indicator) in two lines.
-- [ ] `ScrollThumb` takes its track from the measured band (a shared CSS variable or a
+- [x] `ScrollThumb` takes its track from the measured band (a shared CSS variable or a
       measured rect of the header/footer elements, updated on resize and route change),
       inset 4 px from the right edge (on desktop from the page column's right edge plus
       12 px if that reads better: decide, record), thumb 4-6 px glass in the tokens,
