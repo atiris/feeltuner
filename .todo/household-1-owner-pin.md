@@ -49,11 +49,13 @@ children and lends the device to a guest, and only the owner's PIN ends either.
       choose one first), owner's child sheet (HouseholdPeople) lost the PIN buttons and
       got the same toggle, GuestStart rewritten, ProfileList asks the owner PIN via
       `switchAsksPin`.
-- [ ] Backup covers children (done: `collectBackup` exports every non-guest profile;
+- [x] Backup covers children (`collectBackup` exports every non-guest profile;
       `cleanProfile` takes kinds owner/child, a PIN only for the owner, `writer` for a
-      child); i18n done (guest.warn/ownOpen/othersOpen/severalOpen/addPin removed;
-      guest.pinEnds, profiles.writer* added; guest.ends reworded). Open: specs and help
-      en+sk.
+      child); i18n (guest.warn/ownOpen/othersOpen/severalOpen/addPin removed;
+      guest.pinEnds, profiles.writer* added; guest.ends reworded); specs
+      (`privacy-sharing.md` "Profiles on one device", the profile lock line in
+      `home-and-records.md`) and help `help.profiles` en+sk (new "Children" and "Backup"
+      sections; guest no longer "needs your PIN to start", the owner is already in).
 - [ ] Second view (AGENTS.md, PIN and guest isolation): review subagent on Sonnet over
       the diff, fix the confirmed findings.
 - [ ] Playwright MCP 390x844 then 1440x900: owner sets PIN, adds a child (child writes),

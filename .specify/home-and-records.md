@@ -241,7 +241,7 @@ Every entry has exactly one `kind`. Feelings stay optional where marked.
   intimate diary, and its protection is the profile's own PIN. Never shown in kid,
   guest or shared views unless a single item is shared on purpose with the paired
   partner, from its row in the journal (needs or ratings only, no text).
-- **Profile lock.** A profile with a PIN stays unlocked while I use the app and locks
+- **Profile lock.** The owner profile with a PIN (only the owner has one) stays unlocked while I use the app and locks
   itself after a period without activity (default 5 minutes, adjustable on the profile page:
   1, 5, 15, 60 minutes) and when the app goes to the background for longer than that.
   Intimate data stays encrypted at rest with a key from the profile PIN; a profile

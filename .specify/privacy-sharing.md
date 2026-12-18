@@ -2,26 +2,34 @@
 
 ## Profiles on one device
 
-- Profile kinds: `owner` (the main adult), `adult`, `child` (kid mode forced),
-  `guest` (ephemeral).
-- Optional PIN per profile; the PIN seals the profile's private partner and intimate records and diary pages and locks the profile after inactivity.
+- One device belongs to one adult. Profile kinds: `owner` (the adult whose device it
+  is), `child` (kid mode forced) and `guest` (ephemeral). There are no other adult
+  profiles.
+- Only the owner can have a PIN. It seals the owner's private partner and intimate
+  records and diary pages, locks the owner profile after inactivity, and is the one key
+  that ends guest mode or leaves a child profile the child writes in. A child profile
+  never shows PIN settings.
+- Each child carries who writes in it: the child alone, or a parent for the child
+  (the default). Adding a child asks for a name no other profile has and who writes;
+  the same choice sits on the child's profile page behind the owner PIN.
+- Switching into a child profile needs no PIN. Leaving a child profile the child writes
+  in asks for the owner PIN; leaving one a parent writes in is a plain switch. Entering
+  the owner profile with a PIN always asks for it.
 - A child profile can be logged into quickly from the owner profile ("log for
   Ema") without leaving the owner's session.
-- Guest mode: started from an adult profile on the profile chooser; the guest sees a
-  fresh demo profile with fictional sample data, can try everything, and cannot reach
-  export or settings beyond language. It ends with a normal profile switch, which wipes
-  the guest data; a profile with a PIN asks for it, one without opens. So the start first
-  explains that guest mode is safe only when the other profiles are locked, offers a PIN
-  for the profile in use, names the profiles still without one, and then still starts.
-- Adding a person asks like the first run (adult or child, a name no other profile has)
-  and opens the new person's home. Nothing on the profile chooser changes the mode of the
-  profile in use; each profile's adult/child mode is its own field.
+- Guest mode: started by the owner from the profile chooser; the guest sees a fresh
+  demo profile with fictional sample data, can try everything, and cannot reach export
+  or settings beyond language. Only the owner PIN ends it, and ending it wipes the guest
+  data.
+- An owner without a PIN who starts guest mode or lets a child write alone first sets
+  the PIN; cancelling starts nothing. Removing the owner PIN turns every child back to
+  "a parent writes", so a child who writes alone always implies an owner PIN.
+- Adding a child and guest mode live on the profile chooser, shown to the owner.
 - With more than one profile, home names the profile in use and opens the switcher, so
   nobody logs into someone else's journal unknowingly.
+- Children travel in the owner's backup with their records; the guest never does.
 - A forgotten PIN cannot be recovered (no account, no server); the app says so when a
-  PIN is chosen and in help ("Profiles, PIN and guest"), and suggests the owner PIN
-  when the first child is added, since only it keeps a child out of the parent's
-  journal.
+  PIN is chosen and in help ("Profiles, PIN and guest").
 
 ## Share levels
 
