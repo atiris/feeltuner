@@ -10,7 +10,6 @@ header (`Depends on:`, `Parallel: yes`, `Touches:`). A plan whose Touches overla
 an earlier open plan waits, so independent plans sit early.
 
 
-- [P1] fd-03-drill-home.md - after the buttons and body series: the drill picker is built once on the one glass and the final body figure, home first
 - [P1] fd-04-group-body-whom.md - after fd-03 and ow-14: more feelings during the body question, body and "Voči komu?" once
 - [P1] fd-05-misty-quick-menu.md - after fd-04: Misty tap builds the record menu, pours while a drop is marked
 - [P1] fd-06-drill-composer-finder.md - after fd-05: the same drill in the composer and search/filter results

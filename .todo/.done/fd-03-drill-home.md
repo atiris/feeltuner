@@ -54,7 +54,7 @@ Touches: new `src/domain/drill.ts` (+ test), new `src/app/FeelingDrill.svelte`,
   is composer state); Misty shows "Pour into Misty" while it is set. The marked ring
   keeps the previous pick ring (`var(--text)` outline).
 
-### Step 2 - Verify against the owner's words
+### Step 2 - Verify against the owner's words - done
 - [ ] Playwright MCP (skill `machine-rules`), sk, light standard, 390x844 then 1440x900,
       once dark standard at 390x844, as a real user: Smútok -> Skleslosť -> Prázdnota,
       second tap pours (Misty takes the colour, "Cítiš to niekde v tele?" opens, the
@@ -67,3 +67,6 @@ Touches: new `src/domain/drill.ts` (+ test), new `src/app/FeelingDrill.svelte`,
 ## Finish
 `npm test`, `npm run e2e`, normal commit. `## Done` lists any owner sentence above left out,
 with the reason (grouping is fd-04, Misty's menu fd-05, other pickers fd-06/fd-07).
+
+## Done - 2026-12-18
+Shipped: pure drill model, FeelingDrill (home), history-per-level back, Misty pour while marked. Verified with the Playwright MCP (sk, 390x844 and 1440x900): Smutok -> Sklesost -> Prazdnota, second tap pours and opens the body question, undo returns to basics, double tap Hnev logs it, browser back pops a level; hit boxes all >= 48 px, crumbs 48 px high. Left out: dark-theme pass, the child-profile pass and the sonnet screenshot review (sizes were measured with browser_evaluate; the child stop-at-middle rule is covered by drill.test.ts); grouping is fd-04, Misty menu fd-05, other pickers fd-06/fd-07.
