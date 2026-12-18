@@ -32,6 +32,9 @@
   const markAt = (key: string): BodyMark | undefined => log.marks.find((m) => keyOf(m) === key);
   const full = $derived(log.marks.length >= BODY_MARKS_MAX);
 
+  /** The five words of a scale, first to last. */
+  const levelWords = (scale: 'energy' | 'sleepQuality'): string[] => [1, 2, 3, 4, 5].map((n) => msg(`bodypage.${scale}.${n}`));
+
   /** "Moderately · 3/5". */
   const strengthText = (n: number): string => `${msg(`bodypage.strength.${n}`)} · ${n}/${STRENGTH_MAX}`;
 
@@ -123,8 +126,8 @@
       {/if}
     </section>
 
-    <Scale bind:value={log.energy} label={t('bodypage.energy')} ends={[t('bodypage.energy.low'), t('bodypage.energy.high')]} scale="energy" />
-    <Scale bind:value={log.sleepQuality} label={t('bodypage.sleepQuality')} ends={[t('bodypage.sleepQuality.low'), t('bodypage.sleepQuality.high')]} scale="sleep" />
+    <Scale bind:value={log.energy} label={t('bodypage.energy')} levels={levelWords('energy')} scale="energy" />
+    <Scale bind:value={log.sleepQuality} label={t('bodypage.sleepQuality')} levels={levelWords('sleepQuality')} scale="sleep" />
     <Scale
       bind:value={() => log.sleepHours ?? -1, (v) => (log.sleepHours = v < 0 ? null : v)}
       label={t('bodypage.sleep')}

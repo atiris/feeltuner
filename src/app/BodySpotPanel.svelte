@@ -30,8 +30,7 @@
 
   const msg = (key: string): string => t(key as MessageKey);
   const sensations: readonly BodySensation[] = $derived(kid ? KID_SENSATIONS : BODY_SENSATIONS);
-  /** "Moderately · 3/5": the words, then the fraction; never a bare digit. */
-  const strengthText = (n: number): string => `${msg(`bodypage.strength.${n}`)} · ${n}/${STRENGTH_MAX}`;
+  const strengthLevels = [1, 2, 3, 4, 5].map((n) => msg(`bodypage.strength.${n}`));
 
   /** A child picks from the core feelings only. */
   const kidCore = new Set(basicIds('kid'));
@@ -66,8 +65,8 @@
         bind:value={() => mark.strength, (v) => onchange({ ...mark, strength: v })}
         label={t('bodypage.strength')}
         optional={false}
-        bare
-        format={strengthText}
+        max={STRENGTH_MAX}
+        levels={strengthLevels}
         scale="strength"
       />
       <div class="pills" role="group" aria-label={t('bodyspot.sensations')}>

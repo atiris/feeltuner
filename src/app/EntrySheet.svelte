@@ -9,7 +9,7 @@
   import { dock } from './dock-state.svelte';
   import { dotSize } from './drop-style';
   import DropDot from './DropDot.svelte';
-  import { t } from './i18n.svelte';
+  import { t, type MessageKey } from './i18n.svelte';
 import { conceptLabel } from './concept-label';
   import { shareFields, type ShareLevel } from '../domain/share';
   import NeedChips from './NeedChips.svelte';
@@ -113,7 +113,7 @@ import { conceptLabel } from './concept-label';
             bare
             bind:value={f.intensity}
             label={`${t('entry.strength')}: ${conceptLabel(f.conceptId)}`}
-            format={(v) => `${v}/5`}
+            levels={[1, 2, 3, 4, 5].map((n) => t(`bodypage.strength.${n}` as MessageKey))}
           />
           <GlassBead
             label={`${t('entry.remove')}: ${conceptLabel(f.conceptId)}`}

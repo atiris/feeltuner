@@ -18,6 +18,8 @@
     /** The value as the reader should hear it; the number by default. */
     format?: (v: number) => string;
     scale?: string;
+    /** One word per step, first to last: the header reads "Title · word · n/N" (design-rules.md). */
+    levels?: string[];
     /** Show the step numbers under the dots. */
     marks?: boolean;
     /** The name is shown by the surrounding row; only the slider carries it. */
@@ -38,6 +40,7 @@
     ends,
     format = String,
     scale,
+    levels,
     marks = false,
     bare = false,
     optional = true,
@@ -55,6 +58,10 @@
   const decimals = $derived((String(step).split('.')[1] ?? '').length);
   const isSet = $derived(!optional || value !== unset);
   const frac = $derived(isSet ? (value - min) / (max - min) : 0);
+  /** "Moderately · 3/5" for a scale with level words, else the formatted value. */
+  const valueText = $derived(
+    !isSet ? '-' : levels ? `${levels[Math.round((value - min) / step)] ?? ''} · ${value}/${max}` : format(value),
+  );
   const at = (f: number): string => `calc(${INSET}px + ${f} * (100% - ${2 * INSET}px))`;
 
   let track: HTMLElement | undefined = $state();
@@ -112,9 +119,9 @@
 </script>
 
 <div class="scale" data-scale={scale}>
-  <div class="head">
+  <div class="head" class:lead={!!levels}>
     {#if !bare}<span class="name">{label}</span>{/if}
-    <span class="value">{isSet ? format(value) : '-'}</span>
+    <span class="value">{valueText}</span>
   </div>
   {#if hint}<span class="hint">{hint}</span>{/if}
   <div
@@ -125,7 +132,7 @@
     aria-valuemin={min}
     aria-valuemax={max}
     aria-valuenow={isSet ? value : undefined}
-    aria-valuetext={isSet ? format(value) : '-'}
+    aria-valuetext={valueText}
     bind:this={track}
     {onpointerdown}
     {onpointermove}
@@ -175,6 +182,21 @@
     font-size: var(--fs-meta);
     font-variant-numeric: tabular-nums;
     color: var(--text-dim);
+  }
+  /* "Title · word · 3/5" on one line: the title leads, the rest is muted and wraps after a dot. */
+  .head.lead {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: 0 var(--s-2);
+  }
+  .head.lead .name::after {
+    content: ' ·';
+    color: var(--text-dim);
+    font-weight: 400;
+  }
+  .head.lead .value {
+    min-width: 0;
+    text-align: left;
   }
   .hint {
     font-size: var(--fs-meta);

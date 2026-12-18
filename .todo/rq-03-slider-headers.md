@@ -8,18 +8,20 @@ má to číselné hodnotenie bude uvedená sila rovnakým spôsobom ... napr. aj
 Spec: `.specify/design-rules.md` (sliders) - write the header rule there.
 
 ### Step 1 - Shared header
-- [ ] `Scale.svelte` (and `Slider` if separate) render the header themselves from props
+- [x] `Scale.svelte` (and `Slider` if separate) render the header themselves from props
       `label`, `levels` (word per step) and the value: `<strong>Title</strong> · word · 3/5`,
       title in the normal text colour and weight 600, the rest in the muted token; one line,
       wraps after a dot on narrow screens. The value part is `aria-live="polite"` off (the
       slider's own aria-valuetext carries "Stredne, 3 z 5").
-- [ ] Every numeric slider uses it: feeling strength, sleep quality, energy, and any other
-      Scale/Slider with a numeric scale (grep usages; the backlog line about native ranges in
+- [ ] Every numeric slider uses it. Done: feeling strength (body spot, entry sheet), energy,
+      sleep quality (aria-valuetext uses "word · n/N"). Open: intimate desire/satisfaction,
+      partner/people atmosphere, Compass and Day marks scales - each needs its own native
+      SK/EN level words, then `levels={...}` (grep usages; the backlog line about native ranges in
       Compass/SoundSettings/BodyRecord stays out unless the control is already a Scale). Each
       scale gets native SK/EN level words in `src/content/locales/` if it has none
       (e.g. strength: Slabo, Mierne, Stredne, Silno, Veľmi silno).
-- [ ] Remove the old per-use titles/value labels the header replaces (zero dead code).
-- [ ] Checks: `npm run check`, related vitest, `git diff --check`.
+- [x] Remove the old per-use titles/value labels the header replaces (zero dead code).
+- [x] Checks: `npm run check`, `npm test`, e2e body, composer, day, `git diff --check`.
 
 ## Finish
 Playwright MCP sk 390x844 then 1440x900: feeling panel strength, body sleep quality and
