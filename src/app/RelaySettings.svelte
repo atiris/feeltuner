@@ -283,7 +283,7 @@
           <span>{t('relay.own')}</span>
           <LiquidToggle checked={ownServer} label={t('relay.own')} onchange={(on) => {
               ownServer = on;
-              if (on && !address) address = 'api.feeltuner.com';
+              if (on && !address) address = 'feeltuner.pazin.sk';
             }} />
         </div>
         {#if ownServer}

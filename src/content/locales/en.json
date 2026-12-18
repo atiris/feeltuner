@@ -2620,7 +2620,7 @@
   "relayBackup.title": "Back up to the relay",
   "relayBackup.body": "Your backup is encrypted on this phone and kept on the relay under a login name. The relay never learns your password or what is inside. Turning the server off stops it here; the backups on the relay stay.",
   "relayBackup.name": "Login name",
-  "relayBackup.nameHint": "3 to 32 characters: small letters, digits, dot, dash or underscore.",
+  "relayBackup.nameHint": "1 to 32 characters: small letters, digits, dot, dash or underscore.",
   "relayBackup.password": "Password",
   "relayBackup.lost": "At least 8 characters. A forgotten password cannot be recovered: without it nobody can open the backup, not even the relay.",
   "relayBackup.start": "Start backing up",

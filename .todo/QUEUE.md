@@ -10,7 +10,6 @@ header (`Depends on:`, `Parallel: yes`, `Touches:`). A plan whose Touches overla
 an earlier open plan waits, so independent plans sit early.
 
 
-- [P1] relay-default-pazin.md - owner: tiny, independent; default relay feeltuner.pazin.sk and 1-char login names for the live test accounts
 - [P1] ow-01-ai-note-home-body-fear.md - owner 2026-12-18 small fixes (#22, home body pill, fear glance), independent, first
 - [P1] ow-02-footer-fade-every-page.md - owner #35: every page fades under the footer like #/settings
 - [P1] ow-02b-scroll-indicator.md - after ow-02 (same page frame): scroll thumb only between header and footer

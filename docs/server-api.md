@@ -134,7 +134,7 @@ Endpoints, unsigned (no device key), JSON, errors as above (`{ "error": "<code>"
 - `GET /v1/accounts/{name}/salt` answers `{ "kdfSalt", "kdf": { "name": "PBKDF2-SHA256", "rounds" } }`;
   an unknown name gets a stable made-up salt and 600 000 rounds.
 - `POST /v1/accounts` `{ name, kdfSalt, rounds, authKey }` -> `201`; `409 name_taken`.
-  Names are lowercase `[a-z0-9._-]{3,32}` (the server lowercases first).
+  Names are lowercase `[a-z0-9._-]{1,32}` (the server lowercases first).
 - `POST /v1/sessions` `{ name, authKey }` -> `200 { token, expiresAt }`, a 30 minute
   token; `401 bad_login`.
 - With `Authorization: Bearer <token>` (`401 bad_token` when stale):

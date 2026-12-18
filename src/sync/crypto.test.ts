@@ -73,7 +73,7 @@ describe('pairing crypto', () => {
 
 describe('typedRelayUrl', () => {
   it('adds https when no scheme is typed and rejects plain http', () => {
-    expect(typedRelayUrl('api.feeltuner.com')).toBe('https://api.feeltuner.com');
+    expect(typedRelayUrl('feeltuner.pazin.sk')).toBe('https://feeltuner.pazin.sk');
     expect(typedRelayUrl(' https://relay.example/ ')).toBe('https://relay.example');
     expect(typedRelayUrl('http://relay.example')).toBeNull();
     expect(typedRelayUrl('http://localhost:8787')).toBe('http://localhost:8787');

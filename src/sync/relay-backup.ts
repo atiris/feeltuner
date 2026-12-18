@@ -31,7 +31,7 @@ const ACCOUNT = 'relayBackup';
 /** Settings key of the last upload: its time and the hash of what it held. */
 const STATE = 'relayBackupState';
 
-const NAME = /^[a-z0-9._-]{3,32}$/;
+const NAME = /^[a-z0-9._-]{1,32}$/;
 
 /** The login name as the relay keeps it (lowercase), or null when it cannot be one. */
 export function cleanName(raw: string): string | null {

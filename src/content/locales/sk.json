@@ -2620,7 +2620,7 @@
   "relayBackup.title": "Zálohovať na server",
   "relayBackup.body": "Záloha sa zašifruje v tomto telefóne a server ju drží pod tvojím prihlasovacím menom. Heslo ani obsah zálohy sa nikdy nedozvie. Keď server vypneš, zálohovanie sa tu zastaví; zálohy na serveri zostanú.",
   "relayBackup.name": "Prihlasovacie meno",
-  "relayBackup.nameHint": "3 až 32 znakov: malé písmená bez diakritiky, číslice, bodka, pomlčka alebo podčiarkovník.",
+  "relayBackup.nameHint": "1 až 32 znakov: malé písmená bez diakritiky, číslice, bodka, pomlčka alebo podčiarkovník.",
   "relayBackup.password": "Heslo",
   "relayBackup.lost": "Aspoň 8 znakov. Zabudnuté heslo sa nedá obnoviť: bez neho zálohu nikto neotvorí, ani server.",
   "relayBackup.start": "Začať zálohovať",

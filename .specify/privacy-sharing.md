@@ -86,8 +86,9 @@ or guest session never sees it.
 
 ## Relay server (opt-in)
 
-The default relay is `https://api.feeltuner.com`; the first-run restore uses it unless the
-person switches on "own server" and types another address. An address typed without a
+The default relay is `https://feeltuner.pazin.sk`; the first-run restore uses it unless the
+person switches on "own server" and types another address. Login names are 1 to 32 characters
+of lowercase letters, digits, dot, dash or underscore. An address typed without a
 scheme gets `https://`; plain `http://` is refused (only localhost is allowed, for development).
 
 A minimal relay in the private server repository: paired devices post and fetch

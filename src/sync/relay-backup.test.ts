@@ -64,7 +64,9 @@ describe('BackupAccountClient', () => {
 
   it('keeps login names to what the relay accepts', () => {
     expect(cleanName('  Alex.K ')).toBe('alex.k');
-    expect(cleanName('al')).toBeNull();
+    expect(cleanName('i')).toBe('i');
+    expect(cleanName('a'.repeat(32))).toBe('a'.repeat(32));
+    expect(cleanName('a'.repeat(33))).toBeNull();
     expect(cleanName('alex k')).toBeNull();
   });
 });
