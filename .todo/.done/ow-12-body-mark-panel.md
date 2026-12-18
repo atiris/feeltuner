@@ -43,7 +43,7 @@ new `src/app/BodySpotPanel.svelte`, `src/app/Design.svelte`
 - [x] Checks: `npm run check`, `npx vitest run src/domain src/data src/ai`, `git diff --check`.
 
 ### Step 2 - Verify against the owner's words
-- [ ] Playwright MCP (skill `machine-rules`), `#/design` panel (and `#/body` if ow-13's
+- [x] Playwright MCP (skill `machine-rules`), `#/design` panel (and `#/body` if ow-13's
       wiring is not needed for it), sk, 390x844 then 1440x900, in light standard and dark
       standard: strength reads "Stredne ·
       3/5" at first and changes in words; several sensation pills can be on at once;
@@ -57,3 +57,7 @@ with the reason (wiring into `#/body` is ow-13, the record ow-14).
 
 ## Progress
 - Step 1 done. Decisions: a mark may have empty lists (strength only); fixtures keep a compact `{region, sensations}` form (cleanMarks fills defaults); `BodyPage` keeps `ChoicePanel` (now multiple, strength words) until ow-13 wires `BodySpotPanel`; `BodySpotPanel` is shown in `#/design` (section `bodyspot`); the stack-below-400px rule is not applied yet, to be judged in step 2 at 390.
+- Step 2 done (sk; 390 light + dark, 1440 dark; screenshots in `.playwright-mcp/ow-12/`; checked by hand instead of a subagent). Strength reads "Stredne · 3/5", changes by keyboard to "Silno · 4/5"; several sensation pills on at once; feelings + finder in the right column. At 390 columns are 170 px each, search 170 px, no pill cut, so no stacking below 400 px was needed.
+
+## Done - 2026-12-18
+Model (strength, sensations[], conceptIds[]), `BodySpotPanel` in `#/design`, strength words, new sensations. Left out: wiring into `#/body` (ow-13), the record (ow-14). `npm test` 784 passed, body and design e2e passed.
