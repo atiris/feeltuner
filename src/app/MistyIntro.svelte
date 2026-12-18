@@ -14,7 +14,7 @@
 
   /**
    * Misty on the welcome: he gathers from drops in the feelings' colours in the middle of the screen,
-   * introduces himself, asks the language and, on Continue, glides down to the bottom centre,
+   * introduces himself, asks the language and, on Yes, glides down to the bottom centre,
    * his home. The same glass surface continues in Dock.
    */
   interface Props {

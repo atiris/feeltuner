@@ -115,16 +115,14 @@ void main() {
   float r = length(q);
 
   // Ground under the drop: a soft shadow cast away from the light and a tight contact
-  // shade right at the rim.
-  float rShadow = length(shapeSpace(p + L.xy * 0.16 + vec2(0.0, 0.06)));
-  float shadow = (1.0 - smoothstep(0.7, 1.7, rShadow)) * (0.22 + 0.1 * uLight);
-  float contact = (1.0 - smoothstep(1.0, 1.1, r)) * (0.12 + 0.06 * uLight);
+  // shade right at the rim. Misty is clear water: only a faint, short shadow close to him.
+  float rShadow = length(shapeSpace(p + L.xy * (glassSurface ? 0.04 : 0.16) + vec2(0.0, glassSurface ? 0.03 : 0.06)));
+  float shadow = glassSurface
+    ? (1.0 - smoothstep(0.9, 1.22, rShadow)) * (0.07 + 0.04 * uLight)
+    : (1.0 - smoothstep(0.7, 1.7, rShadow)) * (0.22 + 0.1 * uLight);
+  float contact = glassSurface ? 0.0 : (1.0 - smoothstep(1.0, 1.1, r)) * (0.12 + 0.06 * uLight);
   vec3 ground = back * (1.0 - (shadow + contact) * uVisible);
 
-  if (glassSurface) {
-    shadow *= 0.68;
-    contact = 0.0;
-  }
   if (uGather.x > 0.0) ground = back * (1.0 - shadow);
   float aa = (glassSurface ? 0.7 : 1.3) / radius;
   float mask = 1.0 - smoothstep(1.0 - aa, 1.0 + aa, r);

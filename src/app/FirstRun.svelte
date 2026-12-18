@@ -96,7 +96,7 @@
 
 <div use:portal>
   <div class="firstrun" role="dialog" aria-modal="true" aria-label={t('firstrun.label')} data-step={STEPS[step]}>
-    <button class="btn skip" data-testid="firstrun-skip" onclick={closeFirstRun}>{t('firstrun.skip')}</button>
+    <button type="button" class="skip" data-testid="firstrun-skip" onclick={closeFirstRun}>{t('firstrun.skip')}</button>
 
     <MistyIntro asking={STEPS[step] === 'home'} onhome={() => (step = 1)} />
 
@@ -209,11 +209,27 @@
     font-size: var(--fs-meta);
     color: var(--text-dim);
   }
+  /* A quiet way out (owner, 2026-12-18): dim text with a faint underline, never a pill. */
   .skip {
     position: absolute;
     top: calc(var(--safe-top) + 0.5rem);
     right: calc(var(--safe-right) + 0.5rem);
     z-index: 3;
+    min-height: 44px;
+    padding: 0 0.6rem;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: var(--fs-meta);
+    color: var(--text-dim);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in oklch, currentColor 35%, transparent);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+    cursor: pointer;
+  }
+  .skip:hover {
+    color: var(--text);
   }
   .restores {
     display: flex;

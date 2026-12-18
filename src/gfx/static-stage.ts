@@ -247,12 +247,12 @@ function drawDrop(
   const tint = dropTint(params.tintHue);
   const a = params.tintAmount;
 
-  // Soft shadow away from the top-left light.
+  // Misty is clear water: only a faint, short shadow away from the top-left light.
   ctx.save();
-  ctx.translate(x + r * 0.1, cy + r * 0.18);
+  ctx.translate(x + r * 0.03, cy + r * 0.05);
   ctx.scale(1, ry / rx);
-  const shadow = ctx.createRadialGradient(0, 0, rx * 0.6, 0, 0, rx * 1.5);
-  shadow.addColorStop(0, `rgb(0 0 0 / ${0.22 + 0.1 * ground})`);
+  const shadow = ctx.createRadialGradient(0, 0, rx * 0.9, 0, 0, rx * 1.22);
+  shadow.addColorStop(0, `rgb(0 0 0 / ${0.07 + 0.04 * ground})`);
   shadow.addColorStop(1, 'rgb(0 0 0 / 0)');
   ctx.fillStyle = shadow;
   ctx.fillRect(-rx * 2, -rx * 2, rx * 4, rx * 4);

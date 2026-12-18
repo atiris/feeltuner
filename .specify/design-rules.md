@@ -201,7 +201,9 @@ Each entry: anatomy, states beyond the table, sizes and tokens, when to use it, 
   blur, hover, soap-bubble rim and press wobble. Primary: that pill solid white 0.92,
   ink text 15 px weight 600, min height 48, padding 0 24. Secondary: the clear glass
   pill, the same size and type. Text link: only inside prose, underlined, inherits the
-  colour. An icon-only action is the round bead, never a pill.
+  colour. The one exception is the welcome's Skip (owner, 2026-12-18): a quiet way out,
+  dim text with a faint underline, so it never competes with Misty's question. An
+  icon-only action is the round bead, never a pill.
 - Fill (ow-07): a pill, chip, segment or key carries text and takes `--glass-fill`, the
   fill th-05 measured for text contrast; the bead keeps its approved clear `--bead-fill`
   (`themes.md`). Everything else of the recipe is the same code (`theme.css` `.glass`).
