@@ -25,6 +25,9 @@
   const shape = $derived(dropShape(own));
   /** The outline it slowly wobbles toward, its own too. */
   const sway = $derived(dropShape(own ^ 0x5bd1e995));
+  /** Chosen once per mount, so no two drops move in step: a random start and a period of 0.7-1.3x. */
+  const phase = Math.random() * 8;
+  const period = 0.7 + Math.random() * 0.6;
   const px = $derived(Math.round(size * sizeJitter(own, 0.06)));
 
   const colors = $derived(concepts.map(conceptCss));
@@ -38,7 +41,7 @@
 {/snippet}
 
 {#if motion}
-  <span class="mo mo-{motion}" style:--u={px / 76} style:--delay="{-(Math.abs(own) % 5)}s">{@render dot()}</span>
+  <span class="mo mo-{motion}" style:--u={px / 76} style:--delay="{-phase}s" style:--k={period}>{@render dot()}</span>
 {:else}
   {@render dot()}
 {/if}

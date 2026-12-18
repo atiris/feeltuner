@@ -10,7 +10,6 @@ header (`Depends on:`, `Parallel: yes`, `Touches:`). A plan whose Touches overla
 an earlier open plan waits, so independent plans sit early.
 
 
-- [P2] rq-04-emotion-motion-add.md - drop motion and the add path before the Misty bead menu
 - [P2] rq-05-misty-bead-menu.md - after rq-04 (the plus near Misty is gone); also the footer Games bead menu
 - [P2] rq-06-body-page.md - body page labels and multi-mark
 - [P1] rq-07-profiles-mode-guest-add.md - mode bug and guest privacy warning

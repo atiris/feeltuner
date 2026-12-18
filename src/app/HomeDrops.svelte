@@ -11,7 +11,7 @@
 
   /**
    * The feelings right on home as the drill-down: a tap unfolds a feeling's finer ones, a
-   * second tap (or a tap on Misty) pours the marked one into Misty and saves it, then the
+   * second tap pours the marked one into Misty and saves it, then the
    * optional body and area steps open below. Undo or done brings the basic feelings back.
    */
   interface Props {
@@ -59,16 +59,6 @@
     if (!found) return;
     homeDrill.path = null;
     if (!untrack(() => after)) path = found;
-  });
-
-  // While a feeling is marked and not yet poured, a tap on Misty pours it.
-  $effect(() => {
-    const id = path.at(-1);
-    const from = markedEl;
-    dock.pour = id && from && !after ? () => void pour(id, from) : null;
-    return () => {
-      dock.pour = null;
-    };
   });
 </script>
 

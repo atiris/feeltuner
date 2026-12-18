@@ -14,8 +14,8 @@
   inherits: true;
   initial-value: 0;
 }
-/* Gentle, emotion-specific life of a feeling drop; every cycle is long, the starts staggered.
-   --u scales the moves to the drop (1 at 76 px), --delay offsets the start. */
+/* Gentle, emotion-specific life of a feeling drop; every cycle is long, every drop gets its own start and a period within 30 % of the family base.
+   --u scales the moves to the drop (1 at 76 px), --delay offsets the start, --k scales the period. */
 .mo {
   position: relative;
   display: inline-flex;
@@ -24,29 +24,29 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .mo {
-    animation: mo-breathe 6s ease-in-out var(--delay, 0s) infinite;
+    animation: mo-breathe calc(6s * var(--k, 1)) ease-in-out var(--delay, 0s) infinite;
   }
   .mo-joy {
-    animation: mo-hop 5s ease-in-out var(--delay, 0s) infinite;
+    animation: mo-hop calc(5s * var(--k, 1)) ease-in-out var(--delay, 0s) infinite;
   }
   .mo-sadness {
-    animation: mo-spill 7s ease-in-out var(--delay, 0s) infinite;
+    animation: mo-spill calc(7s * var(--k, 1)) ease-in-out var(--delay, 0s) infinite;
   }
   .mo-disgust {
-    animation: mo-turn 8s ease-in-out var(--delay, 0s) infinite;
+    animation: mo-turn calc(8s * var(--k, 1)) ease-in-out var(--delay, 0s) infinite;
   }
   .mo-anger {
-    animation: mo-brood 4.6s ease-in-out var(--delay, 0s) infinite;
+    animation: mo-brood calc(4.6s * var(--k, 1)) ease-in-out var(--delay, 0s) infinite;
   }
   .mo-calm {
-    animation: mo-deep 8s ease-in-out var(--delay, 0s) infinite;
+    animation: mo-deep calc(8s * var(--k, 1)) ease-in-out var(--delay, 0s) infinite;
   }
   /* In between (and a child's surprise below it): a small quick puff. */
   .mo-in_between {
-    animation: mo-puff 7s ease-out var(--delay, 0s) infinite;
+    animation: mo-puff calc(7s * var(--k, 1)) ease-out var(--delay, 0s) infinite;
   }
   .mo-out_of_sorts {
-    animation: mo-sag 6s ease-in-out var(--delay, 0s) infinite;
+    animation: mo-sag calc(6s * var(--k, 1)) ease-in-out var(--delay, 0s) infinite;
   }
   @keyframes mo-deep {
     50% {
@@ -70,7 +70,7 @@
   }
   /* The specular highlight glances left and right, like eyes. */
   .mo-fear {
-    animation: mo-glance 6s ease-in-out var(--delay, 0s) infinite;
+    animation: mo-glance calc(6s * var(--k, 1)) ease-in-out var(--delay, 0s) infinite;
   }
   @keyframes mo-turn {
     0%, 35%, 100% { --drop-yaw: 0; --drop-sink: 0; }

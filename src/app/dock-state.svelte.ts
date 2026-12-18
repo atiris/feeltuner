@@ -38,9 +38,7 @@ export const dock = $state<{
   mood: Mood | null;
   /** The drop was opened in this browser session; until then it pulses gently. */
   opened: boolean;
-  /** Pours the feeling marked on home; a tap on Misty runs it while one is marked. */
-  pour: (() => void) | null;
-}>({ open: false, quick: false, kids: false, mood: null, opened: openedBefore(), pour: null });
+}>({ open: false, quick: false, kids: false, mood: null, opened: openedBefore() });
 
 export function markOpened(): void {
   if (dock.opened) return;

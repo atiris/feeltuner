@@ -155,9 +155,9 @@ Pocit (`mind`, opens `#/new` with the feeling picker), Telo (`#/body`), Ľudia
 gets Pocit and Telo. The pills stack in one centred column right above the bead row
 (each 48 px tall, the one-glass pill, 8 px apart), rising from Misty with a short
 liquid stagger (opacity only with reduced motion). A tap on a pill opens that record;
-a tap on Misty again, Escape, a tap outside or the back key closes the menu. While a
-feeling is marked in a picker, a tap on Misty pours it instead (as the "pour" bead on
-his shoulder). Why: Misty sliding away on every tap felt like he left; a menu above
+a tap on Misty again, Escape, a tap outside or the back key closes the menu. Misty is
+not a pour button (owner, 2026-12-18): a feeling is added only by tapping the marked
+one. Why: Misty sliding away on every tap felt like he left; a menu above
 him shows every kind of record at once, where the thumb already is.
 
 ## The talk position and the composer

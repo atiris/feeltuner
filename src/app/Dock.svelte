@@ -12,8 +12,7 @@
   import type { Entry } from '../domain/entry';
   import { BEAD, beadPoints, dockPoint, eyeOffset, mouthPath, rubberBand, type Insets } from './dock-math';
   import { stepSpring, type SpringState } from '../gfx/spring';
-  import { composer, composerGeometry, composing, finder, pourMarked, toggleFinder } from './composer-state.svelte';
-  import { pourable } from '../domain/composer';
+  import { composer, composerGeometry, composing, finder, toggleFinder } from './composer-state.svelte';
   import { chooserOf, conceptOfFocus } from './concept-hint.svelte';
   import ConceptCard from './ConceptCard.svelte';
   import GlassBead from './GlassBead.svelte';
@@ -73,8 +72,6 @@
     if (!onHome) finder.mode = null;
   });
 
-  /** Misty asks to be filled while a pourable drop is marked, in the composer or on home. */
-  const fill = $derived(composing() ? pourable(composer.marked) : !composer.open && dock.pour !== null);
   /** A full-screen composer panel covers the talk position: Misty steps out of its way. */
   const covered = $derived(composer.panel === 'body' || composer.panel === 'meaning');
 
@@ -153,15 +150,11 @@
     currentStage()?.release();
   }
 
-  /** A tap pours the feeling marked on home or in the composer, else builds Misty's quick menu. */
+  /** A tap on Misty builds her quick menu on home; in the composer she only watches. */
   function click(): void {
-    if (!composer.open && dock.pour) {
-      dock.pour();
-      navigator.vibrate?.(10);
-    } else if (!composer.open) {
-      closeMenu();
-      dock.quick = !dock.quick;
-    } else if (pourMarked()) navigator.vibrate?.(10);
+    if (composer.open) return;
+    closeMenu();
+    dock.quick = !dock.quick;
   }
 
   /** The menu bead lives in the page header; the drawer is poured from its centre. */
@@ -295,8 +288,7 @@
   <button
     class="drop"
     type="button"
-    aria-label={fill ? t('composer.pour') : t('dock.label')}
-    data-fill={fill}
+    aria-label={t('dock.label')}
     style:visibility={covered ? 'hidden' : undefined}
     class:pulse={!dock.opened}
     class:away={dock.open}
@@ -333,7 +325,6 @@
         <path class="mouth" d={mouthPath(dock.mood?.valence ?? 0.88)} transform="translate(0 2) scale(.8 1)" />
       </svg>
     {/if}
-    {#if fill}<span class="plus" aria-hidden="true">+</span>{/if}
   </button>
 
   {#if dock.open && !composer.open}
@@ -438,24 +429,6 @@
         opacity: 0;
       }
     }
-  }
-  /* "Pour it into me": a glass bead on Misty's right shoulder. */
-  .plus {
-    position: absolute;
-    top: -2px;
-    right: -2px;
-    display: grid;
-    place-items: center;
-    width: 26px;
-    height: 26px;
-    border-radius: 50%;
-    font-size: 20px;
-    font-weight: 600;
-    line-height: 1;
-    color: var(--icon);
-    background: var(--glass-fill);
-    box-shadow: inset 0 0 0 1.5px var(--glass-line);
-    pointer-events: none;
   }
   .face {
     position: relative;

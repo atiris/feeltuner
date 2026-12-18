@@ -58,12 +58,12 @@ test('home drills down to a fine feeling, a second tap pours it and undo removes
   await page.goto('/#/journal');
   await expect(page.getByTestId('journal-empty')).toBeVisible();
 
-  // Down to Emptiness, poured by a tap on Misty, the optional steps skipped: the entry stays.
+  // Down to Emptiness, poured by a second tap on it, the optional steps skipped: the entry stays.
   await page.goto('/#/');
   await mark('sadness');
   await mark('dejection');
   await mark('emptiness');
-  await page.getByRole('button', { name: 'Pour into Misty' }).click();
+  await mark('emptiness');
   await expect(page.getByRole('status')).toContainText('Logged: Emptiness');
   await expect(page.getByRole('dialog', { name: 'New entry' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Skip' }).click();
