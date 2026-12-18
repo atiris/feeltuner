@@ -336,6 +336,7 @@ export async function openDay(key: string): Promise<void> {
       const resting = restingRows(await getAnchorSkips(db, activeId()), dayKeyOf(Date.now()));
       const texts = { anchor: saved?.anchor ?? '', wins: saved?.wins ?? [], gratitude: saved?.gratitude ?? [] };
       Object.assign(composer.day, texts, { resting, sources: cleanSources(saved?.sources), env: cleanEnv(saved?.env) });
+      composer.context.note = saved?.note ?? '';
     }
     // The private sex rating rejoins the plain ones only while the profile is open.
     const sex = featureOn('sex') ? await getDaySex(db, activeId(), key).catch(() => undefined) : undefined;

@@ -163,9 +163,11 @@ describe('talk messages', () => {
       message: { type: 'record', record: 'partner', miss: ['romance'], give: ['words', 'touch'], dir: 'in' },
     });
 
-    const intimate = await sealTalk(a, 'p', toB, { type: 'record', record: 'intimate', desire: 9, activity: 'touch' });
+    const intimate = await sealTalk(a, 'p', toB, { type: 'record', record: 'intimate', desire: 9, activity: 'touch', note: 'never sent' } as never);
     expect(intimate.message).toEqual(expect.not.objectContaining({ desire: expect.anything() }));
-    expect(await receiveTalk(b, 'p', intimate.bytes)).toMatchObject({
+    const got = await receiveTalk(b, 'p', intimate.bytes);
+    expect(JSON.stringify(got)).not.toContain('never sent');
+    expect(got).toMatchObject({
       kind: 'talk',
       message: { type: 'record', record: 'intimate', desire: 5, activity: 'touch', dir: 'in' },
     });

@@ -21,9 +21,31 @@ note of an intimate record is stored and shown exactly like the intimate record 
       Keep the parts that already look right; change only what deviates.
 - [ ] Every kind ends with the same optional note field (shared component, the one the
       feeling record uses). Diary kind = this note field only, nothing else.
-- [ ] Data: a `note?: string` on every record kind that lacks it (alpha: no migration, bump
-      DB version); backup/import round trip carries it (`src/data/backup.ts`); the journal
-      shows the note on every entry type in one list.
+- [x] Data: `note?` on `PartnerEntry` and `IntimateEntry` (`cleanNote` in `domain/entry.ts`);
+      people and day entries fill their existing `note`. Saves take `composer.context.note`
+      (the feeling record's note, one per composer sitting); `openDay` reloads a rated day's
+      note into it. Decisions: the note lives inside the sealed JSON of the private record,
+      so it is encrypted exactly like the record and needs no schema change and no DB
+      bump; the backup carries the sealed box as is. A share never carries text: received
+      intimate records go through `intimateRatings` (no note). Tests: intimate/partner
+      sealed round trip, backup import, talks drop the note.
+      Not yet: no field to type it outside the feeling record (next bullet).
+- [ ] Journal: one list - partner and intimate records and diary pages join the day
+      timeline as rows of their own type (delete and one-item share stay on the private
+      rows, hidden for kid/guest, gone while locked; type filters hide them, text search
+      matches their note), replacing `PrivateRecords`' fold and the separate diary
+      section; the note preview on every row (`preview(note)`). Update
+      `home-and-records.md` ("private list at the top of the journal").
+      Decision for the diary: it stays its text-only sheet (autosave, dictation,
+      `.specify/wellbeing.md`) - it is already "only text"; it joins the one list.
+- [ ] Layout decision for the frame: `.kind-panel` in `Composer.svelte` is the one scroller
+      (`data-own-thumb` + `<ScrollThumb target>`, so no native bar and no gutter at all -
+      stronger than `scrollbar-gutter`), `overflow-x: hidden`; an inner column
+      `max-width: var(--page-w)` at >= 900 px like `main`; the kinds drop their own
+      `max-height/overflow-y/max-width: 26rem` (the nested scrollers were the flicker).
+      Shared `NoteField.svelte` (the body page's textarea, NOTE_MAX) bound to
+      `composer.context.note` at the end of people, partner, intimate and day; BodyPage
+      uses it too.
 - [ ] Checks: `npm run check`, data round-trip vitest, `git diff --check`; review subagent on
       the intimate note path.
 

@@ -516,12 +516,13 @@
     saving = true;
     error = false;
     try {
-      if (peopleKind) await logPeople($state.snapshot(composer.people), entryParts(composer.poured).feelings);
-      else if (composer.kind === 'partner') await logPartner({ ...$state.snapshot(composer.partner), feelings: entryParts(composer.poured).feelings });
-      else if (composer.kind === 'intimate') await logIntimate($state.snapshot(composer.intimate));
+      const note = composer.context.note;
+      if (peopleKind) await logPeople($state.snapshot(composer.people), entryParts(composer.poured).feelings, note);
+      else if (composer.kind === 'partner') await logPartner({ ...$state.snapshot(composer.partner), feelings: entryParts(composer.poured).feelings, note });
+      else if (composer.kind === 'intimate') await logIntimate({ ...$state.snapshot(composer.intimate), note });
       else {
         const { key, ratings, anchor, wins, gratitude, skipped, sources, env } = $state.snapshot(composer.day);
-        await logDay(key, ratings, { anchor, wins, gratitude, skipped }, sources, env);
+        await logDay(key, ratings, { anchor, wins, gratitude, skipped }, sources, env, note);
       }
       closeComposer();
     } catch {

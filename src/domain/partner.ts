@@ -1,4 +1,4 @@
-import { clampIntensity, type Feeling } from './entry';
+import { clampIntensity, cleanNote, type Feeling } from './entry';
 import { RELATIONSHIP_NEEDS, cleanRelationshipNeeds, type RelationshipNeed } from './share';
 
 /** The 1..5 scale of the partner record's atmosphere. */
@@ -17,6 +17,8 @@ export interface PartnerEntry {
   /** The atmosphere between us, 1-5, when given. */
   atmosphere?: number;
   feelings: Feeling[];
+  /** The free note; sealed with the rest of the record, never shared. */
+  note?: string;
 }
 
 export const clampAtmosphere = (v: number): number => Math.min(ATMOSPHERE_MAX, Math.max(ATMOSPHERE_MIN, Math.round(v)));
@@ -28,8 +30,9 @@ export const partnerLogged = (e: Pick<PartnerEntry, 'miss' | 'give'>): boolean =
 export function partnerEntry(
   id: string,
   time: number,
-  log: { miss: readonly unknown[]; give: readonly unknown[]; atmosphere: number | null; feelings: readonly Feeling[] },
+  log: { miss: readonly unknown[]; give: readonly unknown[]; atmosphere: number | null; feelings: readonly Feeling[]; note?: unknown },
 ): PartnerEntry {
+  const note = cleanNote(log.note);
   return {
     id,
     time,
@@ -37,6 +40,7 @@ export function partnerEntry(
     give: cleanRelationshipNeeds(log.give),
     ...(log.atmosphere ? { atmosphere: clampAtmosphere(log.atmosphere) } : {}),
     feelings: log.feelings.map((f) => ({ conceptId: f.conceptId, intensity: clampIntensity(f.intensity) })),
+    ...(note ? { note } : {}),
   };
 }
 
@@ -54,6 +58,7 @@ export function parsePartner(raw: unknown): PartnerEntry | null {
     give: Array.isArray(r.give) ? r.give : [],
     atmosphere: typeof r.atmosphere === 'number' && Number.isFinite(r.atmosphere) ? r.atmosphere : null,
     feelings,
+    note: r.note,
   });
 }
 

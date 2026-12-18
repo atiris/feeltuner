@@ -175,18 +175,19 @@ describe('backup', () => {
     const from = await seeded();
     await setPin(from, OWNER_ID, '1234');
     await unlockProfile(from, OWNER_ID, '1234');
-    await saveIntimate(from, OWNER_ID, intimateEntry('d1', 10, { desire: 3 }));
+    await saveIntimate(from, OWNER_ID, intimateEntry('d1', 10, { desire: 3, note: 'only ours' }));
     dropKey();
     const withDiary = await collectBackup(from, { private: true });
     expect(withDiary.private).toHaveLength(1);
     expect(JSON.stringify(withDiary.private)).not.toContain('"note"');
     expect(plainExport(withDiary)).not.toContain('"d1"');
+    expect(JSON.stringify(withDiary)).not.toContain('only ours');
 
     const to = await fresh();
     await addTestProfile(to, OWNER_ID, 'owner');
     expect(await mergeBackup(to, withDiary)).toMatchObject({ diary: 'imported' });
     expect((await unlockProfile(to, OWNER_ID, '1234')).ok).toBe(true);
-    expect(await listIntimate(to, OWNER_ID)).toHaveLength(1);
+    expect(await listIntimate(to, OWNER_ID)).toEqual([{ id: 'd1', time: 10, desire: 3, note: 'only ours' }]);
     dropKey();
     expect(await mergeBackup(to, withDiary)).toMatchObject({ diary: 'skipped' });
 

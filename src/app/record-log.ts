@@ -8,7 +8,7 @@ import { partnerEntry, type PartnerEntry } from '../domain/partner';
 import { saveRecord, setEntryDeleted } from '../data/entries';
 import { bodyEntryData, type BodyLog } from '../domain/composer';
 import { dayRecord, SEX_AREA, type DayRating } from '../domain/day';
-import { cleanAnchorRows, moodOf, type Entry, type Feeling } from '../domain/entry';
+import { cleanAnchorRows, cleanNote, moodOf, type Entry, type Feeling } from '../domain/entry';
 import { ANCHOR_ROWS, recordSkips, type AnchorRow } from '../domain/anchors';
 import { getAnchorSkips, saveAnchorSkips } from '../data/anchors';
 import { cleanAtmosphere, type PeopleLog } from '../domain/people';
@@ -57,7 +57,7 @@ export async function logBody(log: BodyLog): Promise<Entry> {
  * feelings. With feelings it counts like a mind entry (reward, drop mood), without them the
  * drop stays as it is. Throws when the save fails.
  */
-export async function logPeople(log: PeopleLog, feelings: Feeling[]): Promise<Entry> {
+export async function logPeople(log: PeopleLog, feelings: Feeling[], note = ''): Promise<Entry> {
   const atmosphere = cleanAtmosphere(log.atmosphere);
   const needs = cleanNeeds(log.needs);
   const entry: Entry = {
@@ -69,7 +69,7 @@ export async function logPeople(log: PeopleLog, feelings: Feeling[]): Promise<En
     bodyStates: [],
     body: [],
     tag: '',
-    note: '',
+    note: cleanNote(note),
     shareLevel: 'private',
     ...(log.groupId ? { groupId: log.groupId } : {}),
     ...(log.groupId && log.personId ? { personId: log.personId } : {}),
@@ -106,13 +106,14 @@ export async function logDay(
   rows: { anchor: string; wins: readonly string[]; gratitude: readonly string[]; skipped: readonly AnchorRow[] },
   sources: readonly Source[] = [],
   env: readonly EnvChip[] = [],
+  note = '',
 ): Promise<Entry> {
   const db = await getDb();
   // The sex rating is private: it is stored sealed apart from the plain day record.
   const sex = ratings.find((r) => r.area === SEX_AREA);
   if (sex || featureOn('sex')) await saveDaySex(db, activeId(), day, sex);
   const texts = cleanAnchorRows(rows);
-  const entry = { ...dayRecord(activeId(), day, ratings.filter((r) => r.area !== SEX_AREA), Date.now()), ...texts };
+  const entry = { ...dayRecord(activeId(), day, ratings.filter((r) => r.area !== SEX_AREA), Date.now()), ...texts, note: cleanNote(note) };
   const kept = featureOn('sources') ? cleanSources(sources) : [];
   if (kept.length) entry.sources = kept;
   const chips = featureOn('environment') ? cleanEnv(env) : [];
@@ -142,6 +143,7 @@ export async function logPartner(log: {
   give: readonly unknown[];
   atmosphere: number | null;
   feelings: readonly Feeling[];
+  note?: unknown;
 }): Promise<PartnerEntry> {
   const entry = partnerEntry(crypto.randomUUID(), Date.now(), log);
   await savePartner(await getDb(), activeId(), entry);
@@ -150,7 +152,7 @@ export async function logPartner(log: {
 }
 
 /** Saves an intimate record: private, sealed with the profile key, no reward and no drop mood. */
-export async function logIntimate(log: { desire?: unknown; activity?: unknown; satisfaction?: unknown }): Promise<IntimateEntry> {
+export async function logIntimate(log: { desire?: unknown; activity?: unknown; satisfaction?: unknown; note?: unknown }): Promise<IntimateEntry> {
   const entry = intimateEntry(crypto.randomUUID(), Date.now(), log);
   await saveIntimate(await getDb(), activeId(), entry);
   showToast({ message: t('log.intimate'), undo: undoPrivate(entry.id) });

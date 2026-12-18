@@ -1,3 +1,5 @@
+import { cleanNote } from './entry';
+
 export const RATING_MIN = 1;
 export const RATING_MAX = 5;
 
@@ -13,22 +15,35 @@ export interface IntimateEntry {
   desire?: number;
   activity?: IntimateActivity;
   satisfaction?: number;
+  /** The free note; sealed with the rest of the record, never shared. */
+  note?: string;
 }
+
+/** The ratings of an intimate record, without id, time or note: what a share may carry. */
+export type IntimateRatings = Pick<IntimateEntry, 'desire' | 'activity' | 'satisfaction'>;
 
 export const clampRating = (v: number): number => Math.min(RATING_MAX, Math.max(RATING_MIN, Math.round(v)));
 
 const given = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v > 0;
 
-/** A clean entry: only what was given and valid; a rating of 0 means not given. */
-export function intimateEntry(id: string, time: number, log: { desire?: unknown; activity?: unknown; satisfaction?: unknown }): IntimateEntry {
+/** The valid ratings only; a rating of 0 means not given. Never carries text. */
+export function intimateRatings(log: { desire?: unknown; activity?: unknown; satisfaction?: unknown }): IntimateRatings {
   const activity = INTIMATE_ACTIVITIES.find((a) => a === log.activity);
   return {
-    id,
-    time,
     ...(given(log.desire) ? { desire: clampRating(log.desire) } : {}),
     ...(activity ? { activity } : {}),
     ...(given(log.satisfaction) ? { satisfaction: clampRating(log.satisfaction) } : {}),
   };
+}
+
+/** A clean entry: only what was given and valid, the note trimmed and cut. */
+export function intimateEntry(
+  id: string,
+  time: number,
+  log: { desire?: unknown; activity?: unknown; satisfaction?: unknown; note?: unknown },
+): IntimateEntry {
+  const note = cleanNote(log.note);
+  return { id, time, ...intimateRatings(log), ...(note ? { note } : {}) };
 }
 
 /** What the composer holds of an intimate record; a rating of 0 and no activity are not given. */

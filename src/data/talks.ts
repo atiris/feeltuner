@@ -1,4 +1,4 @@
-import { intimateEntry, type IntimateActivity } from '../domain/intimate';
+import { intimateRatings, type IntimateActivity } from '../domain/intimate';
 import { cleanRelationshipNeeds, type RelationshipNeed } from '../domain/share';
 import { envelopeSender, openFrom, sealFor, unb64url } from '../sync/crypto';
 import type { Db } from './db';
@@ -74,8 +74,7 @@ function readBody(raw: unknown): (TalkBody & { msgId: string; time: number }) | 
     return { ...base, type: 'record', record: 'partner', miss: list(r.miss), give: list(r.give) };
   }
   if (r.type === 'record' && r.record === 'intimate') {
-    const { id: _id, time: _time, ...shared } = intimateEntry('', 0, r);
-    return { ...base, type: 'record', record: 'intimate', ...shared };
+    return { ...base, type: 'record', record: 'intimate', ...intimateRatings(r) };
   }
   if (r.type === 'ask') {
     const topic = typeof r.topic === 'string' ? r.topic.trim().slice(0, TOPIC_MAX) : '';

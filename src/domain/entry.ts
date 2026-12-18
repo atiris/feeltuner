@@ -20,6 +20,9 @@ export function cutText(text: string, max = NOTE_MAX): string {
   return text.slice(0, code >= 0xd800 && code <= 0xdbff ? max - 1 : max);
 }
 
+/** A record's free note from untrusted input: trimmed and cut, '' when there is none. */
+export const cleanNote = (v: unknown): string => (typeof v === 'string' ? cutText(v.trim()) : '');
+
 export interface Feeling {
   conceptId: string;
   /** 1..5 */
