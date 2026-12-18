@@ -15,6 +15,10 @@
   /** How full a mark of this strength (1..5) looks. */
   export const markAmount = (strength: number): number => 0.4 + 0.12 * strength;
 
+  /** Liquid fill in the feeling's hue; `amount` 0..1 sets how full it looks. */
+  export const regionFill = (hue: number, amount = 1): string =>
+    `oklch(0.74 ${(0.06 + 0.08 * amount).toFixed(3)} ${Math.round(hue)} / ${(0.25 + 0.6 * amount).toFixed(2)})`;
+
   const conceptHue = (id: string): number | null => {
     const c = model.concepts.find((k) => k.id === id);
     return c ? conceptColor(model, c).h : null;
@@ -32,7 +36,6 @@
 <script lang="ts">
   import { fade } from 'svelte/transition';
   import { BODY_VIEWS, regionSpots, spotsOf, type BodyView } from '../domain/body-spots';
-  import { regionFill } from './body-figure';
   import { ART, FIGURE_X, OUTLINE, SHAPE_BY_ID, SHOES, SPOT_SHAPES, TROUSERS, VIEW_H, VIEW_W, type SpotShape } from './body-spots-geometry';
 
   /**

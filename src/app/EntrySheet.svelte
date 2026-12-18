@@ -6,7 +6,7 @@
   import NoteCount from './NoteCount.svelte';
   import { searchConcepts } from '../domain/journal';
   import AreaChips from './AreaChips.svelte';
-  import BodyMap from './BodyMap.svelte';
+  import BodyEditor from './BodyEditor.svelte';
   import { dock } from './dock-state.svelte';
   import { dotSize } from './drop-style';
   import DropDot from './DropDot.svelte';
@@ -149,7 +149,7 @@ import { conceptLabel } from './concept-label';
     </fieldset>
     <fieldset>
       <legend>{t('bodymap.after')}</legend>
-      <BodyMap marks={body} {hue} kid={dock.kids} onchange={(m) => (body = m)} />
+      <BodyEditor marks={body} feelings={feelings.map((f) => f.conceptId)} raised kid={dock.kids} onchange={(m) => (body = m)} />
     </fieldset>
     {#if entry.loggedBy && entry.loggedBy !== entry.profileId}
       <p class="by" data-testid="logged-by">{t('entry.loggedBy')}</p>

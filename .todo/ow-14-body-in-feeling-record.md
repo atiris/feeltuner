@@ -15,15 +15,19 @@ Touches: `src/app/BodyAfter.svelte`, `src/app/Composer.svelte` (body step only),
 `src/app/body-figure.ts`, `e2e/composer.spec.ts`, `e2e/journal.spec.ts`
 
 ### Step 1 - One figure everywhere
-- [ ] `BodyAfter` (home after-log "Cítiš to niekde v tele?"), the composer's body step and
+- [x] `BodyAfter` (home after-log "Cítiš to niekde v tele?"), the composer's body step and
       `EntrySheet` (edit an entry's body marks) use `BodyMarker` + `BodySpotPanel` exactly
       as `#/body` does; the logged feeling is pre-picked in the panel's feelings.
       In a sheet the figure scales to the sheet width, both figures always visible.
-- [ ] Kids: the same double figure; the panel shows `KID_SENSATIONS` and core feelings.
-- [ ] Delete `BodyMap.svelte`, the old `BodyFigure.svelte` and `body-figure.ts`; grep that
+- [x] Kids: the same double figure; the panel shows `KID_SENSATIONS` and core feelings.
+- [x] Delete `BodyMap.svelte`, the old `BodyFigure.svelte` and `body-figure.ts`; grep that
       nothing imports them. Strike their lines in design-rules `## Inventory`.
-- [ ] Checks: `npm run check`, `npx vitest run src/app`, `git diff --check`,
+- [x] Checks: `npm run check`, `npx vitest run src/app`, `git diff --check`,
       `npx playwright test e2e/composer.spec.ts e2e/journal.spec.ts e2e/home.spec.ts`.
+      Decisions: new shared `BodyEditor.svelte` (figure + whole chip + `BodySpotPanel`) used by
+      all three; `body-names.ts` holds the spot names shared with `BodyPage`; `regionFill`
+      moved into `BodyMarker`; `hue` props of `AfterLog`/`BodyAfter` dropped (unused).
+      Journal label now lists the pre-picked feeling ("chest tightness, Worry").
 
 ### Step 2 - Verify against the owner's words
 - [ ] Playwright MCP (skill `machine-rules`), sk, 390x844 then 1440x900, in light standard

@@ -4,13 +4,12 @@
   import type { BodyMark } from '../domain/body';
   import type { Entry } from '../domain/entry';
   import { shareOut } from './share-out';
-  import BodyMap from './BodyMap.svelte';
+  import BodyEditor from './BodyEditor.svelte';
   import { t } from './i18n.svelte';
 
   /** The skippable body step after a quick save: each change rewrites the saved entry. */
   interface Props {
     entry: Entry;
-    hue: number;
     kid?: boolean;
     /** Someone else's feeling (a parent logging for a child): the question names them. */
     about?: string;
@@ -18,7 +17,7 @@
     onsaved: (entry: Entry) => void;
     ondone: () => void;
   }
-  let { entry, hue, kid = false, about, onsaved, ondone }: Props = $props();
+  let { entry, kid = false, about, onsaved, ondone }: Props = $props();
 
   let marks = $state<BodyMark[]>([]);
   let error = $state(false);
@@ -42,7 +41,7 @@
 <section class="after" data-testid="body-after">
   <h3>{about ? t('bodymap.after.for').replace('{name}', about) : t('bodymap.after')}</h3>
   {#if error}<p class="error" role="alert">{t('log.error')}</p>{/if}
-  <BodyMap {marks} {hue} {kid} onchange={(m) => void change(m)} />
+  <BodyEditor {marks} feelings={entry.feelings.map((f) => f.conceptId)} {kid} onchange={(m) => void change(m)} />
   <button type="button" class="btn done" class:primary={marks.length > 0} onclick={ondone}>{t(marks.length ? 'bodymap.done' : 'bodymap.skip')}</button>
 </section>
 

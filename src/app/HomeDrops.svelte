@@ -75,7 +75,7 @@
   {#if after}
     <div class="after">
       {#key after.entry.id}
-        <AfterLog entry={after.entry} hue={after.hue} {kid} undo={after.undo} ondone={reset} />
+        <AfterLog entry={after.entry} {kid} undo={after.undo} ondone={reset} />
       {/key}
     </div>
   {/if}

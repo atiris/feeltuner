@@ -1,9 +1,10 @@
 <script lang="ts">
   import { BODY_MARKS_MAX, STRENGTH_MAX, newMark, type BodyMark, type BodyRegion } from '../domain/body';
-  import { spotRegion, spotsOf, spotView } from '../domain/body-spots';
+  import { spotRegion } from '../domain/body-spots';
   import { bodyLogged, emptyBodyLog } from '../domain/composer';
   import { NOTE_MAX, SLEEP_HOURS_MAX } from '../domain/entry';
   import { conceptColor, model } from '../domain/model';
+  import { idName, spotName, WHOLE } from './body-names';
   import BodyMarker, { figureMarks } from './BodyMarker.svelte';
   import ChipGroup from './ChipGroup.svelte';
   import BodySpotPanel from './BodySpotPanel.svelte';
@@ -20,7 +21,6 @@
   const fill = (key: string, vars: Record<string, string | number>): string =>
     Object.entries(vars).reduce((s, [k, v]) => s.replace(`{${k}}`, String(v)), msg(key));
 
-  const WHOLE = 'whole';
   let log = $state(emptyBodyLog());
   /** The place whose panel is open (a spot value or `whole`). */
   let editing = $state('');
@@ -31,15 +31,6 @@
   const keyOf = (m: BodyMark): string => m.spot ?? WHOLE;
   const markAt = (key: string): BodyMark | undefined => log.marks.find((m) => keyOf(m) === key);
   const full = $derived(log.marks.length >= BODY_MARKS_MAX);
-
-  /** A spot value's name: "Stred brucha · spredu". */
-  const spotName = (spot: string): string =>
-    spot === WHOLE
-      ? t('bodypage.whole')
-      : spotsOf(spot)
-          .map((id) => msg(`bodypage.spot.${id.slice(id.indexOf('.') + 1)}`))
-          .join(' + ') + ` · ${msg(`bodypage.view.${spotView(spotsOf(spot)[0] ?? '')}`)}`;
-  const idName = (id: string): string => `${msg(`bodypage.spot.${id.slice(id.indexOf('.') + 1)}`)} · ${msg(`bodypage.view.${spotView(id)}`)}`;
 
   /** "Moderately · 3/5". */
   const strengthText = (n: number): string => `${msg(`bodypage.strength.${n}`)} · ${n}/${STRENGTH_MAX}`;

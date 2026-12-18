@@ -12,13 +12,12 @@
   /** The optional steps after a one-tap log: body marks, life areas, and once someone is paired who sees it. */
   interface Props {
     entry: Entry;
-    hue: number;
     kid: boolean;
     /** Deletes the saved entry: the secondary pill of the "saved" line. */
     undo: () => Promise<void>;
     ondone: () => void;
   }
-  let { entry, hue, kid, undo, ondone }: Props = $props();
+  let { entry, kid, undo, ondone }: Props = $props();
 
   let step = $state<'body' | 'area' | 'share' | 'offer'>('body');
   /** A child's log never gets an article offer. */
@@ -35,7 +34,7 @@
   <button type="button" class="btn" onclick={() => void undo()}>{t('toast.undo')}</button>
 </p>
 {#if step === 'body'}
-  <BodyAfter entry={current} {hue} {kid} onsaved={(e) => (current = e)} ondone={() => (step = 'area')} />
+  <BodyAfter entry={current} {kid} onsaved={(e) => (current = e)} ondone={() => (step = 'area')} />
 {:else if step === 'area'}
   <AreaAfter entry={current} {kid} onsaved={(e) => (current = e)} ondone={() => (news.peers > 0 && !kid ? (step = 'share') : finish())} />
 {:else if step === 'share'}

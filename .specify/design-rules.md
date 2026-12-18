@@ -571,8 +571,8 @@ and drops its own border, background, radius, shadow and hover; the plan strikes
   overrides such as `align-self` remain). Left as rows: the `Help` topic and search-hit
   links and the `ArticlesPage` article links (list rows in a card, like `.row`);
   `Profiles` `.drop.pick` is a feeling-hue drop.
-- ow-11 .. ow-14 (body): `BodyMap` `.sense` (own pill), `.mark` (coloured chip), `.scrim`;
-  `BodyPage` `.chip.whole`.
+- ~~ow-11 .. ow-14 (body): `BodyMap`, `BodyPage` `.chip.whole`~~ done (ow-14): `BodyMap` is deleted;
+  the whole-body chip is in `BodyEditor`.
 - Exceptions, kept with their reason: the feeling drops (`HomeDrops`, `FinderDrops`
   results, `Composer` `.drop`, `QuickMixer` `.drop`, `Profiles` `.drop`, `KidLog` `.face`,
   `Collection` `.day`, `City` `.spot`) are the liquid, not glass (Feeling drop); Misty

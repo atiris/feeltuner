@@ -51,7 +51,7 @@
   import { logEntry, type Logged } from './quick-log';
   import { blendCard } from '../domain/sandbox';
   import WhatNow from './WhatNow.svelte';
-  import BodyMap from './BodyMap.svelte';
+  import BodyEditor from './BodyEditor.svelte';
   import ShareAfter from './ShareAfter.svelte';
   import SearchPanel from './SearchPanel.svelte';
   import { news } from './people-news.svelte';
@@ -237,7 +237,6 @@
       ...(c.note ? [msg('composer.ctx.note')] : []),
     ];
   });
-  const bodyHue = $derived(moodOf(entryParts(composer.poured).feelings)?.hue ?? 200);
 
   /** Sideways shift that keeps the label of a choice at `x` on the screen. */
   function labelShift(x: number): number {
@@ -778,7 +777,7 @@
       {#if whatNow}<WhatNow concepts={pouredConcepts} onclose={() => (whatNow = false)} />{/if}
     {:else if composer.panel === 'body'}
       <div class="panel body" role="group" aria-label={t('composer.body.label')}>
-        <BodyMap marks={composer.context.body} hue={bodyHue} kid={dock.kids} onchange={(m) => (composer.context.body = m)} />
+        <BodyEditor marks={composer.context.body} feelings={entryParts(composer.poured).feelings.map((f) => f.conceptId)} raised kid={dock.kids} onchange={(m) => (composer.context.body = m)} />
         <button type="button" class="btn primary" data-role="panel-done" onclick={closePanel}>{t('composer.body.done')}</button>
       </div>
     {:else if composer.panel === 'note'}

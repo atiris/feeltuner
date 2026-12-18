@@ -76,7 +76,7 @@ import { conceptLabel } from './concept-label';
     {#if error}<p class="error" role="alert">{t('log.error')}</p>{/if}
     {#if after}
       {#if step === 'body'}
-        <BodyAfter entry={after} hue={moodOf(after.feelings)?.hue ?? 0} kid about={child.name} onsaved={(e) => (after = e)} ondone={() => (step = 'area')} />
+        <BodyAfter entry={after} kid about={child.name} onsaved={(e) => (after = e)} ondone={() => (step = 'area')} />
       {:else}
         <AreaAfter entry={after} kid onsaved={(e) => (after = e)} ondone={onclose} />
       {/if}

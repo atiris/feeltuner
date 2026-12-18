@@ -63,8 +63,9 @@ test('the composer unfolds a family, pours a feeling into Misty and saves the en
 
   // Body: a region then a sensation, in the overlay.
   await dialog.locator('[data-drop="context:body"]').click();
-  await dialog.locator('[data-region="chest"]').click();
-  await dialog.locator('[data-sensation="tight"]').click();
+  await dialog.locator('[data-spot="front.chest"]').click();
+  await page.getByTestId('body-spot-panel').getByRole('button', { name: 'tightness', exact: true }).click();
+  await page.getByLabel('Close', { exact: true }).click();
   await dialog.locator('[data-role="panel-done"]').click();
   await expect(chips).toContainText('Body: 1');
 
