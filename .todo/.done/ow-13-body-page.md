@@ -27,7 +27,7 @@ Touches: `src/app/BodyPage.svelte`, `e2e/body.spec.ts`, `src/content/locales/{en
 - [x] Checks: `npm run check`, `git diff --check`, `npx playwright test e2e/body.spec.ts`.
 
 ### Step 2 - Verify against the owner's words
-- [ ] Playwright MCP (skill `machine-rules`), sk, 390x844 then 1440x900, in light standard
+- [x] Playwright MCP (skill `machine-rules`), sk, 390x844 then 1440x900, in light standard
       and dark standard (`.specify/themes.md`), side by side with
       the prototype file: hover regions (1440), tap a region, read the panel with
       `browser_snapshot` (title, two columns, "Stredne · 3/5", pills multi-select, finder
@@ -41,3 +41,7 @@ sentence above left out, with the reason (or "none").
 
 ## Progress
 - Step 1 done. A tap creates the mark (strength 3, empty lists) at once and opens the panel; closing keeps an empty mark (strength only), as ow-12 allows. Row meta is text (sensations, feelings, strength); feelings as drops stay the leading dot. ChoicePanel is gone from the page.
+- Step 2 done (sk; 1440 light: hover, tap, two marks, save; 390 dark panel; screenshots in `.playwright-mcp/ow-13/`; checked by hand, no subagent). Panel: title "Hruď · spredu", two columns, "Stredne · 3/5", pills multi-select, finder right.
+
+## Done - 2026-12-18
+The body page uses `BodyMarker` and `BodySpotPanel`; the old choice panel is gone. Left out: the journal record line still shows only energy, sleep and pain, not the marks (the record is ow-14); the e2e therefore checks the marks on the page, not in the journal. `npm test` 784 passed; e2e body, journal, home passed.

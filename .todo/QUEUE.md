@@ -10,7 +10,6 @@ header (`Depends on:`, `Parallel: yes`, `Touches:`). A plan whose Touches overla
 an earlier open plan waits, so independent plans sit early.
 
 
-- [P1] ow-13-body-page.md - after ow-12: #/body wired to figure and panel
 - [P1] ow-14-body-in-feeling-record.md - after ow-13: same figure in "Cítiš to niekde v tele?", old BodyMap removed
 - [P1] fd-03-drill-home.md - after the buttons and body series: the drill picker is built once on the one glass and the final body figure, home first
 - [P1] fd-04-group-body-whom.md - after fd-03 and ow-14: more feelings during the body question, body and "Voči komu?" once
