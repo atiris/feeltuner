@@ -6,7 +6,7 @@
 :root {
   --bg: #f7f0e2;
   --text: oklch(0.24 0.03 270);
-  --text-dim: oklch(0.42 0.03 270);
+  --text-dim: oklch(0.36 0.03 270);
   --glass-fill: rgb(255 255 255 / 0.45);
   --glass-line: oklch(0.3 0.03 270 / 0.22);
   /* Under a hovering mouse clear glass catches more light; pressed it gives some back. */
@@ -23,7 +23,7 @@
   --sheet-line: oklch(0.3 0.03 270 / 0.18);
   /* A dense surface that covers what is under it: drawer, popover, the composer's panels. */
   --panel-fill: rgb(252 248 240 / 0.9);
-  --card-fill: rgb(255 255 255 / 0.4);
+  --card-fill: rgb(255 255 255 / 0.55);
   --card-line: oklch(0.3 0.03 270 / 0.16);
   --hairline: oklch(0.3 0.03 270 / 0.14);
   --icon: var(--text);

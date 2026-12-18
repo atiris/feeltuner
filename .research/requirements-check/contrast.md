@@ -455,3 +455,33 @@ reward moment) and the Slovak locale.
 | overlay:entry-sheet | 390 | `span.context` "FeelTuner" (text) | 1 | 22.6px | 3.79 | 4.5 | glass header.frame |
 | overlay:entry-sheet | 390 | `span.dash` "–" (text) | 1 | 22.6px | 3.90 | 4.5 | glass header.frame |
 | overlay:entry-sheet | 390 | `h1` "Journal" (text) | 1 | 22.6px | 4.09 | 4.5 | glass header.frame |
+
+## Themes - th-01
+
+2026-12-18, 390x844, same method and views (934 texts), today's WebGL background unchanged
+(th-02 lightens it). `crawl.mjs` takes `--theme light|dark --contrast standard|high` (set through
+`theme-state.svelte.ts`, so it is stored and every navigation keeps it) and prints a summary per
+surface; `FT_BASE` overrides the dev server URL. `split.mjs <tag>` splits the fails off the liquid
+into page header, disabled and other. Rows: `rows-390-<theme>-<contrast>.json`.
+
+Tuned in light standard (only text/glass tokens): `--text-dim` oklch(0.42) -> oklch(0.36 0.03 270)
+(hints on cards were 3.1-4.5), `--card-fill` white 0.40 -> 0.55 (the `.glass-card` fold and row
+hints). Glass fails went 165 -> 122, and every one left is the page header or a disabled control.
+
+| theme | fail / 934 | glass (504) | liquid (316) | dialog (69) | fill (45) | off the liquid: header / disabled / other |
+| --- | --- | --- | --- | --- | --- | --- |
+| before th-01 (near-white text, white glass 0.08; 936 texts) | 829 | - | - | - | - | - |
+| light standard | 190 | 122 (median 8.1) | 68 (median 5.4) | 0 | 0 | 109 / 13 / 0 |
+| light high | 137 | 114 (median 12.7) | 23 (median 6.5) | 0 | 0 | 109 / 5 / 0 |
+| dark standard | 470 | 153 (median 5.4) | 316 (median 2.6) | 0 | 1 | 55 / 9 / 90 |
+| dark high | 376 | 60 (median 9.2) | 316 (median 2.6) | 0 | 0 | 53 / 5 / 2 |
+
+Open fails:
+- Page header (`header.frame`, clear blur, no tint): dark title on today's dark ink and amber
+  bands of the liquid, 1.7-2.8 in light. Text on the liquid: th-02's lighter background, then th-05.
+- Text straight on the liquid: light 68 (standard) / 23 (high); dark all 316, because today's
+  liquid is the light one in every theme until th-02 paints the evening palette.
+- Disabled controls at 0.6 (13 in light standard, primary 2.4-3.5, glass 3.3-4.1): th-05.
+- Dark standard: `--text-dim` oklch(0.86) on dark cards 3.8-4.5 (90 texts, journal meta, me
+  hints); dark high: one `#/design` label 4.28 and the composer "Body signals" pill 2.82. Tuned
+  in th-04 once the dark liquid exists.

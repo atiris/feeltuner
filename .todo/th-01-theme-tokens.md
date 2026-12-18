@@ -59,12 +59,17 @@ components with literal white/ink colours (`grep -rn "255 255 255\|oklch(0\.\|--
   menu, body page) use `--family-l`/`--family-c`. The fallback canvas is plain `--bg` until th-02.
 
 ### Step 2 - Measure the text tokens on today's background [opus]
-- [ ] Extend `.playwright-mcp/contrast/crawl.mjs` with `--theme light|dark` and
+- [x] Extend `.playwright-mcp/contrast/crawl.mjs` with `--theme light|dark` and
       `--contrast standard|high` (applied in the page through
       `await import('/src/app/theme-state.svelte.ts')` before the crawl) and a summary
       per theme. Run light standard at 390: tune only the text/glass tokens until the
       texts on glass pass; texts straight on the liquid wait for th-02's background.
       Append `## Themes - th-01` to `contrast.md` (counts per theme, open fails).
+- Progress (2026-12-18): light standard `--text-dim` 0.42 -> 0.36, `--card-fill` white 0.40 ->
+  0.55 (only these two; the hints on `.glass-card` folds were 3.1-4.5). All four themes crawled
+  (190 / 137 / 470 / 376 fails of 934). Light, both contrasts: nothing fails on glass except the
+  page header (a clear blur band, so text on the liquid: th-02/th-05) and disabled controls
+  (th-05). Dark dim on cards (3.8-4.5) left to th-04 with the dark liquid.
 
 ## Finish
 `npm test`, `npm run e2e` (themes change every view), normal commit. Playwright MCP at
