@@ -183,6 +183,9 @@
     position: relative;
     height: var(--tap);
     touch-action: pan-y;
+    /* A drag must never select text: the next press inside that selection starts a native
+       drag and the browser cancels the pointer, so the slider sticks. */
+    user-select: none;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
   }

@@ -50,8 +50,14 @@ Found (Playwright, mobile context 390x844 with CDP touch, scripts in `.playwrigh
 - [x] Checks: `npm run check`, `npx vitest run src/app`, `git diff --check`,
       `npx playwright test e2e/design.spec.ts e2e/day.spec.ts`.
 
-### Step 2 - Verify against the owner's words
-- [ ] Playwright MCP, 390x844 then 1440x900: for every slider instance, drag from the
+### Step 2 - Verify against the owner's words - done
+Result (`.playwright-mcp/ow-03/verify.js`): 390x844 mouse + touch, 1440x900 mouse; design, body,
+day, people, settings (every slider instance), min and max end, 5 drags each: all 5/5.
+The first run found one more cause (desktop, people Warmth at max: 1/5): after one drag the
+next press began a native drag of a text selection and the browser sent `pointercancel`.
+Fixed with `user-select: none` on `.track`; rerun all 5/5. Sonnet read the 44 end crops: no
+thumb, halo or shadow cut (six body-page crops sat under the footer band, a capture artifact).
+- [x] Playwright MCP, 390x844 then 1440x900: for every slider instance, drag from the
       minimum to the middle and from the maximum to the middle with real mouse and touch
       events, five times each; every drag moves the value. Screenshot the thumb at min
       and max inside each container kind (`.playwright-mcp/ow-03/`); a sonnet subagent
@@ -60,3 +66,8 @@ Found (Playwright, mobile context 390x844 with CDP touch, scripts in `.playwrigh
 ## Finish
 `npm test`, affected e2e, normal commit. `## Done` lists any owner sentence above left out,
 with the reason (or "none").
+
+## Done - 2026-12-18
+Sliders drag from either end (touch-action grip, travel-based tap rule, no text selection),
+the thumb and halo sit inside the track's own box, native ranges replaced by `Scale`.
+Owner sentences left out: none.
