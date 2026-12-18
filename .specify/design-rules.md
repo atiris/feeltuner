@@ -267,7 +267,8 @@ One family, one look for a value on a range (ds-07 builds it). Decided here (202
   scale's name says what it measures, or its hint does ("Teplo" becomes "Vrúcnosť").
 - Track: a 6 px pill groove of white 0.16 without a border; from the start to the value
   it is filled with solid white 0.92, so the value reads as a level poured into the
-  groove. The ends are inset by the thumb's radius, so the thumb never overflows.
+  groove. The ends are inset by the thumb's radius plus the room of its halo and shadow,
+  so neither ever leaves the track and no parent's edge can cut them.
 - Thumb: a 28 px circle of solid white 0.92 with the bead's highlight and a soft shadow
   (0 3px 8px / 0.28). Pressed or dragged: a 6 px halo of white 0.25 (a shadow, no size
   change). Focus: the focus ring around the thumb.
@@ -282,7 +283,10 @@ One family, one look for a value on a range (ds-07 builds it). Decided here (202
 - Ends (owner, 2026-12-18: "keď ťahám slider z úplne ľavej strany tak sa mi niekedy
   zasekne ... gulička je orezaná"): the thumb and its press halo are fully visible at
   the minimum and the maximum in every container (sheet, card, panel), and a drag that
-  starts on the thumb or the groove at either end always moves it.
+  starts on the thumb or the groove at either end always moves it. The thumb's grip (the
+  row's height, as wide) is never taken for a scroll; elsewhere the row lets a vertical
+  swipe scroll. A press is a tap only while it travels less than a few pixels, so a drag
+  that stays on the picked step never clears it.
 - Unset: no fill and no thumb, only the groove and the dots. Clear: a second tap on the
   picked step or the thumb, or Delete; no "x" appears, nothing shifts.
 - Width (ds-19): a track fills its column; it never shrinks to its name. Every record

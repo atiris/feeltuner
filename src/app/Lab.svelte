@@ -5,6 +5,7 @@
   import { TIER_SETTINGS, type TierSetting } from '../gfx/tiers';
   import type { DropParams } from '../gfx/drop-params';
   import { FAMILIES, familyLab, type Family } from '../gfx/color';
+  import Scale from './Scale.svelte';
 
   type NumericParam = keyof DropParams;
   const sliders: { key: NumericParam; label: MessageKey; min: number; max: number; step: number }[] = [
@@ -242,11 +243,7 @@
     <summary>{t('lab.controls')}</summary>
 
     {#each sliders as s (s.key)}
-      <label class="row">
-        <span>{t(s.label)}</span>
-        <input type="range" min={s.min} max={s.max} step={s.step} bind:value={gfx.params[s.key]} />
-        <output>{gfx.params[s.key]}</output>
-      </label>
+      <Scale bind:value={gfx.params[s.key]} label={t(s.label)} min={s.min} max={s.max} step={s.step} optional={false} />
     {/each}
 
     <button type="button" onclick={copyValues}>{copied ? t('lab.copied') : t('lab.copy')}</button>
@@ -318,15 +315,6 @@
     color: var(--text);
     border: 1px solid color-mix(in oklch, var(--text) 15%, transparent);
     border-radius: 0.5rem;
-  }
-  input[type='range'] {
-    width: 100%;
-    accent-color: var(--c-calm);
-  }
-  output {
-    text-align: right;
-    font-variant-numeric: tabular-nums;
-    color: var(--text-dim);
   }
   .actions {
     display: flex;
