@@ -2,12 +2,12 @@ import { confirmEntry, expect, logFeeling, test, type Page } from './fixtures';
 
 const day = (d: number): Date => new Date(2026, 2, d, 10, 0);
 
-/** Pours a feeling of the mixed family (the crossroads) through the composer. */
+/** Pours a feeling under in between (the crossroads) through the composer. */
 async function logSurprise(page: Page): Promise<void> {
   await page.goto('/#/');
   await page.getByRole('button', { name: 'Misty' }).click();
   const dialog = page.getByRole('dialog', { name: 'New entry' });
-  for (const drop of ['section:mixed', 'concept:surprise']) await dialog.locator(`[data-drop="${drop}"]`).click();
+  for (const drop of ['concept:in_between', 'concept:surprise']) await dialog.locator(`[data-drop="${drop}"]`).click();
   await page.getByRole('button', { name: 'Pour into Misty' }).click();
   await confirmEntry(dialog);
 }

@@ -40,3 +40,4 @@ Search before adding; an entry is worked only when it is named.
 - [P3] Menu drawer ignores Escape when focus is outside it - `MenuDrawer.svelte` listens for keydown only on the panel (l.230); a click on the scrim area or page leaves Escape dead
 - [P3] Profile colour swatches announce raw i18n keys - `#/me` hue swatches get aria-labels like `concept.threat.label` instead of the family name (requirements check 2026-12-18)
 - [P2] Theme or contrast picked just before a reload is lost - `src/app/theme-state.svelte.ts`: the boot paints from the localStorage mirror, then the IndexedDB read (write not yet committed) overrides it; `e2e/themes.spec.ts:17` fails on desktop
+- [P3] Profile hue picker labels are raw keys - `src/app/Profiles.svelte:123`: `conceptLabel(f)` gets a colour family (threat, obstacle, loss) with no `concept.<id>.label`, so the aria-label reads `concept.threat.label`

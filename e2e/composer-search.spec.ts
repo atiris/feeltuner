@@ -9,7 +9,7 @@ test('the composer search narrows the drops by filter and by questions', async (
   await page.goto('/');
   await page.getByRole('button', { name: 'Misty' }).click();
   const dialog = page.getByRole('dialog', { name: 'New entry' });
-  await expect(dialog.locator('[data-role="choice"][data-drop^="section:"]')).toHaveCount(10);
+  await expect(dialog.locator('[data-role="choice"][data-drop^="section:"]')).toHaveCount(1);
 
   // Filter: chips replace the ring with the feelings that fit.
   await dialog.locator('[data-role="search"]').click();

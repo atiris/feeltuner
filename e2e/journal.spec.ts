@@ -23,7 +23,7 @@ test('quick log, edit, undo a delete and pin an event', async ({ page }) => {
 
   // The composer: a family, a feeling, pour it into Misty, confirm.
   const dialog = page.getByRole('dialog', { name: 'New entry' });
-  await dialog.locator('[data-drop="section:threat"]').click();
+  await dialog.locator('[data-drop="concept:fear"]').click();
   await dialog.locator('[data-drop="concept:worry"]').click();
   await page.getByRole('button', { name: 'Pour into Misty' }).click();
   await dialog.locator('[data-role="confirm"]').click();

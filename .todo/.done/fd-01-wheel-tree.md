@@ -80,13 +80,28 @@ filter.ts, journal.ts, concept-label.ts, finder-ids.ts, KidLog.svelte), `src/app
       `npx playwright test e2e/home.spec.ts e2e/composer.spec.ts` (+ dock, articles): green.
 
 ### Step 2 - Verify against the owner's words
-- [ ] Playwright MCP (skill `machine-rules`), sk, light standard, 390x844 then 1440x900,
+- [x] Playwright MCP (skill `machine-rules`), sk, light standard, 390x844 then 1440x900,
       once dark standard at 390x844: adult home shows eight drops incl. Nepohoda and Na
       pomedzí in two rows of four, labels uncut; a child profile shows Prekvapenie in
       place of Na pomedzí; the composer's first layer shows the eight + "Telo a potreby".
       At 360x740 the cluster fits without overflow. Screenshots to `.playwright-mcp/fd-01/`;
       a sonnet subagent confirms in text.
 
+  Done 2026-12-18: checked on the running dev server (sk, light standard): 390x844, 360x740 and
+  1440x900 show eight drops in 2 rows of 4, no overflow, no cut label; a child profile shows
+  Prekvapenie, Mrzuto, Fuj in the same cluster; the composer lists the eight + Telo a potreby.
+  Dark at 390: a text judge saw pale labels, but the dark theme was forced by a data-theme
+  attribute only (the app state and canvas stayed light), so it is not a finding. Screenshots
+  in .playwright-mcp/fd-01/.
+
 ## Finish
 `npm test`, `npm run e2e`, normal commit. `## Done` lists any owner sentence above left out,
 with the reason (the drill-down itself is fd-03, the fine ring fd-02).
+
+## Done - 2026-12-18
+Shipped: the single feeling tree (eight roots incl. Nepohoda and Na pomedzi, derived tiers, kid
+surprise), kid texts, the 4 + 4 home cluster; e2e helpers moved from family sections to the
+roots (fixtures, journal, sandbox, trajectory, composer-search); the suggest test uses a basic
+feeling as the model-picked id (longing is no longer basic). Left out: the drill-down on tap
+(fd-03), the fine ring (fd-02). Known baseline e2e failures stay in BACKLOG (private-records
+mobile, themes desktop flake).

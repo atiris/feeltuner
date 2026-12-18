@@ -42,12 +42,12 @@ export async function rateDay(record: Locator, area: string, value: number): Pro
   for (let i = 0; i < value; i++) await slider.press('ArrowRight');
 }
 
-/** The drops from the family ring down to a feeling, for the composer. */
+/** The drops from the basic feelings down to a feeling, for the composer. */
 const FEELING_PATH: Readonly<Record<string, string[]>> = {
-  worry: ['section:threat', 'concept:worry'],
-  calm: ['section:calm', 'concept:calm'],
-  anger: ['section:obstacle', 'concept:anger'],
-  hopelessness: ['section:loss', 'concept:sadness', 'concept:dejection', 'concept:hopelessness'],
+  worry: ['concept:fear', 'concept:worry'],
+  calm: ['concept:calm'],
+  anger: ['concept:anger'],
+  hopelessness: ['concept:sadness', 'concept:dejection', 'concept:hopelessness'],
 };
 
 /** Opens the composer from home and pours one feeling into Misty; the confirm is left to the caller. */
