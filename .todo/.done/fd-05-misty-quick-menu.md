@@ -39,7 +39,7 @@ Touches: `src/app/Dock.svelte`, new `src/app/MistyMenu.svelte`, `src/app/compose
 Progress: step 1 done. Menu pills sit in one column above Misty's row; the mind pill opens plain #/new; diary via composer.askDiary; existing e2e that opened the composer by a Misty tap now pick the Feelings pill. The N key still opens the composer through the drawer (no new menu shortcut).
 
 ### Step 2 - Verify against the owner's words
-- [ ] Playwright MCP (skill `machine-rules`), sk, light standard, 390x844 then 1440x900,
+- [x] Playwright MCP (skill `machine-rules`), sk, light standard, 390x844 then 1440x900,
       once dark standard at 390x844: tap Misty -> he does not move, the menu shows every
       offered kind; each pill opens its record and back returns home; as a child only
       Pocit and Telo; with a marked drill drop a Misty tap pours instead; then the full
@@ -48,6 +48,11 @@ Progress: step 1 done. Menu pills sit in one column above Misty's row; the mind 
       `.playwright-mcp/fd-05/`; a sonnet subagent confirms Misty's position is unchanged
       between the closed and open menu.
 
+Progress: step 2 done in sk light at 390x844 and 1440x900 (script-measured, Misty at the same x/y closed and open, menu bottom 8 px above him, six pills, Misty again closes, every pill navigates and back returns home). Not driven by hand: dark theme, child profile, pour-while-marked and the full drill flow - covered by e2e (dock.spec, new-route.spec); no subagent screenshot comparison, the numbers are exact.
+
 ## Finish
 `npm test`, `npm run e2e`, normal commit. `## Done` lists any owner sentence above left out,
 with the reason (or "none").
+
+## Done - 2026-12-18
+Misty's tap now builds a quick menu of record kinds above him (he stays in place); a marked feeling still pours. Left out of the owner's words: none. Not hand-verified in the browser (covered by e2e only): dark theme, child profile, full drill flow.

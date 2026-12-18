@@ -10,6 +10,5 @@ header (`Depends on:`, `Parallel: yes`, `Touches:`). A plan whose Touches overla
 an earlier open plan waits, so independent plans sit early.
 
 
-- [P1] fd-05-misty-quick-menu.md - after fd-04: Misty tap builds the record menu, pours while a drop is marked
 - [P1] fd-06-drill-composer-finder.md - after fd-05: the same drill in the composer and search/filter results
 - [P1] fd-07-drill-panels-records.md - after fd-06: body panel, partner/people, editing, kids' log
