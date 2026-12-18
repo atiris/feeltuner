@@ -46,8 +46,7 @@
       <button
         type="button"
         class="chip"
-        class:plus={sign === '+'}
-        class:minus={sign === '-'}
+        aria-pressed={!!sign}
         data-source={tag}
         data-sign={sign ?? ''}
         aria-label={`${sourceLabel(tag, dock.kids)}: ${t(sign === '+' ? 'source.sign.plus' : sign === '-' ? 'source.sign.minus' : 'source.sign.off')}`}
@@ -69,14 +68,14 @@
           onblur={() => void addOwn()}
         />
       {:else}
-        <button type="button" class="chip soft" data-role="source-own-add" onclick={() => (adding = true)}>{t('source.own.add')}</button>
+        <button type="button" class="chip" data-role="source-own-add" onclick={() => (adding = true)}>{t('source.own.add')}</button>
       {/if}
     {/if}
   </div>
   {#if own.length}
     <div class="row own" data-role="source-own-list">
       {#each own as name (name)}
-        <button type="button" class="chip soft small" aria-label={`${t('source.own.remove')}: ${name}`} onclick={() => void removeOwn(name)}>
+        <button type="button" class="chip" aria-label={`${t('source.own.remove')}: ${name}`} onclick={() => void removeOwn(name)}>
           {name} ×
         </button>
       {/each}
@@ -99,23 +98,5 @@
     display: flex;
     flex-wrap: wrap;
     gap: 0.4rem;
-  }
-  .chip.plus,
-  .chip.minus {
-    color: var(--drop-ink);
-    background: var(--text);
-    border-color: transparent;
-  }
-  .chip.soft {
-    border-style: dashed;
-  }
-  .chip.small {
-    min-height: 2rem;
-    padding: 0 0.6rem;
-    color: var(--text-dim);
-  }
-  button:focus-visible {
-    outline: 2px solid var(--text);
-    outline-offset: 2px;
   }
 </style>

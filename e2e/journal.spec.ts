@@ -43,7 +43,7 @@ test('quick log, edit, undo a delete and pin an event', async ({ page }) => {
   await page.locator('.row[data-entry]').first().click();
   await expect(page.locator('[data-area="work"]')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByLabel('When')).toHaveValue(earlier.toISOString().slice(0, 16));
-  await page.getByRole('button', { name: 'Close' }).click();
+  await page.getByRole('dialog', { name: 'Entry' }).getByRole('button', { name: 'Close' }).click();
 
   // Delete and undo.
   await page.locator('.row[data-entry]').first().click();

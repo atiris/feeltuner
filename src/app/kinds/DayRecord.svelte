@@ -154,7 +154,7 @@
           {t(rating ? 'day.area.next' : 'day.row.skip')}
         </button>
       {:else}
-        <button type="button" class="closed" data-role="day-open" onclick={() => (opened = area)}>
+        <button type="button" class="btn closed" data-role="day-open" onclick={() => (opened = area)}>
           <span class="name">{msg(`day.area.${area}`)}</span>
           <span class="digit">{rating ? rating.value : '-'}</span>
         </button>
@@ -303,13 +303,6 @@
     align-items: center;
     justify-content: space-between;
     width: 100%;
-    min-height: 48px;
-    padding: 0;
-    border: 0;
-    background: none;
-    font: inherit;
-    color: var(--text);
-    cursor: pointer;
   }
   .closed .name {
     font-weight: 600;

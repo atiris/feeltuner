@@ -79,7 +79,7 @@
     {#if showMore}
       {#each picker.more as id (id)}{@render chip(id)}{/each}
     {:else}
-      <button type="button" class="chip soft" aria-expanded="false" onclick={() => (showMore = true)}>{t('area.more')}</button>
+      <button type="button" class="chip" aria-expanded="false" onclick={() => (showMore = true)}>{t('area.more')}</button>
     {/if}
   {/if}
   {#each picker.special as id (id)}{@render chip(id)}{/each}
@@ -102,9 +102,6 @@
     display: flex;
     flex-wrap: wrap;
     gap: 0.4rem;
-  }
-  .chip.soft {
-    border-style: dashed;
   }
   .other {
     flex: 1 1 100%;

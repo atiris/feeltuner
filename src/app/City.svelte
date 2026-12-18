@@ -297,7 +297,7 @@
         {/if}
       {:else}
         <span class="note">{t(dock.kids ? 'city.kid.empty' : 'city.empty')}</span>
-        <button type="button" class="chip cta" onclick={openComposer}>{t('city.empty.cta')}</button>
+        <button type="button" class="chip" onclick={openComposer}>{t('city.empty.cta')}</button>
       {/if}
     </div>
 
@@ -418,10 +418,6 @@
     align-items: flex-start;
     gap: 0.5rem;
     min-height: 2.8rem;
-  }
-  .cta {
-    display: inline-flex;
-    align-items: center;
   }
   .now {
     font-size: var(--fs-1);

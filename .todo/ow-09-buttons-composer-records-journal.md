@@ -21,12 +21,12 @@ Touches: `Composer`, `kinds/*`, `SourceChips`, `AreaChips`, `NeedChips`, `QuickM
 `Jar`, `DayDrop` (all `src/app/`), `.specify/design-rules.md`
 
 ### Step 1 - Migrate
-- [ ] Every Inventory line marked ow-09 and every button in the files above: to the shared
+- [x] Every Inventory line marked ow-09 and every button in the files above: to the shared
       control (`SourceChips` `.small`/`.minus`, `JournalEntries` `.remove`, `EntrySheet`
       `.x`, composer kind and action beads, step tabs on `.seg`, ...). Feeling drops and
       pools stay drops.
-- [ ] Strike each done line in the Inventory; a control left as is gets its reason there.
-- [ ] Checks: `npm run check`, `git diff --check`, `npx playwright test e2e/composer.spec.ts
+- [x] Strike each done line in the Inventory; a control left as is gets its reason there.
+- [x] Checks: `npm run check`, `git diff --check`, `npx playwright test e2e/composer.spec.ts
       e2e/journal.spec.ts e2e/day.spec.ts e2e/people-record.spec.ts e2e/city.spec.ts`.
 
 ### Step 2 - Verify against the owner's words

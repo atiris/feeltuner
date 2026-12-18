@@ -553,11 +553,16 @@ and drops its own border, background, radius, shadow and hover; the plan strikes
   `.choice`, `.confirm`; `PinPad` `.key` (-> `.glass.key`, 64 px); `ArticleOffer` read
   and `.later` (unstyled buttons); `RewardMoment` `.moment` (the toast itself is a tap
   target: its action becomes a pill)~~ done (ow-08); `FirstRun` `.confirm` was already the bead, `RewardMoment` keeps its tap-to-dismiss surface and gains a small close bead instead of a pill (the message has no action).
-- ow-09 (composer, records, journal): `SourceChips` `.plus`/`.minus` and `.small`
+- ~~ow-09 (composer, records, journal): `SourceChips` `.plus`/`.minus` and `.small`
   (chip fill and size overridden); `kinds/DayRecord` `.closed` (a fold-like row button);
   `kinds/PartnerRecord`, `kinds/PeopleRecord` tabs (check they sit on `.seg`);
   `JournalEntries` `.open` and `.remove`; `AnchorShelf` open (unstyled button);
-  `WhatNow` tabs; `Stats` range (on `.seg`, check overrides); `City` `.cta`.
+  `WhatNow` tabs; `Stats` range (on `.seg`, check overrides); `City` `.cta`.~~ done
+  (ow-09): `SourceChips` signs are `aria-pressed` chips (the `+`/`-` stays in the text),
+  the dashed `.soft` and `.small` looks are gone (also `AreaChips`); `DayRecord` `.closed`
+  is a `.btn`; `City` `.cta` lost its override; the tabs and `Stats` range were already
+  on `.seg`, `JournalEntries` `.remove` already a `GlassBead`. Left as rows: `AnchorShelf`
+  open and `JournalEntries` `.open` (the body of a list row, like `.row`).
 - ow-10 (settings, profile, people, pages): `HelpLink` `.help` (must be the small bead);
   `Help` `.more` and topic links; `ArticlesPage` article links; `QuestionGame` tabs;
   `LookSettings` (on `.seg`, check); `Collection` `.btn` link; `ParkThoughts` actions;
