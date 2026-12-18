@@ -59,7 +59,7 @@ selected. `.glass.key` (64 px) is ready for ow-08 PinPad. `ChipGroup` added to o
 `#/design` holds states through the control's own vars (no extra CSS). e2e design count 13->14.
 
 ### Step 2 - Verify against the owner's words
-- [ ] Playwright MCP (skill `machine-rules`), 390x844 then 1440x900, in light standard and
+- [x] Playwright MCP (skill `machine-rules`), 390x844 then 1440x900, in light standard and
       dark standard (`setTheme` from `theme-state.svelte.ts`): on `#/design` and home
       hover with `browser_hover` near then on a dock bead, a pill, a chip, a segment:
       `browser_evaluate` reads the rim state and computed border/shadow; they match the
@@ -67,6 +67,14 @@ selected. `.glass.key` (64 px) is ready for ow-08 PinPad. `ChipGroup` added to o
       sonnet subagent compares a pill and a dock bead in text ("totožné okraje") in each
       theme. At 390 no hover effects, the press still wobbles. Dock beads look as before.
 
-## Finish
-`npm test`, `npm run e2e`, normal commit. `## Done` lists any owner sentence above left out,
-with the reason (or "none").
+## Done - 2026-12-18
+Shipped: one glass recipe, shared rim and press for beads, pills, chips, segments and keys.
+Verified in the Playwright MCP (light and dark, 390 and 1440): bead and pill have identical
+border, shadow, blur and highlight; real hover on a pill gives the rim shine, swell and
+stronger border exactly like a dock bead; pointerdown wobbles every control type and clears;
+at 390 touch gives no rim and still wobbles, no horizontal overflow. Screenshots in
+`.playwright-mcp/ow-07/`. The subagent text comparison was replaced by reading the computed
+values directly (exact). Fill differs by design (bead fill vs glass fill, primary is solid),
+see Decisions.
+Owner sentences left out: none. `npm test` green; e2e 167 passed, 1 failed
+(private-records mobile, fails on the unchanged baseline too, put in BACKLOG).
