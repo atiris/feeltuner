@@ -4,6 +4,7 @@ import type { Entry, KeyEvent } from './entry';
 import type { ShareLevel } from './share';
 import type { ValueId } from './compass';
 import type { DesiredState } from './desired';
+import type { Grown } from './growth';
 import { cutText } from './entry';
 
 /** One adult owns the device; children and a guest borrow it. */
@@ -97,8 +98,17 @@ export interface Profile {
   needLines?: Partial<Record<NeedCircle, string[]>>;
   /** The state support helps toward from the person's own history (`ownPaths`); none when unset. */
   desired?: DesiredState;
+  /** When an owner entered kid mode; a child is in it from `createdAt` (`kidSinceOf`). */
+  kidSince?: number;
+  /** Requests for finer words per concept in kid mode (`askFiner` in `growth.ts`). */
+  finer?: Record<string, number>;
+  /** Concepts whose finer words kid mode shows freely, or every level. */
+  grown?: Grown;
   createdAt: number;
 }
+
+/** Since when a profile's records count toward its vocabulary growth. */
+export const kidSinceOf = (p: Pick<Profile, 'kidSince' | 'createdAt'>): number => p.kidSince ?? p.createdAt;
 
 /** The first profile keeps the id entries had before profiles existed. */
 export const OWNER_ID = 'default';

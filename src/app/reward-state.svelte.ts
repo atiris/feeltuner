@@ -4,7 +4,7 @@ import { listEntries, saveEntry } from '../data/entries';
 import type { Entry, Mood } from '../domain/entry';
 import { isKidMode } from '../domain/profile';
 import { earned, rewards, type BlendFind, type DayReward } from '../domain/rewards';
-import { roster } from './profile-state.svelte';
+import { countFinerPicks, roster } from './profile-state.svelte';
 import { session } from './session.svelte';
 
 /** What one save earned, shown as a short liquid moment. */
@@ -35,6 +35,7 @@ export function dismissReward(): void {
 export async function saveRewarded(db: Db, entry: Entry, mood: Mood): Promise<void> {
   const list = await listEntries(db, entry.profileId).catch(() => null);
   await saveEntry(db, entry, mood);
+  await countFinerPicks(entry);
   if (entry.shareLevel !== 'private') void shareOut({ talk: entry.talk === true });
   if (!list) return;
   const got = earned(rewards(list), rewards([...list, entry]));

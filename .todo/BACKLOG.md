@@ -46,3 +46,4 @@ Search before adding; an entry is worked only when it is named.
 - [P2] Relay backup e2e fails — e2e/relay.spec.ts:246 never shows relay-backup-as after submit (login name backup against ../feeltuner-server); not caused by the finder
 - [P3] Compass and "needs now" status stay readable at rest - they live in `settings` (`compassKey`, `statusKey`); move them into a sealed store like the records (rq-13 left them out)
 - [P2] relay e2e 'a wiped phone restores it on first run' fails before the wipe - e2e/relay.spec.ts:260: relay-backup-as never shows misty.pond after the login (fails also on a clean tree, 2026-12-18)
+- [P3] Me names the vocabulary differently from the welcome - `src/app/Me.svelte` mode chips say Adult/Child (Dospelák/Dieťa) while the welcome and `.specify/emotion-model.md` Growth say simple/complex emotions

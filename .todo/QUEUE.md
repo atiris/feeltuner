@@ -10,4 +10,3 @@ header (`Depends on:`, `Parallel: yes`, `Touches:`). A plan whose Touches overla
 an earlier open plan waits, so independent plans sit early.
 
 
-- [P2] vocabulary-growth.md - after household-2: simple vocabulary grows finer on request

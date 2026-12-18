@@ -5,8 +5,9 @@
   import { gfx } from './stage.svelte';
   import { t, type MessageKey } from './i18n.svelte';
   import GlassBead from './GlassBead.svelte';
+  import { vocab } from './profile-state.svelte';
 
-  /** Status of the optional local AI download. */
+  /** Status of the optional local AI download, and the grown vocabulary. */
   const SHOW_MS = 9000;
 
   onMount(() => void initAi());
@@ -14,6 +15,7 @@
   const text = $derived.by((): MessageKey | null => {
     if (firstRun.open) return null;
     if (ai.notice) return ai.notice === 'error' ? 'firstrun.ai.notice.error' : 'firstrun.ai.notice.ready';
+    if (vocab.notice) return 'growth.notice';
     return null;
   });
 
@@ -24,7 +26,8 @@
   });
 
   function close(): void {
-    ai.notice = null;
+    if (ai.notice) ai.notice = null;
+    else vocab.notice = false;
   }
 </script>
 

@@ -1,5 +1,7 @@
 import { getDb } from '../data/db';
-import { latestMood } from '../data/entries';
+import { latestMood, listEntries } from '../data/entries';
+import type { Entry } from '../domain/entry';
+import { askFiner, finerAsked, type Growth } from '../domain/growth';
 import * as store from '../data/profiles';
 import { cleanValues, type ValueId } from '../domain/compass';
 import { LOAD_AREAS, dayAreasOf, type DayArea } from '../domain/day';
@@ -10,6 +12,7 @@ import {
   hasFeature,
   cleanNeedLines,
   isKidMode,
+  kidSinceOf,
   nameTaken,
   switchNeedsOwnerPin,
   type ChildWriter,
@@ -79,9 +82,37 @@ async function patchActive(patch: Partial<Profile>): Promise<void> {
 }
 
 export const chooseKids = (kids: boolean): Promise<void> => {
+  const entering = kids && !isKidMode(session.profile);
   dock.kids = kids;
-  return patchActive({ level: kids ? 'core' : 'full' });
+  return patchActive({ level: kids ? 'core' : 'full', ...(entering ? { kidSince: Date.now() } : {}) });
 };
+
+/** The once-only Misty notice that every level of the vocabulary has grown. */
+export const vocab = $state({ notice: false });
+
+/**
+ * Counts the finer feelings a just-saved entry of the active kid-mode profile records
+ * (`finerAsked`, `askFiner` in `growth.ts`), against the feelings it recorded since it
+ * entered kid mode.
+ */
+export async function countFinerPicks(entry: Entry): Promise<void> {
+  const profile = session.profile;
+  const asked = finerAsked(entry.feelings.map((f) => f.conceptId));
+  if (entry.profileId !== profile.id || !isKidMode(profile) || !asked.length) return;
+  let recorded = 0;
+  try {
+    const entries = await listEntries(await getDb(), profile.id, { from: kidSinceOf(profile) });
+    recorded = entries.reduce((n, e) => n + e.feelings.length, 0);
+  } catch {
+    // Not stored: the requests alone count.
+  }
+  // A switch meanwhile never carries the request to another profile.
+  if (session.profile.id !== profile.id) return;
+  const before = session.profile.grown ?? [];
+  const next = asked.reduce<Growth>((g, id) => askFiner(g, id, recorded), { finer: session.profile.finer ?? {}, grown: before });
+  if (next.grown === 'all' && before !== 'all') vocab.notice = true;
+  await patchActive(next);
+}
 
 export const chooseHue = (hue: number): Promise<void> => patchActive({ hue });
 

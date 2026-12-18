@@ -78,6 +78,20 @@ close feelings for a quick correction when the first pick is almost right.
   feeling has a kid text (`kidLabel` where the adult word is too hard). The fine
   level follows the outer ring of the feelings wheel (Coverage base), extended where
   our families go further, written natively in Slovak.
+- **Growth** (owner, 2026-12-18). The simple vocabulary grows with the person. In kid
+  mode (a child profile, or an owner who chose simple emotions) a feeling whose finer
+  words the level hides carries a quiet chip "Finer" / "Jemnejšie" next to it in the
+  drill-down; a tap shows its children this time. Only a finer feeling the person
+  actually records counts, as one request for the feeling above it (owner,
+  2026-12-18: what matters is picking a finer feeling, not just looking at them).
+  The third request on a feeling grows it together with its siblings: from then
+  on they open their children without the chip. When the requests reach 30 % of the
+  feelings the profile recorded since it entered kid mode (at least 10 of them), every
+  level grows, and Misty says so once ("Your vocabulary has grown." / "Tvoj slovník
+  narástol."). The level stays the depth limit for everything else; growth never opens
+  an adult feature. Switching to complex emotions clears nothing, and going back to
+  simple keeps what has grown. Why: the person asks for precise words where they need
+  them, and the app learns where to offer them without a setting.
 - **The eight basic feelings**: joy, calm, in between, out of sorts / sadness, fear,
   anger, disgust (sk Radosť, Pokoj, Na pomedzí, Nepohoda / Smútok, Strach, Hnev,
   Znechutenie). They cover every core of the feelings wheel (happy, sad, disgusted,

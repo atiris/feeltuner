@@ -2,7 +2,10 @@
   import { onMount, tick, untrack } from 'svelte';
   import { backOut } from 'svelte/easing';
   import { markedOf, shown, tap, up } from '../domain/drill';
+  import { hasFiner, type Grown } from '../domain/growth';
   import type { Audience } from '../domain/model';
+  import { isKidMode } from '../domain/profile';
+  import { session } from './session.svelte';
   import { REDUCED_MOTION } from '../gfx/tiers';
   import { conceptLabel } from './concept-label';
   import DropDot from './DropDot.svelte';
@@ -36,9 +39,29 @@
   const big = $derived(size === 'panel' ? 56 : viewport < 380 ? 68 : 76);
   const small = $derived(size === 'panel' ? 48 : 56);
 
+  /** Kid mode of the active profile: its vocabulary grows (`growth.ts`). */
+  const growing = $derived(aud === 'kid' && isKidMode(session.profile));
+  /** Feelings whose finer words were asked for in this visit: shown this time only. */
+  let revealed = $state<string[]>([]);
+  $effect(() => {
+    if (!path.length) revealed = [];
+  });
+  const grown = $derived.by((): Grown => {
+    if (!growing) return [];
+    const own = session.profile.grown ?? [];
+    return own === 'all' ? 'all' : [...own, ...revealed];
+  });
+
   const drill = $derived({ path });
   const marked = $derived(markedOf(drill));
-  const drops = $derived(shown(drill, aud));
+  const drops = $derived(shown(drill, aud, grown));
+  const finer = $derived(growing && marked !== null && hasFiner(marked, aud, grown));
+
+  /** Finer words below a feeling, shown this time; a finer feeling recorded from them counts (`countFinerPicks`). */
+  function showFiner(id: string): void {
+    revealed = [...revealed, id];
+    markedButton?.focus({ preventScroll: true });
+  }
   const kid = $derived(aud === 'kid');
 
   let markedButton = $state<HTMLButtonElement | null>(null);
@@ -53,7 +76,7 @@
 
   async function press(id: string, e: MouseEvent & { currentTarget: Element }): Promise<void> {
     if (locked) return;
-    const out = tap(drill, id, aud);
+    const out = tap(drill, id, aud, grown);
     if (out.pour !== null) {
       onpour(out.pour, e.currentTarget);
       return;
@@ -158,6 +181,9 @@
         <span class="name">{conceptLabel(marked, kid)}</span>
       </button>
       {#if !locked}<p class="hint">{t('drill.hint')}</p>{/if}
+      {#if finer && !locked}
+        <button type="button" class="chip finer" data-testid="drill-finer" onclick={() => showFiner(marked)}>{t('drill.finer')}</button>
+      {/if}
     </div>
   {/if}
   {#if drops.length}
@@ -197,6 +223,13 @@
     display: flex;
     flex-direction: column;
     align-items: center;
+  }
+  /* Finer words: a quiet chip under the hint, its hit area 48 px high. */
+  .finer {
+    --cap: 48px;
+    min-height: 48px;
+    margin-top: 0.4rem;
+    color: var(--text-dim);
   }
   .hint {
     margin: 0;

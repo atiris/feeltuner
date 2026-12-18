@@ -4,6 +4,7 @@ import { cleanRatings, dayEntryId, isDayArea, isDayKey } from '../domain/day';
 import { cleanAnchorRows, cleanBodyLog, cutText, isComplete, isEntryKind, type Entry, type Feeling, type KeyEvent } from '../domain/entry';
 import { cleanAtmosphere, cleanGroup, cleanPerson, type OwnGroup, type Person } from '../domain/people';
 import { FEATURES, GUEST_ID, OPT_IN_FEATURES, OWNER_ID, cleanNeedLines, isLockMinutes, type Feature, type Profile } from '../domain/profile';
+import { cleanGrowth } from '../domain/growth';
 import { cleanOwnTags, cleanSources } from '../domain/sources';
 import { cleanQuestionSwitches } from '../domain/questions';
 import { cleanNeeds, isShareLevel, type NeedsStatus } from '../domain/share';
@@ -268,8 +269,16 @@ function cleanProfile(raw: unknown): Profile | null {
     ...(isCompassDay(raw.compassDay) ? { compassDay: raw.compassDay } : {}),
     ...(cleanOwnTags(raw.ownTags).length ? { ownTags: cleanOwnTags(raw.ownTags) } : {}),
     ...(Object.keys(cleanNeedLines(raw.needLines)).length ? { needLines: cleanNeedLines(raw.needLines) } : {}),
+    ...(num(raw.kidSince) ? { kidSince: raw.kidSince } : {}),
+    ...growthOf(raw.finer, raw.grown),
     createdAt: raw.createdAt,
   };
+}
+
+/** A profile's stored vocabulary growth, only the parts it has. */
+function growthOf(finer: unknown, grown: unknown): Pick<Profile, 'finer' | 'grown'> {
+  const g = cleanGrowth(finer, grown);
+  return { ...(Object.keys(g.finer).length ? { finer: g.finer } : {}), ...(g.grown.length ? { grown: g.grown } : {}) };
 }
 
 function cleanEntry(raw: unknown): Entry | null {

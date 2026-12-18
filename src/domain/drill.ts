@@ -1,4 +1,5 @@
-import { ancestorsOf, basicIds, drillChildren, model as defaultModel, type Audience, type Model } from './model';
+import { growChildren, type Grown } from './growth';
+import { ancestorsOf, basicIds, model as defaultModel, type Audience, type Model } from './model';
 
 /**
  * The drill-down picker (`.specify/home-and-records.md`, Drill-down): a tap on a feeling
@@ -15,10 +16,10 @@ export const DRILL_ROOT: DrillState = { path: [] };
 /** The marked feeling, null on the basic feelings. */
 export const markedOf = (state: DrillState): string | null => state.path.at(-1) ?? null;
 
-/** The drops a tap can mark: the basic feelings, else the marked feeling's children. */
-export function shown(state: DrillState, aud: Audience, m: Model = defaultModel): string[] {
+/** The drops a tap can mark: the basic feelings, else the marked feeling's children, `grown` ones included. */
+export function shown(state: DrillState, aud: Audience, grown: Grown = [], m: Model = defaultModel): string[] {
   const marked = markedOf(state);
-  return marked === null ? basicIds(aud, m) : drillChildren(marked, aud, m);
+  return marked === null ? basicIds(aud, m) : growChildren(marked, aud, grown, m);
 }
 
 /**
@@ -26,11 +27,11 @@ export function shown(state: DrillState, aud: Audience, m: Model = defaultModel)
  * comes next), on a crumb of the path it goes back there, on a shown drop it marks it.
  * Anything else changes nothing.
  */
-export function tap(state: DrillState, id: string, aud: Audience, m: Model = defaultModel): { state: DrillState; pour: string | null } {
+export function tap(state: DrillState, id: string, aud: Audience, grown: Grown = [], m: Model = defaultModel): { state: DrillState; pour: string | null } {
   if (markedOf(state) === id) return { state, pour: id };
   const at = state.path.indexOf(id);
   if (at >= 0) return { state: { path: state.path.slice(0, at + 1) }, pour: null };
-  if (shown(state, aud, m).includes(id)) return { state: { path: [...state.path, id] }, pour: null };
+  if (shown(state, aud, grown, m).includes(id)) return { state: { path: [...state.path, id] }, pour: null };
   return { state, pour: null };
 }
 
