@@ -4,19 +4,19 @@
   import type { BodyMark } from '../domain/body';
   import { INTENSITY_DEFAULT, NOTE_MAX, blendOf, clampIntensity, moodOf, type Entry, type Feeling } from '../domain/entry';
   import NoteCount from './NoteCount.svelte';
-  import { searchConcepts } from '../domain/journal';
   import AreaChips from './AreaChips.svelte';
   import BodyEditor from './BodyEditor.svelte';
   import { dock } from './dock-state.svelte';
   import { dotSize } from './drop-style';
   import DropDot from './DropDot.svelte';
-  import { t, type MessageKey } from './i18n.svelte';
+  import { t } from './i18n.svelte';
 import { conceptLabel } from './concept-label';
   import { shareFields, type ShareLevel } from '../domain/share';
   import NeedChips from './NeedChips.svelte';
   import GlassBead from './GlassBead.svelte';
   import Scale from './Scale.svelte';
   import Sheet from './Sheet.svelte';
+  import FeelingDrill from './FeelingDrill.svelte';
   import { isGuest } from './session.svelte';
   import ShareLevelPicker from './ShareLevelPicker.svelte';
 
@@ -33,13 +33,11 @@ import { conceptLabel } from './concept-label';
   let { entry, pinned, onsave, ondelete, onpin, onwhatnow, onclose }: Props = $props();
 
   const MAX_FEELINGS = 3;
-  const msg = (key: string): string => t(key as MessageKey);
   const audience = dock.kids ? 'kid' : 'adult';
 
   let feelings = $state<Feeling[]>(untrack(() => entry.feelings.map((f) => ({ ...f }))));
   let tag = $state(untrack(() => entry.tag));
   let note = $state(untrack(() => entry.note));
-  let query = $state('');
   let showNote = $state(untrack(() => !!entry.note || !!entry.tag));
   let shareLevel = $state<ShareLevel>(untrack(() => entry.shareLevel));
   let talk = $state(untrack(() => entry.talk === true));
@@ -60,17 +58,14 @@ import { conceptLabel } from './concept-label';
   /** Kid mode and guest sessions never share. */
   const canShare = $derived(!dock.kids && !isGuest());
 
-  const found = $derived(
-    feelings.length >= MAX_FEELINGS
-      ? []
-      : searchConcepts(query, audience, (k) => msg(k))
-          .filter((id) => !feelings.some((f) => f.conceptId === id))
-          .slice(0, 5),
-  );
+  /** The drill-down sheet that adds one more feeling. */
+  let adding = $state(false);
+  let path = $state<string[]>([]);
 
   function add(conceptId: string): void {
-    feelings.push({ conceptId, intensity: INTENSITY_DEFAULT });
-    query = '';
+    adding = false;
+    path = [];
+    if (feelings.length < MAX_FEELINGS && !feelings.some((f) => f.conceptId === conceptId)) feelings.push({ conceptId, intensity: INTENSITY_DEFAULT });
   }
 
   function save(from: DOMRect | undefined): void {
@@ -131,17 +126,7 @@ import { conceptLabel } from './concept-label';
       {/each}
     </ul>
     {#if feelings.length < MAX_FEELINGS}
-      <label>
-        {t('entry.add')}
-        <input type="search" bind:value={query} placeholder={t('log.search.placeholder')} autocomplete="off" />
-      </label>
-      {#if found.length}
-        <div class="actions">
-          {#each found as id (id)}
-            <button type="button" class="btn" onclick={() => add(id)}>+ {conceptLabel(id)}</button>
-          {/each}
-        </div>
-      {/if}
+      <button type="button" class="btn" data-role="entry-add" onclick={() => (adding = true)}>+ {t('entry.add')}</button>
     {/if}
     <fieldset>
       <legend>{t(dock.kids ? 'area.after.kid' : 'area.after')}</legend>
@@ -182,6 +167,12 @@ import { conceptLabel } from './concept-label';
     </div>
   </form>
 </Sheet>
+
+{#if adding}
+  <Sheet label={t('entry.add')} title={t('entry.add')} onclose={() => ((adding = false), (path = []))}>
+    <FeelingDrill aud={audience} size="panel" bind:path onpour={add} />
+  </Sheet>
+{/if}
 
 <style>
   form {

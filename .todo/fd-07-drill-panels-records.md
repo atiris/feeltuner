@@ -17,7 +17,7 @@ Touches: `src/app/BodySpotPanel.svelte`, `src/app/kinds/PartnerRecord.svelte`,
 `e2e/people-record.spec.ts`, `e2e/journal.spec.ts`
 
 ### Step 1 - Every remaining picker
-- [ ] Find every place a feeling is picked: `grep -rn "conceptId\|picking\|logFeeling\|
+- [x] Find every place a feeling is picked: `grep -rn "conceptId\|picking\|logFeeling\|
       FaceDrop\|DropDot" src/app` and the inventory in `design-rules.md`; each one uses
       `FeelingDrill` (fd-03) with the right `aud` and `size`, the second tap = pick.
       Known: the body spot panel's feelings column (`size="panel"`, 48 px, the finder
@@ -25,11 +25,11 @@ Touches: `src/app/BodySpotPanel.svelte`, `src/app/kinds/PartnerRecord.svelte`,
       feelings (`picking` opens the drill in a sheet; second tap adds, as fd-04's sheet),
       `EntrySheet` editing an entry's feelings, `KidLog` (the child's basics, faces kept
       for kids as `FaceDrop`, stops at the middle level).
-Progress: body spot panel done (`FeelingDrill` size panel replaces the flat list; the search pill stays, its hits mark the feeling in the drill via `pathTo`, the second tap picks). `KidLog` done (`FeelingDrill` kid, two taps log; its own faces grid removed). The partner and people records need no change: their `picking` shows the composer's own picker, already the drill since fd-06. Open: `EntrySheet` (its search field and "+ name" buttons become a `FeelingDrill` sheet like `FeelingGroup`'s).
+Progress: body spot panel done (`FeelingDrill` size panel replaces the flat list; the search pill stays, its hits mark the feeling in the drill via `pathTo`, the second tap picks). `KidLog` done (`FeelingDrill` kid, two taps log; its own faces grid removed). The partner and people records need no change: their `picking` shows the composer's own picker, already the drill since fd-06. `EntrySheet` done: a "+ add" button opens a `FeelingDrill` sheet (max three feelings kept); its search field and suggestion buttons are removed. Checks passed.
 
-- [ ] No picker keeps its own flat list of concepts; delete lists and helpers only they
+- [x] No picker keeps its own flat list of concepts; delete lists and helpers only they
       used. Lists that only show feelings (journal, catalogue) stay 40 px.
-- [ ] Checks: `npm run check`, `npx vitest run src/app src/domain`, `git diff --check`,
+- [x] Checks: `npm run check`, `npx vitest run src/app src/domain`, `git diff --check`,
       `npx playwright test e2e/body.spec.ts e2e/people-record.spec.ts e2e/journal.spec.ts`.
 
 ### Step 2 - Verify against the owner's words
