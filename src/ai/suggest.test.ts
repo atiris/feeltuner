@@ -1,5 +1,6 @@
 import 'fake-indexeddb/auto';
 import { describe, expect, it, vi } from 'vitest';
+import { newMark } from '../domain/body';
 import { diaryEntry, type Entry } from '../domain/entry';
 import { openDb } from '../data/db';
 import { listEntries, saveEntry } from '../data/entries';
@@ -145,10 +146,10 @@ describe('suggestSupport', () => {
   });
 
   it('lists body marks and accepts a body reason only when a body trigger backs it', async () => {
-    const body = [{ region: 'chest', sensation: 'tight' }] as const;
+    const body = [{ ...newMark('chest'), sensations: ['tight' as const] }];
     const ask = vi.fn<Ask>(async () => answer(['chest_slow_breath'], ['body']));
     const r = await suggestSupport(input({ body }), ask, NOW);
-    expect(ask.mock.calls[0]![0].user).toContain('Felt in the body: tight in the chest.');
+    expect(ask.mock.calls[0]![0].user).toContain('Felt in the body: tightness in the chest.');
     expect(r).toMatchObject({ scenarioIds: ['chest_slow_breath'], reasonCodes: ['body'], engine: 'model' });
     const unbacked = vi.fn<Ask>(async () => answer(['worry_time'], ['body']));
     expect((await suggestSupport(input({ body }), unbacked, NOW)).engine).toBe('rules');

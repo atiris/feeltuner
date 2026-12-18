@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { BODY_MARKS_MAX, BODY_SENSATIONS, KID_SENSATIONS, type BodyMark, type BodyRegion, type BodySensation } from '../domain/body';
+  import { BODY_MARKS_MAX, BODY_SENSATIONS, KID_SENSATIONS, STRENGTH_DEFAULT, STRENGTH_MAX, isSensation, newMark, type BodyMark, type BodyRegion, type BodySensation } from '../domain/body';
   import { spotRegion, spotsOf, spotView } from '../domain/body-spots';
   import { bodyLogged, emptyBodyLog } from '../domain/composer';
   import { NOTE_MAX, SLEEP_HOURS_MAX } from '../domain/entry';
@@ -26,7 +26,7 @@
   /** The place whose panel is open (a spot value or `whole`). */
   let editing = $state('');
   let panel = $state(false);
-  let strength = $state(0);
+  let strength = $state(STRENGTH_DEFAULT);
   let saving = $state(false);
   let failed = $state(false);
 
@@ -43,6 +43,9 @@
           .join(' + ') + ` · ${msg(`bodypage.view.${spotView(spotsOf(spot)[0] ?? '')}`)}`;
   const idName = (id: string): string => `${msg(`bodypage.spot.${id.slice(id.indexOf('.') + 1)}`)} · ${msg(`bodypage.view.${spotView(id)}`)}`;
 
+  /** "Moderately · 3/5". */
+  const strengthText = (n: number): string => `${msg(`bodypage.strength.${n}`)} · ${n}/${STRENGTH_MAX}`;
+
   const hueOf = (conceptId: string): number | null => {
     const c = model.concepts.find((k) => k.id === conceptId);
     return c ? conceptColor(model, c).h : null;
@@ -55,28 +58,27 @@
   ]);
   const chosen = $derived.by((): string[] => {
     const m = markAt(editing);
-    return m ? [m.conceptId ? `c:${m.conceptId}` : `s:${m.sensation}`] : [];
+    return m ? [...m.sensations.map((s) => `s:${s}`), ...m.conceptIds.map((c) => `c:${c}`)] : [];
   });
 
   function pick(spot: string): void {
     const m = markAt(spot);
     if (!m && full) return;
     editing = spot;
-    strength = m?.intensity ?? 0;
+    strength = m?.strength ?? STRENGTH_DEFAULT;
     panel = true;
   }
 
   function confirm(ids: string[]): void {
-    const id = ids[0];
-    if (!id) return;
+    if (!ids.length) return;
     const spot = editing;
     const region: BodyRegion = spot === WHOLE ? 'whole' : (spotRegion(spot) ?? 'whole');
-    const [kind, value] = [id.slice(0, 1), id.slice(2)];
+    const values = (kind: string): string[] => ids.filter((id) => id.startsWith(`${kind}:`)).map((id) => id.slice(2));
     const mark: BodyMark = {
-      region,
-      ...(spot === WHOLE ? {} : { spot }),
-      ...(kind === 'c' ? { conceptId: value } : { sensation: value as BodySensation }),
-      ...(strength ? { intensity: strength } : {}),
+      ...newMark(region, spot === WHOLE ? undefined : spot),
+      strength,
+      sensations: values('s').filter(isSensation),
+      conceptIds: values('c'),
     };
     log.marks = markAt(spot) ? log.marks.map((m) => (keyOf(m) === spot ? mark : m)) : [...log.marks, mark];
   }
@@ -86,8 +88,8 @@
   };
 
   function rowMeta(m: BodyMark): string {
-    const what = m.conceptId ? fill('bodypage.row.feeling', { name: conceptLabel(m.conceptId) }) : msg(`bodymap.sensation.${m.sensation}`);
-    return m.intensity && !m.conceptId ? `${what} · ${fill('bodypage.row.strength', { n: m.intensity })}` : what;
+    const what = [...m.sensations.map((s) => msg(`bodymap.sensation.${s}`)), ...m.conceptIds.map((c) => conceptLabel(c))].join(', ');
+    return `${what ? `${what} · ` : ''}${strengthText(m.strength)}`;
   }
 
   const toggle = (list: string[], id: string): string[] => (list.includes(id) ? list.filter((s) => s !== id) : [...list, id]);
@@ -132,7 +134,7 @@
             {@const key = keyOf(m)}
             <li data-testid="body-mark" data-spot={key}>
               <button type="button" class="row" onclick={() => pick(key)}>
-                <span class="dot" class:feeling={!!m.conceptId} style:--hue={m.conceptId ? (hueOf(m.conceptId) ?? 0) : undefined}></span>
+                <span class="dot" class:feeling={!!m.conceptIds[0]} style:--hue={m.conceptIds[0] ? (hueOf(m.conceptIds[0]) ?? 0) : undefined}></span>
                 <span class="text">
                   <span class="place">{spotName(key)}</span>
                   <span class="meta">{rowMeta(m)}</span>
@@ -178,13 +180,14 @@
   {options}
   value={chosen}
   mode="ring"
+  multiple
   searchLabel={t('bodypage.search')}
   onconfirm={confirm}
   secondary={markAt(editing) ? { label: t('bodypage.remove'), onclick: () => remove(editing) } : undefined}
   testid="body-choice"
 >
   {#snippet before()}
-    <Scale bind:value={strength} label={t('bodypage.strength')} ends={[t('bodypage.strength.weak'), t('bodypage.strength.strong')]} scale="strength" />
+    <Scale bind:value={strength} label={t('bodypage.strength')} optional={false} format={strengthText} scale="strength" />
   {/snippet}
 </ChoicePanel>
 

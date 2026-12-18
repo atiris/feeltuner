@@ -1,5 +1,6 @@
 import en from '../content/locales/en.json';
 import { cleanAreas, type AreaId } from '../domain/area';
+import type { BodyMark } from '../domain/body';
 import { modelPaths } from '../domain/desired';
 import { currentDistrict, districtHistory } from '../domain/districts';
 import { model as defaultModel, scenarioTitleKey, VARIANTS, type Model, type Scenario } from '../domain/model';
@@ -23,6 +24,9 @@ const FREQUENT = 3;
 
 const label = (key: string): string => (en as Record<string, string>)[key] ?? key;
 const lower = (key: string): string => label(key).toLowerCase();
+const felt = (b: BodyMark): boolean => b.sensations.length + b.conceptIds.length > 0;
+const feltIn = (b: BodyMark): string =>
+  [...b.sensations.map((s) => lower(`bodymap.sensation.${s}`)), ...b.conceptIds.map((c) => lower(`concept.${c}.label`))].join(' and ');
 
 /** JSON schema of the answer; the browser model is constrained to it, every answer is checked against it. */
 export const RESULT_SCHEMA = {
@@ -126,8 +130,8 @@ export function buildPrompt(input: SupportInput, options: readonly PromptOption[
     `For: ${AUDIENCE[input.audience]}.`,
     feelings.length ? `Feelings now: ${feelings.join(', ')}.` : 'Feelings now: not given.',
     ...(input.bodyStates.length ? [`Body: ${input.bodyStates.map((id) => lower(`body.${id}.label`)).join(', ')}.`] : []),
-    ...(input.body.length
-      ? [`Felt in the body: ${input.body.map((b) => `${lower(b.sensation ? `bodymap.sensation.${b.sensation}` : `concept.${b.conceptId}.label`)} in the ${lower(`bodymap.region.${b.region}`)}`).join(', ')}.`]
+    ...(input.body.some(felt)
+      ? [`Felt in the body: ${input.body.filter(felt).map((b) => `${feltIn(b)} in the ${lower(`bodymap.region.${b.region}`)}`).join(', ')}.`]
       : []),
     ...(input.areas.length ? [`Comes from: ${input.areas.map((id) => lower(`area.${id}`)).join(', ')}.`] : []),
     ...(input.districtId ? [`Asking about the mood area: ${label(`district.${input.districtId}.name`)}.`] : []),

@@ -1,5 +1,6 @@
 import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
+import { newMark } from '../domain/body';
 import type { Entry } from '../domain/entry';
 import { OWNER_ID } from '../domain/profile';
 import {
@@ -233,7 +234,7 @@ describe('backup', () => {
       ...entry('body', OWNER_ID, 3000),
       kind: 'body',
       feelings: [],
-      body: [{ region: 'back', sensation: 'ache', pain: 4 }],
+      body: [{ ...newMark('back'), sensations: ['ache'], pain: 4 }],
       sleepHours: 6.5,
       sleepQuality: 2,
       energy: 3,

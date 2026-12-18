@@ -169,7 +169,8 @@
     font-weight: 600;
   }
   .value {
-    width: 3.5rem;
+    min-width: 3.5rem;
+    white-space: nowrap;
     text-align: right;
     font-size: var(--fs-meta);
     font-variant-numeric: tabular-nums;

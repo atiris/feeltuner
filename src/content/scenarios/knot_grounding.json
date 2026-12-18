@@ -49,7 +49,7 @@
         "body": [
           {
             "region": "stomach",
-            "sensation": "butterflies"
+            "sensations": ["butterflies"]
           }
         ]
       }

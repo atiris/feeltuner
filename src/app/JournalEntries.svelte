@@ -148,7 +148,10 @@ import { conceptLabel } from './concept-label';
     t('journal.body').replace(
       '{list}',
       e.body
-        .map((m) => `${msg(`bodymap.region.${m.region}`)} ${m.sensation ? msg(`bodymap.sensation.${m.sensation}`) : msg(`concept.${m.conceptId}.label`)}`)
+        .map(
+          (m) =>
+            `${msg(`bodymap.region.${m.region}`)} ${[...m.sensations.map((s) => msg(`bodymap.sensation.${s}`)), ...m.conceptIds.map((c) => msg(`concept.${c}.label`))].join(', ')}`.trim(),
+        )
         .join(', '),
     );
   /** The life areas said for an entry, the free text standing in for "other". */

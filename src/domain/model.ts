@@ -1,6 +1,6 @@
 import raw from '../content/model.json';
 import { isArea } from './area';
-import { isRegion, isSensation, type BodyMark, type BodyTrigger } from './body';
+import { isRegion, isSensation, type BodyRegion, type BodySensation, type BodyTrigger } from './body';
 import { scenarioFiles } from '../content/scenarios';
 import type { BuiltinGroup } from './people';
 import type { RelationshipNeed } from './share';
@@ -201,7 +201,7 @@ export interface ScenarioFixture {
   /** Concept id -> intensity 1..5. */
   feelings?: Record<string, number>;
   bodyStates?: string[];
-  body?: BodyMark[];
+  body?: { region: BodyRegion; sensations: BodySensation[] }[];
   areas?: string[];
   district?: string;
   /** Defaults to the scenario's own audience. */

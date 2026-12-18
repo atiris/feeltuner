@@ -18,20 +18,20 @@ of `BodyMark` (`grep -rn "sensation\|conceptId\|intensity" src`), `src/content/l
 new `src/app/BodySpotPanel.svelte`, `src/app/Design.svelte`
 
 ### Step 1 - Model and panel
-- [ ] `BodyMark`: `{ region, spot?, strength: 1..5 (default 3), sensations: BodySensation[],
+- [x] `BodyMark`: `{ region, spot?, strength: 1..5 (default 3), sensations: BodySensation[],
       conceptIds: string[], pain? }`; drop `sensation`, `conceptId`, `intensity`. Every
       reader (stats, support scenarios, AI prompt, journal meta, backup validation) uses
       the lists. Bump the DB version. Unit tests for validation and the defaults.
-- [ ] Sensations: keep the ids, add `tingling`, `prickling`, `swollen`, `pressure`,
+- [x] Sensations: keep the ids, add `tingling`, `prickling`, `swollen`, `pressure`,
       `burning`. SK labels are the owner's words: bolesť, chvenie, motýle, mravenčanie,
       necitlivosť, tŕpnutie, stiahnutie, studené, ťažké, teplé, opuchnuté, tlak, pálenie
       (and `energy` gets its own fitting noun, no longer "mravčí"); EN natural nouns
       (ache, trembling, butterflies, tingling, numbness, pins and needles, tightness,
       cold, heavy, warm, swollen, pressure, burning). Kids keep `KID_SENSATIONS`.
-- [ ] Strength words, sk/en: 1 Sotva/Barely, 2 Slabo/Slightly, 3 Stredne/Moderately,
+- [x] Strength words, sk/en: 1 Sotva/Barely, 2 Slabo/Slightly, 3 Stredne/Moderately,
       4 Silno/Strongly, 5 Veľmi silno/Very strongly; shown "Stredne · 3/5", never a bare
       digit; `Scale` 1-5 with that `format`, set to 3 when a mark is created.
-- [ ] `BodySpotPanel.svelte` (the sheet recipe): title row = place name + close bead
+- [x] `BodySpotPanel.svelte` (the sheet recipe): title row = place name + close bead
       (stores and closes). Under it a narrower body (max 34rem, centred in the sheet) in
       two columns `1fr 1fr`, gap 16, at every width from 360 px: LEFT strength, then the
       sensations as multi-select chips (`aria-pressed`); RIGHT the picked feelings as
@@ -40,7 +40,7 @@ new `src/app/BodySpotPanel.svelte`, `src/app/Design.svelte`
       hold its content at 390 (chips cut, search under 150 px), stack right under left
       below 400 px and name it in `## Done`. Show it in `#/design`. Colours only from
       the theme role tokens (`.specify/themes.md`; sheet, chips, track), no literals.
-- [ ] Checks: `npm run check`, `npx vitest run src/domain src/data src/ai`, `git diff --check`.
+- [x] Checks: `npm run check`, `npx vitest run src/domain src/data src/ai`, `git diff --check`.
 
 ### Step 2 - Verify against the owner's words
 - [ ] Playwright MCP (skill `machine-rules`), `#/design` panel (and `#/body` if ow-13's
@@ -54,3 +54,6 @@ new `src/app/BodySpotPanel.svelte`, `src/app/Design.svelte`
 ## Finish
 `npm test`, affected e2e, normal commit. `## Done` lists any owner sentence above left out,
 with the reason (wiring into `#/body` is ow-13, the record ow-14).
+
+## Progress
+- Step 1 done. Decisions: a mark may have empty lists (strength only); fixtures keep a compact `{region, sensations}` form (cleanMarks fills defaults); `BodyPage` keeps `ChoicePanel` (now multiple, strength words) until ow-13 wires `BodySpotPanel`; `BodySpotPanel` is shown in `#/design` (section `bodyspot`); the stack-below-400px rule is not applied yet, to be judged in step 2 at 390.

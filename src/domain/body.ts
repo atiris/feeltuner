@@ -21,34 +21,52 @@ export const BODY_REGIONS = [
 export type BodyRegion = (typeof BODY_REGIONS)[number];
 
 export const BODY_SENSATIONS = [
-  'tight',
-  'heavy',
-  'warm',
-  'cold',
+  'ache',
   'trembling',
   'butterflies',
-  'ache',
-  'energy',
+  'tingling',
   'numb',
+  'prickling',
+  'tight',
+  'cold',
+  'heavy',
+  'warm',
+  'swollen',
+  'pressure',
+  'burning',
+  'energy',
 ] as const;
 export type BodySensation = (typeof BODY_SENSATIONS)[number];
 
 /** The simpler set a child picks from. */
 export const KID_SENSATIONS: readonly BodySensation[] = ['tight', 'warm', 'cold', 'butterflies', 'ache'];
 
-/** Where a feeling sits and how it feels there: a body sensation or a feeling, never both. */
+export const STRENGTH_MIN = 1;
+export const STRENGTH_MAX = 5;
+export const STRENGTH_DEFAULT = 3;
+
+/** One place on the body: how strongly it is felt, with the sensations and feelings felt there. */
 export interface BodyMark {
   region: BodyRegion;
   /** The fine place(s) on the figure (`front.chest`, two joined by `+`), when drawn on the body page. */
   spot?: string;
-  sensation?: BodySensation;
-  /** A feeling concept, instead of a sensation. */
-  conceptId?: string;
-  /** 1..5, when given. */
-  intensity?: number;
+  /** 1..5. */
+  strength: number;
+  sensations: BodySensation[];
+  /** Feeling concepts felt there. */
+  conceptIds: string[];
   /** Pain there, 0..5, when given (body records). */
   pain?: number;
 }
+
+/** A new mark: the default strength, nothing felt yet. */
+export const newMark = (region: BodyRegion, spot?: string): BodyMark => ({
+  region,
+  ...(spot ? { spot } : {}),
+  strength: STRENGTH_DEFAULT,
+  sensations: [],
+  conceptIds: [],
+});
 
 export const PAIN_MAX = 5;
 
@@ -65,21 +83,20 @@ export function cleanMarks(raw: unknown): BodyMark[] {
   const out: BodyMark[] = [];
   for (const x of raw) {
     if (typeof x !== 'object' || x === null) continue;
-    const { region, spot, sensation, conceptId, intensity, pain } = x as Record<string, unknown>;
-    const feeling = typeof conceptId === 'string' && conceptId !== '';
-    if (!isRegion(region) || feeling === isSensation(sensation)) continue;
+    const { region, spot, strength, sensations, conceptIds, pain } = x as Record<string, unknown>;
+    if (!isRegion(region)) continue;
     const place = isSpot(spot) ? spot : undefined;
     const key = place ?? region;
     if (seen.has(key)) continue;
     seen.add(key);
-    const strength =
-      typeof intensity === 'number' && Number.isFinite(intensity) ? Math.min(5, Math.max(1, Math.round(intensity))) : undefined;
     const hurt = typeof pain === 'number' && Number.isFinite(pain) ? Math.min(PAIN_MAX, Math.max(0, Math.round(pain))) : undefined;
+    const given = typeof strength === 'number' && Number.isFinite(strength) ? Math.round(strength) : STRENGTH_DEFAULT;
     out.push({
       region,
       ...(place ? { spot: place } : {}),
-      ...(feeling ? { conceptId } : { sensation: sensation as BodySensation }),
-      ...(strength !== undefined ? { intensity: strength } : {}),
+      strength: Math.min(STRENGTH_MAX, Math.max(STRENGTH_MIN, given)),
+      sensations: [...new Set(Array.isArray(sensations) ? sensations.filter(isSensation) : [])],
+      conceptIds: [...new Set(Array.isArray(conceptIds) ? conceptIds.filter((c): c is string => typeof c === 'string' && c !== '') : [])],
       ...(hurt !== undefined ? { pain: hurt } : {}),
     });
     if (out.length === BODY_MARKS_MAX) break;
@@ -91,9 +108,9 @@ export function cleanMarks(raw: unknown): BodyMark[] {
 export const withPain = (marks: readonly BodyMark[], region: BodyRegion, pain: number): BodyMark[] =>
   cleanMarks(marks.map((m) => (m.region === region ? { ...m, pain } : m)));
 
-/** The marks with this region set to `sensation`, replacing what was there. */
+/** The marks with this region set to one `sensation`, replacing what was there. */
 export function withMark(marks: readonly BodyMark[], region: BodyRegion, sensation: BodySensation): BodyMark[] {
-  return cleanMarks([...marks.filter((m) => m.region !== region), { region, sensation }]);
+  return cleanMarks([...marks.filter((m) => m.region !== region), { ...newMark(region), sensations: [sensation] }]);
 }
 
 export const withoutMark = (marks: readonly BodyMark[], region: BodyRegion): BodyMark[] =>
@@ -106,7 +123,7 @@ export interface BodyTrigger {
 }
 
 export const marksMatch = (marks: readonly BodyMark[], t: BodyTrigger): boolean =>
-  marks.some((m) => m.sensation && t.regions.includes(m.region) && (!t.sensations || t.sensations.includes(m.sensation)));
+  marks.some((m) => t.regions.includes(m.region) && m.sensations.some((s) => !t.sensations || t.sensations.includes(s)));
 
 /** Per family, how often each region was marked: "where feelings live". */
 export type BodyHeat = Map<FamilyId, Map<BodyRegion, number>>;
@@ -144,9 +161,9 @@ export function bodyTop(entries: readonly Entry[], from: number, to: number, m: 
       if (m.concepts.find((c) => c.id === lead.conceptId)?.family !== family) continue;
     }
     for (const mark of e.body) {
-      if (!mark.sensation) continue;
+      if (!mark.sensations.length) continue;
       const s = by.get(mark.region) ?? new Map<BodySensation, number>();
-      s.set(mark.sensation, (s.get(mark.sensation) ?? 0) + 1);
+      for (const sensation of mark.sensations) s.set(sensation, (s.get(sensation) ?? 0) + 1);
       by.set(mark.region, s);
     }
   }

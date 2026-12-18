@@ -13,6 +13,8 @@
   import { languageOptions, languageSummary, pickLanguage } from './language-choice';
   import NeedChips from './NeedChips.svelte';
   import Sheet from './Sheet.svelte';
+  import BodySpotPanel from './BodySpotPanel.svelte';
+  import { newMark } from '../domain/body';
   import { showToast } from './toast-state.svelte';
 
   /**
@@ -20,7 +22,7 @@
    * from the real components and the theme's classes, so it cannot drift from the app.
    * Hover and focus are live: point at a piece or move to it with Tab.
    */
-  const SECTIONS = ['glass', 'bead', 'drop', 'button', 'chip', 'tabs', 'choice', 'scale', 'input', 'toggle', 'card', 'sheet', 'frame', 'toast'] as const;
+  const SECTIONS = ['glass', 'bead', 'drop', 'button', 'chip', 'tabs', 'choice', 'scale', 'input', 'toggle', 'card', 'sheet', 'bodyspot', 'frame', 'toast'] as const;
   const title = (s: (typeof SECTIONS)[number]): string => t(`design.${s}` as MessageKey);
 
   let tab = $state(0);
@@ -31,6 +33,8 @@
   let tone = $state<FilterId[]>(['pleasant']);
   let hours = $state(7.5);
   let sheetOpen = $state(false);
+  let spotOpen = $state(false);
+  let spotMark = $state(newMark('chest'));
   const sample: ChoiceOption[] = Array.from({ length: 16 }, (_, i) => ({
     id: `s${i}`,
     label: `${t('design.choice.item')} ${i + 1}`,
@@ -185,6 +189,20 @@
         <p>{t('design.sheet.body')}</p>
         <button type="button" class="btn primary" onclick={() => (sheetOpen = false)}>{t('design.sheet.close')}</button>
       </Sheet>
+    {/if}
+  </section>
+
+  <section id="design-bodyspot" class="glass-card" aria-labelledby="h-bodyspot">
+    <h3 id="h-bodyspot">{title('bodyspot')}</h3>
+    <button type="button" class="btn" data-testid="design-bodyspot-open" onclick={() => (spotOpen = true)}>{t('design.bodyspot.open')}</button>
+    {#if spotOpen}
+      <BodySpotPanel
+        title={t('bodymap.region.chest')}
+        mark={spotMark}
+        onchange={(m) => (spotMark = m)}
+        onremove={() => (spotMark = newMark('chest'))}
+        onclose={() => (spotOpen = false)}
+      />
     {/if}
   </section>
 

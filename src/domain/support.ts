@@ -1,4 +1,4 @@
-import { marksMatch, type BodyMark } from './body';
+import { cleanMarks, marksMatch, type BodyMark } from './body';
 import type { Entry, Feeling } from './entry';
 import {
   model as defaultModel,
@@ -270,7 +270,7 @@ export function fixtureInput(fx: ScenarioFixture, audience: SupportFor, now: num
   return {
     feelings: Object.entries(fx.feelings ?? {}).map(([conceptId, intensity]) => ({ conceptId, intensity })),
     bodyStates: fx.bodyStates ?? [],
-    body: fx.body ?? [],
+    body: cleanMarks(fx.body ?? []),
     areas: fx.areas ?? [],
     districtId: fx.district ?? null,
     now,

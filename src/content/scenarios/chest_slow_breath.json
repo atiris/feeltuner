@@ -47,7 +47,7 @@
         "body": [
           {
             "region": "chest",
-            "sensation": "tight"
+            "sensations": ["tight"]
           }
         ]
       }
@@ -61,7 +61,7 @@
         "body": [
           {
             "region": "chest",
-            "sensation": "warm"
+            "sensations": ["warm"]
           }
         ]
       }

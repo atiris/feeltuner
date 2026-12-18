@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { newMark } from './body';
 import type { Entry } from './entry';
 import { envPatterns, insights, partnerGive, sourcePatterns, topPlusSources } from './insights';
 import type { DayReward } from './rewards';
@@ -43,7 +44,7 @@ describe('insights', () => {
   it('finds the body place of a family', () => {
     const list = [0, 1, 2, 3, 4].map((i) =>
       entry(i, {
-        body: [{ region: 'chest', sensation: 'tight' }],
+        body: [{ ...newMark('chest'), sensations: ['tight'] }],
       }),
     );
     const found = insights(list, NOW);

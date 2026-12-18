@@ -9,7 +9,7 @@ import type { TalkMessage } from './talks';
 import type { TokenRecord } from '../storage/oauth';
 
 export const DB_NAME = 'feeltuner';
-export const DB_VERSION = 17;
+export const DB_VERSION = 18;
 
 export interface SettingRecord {
   key: string;

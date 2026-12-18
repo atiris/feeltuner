@@ -66,7 +66,7 @@ export function insights(entries: readonly Entry[], now: number, m: Model = defa
     .filter(([, list]) => list.length >= INSIGHT_MIN)
     .flatMap(([family, list]) => {
       const counts = new Map<string, number>();
-      for (const e of list) for (const k of new Set(e.body.filter((b) => b.sensation).map((b) => `${b.region}|${b.sensation}`))) counts.set(k, (counts.get(k) ?? 0) + 1);
+      for (const e of list) for (const k of new Set(e.body.flatMap((b) => b.sensations.map((s) => `${b.region}|${s}`)))) counts.set(k, (counts.get(k) ?? 0) + 1);
       return [...counts].map(([k, n]) => {
         const [region, sensation] = k.split('|') as [BodyRegion, BodySensation];
         return { kind: 'body' as const, family, region, sensation, n, of: list.length };

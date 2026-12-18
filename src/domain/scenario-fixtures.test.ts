@@ -71,7 +71,7 @@ function fixtureErrors(fx: ScenarioFixture): string[] {
   if (!fx.name?.trim()) err('needs a name');
   for (const [id, n] of Object.entries(fx.feelings ?? {})) if (!concepts.has(id) || !digit(n, 1, 5)) err(`bad feeling "${id}"`);
   if (!within(fx.bodyStates, model.bodyStates.map((b) => b.id))) err('bad body state');
-  if (!(fx.body ?? []).every((b) => isRegion(b.region) && isSensation(b.sensation))) err('bad body mark');
+  if (!(fx.body ?? []).every((b) => isRegion(b.region) && b.sensations.length > 0 && b.sensations.every(isSensation))) err('bad body mark');
   if (!(fx.areas ?? []).every(isArea) || !Object.keys(fx.areasWeek ?? {}).every(isArea)) err('bad area');
   if (!Object.values(fx.areasWeek ?? {}).every((n) => digit(n, 1, 7))) err('bad areasWeek count');
   if (fx.district !== undefined && !model.districts.some((d) => d.id === fx.district)) err('bad district');

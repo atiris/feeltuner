@@ -207,7 +207,7 @@ export const sideOf = (kid: boolean, region: BodyRegion): Side =>
 
 /** How full each marked region looks; a stronger mark fills more. */
 export const markFills = (marks: readonly BodyMark[]): Partial<Record<BodyRegion, number>> =>
-  Object.fromEntries(marks.map((m) => [m.region, m.intensity ? 0.4 + 0.12 * m.intensity : 0.85]));
+  Object.fromEntries(marks.map((m) => [m.region, 0.4 + 0.12 * m.strength]));
 
 /** The side that shows most of these regions; the front on a tie. */
 export function sideFor(kid: boolean, regions: readonly BodyRegion[]): Side {

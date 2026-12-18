@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { newMark } from './body';
 import type { Entry } from './entry';
 import { model } from './model';
 import { reasonHits, suggestScenarios, type SupportInput } from './support';
@@ -78,12 +79,12 @@ describe('suggestScenarios', () => {
   });
 
   it('puts the scenario of a body mark first, with the body reason', () => {
-    const r = suggestScenarios(input('anxiety', 3, { body: [{ region: 'chest', sensation: 'tight' }] }));
+    const r = suggestScenarios(input('anxiety', 3, { body: [{ ...newMark('chest'), sensations: ['tight'] }] }));
     expect(r.scenarioIds[0]).toBe('chest_slow_breath');
     expect(r.reasonCodes[0]).toBe('body');
-    const other = suggestScenarios(input('anxiety', 3, { body: [{ region: 'chest', sensation: 'warm' }] }));
+    const other = suggestScenarios(input('anxiety', 3, { body: [{ ...newMark('chest'), sensations: ['warm'] }] }));
     expect(other.scenarioIds).not.toContain('chest_slow_breath');
-    const child = suggestScenarios(input('fear', 3, { audience: 'child', body: [{ region: 'stomach', sensation: 'butterflies' }] }));
+    const child = suggestScenarios(input('fear', 3, { audience: 'child', body: [{ ...newMark('stomach'), sensations: ['butterflies'] }] }));
     expect(child.scenarioIds[0]).toBe('child_tummy_hand');
   });
 

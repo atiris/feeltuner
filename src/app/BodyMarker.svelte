@@ -13,7 +13,7 @@
   }
 
   /** How full a mark of this strength (1..5) looks. */
-  export const markAmount = (intensity?: number): number => (intensity ? 0.4 + 0.12 * intensity : 0.85);
+  export const markAmount = (strength: number): number => 0.4 + 0.12 * strength;
 
   const conceptHue = (id: string): number | null => {
     const c = model.concepts.find((k) => k.id === id);
@@ -24,8 +24,8 @@
   export const figureMarks = (marks: readonly BodyMark[], hue: number | null = null): FigureMark[] =>
     marks.map((m) => ({
       ...(m.spot ? { spot: m.spot } : { region: m.region }),
-      hue: m.conceptId ? conceptHue(m.conceptId) : hue,
-      amount: markAmount(m.intensity),
+      hue: m.conceptIds[0] ? conceptHue(m.conceptIds[0]) : hue,
+      amount: markAmount(m.strength),
     }));
 </script>
 

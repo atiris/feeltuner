@@ -18,7 +18,7 @@ test('mark chest + tight while composing a feeling, see it in the journal', asyn
   await expect(dialog).toHaveCount(0);
 
   await page.goto('/#/journal');
-  await expect(page.getByTestId('journal-body')).toHaveAttribute('aria-label', 'In the body: chest tight');
+  await expect(page.getByTestId('journal-body')).toHaveAttribute('aria-label', 'In the body: chest tightness');
 
   expect(errors).toEqual([]);
 });
@@ -36,12 +36,12 @@ test('body page: two marks, energy and sleep, saved as a body record in the jour
     await page.getByRole('option', { name: option, exact: true }).click();
     await page.getByTestId('choice-ring').click();
   };
-  await mark('front.chest', 'tight');
-  await mark('back.lower-back', 'aching');
+  await mark('front.chest', 'tightness');
+  await mark('back.lower-back', 'ache');
   await expect(page.getByTestId('body-mark')).toHaveCount(2);
   await page.getByRole('button', { name: /^Remove/ }).last().click();
   await expect(page.getByTestId('body-mark')).toHaveCount(1);
-  await mark('back.lower-back', 'aching');
+  await mark('back.lower-back', 'ache');
   await expect(page.getByTestId('body-mark')).toHaveCount(2);
 
   await page.getByRole('slider', { name: 'Energy' }).press('End');
