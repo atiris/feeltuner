@@ -46,10 +46,11 @@ diary; where the items below differ, it wins until plans 53-57 rewrite them.
    colours in the middle of the screen, says who he is in a speech bubble, asks in
    which language to talk (changeable in a sheet) and on Continue settles at the
    bottom centre; a small Skip leaves the welcome at any time. He then asks
-   who will use him, an adult or a child, each with an optional name (an adult's name
-   renames the owner profile, a child's name makes a child profile; a drop beside the
-   name confirms it without closing the keyboard) and offers the on-device AI
-   (`ai-support.md`).
+   which emotion vocabulary suits the owner, simple (the core feelings, good for
+   children and teenagers) or complex (every feeling and its shades, with work and
+   partner life), and the owner's required name (it renames the owner profile; a drop
+   beside the name confirms it without closing the keyboard), offers restoring from the
+   relay or a file as two quiet links, and offers the on-device AI (`ai-support.md`).
    Misty is also the hint: dragged onto any feeling (a drop in the sandbox, a
    home drop, a quick-log tile, a journal name) he opens its card - meaning, an
    example, how it differs from its neighbor, what it tells you - and floats home; a
@@ -110,8 +111,8 @@ diary; where the items below differ, it wins until plans 53-57 rewrite them.
    in a child's words (pool names, answers such as "a bit of both", the body and need
    line), because adult family names are unreadable for a child. An adult's home shows
    the children's drops, so logging for a child is two taps (parents of several
-   children asked for this). The first run's "for a child" creates a child profile with
-   any nickname, so the parent's own journal never becomes the child's.
+   children asked for this). Children are added from the profile chooser, so the parent's own
+   journal never becomes the child's.
 9. **Profiles and guest** - several profiles on one device (me, children, a partner);
    a lockable guest mode so anyone can try the app without reaching my profile.
 10. **Partner and family** - per-entry and default share levels (private / district

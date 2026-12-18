@@ -10,5 +10,4 @@ header (`Depends on:`, `Parallel: yes`, `Touches:`). A plan whose Touches overla
 an earlier open plan waits, so independent plans sit early.
 
 
-- [P1] household-2-welcome-vocabulary.md - after household-1: the welcome asks for the vocabulary, name required
 - [P2] vocabulary-growth.md - after household-2: simple vocabulary grows finer on request

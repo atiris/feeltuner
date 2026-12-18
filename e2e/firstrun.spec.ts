@@ -11,14 +11,14 @@ async function sendHome(page: Page) {
   return welcome;
 }
 
-const profileNames = (page: Page): Promise<{ kind: string; name: string }[]> =>
+const profileNames = (page: Page): Promise<{ kind: string; name: string; level: string }[]> =>
   page.evaluate(
     () =>
       new Promise((res) => {
         const open = indexedDB.open('feeltuner');
         open.onsuccess = () => {
           const all = open.result.transaction('profiles').objectStore('profiles').getAll();
-          all.onsuccess = () => res(all.result.map((p: { kind: string; name: string }) => ({ kind: p.kind, name: p.name })));
+          all.onsuccess = () => res(all.result.map((p: { kind: string; name: string; level: string }) => ({ kind: p.kind, name: p.name, level: p.level })));
         };
       }),
   );
@@ -47,6 +47,7 @@ test('one glass surface travels from the greeting to the dock and stays centred 
   await page.getByTestId('misty-continue').click();
   await expect(page.getByTestId('firstrun-name')).toBeVisible();
   expect(await glass.evaluate((el) => el.isConnected)).toBe(true);
+  await page.getByTestId('firstrun-name').fill('Mira');
   await page.getByTestId('firstrun-name-confirm').click();
   await expect(page.locator('.dock .drop canvas')).toBeVisible();
   expect(await glass.evaluate((el) => !!el.closest('.dock'))).toBe(true);
@@ -74,7 +75,7 @@ test('an adult with a name renames the owner profile', async ({ page }) => {
   await welcome.getByTestId('firstrun-name-confirm').click();
   expect(await focus.evaluate((state) => state.retained)).toBe(true);
   await expect(welcome).toBeHidden();
-  await expect.poll(() => profileNames(page)).toEqual([{ kind: 'owner', name: 'Mira' }]);
+  await expect.poll(() => profileNames(page)).toEqual([{ kind: 'owner', name: 'Mira', level: 'full' }]);
   await expect(page.getByRole('heading', { level: 1, name: 'FeelTuner – How do you feel, Mira?' })).toBeVisible();
 });
 
@@ -88,21 +89,21 @@ test('the who card restores from a backup file and the welcome closes', async ({
   await expect(welcome).toBeHidden();
 });
 
-test('a child with a name gets their own profile and the owner stays an adult', async ({ page }) => {
+test('the name is required and the vocabulary choice sets the owner level', async ({ page }) => {
   await noModel(page);
   const welcome = await sendHome(page);
-  await welcome.getByRole('button', { name: /Child/ }).click();
+  await expect(welcome.getByTestId('firstrun-name-confirm')).toBeDisabled();
+  await welcome.getByRole('button', { name: /Simple emotions/ }).click();
   await welcome.getByTestId('firstrun-name').fill('Tom');
   await welcome.getByTestId('firstrun-name').press('Enter');
   await expect(welcome).toBeHidden();
-  await expect
-    .poll(async () => (await profileNames(page)).map((p) => `${p.kind}:${p.name}`).sort())
-    .toEqual(['child:Tom', 'owner:']);
+  await expect.poll(() => profileNames(page)).toEqual([{ kind: 'owner', name: 'Tom', level: 'core' }]);
 });
 
 test('Misty offers the local AI, "Not now" leaves it off', async ({ page }) => {
   await fakeBrowserModel(page);
   const welcome = await sendHome(page);
+  await welcome.getByTestId('firstrun-name').fill('Mira');
   await welcome.getByTestId('firstrun-name-confirm').click();
   await expect(welcome.getByTestId('firstrun-ai-body')).toContainText('built in');
   const note = await welcome.locator('p.small').boundingBox();
@@ -116,13 +117,14 @@ test('Misty offers the local AI, "Not now" leaves it off', async ({ page }) => {
 test('the AI downloads after the welcome and Misty says it is ready', async ({ page }) => {
   await fakeBrowserModel(page);
   const welcome = await sendHome(page);
+  await welcome.getByTestId('firstrun-name').fill('Mira');
   await welcome.getByTestId('firstrun-name-confirm').click();
   await welcome.getByTestId('firstrun-ai-yes').click();
   await expect(welcome).toBeHidden();
   await expect(page.getByTestId('misty-notice')).toContainText('ready');
 });
 
-test('first run on mobile settles Misty at the bottom centre, sets kid mode and stays closed afterwards', async ({ page }) => {
+test('first run on mobile settles Misty at the bottom centre, sets the simple vocabulary and stays closed afterwards', async ({ page }) => {
   const errors: string[] = [];
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   page.on('pageerror', (e) => errors.push(e.message));
@@ -150,7 +152,8 @@ test('first run on mobile settles Misty at the bottom centre, sets kid mode and 
   await welcome.getByTestId('misty-continue').click();
   await expect(welcome).toHaveAttribute('data-step', 'who');
   await expect(misty).toHaveCSS('left', `${width / 2}px`);
-  await welcome.getByRole('button', { name: /Child/ }).click();
+  await welcome.getByRole('button', { name: /Simple emotions/ }).click();
+  await welcome.getByTestId('firstrun-name').fill('Mira');
   await welcome.getByTestId('firstrun-name-confirm').click();
   await expect(welcome).toBeHidden();
 

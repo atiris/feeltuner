@@ -45,3 +45,4 @@ Search before adding; an entry is worked only when it is named.
 - [P2] relay backup e2e fails on main - `e2e/relay.spec.ts:248` never shows `relay-backup-as` after submit (likely the pending-registration outcome of ec5fe66)
 - [P2] Relay backup e2e fails — e2e/relay.spec.ts:246 never shows relay-backup-as after submit (login name backup against ../feeltuner-server); not caused by the finder
 - [P3] Compass and "needs now" status stay readable at rest - they live in `settings` (`compassKey`, `statusKey`); move them into a sealed store like the records (rq-13 left them out)
+- [P2] relay e2e 'a wiped phone restores it on first run' fails before the wipe - e2e/relay.spec.ts:260: relay-backup-as never shows misty.pond after the login (fails also on a clean tree, 2026-12-18)

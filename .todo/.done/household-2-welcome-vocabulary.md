@@ -43,3 +43,7 @@ Depends on: household-1-owner-pin.md
 `npm run check`, `npm test`, `npx playwright test e2e/firstrun.spec.ts` plus specs
 using `firstrun-restore` (`grep -l firstrun-restore e2e`), `git diff --check`; commit,
 move to `.todo/.done/`.
+
+## Done - 2026-12-18
+
+Welcome asks the emotion vocabulary (simple = core, complex = full) and a required owner name; restore links are quiet text at both edges, own-storage restore stays in Settings (its return-from-consent resume stays). WhoStep keeps the cards with simple props. Specs, i18n en+sk, e2e updated; verified at 390x844 with the Playwright MCP (desktop uses the same flex row, not driven separately). Left out: nothing; relay restore e2e fails before the welcome (pre-existing, in BACKLOG).

@@ -9,7 +9,7 @@
   import { t } from './i18n.svelte';
   import { dock } from './dock-state.svelte';
   import { closeFirstRun } from './first-run.svelte';
-  import { addChild, chooseKids, initProfiles, renameProfile, switchProfile } from './profile-state.svelte';
+  import { chooseKids, initProfiles, renameProfile } from './profile-state.svelte';
   import { ai, enableAi, initAi } from './ai-state.svelte';
   import { currentLang } from './i18n.svelte';
   import { session } from './session.svelte';
@@ -51,10 +51,10 @@
   }
   const askAi = $derived(ai.ready && ai.runtime !== null && !ai.enabled);
   const last = $derived(STEPS[step] === 'ai' || (STEPS[step] === 'who' && !askAi));
-  /** What the person wants to be called; a child's nickname makes a child profile, an adult's renames the owner. */
+  /** What the owner wants to be called. */
   let name = $state('');
-  /** The adult/child choice; it changes the profile only when the welcome finishes, never on a tap or a skip. */
-  let kid = $state(dock.kids);
+  /** The vocabulary choice; it changes the owner's level only when the welcome finishes, never on a tap or a skip. */
+  let simple = $state(dock.kids);
   const megabytes = $derived(new Intl.NumberFormat(currentLang()).format(Math.round((ai.size ?? 0) / 1e6)));
   const aiBody = $derived(
     ai.runtime === 'browser'
@@ -65,14 +65,8 @@
   async function finish(download = false): Promise<void> {
     const called = name.trim();
     try {
-      if (kid && called) {
-        // A named child gets a profile of their own; the profile in use keeps its mode.
-        const child = await addChild(called, 'parent', 120);
-        if (child) await switchProfile(child.id);
-      } else {
-        if (kid !== dock.kids) await chooseKids(kid);
-        if (called) await renameProfile(session.profile.id, called);
-      }
+      if (simple !== dock.kids) await chooseKids(simple);
+      if (called) await renameProfile(session.profile.id, called);
     } catch {
       // Not stored: the profile stays as is.
     }
@@ -113,18 +107,13 @@
             <RelaySettings restore fresh ondone={() => void restored()} />
             <button class="btn" onclick={() => (restoring = null)}>{t('firstrun.back')}</button>
           {:else if STEPS[step] === 'who'}
-            <WhoStep bind:kid bind:name title={t('firstrun.who.title')} nameLabel={t(kid ? 'firstrun.kid.name' : 'firstrun.who.name')} onconfirm={next}>
-              {#if kid}<p class="hint">{t('firstrun.kid.hint')}</p>{/if}
-            </WhoStep>
+            <WhoStep bind:simple bind:name onconfirm={next} />
             <div class="restores">
-              {#if canRestore}
-                <button class="btn" data-testid="firstrun-restore" onclick={() => (restoring = 'storage')}>{t('storage.restore')}</button>
-              {/if}
-              <button class="btn" data-testid="firstrun-restore-relay" onclick={() => (restoring = 'relay')}>
+              <button class="link" data-testid="firstrun-restore-relay" onclick={() => (restoring = 'relay')}>
                 {t('relayBackup.restore')}
               </button>
               <!-- The picker opens at once; the chosen file then waits in the import view. -->
-              <label class="btn file">
+              <label class="link file">
                 {t('firstrun.restore.file')}
                 <input
                   type="file"
@@ -209,12 +198,9 @@
     font-size: var(--fs-meta);
     color: var(--text-dim);
   }
-  /* A quiet way out (owner, 2026-12-18): dim text with a faint underline, never a pill. */
-  .skip {
-    position: absolute;
-    top: calc(var(--safe-top) + 0.5rem);
-    right: calc(var(--safe-right) + 0.5rem);
-    z-index: 3;
+  /* A quiet way out (owner, 2026-12-18): dim text with a faint underline, never a pill; the restore links share it. */
+  .skip,
+  .link {
     min-height: 44px;
     padding: 0 0.6rem;
     border: 0;
@@ -228,14 +214,24 @@
     text-underline-offset: 0.25em;
     cursor: pointer;
   }
-  .skip:hover {
+  .skip {
+    position: absolute;
+    top: calc(var(--safe-top) + 0.5rem);
+    right: calc(var(--safe-right) + 0.5rem);
+    z-index: 3;
+  }
+  .link {
+    display: inline-flex;
+    align-items: center;
+  }
+  .skip:hover,
+  .link:hover {
     color: var(--text);
   }
   .restores {
     display: flex;
-    flex-wrap: wrap;
+    justify-content: space-between;
     gap: 0.6rem;
-    align-self: flex-start;
   }
   .file {
     position: relative;
