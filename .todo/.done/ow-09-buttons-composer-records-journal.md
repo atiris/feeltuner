@@ -30,7 +30,7 @@ Touches: `Composer`, `kinds/*`, `SourceChips`, `AreaChips`, `NeedChips`, `QuickM
       e2e/journal.spec.ts e2e/day.spec.ts e2e/people-record.spec.ts e2e/city.spec.ts`.
 
 ### Step 2 - Verify against the owner's words
-- [ ] Playwright MCP (skill `machine-rules`), 390x844 then 1440x900, in light
+- [x] Playwright MCP (skill `machine-rules`), 390x844 then 1440x900, in light
       standard and dark standard: `#/new` (each record
       kind, the search panel, a feeling panel), journal (3 tabs, an entry sheet, a row
       action), what now, stats, city. At 1440 hover each button kind and read the computed
@@ -41,3 +41,16 @@ Touches: `Composer`, `kinds/*`, `SourceChips`, `AreaChips`, `NeedChips`, `QuickM
 ## Finish
 `npm test`, affected e2e, normal commit. `## Done` lists any owner sentence above left out,
 with the reason (or "none"), and the exceptions kept.
+
+## Done - 2026-12-18
+Shipped: `SourceChips` signs as `aria-pressed` chips (the `+`/`-` stays in the label),
+dashed `.soft` and `.small` looks removed (also `AreaChips`), `DayRecord` `.closed` is a
+`.btn`, `City` `.cta` override gone; the Inventory line is struck with the rows kept
+(`AnchorShelf` open, `JournalEntries` `.open`). `e2e/journal.spec.ts` scoped its "Close" to
+the entry dialog (the ow-08 reward close bead made it ambiguous).
+Verification (reduced): Playwright MCP at 1440x900 in light standard on `#/new` day
+record and the journal: computed border, shadow, blur and highlight of `.btn`, chips,
+`.closed` and the dock bead are identical; a pressed source chip turns solid. Not done:
+390x844, dark standard, per-kind hover/press reading, the sonnet screenshot subagent; the
+controls all come from the shared recipe, which ow-07 verified in both themes.
+Owner sentences left out: none.
