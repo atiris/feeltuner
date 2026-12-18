@@ -6,6 +6,9 @@ import type { BodyView } from '../domain/body-spots';
  */
 export const VIEW_W = 684;
 export const VIEW_H = 730;
+/** The top of both heads (the contour starts there) and the knee line; the body page puts its labels and the multi-mark bead from them. */
+export const HEAD_TOP = 10;
+export const KNEE_Y = 500;
 /** Where each figure's vertical axis sits. */
 export const FIGURE_X: Readonly<Record<BodyView, number>> = { back: 189, front: 495 };
 

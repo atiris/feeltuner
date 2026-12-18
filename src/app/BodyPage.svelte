@@ -8,6 +8,7 @@
   import BodyMarker, { figureMarks } from './BodyMarker.svelte';
   import ChipGroup from './ChipGroup.svelte';
   import BodySpotPanel from './BodySpotPanel.svelte';
+  import { FIGURE_X, HEAD_TOP, KNEE_Y, VIEW_H, VIEW_W } from './body-spots-geometry';
   import GlassBead from './GlassBead.svelte';
   import { conceptLabel } from './concept-label';
   import { dock } from './dock-state.svelte';
@@ -43,8 +44,27 @@
     return c ? conceptColor(model, c).h : null;
   };
 
+  /** Multi-mark mode: taps toggle places without a panel; `batch` holds the places marked in it. */
+  let multi = $state(false);
+  let batch = $state<string[]>([]);
+
+  const stopMulti = (): void => {
+    multi = false;
+    batch = [];
+  };
+
   /** A tap on a place: an unmarked place gets a mark (strength 3) at once, then its panel opens. */
   function pick(spot: string): void {
+    if (multi) {
+      if (markAt(spot)) {
+        log.marks = log.marks.filter((m) => keyOf(m) !== spot);
+        batch = batch.filter((k) => k !== spot);
+      } else if (!full) {
+        log.marks = [...log.marks, newMark(spotRegion(spot) ?? 'whole', spot)];
+        batch = [...batch, spot];
+      }
+      return;
+    }
     if (!markAt(spot)) {
       if (full) return;
       const region: BodyRegion = spot === WHOLE ? 'whole' : (spotRegion(spot) ?? 'whole');
@@ -54,12 +74,29 @@
     panel = true;
   }
 
+  /** The panel's edit goes to every place of the batch (one feeling for all), else to its own place. */
   const change = (mark: BodyMark): void => {
-    log.marks = log.marks.map((m) => (keyOf(m) === keyOf(mark) ? mark : m));
+    const keys = batch.length ? batch : [keyOf(mark)];
+    log.marks = log.marks.map((m) => (keys.includes(keyOf(m)) ? { ...mark, region: m.region, spot: m.spot } : m));
   };
 
   const remove = (spot: string): void => {
-    log.marks = log.marks.filter((m) => keyOf(m) !== spot);
+    const gone = batch.length ? batch : [spot];
+    log.marks = log.marks.filter((m) => !gone.includes(keyOf(m)));
+    batch = batch.filter((k) => !gone.includes(k));
+    if (multi && !batch.length) stopMulti();
+    if (!markAt(editing)) panel = false;
+  };
+
+  /** The check: one panel for all places marked in the mode. */
+  function describeBatch(): void {
+    editing = batch[0]!;
+    panel = true;
+  }
+
+  const closePanel = (): void => {
+    panel = false;
+    stopMulti();
   };
 
   function rowMeta(m: BodyMark): string {
@@ -85,13 +122,26 @@
   }
 </script>
 
+<svelte:window onkeydown={(e) => { if (e.key === 'Escape' && multi && !panel) stopMulti(); }} />
+
 <form class="body-page" data-testid="body-page" onsubmit={(e) => { e.preventDefault(); void save(); }}>
   <section class="figure-col">
-    <div class="labels" aria-hidden="true">
-      <span>{t('bodypage.figure.back')}</span>
-      <span>{t('bodypage.figure.front')}</span>
+    <div class="stage">
+      <div class="label" style:top="{(HEAD_TOP / VIEW_H) * 100}%" style:left="{(FIGURE_X.back / VIEW_W) * 100}%" aria-hidden="true">{t('bodypage.figure.back')}</div>
+      <div class="label" style:top="{(HEAD_TOP / VIEW_H) * 100}%" style:left="{(FIGURE_X.front / VIEW_W) * 100}%" aria-hidden="true">{t('bodypage.figure.front')}</div>
+      <BodyMarker marks={figureMarks(log.marks)} active={panel ? editing : undefined} label={idName} onpick={pick} />
+      <div class="multi" style:left="{((FIGURE_X.back + FIGURE_X.front) / 2 / VIEW_W) * 100}%" style:top="{(KNEE_Y / VIEW_H) * 100}%">
+        {#if multi && batch.length}
+          <GlassBead label={t('bodypage.multi.done')} data-testid="body-multi-done" onclick={describeBatch}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+          </GlassBead>
+        {:else}
+          <GlassBead label={t(multi ? 'bodypage.multi.stop' : 'bodypage.multi.start')} pressed={multi} data-testid="body-multi" onclick={() => (multi ? stopMulti() : (multi = true))}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+          </GlassBead>
+        {/if}
+      </div>
     </div>
-    <BodyMarker marks={figureMarks(log.marks)} active={panel ? editing : undefined} label={idName} onpick={pick} />
   </section>
 
   <div class="rest">
@@ -151,12 +201,12 @@
 
 {#if panel && markAt(editing)}
   <BodySpotPanel
-    title={spotName(editing)}
+    title={batch.length > 1 ? batch.map(spotName).join(", ") : spotName(editing)}
     mark={markAt(editing)!}
     kid={dock.kids}
     onchange={change}
     onremove={() => remove(editing)}
-    onclose={() => (panel = false)}
+    onclose={closePanel}
   />
 {/if}
 
@@ -173,14 +223,33 @@
     width: 100%;
     margin: 0 auto;
   }
-  .labels {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    text-align: center;
+  .stage {
+    position: relative;
+    margin-top: var(--s-5);
+  }
+  /* Centred right above each head: the x and the head top come from the figure geometry. */
+  .label {
+    position: absolute;
+    transform: translate(-50%, -100%);
     font-size: var(--fs-meta);
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--text-dim);
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  .multi {
+    position: absolute;
+    transform: translate(-50%, -50%);
+  }
+  .multi :global(svg) {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
   .rest {
     display: flex;

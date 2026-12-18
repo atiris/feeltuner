@@ -63,3 +63,23 @@ test('body page: two marks, energy and sleep, saved as a body record in the jour
   await expect(page.locator('[data-kind="body"]')).toHaveCount(1);
   expect(errors).toEqual([]);
 });
+
+test('body page: the plus marks three places as one, the check opens one panel, one journal entry', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/#/body');
+
+  await page.getByTestId('body-multi').click();
+  for (const spot of ['front.chest', 'back.lower-back', 'front.belly-center']) await page.locator(`[data-spot="${spot}"]`).click();
+  await expect(page.getByTestId('body-spot-panel')).toHaveCount(0);
+  await expect(page.getByTestId('body-mark')).toHaveCount(3);
+
+  await page.getByTestId('body-multi-done').click();
+  await page.getByTestId('body-spot-panel').getByRole('button', { name: 'tightness', exact: true }).click();
+  await page.getByLabel('Close', { exact: true }).click();
+  await expect(page.getByTestId('body-mark').nth(2)).toContainText('tightness');
+  await page.getByTestId('body-save').click();
+  await expect(page).toHaveURL(/#\/$/);
+
+  await page.goto('/#/journal');
+  await expect(page.locator('[data-kind="body"]')).toHaveCount(1);
+});
