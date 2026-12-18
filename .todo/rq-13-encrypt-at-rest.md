@@ -10,11 +10,11 @@ the device, so this stops reading the raw storage (devtools, disk copies, other 
 someone who opens the app. Critical (crypto, data): second-view review subagent required.
 
 ### Step 1 - Measure, then decide [opus]
-- [ ] Read how records and PIN encryption work today (`src/data/`, crypto helpers).
+- [x] Read how records and PIN encryption work today (`src/data/`, crypto helpers).
       Prototype: AES-GCM 256 via WebCrypto with a per-profile device key, generated once,
       stored as a non-extractable `CryptoKey` in IndexedDB; a PIN, when set, wraps the same
       record key (no double encryption, no re-encrypt of data on PIN change).
-- [ ] Measure with 2000 fictional records: open time (decrypt all) and save time, desktop
+- [x] Measure with 2000 fictional records: open time (decrypt all) and save time, desktop
       and a 4x CPU-throttled Playwright run. Decision rule: whole-store encryption if the
       added open time is <= 150 ms throttled; otherwise encrypt record bodies lazily per
       journal page. Write the numbers into Progress.
@@ -32,3 +32,43 @@ someone who opens the app. Critical (crypto, data): second-view review subagent 
 Playwright MCP: IndexedDB content via `browser_evaluate` shows no readable text of a saved
 record; app shows it; PIN lock still works. `npm test`, `npm run e2e`, commit.
 `## Done` lists C27 C28 with the measured numbers.
+
+## Progress
+
+Step 1 (2026-12-18), Chromium via Playwright, 2000 fictional entries (~390 B JSON each),
+idb `getAll` by the time index plus AES-GCM decrypt and `JSON.parse`, median of 7:
+
+| open 2000 records          | desktop | 4x CPU throttle |
+|----------------------------|---------|-----------------|
+| plain (today)              | 47 ms   | 70 ms           |
+| sealed, iv+data as bytes   | 53 ms   | 132 ms (+62)    |
+| sealed, iv+data as base64  | 105 ms  | 442 ms (+372)   |
+
+Saving one record: 0.2-0.7 ms either way. Sealing all 2000: 15 ms bytes, 35 ms base64
+(110 / 253 ms throttled).
+
+Decisions for step 2:
+- Whole-store encryption (+62 ms throttled <= 150 ms). Store `iv` and ciphertext as
+  `Uint8Array` in IndexedDB, never base64 (base64 alone breaks the limit). The shared box:
+  `{ iv: Uint8Array; data: Uint8Array }`; clear only what indexes and wipes need:
+  `id`, `profileId`, `time` (entries, events), `kind` (private).
+- Sealed stores: entries, events, private, talks, snapshots, people, groups. Settings,
+  profiles, peers (keys, relay addresses) and storage stay clear; the compass and the
+  "needs now" status in settings are left out -> backlog line in `## Done`.
+- Two keys per profile in a new `keys` store (keyed by profileId), made on first use:
+  device key D (AES-GCM 256, non-extractable) seals every non-private store and is always
+  there, so a locked profile still shows its city and journal as today and a parent can
+  log for a child. Private key P (AES-GCM 256, extractable) seals the `private` store.
+  Without a PIN P lives in `keys` as a CryptoKey; with a PIN only on the profile as
+  `pin.wrapped` (raw P sealed with the PIN-derived key from `keySalt`), and in memory while
+  unlocked. Setting, changing or removing a PIN only rewraps P: `reboxed` and the
+  re-encrypt in `changePin` go away. P is extractable to be rewrapped; non-extractable
+  would protect nothing more here (same-origin code can use the key either way).
+- Backup format stays: ordinary stores export decrypted (the file is sealed with the
+  password); private records export as stored when the profile has a PIN (P-sealed,
+  `pin.wrapped` travels with the profile, so the same PIN opens them on a new device),
+  opened to `{ plain }` without a PIN. Import seals with this device's D / P.
+- Hints to remove: `me.feature.sex.plain` (C27) and `diary.plain` with `diaryPlainKey`
+  (same claim, no longer true).
+- Honest limit for `privacy-sharing.md`: without a PIN the key is on the device; this
+  stops reading the raw storage (devtools, disk copies), not someone who opens the app.
