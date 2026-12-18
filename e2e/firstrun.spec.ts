@@ -1,13 +1,24 @@
 import { expect, test, type Page } from '@playwright/test';
 
-/** Misty arrives at once on a still screen; Continue on his hello card sends him home. */
+/** Misty arrives at once on a still screen; Continue on his hello card sends him home and the wizard asks how to start. */
 async function sendHome(page: Page) {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   const welcome = page.getByRole('dialog', { name: 'Welcome' });
   await expect(welcome.getByTestId('misty')).toBeVisible();
   await welcome.getByTestId('misty-continue').click();
-  await expect(welcome).toHaveAttribute('data-step', 'who');
+  await expect(welcome).toHaveAttribute('data-step', 'start');
+  return welcome;
+}
+
+/** Step 2 "Create a new profile", then step 3 with the name entered: the wizard stands at the vocabulary. */
+async function startNew(page: Page, name: string) {
+  const welcome = await sendHome(page);
+  await welcome.getByTestId('firstrun-new').click();
+  await expect(welcome).toHaveAttribute('data-step', 'name');
+  await welcome.getByTestId('firstrun-name').fill(name);
+  await welcome.getByTestId('firstrun-name-confirm').click();
+  await expect(welcome).toHaveAttribute('data-step', 'vocab');
   return welcome;
 }
 
@@ -45,10 +56,12 @@ test('one glass surface travels from the greeting to the dock and stays centred 
   await expect(page.getByTestId('misty-continue')).toBeVisible({ timeout: 20000 });
   const glass = await page.getByTestId('misty').locator('canvas').elementHandle();
   await page.getByTestId('misty-continue').click();
+  await page.getByTestId('firstrun-new').click();
   await expect(page.getByTestId('firstrun-name')).toBeVisible();
   expect(await glass.evaluate((el) => el.isConnected)).toBe(true);
   await page.getByTestId('firstrun-name').fill('Mira');
   await page.getByTestId('firstrun-name-confirm').click();
+  await page.getByTestId('firstrun-continue').click();
   await expect(page.locator('.dock .drop canvas')).toBeVisible();
   expect(await glass.evaluate((el) => !!el.closest('.dock'))).toBe(true);
   const { width, height } = page.viewportSize()!;
@@ -60,20 +73,9 @@ test('one glass surface travels from the greeting to the dock and stays centred 
 
 test('an adult with a name renames the owner profile', async ({ page }) => {
   await noModel(page);
-  const welcome = await sendHome(page);
-  // The drop beside the name confirms it with the keyboard still open.
-  const name = welcome.getByTestId('firstrun-name');
-  await name.fill('Mira');
-  // The dialog can already be gone when click resolves. Observe focus at submission.
-  const focus = await name.evaluateHandle((input) => {
-    const state = { retained: false };
-    input.closest('form')!.addEventListener('submit', () => {
-      state.retained = document.activeElement === input;
-    }, { once: true });
-    return state;
-  });
-  await welcome.getByTestId('firstrun-name-confirm').click();
-  expect(await focus.evaluate((state) => state.retained)).toBe(true);
+  const welcome = await startNew(page, 'Mira');
+  await expect(welcome.locator('[data-role=misty-says]')).toContainText('later');
+  await welcome.getByTestId('firstrun-continue').click();
   await expect(welcome).toBeHidden();
   await expect.poll(() => profileNames(page)).toEqual([{ kind: 'owner', name: 'Mira', level: 'full' }]);
   await expect(page.getByRole('heading', { level: 1, name: 'FeelTuner – How do you feel, Mira?' })).toBeVisible();
@@ -82,44 +84,46 @@ test('an adult with a name renames the owner profile', async ({ page }) => {
 test('the who card restores from a backup file and the welcome closes', async ({ page }) => {
   await noModel(page);
   const welcome = await sendHome(page);
-  await expect(welcome.getByRole('button', { name: /^(Next|Back|Done)$/ })).toHaveCount(0);
+  await welcome.getByTestId('firstrun-restore').click();
   const data = { format: 'feeltuner-export', v: 3, profiles: [], entries: [] };
   await welcome.getByTestId('firstrun-restore-file').setInputFiles({ name: 'b.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(data)) });
   await welcome.getByTestId('import-run').click();
   await expect(welcome).toBeHidden();
 });
 
-test('the name is required and the vocabulary choice sets the owner level', async ({ page }) => {
+test('the name is required, Back keeps it and the vocabulary choice sets the owner level', async ({ page }) => {
   await noModel(page);
   const welcome = await sendHome(page);
+  await welcome.getByTestId('firstrun-new').click();
   await expect(welcome.getByTestId('firstrun-name-confirm')).toBeDisabled();
-  await welcome.getByRole('button', { name: /Simple emotions/ }).click();
   await welcome.getByTestId('firstrun-name').fill('Tom');
   await welcome.getByTestId('firstrun-name').press('Enter');
+  await expect(welcome).toHaveAttribute('data-step', 'vocab');
+  await welcome.getByTestId('firstrun-back').click();
+  await expect(welcome.getByTestId('firstrun-name')).toHaveValue('Tom');
+  await welcome.getByTestId('firstrun-name').press('Enter');
+  await welcome.getByRole('button', { name: /Simple emotions/ }).click();
+  await welcome.getByTestId('firstrun-continue').click();
   await expect(welcome).toBeHidden();
   await expect.poll(() => profileNames(page)).toEqual([{ kind: 'owner', name: 'Tom', level: 'core' }]);
 });
 
 test('Misty offers the local AI, "Not now" leaves it off', async ({ page }) => {
   await fakeBrowserModel(page);
-  const welcome = await sendHome(page);
-  await welcome.getByTestId('firstrun-name').fill('Mira');
-  await welcome.getByTestId('firstrun-name-confirm').click();
+  const welcome = await startNew(page, 'Mira');
+  await welcome.getByTestId('firstrun-continue').click();
   await expect(welcome.getByTestId('firstrun-ai-body')).toContainText('built in');
-  const note = await welcome.locator('p.small').boundingBox();
-  const yes = await welcome.getByTestId('firstrun-ai-yes').boundingBox();
-  expect(note!.y + note!.height).toBeLessThanOrEqual(yes!.y);
-  await welcome.getByTestId('firstrun-ai-no').click();
+  await welcome.getByRole('switch').click();
+  await welcome.getByTestId('firstrun-continue').click();
   await expect(welcome).toBeHidden();
   await expect(page.getByTestId('misty-notice')).toHaveCount(0);
 });
 
 test('the AI downloads after the welcome and Misty says it is ready', async ({ page }) => {
   await fakeBrowserModel(page);
-  const welcome = await sendHome(page);
-  await welcome.getByTestId('firstrun-name').fill('Mira');
-  await welcome.getByTestId('firstrun-name-confirm').click();
-  await welcome.getByTestId('firstrun-ai-yes').click();
+  const welcome = await startNew(page, 'Mira');
+  await welcome.getByTestId('firstrun-continue').click();
+  await welcome.getByTestId('firstrun-continue').click();
   await expect(welcome).toBeHidden();
   await expect(page.getByTestId('misty-notice')).toContainText('ready');
 });
@@ -150,11 +154,13 @@ test('first run on mobile settles Misty at the bottom centre, sets the simple vo
   await page.getByRole('option', { name: 'English' }).first().click();
   // Continue sends him to the bottom centre and the welcome goes on.
   await welcome.getByTestId('misty-continue').click();
-  await expect(welcome).toHaveAttribute('data-step', 'who');
+  await expect(welcome).toHaveAttribute('data-step', 'start');
   await expect(misty).toHaveCSS('left', `${width / 2}px`);
-  await welcome.getByRole('button', { name: /Simple emotions/ }).click();
+  await welcome.getByTestId('firstrun-new').click();
   await welcome.getByTestId('firstrun-name').fill('Mira');
   await welcome.getByTestId('firstrun-name-confirm').click();
+  await welcome.getByRole('button', { name: /Simple emotions/ }).click();
+  await welcome.getByTestId('firstrun-continue').click();
   await expect(welcome).toBeHidden();
 
   // The flag is written in the background; a reload before that would show the welcome again.

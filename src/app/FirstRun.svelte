@@ -6,15 +6,20 @@
 </script>
 
 <script lang="ts">
-  import { t } from './i18n.svelte';
-  import { dock } from './dock-state.svelte';
+  import { t, type MessageKey } from './i18n.svelte';
+  import { dock, readSafeInsets } from './dock-state.svelte';
+  import { dockPoint } from './dock-math';
   import { closeFirstRun } from './first-run.svelte';
-  import { chooseKids, initProfiles, renameProfile } from './profile-state.svelte';
+  import { chooseFeature, chooseKids, featureOn, initProfiles, renameProfile } from './profile-state.svelte';
   import { ai, enableAi, initAi } from './ai-state.svelte';
   import { currentLang } from './i18n.svelte';
   import { session } from './session.svelte';
+  import { gfx } from './stage.svelte';
   import { MODEL_NAME } from '../ai/local-model';
   import WhoStep from './WhoStep.svelte';
+  import NamePill from './NamePill.svelte';
+  import LiquidToggle from './LiquidToggle.svelte';
+  import MistySays from './MistySays.svelte';
   import MistyIntro from './MistyIntro.svelte';
   import RelaySettings from './RelaySettings.svelte';
   import StorageSettings from './StorageSettings.svelte';
@@ -23,13 +28,13 @@
   import { backupStatus, connectedStorage } from '../storage/backup-sync';
   import { onMount } from 'svelte';
 
-  /** Misty arrives, says hello, asks the language and goes home first; the rest he asks from there. The AI question only when the device can run one. */
-  const STEPS = ['home', 'who', 'ai'] as const;
+  /** Misty arrives, says hello, asks the language and goes home first; the rest he asks from there. The AI step only when the device can run one. */
+  const STEPS = ['home', 'start', 'name', 'vocab', 'ai'] as const;
   let step = $state(0);
   /** A new phone restores its backup from the person's own storage instead of starting blank. */
   const canRestore = storageProviders().length > 0;
-  /** Where the backup comes from: the own storage or the relay. */
-  let restoring = $state<'storage' | 'relay' | 'file' | null>(null);
+  /** The restore panel and what it opened: the own storage or a picked file (the relay sign-in sits in the panel itself). */
+  let restoring = $state<'menu' | 'storage' | 'file' | null>(null);
   let pickedFile = $state<File | undefined>();
   onMount(() => {
     void initAi();
@@ -50,22 +55,39 @@
     closeFirstRun();
   }
   const askAi = $derived(ai.ready && ai.runtime !== null && !ai.enabled);
-  const last = $derived(STEPS[step] === 'ai' || (STEPS[step] === 'who' && !askAi));
+  const last = $derived(STEPS[step] === 'ai' || (STEPS[step] === 'vocab' && !askAi));
   /** What the owner wants to be called. */
   let name = $state('');
-  /** The vocabulary choice; it changes the owner's level only when the welcome finishes, never on a tap or a skip. */
+  /** The vocabulary and extension choices; they change the owner only when the welcome finishes, never on a tap or a skip. */
   let simple = $state(dock.kids);
+  let partner = $state(true);
+  let anchors = $state(true);
+  let aiOn = $state(true);
   const megabytes = $derived(new Intl.NumberFormat(currentLang()).format(Math.round((ai.size ?? 0) / 1e6)));
   const aiBody = $derived(
     ai.runtime === 'browser'
       ? t('firstrun.ai.browser')
       : t('firstrun.ai.local').replace('{name}', MODEL_NAME).replace('{mb}', megabytes),
   );
+  /** Misty's line at home, for the steps that have one. */
+  const says = $derived(({ name: 'firstrun.say.name', vocab: 'firstrun.say.vocab', ai: 'firstrun.say.ai' } as Record<string, MessageKey | undefined>)[STEPS[step] ?? '']);
+  const safe = readSafeInsets();
+  const bubble = $derived.by(() => {
+    const vw = document.documentElement.clientWidth;
+    const home = dockPoint(vw, innerHeight, gfx.params.radius, safe);
+    return { x: home.x, bottom: home.y - gfx.params.radius - 6, width: Math.min(320, vw - 32) };
+  });
 
-  async function finish(download = false): Promise<void> {
+  async function finish(): Promise<void> {
     const called = name.trim();
+    const download = STEPS[step] === 'ai' && aiOn;
     try {
       if (simple !== dock.kids) await chooseKids(simple);
+      if (!simple) {
+        if (partner !== featureOn('partner')) await chooseFeature('partner', partner);
+        if (partner !== featureOn('sharing')) await chooseFeature('sharing', partner);
+        if (anchors !== featureOn('anchors')) await chooseFeature('anchors', anchors);
+      }
       if (called) await renameProfile(session.profile.id, called);
     } catch {
       // Not stored: the profile stays as is.
@@ -80,6 +102,13 @@
     else step += 1;
   }
 
+  /** One step back; inside the restore panel, one level out of it. The choices stay. */
+  function back(): void {
+    if (restoring === 'storage' || restoring === 'file') restoring = 'menu';
+    else if (restoring) restoring = null;
+    else step -= 1;
+  }
+
   function portal(node: HTMLElement): { destroy(): void } {
     document.body.append(node);
     return { destroy: () => node.remove() };
@@ -90,53 +119,74 @@
 
 <div use:portal>
   <div class="firstrun" role="dialog" aria-modal="true" aria-label={t('firstrun.label')} data-step={STEPS[step]}>
+    {#if step > 0}
+      <button type="button" class="back link" data-testid="firstrun-back" onclick={back}>{t('firstrun.back')}</button>
+    {/if}
     <button type="button" class="skip" data-testid="firstrun-skip" onclick={closeFirstRun}>{t('firstrun.skip')}</button>
 
     <MistyIntro asking={STEPS[step] === 'home'} onhome={() => (step = 1)} />
+    {#if says}<MistySays at={bubble} say={t(says)} />{/if}
 
     {#if STEPS[step] !== 'home'}
-      <div class="body">
+      <div class="body" class:says={!!says}>
         <div class="card">
           {#if restoring === 'storage'}
             <StorageSettings restore ondone={() => void restored()} />
-            <button class="btn" onclick={() => (restoring = null)}>{t('firstrun.back')}</button>
           {:else if restoring === 'file'}
             <BackupImport file={pickedFile} ondone={() => void restored()} />
-            <button class="btn" onclick={() => (restoring = null)}>{t('firstrun.back')}</button>
-          {:else if restoring === 'relay'}
-            <RelaySettings restore fresh ondone={() => void restored()} />
-            <button class="btn" onclick={() => (restoring = null)}>{t('firstrun.back')}</button>
-          {:else if STEPS[step] === 'who'}
-            <WhoStep bind:simple bind:name onconfirm={next} />
-            <div class="restores">
-              <button class="link" data-testid="firstrun-restore-relay" onclick={() => (restoring = 'relay')}>
-                {t('relayBackup.restore')}
+          {:else if restoring}
+            <h2>{t('firstrun.restore.title')}</h2>
+            {#if canRestore}
+              <button class="btn" data-testid="firstrun-restore-storage" onclick={() => (restoring = 'storage')}>
+                {t('firstrun.restore.storage')}
               </button>
-              <!-- The picker opens at once; the chosen file then waits in the import view. -->
-              <label class="link file">
-                {t('firstrun.restore.file')}
-                <input
-                  type="file"
-                  accept=".ftbackup,.json,application/json"
-                  data-testid="firstrun-restore-file"
-                  onchange={(e) => {
-                    pickedFile = e.currentTarget.files?.[0];
-                    e.currentTarget.value = '';
-                    if (pickedFile) restoring = 'file';
-                  }}
-                />
-              </label>
+            {/if}
+            <RelaySettings restore fresh ondone={() => void restored()} />
+            <p class="small">{t('firstrun.restore.or')}</p>
+            <!-- The picker opens at once; the chosen file then waits in the import view. -->
+            <label class="btn file">
+              {t('firstrun.restore.file')}
+              <input
+                type="file"
+                accept=".ftbackup,.json,application/json"
+                data-testid="firstrun-restore-file"
+                onchange={(e) => {
+                  pickedFile = e.currentTarget.files?.[0];
+                  e.currentTarget.value = '';
+                  if (pickedFile) restoring = 'file';
+                }}
+              />
+            </label>
+          {:else if STEPS[step] === 'start'}
+            <h2>{t('firstrun.start.title')}</h2>
+            <div class="choices">
+              <button type="button" class="chip choice" data-testid="firstrun-restore" onclick={() => (restoring = 'menu')}>
+                <strong>{t('firstrun.start.restore')}</strong>
+                <span>{t('firstrun.start.restore.hint')}</span>
+              </button>
+              <button type="button" class="chip choice" data-testid="firstrun-new" onclick={next}>
+                <strong>{t('firstrun.start.new')}</strong>
+                <span>{t('firstrun.start.new.hint')}</span>
+              </button>
             </div>
+          {:else if STEPS[step] === 'name'}
+            <h2>{t('firstrun.name.title')}</h2>
+            <p class="hint">{t('firstrun.name.hint')}</p>
+            <NamePill bind:value={name} label={t('firstrun.who.name')} ready={name.trim() !== ''} onconfirm={next} />
+          {:else if STEPS[step] === 'vocab'}
+            <WhoStep bind:simple bind:partner bind:anchors />
+            <button class="btn" data-testid="firstrun-continue" onclick={next}>{t('firstrun.continue')}</button>
           {:else}
             <h2>{t('firstrun.ai.title')}</h2>
             <p class="hint" data-testid="firstrun-ai-body">{aiBody}</p>
             <p class="hint">{t('firstrun.ai.how')}</p>
             <p class="hint">{t('firstrun.ai.private')}</p>
-            <p class="small">{t('firstrun.ai.later')}</p>
-            <div class="actions">
-              <button class="btn" data-testid="firstrun-ai-yes" onclick={() => void finish(true)}>{t('firstrun.ai.yes')}</button>
-              <button class="btn" data-testid="firstrun-ai-no" onclick={() => void finish()}>{t('firstrun.ai.no')}</button>
+            <div class="row">
+              <span>{ai.runtime === 'browser' ? t('firstrun.ai.row.browser') : t('firstrun.ai.row.local').replace('{name}', MODEL_NAME)}</span>
+              <LiquidToggle checked={aiOn} label={t('firstrun.ai.title')} onchange={(v) => (aiOn = v)} />
             </div>
+            <p class="small">{t('firstrun.ai.later')}</p>
+            <button class="btn" data-testid="firstrun-continue" onclick={next}>{t('firstrun.continue')}</button>
           {/if}
         </div>
       </div>
@@ -160,16 +210,23 @@
     max-width: 32rem;
     width: 100%;
     margin: 0 auto;
+    min-height: 0;
     padding-bottom: 1rem;
     /* Only the card takes touches; the water around it stays the pond's. */
     pointer-events: none;
   }
+  /* Room for Misty and his line under the card; a tall card scrolls inside it. */
+  .body.says {
+    padding-bottom: 7.5rem;
+  }
   .card {
+    max-height: 100%;
+    overflow-y: auto;
     display: flex;
     flex-direction: column;
     gap: 0.8rem;
     padding: 1.2rem 1.1rem;
-    border-radius: 1.6rem;
+    border-radius: var(--r-sheet);
     border: 1px solid var(--sheet-line);
     background: var(--panel-fill);
     box-shadow:
@@ -183,11 +240,6 @@
     font-size: 26px;
     font-weight: 600;
   }
-  .actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-  }
   .hint {
     margin: 0;
     color: var(--text-dim);
@@ -198,7 +250,33 @@
     font-size: var(--fs-meta);
     color: var(--text-dim);
   }
-  /* A quiet way out (owner, 2026-12-18): dim text with a faint underline, never a pill; the restore links share it. */
+  .choices {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6rem;
+  }
+  /* A chip stretched to a card: the same glass, only the shape differs. */
+  .choice {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    align-items: center;
+    text-align: center;
+    text-wrap: balance;
+    padding: 0.9rem 0.6rem;
+    border-radius: var(--r-card);
+  }
+  .choice span {
+    color: var(--text-dim);
+    font-size: var(--fs-meta);
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.8rem;
+  }
+  /* A quiet way out (owner, 2026-12-18): dim text with a faint underline, never a pill. */
   .skip,
   .link {
     min-height: 44px;
@@ -214,27 +292,26 @@
     text-underline-offset: 0.25em;
     cursor: pointer;
   }
-  .skip {
+  .skip,
+  .back {
     position: absolute;
     top: calc(var(--safe-top) + 0.5rem);
-    right: calc(var(--safe-right) + 0.5rem);
     z-index: 3;
   }
-  .link {
-    display: inline-flex;
-    align-items: center;
+  .skip {
+    right: calc(var(--safe-right) + 0.5rem);
+  }
+  .back {
+    left: calc(var(--safe-left) + 0.5rem);
   }
   .skip:hover,
   .link:hover {
     color: var(--text);
   }
-  .restores {
-    display: flex;
-    justify-content: space-between;
-    gap: 0.6rem;
-  }
   .file {
     position: relative;
+    display: inline-flex;
+    justify-content: center;
   }
   .file:focus-within {
     outline: 2px solid var(--text);

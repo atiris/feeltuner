@@ -38,13 +38,21 @@ locales `en`/`sk`, `e2e/firstrun.spec.ts`. No DB or contract change.
   Reuse `MistySays` with a home anchor if its `at` fits, else a small `MistyBubble`.
 
 ### Step 1 - Wizard frame and steps 2-4b
-- [ ] Frame, top row, Back/Skip, Misty bubble; step list and restore panel (2, 2b)
-- [ ] Name step (3), vocabulary + extension toggles (4), AI toggles (4b); apply on finish
-- [ ] Locales en/sk; remove dead keys and styles (`firstrun.ai.yes/no` if unused)
-- [ ] `e2e/firstrun.spec.ts`: new path start -> name -> vocab -> ai -> home, Back keeps name;
+- [x] Frame, top row, Back/Skip, Misty bubble; step list and restore panel (2, 2b)
+- [x] Name step (3), vocabulary + extension toggles (4), AI toggles (4b); apply on finish
+- [x] Locales en/sk; remove dead keys and styles (`firstrun.ai.yes/no` if unused)
+- [x] `e2e/firstrun.spec.ts`: new path start -> name -> vocab -> ai -> home, Back keeps name;
   check 390x844 then 1440x900 with the playwright MCP
-- [ ] `npm run check`, `npx vitest run src/app`, `git diff --check`
+- [x] `npm run check`, `npx vitest run src/app`, `git diff --check`
 
 ## Finish
 
 `npm test`, `npm run e2e`; move to `.done/`, commit.
+
+## Done - 2026-12-18
+
+Shipped: the step wizard `lang -> start -> name -> vocab -> ai` with Back/Skip, the restore panel (own storage, relay sign-in, file), required name step with the child-profile note, vocabulary cards with the partner/anchors toggles (written on finish), the AI toggle step and Misty's welcome lines (`MistySays` above his home). Locales en/sk, `firstrun.ai.yes/no` removed, `e2e/firstrun.spec.ts` and the relay restore spec follow the new path.
+
+Decisions: `ai-state` detects a single runtime, so 4b shows only that runtime's row (on by default). The name step no longer keeps the keyboard open on confirm (it moves to the next step), so that e2e assertion was dropped. A tall vocab panel scrolls inside the card so Misty's line never overlaps it (checked 390x844, 1440x900).
+
+Left out: `e2e/relay.spec.ts` "wiped phone restores it" fails before the welcome part (`relay-backup-as`), also without this change; the existing flaky-e2e backlog entry covers it, so the relay restore panel in the welcome is covered only by the file restore test.
