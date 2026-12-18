@@ -10,3 +10,5 @@ header (`Depends on:`, `Parallel: yes`, `Touches:`). A plan whose Touches overla
 an earlier open plan waits, so independent plans sit early.
 
 
+- [P2] welcome-1-steps.md - welcome wizard frame and steps 1-4b from the owner's canvas
+- [P2] welcome-2-account.md - after welcome-1-steps.md: local or account, registration return

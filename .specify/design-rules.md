@@ -201,7 +201,7 @@ Each entry: anatomy, states beyond the table, sizes and tokens, when to use it, 
   blur, hover, soap-bubble rim and press wobble. Primary: that pill solid white 0.92,
   ink text 15 px weight 600, min height 48, padding 0 24. Secondary: the clear glass
   pill, the same size and type. Text link: only inside prose, underlined, inherits the
-  colour. The one exception is the welcome's Skip and its two restore links (owner,
+  colour. The one exception is the welcome's Back and Skip (Welcome wizard) (owner,
   2026-12-18): quiet ways out, dim text with a faint underline, so they never compete
   with Misty's question. An
   icon-only action is the round bead, never a pill.
@@ -478,6 +478,33 @@ One family, one look for a value on a range (ds-07 builds it). Decided here (202
 - One line: the toast takes the width its text needs, up to the screen width minus
   32 px.
 - Why: one feedback look, out of the thumb's way.
+
+### Welcome wizard
+
+The first run (owner, 2026-12-18; canvas https://claude.ai/artifact/72TJxYH4bzc4GS5PbVnWxR):
+language, backup or new profile, name, vocabulary, on-device AI, local or account.
+
+- Panel: one panel per step on the column at most 32rem, `--panel-fill`, `--sheet-line`,
+  radius `--r-sheet`, padding 20 16, 64 px below the top. Its question is an `h1` 26 px in
+  the display font; a 15 px dim explanation under it if needed; then the step's
+  controls; its one primary pill (Continue, Yes) last, at the right. Two equal choices
+  (vocabulary, backup or new) are chips stretched to cards (`WhoStep`); options a person
+  turns on or off are settings rows with the liquid toggle (Toggle), never checkboxes.
+  A picture only where it explains better than words; no decorative shapes or diagrams
+  (owner, 2026-12-18: "nechcem obrázky ak to nepomôže lepšie vysvetliť").
+- Top row: Skip at the right on every step, Back at the left from the second step, both
+  the quiet text link (Buttons) with a 44 px hit area. Back returns one step and keeps
+  what was entered; Skip ends the welcome with the defaults (local, the current
+  vocabulary, the name left as it is). The restore links sit in the step that offers
+  restoring, as cards or the same quiet links.
+- Misty speaks (`MistySays` in the welcome): the only way Misty says something during the
+  welcome, a bubble of the sheet's glass right above him at his home at the bottom
+  centre, one short sentence (two lines at most at 390), `role="status"`; it comments the
+  step, it never asks the step's question (the panel does). On the first step Misty sits
+  in the middle and the panel with the language question sits under him; from the
+  second step he is home and the bubble speaks.
+- Why: one frame for every step is learned once; a quiet way back and out keeps the
+  welcome from feeling like a form; Misty's remarks never compete with the question.
 
 ## Motion
 

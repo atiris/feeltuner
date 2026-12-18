@@ -121,14 +121,16 @@ Notes, tags, diary text and other stored free text are still never sent.
 
 ## Offered in the welcome
 
-The last step of the first run, spoken by Misty, offers the opt-in when the device can
-run a model and it is not on yet: what it does, that it runs only on the device and
-nothing leaves it, the model's name and real download size (or, with the browser's
-own model, that nothing has to be downloaded), and two choices, allow or not. The
+The step after the vocabulary (before local or account) offers the opt-in when the
+device can run a model and it is not on yet: what it does, that it runs only on the
+device and nothing leaves it, and one toggle row per runtime the device offers (owner,
+2026-12-18): the browser's model (nothing is downloaded) and the small local model with
+its name and real download size. At most one is on; the browser's is on by default when
+offered, the local one off; both off means rules only. Continue applies the choice. The
 consent card asks "May I think about what to suggest?" and says three things: the model
 is downloaded onto (or already in) this device; with the person's permission the device
 processes the feelings they log and can suggest what to do with them; all feelings stay
-theirs, nothing written leaves the device. A small line right above the two buttons
+theirs, nothing written leaves the device. A small line right above Continue
 says the choice can be changed in Settings at any time (owner, 2026-12-18: it is read
 before choosing, not after).
 The download goes on after the welcome closes; Misty says once, in a short bubble
