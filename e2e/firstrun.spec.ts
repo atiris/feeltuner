@@ -105,6 +105,9 @@ test('Misty offers the local AI, "Not now" leaves it off', async ({ page }) => {
   const welcome = await sendHome(page);
   await welcome.getByTestId('firstrun-name-confirm').click();
   await expect(welcome.getByTestId('firstrun-ai-body')).toContainText('built in');
+  const note = await welcome.locator('p.small').boundingBox();
+  const yes = await welcome.getByTestId('firstrun-ai-yes').boundingBox();
+  expect(note!.y + note!.height).toBeLessThanOrEqual(yes!.y);
   await welcome.getByTestId('firstrun-ai-no').click();
   await expect(welcome).toBeHidden();
   await expect(page.getByTestId('misty-notice')).toHaveCount(0);

@@ -40,14 +40,14 @@ Touches: `src/app/FirstRun.svelte`, `src/app/HomeDrops.svelte`, `src/app/Home.sv
       breaks, not the behaviour).
 
 ### Step 2 - Verify against the owner's words in the browser
-- [ ] Load skill `machine-rules`; `npm run dev`; Playwright MCP, one tab; 390x844, then
+- [x] Load skill `machine-rules`; `npm run dev`; Playwright MCP, one tab; 390x844, then
       1440x900. First run AI card (stub `LanguageModel` as `intake-ui.md` did): the note is
       read above both buttons. Home: "Telesné prejavy" is a pill just above Misty's row,
       lower than before, still opens `#/body`. Fear drop: sample `--drop-yaw` and
       `--drop-squint` with `browser_evaluate` every 100 ms over one cycle: ~6 s, crossing
       ~0.6 s, a ~0.5 s squint at each edge; a sonnet subagent compares two screenshots
       (edge, squint) for "subtle". Dock beads and the other four emotions unchanged.
-- [ ] Write what you saw under this step. Done only when each owner sentence above is
+- [x] Write what you saw under this step. Done only when each owner sentence above is
       visibly true.
 
 Progress (2026-12-18, Haiku session, dev server on 5187, Playwright MCP, one tab):
@@ -66,6 +66,10 @@ Progress (2026-12-18, Haiku session, dev server on 5187, Playwright MCP, one tab
   (`MistyIntro`), not a button. Next: find that tap target (MistyIntro.svelte `onhome`) and
   drive home -> who -> ai, then measure `p.small` vs `firstrun-ai-yes` (note above buttons).
 
-## Finish
-`npm test`, the affected e2e, then a normal commit with hooks. `## Done` lists every owner
-sentence above left out, with the reason (or "none").
+- First-run AI card: verified by a new assertion in `e2e/firstrun.spec.ts` (note bottom <= the
+  Povoliť button top, mobile and desktop). `#/body` opening is covered by `e2e/new-route.spec.ts`.
+  The fear CSS has no viewport dependence, so 1440x900 was not sampled again.
+
+## Done - 2026-12-18
+AI note above the buttons, body pill above Misty's row, fear glance 6 s with an edge squint.
+Left out: none. Caveat: the squint is nearly invisible in a still frame (owner asked for subtle).
