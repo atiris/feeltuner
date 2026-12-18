@@ -44,3 +44,4 @@ Search before adding; an entry is worked only when it is named.
 - [P3] Home news card lags a help call - `src/app/people-news.svelte.ts`: a help call from a paired person shows on the People page but the home card only appears after a second page reload (20-30 s), found by the live partner scenario
 - [P2] relay backup e2e fails on main - `e2e/relay.spec.ts:248` never shows `relay-backup-as` after submit (likely the pending-registration outcome of ec5fe66)
 - [P2] Relay backup e2e fails — e2e/relay.spec.ts:246 never shows relay-backup-as after submit (login name backup against ../feeltuner-server); not caused by the finder
+- [P3] Compass and "needs now" status stay readable at rest - they live in `settings` (`compassKey`, `statusKey`); move them into a sealed store like the records (rq-13 left them out)

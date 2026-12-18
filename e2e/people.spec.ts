@@ -1,4 +1,4 @@
-import { expect, gotoSettings, confirmEntry, logFeeling, pourFeeling, test, type Page } from './fixtures';
+import { expect, gotoSettings, confirmEntry, logFeeling, pourFeeling, seedEntries, test, type Page } from './fixtures';
 
 /** Saves the code on screen as a file and returns its path. */
 async function saveCode(page: Page): Promise<string> {
@@ -89,30 +89,21 @@ test('an area on a quick log shows in stats and as "about work" for the partner'
   await addPeer(a, await saveCode(b), 'Bea');
 
   // Four older entries so the patterns are not sparse, then a quick log with an area.
-  await a.evaluate(async () => {
-    const db = await new Promise<IDBDatabase>((ok, fail) => {
-      const req = indexedDB.open('feeltuner');
-      req.onsuccess = () => ok(req.result);
-      req.onerror = () => fail(req.error);
-    });
-    const tx = db.transaction('entries', 'readwrite');
-    for (let i = 1; i <= 4; i++) {
-      tx.objectStore('entries').put({
-        id: `seed-${i}`,
-        profileId: 'default',
-        time: Date.now() - i * 86_400_000,
-        kind: 'mind',
-        feelings: [{ conceptId: 'calm', intensity: 2 }],
-        bodyStates: [],
-        body: [],
-        tag: '',
-        note: '',
-        shareLevel: 'private',
-      });
-    }
-    await new Promise((ok) => (tx.oncomplete = ok));
-    db.close();
-  });
+  await seedEntries(
+    a,
+    [1, 2, 3, 4].map((i) => ({
+      id: `seed-${i}`,
+      profileId: 'default',
+      time: Date.now() - i * 86_400_000,
+      kind: 'mind',
+      feelings: [{ conceptId: 'calm', intensity: 2 }],
+      bodyStates: [],
+      body: [],
+      tag: '',
+      note: '',
+      shareLevel: 'private',
+    })),
+  );
   await gotoSettings(a);
   await a.getByTestId('share-settings').locator('[data-level="feeling"]').click();
   const dialog = await pourFeeling(a, 'anger');

@@ -1,18 +1,18 @@
-import { expect, test, type Page } from './fixtures';
+import { expect, seedEntries, test, type Page, type SeedEntry } from './fixtures';
 
 const DAY = 86_400_000;
 
 /** Three months of fictional entries: storm, then lowlands, then harbor and bright days. */
 async function seed(page: Page): Promise<void> {
   await page.goto('/');
-  await page.evaluate(async (day) => {
+  const entries = await page.evaluate((day) => {
     const phases: [number, string[], string][] = [
       [30, ['anger', 'worry'], 'work'],
       [30, ['sadness', 'loneliness'], 'home'],
       [30, ['calm', 'relief', 'joy'], 'friends'],
     ];
     const start = Date.now() - 90 * day;
-    const entries: unknown[] = [];
+    const entries: SeedEntry[] = [];
     let n = 0;
     for (const [days, concepts, tag] of phases) {
       for (let i = 0; i < days; i++, n++) {
@@ -31,16 +31,9 @@ async function seed(page: Page): Promise<void> {
         });
       }
     }
-    const db = await new Promise<IDBDatabase>((ok, fail) => {
-      const req = indexedDB.open('feeltuner');
-      req.onsuccess = () => ok(req.result);
-      req.onerror = () => fail(req.error);
-    });
-    const tx = db.transaction('entries', 'readwrite');
-    for (const e of entries) tx.objectStore('entries').put(e);
-    await new Promise((ok) => (tx.oncomplete = ok));
-    db.close();
+    return entries;
   }, DAY);
+  await seedEntries(page, entries);
 }
 
 test('the city shows where I live, moves along the scrubber and lists patterns', async ({ page }) => {

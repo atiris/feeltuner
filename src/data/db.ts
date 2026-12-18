@@ -1,15 +1,13 @@
 import { openDB, unwrap, type DBSchema, type IDBPDatabase, type IDBPTransaction, type StoreNames } from 'idb';
 import { parseCompass, type CompassRecord } from '../domain/compass';
-import type { Entry, KeyEvent } from '../domain/entry';
 import { OWNER_ID, type Profile } from '../domain/profile';
 import type { PrivateRecord } from './private-store';
-import type { OwnGroup, Person } from '../domain/people';
-import type { Peer, ReceivedSnapshot } from './peers';
-import type { TalkMessage } from './talks';
+import type { Peer } from './peers';
+import type { KeyRecord, Vaulted } from './vault';
 import type { TokenRecord } from '../storage/oauth';
 
 export const DB_NAME = 'feeltuner';
-export const DB_VERSION = 19;
+export const DB_VERSION = 20;
 
 export interface SettingRecord {
   key: string;
@@ -18,21 +16,25 @@ export interface SettingRecord {
 
 export interface FeelTunerDB extends DBSchema {
   profiles: { key: string; value: Profile };
-  entries: { key: string; value: Entry; indexes: { byTime: number } };
-  events: { key: string; value: KeyEvent; indexes: { byTime: number } };
+  /** Records (`Entry`) sealed at rest, see `vault.ts`. */
+  entries: { key: string; value: Vaulted; indexes: { byTime: number } };
+  /** Key events (`KeyEvent`), sealed. */
+  events: { key: string; value: Vaulted; indexes: { byTime: number } };
   settings: { key: string; value: SettingRecord };
-  /** Private records of a profile (`private-store.ts`), sealed with its PIN key when it has a PIN. */
+  /** Private records of a profile (`private-store.ts`), sealed with its private key. */
   private: { key: string; value: PrivateRecord };
   /** Paired people of a profile (also those restored to pair again), keyed `<profileId>:<peerId>`. */
   peers: { key: string; value: Peer };
-  /** The latest snapshot received from each peer, keyed like the peer. */
-  snapshots: { key: string; value: ReceivedSnapshot };
-  /** Talk requests, answers and help calls with paired people, both directions. */
-  talks: { key: string; value: TalkMessage };
-  /** People a profile defined under its groups, for its people records; local only. */
-  people: { key: string; value: Person };
-  /** The groups a profile added to the built-in ones; local only. */
-  groups: { key: string; value: OwnGroup };
+  /** The latest snapshot received from each peer (`ReceivedSnapshot`), keyed like the peer; sealed. */
+  snapshots: { key: string; value: Vaulted };
+  /** Talk requests, answers and help calls with paired people, both directions (`TalkMessage`); sealed. */
+  talks: { key: string; value: Vaulted };
+  /** People a profile defined under its groups (`Person`), for its people records; local only; sealed. */
+  people: { key: string; value: Vaulted };
+  /** The groups a profile added to the built-in ones (`OwnGroup`); local only; sealed. */
+  groups: { key: string; value: Vaulted };
+  /** A profile's record keys (`vault.ts`), keyed by profile; never in a backup. */
+  keys: { key: string; value: KeyRecord };
   /** The device owner's own cloud storage connections, keyed by provider; never in a backup or export. */
   storage: { key: string; value: TokenRecord };
 }
@@ -55,6 +57,7 @@ function recreate(db: Db, tx: Upgrade): void {
   db.createObjectStore('talks', { keyPath: 'id' });
   db.createObjectStore('people', { keyPath: 'id' });
   db.createObjectStore('groups', { keyPath: 'id' });
+  db.createObjectStore('keys', { keyPath: 'profileId' });
   db.createObjectStore('storage', { keyPath: 'provider' });
   void tx.objectStore('profiles').put({ id: OWNER_ID, name: '', kind: 'owner', hue: 200, level: 'full', createdAt: Date.now() });
 }
@@ -75,9 +78,6 @@ export const identityKey = (profileId: string): string => `syncIdentity:${profil
 
 /** Settings key of a profile's gentle daily reminder (`Reminder` in `reminder.ts`); absent when off. */
 export const reminderKey = (profileId: string): string => `reminder:${profileId}`;
-
-/** Settings key set once a profile without a PIN was told its diary stays unencrypted. */
-export const diaryPlainKey = (profileId: string): string => `diaryPlainSeen:${profileId}`;
 
 /** Settings key of a profile's skipped anchor rows (`AnchorSkips` in `anchors.ts`). */
 export const anchorSkipKey = (profileId: string): string => `anchorSkips:${profileId}`;

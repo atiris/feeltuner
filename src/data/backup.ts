@@ -13,7 +13,8 @@ import { listCompass, saveCompass, statusKey, type Db } from './db';
 import { parseRecoEvent, type RecoEvent } from '../domain/reco-log';
 import { listReco, saveReco } from './reco-log';
 import { latestMood, storeMood } from './entries';
-import { dropKey, exportPrivate, hasKey, isPrivateKind, type Box, type PrivateRecord } from './private-store';
+import { dropKey, exportPrivate, hasKey, isPrivateKind, sealImported, type BackedPrivate, type Box } from './private-store';
+import { deviceKey, listAllRecords, sealRecord, type Vaulted } from './vault';
 import { getNeedsStatus } from './share';
 import { collectPairings, restorePairings, type Peer } from './peers';
 import { cleanIdentityJwk, cleanRelayAddress, type IdentityJwk } from '../sync/crypto';
@@ -41,7 +42,7 @@ export interface BackupData {
   /** The recommendation log per profile; local only, never shared. */
   reco?: Record<string, RecoEvent[]>;
   /** Present only when asked for; sealed records open only with their profile's PIN. */
-  private?: PrivateRecord[];
+  private?: BackedPrivate[];
   /** Each profile's pairing key pair; encrypted backups only. */
   identities?: Record<string, IdentityJwk>;
   /** The paired people of the profiles; encrypted backups only. */
@@ -68,10 +69,10 @@ export async function collectBackup(db: Db, scope: BackupScope = {}): Promise<Ba
   const profiles = (await db.getAll('profiles')).filter((p) => p.id !== GUEST_ID && (!scope.profileId || p.id === scope.profileId));
   const ids = new Set(profiles.map((p) => p.id));
   // Soft-deleted records travel too, so a delete is not undone by a later import.
-  const entries = (await db.getAll('entries')).filter((e) => ids.has(e.profileId));
-  const events = (await db.getAll('events')).filter((e) => ids.has(e.profileId));
-  const people = (await db.getAll('people')).filter((p) => ids.has(p.profileId));
-  const groups = (await db.getAll('groups')).filter((g) => ids.has(g.profileId));
+  const entries = (await listAllRecords(db, 'entries')).filter((e) => ids.has(e.profileId));
+  const events = (await listAllRecords(db, 'events')).filter((e) => ids.has(e.profileId));
+  const people = (await listAllRecords(db, 'people')).filter((p) => ids.has(p.profileId));
+  const groups = (await listAllRecords(db, 'groups')).filter((g) => ids.has(g.profileId));
   const needs: Record<string, NeedsStatus> = {};
   for (const p of profiles) {
     const status = await getNeedsStatus(db, p.id);
@@ -87,7 +88,7 @@ export async function collectBackup(db: Db, scope: BackupScope = {}): Promise<Ba
     const events = await listReco(db, p.id);
     if (events.length) reco[p.id] = events;
   }
-  const priv = scope.private && !scope.profileId ? await exportPrivate(db, ids) : [];
+  const priv = scope.private && !scope.profileId ? await exportPrivate(db, new Map(profiles.map((p) => [p.id, p.pin !== undefined]))) : [];
   const pairings = await collectPairings(db, ids);
   return {
     profiles,
@@ -237,8 +238,14 @@ function cleanProfile(raw: unknown): Profile | null {
   const kind = (['owner', 'adult', 'child'] as const).find((k) => k === raw.kind);
   if (!kind || (kind === 'owner') !== (raw.id === OWNER_ID)) return null;
   const pin =
-    isObject(raw.pin) && isB64(raw.pin.salt) && isB64(raw.pin.hash) && isB64(raw.pin.keySalt)
-      ? { salt: raw.pin.salt, hash: raw.pin.hash, keySalt: raw.pin.keySalt }
+    isObject(raw.pin) &&
+    isB64(raw.pin.salt) &&
+    isB64(raw.pin.hash) &&
+    isB64(raw.pin.keySalt) &&
+    isObject(raw.pin.wrapped) &&
+    isB64(raw.pin.wrapped.iv) &&
+    isB64(raw.pin.wrapped.data)
+      ? { salt: raw.pin.salt, hash: raw.pin.hash, keySalt: raw.pin.keySalt, wrapped: { iv: raw.pin.wrapped.iv, data: raw.pin.wrapped.data } }
       : undefined;
   return {
     id: raw.id,
@@ -327,7 +334,7 @@ function cleanBox(raw: unknown): Box | null {
   return 'plain' in raw ? { plain: raw.plain } : null;
 }
 
-function cleanPrivate(raw: unknown): PrivateRecord | null {
+function cleanPrivate(raw: unknown): BackedPrivate | null {
   if (!isObject(raw) || !str(raw.id) || !str(raw.profileId) || !isPrivateKind(raw.kind)) return null;
   const box = cleanBox(raw.box);
   return box ? { id: raw.id, profileId: raw.profileId, kind: raw.kind, box } : null;
@@ -414,8 +421,8 @@ export interface ImportSummary {
  * the very same one): sealed records bring the PIN they were sealed with, plain ones only go
  * to a profile without a PIN on either side.
  */
-async function restorablePrivate(db: Db, data: BackupData): Promise<{ records: PrivateRecord[]; adopt: Map<string, Profile> }> {
-  const records: PrivateRecord[] = [];
+async function restorablePrivate(db: Db, data: BackupData): Promise<{ records: BackedPrivate[]; adopt: Map<string, Profile> }> {
+  const records: BackedPrivate[] = [];
   const adopt = new Map<string, Profile>();
   const local = await db.getAll('private');
   for (const p of data.profiles) {
@@ -435,6 +442,34 @@ const stable = (v: unknown): string =>
     isObject(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => (a < b ? -1 : 1))) : x,
   );
 
+/** A local delete stays deleted. */
+const keepDeleted = <T extends { deletedAt?: number }>(before: T | undefined, rec: T): T =>
+  before?.deletedAt !== undefined ? { ...rec, deletedAt: before.deletedAt } : rec;
+
+/**
+ * Counts what a backup adds, updates and skips per record, and returns the records to write,
+ * sealed: new ones and those that differ from the local copy.
+ */
+async function stage<T extends { id: string }>(
+  local: readonly T[],
+  incoming: readonly T[],
+  pick: (before: T | undefined, rec: T) => T,
+  seal: (rec: T) => Promise<Vaulted>,
+  sum: ImportSummary,
+): Promise<Vaulted[]> {
+  const have = new Map(local.map((r) => [r.id, r]));
+  const out: Vaulted[] = [];
+  for (const rec of incoming) {
+    const before = have.get(rec.id);
+    const next = pick(before, rec);
+    if (!before) sum.added++;
+    else if (stable(before) === stable(next)) sum.skipped++;
+    else sum.updated++;
+    if (!before || stable(before) !== stable(next)) out.push(await seal(next));
+  }
+  return out;
+}
+
 /**
  * Merges by id. A record that is new is added; one that differs from the local copy is
  * replaced by the backup's (a local delete stays deleted); an equal one is skipped. A profile
@@ -449,8 +484,22 @@ export async function mergeBackup(db: Db, data: BackupData, { fresh = false } = 
   // Private records already here keep the PIN state they were stored under.
   const ownPrivate = new Set((await db.getAll('private')).map((r) => r.profileId));
 
-  const tx = db.transaction(['profiles', 'entries', 'events', 'people', 'groups', 'settings', 'private'], 'readwrite');
-  for (const rec of restore.records) {
+  // Sealing and opening are async and a transaction does not wait for them: read and seal first.
+  const restored = await Promise.all(restore.records.map((r) => sealImported(db, r)));
+  const keys = new Map<string, Promise<CryptoKey>>();
+  const keyOf = (profileId: string): Promise<CryptoKey> => {
+    if (!keys.has(profileId)) keys.set(profileId, deviceKey(db, profileId));
+    return keys.get(profileId)!;
+  };
+  const staged = {
+    people: await stage(await listAllRecords(db, 'people'), data.people, (_before, rec) => rec, async (rec) => sealRecord<'people'>(await keyOf(rec.profileId), rec), sum),
+    groups: await stage(await listAllRecords(db, 'groups'), data.groups, (_before, rec) => rec, async (rec) => sealRecord<'groups'>(await keyOf(rec.profileId), rec), sum),
+    entries: await stage(await listAllRecords(db, 'entries'), data.entries, keepDeleted, async (rec) => sealRecord<'entries'>(await keyOf(rec.profileId), rec), sum),
+    events: await stage(await listAllRecords(db, 'events'), data.events, keepDeleted, async (rec) => sealRecord<'events'>(await keyOf(rec.profileId), rec), sum),
+  };
+
+  const tx = db.transaction(['profiles', 'entries', 'events', 'people', 'groups', 'settings', 'private', 'keys'], 'readwrite');
+  for (const rec of restored) {
     await tx.objectStore('private').put(rec);
     sum.added++;
   }
@@ -469,27 +518,16 @@ export async function mergeBackup(db: Db, data: BackupData, { fresh = false } = 
       // The new PIN may differ from the one whose key is held: the profile locks.
       if (hasKey(p.id)) dropKey();
     } else await tx.objectStore('profiles').put(p);
+    if (p.pin) {
+      // The PIN wraps the private key now: the one kept on the device would be a second copy.
+      const { private: _loose, ...kept } = (await tx.objectStore('keys').get(p.id)) ?? { profileId: p.id };
+      await tx.objectStore('keys').put(kept);
+    }
     if (before) sum.updated++;
     else sum.added++;
   }
-  for (const store of ['people', 'groups'] as const) {
-    for (const p of data[store]) {
-      const before = await tx.objectStore(store).get(p.id);
-      if (!before) sum.added++;
-      else if (stable(before) === stable(p)) sum.skipped++;
-      else sum.updated++;
-      if (!before || stable(before) !== stable(p)) await tx.objectStore(store).put(p);
-    }
-  }
-  for (const store of ['entries', 'events'] as const) {
-    for (const rec of data[store]) {
-      const before = await tx.objectStore(store).get(rec.id);
-      const next = before?.deletedAt !== undefined ? { ...rec, deletedAt: before.deletedAt } : rec;
-      if (!before) sum.added++;
-      else if (stable(before) === stable(next)) sum.skipped++;
-      else sum.updated++;
-      if (!before || stable(before) !== stable(next)) await tx.objectStore(store).put(next as never);
-    }
+  for (const store of ['people', 'groups', 'entries', 'events'] as const) {
+    for (const v of staged[store]) await tx.objectStore(store).put(v);
   }
   for (const [id, status] of Object.entries(data.needs)) {
     const have = await tx.objectStore('settings').get(statusKey(id));

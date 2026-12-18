@@ -2,13 +2,15 @@ import { expect, rateDay, test } from './fixtures';
 
 test('rating today twice keeps one day record, shown in the journal and Patterns', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  const rate = async (digits: Record<string, number>): Promise<void> => {
+  const rate = async (digits: Record<string, number>, saved = false): Promise<void> => {
     await page.goto('/#/');
     await page.getByRole('button', { name: 'Misty' }).click();
     await page.getByTestId('misty-menu').getByRole('button', { name: 'Feelings' }).click();
     const dialog = page.getByRole('dialog', { name: 'New entry' });
     await dialog.locator('[data-kind="day"]').click();
     const record = dialog.locator('[data-role="day-record"]');
+    // A saved day opens its rated rows closed once it is read (decrypted); rate only after that.
+    if (saved) await expect(record.locator('[data-area="overall"] [data-role="day-open"]')).toBeVisible();
     for (const [area, value] of Object.entries(digits)) {
       await rateDay(record, area, value);
     }
@@ -17,7 +19,7 @@ test('rating today twice keeps one day record, shown in the journal and Patterns
   };
 
   await rate({ overall: 7, partner: 5 });
-  await rate({ overall: 4 });
+  await rate({ overall: 4 }, true);
 
   await page.goto('/#/journal');
   const rows = page.locator('.row.record[data-kind="day"]');

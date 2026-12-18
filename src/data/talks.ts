@@ -3,6 +3,7 @@ import { cleanRelationshipNeeds, type RelationshipNeed } from '../domain/share';
 import { envelopeSender, openFrom, sealFor, unb64url } from '../sync/crypto';
 import type { Db } from './db';
 import { getIdentity, type Peer } from './peers';
+import { deviceKey, listRecordsOf, putRecord, sealRecord, type Vaulted } from './vault';
 
 export const TOPIC_MAX = 120;
 /** The longest "contact me only if" text of a boundary. */
@@ -111,19 +112,22 @@ export async function sharedTalks(db: Db, profileId: string, peer: Peer, now = D
 
 /** Stores the talk bodies a peer's state file carried; what is already stored stays as it is. */
 export async function ingestTalks(db: Db, profileId: string, peer: Peer, raw: unknown, now = Date.now()): Promise<boolean> {
-  let fresh = false;
-  const tx = db.transaction('talks', 'readwrite');
+  const have = new Set(await db.getAllKeys('talks'));
+  const key = await deviceKey(db, profileId);
+  const fresh: Vaulted[] = [];
   for (const item of Array.isArray(raw) ? raw.slice(0, SHARED_TALK_MAX) : []) {
     const body = readBody(item);
     if (!body || body.type === 'help' || body.type === 'record') continue;
     const { msgId, time, ...rest } = body;
     const id = storeId(profileId, msgId);
-    if (await tx.store.get(id)) continue;
-    await tx.store.put({ ...rest, id, msgId, profileId, peerId: peer.peerId, dir: 'in', time: Math.min(time, now) });
-    fresh = true;
+    if (have.has(id)) continue;
+    have.add(id);
+    fresh.push(await sealRecord<'talks'>(key, { ...rest, id, msgId, profileId, peerId: peer.peerId, dir: 'in', time: Math.min(time, now) }));
   }
+  const tx = db.transaction('talks', 'readwrite');
+  for (const v of fresh) await tx.store.put(v);
   await tx.done;
-  return fresh;
+  return fresh.length > 0;
 }
 
 /** A new message for one peer and its sealed bytes; store it with `saveTalk` once it is sent. */
@@ -143,7 +147,7 @@ export async function sealTalk(
 }
 
 export async function saveTalk(db: Db, message: TalkMessage): Promise<void> {
-  await db.put('talks', message);
+  await putRecord(db, 'talks', message);
 }
 
 /** Opens a sealed talk message from a paired person and stores it unless it is already there. */
@@ -166,10 +170,8 @@ export async function receiveTalk(db: Db, profileId: string, bytes: Uint8Array<A
       // The sender's clock may be wrong: never a time in the future.
       time: Math.min(time, now),
     };
-    const tx = db.transaction('talks', 'readwrite');
-    const fresh = !(await tx.store.get(message.id));
-    if (fresh) await tx.store.put(message);
-    await tx.done;
+    const fresh = (await db.getKey('talks', message.id)) === undefined;
+    if (fresh) await putRecord(db, 'talks', message);
     return { kind: 'talk', peer, message, fresh };
   } catch {
     return { kind: 'invalid' };
@@ -198,5 +200,5 @@ export function activeBoundaries(talks: readonly TalkMessage[], dir: 'in' | 'out
 
 /** Every talk message of a profile, newest first. */
 export async function listTalks(db: Db, profileId: string): Promise<TalkMessage[]> {
-  return (await db.getAll('talks')).filter((m) => m.profileId === profileId).sort((a, b) => b.time - a.time);
+  return (await listRecordsOf(db, 'talks', profileId)).sort((a, b) => b.time - a.time);
 }

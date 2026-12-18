@@ -16,13 +16,14 @@ const owner: Profile = { id: OWNER_ID, name: '', kind: 'owner', hue: 200, level:
 afterEach(() => dropKey());
 
 describe('private records', () => {
-  it('stay plain without a PIN and are sealed, never readable, with one', async () => {
+  it('are sealed at rest without a PIN too, and need the PIN to open with one', async () => {
     const db = await openDb('t-private-plain');
     await saveProfile(db, owner);
     await saveIntimate(db, OWNER_ID, intimateEntry('a', 10, { desire: 5, activity: 'touch' }));
-    expect(JSON.stringify(await db.getAll('private'))).toContain('touch');
+    // Readable only through the app: the raw store holds bytes, never the text.
+    expect(JSON.stringify(await db.getAll('private'))).not.toContain('touch');
 
-    // Setting a PIN seals what was plain; holding the new key is the caller's choice.
+    // A PIN wraps the key the records are already sealed with; holding it is the caller's choice.
     expect(await setPin(db, OWNER_ID, '1234')).not.toBeNull();
     expect(JSON.stringify(await db.getAll('private'))).not.toContain('touch');
     expect(hasKey(OWNER_ID)).toBe(false);
@@ -41,19 +42,19 @@ describe('private records', () => {
     db.close();
   });
 
-  it('re-encrypts on a PIN change and turns plain when the PIN goes', async () => {
+  it('keep their bytes on a PIN change and open again when the PIN goes', async () => {
     const db = await openDb('t-private-change');
     await saveProfile(db, owner);
     await setPin(db, OWNER_ID, '1234');
     await unlockProfile(db, OWNER_ID, '1234');
     await saveIntimate(db, OWNER_ID, intimateEntry('a', 1, { activity: 'sex' }));
-    const before = JSON.stringify(await db.get('private', 'a'));
+    const before = (await db.get('private', 'a'))!.box;
 
     expect(await setPin(db, OWNER_ID, '4321')).toBeNull();
     expect(await setPin(db, OWNER_ID, '4321', '9999')).toBeNull();
     expect(await setPin(db, OWNER_ID, '4321', '1234')).not.toBeNull();
-    expect(JSON.stringify(await db.get('private', 'a'))).not.toBe(before);
-    // The held key followed the change, so the record still reads.
+    // Only the wrapping changed: the record's bytes stay, the held key follows, the record still reads.
+    expect((await db.get('private', 'a'))!.box).toEqual(before);
     expect((await listIntimate(db, OWNER_ID))[0]?.activity).toBe('sex');
     dropKey();
     expect((await unlockProfile(db, OWNER_ID, '4321')).ok).toBe(true);
@@ -62,7 +63,7 @@ describe('private records', () => {
     expect(await clearPin(db, OWNER_ID, '1234')).toBe(false);
     expect(await clearPin(db, OWNER_ID, '4321')).toBe(true);
     expect(hasKey(OWNER_ID)).toBe(false);
-    expect(JSON.stringify(await db.getAll('private'))).toContain('sex');
+    expect((await db.get('profiles', OWNER_ID))?.pin).toBeUndefined();
     expect((await listIntimate(db, OWNER_ID))[0]?.activity).toBe('sex');
     db.close();
   });
@@ -76,8 +77,9 @@ describe('private records', () => {
     await saveIntimate(db, OWNER_ID, intimateEntry('a', 1, { desire: 2 }));
     await saveIntimate(db, OWNER_ID, intimateEntry('b', 2, { desire: 3 }));
     const rec = (await db.get('private', 'a'))!;
-    if (!('sealed' in rec.box)) throw new Error('not sealed');
-    await db.put('private', { ...rec, box: { sealed: { ...rec.box.sealed, data: rec.box.sealed.data.slice(0, -4) + 'AAAA' } } });
+    const data = new Uint8Array(rec.box.data);
+    data[0] = data[0]! ^ 0xff;
+    await db.put('private', { ...rec, box: { ...rec.box, data } });
     expect((await listIntimate(db, OWNER_ID)).map((e) => e.id)).toEqual(['b']);
     // Another profile's record never opens with this key.
     await db.put('private', { ...(await db.get('private', 'b'))!, id: 'c', profileId: 'other' });

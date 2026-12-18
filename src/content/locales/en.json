@@ -3835,8 +3835,6 @@
   "diary.placeholder": "Write freely. Only you can read this.",
   "diary.close": "Done",
   "diary.sealed": "Locked with your PIN",
-  "diary.plain": "Without a PIN on your profile, the diary is stored unencrypted on this device.",
-  "diary.plain.link": "Set a PIN",
   "diary.error": "This page could not be saved yet. Keep the sheet open and try again.",
   "diary.dictation.start": "Dictate",
   "diary.dictation.stop": "Stop dictating",

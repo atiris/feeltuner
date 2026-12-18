@@ -14,7 +14,8 @@ import {
   readBackup,
 } from './backup';
 import { openDb, type Db } from './db';
-import { saveEntry, saveRecord, setEntryDeleted } from './entries';
+import { saveEntry, saveEvent, saveRecord, setEntryDeleted } from './entries';
+import { getRecord, putRecord } from './vault';
 import { dayRecord } from '../domain/day';
 import { listIntimate, saveIntimate } from './intimate';
 import { dropKey, listDiary, saveDiary } from './private-store';
@@ -52,7 +53,7 @@ async function seeded(): Promise<Db> {
   await addTestProfile(db, 'kid', 'child');
   await saveEntry(db, entry('a', OWNER_ID, 1000, 'first'), { hue: 100, valence: 0.5 });
   await saveEntry(db, entry('b', 'kid', 2000), { hue: 100, valence: 0.5 });
-  await db.put('events', { id: 'ev', profileId: OWNER_ID, time: 1500, title: 'Trip', note: '' });
+  await saveEvent(db, { id: 'ev', profileId: OWNER_ID, time: 1500, title: 'Trip', note: '' });
   await setNeedsStatus(db, OWNER_ID, ['words'], 5000);
   return db;
 }
@@ -70,7 +71,7 @@ describe('backup', () => {
     const sum = await mergeBackup(to, read.data);
     expect(sum).toMatchObject({ added: 4, updated: 0, skipped: 1, diary: 'none' });
     expect(await to.getAll('entries')).toHaveLength(2);
-    expect((await to.get('entries', 'a'))?.note).toBe('first');
+    expect((await getRecord(to, 'entries', 'a'))?.note).toBe('first');
     expect(await to.get('events', 'ev')).toBeTruthy();
     expect((await to.get('profiles', 'kid'))?.kind).toBe('child');
     expect(await to.get('settings', 'needsNow:default')).toBeTruthy();
@@ -122,14 +123,14 @@ describe('backup', () => {
     const from = await seeded();
     const data = await collectBackup(from);
     const to = await seeded();
-    await to.put('entries', { ...entry('a', OWNER_ID, 1000, 'edited here') });
+    await putRecord(to, 'entries', entry('a', OWNER_ID, 1000, 'edited here'));
     await setEntryDeleted(to, 'b', true, 9000);
-    await to.put('entries', entry('c', OWNER_ID, 3000));
+    await putRecord(to, 'entries', entry('c', OWNER_ID, 3000));
     const sum = await mergeBackup(to, data);
     expect(sum).toMatchObject({ added: 0, updated: 1, skipped: 4 });
-    expect((await to.get('entries', 'a'))?.note).toBe('first');
-    expect((await to.get('entries', 'b'))?.deletedAt).toBe(9000);
-    expect(await to.get('entries', 'c')).toBeTruthy();
+    expect((await getRecord(to, 'entries', 'a'))?.note).toBe('first');
+    expect((await getRecord(to, 'entries', 'b'))?.deletedAt).toBe(9000);
+    expect(await getRecord(to, 'entries', 'c')).toBeTruthy();
   });
 
   it('plain export of one profile has no other profile and never the diary', async () => {
@@ -260,7 +261,7 @@ describe('backup', () => {
     expect(again.data.entries.some((e) => e.id === 'x')).toBe(false);
     const to = await fresh();
     await mergeBackup(to, again.data);
-    expect((await to.get('entries', day.id))?.ratings).toEqual([{ area: 'overall', value: 1 }]);
+    expect((await getRecord(to, 'entries', day.id))?.ratings).toEqual([{ area: 'overall', value: 1 }]);
   });
 
   it('carries people, own groups and people records with their atmosphere, and drops a wrong person id', async () => {
@@ -273,10 +274,10 @@ describe('backup', () => {
     expect(read.data.people).toHaveLength(1);
     const to = await fresh();
     await mergeBackup(to, read.data);
-    expect(await to.get('people', 'mum')).toMatchObject({ name: 'Mum', groups: ['g1', 'family'] });
-    expect((await to.get('groups', 'g1'))?.name).toBe('Choir');
-    expect(await to.get('entries', 'f')).toMatchObject({ kind: 'people', groupId: 'g1', personId: 'mum', atmosphere: { warmth: 4 } });
-    expect((await to.get('entries', 'f'))?.atmosphere).not.toHaveProperty('tension');
+    expect(await getRecord(to, 'people', 'mum')).toMatchObject({ name: 'Mum', groups: ['g1', 'family'] });
+    expect((await getRecord(to, 'groups', 'g1'))?.name).toBe('Choir');
+    expect(await getRecord(to, 'entries', 'f')).toMatchObject({ kind: 'people', groupId: 'g1', personId: 'mum', atmosphere: { warmth: 4 } });
+    expect((await getRecord(to, 'entries', 'f'))?.atmosphere).not.toHaveProperty('tension');
     const only = await collectBackup(from, { profileId: 'kid' });
     expect(only.people).toEqual([]);
   });

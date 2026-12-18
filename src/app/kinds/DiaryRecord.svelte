@@ -1,14 +1,12 @@
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
-  import { diaryPlainKey, getDb, getSetting, setSetting } from '../../data/db';
+  import { getDb } from '../../data/db';
   import { deletePrivate, saveDiary } from '../../data/private-store';
   import { DIARY_MAX, diaryEntry, type DiaryEntry } from '../../domain/entry';
   import GlassBead from '../GlassBead.svelte';
   import Sheet from '../Sheet.svelte';
-  import { closeComposer } from '../composer-state.svelte';
   import { dictation, dictationSupport, startDictation, stopDictation, type DictationSupport } from '../dictation.svelte';
   import { currentLang, t } from '../i18n.svelte';
-  import { routeHref } from '../routes';
   import { activeId, session } from '../session.svelte';
 
   /**
@@ -41,7 +39,6 @@
   let closing = false;
 
   const sealed = $derived(!!session.profile.pin);
-  let plainHint = $state(false);
   let support = $state<DictationSupport>(null);
   let checked = $state(false);
   let dictationFailed = $state(false);
@@ -134,14 +131,6 @@
       support = s;
       checked = true;
     });
-    if (!session.profile.pin) {
-      void (async () => {
-        const db = await getDb();
-        if (await getSetting(db, diaryPlainKey(profileId))) return;
-        plainHint = true;
-        await setSetting(db, diaryPlainKey(profileId), true);
-      })();
-    }
     return () => {
       // Unmounted without a close (a lock, a profile switch): the last words are tried once more.
       stopDictation();
@@ -158,13 +147,6 @@
       {/if}
       {when}
     </p>
-
-    {#if plainHint}
-      <p class="hint" data-role="diary-plain">
-        {t('diary.plain')}
-        <a class="inline" href={routeHref('me')} onclick={() => void close().then(closeComposer)}>{t('diary.plain.link')}</a>
-      </p>
-    {/if}
 
     <textarea
       bind:this={area}
@@ -250,13 +232,5 @@
     margin: 0;
     color: var(--text-dim);
     font-style: italic;
-  }
-  .hint {
-    margin: 0;
-    font-size: var(--fs-meta);
-    color: var(--text-dim);
-  }
-  .hint a {
-    color: var(--text);
   }
 </style>

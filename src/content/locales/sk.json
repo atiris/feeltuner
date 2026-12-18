@@ -3835,8 +3835,6 @@
   "diary.placeholder": "Píš voľne. Čítať to môžeš len ty.",
   "diary.close": "Hotovo",
   "diary.sealed": "Zamknuté tvojím PIN-om",
-  "diary.plain": "Bez PIN-u na profile sa denník ukladá v tomto zariadení nezašifrovaný.",
-  "diary.plain.link": "Nastaviť PIN",
   "diary.error": "Túto stranu sa zatiaľ nepodarilo uložiť. Nechaj ju otvorenú a skús znova.",
   "diary.dictation.start": "Diktovať",
   "diary.dictation.stop": "Prestať diktovať",

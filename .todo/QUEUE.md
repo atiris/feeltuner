@@ -10,5 +10,4 @@ header (`Depends on:`, `Parallel: yes`, `Touches:`). A plan whose Touches overla
 an earlier open plan waits, so independent plans sit early.
 
 
-- [P2] rq-13-encrypt-at-rest.md - storage change last before the audit (DB version bump drops data)
 - [P1] rq-14-audit.md - checks every ID of the 2026-12-18 request against the app

@@ -3,7 +3,8 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { OWNER_ID, type Profile } from '../domain/profile';
 import { openDb } from './db';
 import { DIARY_MAX, diaryEntry } from '../domain/entry';
-import { LockedError, deriveKey, dropKey, hasKey, holdKey, listDiary, open, saveDiary, seal } from './private-store';
+import { openSealedBytes } from './crypto';
+import { LockedError, deriveKey, dropKey, hasKey, holdKey, listDiary, listPrivate, putPrivate, saveDiary } from './private-store';
 import { saveProfile, setPin } from './profiles';
 
 const owner: Profile = { id: OWNER_ID, name: '', kind: 'owner', hue: 200, level: 'full', createdAt: 1 };
@@ -23,22 +24,30 @@ describe('private store crypto', () => {
 
     holdKey(OWNER_ID, await deriveKey('1234', mine));
     const data = { note: 'žltá', n: [1, 2] };
-    const a = await seal(db, OWNER_ID, data);
-    const b = await seal(db, OWNER_ID, data);
-    if (!('sealed' in a) || !('sealed' in b)) throw new Error('not sealed');
-    expect(a.sealed.iv).not.toBe(b.sealed.iv);
-    expect(a.sealed.data).not.toBe(b.sealed.data);
-    expect(await open(OWNER_ID, a)).toEqual(data);
+    await putPrivate(db, { id: 'a', profileId: OWNER_ID, kind: 'parked' }, data);
+    await putPrivate(db, { id: 'b', profileId: OWNER_ID, kind: 'parked' }, data);
+    const [a, b] = [(await db.get('private', 'a'))!, (await db.get('private', 'b'))!];
+    expect(a.box.iv).not.toEqual(b.box.iv);
+    expect(a.box.data).not.toEqual(b.box.data);
+    expect((await listPrivate(db, OWNER_ID, 'parked')).map((r) => r.data)).toEqual([data, data]);
+
+    // A wrong PIN does not unwrap the private key.
+    await expect(deriveKey('9999', mine)).rejects.toThrow();
 
     // A PIN changed elsewhere (another tab) leaves the held key stale: it is dropped, never used.
     await setPin(db, OWNER_ID, '4321', '1234');
     holdKey(OWNER_ID, await deriveKey('1234', mine));
-    await expect(seal(db, OWNER_ID, data)).rejects.toBeInstanceOf(LockedError);
+    await expect(putPrivate(db, { id: 'c', profileId: OWNER_ID, kind: 'parked' }, data)).rejects.toBeInstanceOf(LockedError);
     expect(hasKey(OWNER_ID)).toBe(false);
 
-    // The same PIN on another profile derives another key: its box does not open.
-    holdKey('other', await deriveKey('1234', theirs));
-    await expect(open('other', a)).rejects.toThrow();
+    // The same PIN on another profile wraps another key: it does not open this profile's records.
+    const other = await deriveKey('1234', theirs);
+    await expect(openSealedBytes(other.key, a.box)).rejects.toThrow();
+
+    // A PIN change wraps the same key again: no record changes, the new PIN opens them.
+    expect((await db.get('private', 'a'))!.box).toEqual(a.box);
+    holdKey(OWNER_ID, await deriveKey('4321', (await db.get('profiles', OWNER_ID))!.pin!));
+    expect(await listPrivate(db, OWNER_ID, 'parked')).toHaveLength(2);
     db.close();
   });
 

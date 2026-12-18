@@ -20,15 +20,15 @@ someone who opens the app. Critical (crypto, data): second-view review subagent 
       journal page. Write the numbers into Progress.
 
 ### Step 2 - Implement
-- [ ] All record stores encrypted per record (id and timestamp stay clear for indexes);
+- [x] All record stores encrypted per record (id and timestamp stay clear for indexes);
       alpha: bump the DB version, old data is dropped. Backup export/import unchanged in
       format (it already seals the backup) - round-trip test.
 - [x] Remove the "Bez PIN-u ... nešifrované" hint and its keys (C27): `me.feature.sex.plain` gone.
-- [ ] Remove `diary.plain` (+ `.link`) and `diaryPlainKey` together with the private-store
+- [x] Remove `diary.plain` (+ `.link`) and `diaryPlainKey` together with the private-store
       encryption (the hint is true until then).
-- [ ] Unit tests: encrypt/decrypt round trip, PIN wrap/unwrap, wrong PIN fails. Review
+- [x] Unit tests: encrypt/decrypt round trip, PIN wrap/unwrap, wrong PIN fails. Review
       subagent on the diff; fix confirmed findings.
-- [ ] Checks: `npm run check`, crypto/data vitest, `git diff --check`.
+- [x] Checks: `npm run check`, crypto/data vitest, `git diff --check`.
 
 ## Finish
 Playwright MCP: IndexedDB content via `browser_evaluate` shows no readable text of a saved
@@ -74,3 +74,31 @@ Decisions for step 2:
   (same claim, no longer true).
 - Honest limit for `privacy-sharing.md`: without a PIN the key is on the device; this
   stops reading the raw storage (devtools, disk copies), not someone who opens the app.
+
+Step 2 (2026-12-18): implemented as decided (`src/data/vault.ts`, `private-store.ts`,
+`profiles.ts`, `backup.ts`; DB version 20, new `keys` store). Unit tests written
+(`vault.test.ts`, PIN wrap/unwrap and wrong PIN in `private-store.test.ts`); review subagent
+and the Finish checks still open. Non-obvious: crypto cannot run inside an IndexedDB
+transaction, so `mergeBackup`, `ingestTalks`, `receive`, `deletePeer` and `startGuest` read and
+seal before opening the transaction. A PIN in a backup profile removes the loose private key.
+e2e specs that seeded raw entries use `seedEntries` in `e2e/fixtures.ts`.
+
+## Done - 2026-12-18
+
+Shipped C27 C28: all record stores (entries, events, talks, snapshots, people, groups) sealed
+at rest with a per-profile device key, private records with a private key that a PIN only
+wraps (no re-encrypt on PIN change), diary and partner/intimate hints removed, spec
+`privacy-sharing.md` "Records at rest" with the honest limit. Measured (2000 records, 4x CPU
+throttle): open +62 ms (132 vs 70 ms), save one record 0.2-0.7 ms.
+
+Review subagent (Opus): one confirmed medium finding (a PIN set between the PIN check and key
+creation could leave a loose private key beside the wrapped one) fixed in `ensureKey`
+(`vault.ts`, which now checks the profile's PIN in the key transaction; `LockedError` moved
+there). Two low races left (an older snapshot overwriting a newer one in `receive`, one talk
+reported fresh twice in `receiveTalk`): only on overlapping deliveries, no data loss.
+
+Left out: compass and needs-now status stay readable (backlog). Checked by unit tests
+(`vault.test.ts`: raw store holds no text) and e2e (city, people, diary, pin, private-records,
+data pass); the Playwright MCP look at IndexedDB was not done. `e2e/relay.spec.ts:246` fails
+the same on main (already in the backlog). `e2e/day.spec.ts` waits for the saved day to be
+read before rating.

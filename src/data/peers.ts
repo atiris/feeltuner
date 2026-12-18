@@ -24,6 +24,7 @@ import { getSetting, identityKey, setSetting, type Db } from './db';
 import { listEntries } from './entries';
 import { getNeedsStatus } from './share';
 import { ingestTalks, sharedTalks, type TalkReceived } from './talks';
+import { deviceKey, getRecord, listRecordsOf, sealRecord } from './vault';
 
 /** A person this profile paired with. */
 export interface Peer {
@@ -182,17 +183,19 @@ export async function restorePairings(
 }
 
 export async function deletePeer(db: Db, id: string): Promise<void> {
+  const profileId = (await db.get('peers', id))?.profileId;
+  const talks = profileId === undefined ? [] : await listRecordsOf(db, 'talks', profileId);
   const tx = db.transaction(['peers', 'snapshots', 'talks'], 'readwrite');
   await tx.objectStore('peers').delete(id);
   await tx.objectStore('snapshots').delete(id);
-  for (const m of await tx.objectStore('talks').getAll()) {
+  for (const m of talks) {
     if (`${m.profileId}:${m.peerId}` === id) await tx.objectStore('talks').delete(m.id);
   }
   await tx.done;
 }
 
 export async function listSnapshots(db: Db, profileId: string): Promise<ReceivedSnapshot[]> {
-  return (await db.getAll('snapshots')).filter((s) => s.profileId === profileId);
+  return listRecordsOf(db, 'snapshots', profileId);
 }
 
 /** What this profile shares right now, sealed for one peer. */
@@ -238,10 +241,13 @@ export async function receive(db: Db, profileId: string, msg: Assembled, now = D
     if (!read) return { kind: 'invalid' };
     const { talks, ...snapshot } = read;
     await ingestTalks(db, profileId, peer, talks, now);
-    const tx = db.transaction(['snapshots', 'peers'], 'readwrite');
-    const before = await tx.objectStore('snapshots').get(peer.id);
+    const before = await getRecord(db, 'snapshots', peer.id);
     const stale = !!before && before.snapshot.time >= snapshot.time;
-    if (!stale) await tx.objectStore('snapshots').put({ id: peer.id, profileId, peerId: peer.peerId, snapshot, receivedAt: now });
+    const sealed = stale
+      ? null
+      : await sealRecord<'snapshots'>(await deviceKey(db, profileId), { id: peer.id, profileId, peerId: peer.peerId, snapshot, receivedAt: now });
+    const tx = db.transaction(['snapshots', 'peers'], 'readwrite');
+    if (sealed) await tx.objectStore('snapshots').put(sealed);
     // It opened: they sealed it for this profile's current key, so the pairing works again.
     const { pairAgain, ...paired } = peer;
     if (pairAgain) await tx.objectStore('peers').put(paired);

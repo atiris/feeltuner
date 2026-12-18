@@ -48,8 +48,10 @@ export interface PinRecord {
   /** Base64 salt and PBKDF2 hash of the PIN. */
   salt: string;
   hash: string;
-  /** Base64 salt of the private key derived from the same PIN; never the hash salt. */
+  /** Base64 salt of the key derived from the same PIN to wrap the private key; never the hash salt. */
   keySalt: string;
+  /** The profile's private key (raw bytes) sealed with that derived key, base64 nonce and data. */
+  wrapped: { iv: string; data: string };
 }
 
 /** Minutes without input after which a profile with a PIN locks itself. */

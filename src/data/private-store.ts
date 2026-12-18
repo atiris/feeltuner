@@ -1,24 +1,46 @@
 import { parseDiary, type DiaryEntry } from '../domain/entry';
 import type { PinRecord } from '../domain/profile';
-import { keyFromSecret, open as openBytes, seal as sealBytes, unb64, type Sealed } from './crypto';
+import {
+  fromSealed,
+  importAesKey,
+  keyFromSecret,
+  open as openBase64,
+  openSealedBytes,
+  seal as sealBase64,
+  sealBytes,
+  toSealed,
+  unb64,
+  type Sealed,
+  type SealedBytes,
+} from './crypto';
 import type { Db } from './db';
+import { LockedError, looseKey } from './vault';
 
 /**
  * Private data of a profile: partner and intimate records, the sex rating of a day, the diary
  * and parked thoughts.
- * With a PIN every record is sealed with a key derived from that PIN; the key lives only
- * in memory while the profile is unlocked. Without a PIN records stay readable as they are.
- * Every private record lives in the `private` store, so a PIN change can re-encrypt all of them.
+ * Every record is sealed with the profile's private key. Without a PIN that key sits on the
+ * device (`keys` store, see `vault.ts`); with a PIN it exists only wrapped by a key derived
+ * from the PIN (`PinRecord.wrapped`) and, while the profile is unlocked, in memory. A PIN
+ * change or removal only wraps the same key again, no record is re-encrypted.
+ * Every private record lives in the `private` store, so a backup can find them all.
  */
 
 export const PRIVATE_KINDS = ['intimate', 'partner', 'daysex', 'diary', 'parked'] as const;
 export type PrivateKind = (typeof PRIVATE_KINDS)[number];
 export const isPrivateKind = (v: unknown): v is PrivateKind => PRIVATE_KINDS.some((k) => k === v);
 
-/** Sealed with the profile key, or plain when the profile has no PIN. */
+export interface PrivateRecord {
+  id: string;
+  profileId: string;
+  kind: PrivateKind;
+  box: SealedBytes;
+}
+
+/** A record as a backup file carries it: still sealed when its profile has a PIN, else readable. */
 export type Box = { sealed: Sealed } | { plain: unknown };
 
-export interface PrivateRecord {
+export interface BackedPrivate {
   id: string;
   profileId: string;
   kind: PrivateKind;
@@ -27,17 +49,25 @@ export interface PrivateRecord {
 
 const ROUNDS = 210_000;
 
-/** A profile key and the salt of the PIN record it came from, so a stale key is noticed. */
+/** A profile's private key and the salt of the PIN record it came from, so a stale key is noticed. */
 export interface ProfileKey {
   key: CryptoKey;
   keySalt: string;
 }
 
-/** The private key of a PIN (the PIN must have been checked against the record's hash). */
-export const deriveKey = async (pin: string, record: PinRecord): Promise<ProfileKey> => ({
-  key: await keyFromSecret(pin, unb64(record.keySalt), ROUNDS),
-  keySalt: record.keySalt,
-});
+const pinKey = (pin: string, keySalt: string): Promise<CryptoKey> => keyFromSecret(pin, unb64(keySalt), ROUNDS);
+
+/** The private key a PIN unwraps (the PIN must have been checked against the record's hash). */
+export async function deriveKey(pin: string, record: PinRecord): Promise<ProfileKey> {
+  const raw = await openBase64(await pinKey(pin, record.keySalt), record.wrapped);
+  return { key: await importAesKey(raw, true), keySalt: record.keySalt };
+}
+
+/** The private key wrapped by a PIN, for a `PinRecord`. */
+export async function wrapKey(pin: string, keySalt: string, key: CryptoKey): Promise<Sealed> {
+  const raw = new Uint8Array(await crypto.subtle.exportKey('raw', key));
+  return sealBase64(await pinKey(pin, keySalt), raw);
+}
 
 /** The one key in memory: the active, unlocked profile's. */
 let held: { profileId: string; key: ProfileKey } | null = null;
@@ -53,49 +83,26 @@ export const dropKey = (keep?: string): void => {
 
 export const hasKey = (profileId: string): boolean => held?.profileId === profileId;
 
-/** Thrown when private data of a profile with a PIN is touched while it is locked. */
-export class LockedError extends Error {
-  constructor() {
-    super('profile locked');
-  }
-}
+export { LockedError };
 
 const encode = (data: unknown): Uint8Array<ArrayBuffer> => new TextEncoder().encode(JSON.stringify(data));
 const decode = (bytes: Uint8Array): unknown => JSON.parse(new TextDecoder().decode(bytes));
 
-async function sealWith(key: CryptoKey | null, data: unknown): Promise<Box> {
-  return key ? { sealed: await sealBytes(key, encode(data)) } : { plain: data };
-}
-
-async function openWith(key: CryptoKey | null, box: Box): Promise<unknown> {
-  if ('plain' in box) return box.plain;
-  if (!key) throw new LockedError();
-  return decode(await openBytes(key, box.sealed));
-}
-
 /**
- * The key private data of a profile is boxed with now: null without a PIN. Throws while
- * locked; a held key of an older PIN (changed in another tab, a restore) is dropped first.
+ * The key private data of a profile is sealed with now. Throws while locked; a held key of an
+ * older PIN (changed in another tab, a restore) is dropped first.
  */
-async function currentKey(db: Db, profileId: string): Promise<CryptoKey | null> {
+async function currentKey(db: Db, profileId: string): Promise<CryptoKey> {
   const pin = (await db.get('profiles', profileId))?.pin;
+  if (!pin) return looseKey(db, profileId);
   const mine = held?.profileId === profileId ? held.key : null;
-  if (mine && mine.keySalt === pin?.keySalt) return mine.key;
+  if (mine && mine.keySalt === pin.keySalt) return mine.key;
   if (mine) dropKey();
-  if (pin) throw new LockedError();
-  return null;
+  throw new LockedError();
 }
-
-/** Boxes data for a profile: sealed with its held key, plain without a PIN; throws while locked. */
-export const seal = async (db: Db, profileId: string, data: unknown): Promise<Box> =>
-  sealWith(await currentKey(db, profileId), data);
-
-/** The data in a box of a profile; throws while locked, on a wrong key and on changed data. */
-export const open = (profileId: string, box: Box): Promise<unknown> =>
-  openWith(hasKey(profileId) ? held!.key.key : null, box);
 
 export async function putPrivate(db: Db, rec: Omit<PrivateRecord, 'box'>, data: unknown): Promise<void> {
-  await db.put('private', { ...rec, box: await seal(db, rec.profileId, data) });
+  await db.put('private', { ...rec, box: await sealBytes(await currentKey(db, rec.profileId), encode(data)) });
 }
 
 const recordsOf = async (db: Db, profileId: string): Promise<PrivateRecord[]> =>
@@ -108,7 +115,7 @@ export async function listPrivate(db: Db, profileId: string, kind: PrivateKind):
   for (const rec of await recordsOf(db, profileId)) {
     if (rec.kind !== kind) continue;
     try {
-      out.push({ id: rec.id, data: await openWith(key, rec.box) });
+      out.push({ id: rec.id, data: decode(await openSealedBytes(key, rec.box)) });
     } catch {
       // Changed or sealed with another key: unreadable for good.
     }
@@ -118,7 +125,7 @@ export async function listPrivate(db: Db, profileId: string, kind: PrivateKind):
 
 export const deletePrivate = (db: Db, id: string): Promise<void> => db.delete('private', id);
 
-/** Diary pages are private records: sealed with the profile key when the profile has a PIN. */
+/** Diary pages are private records, sealed with the profile's private key. */
 export const saveDiary = (db: Db, profileId: string, entry: DiaryEntry): Promise<void> =>
   putPrivate(db, { id: entry.id, profileId, kind: 'diary' }, entry);
 
@@ -133,30 +140,34 @@ export async function hasPrivate(db: Db, profileId?: string): Promise<boolean> {
   return (await db.getAll('private')).some((r) => profileId === undefined || r.profileId === profileId);
 }
 
-/** Every private record of the profiles given; sealed ones stay sealed. */
-export async function exportPrivate(db: Db, profileIds: ReadonlySet<string>): Promise<PrivateRecord[]> {
-  return (await db.getAll('private')).filter((r) => profileIds.has(r.profileId));
-}
-
 /**
- * A profile's records re-boxed from one key to another (null: plain), for a PIN set, change
- * or removal; the caller writes them in the transaction that stores the new PIN. A record the
- * old key cannot open is unreadable for good and goes to `drop`.
+ * Every private record of the profiles given, for a backup. A profile with a PIN keeps them
+ * sealed (the PIN record travels with the profile and unwraps the same key); one without is
+ * opened, so the file's own password is what guards them.
  */
-export async function reboxed(
-  db: Db,
-  profileId: string,
-  from: ProfileKey | null,
-  to: ProfileKey | null,
-): Promise<{ put: PrivateRecord[]; drop: string[] }> {
-  const put: PrivateRecord[] = [];
-  const drop: string[] = [];
-  for (const rec of await recordsOf(db, profileId)) {
+export async function exportPrivate(db: Db, profiles: ReadonlyMap<string, boolean>): Promise<BackedPrivate[]> {
+  const out: BackedPrivate[] = [];
+  const keys = new Map<string, Promise<CryptoKey>>();
+  for (const { box, ...rec } of await db.getAll('private')) {
+    const hasPin = profiles.get(rec.profileId);
+    if (hasPin === undefined) continue;
+    if (hasPin) {
+      out.push({ ...rec, box: { sealed: toSealed(box) } });
+      continue;
+    }
+    if (!keys.has(rec.profileId)) keys.set(rec.profileId, looseKey(db, rec.profileId));
     try {
-      put.push({ ...rec, box: await sealWith(to?.key ?? null, await openWith(from?.key ?? null, rec.box)) });
+      out.push({ ...rec, box: { plain: decode(await openSealedBytes(await keys.get(rec.profileId)!, box)) } });
     } catch {
-      drop.push(rec.id);
+      // Unreadable for good: nothing to carry.
     }
   }
-  return { put, drop };
+  return out;
+}
+
+/** A backed-up record sealed for this device: a readable one with the profile's key here. */
+export async function sealImported(db: Db, rec: BackedPrivate): Promise<PrivateRecord> {
+  const { box, ...rest } = rec;
+  if ('sealed' in box) return { ...rest, box: fromSealed(box.sealed) };
+  return { ...rest, box: await sealBytes(await looseKey(db, rec.profileId), encode(box.plain)) };
 }

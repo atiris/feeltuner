@@ -9,7 +9,8 @@ import {
   type Profile,
 } from '../domain/profile';
 import { b64, randomBytes, unb64 } from './crypto';
-import { deriveKey, dropKey, hasKey, holdKey, reboxed, type ProfileKey } from './private-store';
+import { deriveKey, dropKey, hasKey, holdKey, wrapKey, type ProfileKey } from './private-store';
+import { deviceKey, looseKey, sealRecord } from './vault';
 import { deleteSetting, getSetting, identityKey, moodKey, relayDeviceKey, reminderKey, setSetting, statusKey, type Db } from './db';
 
 const ACTIVE = 'activeProfile';
@@ -21,9 +22,11 @@ async function derive(pin: string, salt: Uint8Array<ArrayBuffer>): Promise<strin
   return b64(new Uint8Array(bits));
 }
 
-export async function hashPin(pin: string): Promise<PinRecord> {
+/** A PIN record that wraps the profile's private key `key`. */
+async function hashPin(pin: string, key: CryptoKey): Promise<PinRecord> {
   const salt = randomBytes(16);
-  return { salt: b64(salt), hash: await derive(pin, salt), keySalt: b64(randomBytes(16)) };
+  const keySalt = b64(randomBytes(16));
+  return { salt: b64(salt), hash: await derive(pin, salt), keySalt, wrapped: await wrapKey(pin, keySalt, key) };
 }
 
 const pinMatches = async (record: PinRecord, pin: string): Promise<boolean> =>
@@ -55,7 +58,7 @@ export const setActiveProfile = (db: Db, id: string): Promise<void> => setSettin
  */
 export async function wipeProfile(db: Db, id: string, activeAfter?: string): Promise<void> {
   const tx = db.transaction(
-    ['entries', 'events', 'peers', 'snapshots', 'talks', 'people', 'groups', 'private', 'settings', 'profiles'],
+    ['entries', 'events', 'peers', 'snapshots', 'talks', 'people', 'groups', 'private', 'keys', 'settings', 'profiles'],
     'readwrite',
   );
   for (const store of ['entries', 'events', 'peers', 'snapshots', 'talks', 'people', 'groups', 'private'] as const) {
@@ -69,6 +72,7 @@ export async function wipeProfile(db: Db, id: string, activeAfter?: string): Pro
   await tx.objectStore('settings').delete(identityKey(id));
   await tx.objectStore('settings').delete(relayDeviceKey(id));
   await tx.objectStore('settings').delete(reminderKey(id));
+  await tx.objectStore('keys').delete(id);
   await tx.objectStore('profiles').delete(id);
   if (activeAfter !== undefined) await tx.objectStore('settings').put({ key: ACTIVE, value: activeAfter });
   await tx.done;
@@ -82,46 +86,44 @@ interface LockState {
 }
 
 /**
- * Stores a profile's new PIN (or none) together with all its private records re-boxed from
- * the old key to the new one, in one transaction, so key and data never disagree. A key held
- * for the profile follows to the new one.
+ * Stores a profile's new PIN (or none) in one transaction with where its private key goes: a
+ * PIN wraps it (`next`), no PIN keeps it on the device. No record is re-encrypted. A key held
+ * for the profile follows to the new PIN.
  */
-async function changePin(db: Db, profile: Profile, from: ProfileKey | null, next: PinRecord | null, to: ProfileKey | null): Promise<void> {
-  const { put, drop } = await reboxed(db, profile.id, from, to);
+async function changePin(db: Db, profile: Profile, next: PinRecord | null, key: CryptoKey): Promise<void> {
   const { pin: _pin, ...rest } = profile;
-  const tx = db.transaction(['profiles', 'settings', 'private'], 'readwrite');
+  const tx = db.transaction(['profiles', 'settings', 'keys'], 'readwrite');
   await tx.objectStore('profiles').put(next ? { ...rest, pin: next } : rest);
   await tx.objectStore('settings').delete(lockKey(profile.id));
-  for (const rec of put) await tx.objectStore('private').put(rec);
-  for (const recId of drop) await tx.objectStore('private').delete(recId);
+  const { private: _old, ...kept } = (await tx.objectStore('keys').get(profile.id)) ?? { profileId: profile.id };
+  await tx.objectStore('keys').put(next ? kept : { ...kept, private: key });
   await tx.done;
   if (hasKey(profile.id)) {
-    if (to) holdKey(profile.id, to);
+    if (next) holdKey(profile.id, { key, keySalt: next.keySalt });
     else dropKey();
   }
 }
 
 /**
- * Sets a PIN; a profile that has one must pass it as `oldPin`. Returns the new private key
+ * Sets a PIN; a profile that has one must pass it as `oldPin`. Returns the private key
  * (the caller holds it when the profile is in use), or null when refused.
  */
 export async function setPin(db: Db, id: string, pin: string, oldPin?: string): Promise<ProfileKey | null> {
   const profile = await getProfile(db, id);
   if (!profile || !isValidPin(pin)) return null;
   if (profile.pin && (oldPin === undefined || !(await pinMatches(profile.pin, oldPin)))) return null;
-  const from = profile.pin && oldPin !== undefined ? await deriveKey(oldPin, profile.pin) : null;
-  const next = await hashPin(pin);
-  const to = await deriveKey(pin, next);
-  await changePin(db, profile, from, next, to);
-  return to;
+  const { key } = profile.pin && oldPin !== undefined ? await deriveKey(oldPin, profile.pin) : { key: await looseKey(db, id) };
+  const next = await hashPin(pin, key);
+  await changePin(db, profile, next, key);
+  return { key, keySalt: next.keySalt };
 }
 
-/** Removes a PIN when `pin` is the current one; the private records become plain. */
+/** Removes a PIN when `pin` is the current one; the private key goes back to the device. */
 export async function clearPin(db: Db, id: string, pin: string): Promise<boolean> {
   const profile = await getProfile(db, id);
   if (!profile?.pin) return true;
   if (!(await pinMatches(profile.pin, pin))) return false;
-  await changePin(db, profile, await deriveKey(pin, profile.pin), null, null);
+  await changePin(db, profile, null, (await deriveKey(pin, profile.pin)).key);
   return true;
 }
 
@@ -180,9 +182,12 @@ export async function startGuest(db: Db, eventTitle: string, now = Date.now()): 
   await wipeProfile(db, GUEST_ID);
   const guest: Profile = { id: GUEST_ID, name: '', kind: 'guest', hue: 40, level: 'full', createdAt: now };
   const { entries, events } = demoData(GUEST_ID, now, eventTitle);
+  const key = await deviceKey(db, GUEST_ID);
+  const sealedEntries = await Promise.all(entries.map((e) => sealRecord<'entries'>(key, e)));
+  const sealedEvents = await Promise.all(events.map((e) => sealRecord<'events'>(key, e)));
   const tx = db.transaction(['entries', 'events', 'profiles', 'settings'], 'readwrite');
-  for (const e of entries) await tx.objectStore('entries').put(e);
-  for (const e of events) await tx.objectStore('events').put(e);
+  for (const e of sealedEntries) await tx.objectStore('entries').put(e);
+  for (const e of sealedEvents) await tx.objectStore('events').put(e);
   await tx.objectStore('profiles').put(guest);
   await tx.objectStore('settings').put({ key: ACTIVE, value: GUEST_ID });
   await tx.done;

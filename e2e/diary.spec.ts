@@ -99,6 +99,4 @@ test('without on-device speech recognition the diary shows no mic, only the keyb
   const sheet = page.getByRole('dialog', { name: 'Diary', exact: true });
   await expect(sheet.locator('[data-role="diary-keyboard"]')).toBeVisible();
   await expect(sheet.locator('[data-role="diary-mic"]')).toHaveCount(0);
-  // No PIN on this profile: the diary says once that it is stored unencrypted.
-  await expect(sheet.locator('[data-role="diary-plain"]')).toBeVisible();
 });

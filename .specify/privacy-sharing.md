@@ -33,12 +33,23 @@ and sealed, to one partner through the relay (no text travels, the sender keeps 
 content among the people, the receiver sees it as "a private record just for you"), and never appear in stats,
 the city, child views or exports without a separate confirmation.
 
-The personal diary has no share level: its pages are sealed with the profile key like
-intimate records (plain only on a profile without a PIN, which the diary says once),
+The personal diary has no share level: its pages are sealed like intimate records (see "Records at rest"),
 never shared, never in a snapshot, the city, stats, a kid or guest view, and never in
 any model input; dictation into it runs only on the device. The encrypted backup carries the pages
 sealed as they are stored, so they open on a new device with the same PIN; the plain
 export leaves them out.
+
+## Records at rest
+
+Every record the person wrote (entries, key events, people, groups, talks, received snapshots)
+is stored unreadable on the device, also without a PIN, and the app opens it on use. Why: the
+raw storage (devtools, a disk copy, other tools) shows no text. The honest limit: without a
+PIN the key lives on the device, so this stops reading the storage, not someone who opens the
+app; a locked profile still shows its city and journal. Private records (partner, intimate,
+day rating, diary, parked thoughts) use a second key that a PIN, when set, wraps, so they
+need the PIN; setting, changing or removing a PIN never re-encrypts records. Settings,
+profiles, pairings and storage connections stay readable (the compass and the "needs now"
+status too, for now). Open time of 2000 records measured +62 ms on a 4x slowed CPU.
 
 An entry's `place` (where the person was) never leaves the device at any level: not in
 snapshots, not to the AI, not in the aggregate; only the person's own backup carries it.

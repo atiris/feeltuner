@@ -2,6 +2,7 @@ import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
 import type { Entry, KeyEvent } from '../domain/entry';
 import { getSetting, openDb } from './db';
+import { getRecord } from './vault';
 import { dayRecord } from '../domain/day';
 import {
   getDay,
@@ -64,7 +65,7 @@ describe('entries', () => {
     expect((await listEntries(db, 'default')).map((e) => e.id)).toEqual(['old']);
     expect(afterDelete?.hue).toBeCloseTo(195, 0);
     expect(await getSetting(db, 'latestMood:default')).toEqual(afterDelete);
-    expect((await db.get('entries', 'new'))?.deletedAt).toBeTypeOf('number');
+    expect((await getRecord(db, 'entries', 'new'))?.deletedAt).toBeTypeOf('number');
     await setEntryDeleted(db, 'new', false);
     expect((await listEntries(db, 'default')).map((e) => e.id)).toEqual(['new', 'old']);
     await setEntryDeleted(db, 'new', true);

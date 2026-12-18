@@ -2,6 +2,46 @@ import { expect, test as base, type Locator, type Page } from '@playwright/test'
 
 export { expect, type Page } from '@playwright/test';
 
+/**
+ * Writes fictional entries of the default profile straight into the database, sealed with its
+ * device key the way the app does (`src/data/vault.ts`); the page must have loaded the app once.
+ */
+export interface SeedEntry {
+  id: string;
+  profileId: string;
+  time: number;
+  [key: string]: unknown;
+}
+
+export async function seedEntries(page: Page, entries: SeedEntry[]): Promise<void> {
+  await page.evaluate(async (list) => {
+    const db = await new Promise<IDBDatabase>((ok, fail) => {
+      const req = indexedDB.open('feeltuner');
+      req.onsuccess = () => ok(req.result);
+      req.onerror = () => fail(req.error);
+    });
+    const done = (tx: IDBTransaction): Promise<void> => new Promise((ok) => (tx.oncomplete = () => ok()));
+    const profileId = 'default';
+    const read = await new Promise<{ device?: CryptoKey } | undefined>((ok) => {
+      const get = db.transaction('keys').objectStore('keys').get(profileId);
+      get.onsuccess = () => ok(get.result);
+    });
+    const device = read?.device ?? (await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']));
+    const sealed = await Promise.all(
+      list.map(async (e) => {
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        const data = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, device, new TextEncoder().encode(JSON.stringify(e))));
+        return { id: e.id, profileId: e.profileId, time: e.time, box: { iv, data } };
+      }),
+    );
+    const tx = db.transaction(['keys', 'entries'], 'readwrite');
+    if (!read?.device) tx.objectStore('keys').put({ ...read, profileId, device });
+    for (const s of sealed) tx.objectStore('entries').put(s);
+    await done(tx);
+    db.close();
+  }, entries);
+}
+
 /** Opens the settings with every collapsed section expanded. */
 export async function gotoSettings(page: Page): Promise<void> {
   await page.goto('/#/settings');
