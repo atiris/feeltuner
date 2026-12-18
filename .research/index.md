@@ -24,3 +24,4 @@ and WHY a change was chosen or rejected; accepted points are folded into `.speci
   home-and-records.md: verdicts, spec fixes, fix plans ds-01-fix-1..3
 - [communication.md](communication.md) - communication help (ds-13): 12 scenarios and 3
   articles on talking with partner, kids, colleagues and strangers, dated sources, signals
+- [requirements-check/](requirements-check/index.md) - the 2026-12-17 requests checked in the app, and text contrast; plans ow-01..ow-14
