@@ -26,7 +26,9 @@ or assets verbatim (check each license before borrowing an idea's implementation
   nearby cursor (desktop), idle breathing whose rhythm follows mood arousal.
 - Rests horizontally centred at the bottom, above the safe area. Drag anywhere; a
   release springs him back home with a wobble.
-- Tap: the drop opens the composer (`product.md` 3.). The menu is a
+- Tap: Misty stays where he is, wobbles and grows his quick menu upwards: glass pills
+  that rise out of him one after another like budding drops (`home-and-records.md`,
+  Misty's quick menu); while a feeling is marked, the tap pours it instead. The menu is a
   glass bead in Misty's home row (`design-rules.md`) that wobbles on press. Opening, it
   stretches into a frosted drawer from the right in one ~300 ms liquid motion (a circle growing out of the drop;
   opacity only with reduced motion); a swipe right carries the drawer along and closes it.
@@ -40,8 +42,12 @@ or assets verbatim (check each license before borrowing an idea's implementation
   Every drop of a layer is a field pool spilled from the marked drop and drained back
   into Misty when the layer changes, so unfolding reads as liquid budding, not
   buttons appearing. Choices rest in rows above the bubble (at most 720 px wide on
-  desktop, labels never cover another drop); the marked drop (pool at most 26 px)
-  sits in the middle of the first row. The quick mixer at the top shows the poured
+  desktop, labels never cover another drop); each choice is a 56 px drop and the
+  marked drop (56 px, growing with its poured strength up to 72 px) sits in the
+  middle of the first row (owner, 2026-12-18: "tlačidlá / krúžky emócií ktoré sa
+  klikajú by mali byť dostatočne veľké"; the earlier 26 px pools were too small to hit).
+  The first layer holds the eight basic feelings and "Body and needs"; tap and second
+  tap work as on home (`home-and-records.md`, Drill-down). The quick mixer at the top shows the poured
   feelings as overlapping drops on a pool whose colour is mixed in OKLab. The record
   type beads and then back, cancel and confirm are colourless glass beads in rows
   below him; every target is a 48 px bead (`design-rules.md`). Pouring flows the marked pool into
@@ -96,5 +102,5 @@ Rendering pauses when the tab is hidden and when nothing moves.
 ## Mobile first
 
 Designed at 390x844 first, then 360x740, then desktop 1440x900. Touch targets at least
-44 px, one-handed reach for primary actions, safe-area insets, no hover-only behavior,
+48 px (a feeling drop's hit area: `design-rules.md`, Feeling drop), one-handed reach for primary actions, safe-area insets, no hover-only behavior,
 `touch-action` tuned so dragging never scrolls the page.

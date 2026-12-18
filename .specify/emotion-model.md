@@ -9,7 +9,7 @@ language changes.
 About 130 concepts, each with: `id`, `family`, `valence` (-2..2), `arousal` (0..4),
 appraisal tags (`control`: high/low, `certainty`: certain/uncertain, `focus`:
 self/act/other/situation, `time`: past/now/future, `social`: alone/public/close),
-`level` (`core` = kids and quick, `extended` = adult default, `deep`), and a color
+its place in the tree (`parent`; the level follows from it, see Levels), and a color
 derived from its family shifted by valence and arousal.
 
 Families (from the owner's taxonomy, each with one hue band):
@@ -49,14 +49,61 @@ Why: a person rarely knows the precise word first. The composer starts broad and
 unfolds finer feelings in layers (sadness -> feeling down -> emptiness), and offers
 close feelings for a quick correction when the first pick is almost right.
 
-- **Tree.** Every concept either is a top feeling of its family or names a `parent`
-  in the same family. At most three levels below the family (top -> finer ->
-  finest), never a cycle, every concept reachable by unfolding. A parent has at
-  least two children; a feeling without natural siblings stays a top feeling rather
-  than hang alone under another. Kid mode shows only `core` concepts, so every core
-  concept is a top feeling (or has a core parent). Example, loss: sadness ->
-  disappointment, grief, loneliness, hurt, feeling down; feeling down -> emptiness,
-  helplessness, hopelessness, despair, worthlessness.
+- **Tree.** One tree of feelings with eight roots, the basic feelings (Levels
+  below); every other concept names a `parent`. A middle feeling may sit under a
+  basic feeling of another family (stress under out of sorts, shame under sadness); below
+  the middle level a parent is in the same family. At most four levels (basic ->
+  middle -> fine -> finest), never a cycle, every concept reachable by unfolding. A
+  parent has at least two children and at most twelve (one screen at 390 px); a
+  feeling without natural siblings stays at the level above rather than hang alone.
+  Example: sadness -> disappointment, grief, loneliness, hurt, feeling down; feeling
+  down -> emptiness, helplessness, hopelessness, despair, worthlessness.
+- **Levels and the drill-down** (owner, 2026-12-18: "základné sú dobré len pre deti
+  (aj tie by mali mať základné a stredné, ale dospelí by sa mali vedieť preklikať až
+  na jemné"). The level is the depth in the tree: **basic** (the roots), **middle**
+  (their children), **fine** (everything deeper). Wherever a feeling is picked, a tap
+  on a feeling shows its children, and so on down to the finest level; a second tap
+  on the same feeling, at any level, pours it (records it). Adults reach every level;
+  a child sees the basic and middle levels only, so a middle feeling is a leaf for
+  a child. Why: people know the rough word first and the precise one only when they
+  see it; a person in a hurry records the basic feeling with two taps. Every middle
+  feeling has a kid text (`kidLabel` where the adult word is too hard). The fine
+  level follows the outer ring of the feelings wheel (Coverage base), extended where
+  our families go further, written natively in Slovak.
+- **The eight basic feelings**: joy, calm, in between, out of sorts / sadness, fear,
+  anger, disgust (sk Radosť, Pokoj, Na pomedzí, Nepohoda / Smútok, Strach, Hnev,
+  Znechutenie). They cover every core of the feelings wheel (happy, sad, disgusted,
+  angry, fearful, bad, surprised) plus calm. Owner (2026-12-18): "Pocit "Problém" a
+  "Prekvapenie" nemám v základnej ponuke, koleso ich ukazuje, nemali by tam byť? /
+  aspoň v dospeláckom režime?" and "ak je pre "Problém" lepší názov tak ho určite
+  použi ... Na pomedzí môže zostať ak lepšie vyjadruje skupinu kde je aj prekvapenie
+  ale pre dieťa je to veľmi abstraktné asi by tam bolo lepšie mať to prekvapenie".
+  - The wheel's "Bad" is the new concept `out_of_sorts` (family `loss`, the hue of the
+    low feelings): sk **Nepohoda**, en **Out of sorts**, kid sk "Mrzuto", en "Blah";
+    aliases "problém", "zle", "nie som vo svojej koži", "bad". Under it: tired of it,
+    bored, stressed, under pressure. Why the name: "byť v nepohode" is what Slovaks
+    say about a day that is not right without a clear cause, and it covers tired,
+    bored and rushed alike; "Problém" names a situation, not a feeling, and "Bad" /
+    "Zle" read as guilt or illness.
+  - The wheel's "Surprised" sits in our `mixed` family. For adults the root is the new
+    concept `in_between` (sk **Na pomedzí**, en **In between**, `ambiguous`): surprise,
+    confusion, nostalgia, ambivalence and vulnerability are its middle feelings. Why:
+    the group holds more than surprise, and "na pomedzí" says what they share. For a
+    child the root is **surprise** itself (`in_between` names `kidBasic: surprise`),
+    and its children (startled, amazed, shocked) are the child's middle level. Why:
+    "na pomedzí" is too abstract for a child, surprise is one of the first feelings
+    children name.
+  - Calm is its own root because our pleasant vocabulary is wider than the wheel's and
+    calm is the most common way-out feeling (`toward`); under joy it would leave joy
+    with twenty children.
+  - The middle level maps the families onto the roots: joy <- approach and the warm
+    side of connection (felt loved, accepted); calm <- calm and the safe side of
+    connection (felt heard, felt safe); in between <- mixed; out of sorts <- boredom,
+    tired of it, stress; sadness <- loss, shame, guilt, felt rejected, longing,
+    disillusioned; fear <- threat; anger <- obstacle, envy, jealousy; disgust <-
+    rejection. Every concept keeps its family and hue; only the tree changed. Kids get
+    eight roots too (surprise for in between): tired or bored is what a child most
+    often means by "bad", and one tree keeps a child's words valid as they grow up.
 - **Feeling down** ("skleslosť") is a feeling, not a diagnosis; its texts say so and
   its what-now points to a doctor or counselor only when it lasts. Despair and
   worthlessness carry the same crisis pointer as hopelessness.
@@ -70,7 +117,10 @@ close feelings for a quick correction when the first pick is almost right.
   calm, connection, approach, mixed, and back to threat (surprise borders fear). A
   section's neighbours are the two beside it. "Body and needs" is a tenth section
   beside loss, so tiredness is pickable next to the low feelings it is often
-  mistaken for; its states stay body states, not feelings.
+  mistaken for; its states stay body states, not feelings. The ring orders the
+  families in filters, the catalogue and stats; the pickers start with the eight
+  basic feelings instead (Levels), and the composer adds "Body and needs" as a ninth
+  drop beside them.
 
 ## Life areas (where it comes from)
 
@@ -151,12 +201,12 @@ Only the active catalog is fetched (never precached; the service worker keeps it
 ### Way-out feelings (`toward`)
 
 Every negative concept names one positive concept that is a realistic next step out
-of it, not a jump to its opposite. Home keeps its five basic drops
+of it, not a jump to its opposite. Home shows the basic feelings only
 (`home-and-records.md`), so the composer (`#/new`) offers it: its feeling picker
 always shows the way-out feeling of the profile's latest negative main feeling in
 its first layer, so logging also invites
-noticing the first step toward feeling better. A child profile sees only core
-concepts, so when the way-out feeling is not core it offers `calm`.
+noticing the first step toward feeling better. A child profile sees the basic and
+middle levels only, so when the way-out feeling is fine it offers its middle ancestor.
 
 | from | toward | from | toward |
 |---|---|---|---|

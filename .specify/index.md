@@ -14,7 +14,7 @@ WHAT and WHY of FeelTuner. Plans in `.todo/` point here; read the files a plan n
   switches, what stays the same, the contrast targets
 - [privacy-sharing.md](privacy-sharing.md) - profiles, guest, share levels, partner
   exchange, backup, backend seam
-- [home-and-records.md](home-and-records.md) - redesign 2026-12-16: Misty centred,
+- [home-and-records.md](home-and-records.md) - redesign 2026-12-16: Misty centred, drill-down, feeling group, Misty's quick menu,
   city home, tilt, talk position, record types, profile lock, need finder
 - [wellbeing.md](wellbeing.md) - owner's decisions 2026-12-16: emotion vocabulary,
   relationship needs, diary, anchors, sources, mental load, values, scenario library

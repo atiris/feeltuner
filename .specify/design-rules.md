@@ -165,13 +165,20 @@ Each entry: anatomy, states beyond the table, sizes and tokens, when to use it, 
 - States: rest breathes (family animation, ds-09); hover = soap-bubble rim only;
   picked = a white ring 2 px around it, never a size change; disabled does not exist
   (a feeling that cannot be picked is not shown).
-- Sizes: 76 px on home (3 + 2 cluster), 40 px in lists and the catalogue, at most 26 px
-  as a pool in the composer.
+- Sizes: 76 px for the basic feelings on home (4 + 4 cluster, 68 px at 360 px) and for
+  the marked drop of a drill-down; 56 px for every other drop that is picked by a tap
+  (drill-down children, composer choices, search and filter results); 48 px in narrow
+  columns (the body panel's feelings, the group above the body figure); 40 px only
+  where a feeling is shown, not picked (lists, journal, catalogue).
+- Tap target (owner, 2026-12-18: "tlačidlá / krúžky emócií ktoré sa klikajú by mali
+  byť dostatočne veľké"): a pickable drop's hit area is the drop with its label, never
+  under 48 x 48 px, with at least 8 px between neighbouring hit areas; at 390 px a
+  picker row holds four 56 px drops. Labels 13-14 px, up to two lines, never cut.
 - When: wherever a feeling itself is shown or picked. Never as a control icon, nor as
   a decorative mark on a menu row or a section.
-- Composer exception (ds-17): the marked pool in the composer grows with its poured
-  strength, up to 26 px. There the size is the amount poured by dragging, the one size
-  that means something; every other picked drop keeps the ring-only rule.
+- Composer exception (ds-17): the marked drop in the composer grows with its poured
+  strength from 56 up to 72 px. There the size is the amount poured by dragging, the
+  one size that means something; every other picked drop keeps the ring-only rule.
 - Why: colour means a feeling; a drop that grows when picked (1.12 today) shifts its
   neighbours and implies "more feeling".
 

@@ -1,0 +1,47 @@
+# fd-07 - The drill-down in the body panel, partner and people records, editing, kids' log
+
+Owner (2026-12-18, verbatim): "sprav na to plán ktorý tieto veci fixne na úvodnej obrazovke
+aj všade kde sa vyberajú emócie.. a tlačidlá / krúžky emócií ktoré sa klikajú by mali byť
+dostatočne veľké.."
+
+Spec: `.specify/home-and-records.md` (Drill-down: the list of every place a feeling is
+picked; Body page: the panel's right column holds the feelings and the finder),
+`design-rules.md` (Feeling drop: 48 px in narrow columns, tap target), `emotion-model.md`
+(Levels: kids basic + middle).
+
+Depends on: fd-06-drill-composer-finder.md
+
+Touches: `src/app/BodySpotPanel.svelte`, `src/app/kinds/PartnerRecord.svelte`,
+`src/app/kinds/PeopleRecord.svelte`, `src/app/EntrySheet.svelte`, `src/app/KidLog.svelte`,
+`src/app/composer-state.svelte.ts` (the `picking` paths), `e2e/body.spec.ts`,
+`e2e/people-record.spec.ts`, `e2e/journal.spec.ts`
+
+### Step 1 - Every remaining picker
+- [ ] Find every place a feeling is picked: `grep -rn "conceptId\|picking\|logFeeling\|
+      FaceDrop\|DropDot" src/app` and the inventory in `design-rules.md`; each one uses
+      `FeelingDrill` (fd-03) with the right `aud` and `size`, the second tap = pick.
+      Known: the body spot panel's feelings column (`size="panel"`, 48 px, the finder
+      pill stays above it; picked feelings as chips), the partner and people records'
+      feelings (`picking` opens the drill in a sheet; second tap adds, as fd-04's sheet),
+      `EntrySheet` editing an entry's feelings, `KidLog` (the child's basics, faces kept
+      for kids as `FaceDrop`, stops at the middle level).
+- [ ] No picker keeps its own flat list of concepts; delete lists and helpers only they
+      used. Lists that only show feelings (journal, catalogue) stay 40 px.
+- [ ] Checks: `npm run check`, `npx vitest run src/app src/domain`, `git diff --check`,
+      `npx playwright test e2e/body.spec.ts e2e/people-record.spec.ts e2e/journal.spec.ts`.
+
+### Step 2 - Verify against the owner's words
+- [ ] Playwright MCP (skill `machine-rules`), sk, light standard, 390x844 then 1440x900,
+      once dark standard at 390x844: `#/body` -> tap a place -> the panel's feelings
+      column drills Strach -> Obavy -> a fine word and picks it with the second tap; the
+      partner and people records pick a fine feeling the same way; edit a journal entry
+      and add a fine feeling; log for a child (stops at the middle level). Then the full
+      home flow once as a regression (drill to a fine feeling, pour, add a second during
+      the body question, body + Voči komu once, one grouped journal entry; Misty tap shows
+      the menu). Hit boxes >= 48 px via `browser_evaluate`. Screenshots to
+      `.playwright-mcp/fd-07/`; a sonnet subagent confirms every picker looks and acts
+      the same.
+
+## Finish
+`npm test`, `npm run e2e`, normal commit. `## Done` lists any owner sentence above
+left out, with the reason (or "none").

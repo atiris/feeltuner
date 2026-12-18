@@ -1,0 +1,50 @@
+# fd-06 - The same drill-down in the composer and in search and filter results
+
+Owner (2026-12-18, verbatim): "sprav na to plán ktorý tieto veci fixne na úvodnej obrazovke
+aj všade kde sa vyberajú emócie.. a tlačidlá / krúžky emócií ktoré sa klikajú by mali byť
+dostatočne veľké.."
+
+Spec: `.specify/home-and-records.md` (Drill-down: the same two taps everywhere),
+`liquid-interaction.md` (Composer: first layer = eight basics + "Body and needs", 56 px
+choices, marked drop 56-72 px by strength), `design-rules.md` (Feeling drop sizes and tap
+target), `emotion-model.md` (Levels, Way-out feelings).
+
+Depends on: fd-05-misty-quick-menu.md
+
+Touches: `src/domain/composer.ts` (+ test), `src/app/Composer.svelte` (picker geometry and
+taps), `src/app/composer-geometry*.ts` if present, `src/app/FinderDrops.svelte`,
+`src/app/FinderSheet.svelte`, `src/app/SearchPanel.svelte`, `e2e/composer.spec.ts`,
+`e2e/composer-search.spec.ts`, `e2e/filter-search.spec.ts`
+
+### Step 1 - Composer and finder
+- [ ] Composer layers come from `drill.ts` (fd-03) instead of the family ring: the first
+      layer = `basicIds(aud)` + the "Body and needs" section for adults (it unfolds into
+      body states as today); the way-out feeling still leads the first layer; corrections
+      beside a marked concept stay its `similar`. A tap on a shown drop marks it and
+      unfolds; a tap on the marked drop pours (`tapMarked` keeps its meaning). Remove the
+      section-to-concept path that only the ring start used.
+- [ ] Sizes: choices 56 px, marked 56 -> 72 px with poured strength, picker rows of four
+      at 390 px (fewer if a label needs two lines), hit area >= 48 px, 8 px apart; update
+      `pickerRoom`/`pickerSlots` so a layer of 12 fits at 390x844 without paging when the
+      context drops are absent.
+- [ ] Home search and filter results (`FinderDrops`): a tap on a found drop marks it and
+      shows its children in place (the drill continues from that feeling, crumbs show its
+      path); the second tap pours it as on home (the same `onpour` as fd-03, then fd-04's
+      group steps) instead of opening the composer. The composer's `SearchPanel` results
+      follow the composer's taps.
+- [ ] Checks: `npm run check`, `npx vitest run src/domain/composer.test.ts src/domain/drill.test.ts`,
+      `git diff --check`, `npx playwright test e2e/composer.spec.ts e2e/composer-search.spec.ts
+      e2e/filter-search.spec.ts`.
+
+### Step 2 - Verify against the owner's words
+- [ ] Playwright MCP (skill `machine-rules`), sk, light standard, 390x844 then 1440x900,
+      once dark standard at 390x844: Misty menu -> Pocit: the eight basics + Telo a
+      potreby; drill Hnev -> Podráždenie -> Netrpezlivosť, second tap pours, strength drag
+      grows it; home search "prázd" -> Prázdnota, tap shows its place, second tap pours
+      into the group flow; filter Nepríjemné -> a result drills and pours; a child in the
+      composer stops at the middle level. Measure hit boxes with `browser_evaluate`.
+      Screenshots to `.playwright-mcp/fd-06/`; a sonnet subagent checks sizes and labels.
+
+## Finish
+`npm test`, `npm run e2e`, normal commit. `## Done` lists any owner sentence above left out,
+with the reason (or "none").

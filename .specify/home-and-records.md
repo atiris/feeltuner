@@ -18,14 +18,42 @@ corner on desktop and drifted away from the owner's original idea; logging was o
   "drag me to a corner" step).
 - Home is for **logging a feeling at once** (owner, 2026-12-16): the question "Ako sa
   cítiš?" is home's place in the page header (Page frame below); the page starts with
-  the five basic feeling drops (joy, sadness, fear, anger, disgust; later the profile's
-  usual ones) in a 3 + 2 cluster, 76 px with 14 px labels, each logged with one tap,
-  centred horizontally on every width; the desired direction is a small line under
-  them. "Telesné prejavy" (en "Body signals"), a glass pill button that opens the body
+  the eight basic feeling drops (`emotion-model.md`, Levels) in a 4 + 4 cluster, 76 px
+  with 14 px labels (down to 68 px at 360 px), centred horizontally on every width;
+  the desired direction is a small line under them; the drill-down and the group
+  (below) decide what a tap does. "Telesné prejavy" (en "Body signals"), a glass pill button that opens the body
   page (Body page below), sits lower, out of the drop stack, centred just above Misty's
   row (owner, 2026-12-18: "Telesné prejavy posuň nižšie, a môže to ostať ako
-  tlačidlo"). Why: the feelings are home's point; the body is the second way in. There is no "Iný pocit alebo záznam" entry: Misty opens the composer
-  (owner, 2026-12-17). My city is not on home: it
+  tlačidlo"). Why: the feelings are home's point; the body is the second way in. There is no "Iný pocit alebo záznam" entry: Misty's quick menu opens the
+  other records (owner, 2026-12-17; The quick menu below).
+- **Drill-down** (owner, 2026-12-18: "klik na emóciu ju nepridá hneď ale zobrazí jej
+  "nástupcov" a tak ďalej až do úrovne jemných emócií"). A tap on a feeling marks it:
+  it moves to the top of the cluster (76 px, white ring), its path shows above it as
+  tappable crumbs (the first crumb "Všetky" / "All" goes back to the basic feelings),
+  and its children unfold below it as 56 px drops, four per row at 390 px. A tap on a
+  child goes one level deeper the same way. A feeling without children (a fine one, or
+  a middle one for a child) is marked without new drops. Under the marked drop one
+  line: "Ťukni znova a vlej ho do Mistyho" (en "Tap again to pour it into Misty"). A
+  **second tap on the marked feeling pours it**: it flows down into Misty and the entry
+  is saved at once (undo as before). A quick double tap on a basic feeling is the
+  basic-only path. Escape or the browser's back goes up one level. The same
+  drill-down, with the same two taps, is used wherever a feeling is picked: home, the
+  composer, the search and filter results, the body panel's feelings column, the
+  partner and people records, editing an entry, the kids' log. Why: a first tap that
+  saved at once forced the rough word; a second tap makes the fast path one tap
+  longer only.
+- **Group** (owner: "keď vleje jednu tak môže ešte v tom momente ako sa ho spýta na to
+  kde to cíti pridať aj vždy ďalšiu emóciu do skupiny a až potom pre nich spoločne
+  definovať kde to cíti a voči komu"). After a pour Misty asks "Cítiš to niekde v
+  tele?" with the body figure (Body page: one body component everywhere). Above the
+  figure the group: the poured feelings as small drops (48 px hit area, a tap removes
+  one while two or more remain) and a "+ Ďalší pocit" pill that opens the same
+  drill-down in a sheet; a second tap there adds the feeling to the group and closes
+  the sheet. Up to five feelings in a group. Then "Voči komu?" (en "Towards whom?"):
+  the life areas, once for the group. The group is one `mind` entry with several
+  feelings, one set of body marks and one set of areas; each change rewrites that
+  entry. Why: feelings come together, and the body and the person belong to the
+  moment, not to each word. My city is not on home: it
   lives in the journal (Mesto tab) and Menu > my overview. Why: home is the fastest
   path to an entry; the city is a place to visit, not a header.
 - The drops are alive, very gently, each basic feeling its own way: joy hops (squash, 9 px,
@@ -36,8 +64,10 @@ corner on desktop and drifted away from the owner's original idea; logging was o
   quickly and dwells at each edge, where it squints about 20 % for half a second
   before looking to the other side; subtle);
   the rest breathe quietly. Every finer concept moves like the basic feeling above it
-  in the emotion tree wherever its drop shows (the five are concepts, not the
-  appraisal families of `emotion-model.md`). Starts are staggered so they never sync. Off with reduced motion and on the static
+  in the emotion tree wherever its drop shows (the basic feelings are concepts, not the
+  appraisal families of `emotion-model.md`). Calm breathes slowly and deeply (8 s),
+  surprise gives a small quick puff (4 %, about every 7 s), bad sags a little and
+  rises again (6 s). Starts are staggered so they never sync. Off with reduced motion and on the static
   tier.
 - Until Misty is first tapped, a thin ring leaves his rim and only grows outward
   (to 1.45 times, every 3.2 s, fading); nothing is drawn under or inside him.
@@ -101,9 +131,26 @@ glass (the city parallax went with the city off home). Small, damped, never more
 glance. Where the browser needs a permission (iOS) it stays off, with no switch. Off with reduced motion and on the still tier. Desktop: the pointer
 moves the sheen a little instead.
 
+## Misty's quick menu
+
+Owner (2026-12-18): "pri kliku na misty sa "odsunie" asi by len mal "vybudovať ponuku"
+rýchlych možností nad ním ktorá pokryje všetky potrebné zápisy". A tap on Misty (or the
+`N` key) no longer moves him: he stays in his row, wobbles, and a menu of glass pills
+grows out of him upwards, one pill per record the profile may write, in this order:
+Pocit (`mind`, opens `#/new` with the feeling picker), Telo (`#/body`), Ľudia
+(`people`), Deň (`day`), Denník (diary), Partner (`partner`, when offered), Intímne
+(`intimate`, when offered) - exactly the kinds the composer offers the profile; a child
+gets Pocit and Telo. The pills stack in one centred column right above the bead row
+(each 48 px tall, the one-glass pill, 8 px apart), rising from Misty with a short
+liquid stagger (opacity only with reduced motion). A tap on a pill opens that record;
+a tap on Misty again, Escape, a tap outside or the back key closes the menu. While a
+feeling is marked in a picker, a tap on Misty pours it instead (as the "pour" bead on
+his shoulder). Why: Misty sliding away on every tap felt like he left; a menu above
+him shows every kind of record at once, where the thumb already is.
+
 ## The talk position and the composer
 
-- A tap on Misty (or the `N` key) opens the route `#/new`: the composer as a page in the
+- A pill of Misty's quick menu opens the route `#/new`: the composer as a page in the
   page frame, header `FeelTuner – <title>`, the title naming the chosen record type
   ("Nový záznam", "Telo", ...). Back, Cancel and the browser's back close it and return
   where it was opened. Why: a URL for the composer makes back work as people expect
