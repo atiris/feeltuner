@@ -2,8 +2,8 @@ import type { Finger } from '../gfx/field';
 import { stepSpring, type SpringState } from '../gfx/spring';
 import { REDUCED_MOTION } from '../gfx/tiers';
 
-/** DOM controls catch light; the composer field still stretches its liquid surface. */
-const TARGETS = '[data-rim]';
+/** DOM controls catch light (every button of the one glass, theme.css); the composer field still stretches its liquid surface. */
+const TARGETS = '[data-rim], .glass, .btn, .chip, .seg > *';
 const POINTER = '(hover: hover) and (pointer: fine)';
 /** Largest bulge, as a share of the radius. */
 export const RIM_MAX = 0.12;
@@ -77,8 +77,25 @@ export function surfaceLight(pointer: Point, centre: Point, radius: number): Rim
   return { ux: x / norm, uy: y / norm, amount: t * t * (3 - 2 * t), width: 0 };
 }
 
+/**
+ * A round control's centre and radius for the pointer, from its rest box: a pill is the
+ * bead stretched along its long axis, so the centre is the nearest point on that axis and
+ * the radius half its short side; the light then bulges from the pill's nearest edge.
+ */
+export function capsule(pointer: Point, centre: Point, width: number, height: number): { centre: Point; radius: number } {
+  const radius = Math.min(width, height) / 2;
+  const along = (d: number, half: number): number => Math.max(-half, Math.min(half, d));
+  return {
+    centre: { x: centre.x + along(pointer.x - centre.x, width / 2 - radius), y: centre.y + along(pointer.y - centre.y, height / 2 - radius) },
+    radius,
+  };
+}
+
 interface Live {
   params: RimParams;
+  /** The light's centre from the box centre, px: kept while the light fades out. */
+  ox: number;
+  oy: number;
   amount: number;
   vel: number;
   x: SpringState;
@@ -107,17 +124,18 @@ export function installRim(isStatic: () => boolean, field: RimField): () => void
     return p;
   };
 
-  /** Centre and radius on screen: the pool under a field control, else the element's box. */
-  const geometry = (el: HTMLElement): { centre: Point; radius: number } | null => {
+  /** Centre and radius on screen for the pointer `at`: the pool under a field control, else the element's box as a capsule. */
+  const geometry = (el: HTMLElement, at: Point | null): { centre: Point; radius: number; box: Point } | null => {
     const r = el.getBoundingClientRect();
-    const centre = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    const box = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
     const own = el.dataset.rim;
     if (own === 'field') {
-      const pool = field.pool(centre.x, centre.y);
-      return pool && { centre: pool, radius: pool.r };
+      const pool = field.pool(box.x, box.y);
+      return pool && { centre: pool, radius: pool.r, box };
     }
-    // The rest radius keeps the hit calculation independent of the animated scale.
-    return { centre, radius: own ? Number(own) : Math.min(el.offsetWidth, el.offsetHeight) / 2 };
+    if (own) return { centre: box, radius: Number(own), box };
+    // The rest size keeps the hit calculation independent of the animated scale.
+    return { ...capsule(at ?? box, box, el.offsetWidth, el.offsetHeight), box };
   };
 
   /** A disabled control, or one held by a drag, keeps its rim. */
@@ -139,19 +157,21 @@ export function installRim(isStatic: () => boolean, field: RimField): () => void
     if (!off) {
       for (const el of document.querySelectorAll<HTMLElement>(TARGETS)) {
         if (live.has(el) || quiet(el)) continue;
-        const g = geometry(el);
+        const g = geometry(el, pointer);
         if (!g) continue;
         const params = paramsOf(el);
         const want = el.dataset.rim === 'field'
           ? rimOffset(pointer!, g.centre, g.radius, params)
           : surfaceLight(pointer!, g.centre, g.radius);
-        if (want.amount > 0) live.set(el, { params, amount: 0, vel: 0, x: { x: 0, v: 0 }, y: { x: 0, v: 0 }, shape: want, light: { x: 0, v: 0 } });
+        if (want.amount > 0) {
+          live.set(el, { params, ox: 0, oy: 0, amount: 0, vel: 0, x: { x: 0, v: 0 }, y: { x: 0, v: 0 }, shape: want, light: { x: 0, v: 0 } });
+        }
       }
     }
     const fingers: Finger[] = [];
     let moving = false;
     for (const [el, s] of live) {
-      const g = el.isConnected ? geometry(el) : null;
+      const g = el.isConnected ? geometry(el, off ? null : pointer) : null;
       if (!g) {
         drop(el);
         continue;
@@ -174,11 +194,17 @@ export function installRim(isStatic: () => boolean, field: RimField): () => void
           continue;
         }
         moving ||= active;
+        if (at) {
+          s.ox = g.centre.x - g.box.x;
+          s.oy = g.centre.y - g.box.y;
+        }
+        // A pill grows by the same pixels as a bead of its height, and its light sits over its nearest cap.
+        const swell = 0.035 * light.x;
         const stretch = 0.035 * (x.x ** 2 - y.x ** 2);
-        const size = 1 + 0.035 * light.x;
-        el.style.scale = `${size + stretch} ${size - stretch}`;
-        el.style.setProperty('--shine-x', `${x.x * 26}%`);
-        el.style.setProperty('--shine-y', `${y.x * 26}%`);
+        const side = 2 * g.radius;
+        el.style.scale = `${1 + ((swell + stretch) * side) / (el.offsetWidth || side)} ${1 + ((swell - stretch) * side) / (el.offsetHeight || side)}`;
+        el.style.setProperty('--shine-x', `${s.ox + x.x * 0.52 * g.radius}px`);
+        el.style.setProperty('--shine-y', `${s.oy + y.x * 0.52 * g.radius}px`);
         el.style.setProperty('--shine', String(Math.max(0, light.x)));
         continue;
       }

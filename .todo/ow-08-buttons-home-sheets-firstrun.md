@@ -14,7 +14,7 @@ border/background/radius/shadow/hover CSS. Icon-only -> `GlassBead`; text -> pil
 
 Depends on: ow-07-buttons-one-glass-core.md
 
-Touches: `Home`, `HomeDrops`, `FinderDrops`, `FinderSheet`, `SearchPanel`, `SearchPill`,
+Touches: `Home`, `HomeDrops`, `FinderDrops`, `FinderSheet`, `ChipGroup`, `SearchPanel`, `SearchPill`,
 `MenuDrawer`, `ChoicePanel`, `Sheet`, `Toast`, `MistyNotice`, `MistyIntro`, `MistySays`,
 `FirstRun`, `PinPad`, `ProfileChooser`, `ProfileSwitcher`, `RewardMoment`, `ArticleOffer`,
 `AfterLog`, `AreaAfter`, `ShareAfter` (all `src/app/*.svelte`), `.specify/design-rules.md`

@@ -47,7 +47,7 @@ Every interactive component has these six states, with the same recipe everywher
 
 | State | Clear glass (bead, secondary, chip, track) | Solid glass (primary, selected) |
 |---|---|---|
-| Rest | the bead's glass: `--glass-fill`, `--glass-line`, top-left highlight, inset top light, shadow 0 3px 8px / 0.28, blur 10 | `--solid-fill`, no border, `--solid-ink` text, the same highlight and shadow |
+| Rest | the bead's glass: `--glass-fill` (a bead keeps its approved clear `--bead-fill`), `--glass-line`, top-left highlight, inset top light, shadow 0 3px 8px / 0.28, blur 10 | `--solid-fill`, no border, `--solid-ink` text, the same highlight and shadow |
 | Hover (fine pointer only) | `--glass-fill-hover`, `--glass-line-hover`, shadow lifts (`--lift-hover`) | `--solid-fill-hover` |
 | Pressed (while held) | `--glass-fill-press` | `--solid-fill-press` |
 | Selected | becomes solid glass | - |
@@ -202,6 +202,11 @@ Each entry: anatomy, states beyond the table, sizes and tokens, when to use it, 
   ink text 15 px weight 600, min height 48, padding 0 24. Secondary: the clear glass
   pill, the same size and type. Text link: only inside prose, underlined, inherits the
   colour. An icon-only action is the round bead, never a pill.
+- Fill (ow-07): a pill, chip, segment or key carries text and takes `--glass-fill`, the
+  fill th-05 measured for text contrast; the bead keeps its approved clear `--bead-fill`
+  (`themes.md`). Everything else of the recipe is the same code (`theme.css` `.glass`).
+  Why: a clear 0.09 fill under 15 px text fails contrast on the bright liquid, and the
+  owner approved the beads as they are.
 - Rejected (owner, 2026-12-18): the reported fixes of hover only on beads and drops,
   a scale-only hover and a pill recipe of its own; they are replaced by the one glass.
 - One primary per view at most (save, confirm); everything else is secondary. A
@@ -504,15 +509,6 @@ Later plans replace these and strike them here.
   `JournalEntries` filters (family, feeling, tag, area, period) -> design-fix-3.
 - **Tabs not on the `.seg` track**: `SearchPanel`, ~~`WhatNow`~~ (chip rows),
   `kinds/BodyRecord`, ~~`kinds/PartnerRecord`, `kinds/PeopleRecord`~~ (design-fix-4), ~~`Stats`~~ (aria-pressed chips). Only `Journal` uses `.seg`.
-- **Own round buttons instead of the glass bead**: ~~`kinds/DiaryRecord` `.bead` 44px~~,
-  ~~`MenuDrawer` `.close` 44px~~, `FirstRun` `.confirm`, `EntrySheet`
-  `.x`, `SearchPanel` `.close`, `JournalEntries` `.remove`, ~~`kinds/DayRecord`
-  `.note-bead` 2rem~~, `MistyNotice` close, `PinPad` keys 4.4rem, `Home` `.bead` pill.
-- **Own pills**: ~~`Toast` undo~~, ~~`HomeDrops` `.body-entry`~~, `FinderDrops` `.need`,
-  `LanguagePicker` trigger, `BodyMap` `.sense`. Underlined text buttons outside prose:
-  ~~`FinderSheet` `.clear`~~, ~~`WhatNow` `.link`~~.
-- **Chip overrides**: ~~`BodyAfter`~~, ~~`MenuDrawer` (36px)~~,
-  `SourceChips` `.small` 2rem and `.minus`, `BodyMap` `.mark` coloured, `MistySays` li.
 - **Own cards**: `FirstRun` `.card`/`.choice`, `WhatNow` `.safety` (`.step`, `.anchor-card` done),
   `KidLog` faces, `ProfileList` `.who`, `JournalEntries` rows, `Collection` shelf, `Jar`,
   `MistyIntro`, `AiSettings` confirm, `PeopleNews` `.help`.
@@ -543,3 +539,37 @@ Later plans replace these and strike them here.
   (`Composer`, seen in the sandbox); two pills inline in `People` "pair again" rows.
 - **Tokens missing**: no pill radius or chip height token (999px, 40px literals); the
   card's 0.08 fill and 0.18 border are literals.
+
+### Buttons to the one glass (2026-12-18)
+
+The shared recipe, rim and press live in `theme.css` (`.glass`, `.btn`, `.chip`, `.seg`,
+`.glass.key`), `rim.ts` and `press.ts` (ow-07). Every control below moves to one of them
+and drops its own border, background, radius, shadow and hover; the plan strikes its line.
+
+- ow-08 (home, sheets, first run): `Home` `.bead` links (icon pills); `FinderDrops`
+  `.need` (own pill); `SearchPanel` `.close` (own round); `ChoicePanel` `.trigger`,
+  `.clear`, `.secondary` (own pills and round); `ChipGroup` `.band .chip` (fill and line
+  overridden, highlight lost); `MistyNotice` close `×` (own round, a glyph); `FirstRun`
+  `.choice`, `.confirm`; `PinPad` `.key` (-> `.glass.key`, 64 px); `ArticleOffer` read
+  and `.later` (unstyled buttons); `RewardMoment` `.moment` (the toast itself is a tap
+  target: its action becomes a pill).
+- ow-09 (composer, records, journal): `SourceChips` `.plus`/`.minus` and `.small`
+  (chip fill and size overridden); `kinds/DayRecord` `.closed` (a fold-like row button);
+  `kinds/PartnerRecord`, `kinds/PeopleRecord` tabs (check they sit on `.seg`);
+  `JournalEntries` `.open` and `.remove`; `AnchorShelf` open (unstyled button);
+  `WhatNow` tabs; `Stats` range (on `.seg`, check overrides); `City` `.cta`.
+- ow-10 (settings, profile, people, pages): `HelpLink` `.help` (must be the small bead);
+  `Help` `.more` and topic links; `ArticlesPage` article links; `QuestionGame` tabs;
+  `LookSettings` (on `.seg`, check); `Collection` `.btn` link; `ParkThoughts` actions;
+  `Design` toc chips (links as `.chip`).
+- ow-11 .. ow-14 (body): `BodyMap` `.sense` (own pill), `.mark` (coloured chip), `.scrim`;
+  `BodyPage` `.chip.whole`.
+- Exceptions, kept with their reason: the feeling drops (`HomeDrops`, `FinderDrops`
+  results, `Composer` `.drop`, `QuickMixer` `.drop`, `Profiles` `.drop`, `KidLog` `.face`,
+  `Collection` `.day`, `City` `.spot`) are the liquid, not glass (Feeling drop); Misty
+  (`Dock` `.drop`, `MistyIntro` `.misty`) has his own physics; the liquid toggle's knob
+  (`LiquidToggle`) flows instead of wobbling; list rows (`MenuDrawer` `.item`/`.name`,
+  `JournalEntries` `.row`, `BodyPage` `.row`, `ParkThoughts` `.thought`, `ProfileList`
+  `.who`, `ChoicePanel` option rows, `SupportCards` `.card`) are rows or cards, not
+  buttons; body regions and the slider thumb are their own controls; links inside prose
+  (`Markdown`, `a.inline`) stay underlined text; `Lab` is a developer page.

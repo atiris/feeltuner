@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { Snippet } from 'svelte';
   import { langSetting, t, type MessageKey } from './i18n.svelte';
   import type { ChoiceOption } from './choice-order';
   import { toggleFilter, type FilterId } from '../domain/filter';
@@ -19,7 +20,7 @@
    * from the real components and the theme's classes, so it cannot drift from the app.
    * Hover and focus are live: point at a piece or move to it with Tab.
    */
-  const SECTIONS = ['bead', 'drop', 'button', 'chip', 'tabs', 'choice', 'scale', 'input', 'toggle', 'card', 'sheet', 'frame', 'toast'] as const;
+  const SECTIONS = ['glass', 'bead', 'drop', 'button', 'chip', 'tabs', 'choice', 'scale', 'input', 'toggle', 'card', 'sheet', 'frame', 'toast'] as const;
   const title = (s: (typeof SECTIONS)[number]): string => t(`design.${s}` as MessageKey);
 
   let tab = $state(0);
@@ -38,6 +39,13 @@
   }));
   let picked = $state<string[]>(['s3']);
 
+  /** The one glass held in a state: the control's own hover or press values, so the look is the real one. */
+  const GLASS_STATES = [
+    { key: 'design.state.rest', style: '' },
+    { key: 'design.state.hover', style: '--fill: var(--fill-hover); --line: var(--line-hover); --shadow: var(--shadow-hover)' },
+    { key: 'design.state.press', style: '--fill: var(--fill-press); --line: var(--line-press)' },
+  ] as const;
+
   /** The contents jump within the page: a plain anchor would change the route. */
   function jump(e: MouseEvent, s: string): void {
     e.preventDefault();
@@ -50,6 +58,28 @@
   <nav class="toc" aria-label={t('design.contents')}>
     {#each SECTIONS as s (s)}<a class="chip" href={`#design-${s}`} onclick={(e) => jump(e, s)}>{title(s)}</a>{/each}
   </nav>
+
+  <section id="design-glass" class="glass-card" aria-labelledby="h-glass">
+    <h3 id="h-glass">{title('glass')}</h3>
+    <p class="note">{t('design.glass.note')}</p>
+    {#snippet held(control: Snippet<[string]>)}
+      <div class="row">
+        {#each GLASS_STATES as s (s.key)}<figure>{@render control(s.style)}<figcaption>{t(s.key)}</figcaption></figure>{/each}
+      </div>
+    {/snippet}
+    {#snippet bead(style: string)}<GlassBead label={t('design.bead')} {style}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6" /><path d="M16 16l4 4" /></svg></GlassBead>{/snippet}
+    {#snippet primary(style: string)}<button type="button" class="btn primary" {style}>{t('design.button.primary')}</button>{/snippet}
+    {#snippet secondary(style: string)}<button type="button" class="btn" {style}>{t('design.button.secondary')}</button>{/snippet}
+    {#snippet chip(style: string)}<button type="button" class="chip" aria-pressed="false" {style}>{t('design.chip')}</button>{/snippet}
+    {#snippet segment(style: string)}<span class="seg"><button type="button" {style}>1</button><button type="button" aria-pressed="true">2</button></span>{/snippet}
+    {#snippet key(style: string)}<button type="button" class="glass key" {style}>5</button>{/snippet}
+    {@render held(bead)}
+    {@render held(primary)}
+    {@render held(secondary)}
+    {@render held(chip)}
+    {@render held(segment)}
+    {@render held(key)}
+  </section>
 
   <section id="design-bead" class="glass-card" aria-labelledby="h-bead">
     <h3 id="h-bead">{title('bead')}</h3>

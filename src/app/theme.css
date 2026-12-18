@@ -383,6 +383,106 @@ textarea:disabled {
   opacity: 0.6;
 }
 
+/*
+ * The one glass (design-rules.md, One glass): the recipe of the beads in Misty's row, shared
+ * by every bead, pill, chip, segment and key; only shape and size differ. `--cap` is the
+ * control's height, so the top-left highlight sits on a pill's left cap as on a bead and
+ * the soap-bubble reflection (rim.ts: `--shine-x`/`-y` in px, `--shine` 0..1) is as wide.
+ * A bead keeps its approved clear fill (`--bead-fill`, themes.md); a control with a text
+ * label takes `--glass-fill`, measured for its text.
+ */
+.glass,
+.btn,
+.chip,
+.seg,
+.seg > * {
+  --cap: 48px;
+  --fill: var(--glass-fill);
+  --fill-hover: var(--glass-fill-hover);
+  --fill-press: var(--glass-fill-press);
+  --line: var(--glass-line);
+  --line-hover: var(--glass-line-hover);
+  --line-press: var(--glass-line-press);
+  --highlight: radial-gradient(circle calc(var(--cap) * 0.22) at calc(var(--cap) * 0.32) calc(var(--cap) * 0.26),
+    rgb(var(--glint) / 0.5) 27%, transparent);
+  --reflection: radial-gradient(circle calc(var(--cap) * 0.45) at calc(50% + var(--shine-x, 0px)) calc(50% + var(--shine-y, 0px)),
+    rgb(var(--glint) / calc(0.27 * var(--shine, 0))), transparent);
+  --shadow: inset 0 1px 0 rgb(var(--glint) / 0.3), 0 3px 8px rgb(var(--shade) / 0.28);
+  --shadow-hover: inset 0 1px 0 rgb(var(--glint) / 0.4), var(--lift-hover);
+  border: 1px solid var(--line);
+  background-color: var(--fill);
+  background-image: var(--reflection), var(--highlight);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(10px);
+  color: var(--text);
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out);
+}
+.glass,
+.btn,
+.chip,
+.seg > * {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Selected and the primary action: the theme's solid glass, the same highlight and shadow. */
+.glass.on,
+.btn.primary,
+.chip:is(.on, [aria-pressed='true'], [aria-checked='true'], [aria-selected='true']),
+.seg > :is([aria-selected='true'], [aria-pressed='true'], [aria-current='page']) {
+  --fill: var(--solid-fill);
+  --fill-hover: var(--solid-fill-hover);
+  --fill-press: var(--solid-fill-press);
+  --line: transparent;
+  --line-hover: transparent;
+  --line-press: transparent;
+  color: var(--solid-ink);
+}
+
+/* Hover, only for a mouse: the glass catches more light and rises in its shadow; nothing moves. */
+@media (hover: hover) and (pointer: fine) {
+  :is(.glass, .btn, .chip, .seg > *):hover:not(:disabled) {
+    border-color: var(--line-hover);
+    background-color: var(--fill-hover);
+    box-shadow: var(--shadow-hover);
+  }
+}
+
+/* Pressed, while held: clear glass gives some light back, solid glass deepens. */
+:is(.glass, .btn, .chip, .seg > *):active:not(:disabled) {
+  border-color: var(--line-press);
+  background-color: var(--fill-press);
+}
+
+:is(.glass, .btn, .chip, .seg > *):disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* The press (press.ts): the bead's short liquid wobble, a transform of the control only. */
+.wobble {
+  animation: glass-wobble 480ms cubic-bezier(0.3, 0.7, 0.4, 1);
+}
+@keyframes glass-wobble {
+  20% {
+    transform: scale(1.12, 0.88);
+  }
+  45% {
+    transform: scale(0.94, 1.06);
+  }
+  70% {
+    transform: scale(1.03, 0.97);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wobble {
+    animation: none;
+  }
+}
+
 /* Buttons: primary is a solid pill, secondary a glass pill. */
 .btn {
   display: inline-flex;
@@ -392,25 +492,9 @@ textarea:disabled {
   min-height: var(--tap);
   padding: 0 var(--s-5);
   border-radius: 999px;
-  border: 1px solid var(--glass-line);
-  background: var(--glass-fill);
-  box-shadow: 0 3px 8px rgb(var(--shade) / 0.22);
-  backdrop-filter: blur(10px);
-  color: var(--text);
   font: inherit;
   font-size: var(--fs-body);
   font-weight: 600;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-.btn.primary {
-  border-color: transparent;
-  background: var(--solid-fill);
-  color: var(--solid-ink);
-}
-.btn:disabled {
-  opacity: 0.6;
-  cursor: default;
 }
 /* The solid fill and its ink sink into the liquid at 0.6; 0.78 keeps the label at 3:1. */
 .btn.primary:disabled {
@@ -419,105 +503,57 @@ textarea:disabled {
 
 /* A choice chip: a glass pill, the primary look once pressed. */
 .chip {
+  --cap: 40px;
   display: inline-flex;
   align-items: center;
   min-height: 40px;
   padding: 0 var(--s-4);
   border-radius: 999px;
-  border: 1px solid var(--glass-line);
-  background: var(--glass-fill);
-  backdrop-filter: blur(10px);
-  color: var(--text);
   font: inherit;
   font-size: var(--fs-body);
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-.chip[aria-pressed='true'],
-.chip[aria-checked='true'],
-.chip[aria-selected='true'],
-.chip.on {
-  border-color: transparent;
-  background: var(--solid-fill);
-  color: var(--solid-ink);
 }
 
-.chip:disabled {
-  opacity: 0.6;
-  cursor: default;
+/* A PIN key: the glass bead at 64 px with a 24 px digit (design-rules.md, PIN pad). */
+.glass.key {
+  --cap: 64px;
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font: inherit;
+  font-size: 24px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
 }
 
-/*
- * Hover, only for a mouse: clear glass catches more light and rises in its shadow, solid
- * glass dims a little. Nothing moves or resizes, so the layout and the header stay still.
- */
-.btn,
-.chip,
-.seg > * {
-  transition:
-    background-color var(--dur-fast) var(--ease-out),
-    border-color var(--dur-fast) var(--ease-out),
-    box-shadow var(--dur-fast) var(--ease-out);
-}
-@media (hover: hover) and (pointer: fine) {
-  .btn:hover:not(:disabled),
-  .chip:hover:not(:disabled) {
-    border-color: var(--glass-line-hover);
-    background-color: var(--glass-fill-hover);
-    box-shadow: var(--lift-hover);
-  }
-  .btn.primary:hover:not(:disabled),
-  .chip:is([aria-pressed='true'], [aria-checked='true'], [aria-selected='true'], .on):hover:not(:disabled) {
-    border-color: transparent;
-    background-color: var(--solid-fill-hover);
-  }
-  .seg > :hover {
-    background-color: var(--glass-fill-hover);
-  }
-  .seg > :is([aria-selected='true'], [aria-pressed='true'], [aria-current='page']):hover {
-    background-color: var(--solid-fill-hover);
-  }
-}
-
-/* Pressed, while held: clear glass gives some light back, solid glass deepens. */
-.btn:active:not(:disabled),
-.chip:active:not(:disabled) {
-  border-color: var(--glass-line-press);
-  background-color: var(--glass-fill-press);
-}
-.btn.primary:active:not(:disabled),
-.chip:is([aria-pressed='true'], [aria-checked='true'], [aria-selected='true'], .on):active:not(:disabled) {
-  border-color: transparent;
-  background-color: var(--solid-fill-press);
-}
-
-/* Segmented tabs: a pill track, the selected segment a primary thumb. */
+/* Segmented tabs: a glass pill track; a segment is glass only under the pointer or when selected. */
 .seg {
+  --cap: 50px;
   display: flex;
   gap: var(--s-1);
   padding: var(--s-1);
   border-radius: 999px;
-  border: 1px solid var(--glass-line);
-  background: var(--glass-fill);
-  backdrop-filter: blur(10px);
 }
 .seg > * {
+  --cap: 40px;
+  --line: transparent;
   flex: 1;
   min-height: 40px;
   padding: 0 var(--s-3);
-  border: 0;
   border-radius: 999px;
-  background: transparent;
-  color: var(--text);
+  background-color: transparent;
+  background-image: var(--reflection);
+  box-shadow: none;
+  backdrop-filter: none;
   font: inherit;
   font-size: var(--fs-body);
-  cursor: pointer;
 }
-.seg > [aria-selected='true'],
-.seg > [aria-pressed='true'],
-.seg > [aria-current='page'] {
-  background: var(--solid-fill);
-  color: var(--solid-ink);
+.seg > :is([aria-selected='true'], [aria-pressed='true'], [aria-current='page']) {
+  background-color: var(--fill);
+  background-image: var(--reflection), var(--highlight);
+  box-shadow: var(--shadow);
 }
 
 /* A card's own title row: 48 px like a fold summary. */

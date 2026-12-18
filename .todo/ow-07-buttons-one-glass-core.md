@@ -21,21 +21,21 @@ Touches: `src/app/theme.css`, `src/app/GlassBead.svelte`, `src/app/rim.ts` (+ te
 new `src/app/press.ts`, `src/app/App.svelte`, `src/app/Design.svelte`, `.specify/design-rules.md`
 
 ### Step 1 - Shared mechanics and the inventory [opus]
-- [ ] Recipe in one place: the bead's highlight (radial top-left), inset top light,
+- [x] Recipe in one place: the bead's highlight (radial top-left), inset top light,
       shadow, blur and hover (`--glass-line-hover`, fill hover, `--lift-hover`) become
       shared tokens/classes in `theme.css` used by `GlassBead` and by `.btn`, `.chip`,
       `.seg > *` (segments: hover on the segment, the track keeps its glass), the PIN key
       and the choice-panel confirm ring. Selected is `--solid-fill` + `--solid-ink`.
-- [ ] Press: one global delegate `press.ts` (installed in `App.svelte` like `installRim`)
+- [x] Press: one global delegate `press.ts` (installed in `App.svelte` like `installRim`)
       adds the bead's wobble (480 ms, same keyframes, moved to `theme.css`) on pointerdown
       to `.bead, .btn, .chip, .seg > *, [data-press]`, cleared on animationend; GlassBead
       drops its own copy. None with reduced motion. Wobble is a transform of the control
       only (no layout shift).
-- [ ] Rim: `rim.ts` targets also `.btn, .chip, .seg > *` (not only `[data-rim]`); for a
+- [x] Rim: `rim.ts` targets also `.btn, .chip, .seg > *` (not only `[data-rim]`); for a
       pill the centre is the nearest point on its axis segment and the radius half its
       height, so the rim bulges from the nearest edge. Do not change `RIM_MAX`, reach,
       pull, spring or the bead/drop behaviour (#37). Unit test the capsule geometry.
-- [ ] Inventory: grep `src/app` for every `<button`, `role="button"`, link-buttons,
+- [x] Inventory: grep `src/app` for every `<button`, `role="button"`, link-buttons,
       pills, chips and own round controls that do not use `GlassBead`/`.btn`/`.chip`/
       `.seg`, or override their border, background, radius, shadow or hover. Replace the
       button lines of design-rules `## Inventory` with `### Buttons to the one glass
@@ -43,9 +43,20 @@ new `src/app/press.ts`, `src/app/App.svelte`, `src/app/Design.svelte`, `.specify
       records/journal, ow-10 settings/profile/people/pages; body files -> ow-11..14).
       Exceptions kept with reason (feeling drops, Misty, the liquid toggle knob, list
       rows, body regions, slider thumb).
-- [ ] `#/design` shows bead, primary, secondary, chip, segment, key in rest/hover/press.
-- [ ] Checks: `npm run check`, `npx vitest run src/app`, `git diff --check`,
+- [x] `#/design` shows bead, primary, secondary, chip, segment, key in rest/hover/press.
+- [x] Checks: `npm run check`, `npx vitest run src/app`, `git diff --check`,
       `npx playwright test e2e/design.spec.ts e2e/dock.spec.ts`.
+
+Decisions (step 1): the recipe is one rule in `theme.css` for `.glass, .btn, .chip, .seg,
+.seg > *` driven by per-element vars (`--cap` = height places the highlight on the left cap,
+`--fill`/`--line` and their `-hover`/`-press`, `--shadow`); `GlassBead` is `.bead.glass`.
+The bead keeps `--bead-fill` (approved, themes.md) while text controls keep `--glass-fill`
+(th-05 contrast): "one fill" was not possible without changing the approved beads, the spec
+(Buttons, States) now says so. The rim also targets `.glass` (the header back bead had none);
+`--shine-x/-y` are px now (nearest axis point + 0.52 r), and a pill swells by the same px as
+a bead of its height. Segments: transparent at rest on the glass track, glass on hover or
+selected. `.glass.key` (64 px) is ready for ow-08 PinPad. `ChipGroup` added to ow-08 Touches.
+`#/design` holds states through the control's own vars (no extra CSS). e2e design count 13->14.
 
 ### Step 2 - Verify against the owner's words
 - [ ] Playwright MCP (skill `machine-rules`), 390x844 then 1440x900, in light standard and

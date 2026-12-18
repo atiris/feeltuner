@@ -27,6 +27,7 @@
   import { dock } from './dock-state.svelte';
   import { closeComposer, composer, openComposer, syncComposerRoute } from './composer-state.svelte';
   import { onMount, tick, untrack, type Component } from 'svelte';
+  import { installPress } from './press';
   import { installRim } from './rim';
   import { currentStage, field, gfx } from './stage.svelte';
 
@@ -75,6 +76,7 @@
     void scheduleReminders();
     const stopLock = startAutoLock();
     const stopNews = startNews();
+    const stopPress = installPress();
     const stopRim = installRim(() => gfx.tier === 'static', {
       pool: (x, y) => field.nearest(x, y, 0),
       show: (fingers) => {
@@ -86,6 +88,7 @@
       stopLock();
       stopNews();
       stopRim();
+      stopPress();
     };
   });
 
