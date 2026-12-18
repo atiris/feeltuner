@@ -68,14 +68,14 @@
     place-items: center;
     border: 1px solid var(--glass-line);
     border-radius: 50%;
-    color: var(--text);
+    color: var(--icon);
     background:
       var(--reflection, linear-gradient(transparent, transparent)),
-      radial-gradient(circle at 32% 26%, rgb(255 255 255 / 0.5) 0 6%, transparent 22%),
-      var(--glass-fill);
+      radial-gradient(circle at 32% 26%, rgb(var(--glint) / 0.5) 0 6%, transparent 22%),
+      var(--bead-fill);
     box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.3),
-      0 3px 8px rgb(0 0 0 / 0.28);
+      inset 0 1px 0 rgb(var(--glint) / 0.3),
+      0 3px 8px rgb(var(--shade) / 0.28);
     backdrop-filter: blur(10px);
     pointer-events: auto;
     cursor: pointer;
@@ -91,14 +91,14 @@
   @media (hover: hover) and (pointer: fine) {
     .bead:hover:not(:disabled) {
       border-color: var(--glass-line-hover);
-      background-color: var(--glass-fill-hover);
+      background-color: var(--bead-fill-hover);
       box-shadow:
-        inset 0 1px 0 rgb(255 255 255 / 0.4),
+        inset 0 1px 0 rgb(var(--glint) / 0.4),
         var(--lift-hover);
     }
     .bead.on:hover:not(:disabled) {
       border-color: transparent;
-      background-color: var(--glass-strong-hover);
+      background-color: var(--solid-fill-hover);
     }
   }
   .bead.small {
@@ -112,11 +112,11 @@
   }
   .bead.on {
     border-color: transparent;
-    background: var(--glass-strong);
-    color: var(--glass-ink);
+    background: var(--solid-fill);
+    color: var(--solid-ink);
   }
   .bead:disabled {
-    opacity: 0.4;
+    opacity: 0.6;
     cursor: default;
   }
   .bead :global(svg) {

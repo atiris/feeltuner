@@ -62,7 +62,7 @@
     position: fixed;
     inset: 0;
     z-index: 60;
-    background: rgb(0 0 0 / 0.45);
+    background: var(--scrim);
   }
   .scrim.raised {
     z-index: 90;
@@ -83,7 +83,7 @@
     overflow-y: auto;
     padding: 1.2rem var(--space) calc(1.2rem + var(--safe-bottom));
     border-radius: var(--r-sheet) var(--r-sheet) 0 0;
-    border: 1px solid rgb(255 255 255 / 0.22);
+    border: 1px solid var(--sheet-line);
     background: var(--sheet-fill);
     backdrop-filter: blur(18px);
   }

@@ -176,11 +176,11 @@
     transition: fill 140ms ease-out;
   }
   .part:hover {
-    fill: rgb(255 255 255 / 0.22);
+    fill: rgb(var(--glint) / 0.22);
   }
   .part:focus-visible {
-    fill: rgb(255 255 255 / 0.3);
-    stroke: var(--ink-0);
+    fill: rgb(var(--glint) / 0.3);
+    stroke: var(--drop-ink);
     stroke-width: 2;
   }
   .mark {
@@ -189,8 +189,8 @@
   }
   .picked {
     pointer-events: none;
-    fill: rgb(255 255 255 / 0.28);
-    stroke: rgb(255 255 255 / 0.95);
+    fill: rgb(var(--glint) / 0.28);
+    stroke: rgb(var(--glint) / 0.95);
     stroke-width: 2.5;
   }
   .glow {

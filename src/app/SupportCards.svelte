@@ -195,7 +195,7 @@
     width: 3rem;
     height: 3rem;
     border-radius: 55% 45% 50% 50% / 60% 60% 40% 40%;
-    background: color-mix(in oklab, var(--c-calm) 70%, white);
+    background: color-mix(in oklab, var(--c-calm) 70%, rgb(var(--glint)));
     animation: breathe 16s ease-in-out infinite;
   }
   /* Box breathing: in 4 s, hold 4 s, out 4 s, hold 4 s. */

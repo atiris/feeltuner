@@ -8,11 +8,13 @@ import { initFirstRun } from './app/first-run.svelte';
 import { initInstall } from './app/install.svelte';
 import { initProfiles } from './app/profile-state.svelte';
 import { applyMotion } from './gfx/motion';
+import { initTheme } from './app/theme-state.svelte';
 import { finishRedirect } from './storage';
 import { redirectResult } from './app/StorageSettings.svelte';
 
 async function start(): Promise<void> {
   applyMotion();
+  await initTheme();
   initInstall();
   // Before the router reads the hash: a provider's answer is cleaned out of the URL here.
   redirectResult.error = (await finishRedirect())?.error;

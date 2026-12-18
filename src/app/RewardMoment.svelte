@@ -48,7 +48,7 @@
     gap: 0.8rem;
     padding: 0.5rem 1.1rem 0.5rem 0.6rem;
     border-radius: 999px;
-    border: 1px solid rgb(255 255 255 / 0.22);
+    border: 1px solid var(--sheet-line);
     background: var(--sheet-fill);
     backdrop-filter: blur(18px);
     color: var(--text);

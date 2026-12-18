@@ -34,11 +34,11 @@
     border-radius: 50%;
     border: 1px solid var(--glass-line);
     background:
-      radial-gradient(circle at 32% 26%, rgb(255 255 255 / 0.5) 0 6%, transparent 22%),
+      radial-gradient(circle at 32% 26%, rgb(var(--glint) / 0.5) 0 6%, transparent 22%),
       var(--glass-fill);
     box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.3),
-      0 3px 8px rgb(0 0 0 / 0.28);
+      inset 0 1px 0 rgb(var(--glint) / 0.3),
+      0 3px 8px rgb(var(--shade) / 0.28);
     transition: border-color var(--dur-fast) var(--ease-out);
   }
   .help:hover span,

@@ -165,7 +165,7 @@
   }
   .track:hover .thumb {
     width: 7px;
-    background: var(--glass-strong-hover);
+    background: var(--solid-fill-hover);
   }
   @media (hover: none) {
     .track {

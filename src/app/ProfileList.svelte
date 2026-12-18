@@ -66,19 +66,19 @@
     font: inherit;
     color: var(--text);
     border-radius: var(--r-card);
-    border: 1px solid rgb(255 255 255 / 0.14);
-    background: rgb(255 255 255 / 0.05);
+    border: 1px solid var(--card-line);
+    background: var(--card-fill);
     cursor: pointer;
   }
   .who[aria-pressed='true'] {
-    color: var(--glass-ink);
+    color: var(--solid-ink);
     border-color: transparent;
-    background: var(--glass-strong);
+    background: var(--solid-fill);
   }
   .drop {
     width: 2.6rem;
     height: 2.6rem;
     border-radius: 58% 42% 52% 48% / 50% 56% 44% 50%;
-    background: radial-gradient(circle at 32% 26%, rgb(255 255 255 / 0.55), transparent 40%), hsl(var(--hue) 70% 62%);
+    background: radial-gradient(circle at 32% 26%, rgb(var(--glint) / 0.55), transparent 40%), hsl(var(--hue) 70% 62%);
   }
 </style>

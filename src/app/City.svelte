@@ -450,7 +450,7 @@
     height: 100%;
   }
   .paths line {
-    stroke: rgb(255 255 255 / 0.4);
+    stroke: var(--glass-line);
     stroke-width: 2;
     stroke-dasharray: 2 8;
     stroke-linecap: round;
@@ -469,7 +469,7 @@
     font-size: var(--fs-meta);
     line-height: 1.15;
     text-align: center;
-    text-shadow: 0 1px 6px rgb(0 0 0 / 0.7);
+    text-shadow: 0 1px 6px rgb(var(--shade) / 0.7);
     pointer-events: auto;
     cursor: pointer;
   }

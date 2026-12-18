@@ -270,7 +270,7 @@
   }
   textarea:focus-visible,
   input:focus-visible {
-    outline: 2px solid var(--c-calm);
+    outline: 2px solid var(--focus);
     outline-offset: 2px;
   }
   .row {
@@ -285,7 +285,7 @@
     padding: 0 var(--s-4);
   }
   .thoughts li + li {
-    border-top: 1px solid rgb(255 255 255 / 0.12);
+    border-top: 1px solid var(--hairline);
   }
   .thought {
     display: flex;
@@ -304,7 +304,7 @@
     cursor: pointer;
   }
   .thought:focus-visible {
-    outline: 2px solid var(--c-calm);
+    outline: 2px solid var(--focus);
     outline-offset: 2px;
   }
   .body {

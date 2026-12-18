@@ -192,15 +192,15 @@
     border-radius: 999px;
     border: 1px solid var(--c-calm);
     background:
-      radial-gradient(circle at 20% 26%, rgb(255 255 255 / 0.3) 0 9%, transparent 30%),
-      color-mix(in oklab, var(--ink-0) 55%, transparent);
+      radial-gradient(circle at 20% 26%, rgb(var(--glint) / 0.3) 0 9%, transparent 30%),
+      var(--glass-fill);
     transition: box-shadow var(--dur-fast) var(--ease-out);
   }
   /* Hover (theme.css, Hover): the glass catches more light and rises in its shadow. */
   @media (hover: hover) and (pointer: fine) {
     .bead:hover {
       box-shadow:
-        inset 0 0 0 100vmax rgb(255 255 255 / 0.08),
+        inset 0 0 0 100vmax rgb(var(--glint) / 0.08),
         var(--lift-hover);
     }
   }
@@ -223,7 +223,7 @@
     width: 20px;
     height: 20px;
     border-radius: 58% 42% 52% 48% / 50% 56% 44% 50%;
-    background: radial-gradient(circle at 32% 26%, rgb(255 255 255 / 0.55), transparent 40%), hsl(var(--hue) 70% 62%);
+    background: radial-gradient(circle at 32% 26%, rgb(var(--glint) / 0.55), transparent 40%), hsl(var(--hue) 70% 62%);
   }
   .sr-only {
     position: absolute;

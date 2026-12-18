@@ -559,7 +559,7 @@
     display: block;
     block-size: 0.35rem;
     border-radius: 999px;
-    background: rgb(255 255 255 / 0.14);
+    background: var(--track);
     overflow: hidden;
   }
   .bar {
@@ -579,7 +579,7 @@
     width: 100%;
     height: auto;
     border-radius: var(--r-card);
-    background: rgb(255 255 255 / 0.04);
+    background: var(--card-fill);
   }
   svg text {
     font-size: var(--fs-label);
@@ -618,7 +618,7 @@
     font-variant-numeric: tabular-nums;
   }
   .grid {
-    stroke: rgb(255 255 255 / 0.12);
+    stroke: var(--hairline);
     stroke-width: 1;
   }
   .trend {
@@ -628,7 +628,7 @@
     stroke-linecap: round;
   }
   circle {
-    fill: var(--ink-0);
+    fill: var(--bg);
     stroke: var(--text);
     stroke-width: 1.5;
   }
@@ -666,7 +666,7 @@
   .bar {
     height: 0.8rem;
     border-radius: 999px;
-    background: rgb(255 255 255 / 0.07);
+    background: var(--card-fill);
     overflow: hidden;
   }
   .bar i {
@@ -692,7 +692,7 @@
     padding: 0.45rem 0.6rem;
     text-align: left;
     white-space: nowrap;
-    border-bottom: 1px solid rgb(255 255 255 / 0.1);
+    border-bottom: 1px solid var(--hairline);
   }
   thead th {
     color: var(--text-dim);

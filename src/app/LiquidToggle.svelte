@@ -57,10 +57,10 @@
   }
   .toggle.on::before {
     border-color: transparent;
-    background: var(--glass-strong);
+    background: var(--solid-fill);
   }
   .toggle:disabled {
-    opacity: 0.45;
+    opacity: 0.6;
     cursor: not-allowed;
   }
   .toggle:focus-visible {
@@ -74,8 +74,8 @@
     width: var(--d);
     height: var(--d);
     border-radius: 50%;
-    background: #fff;
-    box-shadow: 0 2px 6px rgb(0 0 0 / 0.35);
+    background: var(--solid-fill);
+    box-shadow: 0 2px 6px rgb(var(--shade) / 0.35);
     transition:
       transform var(--dur-base) var(--ease-out),
       background var(--dur-base) var(--ease-out);
@@ -86,7 +86,7 @@
   }
   .on .drop {
     transform: translateX(calc(var(--w) - var(--h)));
-    background: var(--glass-ink);
+    background: var(--solid-ink);
   }
   .moved.on .drop {
     transform-origin: left center;

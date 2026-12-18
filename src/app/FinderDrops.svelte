@@ -160,7 +160,7 @@
     padding: 0 1rem;
     font: inherit;
     color: var(--text);
-    border: 1px solid rgb(255 255 255 / 0.3);
+    border: 1px solid var(--glass-line);
     border-radius: 999px;
     background: transparent;
     cursor: pointer;

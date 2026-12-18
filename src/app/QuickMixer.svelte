@@ -118,9 +118,9 @@
     transform: translate(-50%, -50%);
     background:
       var(--reflection),
-      radial-gradient(circle at 34% 28%, rgb(255 255 255 / 0.5) 0 10%, transparent 30%),
+      radial-gradient(circle at 34% 28%, rgb(var(--glint) / 0.5) 0 10%, transparent 30%),
       var(--c);
-    box-shadow: inset 0 -2px 4px rgb(0 0 0 / 0.25);
+    box-shadow: inset 0 -2px 4px rgb(var(--shade) / 0.25);
     transition:
       width var(--dur-base) var(--ease-spring),
       height var(--dur-base) var(--ease-spring);
@@ -137,7 +137,7 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    text-shadow: 0 0 4px var(--ink-0);
+    text-shadow: 0 0 4px var(--bg);
   }
   @media (prefers-reduced-motion: reduce) {
     .drop::before {

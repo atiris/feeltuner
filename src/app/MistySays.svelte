@@ -49,9 +49,9 @@
     overflow: hidden;
     padding: 0.4rem 0.9rem;
     border-radius: var(--r-sheet);
-    border: 1px solid rgb(255 255 255 / 0.22);
+    border: 1px solid var(--sheet-line);
     background: var(--sheet-fill);
-    box-shadow: 0 18px 40px -18px rgb(0 0 0 / 0.6);
+    box-shadow: 0 18px 40px -18px rgb(var(--shade) / 0.6);
     backdrop-filter: blur(18px);
     font-size: var(--fs-body);
     line-height: 1.25;
@@ -94,7 +94,7 @@
     padding: 0 0.45rem;
     font-size: 0.7rem;
     border-radius: 999px;
-    border: 1px solid rgb(255 255 255 / 0.25);
+    border: 1px solid var(--glass-line);
   }
   @media (prefers-reduced-motion: reduce) {
     .says {

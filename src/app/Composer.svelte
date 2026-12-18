@@ -883,9 +883,9 @@
     letter-spacing: -0.01em;
     /* A dark halo keeps the label legible over any pool colour. */
     text-shadow:
-      0 0 3px var(--ink-0),
-      0 0 6px var(--ink-0),
-      0 1px 2px var(--ink-0);
+      0 0 3px var(--bg),
+      0 0 6px var(--bg),
+      0 1px 2px var(--bg);
     hyphens: auto;
     pointer-events: none;
   }
@@ -937,7 +937,7 @@
     z-index: 2;
     display: flex;
     touch-action: auto;
-    background: color-mix(in oklab, var(--ink-0) 88%, transparent);
+    background: var(--panel-fill);
   }
   .panel.body {
     inset: 0;
@@ -952,7 +952,7 @@
   }
   .panel.meaning {
     inset: 0;
-    background: color-mix(in oklab, var(--ink-0) 97%, transparent);
+    background: var(--panel-fill);
     flex-direction: column;
     gap: 0.6rem;
     padding: calc(var(--safe-top) + var(--header-h)) calc(var(--safe-right) + var(--space)) calc(var(--safe-bottom) + var(--space))
@@ -1009,7 +1009,7 @@
     overflow-y: auto;
     padding: calc(var(--safe-top) + var(--header-h)) calc(var(--safe-right) + var(--space)) 9rem
       calc(var(--safe-left) + var(--space));
-    background: color-mix(in oklab, var(--ink-0) 82%, transparent);
+    background: var(--panel-fill);
     touch-action: auto;
   }
   .after > :global(*) {

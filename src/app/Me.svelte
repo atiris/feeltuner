@@ -434,7 +434,7 @@
     min-height: 56px;
   }
   .people li + li {
-    border-top: 1px solid rgb(255 255 255 / 0.12);
+    border-top: 1px solid var(--hairline);
   }
   .people li input {
     flex: 1;

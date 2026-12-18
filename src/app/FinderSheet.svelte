@@ -115,11 +115,11 @@
     gap: 1rem;
     overflow-y: auto;
     padding: 0.8rem;
-    border: 1px solid rgb(255 255 255 / 0.22);
+    border: 1px solid var(--sheet-line);
     border-radius: var(--r-sheet);
     background: var(--sheet-fill);
     backdrop-filter: blur(18px);
-    box-shadow: 0 6px 22px rgb(0 0 0 / 0.35);
+    box-shadow: 0 6px 22px rgb(var(--shade) / 0.35);
     pointer-events: auto;
     touch-action: auto;
   }

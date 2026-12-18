@@ -174,13 +174,13 @@ import { conceptLabel } from './concept-label';
       repeating-linear-gradient(
         to bottom,
         transparent 0 calc(3.6rem - 3px),
-        rgb(255 255 255 / 0.16) calc(3.6rem - 3px) 3.6rem
+        rgb(var(--glint) / 0.16) calc(3.6rem - 3px) 3.6rem
       ),
-      rgb(255 255 255 / 0.08);
+      rgb(var(--glint) / 0.08);
     background-origin: content-box;
     background-repeat: no-repeat;
-    border: 1px solid rgb(255 255 255 / 0.18);
-    box-shadow: 0 6px 18px rgb(0 0 0 / 0.16);
+    border: 1px solid var(--card-line);
+    box-shadow: 0 6px 18px rgb(var(--shade) / 0.16);
   }
   .day {
     display: grid;
@@ -195,7 +195,7 @@ import { conceptLabel } from './concept-label';
     -webkit-tap-highlight-color: transparent;
   }
   .day[aria-pressed='true'] {
-    background: var(--glass-strong);
+    background: var(--solid-fill);
   }
   .jelly {
     display: inline-grid;
@@ -239,7 +239,7 @@ import { conceptLabel } from './concept-label';
     padding: var(--s-2) 0;
   }
   .card + .card {
-    border-top: 1px solid rgb(255 255 255 / 0.12);
+    border-top: 1px solid var(--hairline);
   }
   .well {
     flex: none;

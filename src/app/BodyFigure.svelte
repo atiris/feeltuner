@@ -92,32 +92,32 @@
     overflow: visible;
   }
   .shade {
-    fill: rgb(20 10 30 / 0.22);
+    fill: rgb(var(--shade) / 0.22);
   }
   .inner {
     fill: none;
-    stroke: rgb(40 30 70 / 0.32);
+    stroke: rgb(var(--shade) / 0.32);
     stroke-width: 10;
   }
   .lines {
     fill: none;
-    stroke: rgb(255 255 255 / 0.2);
+    stroke: rgb(var(--glint) / 0.2);
     stroke-width: 1;
     stroke-linecap: round;
     vector-effect: non-scaling-stroke;
   }
   .rim {
     fill: none;
-    stroke: rgb(255 255 255 / 0.75);
+    stroke: rgb(var(--glint) / 0.75);
     stroke-width: 1.2;
     vector-effect: non-scaling-stroke;
   }
   .eye {
-    fill: var(--ink-0);
+    fill: var(--drop-ink);
   }
   .mouth {
     fill: none;
-    stroke: var(--ink-0);
+    stroke: var(--drop-ink);
     stroke-width: 3;
     stroke-linecap: round;
   }

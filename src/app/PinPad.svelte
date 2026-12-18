@@ -133,12 +133,12 @@
     width: 14px;
     height: 14px;
     border-radius: 50%;
-    border: 1.5px solid rgb(255 255 255 / 0.4);
+    border: 1.5px solid var(--glass-line);
     transition: background var(--dur-fast);
   }
   .slot.filled {
-    background: var(--glass-strong);
-    border-color: var(--glass-strong);
+    background: var(--solid-fill);
+    border-color: var(--solid-fill);
   }
   .shake {
     animation: shake 360ms ease-out;
@@ -196,7 +196,7 @@
     stroke-linejoin: round;
   }
   .key:disabled {
-    opacity: 0.4;
+    opacity: 0.6;
     cursor: default;
   }
 </style>

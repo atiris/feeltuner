@@ -125,8 +125,8 @@ import { conceptLabel } from './concept-label';
     font-size: var(--fs-0);
     color: var(--text);
     border-radius: 1.2rem;
-    border: 1px solid rgb(255 255 255 / 0.14);
-    background: rgb(255 255 255 / 0.05);
+    border: 1px solid var(--card-line);
+    background: var(--card-fill);
     cursor: pointer;
   }
 </style>

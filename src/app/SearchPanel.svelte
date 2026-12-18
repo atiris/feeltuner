@@ -188,7 +188,7 @@
     z-index: 2;
     display: flex;
     touch-action: auto;
-    background: color-mix(in oklab, var(--ink-0) 88%, transparent);
+    background: var(--panel-fill);
     top: 0;
     left: 0;
     right: 0;
@@ -204,9 +204,9 @@
     padding: 0 1rem;
     font: inherit;
     color: var(--text);
-    border: 1px solid rgb(255 255 255 / 0.3);
+    border: 1px solid var(--card-line);
     border-radius: 999px;
-    background: rgb(255 255 255 / 0.06);
+    background: var(--card-fill);
   }
   .phrase::placeholder {
     color: var(--text);
@@ -228,8 +228,8 @@
     width: 1.1rem;
     height: 1.1rem;
     border-radius: 50%;
-    background: radial-gradient(circle at 32% 28%, rgb(255 255 255 / 0.85), rgb(255 255 255 / 0.15) 60%);
-    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.45);
+    background: radial-gradient(circle at 32% 28%, rgb(var(--glint) / 0.85), rgb(var(--glint) / 0.15) 60%);
+    box-shadow: inset 0 0 0 1px rgb(var(--glint) / 0.45);
   }
   .tabs {
     display: flex;

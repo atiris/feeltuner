@@ -47,8 +47,8 @@ transparent, 3 frames, median per frame, worst frame), at 390x844 and 1440x900:
 The owner approved: the bottom row of glass beads ("tlačidlá dole ... sú ok"), the basic
 emotion drops ("základné emócie sú ok") and the soap-bubble rim ("#37 nemeň"). Their shape,
 size, glass highlight, rim stretch, spring, wobble and placement are the same in all four
-themes. Only colours change, and only where legibility needs it: the bead's border and icon
-stroke follow the theme's ink (dark lines on light, light lines on dark), and the feeling
+themes. Only colours change, and only where legibility needs it: the bead keeps its clear
+glass fill (white 0.09), its border and icon stroke follow the theme's ink (dark lines on light, light lines on dark), and the feeling
 drops keep their family hue while lightness and chroma follow the theme so they stand out
 from the background. Every family stays recognisable by hue in both themes
 (`emotion-model.md`, families).

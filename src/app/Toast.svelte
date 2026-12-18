@@ -34,7 +34,7 @@
     max-width: calc(100vw - 32px);
     padding: 0.4rem 0.4rem 0.4rem 1.1rem;
     border-radius: 999px;
-    border: 1px solid rgb(255 255 255 / 0.22);
+    border: 1px solid var(--sheet-line);
     background: var(--sheet-fill);
     backdrop-filter: blur(18px);
   }

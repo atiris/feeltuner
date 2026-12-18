@@ -290,7 +290,7 @@
     position: absolute;
     inset: 0;
     pointer-events: auto;
-    background: oklch(0.1 0.02 265 / 0.45);
+    background: var(--scrim);
     backdrop-filter: blur(2px);
   }
   /* Frosted glass from the right edge, full height; it scrolls on its own. */
@@ -306,14 +306,14 @@
     overscroll-behavior: contain;
     touch-action: pan-y;
     padding: calc(var(--safe-top) + 0.9rem) calc(var(--safe-right) + 0.9rem) calc(var(--safe-bottom) + 1.5rem) 1.1rem;
-    border-left: 1px solid rgb(255 255 255 / 0.22);
+    border-left: 1px solid var(--sheet-line);
     border-radius: var(--r-sheet) 0 0 var(--r-sheet);
     background:
-      radial-gradient(120% 40% at 100% 0%, rgb(255 255 255 / 0.12), transparent 60%),
+      radial-gradient(120% 40% at 100% 0%, rgb(var(--glint) / 0.12), transparent 60%),
       var(--sheet-fill);
     box-shadow:
-      inset 1px 0 0 rgb(255 255 255 / 0.14),
-      -12px 0 32px rgb(0 0 0 / 0.3);
+      inset 1px 0 0 rgb(var(--glint) / 0.14),
+      -12px 0 32px rgb(var(--shade) / 0.3);
     backdrop-filter: blur(18px);
     pointer-events: auto;
     outline: none;
@@ -328,7 +328,7 @@
     align-items: flex-start;
     gap: 0.75rem;
     padding-bottom: 0.9rem;
-    border-bottom: 1px solid rgb(255 255 255 / 0.12);
+    border-bottom: 1px solid var(--hairline);
   }
   /* A drop in the profile's mood colour, with Misty's highlight. */
   .avatar {
@@ -337,12 +337,12 @@
     height: 48px;
     border-radius: 52% 48% 50% 50% / 48% 50% 50% 52%;
     background:
-      radial-gradient(circle at 32% 26%, rgb(255 255 255 / 0.75) 0 8%, transparent 20%),
-      radial-gradient(circle at 50% 55%, transparent 55%, rgb(255 255 255 / 0.3) 100%),
-      oklch(0.7 0.12 var(--hue));
+      radial-gradient(circle at 32% 26%, rgb(var(--glint) / 0.75) 0 8%, transparent 20%),
+      radial-gradient(circle at 50% 55%, transparent 55%, rgb(var(--glint) / 0.3) 100%),
+      oklch(var(--family-l) var(--family-c) var(--hue));
     box-shadow:
-      inset 0 -2px 4px rgb(0 0 0 / 0.25),
-      0 3px 8px rgb(0 0 0 / 0.25);
+      inset 0 -2px 4px rgb(var(--shade) / 0.25),
+      0 3px 8px rgb(var(--shade) / 0.25);
   }
   .who {
     flex: 1;
@@ -397,11 +397,11 @@
   }
   .item:hover,
   .item:focus-visible {
-    background: rgb(255 255 255 / 0.08);
+    background: var(--glass-fill-hover);
   }
   .item[aria-current='page'] {
-    color: var(--glass-ink);
-    background: var(--glass-strong);
+    color: var(--solid-ink);
+    background: var(--solid-fill);
   }
   .label {
     flex: 1;
@@ -411,7 +411,7 @@
     padding: 0 0.4rem;
     border-radius: 999px;
     background: var(--c-approach);
-    color: var(--ink-0);
+    color: var(--drop-ink);
     font-size: var(--fs-meta);
     font-weight: 700;
     text-align: center;
@@ -429,7 +429,7 @@
     display: none;
     margin-left: 0.5rem;
     padding: 0 0.35rem;
-    border: 1px solid rgb(255 255 255 / 0.3);
+    border: 1px solid var(--glass-line);
     border-radius: 0.35rem;
     font: inherit;
     font-size: 0.75rem;

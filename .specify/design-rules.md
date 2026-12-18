@@ -77,7 +77,13 @@ help" in six files; colour means a feeling, and a red error reads as "anger".
   `--text-dim`, `--glass-fill`, `--glass-line`, their `-hover` and `-press`, `--solid-fill`,
   `--solid-ink` and their `-hover`/`-press`, `--sheet-fill`, `--sheet-line`, `--card-fill`,
   `--card-line`, `--hairline`, `--icon`, `--focus`, `--track`, `--family-l`, `--family-c`,
-  `--lift-hover`. The feeling hues (`--hue-*`) are the same in every theme.
+  `--lift-hover`, `--panel-fill` (a dense surface that covers what is under it: drawer,
+  popover, the composer's panels), `--scrim` (behind a modal). The feeling hues (`--hue-*`)
+  are the same in every theme, and so are the physical ones: `--glint` and `--shade` (RGB
+  triples of the highlight and shadow on glass and drops, used as `rgb(var(--glint) / a)`),
+  `--drop-ink` (ink drawn on a feeling's colour: faces, labels on a drop) and the approved
+  bead's clear `--bead-fill`/`-hover`. Artwork keeps its own paint: the body figures, the
+  logo, the QR code (black on white to scan), the city lamps and Misty's heart.
 - Radii: 50% (bead, drop, thumb), 999 px (pill), `--r-card` 20, `--r-sheet` 24 - nothing
   else, always from the tokens. A radius in rem follows the fluid root (1.2rem is 19.4
   on a phone, 21 on desktop), so it never matches the set (ds-16 audit: rows, shelves

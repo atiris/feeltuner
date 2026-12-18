@@ -268,7 +268,7 @@
     overflow-y: auto;
     touch-action: pan-y;
     padding: 0.5rem var(--space) calc(0.75rem + var(--safe-bottom));
-    background: color-mix(in oklch, var(--ink-1) 82%, transparent);
+    background: var(--panel-fill);
     backdrop-filter: blur(14px);
     border-top: 1px solid color-mix(in oklch, var(--text) 10%, transparent);
     border-radius: 1.25rem 1.25rem 0 0;
@@ -311,7 +311,7 @@
   .row select {
     grid-column: 2 / 4;
     min-height: 44px;
-    background: var(--ink-2);
+    background: var(--panel-fill);
     color: var(--text);
     border: 1px solid color-mix(in oklch, var(--text) 15%, transparent);
     border-radius: 0.5rem;
@@ -338,7 +338,7 @@
     margin-top: 0.5rem;
     min-height: 44px;
     width: 100%;
-    background: var(--ink-2);
+    background: var(--panel-fill);
     color: var(--text);
     border: 1px solid color-mix(in oklch, var(--text) 15%, transparent);
     border-radius: 0.75rem;

@@ -451,7 +451,7 @@
     font-size: var(--fs-body);
   }
   .step + .step {
-    border-top: 1px solid rgb(255 255 255 / 0.12);
+    border-top: 1px solid var(--hairline);
   }
   .goal {
     font-size: var(--fs-row);
@@ -460,7 +460,7 @@
   .safety {
     padding: 0.9rem 1rem;
     border-radius: 1.2rem;
-    border: 1px solid rgb(255 255 255 / 0.3);
+    border: 1px solid var(--glass-line);
     background: color-mix(in oklab, var(--c-connection) 24%, transparent);
     display: flex;
     flex-direction: column;

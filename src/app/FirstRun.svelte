@@ -213,11 +213,11 @@
     gap: 0.8rem;
     padding: 1.2rem 1.1rem;
     border-radius: 1.6rem;
-    border: 1px solid rgb(255 255 255 / 0.16);
-    background: color-mix(in oklab, var(--ink-1) 62%, transparent);
+    border: 1px solid var(--sheet-line);
+    background: var(--panel-fill);
     box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.14),
-      0 18px 40px -18px rgb(0 0 0 / 0.6);
+      inset 0 1px 0 rgb(var(--glint) / 0.14),
+      0 18px 40px -18px rgb(var(--shade) / 0.6);
     backdrop-filter: blur(14px);
     pointer-events: auto;
   }
@@ -287,8 +287,8 @@
   }
   .choice[aria-pressed='true'] {
     border-color: transparent;
-    background: var(--glass-strong);
-    color: var(--glass-ink);
+    background: var(--solid-fill);
+    color: var(--solid-ink);
   }
   .choice[aria-pressed='true'] span {
     color: inherit;

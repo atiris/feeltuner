@@ -279,7 +279,7 @@
     position: fixed;
     inset: 0;
     z-index: 60;
-    background: rgb(0 0 0 / 0.45);
+    background: var(--scrim);
   }
   .scrim.raised {
     z-index: 90;
@@ -309,8 +309,8 @@
     height: min(88%, 560px);
     padding: var(--s-4) var(--space) calc(var(--s-4) + var(--safe-bottom));
     border-radius: var(--r-sheet) var(--r-sheet) 0 0;
-    border: 1px solid rgb(255 255 255 / 0.22);
-    background: color-mix(in oklab, var(--ink-1) 88%, transparent);
+    border: 1px solid var(--sheet-line);
+    background: var(--panel-fill);
     backdrop-filter: blur(18px) saturate(1.4);
     animation: rise var(--dur-base) var(--ease-out);
   }
@@ -455,8 +455,8 @@
     color: var(--text-dim);
   }
   .row[aria-selected='true'] {
-    color: var(--glass-ink);
-    background: var(--glass-strong);
+    color: var(--solid-ink);
+    background: var(--solid-fill);
   }
   .row[aria-selected='true'] .hint {
     color: inherit;

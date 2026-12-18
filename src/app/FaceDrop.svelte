@@ -63,16 +63,16 @@
     inset: 0;
     width: 100%;
     height: 100%;
-    fill: rgb(20 20 40 / 0.8);
+    fill: color-mix(in oklab, var(--drop-ink) 80%, transparent);
   }
   .line {
     fill: none;
-    stroke: rgb(20 20 40 / 0.8);
+    stroke: color-mix(in oklab, var(--drop-ink) 80%, transparent);
     stroke-width: 2;
     stroke-linecap: round;
     stroke-linejoin: round;
   }
   .shine {
-    fill: rgb(255 255 255 / 0.9);
+    fill: rgb(var(--glint) / 0.9);
   }
 </style>

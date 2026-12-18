@@ -3,19 +3,41 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#17182f" />
+    <meta name="theme-color" content="#f7f0e2" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <title>FeelTuner</title>
-    <!-- The first paint before any script runs: the ink background and the name. -->
+    <!-- Before the first paint: the stored look (theme-state.svelte.ts mirrors it here) sets the theme attributes. -->
+    <script>
+      (function () {
+        var s = {};
+        try {
+          s = JSON.parse(localStorage.getItem('ft-look') || '{}') || {};
+        } catch (e) {}
+        var auto = s.theme === 'auto';
+        var dark = s.theme === 'dark' || (auto && matchMedia('(prefers-color-scheme: dark)').matches);
+        var high = s.contrast === 'high' || (auto && matchMedia('(prefers-contrast: more)').matches);
+        var root = document.documentElement;
+        root.dataset.theme = dark ? 'dark' : 'light';
+        root.dataset.contrast = high ? 'high' : 'standard';
+        root.style.colorScheme = dark ? 'dark' : 'light';
+        if (dark) document.querySelector('meta[name="theme-color"]').setAttribute('content', '#17182f');
+      })();
+    </script>
+    <!-- The first paint before the app runs: the theme's background and the name. -->
     <style>
       html,
       body {
         margin: 0;
         height: 100%;
-        background: oklch(0.22 0.045 280);
-        color: oklch(0.96 0.01 280);
+        background: #f7f0e2;
+        color: oklch(0.24 0.03 270);
         font-family: system-ui, sans-serif;
+      }
+      [data-theme='dark'],
+      [data-theme='dark'] body {
+        background: #17182f;
+        color: oklch(0.96 0.01 280);
       }
       .boot {
         margin: 0;

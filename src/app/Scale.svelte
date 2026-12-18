@@ -211,11 +211,11 @@
   .groove {
     left: 22px;
     right: 22px;
-    background: rgb(255 255 255 / 0.16);
+    background: var(--track);
   }
   .fill {
     left: 22px;
-    background: var(--glass-strong);
+    background: var(--solid-fill);
   }
   .dot {
     position: absolute;
@@ -224,10 +224,10 @@
     height: 6px;
     margin: -3px 0 0 -3px;
     border-radius: 50%;
-    background: rgb(255 255 255 / 0.5);
+    background: var(--glass-line-hover);
   }
   .dot.covered {
-    background: oklch(0.22 0.045 280 / 0.35);
+    background: color-mix(in oklab, var(--solid-ink) 35%, transparent);
   }
   .thumb {
     position: absolute;
@@ -237,9 +237,9 @@
     margin: -14px 0 0 -14px;
     border-radius: 50%;
     background:
-      radial-gradient(circle at 32% 26%, rgb(255 255 255 / 0.9) 0 6%, transparent 24%),
-      var(--glass-strong);
-    box-shadow: 0 3px 8px rgb(0 0 0 / 0.28);
+      radial-gradient(circle at 32% 26%, rgb(var(--glint) / 0.9) 0 6%, transparent 24%),
+      var(--solid-fill);
+    box-shadow: 0 3px 8px rgb(var(--shade) / 0.28);
     transition: box-shadow var(--dur-fast) var(--ease-out);
     /* A drag that starts on the thumb is never taken for a scroll (the groove keeps pan-y,
        so a vertical swipe across the row still scrolls the sheet). */
@@ -253,8 +253,8 @@
   }
   .track:active .thumb {
     box-shadow:
-      0 0 0 6px rgb(255 255 255 / 0.25),
-      0 3px 8px rgb(0 0 0 / 0.28);
+      0 0 0 6px var(--track),
+      0 3px 8px rgb(var(--shade) / 0.28);
   }
   .track:focus-visible {
     outline: 2px solid var(--text);

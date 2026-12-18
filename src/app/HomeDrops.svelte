@@ -131,7 +131,7 @@
     opacity: 0.55;
   }
   .chosen :global(.dot) {
-    outline: 2px solid #fff;
+    outline: 2px solid var(--text);
     outline-offset: 2px;
   }
   button[data-concept] {
@@ -170,11 +170,11 @@
     max-height: calc(100dvh - var(--header-h) - var(--safe-top) - var(--dock-top) - 8px - var(--safe-bottom));
     overflow-y: auto;
     padding: 0.8rem;
-    border: 1px solid rgb(255 255 255 / 0.22);
+    border: 1px solid var(--sheet-line);
     border-radius: var(--r-sheet);
     background: var(--sheet-fill);
     backdrop-filter: blur(18px);
-    box-shadow: 0 6px 22px rgb(0 0 0 / 0.35);
+    box-shadow: 0 6px 22px rgb(var(--shade) / 0.35);
   }
   @media (min-width: 900px) {
     .after {

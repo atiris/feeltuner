@@ -272,7 +272,7 @@
     inset: 0;
     padding: 0;
     border: 0;
-    background: rgb(0 0 0 / 0.18);
+    background: var(--scrim);
     cursor: default;
   }
   .drop {
@@ -300,8 +300,8 @@
     font-size: var(--fs-0);
     color: var(--text);
     border-radius: 999px;
-    border: 1px solid rgb(255 255 255 / 0.3);
-    background: color-mix(in oklch, var(--ink-1) 88%, transparent);
+    border: 1px solid var(--sheet-line);
+    background: var(--panel-fill);
     backdrop-filter: blur(6px);
     cursor: pointer;
     pointer-events: auto;
@@ -327,7 +327,7 @@
   }
   .chip.mark {
     background: var(--fill);
-    color: var(--ink-0);
+    color: var(--drop-ink);
     border-color: transparent;
   }
   .more,

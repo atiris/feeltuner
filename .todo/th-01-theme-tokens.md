@@ -17,7 +17,7 @@ Touches: `src/app/theme.css`, new `src/app/theme-state.svelte.ts` (+ test), `ind
 components with literal white/ink colours (`grep -rn "255 255 255\|oklch(0\.\|--ink-" src/app`)
 
 ### Step 1 - Token architecture and state [opus]
-- [ ] State: `theme-state.svelte.ts` holds `themeSetting: 'light' | 'auto' | 'dark'`
+- [x] State: `theme-state.svelte.ts` holds `themeSetting: 'light' | 'auto' | 'dark'`
       (default `light`) and `contrastSetting: 'standard' | 'high'` (default `standard`),
       stored per device in the IndexedDB `settings` store (keys `theme`, `contrast`, like
       `tier`), and resolves `theme` and `contrast` with `matchMedia` listeners for
@@ -26,11 +26,11 @@ components with literal white/ink colours (`grep -rn "255 255 255\|oklch(0\.\|--
       `data-contrast` on `<html>`, `color-scheme`, and `<meta name="theme-color">`.
       Export `setTheme`, `setContrast` and a `themeChanged` subscription for the gfx.
       Unit test the resolution table (3 x 2 settings x system dark/light x more/none).
-- [ ] No flash: mirror the two settings in `localStorage` key `ft-look`; a tiny inline
+- [x] No flash: mirror the two settings in `localStorage` key `ft-look`; a tiny inline
       script in `index.html` sets the attributes before paint; the boot `<style>` uses
       light colours by default and dark under `[data-theme=dark]`. IndexedDB stays the
       source of truth (`keep.ts` wipe clears both: the next start is light).
-- [ ] `theme.css`: every colour becomes a role token (design-rules Tokens: Colour roles)
+- [x] `theme.css`: every colour becomes a role token (design-rules Tokens: Colour roles)
       defined in four blocks, `:root` = light standard, `[data-contrast=high]`,
       `[data-theme=dark]`, `[data-theme=dark][data-contrast=high]`. Starting values, to
       be measured in step 2: light `--text` oklch(0.24 0.03 270), `--text-dim`
@@ -42,11 +42,21 @@ components with literal white/ink colours (`grep -rn "255 255 255\|oklch(0\.\|--
       `--family-l` light 0.64 / dark 0.74, `--family-c` 0.15 / 0.14. `--focus` calm hue,
       L 0.5 light / 0.78 dark. Disabled opacity 0.6. Delete `--ink-*` and every literal
       colour in components (a component keeps none; design-rules Principles).
-- [ ] The approved looks: the dock beads, the header bead and the feeling drops keep
+- [x] The approved looks: the dock beads, the header bead and the feeling drops keep
       shape, highlight, rim, wobble; only `--glass-line` and `--icon` follow the theme.
       Write that adaptation in one line in `themes.md` (What stays) if a value differs
       from the line there.
-- [ ] Checks: `npm run check`, `npx vitest run src/app`, `git diff --check`.
+- [x] Checks: `npm run check`, `npx vitest run src/app`, `git diff --check`.
+- Progress (2026-12-18): `initTheme()` runs in `main.ts` before the profile chooser mounts.
+  Roles added beyond the list (design-rules Tokens): `--panel-fill` (dense drawer/popover/
+  composer panels, were ink-1/ink-0 color-mix) and `--scrim`; constant in every theme:
+  `--glint`/`--shade` (RGB triples for highlights and shadows), `--drop-ink` (faces and labels
+  on a feeling colour), `--bead-fill`/`-hover` (the approved bead keeps its clear 0.09 fill,
+  only `--glass-line`/`--icon` follow; noted in themes.md). Artwork keeps literal paint (body
+  figures, logo, QR, city lamps, Misty heart; SVG presentation attributes take no var()).
+  `--glass-strong`/`--glass-ink` renamed `--solid-fill`/`--solid-ink`; press state added to
+  `.btn`/`.chip`; disabled 0.6 on btn, chip, bead, PIN key, toggle. Feeling-hue dots (People,
+  menu, body page) use `--family-l`/`--family-c`. The fallback canvas is plain `--bg` until th-02.
 
 ### Step 2 - Measure the text tokens on today's background [opus]
 - [ ] Extend `.playwright-mcp/contrast/crawl.mjs` with `--theme light|dark` and

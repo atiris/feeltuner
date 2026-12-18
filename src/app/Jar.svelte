@@ -55,8 +55,8 @@
     margin-top: 1rem;
     padding: 0.8rem;
     border-radius: 1.2rem 1.2rem 2rem 2rem;
-    border: 1.5px solid rgb(255 255 255 / 0.25);
-    background: rgb(255 255 255 / 0.05);
+    border: 1.5px solid var(--card-line);
+    background: var(--card-fill);
   }
   h3,
   h4 {

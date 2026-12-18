@@ -88,7 +88,7 @@
     aspect-ratio: 1;
     object-fit: cover;
     border-radius: 1rem;
-    background: rgb(0 0 0 / 0.4);
+    background: rgb(var(--shade) / 0.4);
   }
   p {
     margin: 0;

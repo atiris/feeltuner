@@ -1,11 +1,119 @@
+/*
+ * Colour roles (design-rules.md, Tokens; themes.md): one value per theme. `:root` is light
+ * standard, the default; `data-theme` and `data-contrast` on <html> pick the other three.
+ * A component uses only these roles, never a literal colour.
+ */
 :root {
-  /* Surfaces */
-  --ink-0: oklch(0.22 0.045 280);
-  --ink-1: oklch(0.27 0.05 280);
-  --ink-2: oklch(0.34 0.055 280);
-  --text: oklch(0.93 0.01 265);
-  --text-dim: oklch(0.8 0.02 265);
+  --bg: #f7f0e2;
+  --text: oklch(0.24 0.03 270);
+  --text-dim: oklch(0.42 0.03 270);
+  --glass-fill: rgb(255 255 255 / 0.45);
+  --glass-line: oklch(0.3 0.03 270 / 0.22);
+  /* Under a hovering mouse clear glass catches more light; pressed it gives some back. */
+  --glass-fill-hover: rgb(255 255 255 / 0.6);
+  --glass-line-hover: oklch(0.3 0.03 270 / 0.36);
+  --glass-fill-press: rgb(255 255 255 / 0.32);
+  --glass-line-press: oklch(0.3 0.03 270 / 0.3);
+  /* "Selected" and the primary action: the theme's solid glass. */
+  --solid-fill: oklch(0.27 0.05 280 / 0.92);
+  --solid-ink: oklch(0.97 0.01 265);
+  --solid-fill-hover: oklch(0.27 0.05 280 / 0.8);
+  --solid-fill-press: oklch(0.27 0.05 280);
+  --sheet-fill: rgb(255 250 240 / 0.6);
+  --sheet-line: oklch(0.3 0.03 270 / 0.18);
+  /* A dense surface that covers what is under it: drawer, popover, the composer's panels. */
+  --panel-fill: rgb(252 248 240 / 0.9);
+  --card-fill: rgb(255 255 255 / 0.4);
+  --card-line: oklch(0.3 0.03 270 / 0.16);
+  --hairline: oklch(0.3 0.03 270 / 0.14);
+  --icon: var(--text);
+  --focus: oklch(0.5 0.12 195);
+  --track: oklch(0.3 0.03 270 / 0.16);
+  --scrim: oklch(0.3 0.03 270 / 0.3);
+  --lift-hover: 0 6px 16px rgb(60 40 20 / 0.18);
+  --family-l: 0.64;
+  --family-c: 0.15;
 
+  /* The same in every theme: physical light on glass and drops, ink drawn on a feeling's colour. */
+  --glint: 255 255 255;
+  --shade: 0 0 0;
+  --drop-ink: oklch(0.22 0.045 280);
+  /* The approved glass bead keeps its clear fill; only its line and icon follow the theme (themes.md). */
+  --bead-fill: rgb(var(--glint) / 0.09);
+  --bead-fill-hover: rgb(var(--glint) / 0.17);
+}
+
+[data-contrast='high'] {
+  --text: oklch(0.15 0.03 270);
+  --text-dim: oklch(0.3 0.03 270);
+  --glass-fill: rgb(255 255 255 / 0.75);
+  --glass-line: oklch(0.3 0.03 270 / 0.45);
+  --glass-fill-hover: rgb(255 255 255 / 0.88);
+  --glass-line-hover: oklch(0.3 0.03 270 / 0.6);
+  --glass-fill-press: rgb(255 255 255 / 0.62);
+  --glass-line-press: oklch(0.3 0.03 270 / 0.55);
+  --solid-fill: oklch(0.22 0.05 280 / 0.96);
+  --solid-fill-hover: oklch(0.22 0.05 280 / 0.86);
+  --solid-fill-press: oklch(0.18 0.05 280);
+  --sheet-fill: rgb(255 250 240 / 0.85);
+  --sheet-line: oklch(0.3 0.03 270 / 0.4);
+  --panel-fill: rgb(252 248 240 / 0.97);
+  --card-fill: rgb(255 255 255 / 0.7);
+  --card-line: oklch(0.3 0.03 270 / 0.4);
+  --hairline: oklch(0.3 0.03 270 / 0.3);
+  --track: oklch(0.3 0.03 270 / 0.3);
+}
+
+[data-theme='dark'] {
+  --bg: #17182f;
+  --text: oklch(0.95 0.01 265);
+  --text-dim: oklch(0.86 0.02 265);
+  --glass-fill: rgb(18 10 38 / 0.5);
+  --glass-line: rgb(255 255 255 / 0.34);
+  --glass-fill-hover: rgb(40 30 70 / 0.55);
+  --glass-line-hover: rgb(255 255 255 / 0.55);
+  --glass-fill-press: rgb(18 10 38 / 0.65);
+  --glass-line-press: rgb(255 255 255 / 0.45);
+  --solid-fill: rgb(255 255 255 / 0.92);
+  --solid-ink: oklch(0.22 0.045 280);
+  --solid-fill-hover: rgb(255 255 255 / 0.8);
+  --solid-fill-press: rgb(255 255 255);
+  --sheet-fill: rgb(30 14 12 / 0.6);
+  --sheet-line: rgb(255 255 255 / 0.22);
+  --panel-fill: oklch(0.27 0.05 280 / 0.9);
+  --card-fill: rgb(18 10 38 / 0.4);
+  --card-line: rgb(255 255 255 / 0.18);
+  --hairline: rgb(255 255 255 / 0.14);
+  --focus: oklch(0.78 0.12 195);
+  --track: rgb(255 255 255 / 0.16);
+  --scrim: rgb(0 0 0 / 0.45);
+  --lift-hover: 0 6px 16px rgb(0 0 0 / 0.3);
+  --family-l: 0.74;
+  --family-c: 0.14;
+}
+
+[data-theme='dark'][data-contrast='high'] {
+  --text: oklch(0.99 0.005 265);
+  --text-dim: oklch(0.93 0.015 265);
+  --glass-fill: rgb(18 10 38 / 0.7);
+  --glass-line: rgb(255 255 255 / 0.6);
+  --glass-fill-hover: rgb(40 30 70 / 0.75);
+  --glass-line-hover: rgb(255 255 255 / 0.75);
+  --glass-fill-press: rgb(18 10 38 / 0.82);
+  --glass-line-press: rgb(255 255 255 / 0.65);
+  --solid-fill: rgb(255 255 255 / 0.97);
+  --solid-fill-hover: rgb(255 255 255 / 0.88);
+  --solid-fill-press: rgb(255 255 255);
+  --sheet-fill: rgb(30 14 12 / 0.78);
+  --sheet-line: rgb(255 255 255 / 0.4);
+  --panel-fill: oklch(0.24 0.05 280 / 0.97);
+  --card-fill: rgb(18 10 38 / 0.65);
+  --card-line: rgb(255 255 255 / 0.4);
+  --hairline: rgb(255 255 255 / 0.3);
+  --track: rgb(255 255 255 / 0.3);
+}
+
+:root {
   /* Emotion family hues (emotion-model.md); chroma/lightness shift per concept later */
   --hue-threat: 25;
   --hue-obstacle: 45;
@@ -16,8 +124,6 @@
   --hue-calm: 195;
   --hue-connection: 355;
   --hue-mixed: 295;
-  --family-l: 0.74;
-  --family-c: 0.14;
   --c-threat: oklch(var(--family-l) var(--family-c) var(--hue-threat));
   --c-obstacle: oklch(var(--family-l) var(--family-c) var(--hue-obstacle));
   --c-rejection: oklch(var(--family-l) var(--family-c) var(--hue-rejection));
@@ -55,16 +161,6 @@
   --tap: 48px;
   /* Top of Misty's row above the safe area: DOCK_MARGIN (dock-math.ts) and the drop's diameter. */
   --dock-top: 6rem;
-  --glass-fill: rgb(255 255 255 / 0.09);
-  --glass-line: rgb(255 255 255 / 0.34);
-  --glass-strong: rgb(255 255 255 / 0.92);
-  --glass-ink: oklch(0.22 0.045 280);
-  /* Under a hovering mouse: clear glass catches more light, solid glass dims a little. */
-  --glass-fill-hover: rgb(255 255 255 / 0.17);
-  --glass-line-hover: rgb(255 255 255 / 0.55);
-  --glass-strong-hover: rgb(255 255 255 / 0.8);
-  --lift-hover: 0 6px 16px rgb(0 0 0 / 0.3);
-  --sheet-fill: rgb(70 30 12 / 0.34);
   --r-card: 20px;
   --r-sheet: 24px;
   --fs-label: 12px;
@@ -87,7 +183,6 @@
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --ease-spring-soft: cubic-bezier(0.34, 1.25, 0.64, 1);
-  color-scheme: dark;
 }
 
 /* Reduced motion: nothing travels or pours; light and opacity still fade. */
@@ -110,7 +205,7 @@ html,
 body {
   margin: 0;
   height: 100%;
-  background: var(--ink-0);
+  background: var(--bg);
   color: var(--text);
   font-family: var(--font);
   line-height: 1.5;
@@ -175,7 +270,7 @@ html::-webkit-scrollbar {
   isolation: isolate;
 }
 
-/* Subtle film grain over the ink background, no image asset */
+/* Subtle film grain over the background, no image asset */
 body::after {
   content: '';
   position: fixed;
@@ -197,7 +292,7 @@ a.inline {
 }
 
 :focus-visible {
-  outline: 2px solid var(--c-calm);
+  outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
 
@@ -205,9 +300,9 @@ a.inline {
 .glass-card {
   padding: 0.2rem 1rem 1rem;
   border-radius: var(--r-card);
-  border: 1px solid rgb(255 255 255 / 0.18);
-  background: rgb(255 255 255 / 0.08);
-  box-shadow: 0 6px 18px rgb(0 0 0 / 0.16);
+  border: 1px solid var(--card-line);
+  background: var(--card-fill);
+  box-shadow: 0 6px 18px rgb(var(--shade) / 0.16);
   backdrop-filter: blur(10px);
 }
 
@@ -299,7 +394,7 @@ textarea:disabled {
   border-radius: 999px;
   border: 1px solid var(--glass-line);
   background: var(--glass-fill);
-  box-shadow: 0 3px 8px rgb(0 0 0 / 0.22);
+  box-shadow: 0 3px 8px rgb(var(--shade) / 0.22);
   backdrop-filter: blur(10px);
   color: var(--text);
   font: inherit;
@@ -310,11 +405,11 @@ textarea:disabled {
 }
 .btn.primary {
   border-color: transparent;
-  background: var(--glass-strong);
-  color: var(--glass-ink);
+  background: var(--solid-fill);
+  color: var(--solid-ink);
 }
 .btn:disabled {
-  opacity: 0.4;
+  opacity: 0.6;
   cursor: default;
 }
 
@@ -339,12 +434,12 @@ textarea:disabled {
 .chip[aria-selected='true'],
 .chip.on {
   border-color: transparent;
-  background: var(--glass-strong);
-  color: var(--glass-ink);
+  background: var(--solid-fill);
+  color: var(--solid-ink);
 }
 
 .chip:disabled {
-  opacity: 0.4;
+  opacity: 0.6;
   cursor: default;
 }
 
@@ -370,14 +465,26 @@ textarea:disabled {
   .btn.primary:hover:not(:disabled),
   .chip:is([aria-pressed='true'], [aria-checked='true'], [aria-selected='true'], .on):hover:not(:disabled) {
     border-color: transparent;
-    background-color: var(--glass-strong-hover);
+    background-color: var(--solid-fill-hover);
   }
   .seg > :hover {
     background-color: var(--glass-fill-hover);
   }
   .seg > :is([aria-selected='true'], [aria-pressed='true'], [aria-current='page']):hover {
-    background-color: var(--glass-strong-hover);
+    background-color: var(--solid-fill-hover);
   }
+}
+
+/* Pressed, while held: clear glass gives some light back, solid glass deepens. */
+.btn:active:not(:disabled),
+.chip:active:not(:disabled) {
+  border-color: var(--glass-line-press);
+  background-color: var(--glass-fill-press);
+}
+.btn.primary:active:not(:disabled),
+.chip:is([aria-pressed='true'], [aria-checked='true'], [aria-selected='true'], .on):active:not(:disabled) {
+  border-color: transparent;
+  background-color: var(--solid-fill-press);
 }
 
 /* Segmented tabs: a pill track, the selected segment a primary thumb. */
@@ -405,8 +512,8 @@ textarea:disabled {
 .seg > [aria-selected='true'],
 .seg > [aria-pressed='true'],
 .seg > [aria-current='page'] {
-  background: var(--glass-strong);
-  color: var(--glass-ink);
+  background: var(--solid-fill);
+  color: var(--solid-ink);
 }
 
 /* A card's own title row: 48 px like a fold summary. */
@@ -423,7 +530,7 @@ textarea:disabled {
   gap: var(--s-4);
   min-height: 56px;
   padding: var(--s-2) 0;
-  border-top: 1px solid rgb(255 255 255 / 0.12);
+  border-top: 1px solid var(--hairline);
 }
 .srow > :first-child {
   display: flex;
@@ -456,5 +563,5 @@ textarea:disabled {
 /* A wide reflection moves over the curved surface, behind any icon or face. */
 [data-rim]:not([data-rim="field"]) {
   --reflection: radial-gradient(ellipse at calc(50% + var(--shine-x, 0%)) calc(50% + var(--shine-y, 0%)),
-    rgb(255 255 255 / calc(0.27 * var(--shine, 0))), transparent 63%);
+    rgb(var(--glint) / calc(0.27 * var(--shine, 0))), transparent 63%);
 }

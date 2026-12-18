@@ -372,7 +372,7 @@
     bottom: 0;
     z-index: 4;
     pointer-events: none;
-    background: linear-gradient(to top, rgb(255 255 255 / 0.13), rgb(255 255 255 / 0.04));
+    background: linear-gradient(to top, rgb(var(--glint) / 0.13), rgb(var(--glint) / 0.04));
     backdrop-filter: blur(18px) saturate(1.15);
     mask-image: linear-gradient(to bottom, transparent, #000 43%);
   }
@@ -391,7 +391,7 @@
     border: 0;
     border-radius: 50%;
     background: transparent;
-    color: var(--ink-0);
+    color: var(--drop-ink);
     pointer-events: auto;
     touch-action: manipulation;
     cursor: pointer;
@@ -403,7 +403,7 @@
     position: absolute;
     inset: 0;
     border-radius: 50%;
-    border: 1.5px solid rgb(255 255 255 / 0.55);
+    border: 1.5px solid var(--glass-line-hover);
     opacity: 0;
     pointer-events: none;
   }
@@ -436,10 +436,9 @@
     font-size: 20px;
     font-weight: 600;
     line-height: 1;
-    color: #fff;
-    text-shadow: 0 1px 1.5px rgb(0 0 0 / 0.55);
-    background: color-mix(in oklab, var(--ink-0) 45%, transparent);
-    box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.55);
+    color: var(--icon);
+    background: var(--glass-fill);
+    box-shadow: inset 0 0 0 1.5px var(--glass-line);
     pointer-events: none;
   }
   .face {

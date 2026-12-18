@@ -43,7 +43,7 @@
     width: 100%;
     height: 100dvh;
     z-index: 0;
-    background: radial-gradient(120% 80% at 50% 0%, var(--ink-2), var(--ink-0) 70%);
+    background: var(--bg);
     pointer-events: none;
   }
 </style>

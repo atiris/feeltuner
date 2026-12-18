@@ -102,7 +102,7 @@
   }
   .chip.plus,
   .chip.minus {
-    color: var(--ink-0);
+    color: var(--drop-ink);
     background: var(--text);
     border-color: transparent;
   }

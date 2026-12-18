@@ -77,7 +77,7 @@
   /** The time alone for today, with the day for an older one. */
   const since = (time: number): string =>
     new Date(time).toDateString() === new Date().toDateString() ? new Date(time).toLocaleTimeString(currentLang(), { timeStyle: 'short' }) : when(time);
-  const dot = (hue: number): string => `oklch(0.75 0.13 ${hue})`;
+  const dot = (hue: number): string => `oklch(var(--family-l) var(--family-c) ${hue})`;
 
 
   const entryAsk = (s: Snapshot | undefined) => s?.entries.find((e) => e.talk);
@@ -638,11 +638,11 @@
     width: 10rem;
     height: 5rem;
     opacity: 0.55;
-    fill: #fff;
+    fill: var(--text);
     overflow: visible;
   }
   .nobody .shine {
-    fill: rgb(255 255 255 / 0.6);
+    fill: rgb(var(--glint) / 0.6);
   }
   @media (prefers-reduced-motion: no-preference) {
     .nobody .a,
@@ -698,7 +698,7 @@
     padding: var(--s-2) 0;
   }
   .again li + li {
-    border-top: 1px solid rgb(255 255 255 / 0.12);
+    border-top: 1px solid var(--hairline);
   }
   .peer {
     display: flex;

@@ -116,14 +116,14 @@
   .progress {
     height: 0.6rem;
     border-radius: 999px;
-    background: rgb(255 255 255 / 0.16);
+    background: var(--track);
     overflow: hidden;
   }
   .progress span {
     display: block;
     height: 100%;
     border-radius: inherit;
-    background: rgb(255 255 255 / 0.92);
+    background: var(--solid-fill);
     transition: width var(--dur-base) var(--ease-out);
   }
   .btn {

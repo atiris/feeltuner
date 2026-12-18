@@ -49,15 +49,15 @@
     flex: none;
     border-radius: var(--shape);
     background:
-      var(--reflection, linear-gradient(transparent, transparent)), radial-gradient(circle at 32% 26%, rgb(255 255 255 / 0.55), transparent 38%),
+      var(--reflection, linear-gradient(transparent, transparent)), radial-gradient(circle at 32% 26%, rgb(var(--glint) / 0.55), transparent 38%),
       var(--fill);
     /* The tune bubbles' gloss: a lit rim on top, a darker belly, a soft shade below. */
     box-shadow:
-      inset 0 1.5px 0 rgb(255 255 255 / 0.45),
-      inset 0 0 0 1px rgb(255 255 255 / 0.22),
-      inset -4px -6px 10px rgb(0 0 0 / 0.18),
+      inset 0 1.5px 0 rgb(var(--glint) / 0.45),
+      inset 0 0 0 1px rgb(var(--glint) / 0.22),
+      inset -4px -6px 10px rgb(var(--shade) / 0.18),
       0 0 18px -4px var(--glow),
-      0 4px 10px rgb(0 0 0 / 0.22);
+      0 4px 10px rgb(var(--shade) / 0.22);
     transition:
       width var(--dur-fast) var(--ease-spring),
       height var(--dur-fast) var(--ease-spring);
@@ -80,16 +80,16 @@
       background:
         var(--reflection, linear-gradient(transparent, transparent)),
         radial-gradient(ellipse var(--rx) var(--ry) at var(--x) var(--y),
-          rgb(255 255 255 / calc(0.5 - 0.19 * var(--diffuse))),
-          rgb(255 255 255 / calc(0.25 - 0.08 * var(--diffuse))) 50%,
+          rgb(var(--glint) / calc(0.5 - 0.19 * var(--diffuse))),
+          rgb(var(--glint) / calc(0.25 - 0.08 * var(--diffuse))) 50%,
           transparent),
         var(--fill);
       box-shadow:
-        inset calc(-0.2 * var(--lx)) calc(-0.25 * var(--ly)) 1px rgb(255 255 255 / 0.5),
-        inset 0 0 0 1px rgb(255 255 255 / 0.22),
-        inset var(--lx) var(--ly) calc(12px + 9px * var(--diffuse)) rgb(0 0 0 / 0.21),
+        inset calc(-0.2 * var(--lx)) calc(-0.25 * var(--ly)) 1px rgb(var(--glint) / 0.5),
+        inset 0 0 0 1px rgb(var(--glint) / 0.22),
+        inset var(--lx) var(--ly) calc(12px + 9px * var(--diffuse)) rgb(var(--shade) / 0.21),
         0 0 18px -4px var(--glow),
-        0 4px 10px rgb(0 0 0 / 0.22);
+        0 4px 10px rgb(var(--shade) / 0.22);
     }
     @keyframes wobble {
       to {
