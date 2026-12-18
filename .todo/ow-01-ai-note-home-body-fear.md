@@ -61,6 +61,10 @@ Progress (2026-12-18, Haiku session, dev server on 5187, Playwright MCP, one tab
   effectively invisible in a still frame. Open question for the owner.
 - NOT done: the first-run AI card (note above both buttons) needs a `LanguageModel` stub; the
   `#/body` click and the 1440x900 fear check are open too.
+- First-run attempt (fresh context, `LanguageModel` stub via addInitScript): the only `.firstrun`
+  button is "Preskočiť"; the flow stays on `data-step="home"`, so the advance is a tap on Misty
+  (`MistyIntro`), not a button. Next: find that tap target (MistyIntro.svelte `onhome`) and
+  drive home -> who -> ai, then measure `p.small` vs `firstrun-ai-yes` (note above buttons).
 
 ## Finish
 `npm test`, the affected e2e, then a normal commit with hooks. `## Done` lists every owner
