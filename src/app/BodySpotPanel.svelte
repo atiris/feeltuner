@@ -1,8 +1,10 @@
 <script lang="ts">
   import { BODY_SENSATIONS, KID_SENSATIONS, STRENGTH_MAX, type BodyMark, type BodySensation } from '../domain/body';
+  import { pathTo } from '../domain/drill';
   import { basicIds, model } from '../domain/model';
   import { orderChoices } from './choice-order';
   import { conceptLabel } from './concept-label';
+  import FeelingDrill from './FeelingDrill.svelte';
   import { currentLang, t, type MessageKey } from './i18n.svelte';
   import Scale from './Scale.svelte';
   import Sheet from './Sheet.svelte';
@@ -43,6 +45,18 @@
   );
 
   const toggle = <T extends string>(list: readonly T[], id: T): T[] => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
+
+  /** The drill's place; a found feeling is marked there, its second tap picks it. */
+  let path = $state<string[]>([]);
+  const aud = $derived(kid ? 'kid' : 'adult');
+  function show(id: string): void {
+    path = pathTo(id, aud);
+    query = '';
+  }
+  function pick(id: string): void {
+    path = [];
+    if (!mark.conceptIds.includes(id)) onchange({ ...mark, conceptIds: [...mark.conceptIds, id] });
+  }
 </script>
 
 <Sheet label={title} {title} {onclose} {raised}>
@@ -83,15 +97,19 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4 4" /></svg>
         <input type="search" autocomplete="off" aria-label={t('bodyspot.search')} placeholder={t('bodyspot.search')} bind:value={query} />
       </div>
-      <ul class="list" aria-label={t('bodyspot.feelings')}>
-        {#each found as o (o.id)}
-          <li>
-            <button type="button" class="row" onclick={() => onchange({ ...mark, conceptIds: toggle(mark.conceptIds, o.id) })}>{o.label}</button>
-          </li>
-        {:else}
-          <li class="empty">{t('choice.empty')}</li>
-        {/each}
-      </ul>
+      {#if query.trim()}
+        <ul class="list" aria-label={t('bodyspot.feelings')}>
+          {#each found as o (o.id)}
+            <li>
+              <button type="button" class="row" onclick={() => show(o.id)}>{o.label}</button>
+            </li>
+          {:else}
+            <li class="empty">{t('choice.empty')}</li>
+          {/each}
+        </ul>
+      {:else}
+        <FeelingDrill aud={kid ? 'kid' : 'adult'} size="panel" bind:path onpour={pick} />
+      {/if}
     </div>
   </div>
   <button type="button" class="btn secondary remove" onclick={() => { onremove(); onclose(); }}>{t('bodypage.remove')}</button>

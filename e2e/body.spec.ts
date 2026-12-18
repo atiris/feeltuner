@@ -43,7 +43,8 @@ test('body page: two marks, energy and sleep, saved as a body record in the jour
   await page.locator('[data-spot="back.lower-back"]').click();
   const panel = page.getByTestId('body-spot-panel');
   await panel.getByRole('button', { name: 'ache', exact: true }).click();
-  await panel.locator('.list .row').first().click();
+  await panel.locator('button.pick').first().click();
+  await panel.locator('[data-marked]').click();
   await expect(page.getByTestId('body-spot-feelings').getByRole('button')).toHaveCount(1);
   await page.getByLabel('Close', { exact: true }).click();
   await expect(page.getByTestId('body-mark')).toHaveCount(2);
