@@ -31,6 +31,9 @@
   import { installRim } from './rim';
   import { currentStage, field, gfx } from './stage.svelte';
 
+  /** A bead menu over Misty's row covers every view but home. */
+  const menuOver = $derived(dock.quick !== null && currentRoute() !== '');
+
   /** Views load on first visit, so the initial bundle only holds the shell. */
   const views: Record<Exclude<Route, 'new'>, () => Promise<{ default: Component }>> = {
     '': () => import('./Home.svelte'),
@@ -199,7 +202,8 @@
   {#key `${session.profile.id}:${currentVisit()}`}
   <main
     data-route={currentRoute() || 'home'}
-    inert={composer.open}
+    inert={composer.open || menuOver}
+    class:menu-over={menuOver}
   >
     {#if isGuest()}<p class="guest" data-testid="guest-banner">{t('guest.banner')}</p>{/if}
     {#if currentRoute() !== 'new'}
@@ -253,7 +257,9 @@
   .ui.veiled {
     visibility: hidden;
   }
-  /* The view fades out under the composer, so nothing of it sits behind the picker. */
+  /* The view fades out under the composer, so nothing of it sits behind the picker; and
+     under a bead menu off home, which takes the view's place (home makes its own room). */
+  main.menu-over,
   .ui.composing main {
     opacity: 0;
     transition: opacity var(--dur-base) var(--ease-out);

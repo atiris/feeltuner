@@ -50,12 +50,21 @@ test('Misty stays centred during pointer movement and the menu opens the grouped
   const before = await misty.boundingBox();
   await misty.click();
   const quick = page.getByTestId('misty-menu');
-  await expect(quick.getByRole('button')).toContainText(['Feelings', 'Body', 'People', 'Day']);
+  await expect(quick.getByRole('button')).toContainText(['Feelings', 'Body', 'People', 'My day']);
   expect(await misty.boundingBox()).toEqual(before);
   await quick.getByRole('button', { name: 'Feelings' }).click();
   await expect(page.getByRole('dialog', { name: 'New entry' })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog', { name: 'New entry' })).toHaveCount(0);
+
+  // The games bead builds its own bead menu; its one game opens the conversation cards.
+  await page.goto('/#/');
+  await page.getByRole('button', { name: 'Games', exact: true }).click();
+  const games = page.getByTestId('games-menu');
+  await expect(games.getByRole('button')).toHaveText(['Conversation cards']);
+  await games.getByRole('button', { name: 'Conversation cards' }).click();
+  await expect(page).toHaveURL(/#\/talk$/);
+  await expect(games).toHaveCount(0);
 
   // Moving away from the button cancels the press without moving Misty or opening a card.
   await page.goto('/#/');
@@ -84,16 +93,17 @@ test('the beads in Misty\'s row open search, filter and help', async ({ page }) 
   const misty = (await page.getByRole('button', { name: 'Misty' }).boundingBox())!;
   const row = misty.y + misty.height / 2;
   const centres: number[] = [];
-  for (const name of ['Find a feeling', 'Filter feelings', 'Help']) {
+  for (const name of ['Find a feeling', 'Filter feelings', 'Help', 'Games']) {
     const box = (await page.getByRole('button', { name, exact: true }).boundingBox())!;
     expect(Math.abs(box.y + box.height / 2 - row)).toBeLessThan(2);
     expect(box.width).toBe(48);
     expect(box.height).toBe(48);
     centres.push(box.x + box.width / 2);
   }
-  // Search, filter | Misty | help; the menu now sits in the header and the slot right of help is empty.
+  // Search, filter | Misty | help, games; the menu now sits in the header.
   const mid = misty.x + misty.width / 2;
-  const [search, filter, help] = centres as [number, number, number];
+  const [search, filter, help, games] = centres as [number, number, number, number];
+  expect(Math.abs(games - help - (filter - search))).toBeLessThan(2);
   expect(Math.abs(mid - filter - (help - mid))).toBeLessThan(2);
   expect(((await page.getByRole('button', { name: 'Menu', exact: true }).boundingBox())!.y)).toBeLessThan(row - 100);
   // One clear room edge to edge, bead to bead and Misty's rim (radius 40, his button is

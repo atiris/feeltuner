@@ -6,13 +6,18 @@
   import MistySurface, { pigments } from './MistySurface.svelte';
   import { currentStage, gfx } from './stage.svelte';
   import { dock, readSafeInsets } from './dock-state.svelte';
-  import { activeId } from './session.svelte';
+  import { activeId, isGuest } from './session.svelte';
+  import { menuKinds } from '../domain/composer';
+  import { featureOn } from './profile-state.svelte';
+  import { KIND_ICON } from './record-kinds';
+  import type { MessageKey } from './i18n.svelte';
+  import type { MenuBead } from './MistyMenu.svelte';
   import { getDb } from '../data/db';
   import { listEntries } from '../data/entries';
   import type { Entry } from '../domain/entry';
   import { BEAD, beadPoints, dockPoint, eyeOffset, mouthPath, rubberBand, type Insets } from './dock-math';
   import { stepSpring, type SpringState } from '../gfx/spring';
-  import { composer, composerGeometry, composing, finder, toggleFinder } from './composer-state.svelte';
+  import { composer, composerGeometry, composing, finder, openComposerOn, toggleFinder } from './composer-state.svelte';
   import { chooserOf, conceptOfFocus } from './concept-hint.svelte';
   import ConceptCard from './ConceptCard.svelte';
   import GlassBead from './GlassBead.svelte';
@@ -28,6 +33,25 @@
     { id: 'filter', key: 'home.bead.filter', icon: 'M4 6h16M7 12h10M10 18h4' },
     { id: 'help', key: 'nav.help', icon: 'M9.2 9a2.9 2.9 0 1 1 3.9 2.7c-.7.3-1.1.9-1.1 1.6v.7M12 17.5v.01' },
   ] as const;
+
+  /** The games bead in the slot right of help: dice. */
+  const GAMES_ICON = 'M7 4h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3zM8.5 8.5h.01M15.5 15.5h.01M12 12h.01M15.5 8.5h.01M8.5 15.5h.01';
+  /** The games its menu offers, one bead each; a new game adds a line. */
+  const GAMES = [
+    { id: 'cards', key: 'games.cards', icon: 'M4.5 5.5h15v10h-8l-4 3.5v-3.5h-3zM8.5 10.5h7', route: 'talk' },
+  ] as const;
+  const DIARY_ICON = 'M6 3.5h10.5a1.5 1.5 0 0 1 1.5 1.5v14.5a1 1 0 0 1-1 1H6zM9 3.5v17M12 8h3.5M12 11h3.5';
+
+  /** Misty's beads: exactly the record kinds the composer offers the profile. */
+  const kindBeads = $derived<MenuBead[]>(
+    menuKinds(dock.kids, false, isGuest(), featureOn('sex'), featureOn('partner'), featureOn('diary')).map((kind) => ({
+      id: kind,
+      label: t(`quick.kind.${kind}` as MessageKey),
+      icon: kind === 'diary' ? DIARY_ICON : KIND_ICON[kind],
+      run: () => (kind === 'body' ? openRoute('body') : openComposerOn(kind)),
+    })),
+  );
+  const gameBeads = $derived<MenuBead[]>(GAMES.map((g) => ({ id: g.id, label: t(g.key), icon: g.icon, run: () => openRoute(g.route) })));
 
   /**
    * The screen Misty lives on: the layout width and the small viewport
@@ -150,11 +174,23 @@
     currentStage()?.release();
   }
 
-  /** A tap on Misty builds her quick menu on home; in the composer she only watches. */
-  function click(): void {
+  /** A tap on Misty (his record kinds) or the games bead builds its bead menu, or closes it; in the composer Misty only watches. */
+  function toggleQuick(which: 'kinds' | 'games'): void {
     if (composer.open) return;
     closeMenu();
-    dock.quick = !dock.quick;
+    dock.quick = dock.quick === which ? null : which;
+  }
+
+  // A closed or covered bead menu leaves home its room back.
+  $effect(() => {
+    if (!dock.quick || composer.open) dock.menuTop = null;
+  });
+
+  /** Closing gives the focus back to the toggle that opened the menu. */
+  function closeQuick(refocus: boolean): void {
+    const which = dock.quick;
+    dock.quick = null;
+    if (refocus) document.querySelector<HTMLElement>(which === 'games' ? '[data-bead="games"]' : '.dock .drop')?.focus();
   }
 
   /** The menu bead lives in the page header; the drawer is poured from its centre. */
@@ -267,8 +303,23 @@
 {#if !composer.open}<div class="band" class:away={dock.open} data-frame="foot" aria-hidden="true" style:top="{bandTop}px"></div>{/if}
 
 <div class="dock">
-  <!-- The row and Misty make way while the menu is open; the slot right of help stays empty. -->
+  <!-- The row and Misty make way while the menu is open; the slot right of help holds the games bead. -->
   {#if !composer.open}
+    {#if !isGuest()}
+      <div class="corner" class:away={dock.open} style:left="{beads.menu.x - BEAD / 2}px" style:top="{beads.menu.y - BEAD / 2}px">
+        <GlassBead
+          label={t('games.label')}
+          data-rim=""
+          data-bead="games"
+          data-menu-toggle=""
+          pressed={dock.quick === 'games'}
+          aria-expanded={dock.quick === 'games'}
+          onclick={() => toggleQuick('games')}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d={GAMES_ICON} /></svg>
+        </GlassBead>
+      </div>
+    {/if}
     {#each BEADS as b (b.id)}
       <div class="corner" class:away={dock.open} style:left="{beads[b.id].x - BEAD / 2}px" style:top="{beads[b.id].y - BEAD / 2}px">
         <GlassBead
@@ -300,7 +351,9 @@
     onpointerleave={up}
     onpointerup={up}
     onpointercancel={up}
-    onclick={click}
+    data-menu-toggle=""
+    aria-expanded={dock.quick === 'kinds'}
+    onclick={() => toggleQuick('kinds')}
   >
     <MistySurface />
     {#if dock.kids}
@@ -337,13 +390,15 @@
 </div>
 
 {#if dock.quick && !composer.open}
-  <MistyMenu
-    above={vh - (dockPoint(vw, vh, radius, safe).y - radius) + 12}
-    onclose={(refocus) => {
-      dock.quick = false;
-      if (refocus) document.querySelector<HTMLElement>('.dock .drop')?.focus();
-    }}
-  />
+  {#key dock.quick}
+    <MistyMenu
+      beads={dock.quick === 'games' ? gameBeads : kindBeads}
+      label={t(dock.quick === 'games' ? 'games.label' : 'quick.label')}
+      testid={dock.quick === 'games' ? 'games-menu' : 'misty-menu'}
+      above={vh - (dockPoint(vw, vh, radius, safe).y - radius) + 12}
+      onclose={closeQuick}
+    />
+  {/key}
 {/if}
 
 {#if finder.mode && onHome}<FinderSheet above={vh - (dockPoint(vw, vh, radius, safe).y - radius) + 12} />{/if}

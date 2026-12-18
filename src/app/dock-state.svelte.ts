@@ -31,14 +31,16 @@ const openedBefore = (): boolean => {
 /** State of the drop as navigation; the active profile decides face and mood (see profile-state). */
 export const dock = $state<{
   open: boolean;
-  /** Misty's quick menu of record kinds is built up. */
-  quick: boolean;
+  /** The bead menu built up above Misty's row: his record kinds, or the games of the games bead. */
+  quick: 'kinds' | 'games' | null;
+  /** The top edge of the open bead menu in viewport px; home makes room above it. */
+  menuTop: number | null;
   /** Kid mode of the active profile: the drop gets a face. */
   kids: boolean;
   mood: Mood | null;
   /** The drop was opened in this browser session; until then it pulses gently. */
   opened: boolean;
-}>({ open: false, quick: false, kids: false, mood: null, opened: openedBefore() });
+}>({ open: false, quick: null, menuTop: null, kids: false, mood: null, opened: openedBefore() });
 
 export function markOpened(): void {
   if (dock.opened) return;

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import { getDb, listCompass } from '../data/db';
   import { compassDue, valuesMissing } from '../domain/compass';
   import { listEntries } from '../data/entries';
@@ -96,6 +96,31 @@
     }
   }
 
+  /**
+   * Room for the bead menu over Misty's row: the home content moves up and shrinks so
+   * the menu sits under it, or fades out when the screen has no room for both.
+   */
+  const SHRINK = 0.7;
+  const GAP = 16;
+  let stack: HTMLElement | undefined = $state();
+  let shift: HTMLElement | undefined = $state();
+  let room = $state<{ lift: number; scale: number } | 'away' | null>(null);
+
+  $effect(() => {
+    const menuTop = dock.menuTop;
+    untrack(() => {
+      if (menuTop === null || !stack || !shift) return void (room = null);
+      // Measure the content as laid out, without the room already made.
+      const now = room && room !== 'away' ? room : { lift: 0, scale: 1 };
+      const r = shift.getBoundingClientRect();
+      const top = r.top - now.lift;
+      const height = r.height / now.scale;
+      const floor = stack.getBoundingClientRect().top;
+      const highest = menuTop - GAP - SHRINK * height;
+      room = highest < floor ? 'away' : { lift: Math.min(0, highest - top), scale: SHRINK };
+    });
+  });
+
   const checkSoft = (): void => {
     void checkParked();
     void checkCompass();
@@ -113,7 +138,14 @@
 </script>
 
 {#if today.length}<p class="sr-only">{t('home.today')} {today.join(', ')}</p>{/if}
-<div class="stack">
+<div class="stack" bind:this={stack}>
+<div
+  class="shift"
+  class:away={room === 'away'}
+  inert={room === 'away'}
+  bind:this={shift}
+  style:transform={room && room !== 'away' ? `translateY(${room.lift}px) scale(${room.scale})` : undefined}
+>
 {#if !isGuest() && roster.profiles.length > 1}
   <div class="who-row" data-testid="home-who">
     <button type="button" class="chip" data-testid="home-who-me" onclick={() => (switcher.open = true)}>
@@ -154,6 +186,7 @@
   <p class="hint" data-testid="home-desired">{t(`desired.toward.${session.profile.desired}`)}</p>
 {/if}
 </div>
+</div>
 {#if logFor}<KidLog child={logFor} onclose={() => ((logFor = null), load())} />{/if}
 {#if readFor}<WhatNow concepts={[readFor]} aboutChild onclose={() => (readFor = null)} />{/if}
 
@@ -166,6 +199,25 @@
     align-items: center;
     justify-content: center;
     width: 100%;
+  }
+  /* The stack's content as one piece, which makes room for the bead menu over Misty's row. */
+  .shift {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    transform-origin: 50% 0;
+    transition:
+      transform 360ms var(--ease-spring),
+      opacity var(--dur-base) var(--ease-out);
+  }
+  .shift.away {
+    opacity: 0;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .shift {
+      transition: opacity var(--dur-base) var(--ease-out);
+    }
   }
   .basic-room {
     width: 100%;

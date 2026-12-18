@@ -73,7 +73,7 @@ corner on desktop and drifted away from the owner's original idea; logging was o
   (to 1.45 times, every 3.2 s, fading); nothing is drawn under or inside him.
 - Light, always visible access to **help** (`?`), the **filter** and the **search** of
   feelings: glass beads in one row with Misty, two left of him (search, filter), one
-  right (help), on every route but the lab; the slot right of help is kept for the Games bead. The row spreads with the width: the clear
+  right (help), on every route but the lab; the slot right of help holds the Games bead (dice; not for a guest), which builds the same bead menu as Misty with one bead per game - today only Komunikačné karty (en "Conversation cards", `#/talk`). The row spreads with the width: the clear
   room between neighbours (14 px at 390 px) grows linearly to 1.8 times at 900 px and
   wider. From another
   route search and filter go home with their sheet open. Search and filter never open the composer and never cover
@@ -147,18 +147,23 @@ moves the sheen a little instead.
 
 Owner (2026-12-18): "pri kliku na misty sa "odsunie" asi by len mal "vybudovať ponuku"
 rýchlych možností nad ním ktorá pokryje všetky potrebné zápisy". A tap on Misty (or the
-`N` key) no longer moves him: he stays in his row, wobbles, and a menu of glass pills
-grows out of him upwards, one pill per record the profile may write, in this order:
-Pocit (`mind`, opens `#/new` with the feeling picker), Telo (`#/body`), Ľudia
-(`people`), Deň (`day`), Denník (diary), Partner (`partner`, when offered), Intímne
+`N` key) no longer moves him: he stays in his row, wobbles, and a bead menu buds out of
+him upwards, one bead per record the profile may write, in this order: Pocity (`mind`,
+opens `#/new` with the feeling picker), Telesný prejav (`#/body`), Ľudia (`people`),
+Môj deň (`day`), Zápis do denníka (diary), Partner (`partner`, when offered), Intímne
 (`intimate`, when offered) - exactly the kinds the composer offers the profile; a child
-gets Pocit and Telo. The pills stack in one centred column right above the bead row
-(each 48 px tall, the one-glass pill, 8 px apart), rising from Misty with a short
-liquid stagger (opacity only with reduced motion). A tap on a pill opens that record;
-a tap on Misty again, Escape, a tap outside or the back key closes the menu. Misty is
-not a pour button (owner, 2026-12-18): a feeling is added only by tapping the marked
-one. Why: Misty sliding away on every tap felt like he left; a menu above
-him shows every kind of record at once, where the thumb already is.
+gets Pocity and Telesný prejav. Owner (2026-12-18): "chcem aby všetko fungovalo na
+guličkových ponukách" - no pill column and never a scrollbar. Each bead is a round glass
+bead the size of a home feeling with its icon, the short label under it, in centred
+rows of four right above the bead row, budding out of Misty with a ~40 ms stagger
+(opacity only with reduced motion); arrow keys move between beads. When the screen has
+room for both, the home content moves up and shrinks to 0.7 so the menu sits under it;
+otherwise (and on every other route) the view fades out and the menu takes its place.
+A tap on a bead opens that record; a tap on Misty again, Escape, a tap outside or the
+back key closes the menu and the home content comes back. Misty is not a pour button
+(owner, 2026-12-18): a feeling is added only by tapping the marked one. Why: Misty
+sliding away on every tap felt like he left; a menu above him shows every kind of
+record at once, where the thumb already is.
 
 ## The talk position and the composer
 
