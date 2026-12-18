@@ -26,16 +26,16 @@
     </script>
     <!-- The first paint before the app runs: the theme's background and the name. -->
     <style>
-      html,
-      body {
+      :where(html, body) {
         margin: 0;
         height: 100%;
         background: #f7f0e2;
         color: oklch(0.24 0.03 270);
         font-family: system-ui, sans-serif;
       }
-      [data-theme='dark'],
-      [data-theme='dark'] body {
+      /* No specificity: theme.css's roles take over once the app's styles load. */
+      :where([data-theme='dark']),
+      :where([data-theme='dark']) body {
         background: #17182f;
         color: oklch(0.96 0.01 280);
       }

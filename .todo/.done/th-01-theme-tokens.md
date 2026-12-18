@@ -79,3 +79,27 @@ sonnet subagent answers in text: light = light surfaces with dark text ("default
 ... tmavé texty"), dark selectable and readable, dock beads and emotion drops unchanged in
 shape and behaviour. `## Done` lists any owner sentence above left out (the background is
 th-02, the switches th-03), with the reason.
+
+## Done - 2026-12-18
+
+Shipped: every colour in the components is a role token defined for four themes (light
+standard by default, light high, dark, dark high); `theme-state.svelte.ts` stores the setting
+and the contrast per device, follows the system in Auto, writes `data-theme`/`data-contrast`,
+`color-scheme` and `theme-color`; the inline script plus the `ft-look` mirror stop a flash of
+the wrong theme. Measured all four themes at 390 (`contrast.md`, Themes - th-01); light texts
+on glass all pass. Finish: the boot style in `index.html` now uses `:where()`, because its
+`[data-theme=dark] body` colour outranked `--text` (dark high body text stayed at 0.96).
+Screenshots in `.playwright-mcp/th-01/` (32, both sizes, four themes, home, settings,
+journal, filter sheet); the sonnet review saw light surfaces with dark text, dark surfaces
+readable, high visibly stronger, beads and drops unchanged in shape. Most home shots carry
+the open filter sheet over from the shot before (the finder stays open on home). The review
+also flagged the dock band at 1440 as a milky strip with hard edges; th-01 did not change it.
+
+Verified: `npm run check`, `npm test` (764), `npm run e2e` 163 of 164; the mobile
+`private-records` fail is the known baseline (BACKLOG P2).
+
+Owner sentences left out: the light/auto/dark and standard/high switches in Settings (th-03);
+"light background, lighter than today" (th-02, the WebGL liquid; the header logo's white wave
+handed to it). Dark and high contrast tuning against their own background: th-04, th-05.
+Tests skipped for plan 17: none beyond the plan (the resolution table is unit tested; no e2e
+for the theme switch until th-03 adds its UI).

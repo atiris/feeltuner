@@ -44,6 +44,10 @@ Touches: `src/gfx/backdrop.ts`, `src/gfx/shaders/backdrop.frag.glsl`, `src/gfx/s
       the liquid reach the targets (themes.md), keeping the sunny look. Append
       `## Themes - th-02` to `contrast.md` with counts per theme and the open fails
       (input of th-05).
+- [ ] The header bead's logo wave (`PageHeader.svelte`, literal `#fff` and `#ffde89` strokes
+      on the clear 0.09 bead) was already faint on light glass in th-01's screenshots: on the
+      lighter liquid keep it visible (e.g. a thin `--icon` outline under the white stroke),
+      never recolour the logo itself.
 
 ## Finish
 `npm test`, `npm run e2e`, normal commit. Playwright MCP at 390x844, then 1440x900, in all
