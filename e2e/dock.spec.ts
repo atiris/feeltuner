@@ -45,9 +45,14 @@ test('Misty stays centred during pointer movement and the menu opens the grouped
   await drawer.getByRole('link', { name: 'Settings', exact: true }).click();
   await expect(page).toHaveURL(/#\/settings$/);
 
-  // A tap on Misty opens the composer; Escape closes it.
+  // A tap on Misty builds the quick menu without moving him; a pill opens the composer; Escape closes it.
   await page.emulateMedia({ reducedMotion: 'reduce' });
+  const before = await misty.boundingBox();
   await misty.click();
+  const quick = page.getByTestId('misty-menu');
+  await expect(quick.getByRole('button')).toContainText(['Feelings', 'Body', 'People', 'Day']);
+  expect(await misty.boundingBox()).toEqual(before);
+  await quick.getByRole('button', { name: 'Feelings' }).click();
   await expect(page.getByRole('dialog', { name: 'New entry' })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog', { name: 'New entry' })).toHaveCount(0);

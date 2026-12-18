@@ -54,6 +54,7 @@ const FEELING_PATH: Readonly<Record<string, string[]>> = {
 export async function pourFeeling(page: Page, concept: keyof typeof FEELING_PATH & string): Promise<Locator> {
   await page.goto('/#/');
   await page.getByRole('button', { name: 'Misty' }).click();
+  await page.getByTestId('misty-menu').getByRole('button', { name: 'Feelings' }).click();
   const dialog = page.getByRole('dialog', { name: 'New entry' });
   for (const drop of FEELING_PATH[concept]!) await dialog.locator(`[data-drop="${drop}"]`).click();
   await page.getByRole('button', { name: 'Pour into Misty' }).click();

@@ -3015,6 +3015,8 @@
   "bodymap.count": "označené: {n}",
   "group.add": "+ Ďalší pocit",
   "group.remove": "Odobrať {name}",
+  "quick.label": "Rýchly zápis",
+  "quick.close": "Zavrieť rýchly zápis",
   "bodymap.after": "Cítiš to niekde v tele?",
   "bodymap.after.for": "Kde to {name} cíti v tele?",
   "bodymap.done": "Hotovo",

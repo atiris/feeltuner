@@ -8,6 +8,7 @@ test('the composer search narrows the drops by filter and by questions', async (
 
   await page.goto('/');
   await page.getByRole('button', { name: 'Misty' }).click();
+  await page.getByTestId('misty-menu').getByRole('button', { name: 'Feelings' }).click();
   const dialog = page.getByRole('dialog', { name: 'New entry' });
   await expect(dialog.locator('[data-role="choice"][data-drop^="section:"]')).toHaveCount(1);
 

@@ -12,6 +12,7 @@ import {
   chooseSource,
   type ComposerContext,
   type DropRef,
+  type MenuKind,
   type Poured,
   type RecordKind,
   type SourceId,
@@ -56,6 +57,8 @@ export const composer = $state<{
   poured: Poured[];
   /** The entry is saved and its optional steps show: Misty is back home. */
   after: boolean;
+  /** The diary sheet was asked for (the quick menu); the composer opens it and clears this. */
+  askDiary: boolean;
   /** Where it comes from, where I am, body and note, chosen with the context drops. */
   context: ComposerContext;
   /** The overlay that is open over the picker. */
@@ -84,6 +87,7 @@ export const composer = $state<{
   intensity: INTENSITY_DEFAULT,
   poured: [],
   after: false,
+  askDiary: false,
   context: emptyContext(),
   panel: null,
   search: 'questions',
@@ -207,6 +211,13 @@ export function placeNeed(r: PhraseRef): void {
 
 /** Opens the composer over the current view; the view's pools are veiled until it closes. */
 export const openComposer = (): void => open(false);
+
+/** Opens the composer on a record kind (or its diary sheet), as a pill of Misty's quick menu does. */
+export function openComposerOn(kind: MenuKind): void {
+  open(false, kind === 'diary' || kind === 'mind' ? '' : kind);
+  if (kind === 'diary') composer.askDiary = true;
+  else composer.kind = kind;
+}
 
 /** Opens the composer straight in its search panel, on the questions or the filter. */
 export function openSearch(mode: SearchMode): void {

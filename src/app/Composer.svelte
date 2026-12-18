@@ -79,6 +79,10 @@
   const diaryOn = $derived(diaryOffered());
   const geo = $derived(composerGeometry());
   let diaryOpen = $state(false);
+  $effect(() => {
+    if (composer.askDiary && diaryOn) diaryOpen = true;
+    composer.askDiary = false;
+  });
 
   /** A stored page closes the composer like any saved record; an empty one returns to it. */
   function diaryClosed(stored: boolean): void {

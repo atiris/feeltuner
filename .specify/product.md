@@ -25,7 +25,7 @@ diary; where the items below differ, it wins until plans 53-57 rewrite them.
 
 1. **The Drop** - a small, round, refractive water droplet (like real rain on glass,
    no gravity sag), lightly tinted by the current mood, resting horizontally centred at
-   the bottom above the safe area. Tap opens the composer (3.); dragging never changes
+   the bottom above the safe area. Tap builds the quick menu (3.); dragging never changes
    his place, released he springs back (there is no left/right placement). Why: one
    centred place keeps the screen balanced and reachable with either thumb. Home above
    him is for logging a feeling at once (`home-and-records.md`, Home); **my city** (the
@@ -63,7 +63,8 @@ diary; where the items below differ, it wins until plans 53-57 rewrite them.
    live. The found feeling is marked in the composer, ready to pour. Two poured
    feelings that form a known "crossroad" show its own meaning when confirmed in the sandbox.
 3. **Composer** - the one way to log, on one screen over the faded view: a tap on Misty
-   glides him, full size, to the talk position (centred, a little below the middle)
+   builds his quick menu of record kinds (he stays in his row), a pill opens the composer
+   and Misty glides, full size, to the talk position (centred, a little below the middle)
    and he says each step in a speech bubble above him ("What do you feel?", the marked
    feeling's short meaning, "Pour it into me?", saved). Above the bubble the feeling
    picker lays the drops out in rows, with the quick mixer and the search bead on top.

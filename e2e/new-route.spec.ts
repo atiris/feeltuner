@@ -7,6 +7,7 @@ test('the composer is the route #/new: Misty and N open it, back returns to wher
 
   await page.goto('/#/');
   await page.getByRole('button', { name: 'Misty' }).click();
+  await page.getByTestId('misty-menu').getByRole('button', { name: 'Feelings' }).click();
   await expect(page).toHaveURL(/#\/new$/);
   await expect(page.getByRole('heading', { level: 1 })).toContainText('New entry');
   await page.goBack();

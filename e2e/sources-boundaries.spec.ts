@@ -4,6 +4,7 @@ test('a day is tagged with signed energy sources and they are saved', async ({ p
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/#/');
   await page.getByRole('button', { name: 'Misty' }).click();
+  await page.getByTestId('misty-menu').getByRole('button', { name: 'Feelings' }).click();
   const dialog = page.getByRole('dialog', { name: 'New entry' });
   await dialog.locator('[data-kind="day"]').click();
   const record = dialog.locator('[data-role="day-record"]');
@@ -23,6 +24,7 @@ test('a day is tagged with signed energy sources and they are saved', async ({ p
 
   // Reopening the day brings the tags back.
   await page.getByRole('button', { name: 'Misty' }).click();
+  await page.getByTestId('misty-menu').getByRole('button', { name: 'Feelings' }).click();
   await dialog.locator('[data-kind="day"]').click();
   await expect(dialog.locator('[data-source="nature"]')).toHaveAttribute('data-sign', '+');
   await expect(dialog.locator('[data-source="screens"]')).toHaveAttribute('data-sign', '-');

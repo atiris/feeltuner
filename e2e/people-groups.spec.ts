@@ -4,6 +4,7 @@ test('add a colleague under work, log a people record about them, see it in the 
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/#/');
   await page.getByRole('button', { name: 'Misty' }).click();
+  await page.getByTestId('misty-menu').getByRole('button', { name: 'Feelings' }).click();
   const dialog = page.getByRole('dialog', { name: 'New entry' });
   await dialog.locator('[data-kind="people"]').click();
   const record = dialog.locator('[data-role="people-record"]');

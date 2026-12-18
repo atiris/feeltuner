@@ -20,6 +20,7 @@ test('partner and intimate records are saved sealed, locked away by the auto-loc
 
   await page.goto('/#/');
   await page.getByRole('button', { name: 'Misty' }).click();
+  await page.getByTestId('misty-menu').getByRole('button', { name: 'Feelings' }).click();
   const dialog = page.getByRole('dialog', { name: 'New entry' });
 
   await dialog.locator('[data-kind="partner"]').click();
@@ -31,6 +32,7 @@ test('partner and intimate records are saved sealed, locked away by the auto-loc
   await expect(dialog).toHaveCount(0);
 
   await page.getByRole('button', { name: 'Misty' }).click();
+  await page.getByTestId('misty-menu').getByRole('button', { name: 'Feelings' }).click();
   await dialog.locator('[data-kind="intimate"]').click();
   const intimate = dialog.locator('[data-role="intimate-record"]');
   await intimate.locator('[data-activity="touch"]').click();

@@ -40,6 +40,7 @@ test('the environment chips of a day are saved and come back', async ({ page }) 
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/#/');
   await page.getByRole('button', { name: 'Misty' }).click();
+  await page.getByTestId('misty-menu').getByRole('button', { name: 'Feelings' }).click();
   const dialog = page.getByRole('dialog', { name: 'New entry' });
   await dialog.locator('[data-kind="day"]').click();
   const record = dialog.locator('[data-role="day-record"]');
@@ -51,6 +52,7 @@ test('the environment chips of a day are saved and come back', async ({ page }) 
   await expect(dialog).toHaveCount(0);
 
   await page.getByRole('button', { name: 'Misty' }).click();
+  await page.getByTestId('misty-menu').getByRole('button', { name: 'Feelings' }).click();
   await dialog.locator('[data-kind="day"]').click();
   await expect(dialog.locator('[data-env="outside"]')).toHaveAttribute('aria-pressed', 'true');
   await expect(dialog.locator('[data-env="screens"]')).toHaveAttribute('aria-pressed', 'false');

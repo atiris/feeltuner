@@ -3015,6 +3015,8 @@
   "bodymap.count": "{n} marked",
   "group.add": "+ Another feeling",
   "group.remove": "Remove {name}",
+  "quick.label": "Quick record",
+  "quick.close": "Close the quick menu",
   "bodymap.after": "Do you feel it somewhere in the body?",
   "bodymap.after.for": "Does {name} feel it somewhere in the body?",
   "bodymap.done": "Done",

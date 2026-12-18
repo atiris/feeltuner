@@ -12,13 +12,14 @@
   import type { Entry } from '../domain/entry';
   import { BEAD, beadPoints, dockPoint, eyeOffset, mouthPath, rubberBand, type Insets } from './dock-math';
   import { stepSpring, type SpringState } from '../gfx/spring';
-  import { composer, composerGeometry, composing, finder, openComposer, pourMarked, toggleFinder } from './composer-state.svelte';
+  import { composer, composerGeometry, composing, finder, pourMarked, toggleFinder } from './composer-state.svelte';
   import { pourable } from '../domain/composer';
   import { chooserOf, conceptOfFocus } from './concept-hint.svelte';
   import ConceptCard from './ConceptCard.svelte';
   import GlassBead from './GlassBead.svelte';
   import MenuDrop from './MenuDrop.svelte';
   import MenuDrawer from './MenuDrawer.svelte';
+  import MistyMenu from './MistyMenu.svelte';
   import BoundaryNow from './BoundaryNow.svelte';
   import FinderSheet from './FinderSheet.svelte';
   import { boundaryUi } from './boundary-state.svelte';
@@ -154,14 +155,14 @@
     currentStage()?.release();
   }
 
-  /** A tap pours the feeling marked on home or in the composer, else opens the composer. */
+  /** A tap pours the feeling marked on home or in the composer, else builds Misty's quick menu. */
   function click(): void {
     if (!composer.open && dock.pour) {
       dock.pour();
       navigator.vibrate?.(10);
     } else if (!composer.open) {
       closeMenu();
-      openComposer();
+      dock.quick = !dock.quick;
     } else if (pourMarked()) navigator.vibrate?.(10);
   }
 
@@ -341,6 +342,16 @@
     />
   {/if}
 </div>
+
+{#if dock.quick && !composer.open}
+  <MistyMenu
+    above={vh - (dockPoint(vw, vh, radius, safe).y - radius) + 12}
+    onclose={(refocus) => {
+      dock.quick = false;
+      if (refocus) document.querySelector<HTMLElement>('.dock .drop')?.focus();
+    }}
+  />
+{/if}
 
 {#if finder.mode && onHome}<FinderSheet above={vh - (dockPoint(vw, vh, radius, safe).y - radius) + 12} />{/if}
 

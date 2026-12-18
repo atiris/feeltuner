@@ -56,6 +56,7 @@ test('a diary page is sealed, survives a lock, is found by a word, and takes on-
 
   await page.goto('/#/');
   await page.getByRole('button', { name: 'Misty' }).click();
+  await page.getByTestId('misty-menu').getByRole('button', { name: 'Feelings' }).click();
   await page.getByRole('dialog', { name: 'New entry' }).locator('[data-kind="diary"]').click();
   const sheet = page.getByRole('dialog', { name: 'Diary', exact: true });
   const text = sheet.locator('[data-role="diary-text"]');
@@ -94,6 +95,7 @@ test('a diary page is sealed, survives a lock, is found by a word, and takes on-
 test('without on-device speech recognition the diary shows no mic, only the keyboard hint', async ({ page }) => {
   await page.goto('/#/');
   await page.getByRole('button', { name: 'Misty' }).click();
+  await page.getByTestId('misty-menu').getByRole('button', { name: 'Feelings' }).click();
   await page.getByRole('dialog', { name: 'New entry' }).locator('[data-kind="diary"]').click();
   const sheet = page.getByRole('dialog', { name: 'Diary', exact: true });
   await expect(sheet.locator('[data-role="diary-keyboard"]')).toBeVisible();

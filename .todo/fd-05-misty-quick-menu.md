@@ -16,25 +16,27 @@ Touches: `src/app/Dock.svelte`, new `src/app/MistyMenu.svelte`, `src/app/compose
 `e2e/dock.spec.ts`, `e2e/new-route.spec.ts`
 
 ### Step 1 - The menu
-- [ ] Inventory decided: the menu lists exactly the record kinds the composer offers the
+- [x] Inventory decided: the menu lists exactly the record kinds the composer offers the
       profile, in the spec order Pocit, Telo, Ľudia, Deň, Denník, Partner, Intímne;
       Telo opens `#/body`, the rest `#/new` with that kind chosen; a child gets Pocit
       and Telo; the sandbox and guest follow `offeredKinds`. One pure function
       `menuKinds(...)` in `composer.ts` with a unit test per audience.
-- [ ] `MistyMenu.svelte`: one centred column of one-glass pills (48 px, 8 px apart,
+- [x] `MistyMenu.svelte`: one centred column of one-glass pills (48 px, 8 px apart,
       icon + label, the label from `composer.kind.*`) right above the bead row, the
       lowest nearest Misty; it grows upward from Misty with a ~40 ms stagger per pill
       (opacity only with reduced motion / still tier). Focus moves to the first pill,
       arrow keys move, Escape / a tap outside / Misty again / back closes and returns
       focus to Misty. It never covers the bead row; on a short screen the column
       scrolls inside its own frame.
-- [ ] `Dock`: a tap (or `N`) on Misty opens the menu when nothing is marked; with a marked
+- [x] `Dock`: a tap (or `N`) on Misty opens the menu when nothing is marked; with a marked
       feeling it pours (fd-03). Misty stays in his row (wobble only) while the menu is
       open; the composer itself keeps its talk position. Remove the old open-composer-on-
       tap path and anything only it used.
-- [ ] `product.md` 3.: the sentence about the tap opening the composer -> the quick menu.
-- [ ] Checks: `npm run check`, `npx vitest run src/domain/composer.test.ts`, `git diff --check`,
+- [x] `product.md` 3.: the sentence about the tap opening the composer -> the quick menu.
+- [x] Checks: `npm run check`, `npx vitest run src/domain/composer.test.ts`, `git diff --check`,
       `npx playwright test e2e/dock.spec.ts e2e/new-route.spec.ts`.
+
+Progress: step 1 done. Menu pills sit in one column above Misty's row; the mind pill opens plain #/new; diary via composer.askDiary; existing e2e that opened the composer by a Misty tap now pick the Feelings pill. The N key still opens the composer through the drawer (no new menu shortcut).
 
 ### Step 2 - Verify against the owner's words
 - [ ] Playwright MCP (skill `machine-rules`), sk, light standard, 390x844 then 1440x900,

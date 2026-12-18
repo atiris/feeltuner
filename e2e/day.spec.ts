@@ -5,6 +5,7 @@ test('rating today twice keeps one day record, shown in the journal and Patterns
   const rate = async (digits: Record<string, number>): Promise<void> => {
     await page.goto('/#/');
     await page.getByRole('button', { name: 'Misty' }).click();
+    await page.getByTestId('misty-menu').getByRole('button', { name: 'Feelings' }).click();
     const dialog = page.getByRole('dialog', { name: 'New entry' });
     await dialog.locator('[data-kind="day"]').click();
     const record = dialog.locator('[data-role="day-record"]');
@@ -31,6 +32,7 @@ test('the day scale shows one area at a time and setting a value moves nothing',
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/#/');
   await page.getByRole('button', { name: 'Misty' }).click();
+  await page.getByTestId('misty-menu').getByRole('button', { name: 'Feelings' }).click();
   const dialog = page.getByRole('dialog', { name: 'New entry' });
   await dialog.locator('[data-kind="day"]').click();
   const record = dialog.locator('[data-role="day-record"]');

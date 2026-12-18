@@ -103,6 +103,7 @@ test('one private partner record is shared on purpose and arrives as needs only'
 
   await a.goto('/#/');
   await a.getByRole('button', { name: 'Misty' }).click();
+  await a.getByTestId('misty-menu').getByRole('button', { name: 'Feelings' }).click();
   const dialog = a.getByRole('dialog', { name: 'New entry' });
   await dialog.locator('[data-kind="partner"]').click();
   await dialog.locator('[data-role="partner-record"] [data-need="romance"]').click();

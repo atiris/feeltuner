@@ -31,6 +31,8 @@ const openedBefore = (): boolean => {
 /** State of the drop as navigation; the active profile decides face and mood (see profile-state). */
 export const dock = $state<{
   open: boolean;
+  /** Misty's quick menu of record kinds is built up. */
+  quick: boolean;
   /** Kid mode of the active profile: the drop gets a face. */
   kids: boolean;
   mood: Mood | null;
@@ -38,7 +40,7 @@ export const dock = $state<{
   opened: boolean;
   /** Pours the feeling marked on home; a tap on Misty runs it while one is marked. */
   pour: (() => void) | null;
-}>({ open: false, kids: false, mood: null, opened: openedBefore(), pour: null });
+}>({ open: false, quick: false, kids: false, mood: null, opened: openedBefore(), pour: null });
 
 export function markOpened(): void {
   if (dock.opened) return;

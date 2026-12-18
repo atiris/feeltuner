@@ -6,6 +6,7 @@ const day = (d: number): Date => new Date(2026, 2, d, 10, 0);
 async function logNature(page: Page): Promise<void> {
   await page.goto('/#/');
   await page.getByRole('button', { name: 'Misty' }).click();
+  await page.getByTestId('misty-menu').getByRole('button', { name: 'Feelings' }).click();
   const dialog = page.getByRole('dialog', { name: 'New entry' });
   await dialog.locator('[data-kind="day"]').click();
   const record = dialog.locator('[data-role="day-record"]');

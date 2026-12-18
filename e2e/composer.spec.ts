@@ -9,6 +9,7 @@ test('the composer unfolds a family, pours a feeling into Misty and saves the en
   await page.goto('/');
   const misty = page.getByRole('button', { name: 'Misty' });
   await misty.click();
+  await page.getByTestId('misty-menu').getByRole('button', { name: 'Feelings' }).click();
   const dialog = page.getByRole('dialog', { name: 'New entry' });
   await expect(dialog).toBeVisible();
   const confirm = dialog.locator('[data-role="confirm"]');
