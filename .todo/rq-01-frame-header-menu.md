@@ -1,6 +1,6 @@
-# rq-01 - Header menu button, footer games, menu drawer pour, header/footer colour
+# rq-01 - Header menu button, menu drawer pour, header/footer colour
 
-Owner IDs (ledger `.todo/intake-requests-20261218.md`): C01 C03 C08 C09 C16 C25 C38 C40.
+Owner IDs (ledger `.todo/intake-requests-20261218.md`): C01 C03 C08 C16 C25 C38 C40.
 Owner (2026-12-18): "Tlačidlo menu sa postaví hore vpravo ... logo a back bude vždy vľavo a menu
 tlačidlo vždy vpravo, ak je šírka príliš široká tak na okrajoch strednej časti vhodnej šírky, ak
 je úzke, tak názov na dva riadky vhodne zalomený a jemne menší." "Namiesto tlačidla menu vo
@@ -20,9 +20,8 @@ Spec: `.specify/home-and-records.md` (frame, dock, menu), `liquid-interaction.md
       the edges of the same centred content column the pages use (max width from the frame),
       not the viewport edges. Under ~420 px the title may wrap to two lines, balanced
       (`text-wrap: balance`), one step smaller; never ellipsis.
-- [ ] `Dock.svelte`: the menu bead leaves the footer; its slot becomes Games (opens the
-      existing `QuestionGame` route/sheet; a simple game-ish icon in the bead style). Kids get
-      the bead only if the game is offered to kids today; otherwise the slot stays empty.
+- [ ] `Dock.svelte`: the menu bead leaves the footer; its slot stays empty until
+      rq-05-misty-bead-menu.md puts the Games bead there (no temporary target).
 - [ ] Open drawer: Misty and the whole bottom row are hidden (fade/slide out with the
       drawer's motion, back on close); focus/Escape behaviour unchanged.
 - [ ] Drawer opening = a pour: the panel spreads from the menu bead (top right) like liquid
@@ -41,6 +40,6 @@ Spec: `.specify/home-and-records.md` (frame, dock, menu), `liquid-interaction.md
 ## Finish
 Playwright MCP, sk, 390x844 then 1440x900, light and dark: header row on home, settings and
 a long title page; drawer pour open/close; Misty and footer hidden while open; profile bead
-and colour bead targets; games bead opens the game. Update the e2e that used the footer menu
-bead. `npm test`, `npm run e2e`, commit. `## Done` lists C01 C03 C08 C09 C16 C25 C38 C40 as
+and colour bead targets; the footer slot is empty. Update the e2e that used the footer menu
+bead. `npm test`, `npm run e2e`, commit. `## Done` lists C01 C03 C08 C16 C25 C38 C40 as
 done or left out with the reason.

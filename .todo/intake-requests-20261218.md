@@ -95,7 +95,7 @@ Partner, Intívne a podobne... podľa toho čo je povolené. Telesné prejavy z 
 - [ ] C06 Reminder hint text replaced by the owner's sentence - rq-02
 - [ ] C07 Reminder on: no divider above "Čas"; hint "Približný čas notifikácie" - rq-02
 - [ ] C08 Menu button in the header row right, back/logo left; wide: edges of the centre column; narrow: title on two lines, slightly smaller - rq-01
-- [ ] C09 Footer: Games where the menu button was - rq-01
+- [ ] C09 Footer: Games where the menu button was; it opens a bead menu, first (only) bead Komunikačné karty - rq-05
 - [ ] C10 Emotion idle motion: random start per drop, duration +/-30 % - rq-04
 - [ ] C11 A feeling is added only by tapping an already marked one; Misty tap + small plus removed - rq-04
 - [ ] C12 ZOZADU / SPREDU right above the figures' heads - rq-06
