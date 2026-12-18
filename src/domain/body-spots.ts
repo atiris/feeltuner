@@ -76,5 +76,9 @@ export const isSpot = (v: unknown): v is string => typeof v === 'string' && spot
 /** The coarse region of a `spot` value: that of its first spot. */
 export const spotRegion = (spot: string): BodyRegion | undefined => SPOTS.get(spotsOf(spot)[0] ?? '');
 
+/** The spots a mark without a spot lights: all of its region's, the heart's lying on the chest; none for the whole body. */
+export const regionSpots = (region: BodyRegion): string[] =>
+  [...SPOTS].filter(([, r]) => r === (region === 'heart' ? 'chest' : region)).map(([id]) => id);
+
 /** The view a spot lies on. */
 export const spotView = (id: string): BodyView => (id.startsWith('back.') ? 'back' : 'front');

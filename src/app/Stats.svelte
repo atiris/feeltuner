@@ -14,8 +14,7 @@
   import type { PartnerEntry } from '../domain/partner';
   import { sourceLabel } from './source-label';
   import { FAMILY_IDS, model, scenarioTitleKey, type FamilyId } from '../domain/model';
-  import BodyFigure from './BodyFigure.svelte';
-  import { sideOf, type Side } from './body-figure';
+  import BodyMarker, { type FigureMark } from './BodyMarker.svelte';
   import { dock } from './dock-state.svelte';
   import { areaStats, conceptTagTable, familyShares, intensityTrend, topConcepts, type Bucket } from '../domain/stats';
   import { personAverages } from '../domain/people';
@@ -94,7 +93,6 @@
   const HEAT_DAYS: Record<Bucket, number> = { week: 28, month: 180 };
   /** "all" or one family whose marks the body figure shows. */
   let bodyFamily = $state<'all' | FamilyId>('all');
-  const NEUTRAL_HUE = 250;
   const heat = $derived.by(() => {
     const now = Date.now();
     const from = now - HEAT_DAYS[bucket] * 86_400_000;
@@ -106,12 +104,11 @@
       for (const [r, n] of byFamily.get(f)!) counts.set(r, (counts.get(r) ?? 0) + n);
     }
     const max = Math.max(1, ...counts.values());
-    const fills = Object.fromEntries([...counts].map(([r, n]) => [r, n / max]));
-    const back = [...counts.keys()].some((r) => sideOf(dock.kids, r) === 'back');
-    const sides: Side[] = back ? ['front', 'back'] : ['front'];
-    const hue = chosen === 'all' ? NEUTRAL_HUE : model.families.find((f) => f.id === chosen)!.color.h;
+    // All families glow in the figure's own light, one family in its hue.
+    const hue = chosen === 'all' ? null : model.families.find((f) => f.id === chosen)!.color.h;
+    const marks: FigureMark[] = [...counts].map(([region, n]) => ({ region, hue, amount: n / max }));
     const places = bodyTop(entries, from, now, model, chosen === 'all' ? undefined : chosen);
-    return { families, chosen, fills, sides, hue, places, any: counts.size > 0 };
+    return { families, chosen, marks, places, any: counts.size > 0 };
   });
   const noticed = $derived(insights(entries, Date.now(), model));
   /** "Nature + went with Harbor on 6 of 8 days": a count, never a cause. */
@@ -410,10 +407,8 @@
             <button type="button" class="chip" aria-pressed={heat.chosen === f} onclick={() => (bodyFamily = f)}>{msg(`family.${f}.name`)}</button>
           {/each}
         </div>
-        <span class="figures big">
-          {#each heat.sides as side (side)}
-            <BodyFigure {side} fills={heat.fills} hue={heat.hue} height={230} kid={dock.kids} />
-          {/each}
+        <span class="figure" data-testid="stats-body-figure">
+          <BodyMarker readonly marks={heat.marks} />
         </span>
         <ol class="places">
           {#each heat.places as p (p.region)}
@@ -521,9 +516,10 @@
     flex-wrap: wrap;
     gap: 0.4rem;
   }
-  .figures.big {
-    justify-content: center;
-    margin: 0.7rem 0;
+  .figure {
+    display: block;
+    max-width: 16rem;
+    margin: 0.7rem auto;
   }
   .places {
     margin: 0;
@@ -570,10 +566,6 @@
   }
   .dim {
     color: var(--text-dim);
-  }
-  .figures {
-    display: flex;
-    gap: 0.3rem;
   }
   svg {
     width: 100%;

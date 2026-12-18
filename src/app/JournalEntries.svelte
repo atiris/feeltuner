@@ -4,8 +4,7 @@
   import { listEvents, listRecords, saveEvent, setEntryDeleted, setEventDeleted, updateEntry } from '../data/entries';
   import { AREAS, type AreaId } from '../domain/area';
   import { cutText, diaryTitle, moodOf, type DiaryEntry, type Entry, type KeyEvent } from '../domain/entry';
-  import BodyFigure from './BodyFigure.svelte';
-  import { markFills, sideFor } from './body-figure';
+  import BodyMarker, { figureMarks } from './BodyMarker.svelte';
   import { filterDiary, filterEntries, groupByDay, type JournalFilter } from '../domain/journal';
   import { listDiary } from '../data/private-store';
   import DiaryRecord from './kinds/DiaryRecord.svelte';
@@ -306,7 +305,7 @@ import { conceptLabel } from './concept-label';
   </span>
   {#if e.body.length}
     <span class="body" role="img" aria-label={bodyLabel(e)}>
-      <BodyFigure side={sideFor(dock.kids, e.body.map((m) => m.region))} fills={markFills(e.body)} hue={0} height={44} kid={dock.kids} />
+      <BodyMarker readonly marks={figureMarks(e.body)} />
     </span>
   {/if}
 {/snippet}
@@ -419,13 +418,7 @@ import { conceptLabel } from './concept-label';
                   </span>
                   {#if e.body.length}
                     <span class="body" role="img" aria-label={bodyLabel(e)} data-testid="journal-body">
-                      <BodyFigure
-                        side={sideFor(dock.kids, e.body.map((m) => m.region))}
-                        fills={markFills(e.body)}
-                        hue={moodOf(e.feelings)?.hue ?? 0}
-                        height={44}
-                        kid={dock.kids}
-                      />
+                      <BodyMarker readonly marks={figureMarks(e.body, moodOf(e.feelings)?.hue ?? null)} />
                     </span>
                   {/if}
                 </button>
@@ -660,6 +653,7 @@ import { conceptLabel } from './concept-label';
   }
   .body {
     flex: none;
+    width: 52px;
   }
   .title {
     font-size: var(--fs-row);

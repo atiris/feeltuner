@@ -1,13 +1,16 @@
 import type { BodyView } from '../domain/body-spots';
 
-/** The body page figure: two figures side by side (back left, front right), drawn in this space. */
-export const PAGE_VIEW_W = 684;
-export const PAGE_VIEW_H = 730;
+/**
+ * The double figure of the owner's prototype (`ideas/body-marker/index.html`): the person
+ * seen from behind (left, right hand raised) and from the front (right), in this space.
+ */
+export const VIEW_W = 684;
+export const VIEW_H = 730;
 /** Where each figure's vertical axis sits. */
 export const FIGURE_X: Readonly<Record<BodyView, number>> = { back: 189, front: 495 };
 
-/** One continuous contour of the right half, from the top centre down to the sole; mirrored for the left. */
-export const OUTLINE_HALF = `M0 10 C29 10 42 30 39 61
+/** One continuous contour of the positive-x half, from the top centre down to the crotch; mirrored for the other half. */
+const HALF = `M0 10 C29 10 42 30 39 61
 Q47 56 42 74 Q40 82 36 81
 Q33 95 23 104 L24 118
 C30 128 53 131 71 137
@@ -35,50 +38,70 @@ Q17 527 12 507
 C8 480 12 469 7 432
 Q2 397 0 364`;
 
+/** The same half with the arm raised and the hand open: the person's right side seen from behind. */
+const RAISED = HALF.replace(
+  /C94[^]*?68 191/,
+  `C94 143 100 175 116 194
+C113 167 119 133 118 115
+C117 108 112 104 109 98 L102 85
+C100 80 105 78 108 82 L114 90
+Q117 93 116 84 L113 56
+C112.5 50 120 49 120.5 55 L123 80
+Q124 84 124.5 80 L124 46
+C124 40 132 40 132 46 L132 79
+Q132.7 83 133.5 79 L135 52
+C135.5 46 143 47 142.5 53 L141.5 83
+Q142 86 143 83 L145 66
+C145.5 61 152 62 151.5 68 L149 92
+C148 104 141 110 140 117
+C139 149 157 203 145 225
+Q135 240 115 230 Q92 210 68 191`,
+);
 
-const SHIRT: Record<BodyView, string> = {
-  front: 'M-120 190 L-68 204 L-72 307 Q0 321 72 307 L68 204 L120 190 V115 H36 Q0 168 -36 115 H-120Z',
-  back: 'M-120 190 L-68 204 L-72 307 Q0 321 72 307 L68 204 L120 190 V115 H36 Q0 136 -36 115 H-120Z',
+/** A figure's two halves, open (for the outline stroke); the clip path closes them. `k` is the x scale. */
+export const OUTLINE: Readonly<Record<BodyView, readonly { k: 1 | -1; d: string }[]>> = {
+  back: [
+    { k: 1, d: RAISED },
+    { k: -1, d: HALF },
+  ],
+  front: [
+    { k: 1, d: HALF },
+    { k: -1, d: HALF },
+  ],
 };
-const HAIR: Record<BodyView, string> = {
-  front: 'M-44 66 L-32 73 Q-34 51 -26 39 Q-9 44 14 29 Q30 40 33 65 L44 56 V0 H-44Z',
-  back: 'M-44 58 L-37 62 Q-36 90 -24 105 L-21 101 Q-16 108 -6 109 L-9 105 Q1 110 15 106 L12 109 Q33 105 37 63 L44 58 V0 H-44Z',
-};
-const HAIR_LINES: Record<BodyView, string> = {
-  front: 'M-26 31 Q-7 33 10 21',
-  back: 'M-30 47 Q-29 28 -12 23 M-22 43 Q-18 33 -10 30 M24 71 Q19 81 10 84',
-};
-const FACE = 'M-28 62 Q-20 58 -10 62 M10 62 Q20 58 28 62 M-25 68 Q-19 72 -13 68 M13 68 Q19 72 25 68 M0 69 L-3 80 H4 M-8 90 Q0 94 8 90 M-23 103 Q0 120 23 103';
 
 export interface FigureArt {
   shirt: string;
   hair: string;
   hairLines: string;
-  /** Seams and folds drawn over the clothes. */
+  /** Collar, hem, sleeves and shoes. */
   seams: string;
-  /** Soft lines (leg folds). */
+  /** Soft lines (chest and leg folds). */
   folds: string;
   face: string;
-  /** Knees (front) or the spine and knee backs (back). */
+  /** Knees (front) or the knee backs and the spine (back). */
   extra: string;
 }
 
+const FOLDS = 'M-33 124 Q-62 153 -68 191 M33 124 Q62 153 68 191 M-63 315 Q-80 377 -54 481 T-41 643 M63 315 Q80 377 54 481 T41 643';
+
 export const ART: Readonly<Record<BodyView, FigureArt>> = {
   front: {
-    shirt: SHIRT.front,
-    hair: HAIR.front,
-    hairLines: HAIR_LINES.front,
+    shirt: 'M-120 190 L-68 204 L-72 307 Q0 321 72 307 L68 204 L120 190 V115 H36 Q0 168 -36 115 H-120Z',
+    hair: 'M-44 66 L-32 73 Q-34 51 -26 39 Q-9 44 14 29 Q30 40 33 65 L44 56 V0 H-44Z',
+    hairLines: 'M-26 31 Q-7 33 10 21',
     seams: 'M-36 115 Q0 168 36 115 M-72 301 Q0 315 72 301 M-108 181 L-65 194 M108 181 L65 194 M-65 645 H-10 M10 645 H65 M-70 708 H70',
-    folds: 'M-33 124 Q-62 153 -68 191 M33 124 Q62 153 68 191 M-63 315 Q-80 377 -54 481 T-41 643 M63 315 Q80 377 54 481 T41 643',
-    face: FACE,
+    folds: FOLDS,
+    face: 'M-28 62 Q-20 58 -10 62 M10 62 Q20 58 28 62 M-25 68 Q-19 72 -13 68 M13 68 Q19 72 25 68 M0 69 L-3 80 H4 M-8 90 Q0 94 8 90 M-23 103 Q0 120 23 103',
     extra: 'M-51 494 Q-35 513 -19 494 M51 494 Q35 513 19 494',
   },
   back: {
-    shirt: SHIRT.back,
-    hair: HAIR.back,
-    hairLines: HAIR_LINES.back,
+    // The raised arm's sleeve runs up along it.
+    shirt: 'M-120 190 L-68 204 L-72 307 Q0 321 72 307 L68 216 L89 216 L112 168 V115 H36 Q0 136 -36 115 H-120Z',
+    hair: 'M-44 58 L-37 62 Q-36 90 -24 105 L-21 101 Q-16 108 -6 109 L-9 105 Q1 110 15 106 L12 109 Q33 105 37 63 L44 58 V0 H-44Z',
+    hairLines: 'M-30 47 Q-29 28 -12 23 M-22 43 Q-18 33 -10 30 M24 71 Q19 81 10 84',
     seams: 'M-36 115 Q0 136 36 115 M-72 301 Q0 315 72 301 M-108 181 L-65 194 M112 151 L82 207 M-65 645 H-10 M10 645 H65 M-70 708 H70',
-    folds: 'M-33 124 Q-62 153 -68 191 M33 124 Q62 153 68 191 M-63 315 Q-80 377 -54 481 T-41 643 M63 315 Q80 377 54 481 T41 643',
+    folds: FOLDS,
     face: '',
     extra: 'M-16 502 Q-32 492 -53 503 M16 502 Q32 492 53 503 M0 148 V168',
   },
@@ -92,14 +115,9 @@ export interface SpotShape {
   /** The spot id, `<view>.<part>` or `<view>.<left|right>-<part>`. */
   id: string;
   view: BodyView;
-  /** The id part without the side. */
-  part: string;
-  side?: 'left' | 'right';
-  /** Path in the figure's space, mirrored with `flip` when it is the side at negative x. */
+  /** Path in the figure's space (region boundaries reach past the silhouette, which clips them); mirrored by `flip`. */
   d: string;
   flip: 1 | -1;
-  /** Bounding size, to scale the neighbour band. */
-  size: number;
 }
 
 const HEAD_FRONT: Record<string, string> = {
@@ -123,6 +141,14 @@ const ARM: Record<string, string> = {
   forearm: 'M91 267 L136 254 L164 321 L131 334',
   hand: 'M131 334 L164 321 L190 334 V390 H130',
 };
+/** The raised right arm seen from behind: the elbow out to the side, the hand up by the head. */
+const RAISED_ARM: Record<string, string> = {
+  shoulder: 'M40 129 L48 110 H115 L83 202 L68 191 Q48 166 40 129',
+  'upper-arm': 'M115 110 L83 202 L97 225 L116 194 L108 175',
+  elbow: 'M116 194 L108 175 L160 180 V244 H97 V225',
+  forearm: 'M108 175 L160 180 L160 119 L108 114',
+  hand: 'M108 114 L160 119 V0 H95 V114',
+};
 const LEG = (front: boolean): Record<string, string> => ({
   [front ? 'hip' : 'buttock']: 'M0 310 Q34 310 68 303 L85 303 V367 Q44 383 0 364',
   thigh: 'M0 364 Q44 383 85 367 V473 Q34 485 0 473',
@@ -132,25 +158,17 @@ const LEG = (front: boolean): Record<string, string> => ({
   foot: 'M0 678 H70 V725 H0',
 });
 
-/** Rough size of a path from its numbers: the bounding box's geometric mean side. */
-function sizeOf(d: string): number {
-  const nums = (d.match(/-?\d+(\.\d+)?/g) ?? []).map(Number);
-  const xs = nums.filter((_, i) => i % 2 === 0);
-  const ys = nums.filter((_, i) => i % 2 === 1);
-  return Math.sqrt((Math.max(...xs) - Math.min(...xs)) * (Math.max(...ys) - Math.min(...ys)));
-}
-
 function shapesOf(view: BodyView): SpotShape[] {
   const front = view === 'front';
   const out: SpotShape[] = [];
   const centre = (part: string, d: string): void => {
-    out.push({ id: `${view}.${part}`, view, part, d, flip: 1, size: sizeOf(d) });
+    out.push({ id: `${view}.${part}`, view, d, flip: 1 });
   };
-  const paired = (part: string, d: string): void => {
+  const paired = (part: string, d: string, raised?: string): void => {
     for (const flip of [1, -1] as const) {
       // Facing the front figure, the positive-x side is the person's left; seen from behind it is their right.
       const side = (flip === 1) === front ? 'left' : 'right';
-      out.push({ id: `${view}.${side}-${part}`, view, part, side, d, flip, size: sizeOf(d) });
+      out.push({ id: `${view}.${side}-${part}`, view, d: side === 'right' && raised ? raised : d, flip });
     }
   };
   for (const [part, d] of Object.entries(front ? HEAD_FRONT : HEAD_BACK)) centre(part, d);
@@ -163,11 +181,12 @@ function shapesOf(view: BodyView): SpotShape[] {
     centre('upper-back', CHEST);
     centre('lower-back', LOWER_BACK);
   }
-  for (const [part, d] of Object.entries(ARM)) paired(part, d);
+  for (const [part, d] of Object.entries(ARM)) paired(part, d, front ? undefined : RAISED_ARM[part]);
   for (const [part, d] of Object.entries(LEG(front))) paired(part, d);
   return out;
 }
 
+/** Each view's places in drawing order: a later one lies on top and takes the pointer. */
 export const SPOT_SHAPES: Readonly<Record<BodyView, readonly SpotShape[]>> = {
   front: shapesOf('front'),
   back: shapesOf('back'),
@@ -177,4 +196,3 @@ export const SPOT_SHAPES: Readonly<Record<BodyView, readonly SpotShape[]>> = {
 export const SHAPE_BY_ID: ReadonlyMap<string, SpotShape> = new Map(
   [...SPOT_SHAPES.front, ...SPOT_SHAPES.back].map((s) => [s.id, s]),
 );
-

@@ -19,32 +19,41 @@ Touches: new `src/app/BodyMarker.svelte`, `src/app/body-spots-geometry.ts` (+ te
 `src/domain/body-spots.ts`, `src/app/BodyPage.svelte`, `src/app/JournalEntries.svelte`,
 `src/app/Stats.svelte`, delete `src/app/BodyPageFigure.svelte`
 
-### Step 1 - Port the figure [opus]
-- [ ] Open the prototype in the Playwright MCP (skill `machine-rules`; `file:///D:/personalspace/feeltuner/ideas/body-marker/index.html`)
+### Step 1 - Port the figure [opus] - done
+Decisions: `BodyMarker` takes `FigureMark {spot | region, hue, amount}`; `figureMarks(marks, hue)`
+(module export) gives a mark its feeling's hue, else the record's first feeling (journal), else
+the figure's light. `regionSpots` (domain) lights a region-only mark; heart on the chest, `whole`
+the figure's halo. Border bands come from `getBBox()` at runtime as in the prototype (the old
+number parser misread H/V). A thin silhouette outline in `--icon` was added so the pale figure
+reads on the light liquid. Journal and stats show the double figure also for kids (spec: "children
+included"); Stats' all-families heat glows in the figure light, one family in its hue. Screenshots
+(proto, app light/dark, m/d: rest, hover, hover-hand, hover-border, picked) are in
+`.playwright-mcp/ow-11/` from `shots.js`; border hover lit 2 places in all runs.
+- [x] Open the prototype in the Playwright MCP (skill `machine-rules`; `file:///D:/personalspace/feeltuner/ideas/body-marker/index.html`)
       at 390x844 and 1440x900, hover and click regions; screenshots to `.playwright-mcp/ow-11/proto-*.png`.
-- [ ] `BodyMarker.svelte`: the prototype's SVG 1:1 in shapes - both figures (back left
+- [x] `BodyMarker.svelte`: the prototype's SVG 1:1 in shapes - both figures (back left
       "ZOZADU" with the person's raised right hand via the `raised` outline, front right
       "SPREDU"), clothing, hair, face, detail strokes, clip paths, the skin/top/pants/hair
       gradients and the `#edge` filter. Regions: port the prototype's region paths into
       `body-spots-geometry.ts` (the raised arm's five regions replace the back right arm);
       keep today's spot ids from `domain/body-spots.ts` (map the prototype's names; add
       ids only if a region has none). Ids unique per instance (`$props.id()`).
-- [ ] Behaviour as the prototype: hover (fine pointer) shows the `.preview` edge glow of
+- [x] Behaviour as the prototype: hover (fine pointer) shows the `.preview` edge glow of
       the region, or of two when the pointer is in the border band (the `neighbor` rays);
       a tap picks one region or two on a border; picked regions glow (`.glow`) with the
       reveal circle (none with reduced motion); keyboard Enter/Space on a focused region.
       A marked region with feelings glows in its first feeling's hue, otherwise the
       prototype's light. Left out: double-tap group, the Celé telo/Späť/Vymazať buttons
       (the app has a whole-body mark and a marks list) - name them in `## Done`.
-- [ ] Themes (`.specify/themes.md`): the figure's skin, clothing and hair gradients are
+- [x] Themes (`.specify/themes.md`): the figure's skin, clothing and hair gradients are
       the prototype's own colours in every theme; outlines, detail strokes, the hover
       `.preview` and picked `.glow` use the theme role tokens (`--icon`, `--text`,
       `--focus`) so the figure and its highlights read on the light and the dark liquid.
-- [ ] Props: `marks`, `active`, `onpick(spot)`, `readonly` (no hover/tap, for journal and
+- [x] Props: `marks`, `active`, `onpick(spot)`, `readonly` (no hover/tap, for journal and
       stats; a region-only mark lights all spots of its region). `BodyPage`,
       `JournalEntries`, `Stats` use it; delete `BodyPageFigure.svelte`. `BodyMap`/old
       `BodyFigure` stay until ow-14.
-- [ ] Checks: `npm run check`, `npx vitest run src/app src/domain`, `git diff --check`,
+- [x] Checks: `npm run check`, `npx vitest run src/app src/domain`, `git diff --check`,
       `npx playwright test e2e/body.spec.ts e2e/journal.spec.ts`.
 
 ### Step 2 - Verify against the owner's words

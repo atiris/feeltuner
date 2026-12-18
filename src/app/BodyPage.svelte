@@ -4,7 +4,7 @@
   import { bodyLogged, emptyBodyLog } from '../domain/composer';
   import { NOTE_MAX, SLEEP_HOURS_MAX } from '../domain/entry';
   import { conceptColor, model } from '../domain/model';
-  import BodyPageFigure from './BodyPageFigure.svelte';
+  import BodyMarker, { figureMarks } from './BodyMarker.svelte';
   import ChipGroup from './ChipGroup.svelte';
   import ChoicePanel from './ChoicePanel.svelte';
   import GlassBead from './GlassBead.svelte';
@@ -47,11 +47,6 @@
     const c = model.concepts.find((k) => k.id === conceptId);
     return c ? conceptColor(model, c).h : null;
   };
-  const figureMarks = $derived(
-    log.marks.flatMap((m) =>
-      m.spot ? [{ spot: m.spot, hue: m.conceptId ? hueOf(m.conceptId) : null, ...(m.intensity ? { strength: m.intensity } : {}) }] : [],
-    ),
-  );
 
   const sensations: readonly BodySensation[] = $derived(dock.kids ? KID_SENSATIONS : BODY_SENSATIONS);
   const options = $derived<ChoiceOption[]>([
@@ -119,13 +114,7 @@
       <span>{t('bodypage.figure.back')}</span>
       <span>{t('bodypage.figure.front')}</span>
     </div>
-    <BodyPageFigure
-      marks={figureMarks}
-      active={panel ? editing : undefined}
-      whole={!!markAt(WHOLE)}
-      label={idName}
-      onpick={pick}
-    />
+    <BodyMarker marks={figureMarks(log.marks)} active={panel ? editing : undefined} label={idName} onpick={pick} />
   </section>
 
   <div class="rest">
