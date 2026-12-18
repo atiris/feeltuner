@@ -16,11 +16,11 @@ Spec: `emotion-model.md` (filter dimensions), `home-and-records.md` (finder). Fi
 data in `src/domain/` / `src/content/`.
 
 ### Step 1 - One finder [opus]
-- [ ] One sheet: icon toggle rows on top, the text input under them, results (drops) below.
+- [x] One sheet: icon toggle rows on top, the text input under them, results (drops) below.
       The separate filter screen and its entry go; the dock's search and filter beads both
       open this sheet (filter bead with the toggles focused). Typing and toggles combine
       (AND across groups, OR inside a group).
-- [ ] Groups, separated by a dot, each toggle an inline SVG icon in the bead style with an
+- [x] Groups, separated by a dot, each toggle an inline SVG icon in the bead style with an
       accessible name: tone - pleasant face, unpleasant face (ambiguous feelings match both);
       arousal - calm (leaf), tense (siren); focus - me (inward spiral), someone (voice waves
       outward), situation (compass); time - past (back arrow), present (centre dot), future
@@ -28,13 +28,32 @@ data in `src/domain/` / `src/content/`.
       each to the existing concept dimensions; a dimension missing in the model is added
       to the concept data for every feeling (emotion-model.md first, then data, unit test
       that every feeling has it).
-- [ ] Under the input: "Filter: pokojné · o mne · sám" listing the active toggles in group
+- [x] Under the input: "Filter: pokojné · o mne · sám" listing the active toggles in group
       order (native EN), hidden when none.
-- [ ] "Ak mám strach o iných?" stops being its own entry: those fears get "with someone"
+- [x] "Ak mám strach o iných?" stops being its own entry: those fears get "with someone"
       (and "someone") so the filter finds them; drop the old entry and its keys.
-- [ ] While here: prefix matching ("smut" finds Smútok) - backlog line "Finder search misses
+- [x] While here: prefix matching ("smut" finds Smútok) - backlog line "Finder search misses
       word prefixes", remove it.
-- [ ] Checks: `npm run check`, finder/domain vitest, `git diff --check`.
+- [x] Checks: `npm run check`, finder/domain vitest, `git diff --check`.
+
+Progress (2026-12-18, step 1 done):
+- One `[data-finder]` sheet: 12 icon toggles (`filter-icons.ts`, small GlassBeads) in 5 dot-
+  separated groups, the search pill under them, the "Filter: ..." line with a clear chip under
+  that. `finder.mode` stays as the bead that is pressed and gets the focus; the other bead
+  moves the focus and keeps the choice. The drops stay above the docked sheet (spec layout),
+  not below it.
+- Drops: nothing chosen = the 12 everyday drops; toggles only = every fitting feeling
+  (`filterConcepts` order) instead of fading the 12, otherwise "s niekým" could never reach
+  the fear for others; words = word matching limited to the fitting set (`PhraseOptions.only`,
+  also for the AI candidates), needs hidden while a toggle is on.
+- Tone lost "ambiguous" everywhere (composer and Design too); ambiguous feelings fit both faces.
+- Every dimension already existed in the concept tags; no model dimension was added. Unit
+  test: every feeling answers every group except energy (middle arousal is neither).
+- No "Ak mám strach o iných?" entry existed in code: added the fine concept `worry_for`
+  ("Strach o blízkych" / "Worried for someone", under worry, focus other, social close)
+  with texts and advice; "S inými" renamed "S niekým" (en "With someone").
+- Prefix match: a typed stem of 3+ letters that starts an item word scores as near.
+- Count line and `finder.count` dropped (the filter line replaces it).
 
 ## Finish
 Playwright MCP sk 390x844 then 1440x900, light + dark: type + toggles combine, filter line

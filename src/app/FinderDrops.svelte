@@ -12,19 +12,25 @@
   import { finderWords } from './phrase-search.svelte';
 
   /**
-   * What the finder docked below acts on, right on home: the filter fades the feelings that do
-   * not fit, the search shows the feelings found. A tap marks the feeling on the home drill, a second tap pours it.
+   * What the finder docked below acts on, right on home: without words or toggles the twelve
+   * everyday feelings, with toggles the feelings that fit them (the finest first, the general
+   * ones nearest the thumb), with words the feelings and needs found among those. A tap marks
+   * the feeling on the home drill, a second tap pours it.
    */
   const SIZE = 64;
   const audience = $derived(dock.kids ? 'kid' : 'adult');
-  const shown = $derived(finderIds(audience));
-  const fitting = $derived(new Set(filterConcepts(finder.filter, audience).map((c) => c.id)));
-  const fits = (id: string): boolean => !finder.filter.length || fitting.has(id);
+  const typed = $derived(finderWords.phrase.trim() !== '');
+
+  const feelings = $derived(
+    typed
+      ? finderWords.refs.filter((r) => r.kind === 'concept').map((r) => r.id)
+      : finder.filter.length
+        ? filterConcepts(finder.filter, audience).map((c) => c.id)
+        : finderIds(audience),
+  );
+  const needs = $derived(typed ? finderWords.refs.filter((r) => r.kind !== 'concept') : []);
 
   const pick = (id: string): void => drillFound(pathTo(id, audience));
-
-  const feelings = $derived(finderWords.refs.filter((r) => r.kind === 'concept'));
-  const needs = $derived(finderWords.refs.filter((r) => r.kind !== 'concept'));
   const familyOf = (id: string): string =>
     t(`family.${model.concepts.find((c) => c.id === id)?.family}.name` as MessageKey);
   const needLabel = (r: PhraseRef): string => t((r.kind === 'need' ? `need.${r.id}` : `relneed.${r.id}`) as MessageKey);
@@ -35,52 +41,31 @@
   }
 </script>
 
-{#if finder.mode === 'filter'}
-  <ul class="grid" data-testid="finder-drops" aria-label={t('home.bead.filter')}>
-    {#each shown as id (id)}
-      <li class:off={!fits(id)}>
-        <button
-          type="button"
-          data-finder-drop={id}
-          data-fits={fits(id)}
-          disabled={!fits(id)}
-          onclick={() => pick(id)}
-        >
-          <DropDot concepts={[id]} size={SIZE} rim />
-          <span class="name">{conceptLabel(id)}</span>
-        </button>
-      </li>
-    {/each}
-  </ul>
-{:else if finder.mode === 'search'}
-  <div class="found" data-testid="finder-found" aria-live="polite">
-    {#if finderWords.phrase.trim() && !finderWords.refs.length}
-      <p class="hint">{t('composer.search.phrase.none')}</p>
-    {:else if !finderWords.phrase.trim()}
-      <p class="hint">{t('composer.search.phrase.hint')}</p>
-    {/if}
-    {#if feelings.length}
-      <ul class="grid">
-        {#each feelings as r (r.id)}
-          <li>
-            <button type="button" data-finder-drop={r.id} onclick={() => pick(r.id)}>
-              <DropDot concepts={[r.id]} size={SIZE} rim />
-              <span class="name">{conceptLabel(r.id)}</span>
-              <span class="family">{familyOf(r.id)}</span>
-            </button>
-          </li>
-        {/each}
-      </ul>
-    {/if}
-    {#if needs.length}
-      <div class="needs">
-        {#each needs as r (`${r.kind}.${r.id}`)}
-          <button type="button" class="chip" data-finder-drop="{r.kind}.{r.id}" onclick={() => pickNeed(r)}>{needLabel(r)}</button>
-        {/each}
-      </div>
-    {/if}
-  </div>
-{/if}
+<div class="found" data-testid="finder-found" aria-live="polite">
+  {#if !feelings.length && !needs.length}
+    <p class="hint">{t('composer.search.phrase.none')}</p>
+  {/if}
+  {#if feelings.length}
+    <ul class="grid" aria-label={t('composer.search.phrase.feelings')}>
+      {#each feelings as id (id)}
+        <li>
+          <button type="button" data-finder-drop={id} onclick={() => pick(id)}>
+            <DropDot concepts={[id]} size={SIZE} rim />
+            <span class="name">{conceptLabel(id)}</span>
+            {#if typed || finder.filter.length}<span class="family">{familyOf(id)}</span>{/if}
+          </button>
+        </li>
+      {/each}
+    </ul>
+  {/if}
+  {#if needs.length}
+    <div class="needs">
+      {#each needs as r (`${r.kind}.${r.id}`)}
+        <button type="button" class="chip" data-finder-drop="{r.kind}.{r.id}" onclick={() => pickNeed(r)}>{needLabel(r)}</button>
+      {/each}
+    </div>
+  {/if}
+</div>
 
 <style>
   .grid {
@@ -93,13 +78,6 @@
     width: 100%;
     max-width: 30rem;
     margin-inline: auto;
-  }
-  li {
-    transition: opacity var(--dur-fast) var(--ease-out);
-  }
-  /* A drop that does not fit steps back, live. */
-  li.off {
-    opacity: 0.55;
   }
   button[data-finder-drop]:not(.chip) {
     width: 100%;
@@ -116,9 +94,6 @@
     border: 0;
     border-radius: 1rem;
     cursor: pointer;
-  }
-  button:disabled {
-    cursor: default;
   }
   .name {
     font-size: var(--fs-meta);

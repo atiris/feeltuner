@@ -33,7 +33,6 @@ Search before adding; an entry is worked only when it is named.
 - [P3] Relay backup versions sealed before a password change no longer open - `src/sync/relay-backup.ts` `restoreFromRelay`: the version list offers them and a restore says "not a FeelTuner file"; mark or hide versions whose sealed `salt` differs from the account's `kdfSalt`
 - [P3] Misty's glass body still sits under scrolling content — her body is drawn in the WebGL canvas (z 0); draw it in a pass above .ui (src/gfx/stage.ts) so content never overlays it
 - [P3] Remaining native ranges and digit rows not on Scale - `Compass` digits, `SoundSettings` ranges, `BodyRecord` sleep hours: move to `Scale`/`Slider` look (ds-07 left them)
-- [P3] Finder search misses word prefixes - `finderWords` (home search sheet): "smut" finds nothing while "smutok" finds Smútok; match the start of a word too
 - [P2] Mobile e2e `private-records` fails at baseline - `e2e/private-records.spec.ts:25`: clicking the partner kind in the composer is intercepted by the Misty dock drop at 390x844
 - [P3] Visual pass of journal, stats, city, what-now after design-fix-3 - Playwright MCP at 390x844 and 1440x900 not done; only e2e ran
 - [P3] Body spot choice panel lists "Patrím sem" twice - `#/body` spot `ChoicePanel`: two concepts share the Slovak label; give one its own native name in `src/content/`

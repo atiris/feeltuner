@@ -33,12 +33,20 @@ Target size and additions: `wellbeing.md` (Emotion vocabulary).
 
 **Ambiguous tone** (owner, 2026-12-18): a feeling can be pleasant and unpleasant at once
 or by turns (surprise, nostalgia, ambivalence), whatever its family. Such a concept
-carries an `ambiguous` mark beside its `valence`; the tone filter has three options,
-Príjemné / Nejednoznačné / Nepríjemné (en Pleasant / Ambiguous / Unpleasant), and an
-ambiguous concept fits all three. Why: "prekvapenie môže byť zaradené aj medzi
+carries an `ambiguous` mark beside its `valence`; the tone filter has two options, a
+pleasant and an unpleasant face (Príjemné / Nepríjemné, en Pleasant / Unpleasant), and
+an ambiguous concept fits both (owner, 2026-12-18: "nejednoznačné sa prikláňajú na obe
+strany"). Why: "prekvapenie môže byť zaradené aj medzi
 príjemné pocity aj nepríjemné" - a filter that hides it under one tone hides it from
 half of the people looking for it. There is no "ambiguous" family; `mixed` stays a
 family of hues, and not every ambiguous concept is in it.
+
+**Filter dimensions** (owner, 2026-12-18): every feeling answers each filter group from
+its own data - tone from valence (and `ambiguous`), calm / tense from arousal (the middle
+is neither), about me / someone / the situation from `focus`, past / present / future
+from `time`, alone / with someone from `social`. A fear for another person is its own
+feeling, "Strach o blízkych" (en "Worried for someone"), about someone and with
+someone, so the filter finds it where people look for it ("Ak mám strach o iných?").
 
 Body and need states (tired, hungry, overloaded, need to be heard) are a separate
 small set that can accompany a feeling, so tiredness is not mistaken for sadness.

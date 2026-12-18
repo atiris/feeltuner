@@ -165,13 +165,16 @@ const fresh = () => ({
   intimate: emptyIntimateLog(),
 });
 
-/** The finder docked at the bottom of home: the filter chips or the search field, acting on the drops above. */
+/**
+ * The finder docked at the bottom of home: the filter toggles and the search field on one
+ * sheet, acting on the drops above. `mode` is the bead that opened it and where the focus goes.
+ */
 export const finder = $state<{ mode: 'filter' | 'search' | null; filter: FilterId[] }>({ mode: null, filter: [] });
 
-/** Opens the finder, or closes it when the same one is open; its chips start over. */
+/** Opens the finder on its toggles or its field; the pressed bead closes it, the other bead moves the focus and keeps the choice. */
 export function toggleFinder(mode: 'filter' | 'search'): void {
+  if (finder.mode === null) finder.filter = [];
   finder.mode = finder.mode === mode ? null : mode;
-  finder.filter = [];
 }
 
 /** A feeling found on home waits here as a drill path; the home drill takes it over and marks it. */

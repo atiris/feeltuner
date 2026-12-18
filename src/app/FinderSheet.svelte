@@ -1,18 +1,18 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
-  import { FILTER_GROUPS, filterConcepts, toggleFilter, type FilterId } from '../domain/filter';
+  import { onMount, tick } from 'svelte';
+  import { FILTER_GROUPS, inGroupOrder, toggleFilter, type FilterId } from '../domain/filter';
   import { PHRASE_MAX } from '../domain/phrase-match';
   import { finder } from './composer-state.svelte';
-  import { dock } from './dock-state.svelte';
-  import { t } from './i18n.svelte';
+  import { t, type MessageKey } from './i18n.svelte';
   import { finderWords } from './phrase-search.svelte';
-  import { finderIds } from './finder-ids';
-  import ChipGroup from './ChipGroup.svelte';
+  import { FILTER_ICONS } from './filter-icons';
+  import GlassBead from './GlassBead.svelte';
   import SearchPill from './SearchPill.svelte';
 
   /**
    * The floating sheet docked right above the bead row (design-rules sheet): the filter
-   * chips or the search field. It only narrows the drops above it; nothing else opens.
+   * toggles in dot-separated groups, the search field under them and the chosen filter as
+   * a line. Words and toggles combine; they only narrow the drops above, nothing else opens.
    */
   interface Props {
     /** Distance from the screen bottom to the top of the bead row, CSS px. */
@@ -20,14 +20,12 @@
   }
   let { above }: Props = $props();
 
-  const audience = $derived(dock.kids ? 'kid' : 'adult');
-  const shown = $derived(finderIds(audience));
-  const fitting = $derived(new Set(filterConcepts(finder.filter, audience).map((c) => c.id)));
-  const count = $derived(shown.filter((id) => fitting.has(id)).length);
+  const msg = (key: string): string => t(key as MessageKey);
 
   /** The on-screen keyboard height: the sheet rides above it. */
   let keyboard = $state(0);
   let field: HTMLInputElement | undefined = $state();
+  let toggles: HTMLElement | undefined = $state();
 
   function trackKeyboard(): void {
     const vv = window.visualViewport;
@@ -49,7 +47,6 @@
     };
     addEventListener('keydown', keys);
     addEventListener('pointerdown', outside);
-    if (finder.mode === 'search') field?.focus();
     return () => {
       vv?.removeEventListener('resize', trackKeyboard);
       vv?.removeEventListener('scroll', trackKeyboard);
@@ -59,62 +56,90 @@
     };
   });
 
-  const toggle = (id: FilterId): void => {
+  // The search bead puts the focus into the field, the filter bead onto the first toggle.
+  $effect(() => {
+    const mode = finder.mode;
+    void tick().then(() => {
+      if (mode === 'search') field?.focus();
+      else if (mode === 'filter') toggles?.querySelector<HTMLElement>('[data-filter]')?.focus();
+    });
+  });
+
+  const line = $derived(
+    t('finder.filter').replace(
+      '{list}',
+      inGroupOrder(finder.filter)
+        .map((o) => msg(`composer.filter.${o}`).toLowerCase())
+        .join(' · '),
+    ),
+  );
+
+  function toggle(id: FilterId): void {
     finder.filter = toggleFilter(finder.filter, id);
-  };
+    finderWords.run();
+  }
+
+  function clear(): void {
+    finder.filter = [];
+    finderWords.run();
+  }
 </script>
 
 <div
   class="sheet"
-  class:field={finder.mode === 'search'}
-  data-finder={finder.mode}
+  data-finder
   style:bottom="{Math.max(above, keyboard + 8)}px"
-  style:max-height="min(34dvh, calc(100dvh - {Math.max(above, keyboard + 8)}px - var(--header-h) - var(--safe-top)))"
+  style:max-height="min(46dvh, calc(100dvh - {Math.max(above, keyboard + 8)}px - var(--header-h) - var(--safe-top)))"
   role="group"
-  aria-label={t(finder.mode === 'search' ? 'composer.search.label' : 'home.bead.filter')}
+  aria-label={t('composer.search.label')}
 >
-  {#if finder.mode === 'filter'}
-    <p class="count" aria-live="polite" data-role="finder-count">
-      {finder.filter.length
-        ? t('finder.count').replace('{n}', String(count)).replace('{total}', String(shown.length))
-        : t('composer.filter.hint')}
-      {#if finder.filter.length}
-        <button type="button" class="chip" data-role="finder-clear" onclick={() => (finder.filter = [])}>{t('finder.clear')}</button>
-      {/if}
-    </p>
-    {#each FILTER_GROUPS as g (g.id)}
-      <ChipGroup
-        id={g.id}
-        options={g.options}
-        chosen={finder.filter}
-        ontoggle={toggle}
-        hint={g.id === 'tone' ? 'filter.hint.several' : undefined}
-      />
+  <div class="toggles" bind:this={toggles} role="group" aria-label={t('home.bead.filter')}>
+    {#each FILTER_GROUPS as g, i (g.id)}
+      {#if i}<span class="dot" aria-hidden="true"></span>{/if}
+      <span class="group" role="group" aria-label={msg(`composer.filter.${g.id}`)} data-group={g.id}>
+        {#each g.options as o (o)}
+          <GlassBead
+            small
+            label={msg(`composer.filter.${o}`)}
+            pressed={finder.filter.includes(o)}
+            aria-pressed={finder.filter.includes(o)}
+            data-filter={o}
+            onclick={() => toggle(o)}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d={FILTER_ICONS[o]} /></svg>
+          </GlassBead>
+        {/each}
+      </span>
     {/each}
-  {:else}
-    <SearchPill
-      data-role="phrase"
-      maxlength={PHRASE_MAX}
-      label={t('composer.search.phrase')}
-      bind:el={field}
-      bind:value={finderWords.phrase}
-      oninput={() => finderWords.run()}
-    />
+  </div>
+  <SearchPill
+    data-role="phrase"
+    maxlength={PHRASE_MAX}
+    label={t('composer.search.phrase')}
+    bind:el={field}
+    bind:value={finderWords.phrase}
+    oninput={() => finderWords.run()}
+  />
+  {#if finder.filter.length}
+    <p class="line" aria-live="polite">
+      <span data-role="finder-filter">{line}</span>
+      <button type="button" class="chip" data-role="finder-clear" onclick={clear}>{t('finder.clear')}</button>
+    </p>
   {/if}
 </div>
 
 <style>
   .sheet {
     position: absolute;
-    /* The dock's layer: above the page (`.ui` is its own layer), so the chips take taps. */
+    /* The dock's layer: above the page (`.ui` is its own layer), so the toggles take taps. */
     z-index: 5;
     left: max(var(--safe-left), 0.6rem);
     right: max(var(--safe-right), 0.6rem);
     display: flex;
     flex-direction: column;
-    gap: 1rem;
+    gap: 0.7rem;
     overflow-y: auto;
-    padding: 0.8rem;
+    padding: 0.7rem;
     border: 1px solid var(--sheet-line);
     border-radius: var(--r-sheet);
     background: var(--sheet-fill);
@@ -131,17 +156,27 @@
       margin-inline: auto;
     }
   }
-  /* The search is the manual's search pill alone, no sheet around it. */
-  .sheet.field {
-    display: block;
-    padding: 0;
-    border: 0;
-    background: none;
-    backdrop-filter: none;
-    box-shadow: none;
-    overflow: visible;
+  /* The groups wrap as wholes; a small dot stands between two groups. */
+  .toggles {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0.6rem 0.35rem;
+    padding: 0.2rem 0;
   }
-  .count {
+  .group {
+    display: flex;
+    gap: 0.75rem;
+  }
+  .dot {
+    width: 4px;
+    height: 4px;
+    margin-inline: 0.2rem;
+    border-radius: 50%;
+    background: var(--text-dim);
+  }
+  .line {
     margin: 0;
     display: flex;
     align-items: center;

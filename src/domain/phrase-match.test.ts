@@ -34,6 +34,19 @@ describe('matchPhrase', () => {
     expect(keys(phrase, text)).toContain(id);
   });
 
+  it('finds a word by its start', () => {
+    expect(keys('smut', SK)).toContain('sadness');
+    expect(keys('afr', EN)).toContain('fear');
+  });
+
+  it('finds only the feelings the filter lets through', () => {
+    const only = new Set(['worry_for']);
+    expect(keys('strach', SK, { audience: 'adult', kinds: ['concept'], only })).toEqual(['worry_for']);
+    expect(phraseCandidates(rankPhrase('strach', SK, { audience: 'adult', kinds: ['concept'], only }), { audience: 'adult', kinds: ['concept'], only })).toEqual([
+      { kind: 'concept', id: 'worry_for' },
+    ]);
+  });
+
   it('a partner word puts the relationship need above the general one', () => {
     expect(keys('I want a hug', EN).indexOf('need.touch')).toBeLessThan(keys('I want a hug', EN).indexOf('relneed.touch'));
     const partner = keys('I want a hug from my husband', EN);

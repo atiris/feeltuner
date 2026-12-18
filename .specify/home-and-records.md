@@ -76,15 +76,25 @@ corner on desktop and drifted away from the owner's original idea; logging was o
   right (help), on every route but the lab; the slot right of help holds the Games bead (dice; not for a guest), which builds the same bead menu as Misty with one bead per game - today only Komunikačné karty (en "Conversation cards", `#/talk`). The row spreads with the width: the clear
   room between neighbours (14 px at 390 px) grows linearly to 1.8 times at 900 px and
   wider. From another
-  route search and filter go home with their sheet open. Search and filter never open the composer and never cover
-  the top: each bead toggles (pressed while open) a floating glass sheet docked right
-  above the bead row, and the drops above it react so the feelings stay visible. The
-  filter sheet holds the chips (they combine with AND) and a count line with a clear
-  action; while the filter sheet is open, home shows twelve everyday feelings (nine for a child) and those that do not
-  fit fade and shrink live. The search sheet is one glass pill field that rides above
-  the on-screen keyboard; the feelings it finds appear above as drops with their
-  family name under the label. A tapped matching drop opens the composer with it
-  marked. The sheet closes with its bead, Escape or a tap outside. The composer keeps
+  route search and filter go home with the finder open. Search and filter never open the composer and never cover
+  the top: both beads open one floating glass finder sheet docked right above the bead
+  row (owner, 2026-12-18: "na jednej obrazovke môžem písať a nad tým mám nejaké
+  tlačidlá"); the bead that opened it is pressed and takes the focus (the filter bead
+  onto the toggles, the search bead into the field), the other bead moves the focus and
+  keeps what is chosen. On top sit the filter toggles as icon beads in groups divided by
+  a dot - pleasant and unpleasant face; calm (leaf) and tense (siren); about me (inward
+  spiral), about someone (voice reaching out), about the situation (compass); past (back
+  arrow), present (centre dot), future (forward arrow); alone (a dot) and with someone (a
+  dot in a five-node mesh) - each with its name for screen readers. Under them the search
+  pill; under that, while a toggle is on, the line "Filter: pokojné · o mne · sám" in group
+  order with a clear action. Toggles combine with AND across groups and OR inside one;
+  words and toggles combine too. The drops above show twelve everyday feelings (nine for a
+  child) while nothing is chosen, every fitting feeling (the finest first, the general ones
+  nearest the thumb) with toggles only, and with words the feelings and needs found
+  among the fitting ones, each feeling with its family name under the label; a typed
+  word start is enough ("smut" finds Smútok). The sheet rides above the on-screen
+  keyboard. A tapped drop is marked on home. The sheet closes with its bead, Escape or a
+  tap outside. The composer keeps
   its own search panel (questions and filter). The menu bead is in the page header (Page frame).
 - The children's drops, talk requests and help calls stay on home, compact, above the drops.
 

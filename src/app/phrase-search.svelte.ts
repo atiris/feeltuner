@@ -1,6 +1,7 @@
 import { matchPhrase, type PhraseKind, type PhraseOptions, type PhraseRef } from '../domain/phrase-match';
 import { modelAsk } from './ai-state.svelte';
-import { kindsOffered } from './composer-state.svelte';
+import { filterConcepts } from '../domain/filter';
+import { finder, kindsOffered } from './composer-state.svelte';
 import { dock } from './dock-state.svelte';
 import { t, type MessageKey } from './i18n.svelte';
 
@@ -23,12 +24,22 @@ export class PhraseSearch {
   private timer: ReturnType<typeof setTimeout> | undefined;
   private asking: AbortController | null = null;
 
+  /** The feelings a filter lets through, undefined without one; a filter leaves the needs out. */
+  private readonly only: () => ReadonlySet<string> | undefined;
+
+  constructor(only: () => ReadonlySet<string> | undefined = () => undefined) {
+    this.only = only;
+  }
+
   private options(): PhraseOptions {
+    const audience = dock.kids ? 'kid' : 'adult';
+    const only = this.only();
+    if (only) return { audience, kinds: ['concept'], only };
     const offered = kindsOffered();
     const kinds: PhraseKind[] = ['concept'];
     if (offered.includes('people')) kinds.push('need');
     if (offered.includes('partner')) kinds.push('relneed');
-    return { audience: dock.kids ? 'kid' : 'adult', kinds };
+    return { audience, kinds };
   }
 
   /** Matches the phrase now; with the on-device model on, asks it again once typing pauses. */
@@ -65,5 +76,7 @@ export class PhraseSearch {
   }
 }
 
-/** The finder's own words on home; forgotten when the finder closes. */
-export const finderWords = new PhraseSearch();
+/** The finder's own words on home, narrowed by its filter toggles; forgotten when the finder closes. */
+export const finderWords = new PhraseSearch(() =>
+  finder.filter.length ? new Set(filterConcepts(finder.filter, dock.kids ? 'kid' : 'adult').map((c) => c.id)) : undefined,
+);

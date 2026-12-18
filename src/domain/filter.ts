@@ -1,11 +1,12 @@
 import { model as defaultModel, tierOf, visibleTo, type Audience, type Concept, type Model, type Tier } from './model';
 
 /**
- * The composer's filter (plan 46): plain-word chips over a feeling's valence, arousal and
- * appraisal tags. Chips of one group widen the choice, groups narrow it.
+ * The feeling filter of the home finder and the composer: toggles over a feeling's valence,
+ * arousal and appraisal tags. Toggles of one group widen the choice, groups narrow it; an
+ * ambiguous feeling fits both tones.
  */
 export const FILTER_GROUPS = [
-  { id: 'tone', options: ['pleasant', 'ambiguous', 'unpleasant'] },
+  { id: 'tone', options: ['pleasant', 'unpleasant'] },
   { id: 'energy', options: ['calm', 'tense'] },
   { id: 'focus', options: ['me', 'someone', 'situation'] },
   { id: 'time', options: ['past', 'now', 'future'] },
@@ -17,7 +18,6 @@ export type FilterId = (typeof FILTER_GROUPS)[number]['options'][number];
 
 const TEST: Record<FilterId, (c: Concept) => boolean> = {
   pleasant: (c) => c.valence > 0 || c.ambiguous === true,
-  ambiguous: (c) => c.ambiguous === true,
   unpleasant: (c) => c.valence < 0 || c.ambiguous === true,
   calm: (c) => c.arousal <= 1,
   tense: (c) => c.arousal >= 3,
@@ -36,6 +36,10 @@ const TIER_ORDER: Record<Tier, number> = { fine: 0, middle: 1, basic: 2 };
 /** Adds the chip, or removes it when it is already chosen. */
 export const toggleFilter = (chosen: readonly FilterId[], id: FilterId): FilterId[] =>
   chosen.includes(id) ? chosen.filter((x) => x !== id) : [...chosen, id];
+
+/** The chosen toggles in group order, whatever order they were tapped in. */
+export const inGroupOrder = (chosen: readonly FilterId[]): FilterId[] =>
+  FILTER_GROUPS.flatMap((g) => g.options).filter((o) => chosen.includes(o));
 
 /** The feelings that match every group with a chosen chip, the finest first and the general ones last, nearest the thumb; no chip chosen means no filter (empty). */
 export function filterConcepts(chosen: readonly FilterId[], aud: Audience, m: Model = defaultModel): Concept[] {

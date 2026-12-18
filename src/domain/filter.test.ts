@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { filterConcepts, toggleFilter } from './filter';
-import { tierOf } from './model';
+import { FILTER_GROUPS, filterConcepts, inGroupOrder, toggleFilter } from './filter';
+import { model, tierOf } from './model';
 
 describe('filter', () => {
   it('shows nothing without a chip', () => {
@@ -17,11 +17,29 @@ describe('filter', () => {
     expect(future.every((c) => (c.valence < 0 || c.ambiguous) && c.tags.time === 'future')).toBe(true);
   });
 
-  it('lets an ambiguous feeling fit all three tones', () => {
-    const fits = (id: string) => (['pleasant', 'ambiguous', 'unpleasant'] as const).filter((t) => filterConcepts([t], 'adult').some((c) => c.id === id));
-    expect(fits('surprise')).toEqual(['pleasant', 'ambiguous', 'unpleasant']);
+  it('lets an ambiguous feeling fit both tones', () => {
+    const fits = (id: string) => (['pleasant', 'unpleasant'] as const).filter((t) => filterConcepts([t], 'adult').some((c) => c.id === id));
+    expect(fits('surprise')).toEqual(['pleasant', 'unpleasant']);
     expect(fits('joy')).toEqual(['pleasant']);
     expect(fits('fear')).toEqual(['unpleasant']);
+  });
+
+  it('finds a fear for others with someone', () => {
+    const ids = filterConcepts(['unpleasant', 'someone', 'others'], 'adult').map((c) => c.id);
+    expect(ids).toContain('worry_for');
+    expect(filterConcepts(['alone'], 'adult').map((c) => c.id)).not.toContain('worry_for');
+  });
+
+  it('gives every feeling a value in every filter group', () => {
+    // Energy leaves the middle arousal out on purpose: neither calm nor tense.
+    for (const g of FILTER_GROUPS.filter((x) => x.id !== 'energy')) {
+      const hit = new Set(g.options.flatMap((o) => filterConcepts([o], 'adult').map((c) => c.id)));
+      expect(model.concepts.filter((c) => !hit.has(c.id)).map((c) => c.id), g.id).toEqual([]);
+    }
+  });
+
+  it('lists the chosen toggles in group order', () => {
+    expect(inGroupOrder(['alone', 'calm', 'me'])).toEqual(['calm', 'me', 'alone']);
   });
 
   it('keeps kids to the basic and middle feelings and lists the general ones last', () => {

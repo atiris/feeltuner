@@ -127,12 +127,12 @@ test('the beads in Misty\'s row open search, filter and help', async ({ page }) 
   expect(Math.abs(searchThere.x + searchThere.width / 2 - search)).toBeLessThan(2);
   await page.goto('/');
 
-  // Filter and search open their sheet over the drops; the bead again closes it.
-  for (const [name, mode] of [['Filter feelings', 'filter'], ['Find a feeling', 'search']] as const) {
+  // Filter and search open the one finder sheet over the drops; the bead again closes it.
+  for (const name of ['Filter feelings', 'Find a feeling']) {
     const bead = page.getByRole('button', { name, exact: true });
     await bead.click();
     await expect(bead).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator(`[data-finder="${mode}"]`)).toBeVisible();
+    await expect(page.locator('[data-finder]')).toBeVisible();
     await expect(page.getByRole('dialog', { name: 'New entry' })).toHaveCount(0);
     await bead.click();
     await expect(page.locator('[data-finder]')).toHaveCount(0);

@@ -22,6 +22,8 @@ export interface PhraseOptions {
   audience: Audience;
   /** The kinds the caller can use; a child's composer has feelings only. */
   kinds: readonly PhraseKind[];
+  /** When set, the only feelings the search may find (the finder's filter toggles). */
+  only?: ReadonlySet<string>;
 }
 
 /** Looks a locale key up in the active language; undefined when it has no text. */
@@ -77,6 +79,8 @@ const BEHIND_NEED: Record<Need, readonly string[]> = {
 const SUFFIXES = ['ovia', 'ness', 'ami', 'ach', 'ych', 'ymi', 'ich', 'ova', 'ove', 'emu', 'eho', 'ing', 'ou', 'om', 'ej', 'ia', 'ie', 'ed', 'ly', 'es', 'a', 'e', 'i', 'o', 'u', 'y', 's'];
 /** A shared start this long makes two stems one word ("romantic" and "romance", "romanticky" and "romantika"). */
 const SHARED = 5;
+/** A typed word this long already counts as the start of a longer word. */
+const PREFIX_MIN = 3;
 const PARTNER_BOOST = 1.5;
 /** Without a partner word a general need wins a tie with the same relationship need. */
 const RELNEED_PLAIN = 0.9;
@@ -107,8 +111,9 @@ const shared = (a: string, b: string): number => {
   return i;
 };
 
-/** 1 for the same stem, 0.7 for a long shared start, else 0. */
-const near = (a: string, b: string): number => (a === b ? 1 : shared(a, b) >= SHARED ? NEAR : 0);
+/** 1 for the same stem, 0.7 for a long shared start or a typed word that starts the item's word ("smut" for "smutok"), else 0. */
+const near = (a: string, b: string): number =>
+  a === b ? 1 : shared(a, b) >= SHARED || (a.length >= PREFIX_MIN && b.startsWith(a)) ? NEAR : 0;
 
 interface Item extends PhraseRef {
   /** Label and alias stems. */
@@ -123,14 +128,15 @@ function items(text: TextOf, opts: PhraseOptions, m: Model): Item[] {
     out.push({ kind, id, words: phraseStems(`${read(label)} ${read(aliases)}`), gloss: phraseStems(read(gloss)) });
   };
   if (opts.kinds.includes('concept'))
-    for (const c of usable(m, opts.audience)) add('concept', c.id, `concept.${c.id}.label`, `concept.${c.id}.gloss`, `concept.${c.id}.aliases`);
+    for (const c of usable(m, opts)) add('concept', c.id, `concept.${c.id}.label`, `concept.${c.id}.gloss`, `concept.${c.id}.aliases`);
   if (opts.kinds.includes('need')) for (const id of NEEDS) add('need', id, `need.${id}`, `need.${id}.alt`, `need.${id}.aliases`);
   if (opts.kinds.includes('relneed'))
     for (const id of RELATIONSHIP_NEEDS) add('relneed', id, `relneed.${id}`, `relneed.${id}.gloss`, `relneed.${id}.aliases`);
   return out;
 }
 
-const usable = (m: Model, audience: Audience): Concept[] => m.concepts.filter((c) => visibleTo(c.id, audience, m));
+const usable = (m: Model, opts: PhraseOptions): Concept[] =>
+  m.concepts.filter((c) => visibleTo(c.id, opts.audience, m) && (!opts.only || opts.only.has(c.id)));
 
 /** Every item the phrase touches, best first; the score adds the best match of each phrase word. */
 export function rankPhrase(phrase: string, text: TextOf, opts: PhraseOptions, m: Model = defaultModel): PhraseHit[] {
@@ -157,7 +163,7 @@ export function matchPhrase(phrase: string, text: TextOf, opts: PhraseOptions, m
   const ranked = rankPhrase(phrase, text, opts, m);
   const byKey = new Map(ranked.map((h) => [phraseKey(h), h]));
   if (opts.kinds.includes('concept')) {
-    const known = new Set(usable(m, opts.audience).map((c) => c.id));
+    const known = new Set(usable(m, opts).map((c) => c.id));
     for (const need of ranked.filter((h) => h.kind !== 'concept').slice(0, 3)) {
       const behind = need.kind === 'relneed' ? BEHIND_RELNEED[need.id as RelationshipNeed] : BEHIND_NEED[need.id as Need];
       for (const id of behind) {
@@ -189,7 +195,7 @@ export function phraseCandidates(ranked: readonly PhraseHit[], opts: PhraseOptio
   };
   ranked.slice(0, WORD_CANDIDATES).forEach(add);
   // The basic feelings before the needs: the needs alone could fill the list.
-  if (opts.kinds.includes('concept')) for (const id of basicIds(opts.audience, m)) add({ kind: 'concept', id });
+  if (opts.kinds.includes('concept')) for (const id of basicIds(opts.audience, m)) if (!opts.only || opts.only.has(id)) add({ kind: 'concept', id });
   if (opts.kinds.includes('need')) for (const id of NEEDS) add({ kind: 'need', id });
   if (opts.kinds.includes('relneed')) for (const id of RELATIONSHIP_NEEDS) add({ kind: 'relneed', id });
   return [...out.values()];
