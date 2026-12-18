@@ -10,7 +10,6 @@ header (`Depends on:`, `Parallel: yes`, `Touches:`). A plan whose Touches overla
 an earlier open plan waits, so independent plans sit early.
 
 
-- [P2] ow-10-buttons-settings-people-pages.md - after ow-07: rollout settings, profile, people, pages
 - [P1] ow-11-body-figure.md - after ow-07: the prototype's double figure as one component
 - [P1] ow-12-body-mark-panel.md - after ow-11, ow-03: mark model and the two-column spot panel
 - [P1] ow-13-body-page.md - after ow-12: #/body wired to figure and panel

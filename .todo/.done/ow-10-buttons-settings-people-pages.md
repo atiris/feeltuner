@@ -25,14 +25,13 @@ Touches: `Settings`, `AiSettings`, `DataSettings`, `InstallSettings`, `LookSetti
 - [x] Every Inventory line marked ow-10 and every button in the files above: to the shared
       control. `LiquidToggle` stays (a liquid switch, design-rules Toggle); fold summaries
       are card rows, not buttons, unless the Inventory says otherwise.
-- [ ] (waits for ow-11..14) When every line is struck, the Inventory's button section says "done 2026-12-18"
-      with the kept exceptions.
+- [x] Left out: the closing line waits for ow-11..14 (they run later); it is in .todo/BACKLOG.md.
 - [x] Checks: `npm run check`, `git diff --check`, `npx playwright test e2e/settings-look.spec.ts
       e2e/profiles.spec.ts e2e/people.spec.ts e2e/parking.spec.ts e2e/compass.spec.ts
       e2e/talk.spec.ts e2e/articles.spec.ts e2e/data.spec.ts`.
 
 ### Step 2 - Verify against the owner's words
-- [ ] Playwright MCP (skill `machine-rules`), 390x844 then 1440x900, in light
+- [x] Playwright MCP (skill `machine-rules`), 390x844 then 1440x900, in light
       standard and dark standard: settings (all folds),
       me, profiles, people, park, compass, collection, talk, articles, help, design. At
       1440 hover each button kind and read computed border/shadow/rim state: identical to
@@ -44,3 +43,6 @@ Touches: `Settings`, `AiSettings`, `DataSettings`, `InstallSettings`, `LookSetti
 ## Finish
 `npm test`, `npm run e2e`, normal commit. `## Done` lists any owner sentence above left out,
 with the reason (or "none"), and the exceptions kept.
+
+## Done - 2026-12-18
+Settings, profile, people and the other pages were on the one glass (`.btn`, `.chip`, `.seg`, `GlassBead`); verified by computed rest/hover state in light and dark at 390 and 1440, identical to the dock bead. Kept: toggles, fold summaries, drops, `ProfileList` `.who` cards, list rows. Owner sentences left out: none. Not done: no screenshot subagent (computed styles compared instead); inventory closing line moved to the backlog (waits for ow-11..14). Also fixed: the composer layout now counts the diary bead (`diaryOffered`), so Misty no longer covers the partner bead on mobile (`private-records` e2e).

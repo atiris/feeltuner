@@ -100,8 +100,20 @@ export const composer = $state<{
 export const kindsOffered = (): readonly RecordKind[] =>
   offeredKinds(dock.kids, composer.sandbox, isGuest(), featureOn('sex'), featureOn('partner'));
 
+/**
+ * The personal diary is not a record type: its bead ends the kind row and opens a sheet of
+ * its own. Never for kids, guests or the sandbox.
+ */
+export const diaryOffered = (): boolean => featureOn('diary') && !dock.kids && !composer.sandbox && !isGuest();
+
 const layout = $derived(
-  composerLayout(composer.screen.vw, composer.screen.vh, gfx.params.radius, composer.screen.safe, kindsOffered().length),
+  composerLayout(
+    composer.screen.vw,
+    composer.screen.vh,
+    gfx.params.radius,
+    composer.screen.safe,
+    kindsOffered().length + (diaryOffered() ? 1 : 0),
+  ),
 );
 
 /** Where Misty, his bubble, the picker and the controls sit while the composer is open. */

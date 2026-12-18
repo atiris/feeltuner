@@ -15,7 +15,7 @@
   import { wayOutOf } from '../domain/journal';
   import { peopleLogged } from '../domain/people';
   import { dayAreasOf, hasOverall } from '../domain/day';
-  import { besideMarked, BUBBLE_H, composerLayout, LABEL_W, MARKED_R, pickerRoom, pickerSlots } from './composer-math';
+  import { besideMarked, BUBBLE_H, LABEL_W, MARKED_R, pickerRoom, pickerSlots } from './composer-math';
   import { KIND_ICON } from './record-kinds';
   import { dockPoint, type Point } from './dock-math';
   import {
@@ -24,6 +24,7 @@
     closeComposer,
     composer,
     composerGeometry,
+    diaryOffered,
     dropLab,
     kindsOffered,
     mark,
@@ -34,7 +35,7 @@
   import { routeHref } from './routes';
   import { logPeople, logDay, logIntimate, logPartner } from './record-log';
   import { featureOn } from './profile-state.svelte';
-  import { isGuest, session } from './session.svelte';
+  import { session } from './session.svelte';
   import DiaryRecord from './kinds/DiaryRecord.svelte';
   import DayRecord from './kinds/DayRecord.svelte';
   import PeopleRecord from './kinds/PeopleRecord.svelte';
@@ -74,16 +75,9 @@
 
   const audience = $derived(dock.kids ? 'kid' : 'adult');
   const kinds = $derived(kindsOffered());
-  /**
-   * The personal diary is not a record type: its bead ends the kind row and opens a sheet of
-   * its own. Never for kids, guests or the sandbox; Misty's point does not depend on the count.
-   */
-  const diaryOn = $derived(featureOn('diary') && !dock.kids && !composer.sandbox && !isGuest());
-  const geo = $derived(
-    diaryOn
-      ? composerLayout(composer.screen.vw, composer.screen.vh, gfx.params.radius, composer.screen.safe, kinds.length + 1)
-      : composerGeometry(),
-  );
+  /** The diary bead ends the kind row; the shared layout counts it, so Misty clears every row. */
+  const diaryOn = $derived(diaryOffered());
+  const geo = $derived(composerGeometry());
   let diaryOpen = $state(false);
 
   /** A stored page closes the composer like any saved record; an empty one returns to it. */
