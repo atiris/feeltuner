@@ -31,17 +31,25 @@ test('body page: two marks, energy and sleep, saved as a body record in the jour
 
   await page.goto('/#/body');
   await expect(page.getByTestId('body-page')).toBeVisible();
-  const mark = async (spot: string, option: string): Promise<void> => {
+  const mark = async (spot: string, sensations: string[]): Promise<void> => {
     await page.locator(`[data-spot="${spot}"]`).click();
-    await page.getByRole('option', { name: option, exact: true }).click();
-    await page.getByTestId('choice-ring').click();
+    const panel = page.getByTestId('body-spot-panel');
+    await expect(panel).toContainText('Moderately · 3/5');
+    for (const s of sensations) await panel.getByRole('button', { name: s, exact: true }).click();
+    await page.getByLabel('Close', { exact: true }).click();
   };
-  await mark('front.chest', 'tightness');
-  await mark('back.lower-back', 'ache');
+  await mark('front.chest', ['tightness', 'pressure']);
+  await expect(page.getByTestId('body-mark').first()).toContainText('tightness, pressure · Moderately · 3/5');
+  await page.locator('[data-spot="back.lower-back"]').click();
+  const panel = page.getByTestId('body-spot-panel');
+  await panel.getByRole('button', { name: 'ache', exact: true }).click();
+  await panel.locator('.list .row').first().click();
+  await expect(page.getByTestId('body-spot-feelings').getByRole('button')).toHaveCount(1);
+  await page.getByLabel('Close', { exact: true }).click();
   await expect(page.getByTestId('body-mark')).toHaveCount(2);
   await page.getByRole('button', { name: /^Remove/ }).last().click();
   await expect(page.getByTestId('body-mark')).toHaveCount(1);
-  await mark('back.lower-back', 'ache');
+  await mark('back.lower-back', ['ache']);
   await expect(page.getByTestId('body-mark')).toHaveCount(2);
 
   await page.getByRole('slider', { name: 'Energy' }).press('End');

@@ -1,14 +1,13 @@
 <script lang="ts">
-  import { BODY_MARKS_MAX, BODY_SENSATIONS, KID_SENSATIONS, STRENGTH_DEFAULT, STRENGTH_MAX, isSensation, newMark, type BodyMark, type BodyRegion, type BodySensation } from '../domain/body';
+  import { BODY_MARKS_MAX, STRENGTH_MAX, newMark, type BodyMark, type BodyRegion } from '../domain/body';
   import { spotRegion, spotsOf, spotView } from '../domain/body-spots';
   import { bodyLogged, emptyBodyLog } from '../domain/composer';
   import { NOTE_MAX, SLEEP_HOURS_MAX } from '../domain/entry';
   import { conceptColor, model } from '../domain/model';
   import BodyMarker, { figureMarks } from './BodyMarker.svelte';
   import ChipGroup from './ChipGroup.svelte';
-  import ChoicePanel from './ChoicePanel.svelte';
+  import BodySpotPanel from './BodySpotPanel.svelte';
   import GlassBead from './GlassBead.svelte';
-  import type { ChoiceOption } from './choice-order';
   import { conceptLabel } from './concept-label';
   import { dock } from './dock-state.svelte';
   import { t, type MessageKey } from './i18n.svelte';
@@ -26,7 +25,6 @@
   /** The place whose panel is open (a spot value or `whole`). */
   let editing = $state('');
   let panel = $state(false);
-  let strength = $state(STRENGTH_DEFAULT);
   let saving = $state(false);
   let failed = $state(false);
 
@@ -51,37 +49,20 @@
     return c ? conceptColor(model, c).h : null;
   };
 
-  const sensations: readonly BodySensation[] = $derived(dock.kids ? KID_SENSATIONS : BODY_SENSATIONS);
-  const options = $derived<ChoiceOption[]>([
-    ...sensations.map((s) => ({ id: `s:${s}`, label: msg(`bodymap.sensation.${s}`), group: t('bodypage.group.body') })),
-    ...model.concepts.map((c) => ({ id: `c:${c.id}`, label: conceptLabel(c.id), group: t('bodypage.group.feeling') })),
-  ]);
-  const chosen = $derived.by((): string[] => {
-    const m = markAt(editing);
-    return m ? [...m.sensations.map((s) => `s:${s}`), ...m.conceptIds.map((c) => `c:${c}`)] : [];
-  });
-
+  /** A tap on a place: an unmarked place gets a mark (strength 3) at once, then its panel opens. */
   function pick(spot: string): void {
-    const m = markAt(spot);
-    if (!m && full) return;
+    if (!markAt(spot)) {
+      if (full) return;
+      const region: BodyRegion = spot === WHOLE ? 'whole' : (spotRegion(spot) ?? 'whole');
+      log.marks = [...log.marks, newMark(region, spot === WHOLE ? undefined : spot)];
+    }
     editing = spot;
-    strength = m?.strength ?? STRENGTH_DEFAULT;
     panel = true;
   }
 
-  function confirm(ids: string[]): void {
-    if (!ids.length) return;
-    const spot = editing;
-    const region: BodyRegion = spot === WHOLE ? 'whole' : (spotRegion(spot) ?? 'whole');
-    const values = (kind: string): string[] => ids.filter((id) => id.startsWith(`${kind}:`)).map((id) => id.slice(2));
-    const mark: BodyMark = {
-      ...newMark(region, spot === WHOLE ? undefined : spot),
-      strength,
-      sensations: values('s').filter(isSensation),
-      conceptIds: values('c'),
-    };
-    log.marks = markAt(spot) ? log.marks.map((m) => (keyOf(m) === spot ? mark : m)) : [...log.marks, mark];
-  }
+  const change = (mark: BodyMark): void => {
+    log.marks = log.marks.map((m) => (keyOf(m) === keyOf(mark) ? mark : m));
+  };
 
   const remove = (spot: string): void => {
     log.marks = log.marks.filter((m) => keyOf(m) !== spot);
@@ -174,22 +155,16 @@
   </div>
 </form>
 
-<ChoicePanel
-  bind:open={panel}
-  label={editing ? spotName(editing) : ''}
-  {options}
-  value={chosen}
-  mode="ring"
-  multiple
-  searchLabel={t('bodypage.search')}
-  onconfirm={confirm}
-  secondary={markAt(editing) ? { label: t('bodypage.remove'), onclick: () => remove(editing) } : undefined}
-  testid="body-choice"
->
-  {#snippet before()}
-    <Scale bind:value={strength} label={t('bodypage.strength')} optional={false} format={strengthText} scale="strength" />
-  {/snippet}
-</ChoicePanel>
+{#if panel && markAt(editing)}
+  <BodySpotPanel
+    title={spotName(editing)}
+    mark={markAt(editing)!}
+    kid={dock.kids}
+    onchange={change}
+    onremove={() => remove(editing)}
+    onclose={() => (panel = false)}
+  />
+{/if}
 
 <style>
   .body-page {

@@ -17,14 +17,14 @@ Depends on: ow-12-body-mark-panel.md
 Touches: `src/app/BodyPage.svelte`, `e2e/body.spec.ts`, `src/content/locales/{en,sk}.json`
 
 ### Step 1 - Wire the page
-- [ ] `BodyPage.svelte`: a tap on a region of `BodyMarker` creates the mark (strength 3)
+- [x] `BodyPage.svelte`: a tap on a region of `BodyMarker` creates the mark (strength 3)
       and opens `BodySpotPanel` on it; a tap on a marked region or its row reopens it.
       The old choice-panel flow for a spot goes. Marks list rows: place, strength in
       words with the fraction, sensations, feelings (as drops). Up to 8 marks; "whole
       body" stays its own mark. Energy, sleep, state, note and Save unchanged.
-- [ ] `e2e/body.spec.ts`: tap a region, see "3/5", pick two sensations and a feeling,
+- [x] `e2e/body.spec.ts`: tap a region, see "3/5", pick two sensations and a feeling,
       close, save; the journal entry shows them.
-- [ ] Checks: `npm run check`, `git diff --check`, `npx playwright test e2e/body.spec.ts`.
+- [x] Checks: `npm run check`, `git diff --check`, `npx playwright test e2e/body.spec.ts`.
 
 ### Step 2 - Verify against the owner's words
 - [ ] Playwright MCP (skill `machine-rules`), sk, 390x844 then 1440x900, in light standard
@@ -38,3 +38,6 @@ Touches: `src/app/BodyPage.svelte`, `e2e/body.spec.ts`, `src/content/locales/{en
 ## Finish
 `npm test`, `npm run e2e` (body, journal, home), normal commit. `## Done` lists any owner
 sentence above left out, with the reason (or "none").
+
+## Progress
+- Step 1 done. A tap creates the mark (strength 3, empty lists) at once and opens the panel; closing keeps an empty mark (strength only), as ow-12 allows. Row meta is text (sensations, feelings, strength); feelings as drops stay the leading dot. ChoicePanel is gone from the page.
