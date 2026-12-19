@@ -122,6 +122,20 @@ the diary, pairings, settings, the AI model), behind the owner PIN and a confirm
 that names what goes. Why: deleting one's data must not need an email to anyone; a child
 or guest session never sees it.
 
+## Account and security (owner, 2026-12-19)
+
+"About me" of the owner profile (never a child or the guest) has one card for the account
+and the PIN, so the person sees in one place who can reach their data. A switch offers the
+welcome's two modes, local mode and registered account. The registered account opens a
+panel: what an account adds, its price as the relay states it publicly (monthly 1.50 EUR when
+it cannot be asked; the yearly 12 EUR is not offered yet), a sign-in with name and password,
+and "Register a new account", which goes to the account portal; the portal sends the new
+account back and the app signs in with it. Signed in, the card names the account on this
+device, with "Sign out of this device" (back to local mode: the backup stops, the relay turns
+off, the account stays) and "Manage account" (the portal). Under it, the local protection
+with a PIN says plainly whether a PIN is set, or that without it nothing on this device is
+protected, with set, change, remove and the lock delay.
+
 ## Relay server (opt-in)
 
 The default relay is `https://api.feeltuner.com` (the address used when the relay is turned

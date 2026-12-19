@@ -9,9 +9,8 @@
   import { ICON } from './icons';
   import { t, type MessageKey } from './i18n.svelte';
   import { closeFirstRun, firstRun, leaveForRegistration } from './first-run.svelte';
-  import { cleanName, signInRelayBackup } from '../sync/relay-backup';
-  import { DEFAULT_RELAY_URL } from '../sync/crypto';
-  import { saveRelay } from './relay-state.svelte';
+  import { cleanName } from '../sync/relay-backup';
+  import { signInAccount } from './relay-state.svelte';
   import { chooseFeature, chooseMode, featureOn, initProfiles, renameProfile } from './profile-state.svelte';
   import { shownMode } from '../domain/profile';
   import { ai, enableAi, initAi } from './ai-state.svelte';
@@ -147,13 +146,11 @@
     signing = true;
     signNote = '';
     try {
-      const result = await signInRelayBackup(DEFAULT_RELAY_URL, who, password);
+      const result = await signInAccount(who, password);
       if (result !== 'on') {
         signNote = result === 'error' ? t('data.error') : t(`relayBackup.${result}`);
         return;
       }
-      // Sharing and notifications go through the same relay.
-      await saveRelay(true, DEFAULT_RELAY_URL);
       await finish();
     } finally {
       signing = false;

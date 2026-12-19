@@ -1,6 +1,7 @@
 import { getDb, getSetting, setSetting } from '../data/db';
 import type { SyncAdapter } from '../sync/adapter';
-import { cleanRelayUrl } from '../sync/crypto';
+import { DEFAULT_RELAY_URL, cleanRelayUrl } from '../sync/crypto';
+import { signInRelayBackup, stopRelayBackup, type LoginFailure } from '../sync/relay-backup';
 import { LocalAdapter } from '../sync/local-adapter';
 import { RelayAdapter } from '../sync/relay';
 
@@ -29,6 +30,19 @@ export async function saveRelay(enabled: boolean, url: string): Promise<string |
   relayConfig.enabled = enabled && clean !== null;
   await setSetting(await getDb(), KEY, { enabled: relayConfig.enabled, url: relayConfig.url });
   return clean;
+}
+
+/** Signs this device in to an account made on the account portal; sharing and notifications then go through the same relay. */
+export async function signInAccount(name: string, password: string): Promise<'on' | LoginFailure['reason']> {
+  const result = await signInRelayBackup(DEFAULT_RELAY_URL, name, password);
+  if (result === 'on') await saveRelay(true, DEFAULT_RELAY_URL);
+  return result;
+}
+
+/** Back to local mode: the backup stops, the account's keys are forgotten and the relay turns off; the account stays on the server. */
+export async function signOutAccount(): Promise<void> {
+  await stopRelayBackup();
+  await saveRelay(false, relayConfig.url);
 }
 
 /** The adapter the app uses: the relay when it is on, else QR and files. */

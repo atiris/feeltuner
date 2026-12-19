@@ -1,4 +1,5 @@
 import { deleteSetting, getDb, getSetting, setSetting } from '../data/db';
+import { routeHref } from './routes';
 
 /** The account portal, outside the app; registration and payment happen there (`docs/server-api.md`). */
 export const ACCOUNT_PORTAL = 'https://account.feeltuner.com';
@@ -39,7 +40,11 @@ export async function initFirstRun(): Promise<void> {
     const db = await getDb();
     const resume = returned ? ((await getSetting<WelcomeChoices>(db, RESUME)) ?? null) : null;
     if (resume) Object.assign(firstRun, { open: true, returned, resume });
-    else firstRun.open = !(await getSetting<boolean>(db, 'firstRunDone'));
+    else {
+      // A return without the welcome's choices came from "Account and security" (`#/me`), which signs in with it.
+      firstRun.returned = returned;
+      firstRun.open = !(await getSetting<boolean>(db, 'firstRunDone'));
+    }
   } catch {
     firstRun.open = false;
   }
@@ -49,14 +54,16 @@ export const openFirstRun = (): void => {
   firstRun.open = true;
 };
 
-/** Keeps the welcome's choices and leaves for the portal, which sends the person back here. */
-export async function leaveForRegistration(choices: WelcomeChoices): Promise<void> {
-  try {
-    await setSetting(await getDb(), RESUME, choices);
-  } catch {
-    // Not stored: the return opens the welcome from its start.
-  }
-  location.assign(`${ACCOUNT_PORTAL}/?return=${encodeURIComponent(location.origin + location.pathname)}`);
+/** Leaves for the portal, which sends the person back here: with the welcome's choices to the welcome, without them to "Account and security". */
+export async function leaveForRegistration(choices?: WelcomeChoices): Promise<void> {
+  if (choices)
+    try {
+      await setSetting(await getDb(), RESUME, choices);
+    } catch {
+      // Not stored: the return opens the welcome from its start.
+    }
+  const back = location.origin + location.pathname + (choices ? '' : routeHref('me'));
+  location.assign(`${ACCOUNT_PORTAL}/?return=${encodeURIComponent(back)}`);
 }
 
 export function closeFirstRun(): void {

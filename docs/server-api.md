@@ -134,6 +134,9 @@ Endpoints, unsigned (no device key), JSON, errors as above (`{ "error": "<code>"
 - `GET /v1/accounts/{name}/salt` answers `{ "kdfSalt", "kdf": { "name": "PBKDF2-SHA256", "rounds" } }`;
   an unknown name gets a stable made-up salt and 600 000 rounds.
 - `GET /v1/registration` -> `{ mode }`, `closed`, `approval` or `open`.
+- `GET /v1/plans` -> `{ plans: [{ code, months, priceCents, currency, recurring, trialMonths }] }`,
+  the switched-on plans, public, so the app shows the price before anyone registers. Without
+  an answer the app shows monthly 1.50 EUR (`src/sync/plans.ts`).
 - `POST /v1/accounts` `{ name, kdfSalt, rounds, authKey }` -> `201`; `202 { status: "pending" }`
   in `approval` mode (the account waits for the owner); `403 registration_closed` in `closed`;
   `409 name_taken`. Names are lowercase `[a-z0-9._-]{1,32}` (the server lowercases first).
@@ -143,7 +146,9 @@ Endpoints, unsigned (no device key), JSON, errors as above (`{ "error": "<code>"
   covers server storage, sync and notifications only. The welcome opens it as
   `https://account.feeltuner.com/?return=<app address>`; the portal sends the person back to
   `<app address>?registered=<login name>` once the account exists, else
-  `<app address>?registration=cancelled`. The app then signs in with the name and the
+  `<app address>?registration=cancelled`; the query goes before the address's `#/...` place, and
+  only the app's own origin (or localhost) is followed. "Account and security" sends
+  `<app address>#/me`, so the person lands back there. The app then signs in with the name and the
   password chosen there (`POST /v1/sessions` as above, never registering).
 - With `Authorization: Bearer <token>` (`401 bad_token` when stale):
   - `PUT /v1/backup`, raw body (`application/octet-stream`, at most 32 MiB) ->

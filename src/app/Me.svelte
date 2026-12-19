@@ -25,7 +25,7 @@
   import { listEntries } from '../data/entries';
   import { DEFAULT_COMPASS_DAY, VALUES, VALUES_MAX, cleanValues, toggleValue, valuesMissing } from '../domain/compass';
   import { districtHistory } from '../domain/districts';
-  import { ADULT_FEATURES, DEFAULT_LOCK_MINUTES, FEATURES, LOCK_MINUTES, NEED_CIRCLES, NEED_LINES_MAX, NEED_LINE_MAX, nameTaken, shownMode, type Feature, type NeedCircle } from '../domain/profile';
+  import { ADULT_FEATURES, FEATURES, NEED_CIRCLES, NEED_LINES_MAX, NEED_LINE_MAX, nameTaken, shownMode, type Feature, type NeedCircle } from '../domain/profile';
   import { changeReminder } from './reminder';
   import { setSound } from './sound';
   import { conceptLabel } from './concept-label';
@@ -34,9 +34,8 @@
   import ToggleRow from './ToggleRow.svelte';
   import HuePicker from './HuePicker.svelte';
   import HouseholdPeople from './HouseholdPeople.svelte';
-  import PinPad from './PinPad.svelte';
+  import AccountSecurity from './AccountSecurity.svelte';
   import Sheet from './Sheet.svelte';
-  import { changePin, choosePin, removePin, type Pad } from './pin-flows';
   import { settingsHref } from './routes';
   import { dayAreasOf, offeredDayAreas } from '../domain/day';
   import { categoryOn, listedCategories } from '../domain/questions';
@@ -47,7 +46,6 @@
     chooseFeature,
     chooseHue,
     chooseMode,
-    chooseLockMinutes,
     chooseNeedLines,
     chooseQuestionCategory,
     chooseValues,
@@ -81,7 +79,6 @@
     }, 500);
   }
 
-  let pad = $state<Pad | null>(null);
 
   /** A child profile never has the adult features, so their switches are not offered. */
   const features = $derived(isChildSession() ? FEATURES.filter((f) => !ADULT_FEATURES.includes(f)) : FEATURES);
@@ -223,29 +220,7 @@
   </section>
 
   {#if !child}
-    <section class="glass-card" data-testid="me-pin" aria-labelledby="me-pin-title">
-      <h3 id="me-pin-title">{t('me.pin')}</h3>
-      <p class="hint">{session.profile.pin ? t('profiles.pinOn') : t('me.pin.none')}</p>
-      <div class="chips">
-        {#if session.profile.pin}
-          <button type="button" class="btn" onclick={() => (pad = changePin(session.profile, (next) => (pad = next)))}>{t('profiles.pinChange')}</button>
-          <button type="button" class="btn" onclick={() => (pad = removePin(session.profile))}>{t('profiles.pinClear')}</button>
-        {:else}
-          <button type="button" class="btn" onclick={() => (pad = choosePin(session.profile))}>{t('profiles.pinSet')}</button>
-        {/if}
-      </div>
-      {#if session.profile.pin}
-        {@const delay = session.profile.lockMinutes ?? DEFAULT_LOCK_MINUTES}
-        <p class="group-label" id="me-lock-title">{t('profiles.lockAfter')}</p>
-        <div class="chips" role="radiogroup" aria-labelledby="me-lock-title" data-testid="lock-minutes">
-          {#each LOCK_MINUTES as m (m)}
-            <button type="button" class="chip" role="radio" aria-checked={m === delay} onclick={() => void chooseLockMinutes(m)}
-              >{t('profiles.lockMinutes').replace('{n}', String(m))}</button
-            >
-          {/each}
-        </div>
-      {/if}
-    </section>
+    <AccountSecurity />
   {/if}
 
   {#if featureOn('desired')}
@@ -470,12 +445,6 @@
   </section>
 
   {#if !isChildSession()}<HouseholdPeople />{/if}
-{/if}
-
-{#if pad}
-  {#key pad}
-    <PinPad title={pad.title} lockOf={pad.lockOf} confirm={pad.confirm ?? false} submit={pad.submit} onclose={() => (pad = null)} />
-  {/key}
 {/if}
 
 <style>
