@@ -21,7 +21,7 @@
 
 <h2>{t('firstrun.who.title')}</h2>
 <div class="choices" data-testid="who-kind">
-  {#each [true, false] as s (s)}
+  {#each [false, true] as s (s)}
     <button type="button" class="chip choice" aria-pressed={simple === s} onclick={() => (simple = s)}>
       {#if s}<FaceDrop concept="joy" size={84} />{:else}<DropDot concepts={['calm']} size={84} />{/if}
       <strong>{t(s ? 'firstrun.vocab.simple' : 'firstrun.vocab.complex')}</strong>
