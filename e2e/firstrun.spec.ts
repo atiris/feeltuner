@@ -128,10 +128,10 @@ test('an adult with a name renames the owner profile', async ({ page }) => {
   await expect(welcome.locator('[data-role=misty-says]')).toHaveCount(0);
   await welcome.getByTestId('firstrun-continue').click();
   await welcome.getByTestId('firstrun-local').click();
-  // The tour comes last: the app's places with their icons and Misty's one line.
+  // The tour comes last: the app's places with their icons; Misty comments nowhere in the welcome.
   await expect(welcome).toHaveAttribute('data-step', 'tour');
   await expect(welcome.locator('.adds li')).toHaveCount(7);
-  await expect(welcome.locator('[data-role=misty-says]')).toContainText('together');
+  await expect(welcome.locator('[data-role=misty-says]')).toHaveCount(0);
   await welcome.getByTestId('firstrun-back').click();
   await expect(welcome).toHaveAttribute('data-step', 'account');
   await welcome.getByTestId('firstrun-local').click();

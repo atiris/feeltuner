@@ -10,7 +10,6 @@
   import { languageOptions, languageSummary, pickLanguage } from './language-choice';
   import { Arrival } from './misty-arrival';
   import MistySurface, { pigments } from './MistySurface.svelte';
-  import MistySays from './MistySays.svelte';
   import { REDUCED_MOTION } from '../gfx/tiers';
   import { FAMILIES, familyLab } from '../gfx/color';
 
@@ -22,12 +21,10 @@
   interface Props {
     /** He is introducing himself; otherwise he just sits at home while the welcome goes on. */
     asking: boolean;
-    /** What he says at home (`MistySays`), empty for nothing. */
-    say?: string;
     /** He has settled at home. */
     onhome: () => void;
   }
-  let { asking, say = '', onhome }: Props = $props();
+  let { asking, onhome }: Props = $props();
 
   const DESCENT_MS = 520;
 
@@ -144,10 +141,6 @@
     </div>
   </div>
   <ChoicePanel raised label={t('settings.language')} searchLabel={t('settings.language.filter')} options={languageOptions()} value={[langSetting()]} onconfirm={pickLanguage} bind:open={languageOpen} />
-{/if}
-
-{#if say && !asking}
-  <MistySays at={{ x: home.x, bottom: home.y - radius - 10, width: Math.min(vw - 32, 360) }} {say} />
 {/if}
 
 {#if here}

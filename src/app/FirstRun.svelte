@@ -183,7 +183,7 @@
     {/if}
     <button type="button" class="skip" data-testid="firstrun-skip" onclick={closeFirstRun}>{t('firstrun.skip')}</button>
 
-    <MistyIntro asking={STEPS[step] === 'home'} say={shown === 'tour' ? t('firstrun.tour.say') : ''} onhome={() => (step = 1)} />
+    <MistyIntro asking={STEPS[step] === 'home'} onhome={() => (step = 1)} />
 
     {#if STEPS[step] !== 'home'}
       <div class="body" class:said={shown === 'tour'}>
