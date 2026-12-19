@@ -3595,7 +3595,7 @@
   "firstrun.account.remind": "Notifications and reminders from the server, even with the app closed",
   "firstrun.account.sync": "Sync between your devices",
   "firstrun.account.backup": "Automatic backups",
-  "firstrun.account.advice": "I suggest you start free. If you find later that an account would help, turn it on in Settings and nothing you wrote is lost.",
+  "firstrun.account.advice": "I suggest you start free in Local mode, which saves only on this device. If you find later that an account would help, turn it on in Settings and nothing you wrote is lost.",
   "firstrun.account.register": "Sign up",
   "firstrun.account.local": "Local mode",
   "firstrun.tour.title": "Getting started",

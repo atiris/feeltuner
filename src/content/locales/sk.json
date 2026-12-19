@@ -3595,7 +3595,7 @@
   "firstrun.account.remind": "Notifikácie a pripomienky zo servera, aj keď je appka zavretá",
   "firstrun.account.sync": "Synchronizáciu medzi zariadeniami",
   "firstrun.account.backup": "Automatické zálohy",
-  "firstrun.account.advice": "Odporúčam ti začať bezplatne. Ak neskôr zistíš, že by sa ti konto hodilo, zapneš si ho v Nastaveniach a nič zo zapísaného nestratíš.",
+  "firstrun.account.advice": "Odporúčam ti začať bezplatne Lokálnym režimom, ktorý sa ukladá len na tomto zariadení. Ak neskôr zistíš, že by sa ti konto hodilo, zapneš si ho v Nastaveniach a nič zo zapísaného nestratíš.",
   "firstrun.account.register": "Registrácia",
   "firstrun.account.local": "Lokálny režim",
   "firstrun.tour.title": "Poďme na to",
