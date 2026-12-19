@@ -78,7 +78,7 @@
   const eyes = $derived(pointer ? eyeOffset(pointer.x - x, pointer.y - y, 1.25) : { x: 0, y: 0 });
   const beads = $derived(beadPoints(dockPoint(vw, vh, radius, safe), radius, vw, safe));
   /** The footer band starts a little above the row. */
-  const bandTop = $derived(dockPoint(vw, vh, radius, safe).y - radius - 36);
+  const bandTop = $derived(dockPoint(vw, vh, radius, safe).y - radius - 44);
   const onHome = $derived(currentRoute() === '');
 
   function bead(id: (typeof BEADS)[number]['id']): void {

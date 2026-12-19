@@ -149,6 +149,11 @@ help" in six files; colour means a feeling, and a red error reads as "anger".
 
 Each entry: anatomy, states beyond the table, sizes and tokens, when to use it, why.
 
+Binding (owner, 2026-12-19): every page that uses a kind of component follows its entry
+here and its look in `#/design` (https://feeltuner.com/#/design); a page never keeps an
+own variant. A deviation is fixed on the page, or the entry changes first and every user
+of the component follows. Why: the manual only helps when no page is an exception.
+
 ### Glass bead
 
 - Anatomy: a 48 px circle of clear glass (fill 0.09, border 0.34, a top-left highlight,
@@ -260,8 +265,12 @@ Each entry: anatomy, states beyond the table, sizes and tokens, when to use it, 
   ones again among them).
 - Confirm modes: `tap` (a tap confirms and closes) and `ring` (a tap marks the row with
   the selected look and a confirm ring - a solid glass bead - appears at that row's right
-  end; a tap on the ring confirms; a tap on another row moves the mark). Multi-choice
-  uses `ring` with the ring on the last marked row.
+  end; a tap on the ring confirms; a tap on another row moves the mark).
+- Multi-choice with the confirm ring (owner, 2026-12-19): rows toggle their mark; no
+  ring in the rows. Under the list a fixed footer row: "Vybrané: N" / "Selected: N" (13 px
+  dim, left) and the confirm bead (the solid glass bead with a check, right), always
+  visible, also with nothing marked (it then confirms an empty choice). Why: the ring on
+  the last marked row vanished when that row was unmarked, leaving no way to confirm.
 - Keyboard: arrows move, Enter confirms, Escape closes. With the on-screen keyboard
   open the panel follows `visualViewport`: the search pill and at least three rows stay
   visible above the keyboard.
@@ -282,6 +291,15 @@ One family, one look for a value on a range (ds-07 builds it). Decided here (202
   whole reading in the header: "**Title** · word · 3/5" on one line, the title in the text
   colour and weight 600, the word and the fraction muted, wrapping after a dot. The
   slider's own value text carries the same words (owner, 2026-12-18).
+- One header for every track (owner, 2026-12-19): "**Title** · value · step" - the
+  value is the step's word or the formatted number with its unit ("Spánok · 7 hodín"),
+  the step the fraction "3/5" only on scales with words per step. Unset: "**Title** ·
+  Nevybrané" ("Not chosen"); a track may name its own unset word that agrees with its
+  title - sleep: "Spánok · Nenastavený" ("Sleep · Not set"); never a fraction or "-". Under every
+  track its two ends (12 px dim): the first and last step's word on word scales, the
+  formatted min and max on sliders ("0 h", "12 h"), the given `ends` otherwise. This
+  replaces the right-aligned value slot above. Why: one reading order everywhere, and
+  the ends tell the range before the first touch.
 - Track: a 6 px pill groove of white 0.16 without a border; from the start to the value
   it is filled with solid white 0.92, so the value reads as a level poured into the
   groove. The ends are inset by the thumb's radius plus the room of its halo and shadow,
@@ -332,6 +350,21 @@ One family, one look for a value on a range (ds-07 builds it). Decided here (202
 - A text area shows no native resize grip; it grows with its text up to its sheet or
   card (ds-20: the grip is a browser look the manual lacks).
 - Why: one field look; red is a feeling hue, not an error colour.
+
+### Input with confirm
+
+- Anatomy (owner, 2026-12-19, the preferred of two variants): the text input, then at
+  its right, outside the field, an 8 px gap and the confirm bead - a 48 px glass bead
+  with a check, solid (the primary look) once the value can be confirmed, disabled
+  until then. Enter confirms too; the bead keeps the on-screen keyboard open
+  (`NamePill`). The label above the field, 13 px dim. Several such fields in one form
+  (name, then password) each carry their own bead only when each confirms by itself;
+  one form that confirms all of them puts the bead on its last field.
+- When: every single value typed and then confirmed (a name, a login, a password, an
+  address); never a separate "Save" pill under one field.
+- Rejected: the bead inside the field (it crowds the text at 390 px and hides the
+  field's end).
+- Why: one way to confirm a typed value, learned once.
 
 ### Toggle
 
@@ -451,9 +484,9 @@ One family, one look for a value on a range (ds-07 builds it). Decided here (202
 
 - Five slots in one row, symmetric around Misty: search, filter | Misty | help, menu.
   Neighbours keep 14 px clear room on a 390 px phone, growing linearly to 1.8 times at
-  900 px and wider; equal margins to both screen edges. Misty on home is 80 px, full
-  size in the talk position.
-- The footer band starts a little above the row: the page softens and fades out under
+  900 px and wider; equal margins to both screen edges. Misty on home is 64 px, full
+  size in the talk position (owner, 2026-12-19: 64 px, only a little larger than the 48 px beads).
+- The footer band starts 44 px above Misty's top and the header keeps 20 px under its row (owner, 2026-12-19: the inner margins read too small against the outer ones): the page softens and fades out under
   it like under the header (clear frosted, no tint); Misty's body is cut out of it.
 - Talk position (`#/new`, ds-17): the composer lays out from the bottom up - back,
   cancel and confirm sit where Misty's home row sits, the record types above them,
@@ -477,6 +510,24 @@ One family, one look for a value on a range (ds-07 builds it). Decided here (202
 - One line: the toast takes the width its text needs, up to the screen width minus
   32 px.
 - Why: one feedback look, out of the thumb's way.
+
+### Colour mixer
+
+- A sheet (owner, 2026-12-19) with the panel's close bead (X) top right like every
+  sheet. Body: the mixing wheel (the paint drops on a ring, the result drop in the
+  centre) and its tools "Od začiatku" / "Start over" and "Krok späť" / "Step back"
+  (secondary pills). From about 560 px of sheet width two columns - the wheel left, the
+  tools stacked right; narrower, the tools are one row of two pills under the wheel.
+  Under them the text "Farbu si môžeš namiešať postupným klikaním na základné farby. Na
+  potvrdenie klikni na výslednú farbu v strede, pre zrušenie môžeš kliknúť mimo
+  panela." with the confirm bead (check, solid) at its right.
+- Start over: the centre turns white and the drops are cleared; the next paint starts
+  the mix alone (white is not mixed in). Step back removes the last added drop (before
+  any drop: disabled). Confirm: the centre drop or the bead; cancel: outside the sheet,
+  the X or Escape. A mix without a hue keeps the profile's hue.
+- When: every place that picks a colour by mixing (the profile colour on My profile).
+- Why: one mixer learned once; the confirm and the undo were easy to miss inside the
+  wheel.
 
 ### Welcome wizard
 
@@ -504,6 +555,26 @@ language, backup or new profile, name, vocabulary, on-device AI, local or accoun
   step, it never asks the step's question (the panel does). On the first step Misty sits
   in the middle and the panel with the language question sits under him; from the
   second step he is home and the bubble speaks.
+- Start step "Ako chceš začať?" (owner, 2026-12-19): the two cards are a choice, not
+  buttons that leave; "Vytvoriť nový profil" is picked on arrival. Under the cards the
+  picked card's content:
+  - New: the 15 px dim line "Toto bude tvoj hlavný profil na zariadení. Neskôr môžeš
+    pridať profily detí, každý s vlastným priestorom, zálohované spolu s týmto hlavným
+    profilom." and "Ako ťa mám volať?" with the name field (Input with confirm); the
+    bead goes on to the vocabulary step. The separate name step is gone.
+  - Restore: the login name field, then the password field with the confirm bead
+    (Input with confirm, one form) - the relay restore at the default relay, then its
+    version list; under it one 15 px line "Obnoviť dáta zo záložného súboru." whose
+    words "záložného súboru" are a text link that opens the file picker. When own
+    storage providers are configured, a second such line links "z vlastného úložiska".
+  - The new-profile drop animates: every few seconds the face melts into a plus and
+    back (a liquid morph, about 0.6 s each way). The restore drop turns slowly clockwise
+    (no bob); its yellow and blue meet on an irregular, wavy edge that drifts, now more
+    yellow, now more blue; the blue is a clear blue, not teal. Both stop with reduced
+    motion and on the still tier.
+- Own relay address (owner, 2026-12-19): not allowed yet - the "own server" switch and
+  the address field are hidden everywhere (welcome restore, Settings relay); the code
+  stays, behind one flag marked as not allowed yet, and the default relay is used.
 - Why: one frame for every step is learned once; a quiet way back and out keeps the
   welcome from feeling like a form; Misty's remarks never compete with the question.
 

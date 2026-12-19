@@ -9,4 +9,11 @@ is prose; the runner reads dependencies and slot eligibility from each plan's
 header (`Depends on:`, `Parallel: yes`, `Touches:`). A plan whose Touches overlap
 an earlier open plan waits, so independent plans sit early.
 
+- [P1] home-narrow-grid.md - small and independent, the home is seen first
+- [P1] refine-1-tracks-choice.md - track header and multi-choice footer first: the audit and later plans build on them
+- [P1] refine-2-input-confirm.md - ConfirmField, needed by the mixer, My profile and the welcome
+- [P1] refine-3-mixer-me.md - colour mixer component and "About me", after ConfirmField
+- [P1] refine-4-welcome-start.md - welcome start step and restore, after ConfirmField
+- [P2] questions-spice-trust.md - after refine-1: its settings use the new track header
+- [P2] refine-5-design-audit.md - the whole-app sweep last, on top of the new components
 

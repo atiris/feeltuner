@@ -37,7 +37,9 @@ diary; where the items below differ, it wins until plans 53-57 rewrite them.
    help me, settings (one item, `#/settings`), help and about. Why: Misty's
    tap is for logging, so the menu lives apart from him; a familiar grouped menu is
    found without learning. `#/me` is My profile (Môj profil, owner 2026-12-18: one page instead of About me and
-   Edit profile): name, colour, mode, PIN, wishes, people, data and Fine-tuning (per-profile switches for partner sharing, life areas, the
+   Edit profile). Its first section "Údaje o mne" / "About me" (owner, 2026-12-19): the colour bead and the name
+   field in one row, under them "Režim aplikácie" / "App mode" with one short sentence and the Dospelák / Dieťa
+   pills (not on a child's profile); then PIN, wishes, people, data and Fine-tuning (per-profile switches for partner sharing, life areas, the
    record sex, family mode, sound and reminders; each hides its UI when off). The journal has tabs Entries / Patterns / City
    (`#/journal`, `#/journal/stats`, `#/journal/city`). Reacts softly to the cursor on desktop. Kids mode: the same drop
    with eyes and a smile. The drop has a name and a character: **Misty** (the same

@@ -113,8 +113,9 @@ or guest session never sees it.
 The default relay is `https://api.feeltuner.com` (the address used when the relay is turned
 on; it stays opt-in). Backup accounts may wait for the owner's approval, and people register
 and pay on `https://account.feeltuner.com`; payment covers server storage, sync and
-notifications only. The first-run restore uses it unless the
-person switches on "own server" and types another address. Login names are 1 to 32 characters
+notifications only. The first-run restore and Settings use it; another address ("own
+server") is not allowed yet (owner, 2026-12-19): its switch and field stay in the code,
+hidden behind one flag. Login names are 1 to 32 characters
 of lowercase letters, digits, dot, dash or underscore. An address typed without a
 scheme gets `https://`; plain `http://` is refused (only localhost is allowed, for development).
 

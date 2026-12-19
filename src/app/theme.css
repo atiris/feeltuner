@@ -162,10 +162,10 @@
   /* Design rules (.specify/design-rules.md): one bead, one card, one sheet, one pill */
   --bead: 48px;
   /* The fixed page header's height below the safe area; a page's content starts under it. */
-  --header-h: calc(var(--bead) + 1.75rem);
+  --header-h: calc(var(--bead) + 2rem);
   --tap: 48px;
   /* Top of Misty's row above the safe area: DOCK_MARGIN (dock-math.ts) and the drop's diameter. */
-  --dock-top: 6rem;
+  --dock-top: 5rem;
   --r-card: 20px;
   --r-sheet: 24px;
   --fs-label: 12px;

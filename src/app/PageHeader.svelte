@@ -50,7 +50,7 @@
     left: 0;
     right: 0;
     z-index: 5;
-    padding: calc(var(--safe-top) + var(--s-3)) calc(var(--safe-right) + var(--space)) var(--s-4)
+    padding: calc(var(--safe-top) + var(--s-3)) calc(var(--safe-right) + var(--space)) 20px
       calc(var(--safe-left) + var(--space));
     /* The frame surface, shared with the footer band: the liquid shows through, content scrolling beneath is softened and stays behind the title. */
     background: var(--bar);

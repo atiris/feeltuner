@@ -105,12 +105,12 @@ test('the beads in Misty\'s row open search and help', async ({ page }) => {
   const [search, help, games] = centres as [number, number, number];
   expect(Math.abs(mid - search - (help - mid))).toBeLessThan(2);
   expect(((await page.getByRole('button', { name: 'Menu', exact: true }).boundingBox())!.y)).toBeLessThan(row - 100);
-  // One clear room edge to edge, bead to bead and Misty's rim (radius 40, his button is
+  // One clear room edge to edge, bead to bead and Misty's rim (radius 32, his button is
   // wider) to the nearest bead; 14 px at 390, 1.8 times from 900 px.
   const width = page.viewportSize()!.width;
   const room = 14 * (1 + 0.8 * Math.min(Math.max((width - 390) / 510, 0), 1));
   expect(Math.abs(games - help - 48 - room)).toBeLessThan(2);
-  expect(Math.abs(help - 24 - (mid + 40) - room)).toBeLessThan(2);
+  expect(Math.abs(help - 24 - (mid + 32) - room)).toBeLessThan(2);
 
   // Every other route keeps the same header place and the same row.
   // The bead and the line's start; the place's own length changes only the line's end.
