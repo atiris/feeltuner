@@ -30,7 +30,7 @@ locales, `e2e/dock.spec.ts`. No DB change.
 - [x] BEADS, icons, layout for four beads; toggle state and return
 - [x] `#/design` section; locales en/sk
 - [x] e2e: each bead on then off returns to the previous view; geometry updated
-- [ ] Playwright MCP 390x844 then 1440x900
+- [x] Playwright MCP 390x844 then 1440x900 (`#/design` footer row only: the live row sits behind the welcome gate in a fresh profile and is covered by e2e)
 - [x] `npm run check`, `npx vitest run src/app`, `git diff --check`
 
 ## Finish
@@ -39,4 +39,3 @@ locales, `e2e/dock.spec.ts`. No DB change.
 
 Progress (2026-12-19):
 - Beads data in `footer-beads.ts` (shared by Dock and `#/design`); help got a book icon, journal a closed notebook. `dock.returnTo` holds the route a toggle started from; an effect clears it when the route leaves journal/help and the finder is closed. Games and Misty keep their menu toggles (overlays, no route to return to).
-- Open: Playwright MCP visual check at 390x844 and 1440x900 (not run in this session).

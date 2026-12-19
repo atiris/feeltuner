@@ -142,7 +142,7 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d={b.icon} /></svg>
           </GlassBead>
         {/each}
-        <DropDot concepts={['joy']} size={64} rim />
+        <DropDot concepts={['joy']} size={56} rim />
         {#each [TOGGLE_BEADS[2], GAMES_BEAD] as b (b.key)}
           <GlassBead label={t(b.key)} data-rim="" pressed={on && b.key === 'nav.help'} aria-pressed={on && b.key === 'nav.help'}>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d={b.icon} /></svg>
@@ -327,10 +327,11 @@
   }
   .footer-row {
     display: flex;
+    flex-direction: row;
     flex-wrap: wrap;
     align-items: center;
     justify-content: center;
-    gap: var(--s-3);
+    gap: var(--s-2);
     margin: 0;
   }
   .footer-row figcaption {
