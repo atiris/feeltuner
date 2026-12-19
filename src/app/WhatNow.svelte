@@ -29,7 +29,6 @@
   import { initAi, modelAsk } from './ai-state.svelte';
   import { conceptLabel } from './concept-label';
   import SupportCards from './SupportCards.svelte';
-  import HelpLink from './HelpLink.svelte';
   import { currentLang, t, type MessageKey } from './i18n.svelte';
   import Sheet from './Sheet.svelte';
   import LiquidToggle from './LiquidToggle.svelte';
@@ -253,8 +252,6 @@
 </script>
 
 <Sheet label={t('whatnow.title')} title={t('whatnow.title')} {onclose}>
-  {#snippet aside()}<HelpLink topic="what_now" />{/snippet}
-
   {#if needsSafetyCard(kind === 'concept' ? concepts : [])}
     <section class="safety" aria-label={t('safety.title')} data-testid="safety">
       <h4>{t('safety.title')}</h4>

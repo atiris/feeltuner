@@ -182,9 +182,10 @@ of the component follows. Why: the manual only helps when no page is an exceptio
 - When: every round icon-only action - menu, search, filter, help, record types, back,
   cancel, confirm, panel close, the sub-page back, the choice panel's confirm ring.
   No other round button exists.
-- Help mark (ds-18 records what design-fix-1 built): the "?" next to a heading or a
-  tab row (`HelpLink`) is the bead at 32 px inside a 44 px hit area, like the search
-  pill's clear bead: a full 48 bead would outweigh the heading it explains.
+- Help mark: the one "?" is the full bead in the page header, left of the menu bead
+  (`home-and-records.md`, Page frame); no small "?" sits next to a heading or a tab row.
+- Small bead: 32 px inside a 44 px hit area, for an action inside a row (the search
+  pill's clear bead, a body row's remove): a full 48 bead would outweigh the row.
 - Reference (owner, 2026-12-18): the beads of Misty's row and the header's back bead
   are the look every other button copies (Buttons); a change to this recipe is a
   change to all of them, made once in the shared code.

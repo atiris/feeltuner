@@ -26,7 +26,6 @@
     type BackupStatus,
     type FetchFailure,
   } from '../storage/backup-sync';
-  import HelpLink from './HelpLink.svelte';
   import { currentLang, t, type MessageKey } from './i18n.svelte';
   import LiquidToggle from './LiquidToggle.svelte';
   import PinPad from './PinPad.svelte';
@@ -220,7 +219,7 @@
 </script>
 
 <section class="storage" data-testid="storage-settings" aria-labelledby="storage-title">
-  <h3 class="group-label" id="storage-title">{t(restore ? 'storage.restore' : 'storage.title')}<HelpLink topic="storage" /></h3>
+  <h3 class="group-label" id="storage-title">{t(restore ? 'storage.restore' : 'storage.title')}</h3>
 
   {#if current}
     <p data-testid="storage-account">

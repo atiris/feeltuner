@@ -12,7 +12,7 @@
     pressed?: boolean;
     disabled?: boolean;
     href?: string;
-    /** 32 px inside a 44 px hit area, next to a heading or a row (Help mark size). */
+    /** 32 px inside a 44 px hit area, next to a heading or a row. */
     small?: boolean;
     onclick?: (e: MouseEvent) => void;
     el?: HTMLElement;

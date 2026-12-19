@@ -13,14 +13,12 @@
     raised?: boolean;
     /** The first row: the title and the close bead; also the dialog name. */
     title?: string;
-    /** Next to the title, before the close bead (a help link). */
-    aside?: Snippet;
     /** Left of the title in the first row (a feeling's drop); the title then reads a step larger. */
     lead?: Snippet;
     /** False for a sheet that cannot be dismissed (the lock): no close bead. */
     closable?: boolean;
   }
-  let { label, onclose, children, raised = false, title, aside, lead, closable = true }: Props = $props();
+  let { label, onclose, children, raised = false, title, lead, closable = true }: Props = $props();
 
   /** The sheet lives on the body: the app root is a stacking context below the dock. */
   function portal(node: HTMLElement): { destroy(): void } {
@@ -48,7 +46,7 @@
     {#if title}
       <div class="title-row" class:led={lead}>
         {@render lead?.()}
-        <h3>{title}{@render aside?.()}</h3>
+        <h3>{title}</h3>
         {#if closable}
           <GlassBead label={t('choice.close')} onclick={onclose}>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICON.close} /></svg>

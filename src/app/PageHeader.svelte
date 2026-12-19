@@ -4,11 +4,12 @@
   import { session } from './session.svelte';
   import GlassBead from './GlassBead.svelte';
   import MenuDrop from './MenuDrop.svelte';
+  import ScreenHelp from './ScreenHelp.svelte';
   import { dock } from './dock-state.svelte';
 
   /**
    * The one page header (`.specify/home-and-records.md`, Page frame): at the left the app's
-   * logo on home, the back bead elsewhere, at the right the menu bead - and between them
+   * logo on home, the back bead elsewhere, at the right the help bead and the menu bead - and between them
    * `<context> - <place>` in the display font. It stays fixed at the top; the content scrolls below it.
    */
   interface Props {
@@ -36,6 +37,7 @@
     <h1 tabindex="-1">
       <span class="context">{context}</span><span class="dash">{' – '}</span>{place}
     </h1>
+    <ScreenHelp />
     <MenuDrop expanded={dock.open} controls="menu-drawer" onclick={() => (dock.open = !dock.open)} />
   </div>
 </header>

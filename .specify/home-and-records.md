@@ -113,15 +113,25 @@ corner on desktop and drifted away from the owner's original idea; logging was o
 Every route but the lab has the same frame (owner, 2026-12-17): one header fixed at
 the top, Misty's bead row at the bottom, the content scrolling between them. The
 header holds, at the left, a glass bead - on home the wave of the app's logo (a link
-home), elsewhere the way back - at the right the **menu bead**, and between them one
+home), elsewhere the way back - at the right the **help bead** "?" and the **menu bead**, and between them one
 line `<context> – <place>` in the display font
-(Bricolage Grotesque, bundled) at the title size. The two beads always sit at the edges
+(Bricolage Grotesque, bundled) at the title size. The beads always sit at the edges
 of the centred content column (the viewport edges on a phone); under about 420 px the
 title is one step smaller and wraps to two balanced lines instead of an ellipsis. The
 context is FeelTuner (a profile's own pages may name the profile); the place is home's
 question or the route's title. Nothing else sits in the header. Why: pages
 placed their own header and dock, home sat off-centre and the wordmark was bland; the
 menu in the footer competed with Misty's row (owner, 2026-12-18).
+
+The **help bead** (owner, 2026-12-19: "pribudne aj tlačidlo ? - vpravo hore pred menu ...
+každá obrazovka bude mať nápovedu buď konkrétnu ... alebo k rodičovi a používaniu")
+opens a sheet with a short help for the screen in view: a few lines, then a link to the
+study topic that tells more and to all topics. Key screens have their own help - home,
+the composer, the journal, patterns, the city, My profile, People close to me, settings
+and the study; every other screen shows the general one, how to move around the app.
+It is the only help mark: no "?" sits next to headings, tabs or sheet titles any more.
+Why: small marks scattered over some pages were easy to miss and left other pages
+without any help; one place at the top answers "what is this screen" everywhere.
 
 Header and footer share one surface (`--bar`): a touch lighter than the page in light
 themes, a touch darker in dark ones (owner, 2026-12-18: the old bands were too light and,

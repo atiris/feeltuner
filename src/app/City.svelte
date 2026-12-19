@@ -20,7 +20,6 @@
   import { conceptLabel } from './concept-label';
   import CityLights from './CityLights.svelte';
   import DropDot from './DropDot.svelte';
-  import HelpLink from './HelpLink.svelte';
   import { currentLang, t, type MessageKey } from './i18n.svelte';
   import GlassBead from './GlassBead.svelte';
   import Scale from './Scale.svelte';
@@ -280,8 +279,6 @@
 <svelte:window onpointerdown={holdStart} onpointerup={holdEnd} onpointercancel={holdEnd} />
 
 <div class="city">
-  <HelpLink topic="city" />
-
   {#if failed}
     <p class="note" role="alert">{t('city.error')}</p>
   {:else if view === 'stats'}
