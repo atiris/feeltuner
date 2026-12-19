@@ -5,7 +5,7 @@
 
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { familyPool, nextQuestion, partnerPool } from '../domain/questions';
+  import { DEFAULT_LIMITS, familyPool, nextQuestion, partnerPool } from '../domain/questions';
   import { t } from './i18n.svelte';
   import { dock } from './dock-state.svelte';
   import { loadPeople, people } from './people-list.svelte';
@@ -51,7 +51,7 @@
     const player = mode === 'family' ? picked[turn % picked.length] : undefined;
     const pool =
       mode === 'partner'
-        ? partnerPool(cats, featureOn('sex'))
+        ? partnerPool(cats, featureOn('sex'), DEFAULT_LIMITS)
         : familyPool(cats, { kidMode: dock.kids, kidPlayer: player?.kid, overrides });
     const question = nextQuestion(pool, history);
     if (!question) {

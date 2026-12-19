@@ -33,8 +33,13 @@ change beyond the stored game settings (alpha: a DB version bump is fine).
   possible.
 
 ### Step 1 - Levels in the content and the draw [opus]
-- [ ] Schema, classification of all partner questions, content test
-- [ ] Draw filtered by both limits + unit tests in `src/domain`
+- [x] Schema, classification of all partner questions, content test - levels live once in
+  `src/content/questions/levels.ts` (rows follow the file lines, each with its English text,
+  which the content test compares, so a moved line fails); the loader attaches them as
+  `levels` to partner categories only
+- [x] Draw filtered by both limits + unit tests in `src/domain` - `partnerPool(cats, sex,
+  limits)`; a question without a valid level is never drawn; `lowerLimits` for the paired
+  game; the game passes `DEFAULT_LIMITS` until step 2
 
 ### Step 2 - Game settings
 - [ ] Two tracks before a new game, remembered per pair, lower of two in a paired game;

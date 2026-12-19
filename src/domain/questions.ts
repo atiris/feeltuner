@@ -17,7 +17,31 @@ export interface QuestionCategory {
   /** On or off in Fine-tuning until the person chooses. */
   default: boolean;
   questions: string[];
+  /** Partner categories: the level of each question, in the order of `questions`. */
+  levels?: readonly QuestionLevel[];
 }
+
+/** How spicy (0 innocent - 3 bold) and how much mutual trust (1 easy - 4 vulnerable) a partner question takes. */
+export interface QuestionLevel {
+  spice: number;
+  trust: number;
+}
+
+/** The most a partner game may reach: a question is drawn only at or under both. */
+export type QuestionLimits = QuestionLevel;
+
+export const SPICE_RANGE = [0, 3] as const;
+export const TRUST_RANGE = [1, 4] as const;
+export const DEFAULT_LIMITS: QuestionLimits = { spice: 1, trust: 2 };
+
+const inRange = (v: unknown, [lo, hi]: readonly [number, number]): v is number => Number.isInteger(v) && (v as number) >= lo && (v as number) <= hi;
+
+export const validLevel = (l: unknown): l is QuestionLevel =>
+  typeof l === 'object' && l !== null && inRange((l as QuestionLevel).spice, SPICE_RANGE) && inRange((l as QuestionLevel).trust, TRUST_RANGE);
+
+/** A paired game: each limit is the lower of the two partners' when both set them. */
+export const lowerLimits = (a: QuestionLimits, b?: QuestionLimits): QuestionLimits =>
+  b ? { spice: Math.min(a.spice, b.spice), trust: Math.min(a.trust, b.trust) } : a;
 
 export const QUESTION_CATEGORY = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
@@ -81,9 +105,19 @@ export function familyPool(cats: readonly QuestionCategory[], { kidMode, kidPlay
     .flatMap((c) => c.questions);
 }
 
-/** The questions of the partner mode: every partner category, the intimate ones only with "record sex". */
-export const partnerPool = (cats: readonly QuestionCategory[], sex: boolean): string[] =>
-  cats.filter((c) => c.partner && (sex || !c.intimate)).flatMap((c) => c.questions);
+/**
+ * The questions of the partner mode: every partner category, the intimate ones only with "record sex",
+ * each question at or under both limits; a question without a valid level is never drawn.
+ */
+export const partnerPool = (cats: readonly QuestionCategory[], sex: boolean, limits: QuestionLimits): string[] =>
+  cats
+    .filter((c) => c.partner && (sex || !c.intimate))
+    .flatMap((c) =>
+      c.questions.filter((_, i) => {
+        const l = c.levels?.[i];
+        return validLevel(l) && l.spice <= limits.spice && l.trust <= limits.trust;
+      }),
+    );
 
 /**
  * A random question of the pool that is not in the history; once every question was asked

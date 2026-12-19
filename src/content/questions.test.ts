@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { cleanQuestionSwitches, familyPool, listedCategories, nextQuestion, parseQuestions, partnerPool, QUESTION_CATEGORY } from '../domain/questions';
+import { cleanQuestionSwitches, familyPool, listedCategories, nextQuestion, parseQuestions, partnerPool, QUESTION_CATEGORY, validLevel } from '../domain/questions';
 import { LOCALES } from './locales';
 import { questionFilePaths } from './questions';
+import { levelTexts, questionLevels } from './questions/levels';
 
 const raws = import.meta.glob('./questions/*/*.md', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
 const parsed = Object.entries(raws).map(([path, raw]) => {
@@ -30,6 +31,20 @@ describe('question files', () => {
     }
   });
 
+  it('gives every partner question one valid spice and trust for all languages, tied to its English line', () => {
+    for (const c of categories) {
+      const en = parsed.find((p) => p.category === c && p.lang === 'en')!.file;
+      const levels = questionLevels(c);
+      if (!en.partner) {
+        expect(levels, c).toBeUndefined();
+        continue;
+      }
+      expect(levelTexts(c), c).toEqual(en.questions);
+      for (const l of levels!) expect(validLevel(l), `${c} ${JSON.stringify(l)}`).toBe(true);
+      for (const { file } of parsed.filter((p) => p.category === c)) expect(file.questions.length, c).toBe(levels!.length);
+    }
+  });
+
   it('keeps partner and intimate categories among adults', () => {
     for (const { file } of parsed) if (file.partner || file.intimate) expect(file.audience, file.category).toBe('adult');
   });
@@ -41,7 +56,8 @@ describe('question files', () => {
 });
 
 describe('question pools', () => {
-  const cats = parsed.filter((p) => p.lang === 'en').map((p) => p.file);
+  const cats = parsed.filter((p) => p.lang === 'en').map((p) => ({ ...p.file, levels: questionLevels(p.category) }));
+  const all = { spice: 3, trust: 4 };
   const by = (id: string) => cats.find((c) => c.category === id)!.questions;
 
   it('draws the family game by audience and the Fine-tuning switches', () => {
@@ -55,9 +71,10 @@ describe('question pools', () => {
   });
 
   it('keeps intimate questions to the partner mode with "record sex"', () => {
-    expect(partnerPool(cats, false)).not.toContain(by('intimate')[0]);
-    expect(partnerPool(cats, true)).toContain(by('intimate')[0]);
-    expect(partnerPool(cats, false)).toContain(by('closeness')[0]);
+    expect(partnerPool(cats, false, all)).not.toContain(by('intimate')[0]);
+    expect(partnerPool(cats, true, all)).toContain(by('intimate')[0]);
+    expect(partnerPool(cats, false, all)).toContain(by('closeness')[0]);
+    expect(partnerPool(cats, false, { spice: 0, trust: 1 }).length).toBeGreaterThanOrEqual(5);
     expect(listedCategories(cats, false).map((c) => c.category)).not.toContain('us-two');
     expect(cleanQuestionSwitches({ values: false, 'Bad Id': true, x: 'y' })).toEqual({ values: false });
   });
