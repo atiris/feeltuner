@@ -39,3 +39,7 @@ locales, `e2e/dock.spec.ts`. No DB change.
 
 Progress (2026-12-19):
 - Beads data in `footer-beads.ts` (shared by Dock and `#/design`); help got a book icon, journal a closed notebook. `dock.returnTo` holds the route a toggle started from; an effect clears it when the route leaves journal/help and the finder is closed. Games and Misty keep their menu toggles (overlays, no route to return to).
+
+## Done - 2026-12-19
+
+Shipped: four-bead footer row (search, journal | Misty | help, games) as toggles with return to the previous view, book icon for help, `#/design` footer row section, e2e for each toggle. Full `npm test` green; e2e green except the known relay restore failure (already in BACKLOG) and a smoke offline test that failed once under load and passed alone. Left out: nothing.
