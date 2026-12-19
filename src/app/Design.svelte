@@ -6,6 +6,7 @@
   import ChipGroup from './ChipGroup.svelte';
   import GlassBead from './GlassBead.svelte';
   import DropDot from './DropDot.svelte';
+  import OptionDrop from './OptionDrop.svelte';
   import ConceptCard from './ConceptCard.svelte';
   import { conceptLabel } from './concept-label';
   import { dropSize } from './drop-grid';
@@ -28,7 +29,7 @@
    * from the real components and the theme's classes, so it cannot drift from the app.
    * Hover and focus are live: point at a piece or move to it with Tab.
    */
-  const SECTIONS = ['glass', 'bead', 'drop', 'grid', 'footer', 'button', 'chip', 'tabs', 'choice', 'scale', 'input', 'toggle', 'card', 'sheet', 'bodyspot', 'frame', 'toast'] as const;
+  const SECTIONS = ['glass', 'bead', 'drop', 'grid', 'footer', 'option', 'button', 'chip', 'tabs', 'choice', 'scale', 'input', 'toggle', 'card', 'sheet', 'bodyspot', 'frame', 'toast'] as const;
   const title = (s: (typeof SECTIONS)[number]): string => t(`design.${s}` as MessageKey);
 
   let tab = $state(0);
@@ -151,6 +152,20 @@
         <figcaption>{t(on ? 'design.state.selected' : 'design.state.rest')}</figcaption>
       </figure>
     {/each}
+  </section>
+
+  <section id="design-option" class="glass-card" aria-labelledby="h-option">
+    <h3 id="h-option">{title('option')}</h3>
+    <p class="note">{t('design.option.note')}</p>
+    <div class="phone" data-testid="design-option">
+      <ul class="drop-grid" style:--cols="3">
+        {#each Array.from({ length: 10 }, (_, i) => i) as i (i)}
+          <li class="cell">
+            <OptionDrop index={i} icon={GAMES_BEAD.icon} label={String(i + 1)} size={dropSize(390)} pressed={i === 3} />
+          </li>
+        {/each}
+      </ul>
+    </div>
   </section>
 
   <section id="design-button"class="glass-card" aria-labelledby="h-button">

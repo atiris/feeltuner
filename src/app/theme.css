@@ -43,6 +43,17 @@
   --bead-fill-hover: rgb(var(--glint) / 0.17);
   /* Header and footer band: one surface, a touch lighter than the page in light, a touch darker in dark. */
   --bar: rgb(var(--glint) / 0.08);
+  /* Option drops (design-rules.md): the light palette by position; it never means a feeling. */
+  --opt-1: oklch(0.9 0.05 15);
+  --opt-2: oklch(0.91 0.05 55);
+  --opt-3: oklch(0.93 0.06 95);
+  --opt-4: oklch(0.92 0.05 150);
+  --opt-5: oklch(0.92 0.04 195);
+  --opt-6: oklch(0.9 0.05 235);
+  --opt-7: oklch(0.89 0.05 285);
+  --opt-8: oklch(0.9 0.05 330);
+  --opt-9: oklch(0.9 0.005 0);
+  --opt-10: oklch(0.91 0.03 75);
 }
 
 [data-contrast='high'] {
@@ -94,6 +105,17 @@
   --lift-hover: 0 6px 16px rgb(0 0 0 / 0.3);
   --family-l: 0.74;
   --family-c: 0.14;
+  /* The same hues, darker: the labels stay on the page, not on the drop. */
+  --opt-1: oklch(0.78 0.05 15);
+  --opt-2: oklch(0.78 0.05 55);
+  --opt-3: oklch(0.78 0.06 95);
+  --opt-4: oklch(0.78 0.05 150);
+  --opt-5: oklch(0.78 0.04 195);
+  --opt-6: oklch(0.78 0.05 235);
+  --opt-7: oklch(0.78 0.05 285);
+  --opt-8: oklch(0.78 0.05 330);
+  --opt-9: oklch(0.78 0.005 0);
+  --opt-10: oklch(0.78 0.03 75);
 }
 
 [data-theme='dark'][data-contrast='high'] {

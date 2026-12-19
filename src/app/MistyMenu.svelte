@@ -14,6 +14,7 @@
   import { REDUCED_MOTION } from '../gfx/tiers';
   import { dock } from './dock-state.svelte';
   import { dropSize } from './drop-grid';
+  import OptionDrop from './OptionDrop.svelte';
 
   /**
    * The bead menu over Misty's row (`.specify/home-and-records.md`): round glass beads the
@@ -95,12 +96,7 @@
 <ul class="menu drop-grid" data-testid={testid} aria-label={label} style:bottom="{above}px" bind:this={list} bind:clientHeight={height} onkeydown={keys}>
   {#each beads as bead, i (bead.id)}
     <li in:bud={{ i }}>
-      <button type="button" class="pick" data-kind={bead.id} onclick={() => choose(bead)}>
-        <span class="orb glass" style:--cap="{size}px" style:width="{size}px" style:height="{size}px">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d={bead.icon} /></svg>
-        </span>
-        <span class="name">{bead.label}</span>
-      </button>
+      <OptionDrop index={i} icon={bead.icon} label={bead.label} {size} kind={bead.id} onclick={() => choose(bead)} />
     </li>
   {/each}
 </ul>
@@ -117,53 +113,5 @@
     margin: 0 auto;
     padding: 0 calc(var(--space) + var(--safe-right)) 0 calc(var(--space) + var(--safe-left));
     pointer-events: none;
-  }
-  .pick {
-    width: 100%;
-    min-height: 48px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.35rem;
-    padding: 0.3rem 0;
-    font: inherit;
-    color: var(--text);
-    background: none;
-    border: 0;
-    border-radius: 1rem;
-    cursor: pointer;
-    pointer-events: auto;
-    -webkit-tap-highlight-color: transparent;
-  }
-  .pick:focus-visible {
-    outline: none;
-  }
-  .pick:focus-visible .orb {
-    outline: 2px solid var(--text);
-    outline-offset: 2px;
-  }
-  /* The one glass, round: the bead look at the size of a feeling. */
-  .orb {
-    display: grid;
-    place-items: center;
-    border-radius: 50%;
-    color: var(--icon);
-  }
-  svg {
-    width: 30px;
-    height: 30px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.8;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-  .name {
-    font-size: 14px;
-    line-height: 1.2;
-    text-align: center;
-    letter-spacing: -0.015em;
-    hyphens: auto;
-    overflow-wrap: break-word;
   }
 </style>
