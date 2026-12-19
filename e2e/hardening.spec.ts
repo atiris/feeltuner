@@ -46,3 +46,18 @@ test('the choice panel confirms several marks with the ring', async ({ page }) =
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(trigger).toContainText('3');
 });
+
+test('the multi choice panel unmarks the last row and still confirms from the footer', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/#/design');
+  const trigger = page.getByTestId('choice-ring-demo');
+  await trigger.click();
+  const item = page.getByRole('option', { name: /Item 5/ });
+  await item.click();
+  await expect(page.getByText('Selected: 2')).toBeVisible();
+  await item.click();
+  await expect(page.getByText('Selected: 1')).toBeVisible();
+  await page.getByTestId('choice-ring').click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(trigger).toContainText('1');
+});

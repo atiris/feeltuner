@@ -223,7 +223,7 @@
                 <span class="label">{o.label}</span>
                 {#if o.hint}<span class="hint">{o.hint}</span>{/if}
               </div>
-              {#if mode === 'ring' && ringKey === key}
+              {#if mode === 'ring' && !multiple && ringKey === key}
                 <span class="ring">
                   <GlassBead label={t('choice.confirm')} pressed data-testid="choice-ring" onclick={() => confirm(marked)}>
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 12.5 4 4 8-9" /></svg>
@@ -236,6 +236,14 @@
           {/each}
         </ul>
         {#if list}<ScrollThumb target={list} />{/if}
+        {#if mode === 'ring' && multiple}
+          <div class="foot">
+            <span class="count">{t('choice.count').replace('{n}', String(marked.length))}</span>
+            <GlassBead label={t('choice.confirm')} pressed data-testid="choice-ring" onclick={() => confirm(marked)}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 12.5 4 4 8-9" /></svg>
+            </GlassBead>
+          </div>
+        {/if}
         {#if secondary}
           <button type="button" class="btn secondary" onclick={() => { close(); secondary.onclick(); }}>{secondary.label}</button>
         {/if}
@@ -445,6 +453,17 @@
   }
   .secondary {
     flex: none;
+  }
+  .foot {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-3);
+  }
+  .count {
+    font-size: var(--fs-meta);
+    color: var(--text-dim);
   }
   input:focus-visible {
     outline: 2px solid var(--text);

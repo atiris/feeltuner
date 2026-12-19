@@ -523,8 +523,8 @@ One family, one look for a value on a range (ds-07 builds it). Decided here (202
 ### Footer band and Misty's row
 
 - Five slots in one row, symmetric around Misty (owner, 2026-12-19): search, journal |
-  Misty | help, games. Help is an open book icon, never a question mark; journal a
-  closed notebook. Every bead is a toggle: a tap turns it on (the pressed look,
+  Misty | help, games. Help is an open book icon, never a question mark; journal a quill (the pen that wrote), never a book like the study.
+  Every bead is a toggle: a tap turns it on (the pressed look,
   `aria-pressed="true"`) and shows what it opens (the finder, the journal, the study,
   the games) in the area above the row; a second tap turns it off and returns the view
   that was there before; turning another bead on turns the first off. Misty opens his

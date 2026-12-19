@@ -38,7 +38,10 @@
   let toggleOff = $state(false);
   let needs = $state<string[]>(['rest']);
   let tone = $state<FilterId[]>(['pleasant']);
-  let hours = $state(7.5);
+  let wordsSet = $state(3);
+  let wordsUnset = $state(0);
+  let hours = $state(-1);
+  const energyWords = [1, 2, 3, 4, 5].map((n) => t(`bodypage.energy.${n}` as MessageKey));
   let sheetOpen = $state(false);
   let cardOpen = $state(false);
   let spotOpen = $state(false);
@@ -217,8 +220,10 @@
 
   <section id="design-scale" class="glass-card" aria-labelledby="h-scale">
     <h3 id="h-scale">{title('scale')}</h3>
-    <Scale bind:value={scale} label={t('design.scale.example')} ends={[t('design.scale.low'), t('design.scale.high')]} scale="design" />
-    <Scale bind:value={hours} label={t('design.scale.slider')} min={0} max={12} step={0.5} unset={-1} scale="slider" />
+    <Scale bind:value={wordsSet} label={t('design.scale.example')} levels={energyWords} scale="design" />
+    <Scale bind:value={wordsUnset} label={t('design.scale.example')} levels={energyWords} scale="design-unset" />
+    <Scale bind:value={scale} label={t('design.scale.example')} ends={[t('design.scale.low'), t('design.scale.high')]} scale="design-ends" />
+    <Scale bind:value={hours} label={t('design.scale.slider')} min={0} max={12} step={0.5} unset={-1} unsetText={t('bodypage.sleep.unset')} format={(v) => t('bodypage.hours').replace('{n}', String(v))} scale="slider" />
   </section>
 
   <section id="design-input" class="glass-card" aria-labelledby="h-input">

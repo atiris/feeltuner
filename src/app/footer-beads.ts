@@ -3,7 +3,7 @@ import type { MessageKey } from './i18n.svelte';
 /** The toggle beads left of Misty and right of him (`Dock`, `#/design`): search, journal | help, then games. */
 export const TOGGLE_BEADS = [
   { id: 'search', key: 'composer.search.label', icon: 'M10.5 10.5m-6 0a6 6 0 1 0 12 0a6 6 0 1 0-12 0M15 15l5 5' },
-  { id: 'journal', key: 'nav.journal', icon: 'M7 3.5h10.5a1.5 1.5 0 0 1 1.5 1.5v14a1.5 1.5 0 0 1-1.5 1.5H7a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2zM9 3.5v17M12 8h4' },
+  { id: 'journal', key: 'nav.journal', icon: 'M20 4c-8 0-12.5 4-13.5 10.5L4 20l5.5-2.5C16 16.5 20 12 20 4zM4 20 14 10M10 14h4' },
   { id: 'help', key: 'nav.help', icon: 'M12 6.5C10.5 5 8 4.5 4.5 4.5v13c3.5 0 6 .5 7.5 2 1.5-1.5 4-2 7.5-2v-13C16 4.5 13.5 5 12 6.5zM12 6.5v13' },
 ] as const satisfies readonly { id: string; key: MessageKey; icon: string }[];
 

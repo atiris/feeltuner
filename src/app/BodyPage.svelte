@@ -187,6 +187,7 @@
       step={0.5}
       unset={-1}
       format={(v) => fill('bodypage.hours', { n: v })}
+      unsetText={t('bodypage.sleep.unset')}
       scale="slider"
     />
 

@@ -351,6 +351,7 @@
               unset={-1}
               label={t('city.scrub')}
               format={() => (at ? dateLabel(at.day) : '')}
+              ends={[dateLabel(days[0]!.day), dateLabel(days[last]!.day)]}
               bind:value={() => frame, (v) => {
                 playing = false;
                 frame = v;

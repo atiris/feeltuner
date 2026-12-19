@@ -28,15 +28,20 @@ multi-choice panel confirms from a fixed footer. WHY: owner 2026-12-19; rules in
   unset; the choice section a multi panel.
 
 ### Step 1 - Track header and ends, multi-choice footer
-- [ ] `Scale` header, unset word, ends; locales en/sk (Slovak written natively)
-- [ ] Every `Scale` user reviewed and aligned
-- [ ] `ChoicePanel` multi footer; its callers unchanged in API
-- [ ] `#/design` sections updated
-- [ ] Fix e2e that read the old value slot or the ring row; one e2e: a multi panel
+- [x] `Scale` header, unset word, ends; locales en/sk (Slovak written natively)
+- [x] Every `Scale` user reviewed and aligned
+- [x] `ChoicePanel` multi footer; its callers unchanged in API
+- [x] `#/design` sections updated
+- [x] Fix e2e that read the old value slot or the ring row; one e2e: a multi panel
   unmarks the last row and still confirms from the footer
-- [ ] Playwright MCP 390x844 then 1440x900: `#/design`, body page sleep, a multi panel
-- [ ] `npm run check`, `npx vitest run src/app`, `git diff --check`
+- [x] Playwright MCP 390x844 then 1440x900: `#/design`, body page sleep, a multi panel
+- [x] `npm run check`, `npx vitest run src/app`, `git diff --check`
 
 ## Finish
 
 `npm test`, `npm run e2e`; move to `.done/`, commit.
+Progress (2026-12-19): done. Decisions: bare tracks keep no header (ends only); `marks` prop removed (ends cover the numbers); City ends are the first/last day. Journal bead icon is now a quill (owner). Pending: full npm test and e2e.
+
+## Done - 2026-12-19
+
+Shipped: one track header with unset word and ends, multi-choice footer with count and confirm bead, design sections, quill icon for the journal bead (owner request). Full e2e: only the relay test (backlog) and the flaky offline smoke test fail; offline smoke passes alone on mobile and is intermittent on desktop.

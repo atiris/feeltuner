@@ -61,7 +61,6 @@
             min={0}
             max={DAY_VALUE_MAX}
             unset={UNSET}
-            marks
             scale="compass"
           />
         </div>

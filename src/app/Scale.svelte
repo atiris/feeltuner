@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { t } from './i18n.svelte';
+
   /**
    * The value track (`.specify/design-rules.md`, Value track): one groove, one thumb for a
    * slider (fine steps) and a scale (a few steps, dots). Drag or tap; a second tap on the
@@ -15,13 +17,13 @@
     unset?: number;
     /** Text under the first and the last step. */
     ends?: [string, string];
+    /** The word for "not set" in the header; `scale.unset` by default. */
+    unsetText?: string;
     /** The value as the reader should hear it; the number by default. */
     format?: (v: number) => string;
     scale?: string;
     /** One word per step, first to last: the header reads "Title · word · n/N" (design-rules.md). */
     levels?: string[];
-    /** Show the step numbers under the dots. */
-    marks?: boolean;
     /** The name is shown by the surrounding row; only the slider carries it. */
     bare?: boolean;
     /** False for a value that always has one (a volume, a tuning knob): nothing clears it. */
@@ -38,10 +40,10 @@
     step = 1,
     unset = 0,
     ends,
+    unsetText,
     format = String,
     scale,
     levels,
-    marks = false,
     bare = false,
     optional = true,
     oncommit,
@@ -58,9 +60,14 @@
   const decimals = $derived((String(step).split('.')[1] ?? '').length);
   const isSet = $derived(!optional || value !== unset);
   const frac = $derived(isSet ? (value - min) / (max - min) : 0);
-  /** "Moderately · 3/5" for a scale with level words, else the formatted value. */
-  const valueText = $derived(
-    !isSet ? '-' : levels ? `${levels[Math.round((value - min) / step)] ?? ''} · ${value}/${max}` : format(value),
+  /** The value as words: the level word, else the formatted value, else the unset word. */
+  const word = $derived(
+    !isSet ? (unsetText ?? t('scale.unset')) : levels ? (levels[Math.round((value - min) / step)] ?? '') : format(value),
+  );
+  /** "Title · word · 3/5": the step count shows only for a scale with level words. */
+  const valueText = $derived(isSet && levels ? `${word} · ${value}/${max}` : word);
+  const endTexts = $derived<[string, string]>(
+    ends ?? (levels ? [levels[0] ?? '', levels[levels.length - 1] ?? ''] : [format(min), format(max)]),
   );
   const at = (f: number): string => `calc(${INSET}px + ${f} * (100% - ${2 * INSET}px))`;
 
@@ -119,10 +126,9 @@
 </script>
 
 <div class="scale" data-scale={scale}>
-  <div class="head" class:lead={!!levels}>
-    {#if !bare}<span class="name">{label}</span>{/if}
-    <span class="value">{valueText}</span>
-  </div>
+  {#if !bare}
+    <div class="head"><span class="name">{label}</span><span class="value">{' · ' + valueText}</span></div>
+  {/if}
   {#if hint}<span class="hint">{hint}</span>{/if}
   <div
     class="track"
@@ -147,14 +153,7 @@
     {/each}
     {#if isSet}<span class="thumb" style:left={at(frac)}></span>{/if}
   </div>
-  {#if marks}
-    <div class="marks" aria-hidden="true">
-      {#each dots as f, i (f)}<span style:left={at(f)}>{min + i * step}</span>{/each}
-    </div>
-  {/if}
-  {#if ends}
-    <div class="ends"><span>{ends[0]}</span><span>{ends[1]}</span></div>
-  {/if}
+  <div class="ends"><span>{endTexts[0]}</span><span>{endTexts[1]}</span></div>
 </div>
 
 <style>
@@ -165,38 +164,17 @@
     gap: 2px;
     min-width: 0;
   }
+  /* "Title · word · 3/5": the title leads, the rest is muted. */
   .head {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--s-3);
+    font-size: var(--fs-body);
   }
   .name {
-    font-size: var(--fs-body);
     font-weight: 600;
   }
   .value {
-    min-width: 3.5rem;
-    white-space: nowrap;
-    text-align: right;
     font-size: var(--fs-meta);
     font-variant-numeric: tabular-nums;
     color: var(--text-dim);
-  }
-  /* "Title · word · 3/5" on one line: the title leads, the rest is muted and wraps after a dot. */
-  .head.lead {
-    justify-content: flex-start;
-    flex-wrap: wrap;
-    gap: 0 var(--s-2);
-  }
-  .head.lead .name::after {
-    content: ' ·';
-    color: var(--text-dim);
-    font-weight: 400;
-  }
-  .head.lead .value {
-    min-width: 0;
-    text-align: left;
   }
   .hint {
     font-size: var(--fs-meta);
@@ -211,17 +189,6 @@
     user-select: none;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
-  }
-  .marks {
-    position: relative;
-    height: 1.1rem;
-    font-size: var(--fs-meta);
-    font-variant-numeric: tabular-nums;
-    color: var(--text-dim);
-  }
-  .marks span {
-    position: absolute;
-    transform: translateX(-50%);
   }
   .groove,
   .fill {

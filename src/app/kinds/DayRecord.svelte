@@ -133,7 +133,6 @@
               min={0}
               max={DAY_VALUE_MAX}
               unset={UNSET}
-              marks
               scale="day"
               bind:value={() => valueOf(area), (v) => rate(area, v)}
             />
