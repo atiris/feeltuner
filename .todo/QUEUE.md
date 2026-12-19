@@ -9,7 +9,6 @@ is prose; the runner reads dependencies and slot eligibility from each plan's
 header (`Depends on:`, `Parallel: yes`, `Touches:`). A plan whose Touches overlap
 an earlier open plan waits, so independent plans sit early.
 
-- [P1] drops-1-grid.md - one drop grid and the concept card; home is seen first
 - [P1] drops-2-footer-toggles.md - the row of toggles, after the grid it opens into
 - [P1] drops-3-option-drops.md - option drops for Misty and games, after the toggles
 - [P1] drops-4-study.md - the study on option drops

@@ -57,3 +57,7 @@ Progress (2026-12-19):
 ## Finish
 
 `npm test`, `npm run e2e`; move to `.done/`, commit.
+
+## Done - 2026-12-19
+
+Shipped: shared `.drop-grid` (3/4 columns, one drop size) on home, finder and Misty menus, `belowTop` move-up with scroll instead of shrink, long press opens the concept card, `#/design` Drop grid section, e2e `drop-grid.spec.ts`. Kids mode not driven in the browser (same FeelingDrill path). Left out: relay e2e "login name" fails (also before this plan), put in the backlog.
