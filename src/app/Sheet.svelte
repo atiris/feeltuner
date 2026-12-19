@@ -15,10 +15,12 @@
     title?: string;
     /** Next to the title, before the close bead (a help link). */
     aside?: Snippet;
+    /** Left of the title in the first row (a feeling's drop); the title then reads a step larger. */
+    lead?: Snippet;
     /** False for a sheet that cannot be dismissed (the lock): no close bead. */
     closable?: boolean;
   }
-  let { label, onclose, children, raised = false, title, aside, closable = true }: Props = $props();
+  let { label, onclose, children, raised = false, title, aside, lead, closable = true }: Props = $props();
 
   /** The sheet lives on the body: the app root is a stacking context below the dock. */
   function portal(node: HTMLElement): { destroy(): void } {
@@ -44,7 +46,8 @@
   <div class="scrim" class:raised onpointerdown={onclose} aria-hidden="true"></div>
   <div class="sheet" class:raised role="dialog" aria-modal="true" aria-label={title ?? label} bind:this={dialog} data-own-thumb>
     {#if title}
-      <div class="title-row">
+      <div class="title-row" class:led={lead}>
+        {@render lead?.()}
         <h3>{title}{@render aside?.()}</h3>
         {#if closable}
           <GlassBead label={t('choice.close')} onclick={onclose}>
@@ -115,6 +118,15 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--s-3);
+  }
+  /* With a lead the title takes the room between it and the close bead. */
+  .title-row.led > :global(:first-child) {
+    flex: none;
+  }
+  .title-row.led h3 {
+    flex: 1;
+    font-size: 1.45rem;
+    line-height: 1.2;
   }
   .sheet :global(.actions) {
     display: flex;

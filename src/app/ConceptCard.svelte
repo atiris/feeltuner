@@ -19,10 +19,8 @@
 </script>
 
 <Sheet label={conceptLabel(id)} title={conceptLabel(id)} {onclose}>
+  {#snippet lead()}<DropDot concepts={[id]} size={44} />{/snippet}
   <div class="card" data-testid="concept-card">
-    <div class="head">
-      <DropDot concepts={[id]} size={44} />
-    </div>
     <p>{msg(kid ? `concept.${id}.kid` : `concept.${id}.gloss`)}</p>
     {#if !kid}
       <p><b>{t('tune.compare.example')}:</b> {msg(`concept.${id}.example`)}</p>
@@ -42,11 +40,6 @@
     display: flex;
     flex-direction: column;
     gap: 0.6rem;
-  }
-  .head {
-    display: flex;
-    align-items: center;
-    gap: 0.7rem;
   }
   p {
     margin: 0;
