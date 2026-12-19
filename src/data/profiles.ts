@@ -7,7 +7,6 @@ import {
   isValidPin,
   lockoutMs,
   switchNeedsOwnerPin,
-  type ChildWriter,
   type PinRecord,
   type Profile,
 } from '../domain/profile';
@@ -97,12 +96,6 @@ async function changePin(db: Db, profile: Profile, next: PinRecord | null, key: 
   const { pin: _pin, ...rest } = profile;
   const tx = db.transaction(['profiles', 'settings', 'keys'], 'readwrite');
   await tx.objectStore('profiles').put(next ? { ...rest, pin: next } : rest);
-  // Without the owner's PIN nothing keeps a child in their profile: every child goes back to a parent writing.
-  if (!next) {
-    for (const p of await tx.objectStore('profiles').getAll()) {
-      if (p.kind === 'child' && p.writer === 'child') await tx.objectStore('profiles').put({ ...p, writer: 'parent' });
-    }
-  }
   await tx.objectStore('settings').delete(lockKey(profile.id));
   const { private: _old, ...kept } = (await tx.objectStore('keys').get(profile.id)) ?? { profileId: profile.id };
   await tx.objectStore('keys').put(next ? kept : { ...kept, private: key });
@@ -214,31 +207,8 @@ export async function startGuest(db: Db, eventTitle: string, now = Date.now()): 
   return guest;
 }
 
-/** Adds a child; one who writes alone needs the owner's PIN to leave, so the owner must have one first (null otherwise). */
-export async function addChild(db: Db, name: string, writer: ChildWriter, hue: number, now = Date.now()): Promise<Profile | null> {
-  const child: Profile = { id: crypto.randomUUID(), name: name.trim(), kind: 'child', hue, mode: 'simple', on: [...SIMPLE_FEATURES], writer, createdAt: now };
-  return (await putChild(db, child.id, () => child)) ? child : null;
-}
-
-/** Changes who writes a child's entries once the owner's PIN is right; `child` needs an owner with a PIN. */
-export async function setWriter(db: Db, id: string, writer: ChildWriter, ownerPin: string, now = Date.now()): Promise<PinCheck> {
-  if ((await getProfile(db, id))?.kind !== 'child') return refused;
-  const check = await checkPin(db, OWNER_ID, ownerPin, now);
-  if (!check.ok) return check;
-  return (await putChild(db, id, (stored) => stored && { ...stored, writer })) ? check : refused;
-}
-
-/**
- * Writes the child `change` makes of the stored record, only while it holds the invariant (a child
- * who writes alone implies an owner PIN). Read, check and write share one transaction, so neither
- * a PIN removed meanwhile nor a concurrent rename is lost or slips through.
- */
-async function putChild(db: Db, id: string, change: (stored: Profile | undefined) => Profile | undefined): Promise<boolean> {
-  const tx = db.transaction('profiles', 'readwrite');
-  const store = tx.objectStore('profiles');
-  const child = change(await store.get(id));
-  const allowed = child?.kind === 'child' && (child.writer !== 'child' || !!(await store.get(OWNER_ID))?.pin);
-  if (allowed) await store.put(child);
-  await tx.done;
-  return allowed;
+export async function addChild(db: Db, name: string, hue: number, now = Date.now()): Promise<Profile> {
+  const child: Profile = { id: crypto.randomUUID(), name: name.trim(), kind: 'child', hue, mode: 'simple', on: [...SIMPLE_FEATURES], createdAt: now };
+  await db.put('profiles', child);
+  return child;
 }

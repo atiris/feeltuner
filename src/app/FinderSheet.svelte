@@ -26,7 +26,7 @@
   /** The on-screen keyboard height: the sheet rides above it. */
   let keyboard = $state(0);
   let field: HTMLInputElement | undefined = $state();
-  let toggles: HTMLElement | undefined = $state();
+  let room: HTMLElement | undefined = $state();
   let sheet: HTMLElement | undefined = $state();
   let height = $state(0);
 
@@ -87,10 +87,10 @@
     clearTimeout(waiting);
     clearTimeout(cooling);
     const bead = (e.currentTarget as HTMLElement).getBoundingClientRect();
-    const box = toggles!.getBoundingClientRect();
+    const box = room!.getBoundingClientRect();
     const show = (): void => {
       warm = true;
-      tip = { id, x: bead.left + bead.width / 2 - box.left, y: bead.bottom - box.top };
+      tip = { id, x: bead.left + bead.width / 2 - box.left, y: bead.top - box.top };
     };
     if (warm) show();
     else waiting = window.setTimeout(show, TIP_DELAY);
@@ -126,7 +126,7 @@
   }
 </script>
 
-<div class="dock-room" style:bottom="{Math.max(above, keyboard + 8)}px">
+<div class="dock-room" bind:this={room} style:bottom="{Math.max(above, keyboard + 8)}px">
 <div
   class="sheet"
   bind:this={sheet}
@@ -136,7 +136,7 @@
   role="group"
   aria-label={t('composer.search.label')}
 >
-  <div class="toggles" bind:this={toggles} role="group" aria-label={t('home.bead.filter')}>
+  <div class="toggles" role="group" aria-label={t('home.bead.filter')}>
     {#each FILTER_GROUPS as g, i (g.id)}
       {#if i}<span class="dot" aria-hidden="true"></span>{/if}
       <span class="group" role="group" aria-label={msg(`composer.filter.${g.id}`)} data-group={g.id}>
@@ -156,9 +156,6 @@
         {/each}
       </span>
     {/each}
-    {#if tip}
-      <span class="tip" role="tooltip" data-role="finder-tip" style:left="{tip.x}px" style:top="{tip.y}px">{msg(`composer.filter.${tip.id}`)}</span>
-    {/if}
   </div>
   <SearchPill
     data-role="phrase"
@@ -175,6 +172,9 @@
     </p>
   {/if}
 </div>
+{#if tip}
+  <span class="tip" role="tooltip" data-role="finder-tip" style:left="{tip.x}px" style:top="{tip.y}px">{msg(`composer.filter.${tip.id}`)}</span>
+{/if}
 </div>
 
 <style>
@@ -229,11 +229,11 @@
     border-radius: 50%;
     background: var(--text-dim);
   }
-  /* The hovered toggle's name, a small glass label right under it (above it the sheet would clip it); it takes no pointer. */
+  /* The hovered toggle's name, a small glass label right over it, outside the scrolling sheet so nothing clips it; it takes no pointer. */
   .tip {
     position: absolute;
     z-index: 1;
-    transform: translate(-50%, 6px);
+    transform: translate(-50%, calc(-100% - 6px));
     padding: 0.15rem 0.6rem;
     white-space: nowrap;
     font-size: var(--fs-label);

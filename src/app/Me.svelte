@@ -36,8 +36,7 @@
   import HouseholdPeople from './HouseholdPeople.svelte';
   import PinPad from './PinPad.svelte';
   import Sheet from './Sheet.svelte';
-  import { changePin, choosePin, removePin, writerPad, type Pad } from './pin-flows';
-  import WriterChoice from './WriterChoice.svelte';
+  import { changePin, choosePin, removePin, type Pad } from './pin-flows';
   import { settingsHref } from './routes';
   import { dayAreasOf, offeredDayAreas } from '../domain/day';
   import { categoryOn, listedCategories } from '../domain/questions';
@@ -53,7 +52,6 @@
     chooseQuestionCategory,
     chooseValues,
     featureOn,
-    ownerHasPin,
     renameProfile,
     roster,
   } from './profile-state.svelte';
@@ -247,16 +245,6 @@
           {/each}
         </div>
       {/if}
-    </section>
-  {:else if ownerHasPin()}
-    <section class="glass-card" data-testid="me-writer">
-      <WriterChoice
-        writer={session.profile.writer ?? 'parent'}
-        onpick={(w) => {
-          if (w !== (session.profile.writer ?? 'parent')) pad = writerPad(session.profile.id, w);
-        }}
-      />
-      <p class="hint">{t('profiles.writer.hint')}</p>
     </section>
   {/if}
 

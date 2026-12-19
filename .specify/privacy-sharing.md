@@ -15,24 +15,24 @@
   the identity card shows the preset the switches match, a mixed state the last one pressed.
 - Only the owner can have a PIN. It seals the owner's private partner and intimate
   records, cycle log and diary pages, locks the owner profile after inactivity, and is the one key
-  that ends guest mode or leaves a child profile the child writes in. A child profile
+  that ends guest mode or opens the owner profile from a child's. A child profile
   never shows PIN settings.
-- Each child carries who writes in it: the child alone, or a parent for the child
-  (the default). Adding a child asks for a name no other profile has and who writes;
-  the same choice sits on the child's profile page behind the owner PIN.
-- Switching into a child profile needs no PIN. Leaving a child profile the child writes
-  in asks for the owner PIN; leaving one a parent writes in is a plain switch. Entering
-  the owner profile with a PIN always asks for it.
+- A child profile does not record who writes in it: the device is the owner's, so the
+  child writing and a parent writing for the child are the same case. Adding a child
+  asks only for a name no other profile has.
+- Switching into a child profile, and between children, needs no PIN. Entering the
+  owner profile with a PIN always asks for it.
 - A child profile can be logged into quickly from the owner profile ("log for
   Ema") without leaving the owner's session.
 - Guest mode: started by the owner from the profile chooser; the guest sees a fresh
   demo profile with fictional sample data, can try everything, and cannot reach export
   or settings beyond language. Only the owner PIN ends it, and ending it wipes the guest
   data.
-- An owner without a PIN who starts guest mode or lets a child write alone first sets
-  the PIN; cancelling starts nothing. Removing the owner PIN turns every child back to
-  "a parent writes", so a child who writes alone always implies an owner PIN.
-- Adding a child and guest mode live on the profile chooser, shown to the owner.
+- An owner without a PIN who starts guest mode first sets the PIN; cancelling starts
+  nothing.
+- Adding a child and guest mode live on the profile chooser, shown to the owner. The
+  profiles are tall cards (a child's drop wears a smile), always followed by a grey guest
+  card with a question mark from which the owner starts guest mode.
 - With more than one profile, home names the profile in use and opens the switcher, so
   nobody logs into someone else's journal unknowingly.
 - Children travel in the owner's backup with their records; the guest never does.

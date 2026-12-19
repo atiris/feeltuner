@@ -1,6 +1,6 @@
-import { OWNER_ID, type ChildWriter, type Profile } from '../domain/profile';
+import type { Profile } from '../domain/profile';
 import { t } from './i18n.svelte';
-import { clearPin, ownerHasPin, setPin, setWriter, verifyPin } from './profile-state.svelte';
+import { clearPin, setPin, verifyPin } from './profile-state.svelte';
 import { showToast } from './toast-state.svelte';
 
 /** One PIN pad step: its title, whether it asks twice, whose lock it counts, and what a full PIN does. */
@@ -32,21 +32,3 @@ const askCurrent = (p: Profile, then: (current: string) => Promise<void> | void)
 export const changePin = (p: Profile, show: (pad: Pad) => void): Pad => askCurrent(p, (current) => show(choosePin(p, current)));
 
 export const removePin = (p: Profile): Pad => askCurrent(p, async (current) => void (await clearPin(p.id, current)));
-
-/**
- * Changing who writes for a child asks the owner's PIN; an owner without one chooses it first
- * (only in the owner's session: a child's page offers the choice only once that PIN exists),
- * since a child who writes alone leaves only with it.
- */
-export const writerPad = (childId: string, writer: ChildWriter): Pad =>
-  ownerHasPin()
-    ? { title: t('pin.enter'), lockOf: OWNER_ID, submit: (pin) => setWriter(childId, writer, pin) }
-    : {
-        title: t('pin.new'),
-        confirm: true,
-        submit: async (pin) => {
-          if (!(await setPin(OWNER_ID, pin))) return { ok: false, lockedUntil: 0, triesLeft: 0 };
-          showToast({ message: t('pin.saved'), undo: null });
-          return setWriter(childId, writer, pin);
-        },
-      };

@@ -10,8 +10,6 @@ import { cutText } from './entry';
 
 /** One adult owns the device; children and a guest borrow it. */
 export type ProfileKind = 'owner' | 'child' | 'guest';
-/** Who writes a child's entries: the child alone, or a parent for the child. */
-export type ChildWriter = 'child' | 'parent';
 /** The last preset pressed on the identity card; the switches themselves may have moved since. */
 export type ProfileMode = 'simple' | 'complex';
 
@@ -112,8 +110,6 @@ export interface Profile {
   language?: 'auto' | 'en' | 'sk';
   /** Only the owner ever has a PIN. */
   pin?: PinRecord;
-  /** A child's writer; `parent` when unset. Leaving a profile the child writes asks the owner's PIN. */
-  writer?: ChildWriter;
   /** Auto-lock delay of a profile with a PIN; `DEFAULT_LOCK_MINUTES` when unset. */
   lockMinutes?: LockMinutes;
   /** Share level new entries start with; private when unset. */
@@ -169,11 +165,10 @@ export function lockoutMs(fails: number): number {
 
 /**
  * Whether switching `from` one profile `to` another asks for the owner's PIN (when the owner has
- * one): entering the owner, leaving the guest, and leaving a child who writes alone. Entering a
- * child and leaving a child a parent writes for need none.
+ * one): entering the owner and leaving the guest. Moving between children needs none.
  */
-export const switchNeedsOwnerPin = (from: Pick<Profile, 'id' | 'kind' | 'writer'>, to: Pick<Profile, 'id'>): boolean =>
-  from.id !== to.id && (to.id === OWNER_ID || from.kind === 'guest' || (from.kind === 'child' && from.writer === 'child'));
+export const switchNeedsOwnerPin = (from: Pick<Profile, 'id' | 'kind'>, to: Pick<Profile, 'id'>): boolean =>
+  from.id !== to.id && (to.id === OWNER_ID || from.kind === 'guest');
 
 /** Whether another profile is already called `name` (trimmed, case-insensitive); `exceptId` is the one being renamed. */
 export const nameTaken = (profiles: readonly Pick<Profile, 'id' | 'name'>[], name: string, exceptId?: string): boolean => {

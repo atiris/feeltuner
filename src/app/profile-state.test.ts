@@ -14,7 +14,7 @@ describe('a mode belongs to its own profile', () => {
   it('adding a child and visiting them leaves my complex mode as it was', async () => {
     await initProfiles();
     expect(featureOn('faces')).toBe(false);
-    const mia = (await addChild('Mia', 'parent', 120))!;
+    const mia = await addChild('Mia', 120);
     expect(session.profile.id).toBe(OWNER_ID);
     await switchProfile(mia.id);
     expect(featureOn('faces')).toBe(true);

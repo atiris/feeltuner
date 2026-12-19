@@ -17,7 +17,6 @@ import {
   saveProfile,
   setActiveProfile,
   setPin,
-  setWriter,
   startGuest,
 } from './profiles';
 
@@ -124,11 +123,11 @@ describe('guest mode', () => {
 });
 
 describe('owner and children', () => {
-  it('only the owner gets a pin; a child the parent writes for comes and goes freely', async () => {
+  it('only the owner gets a pin; a child comes and goes freely', async () => {
     const db = await openDb('t-household');
     await saveProfile(db, child);
     expect(await setPin(db, 'ema', '1234')).toBeNull();
-    expect(await addChild(db, 'Ela', 'child', 10)).toBeNull();
+    expect((await addChild(db, 'Ela', 10)).kind).toBe('child');
     await setPin(db, OWNER_ID, '4321');
     expect((await enterProfile(db, 'ema', '')).ok).toBe(true);
     expect((await enterProfile(db, OWNER_ID, '')).ok).toBe(false);
@@ -144,20 +143,15 @@ describe('owner and children', () => {
     db.close();
   });
 
-  it('a child who writes alone leaves only with the owner pin, and the owner pin sets who writes', async () => {
-    const db = await openDb('t-writer');
+  it('moving between children needs no pin, going back to the owner does', async () => {
+    const db = await openDb('t-siblings');
     await setPin(db, OWNER_ID, '4321');
-    const ela = (await addChild(db, 'Ela', 'child', 10))!;
+    const ela = await addChild(db, 'Ela', 10);
     await saveProfile(db, child);
     expect((await enterProfile(db, ela.id, '')).ok).toBe(true);
-    expect((await enterProfile(db, 'ema', '')).ok).toBe(false);
-    expect((await enterProfile(db, 'ema', '4321')).ok).toBe(true);
-    expect((await setWriter(db, ela.id, 'parent', '0000')).ok).toBe(false);
-    expect((await setWriter(db, ela.id, 'parent', '4321')).ok).toBe(true);
-    await setWriter(db, ela.id, 'child', '4321');
-    // Removing the owner's PIN hands every child back to a parent writing.
-    await clearPin(db, OWNER_ID, '4321');
-    expect((await getProfile(db, ela.id))?.writer).toBe('parent');
+    expect((await enterProfile(db, 'ema', '')).ok).toBe(true);
+    expect((await enterProfile(db, OWNER_ID, '')).ok).toBe(false);
+    expect((await enterProfile(db, OWNER_ID, '4321')).ok).toBe(true);
     db.close();
   });
 });

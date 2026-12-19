@@ -15,7 +15,6 @@ import {
   simpleSinceOf,
   nameTaken,
   switchNeedsOwnerPin,
-  type ChildWriter,
   type Feature,
   type LockMinutes,
   type NeedCircle,
@@ -201,19 +200,10 @@ export async function switchProfile(id: string, pin = ''): Promise<store.PinChec
   return check;
 }
 
-/** Adds a child; null when the child would write alone and the owner has no PIN yet. */
-export async function addChild(name: string, writer: ChildWriter, hue: number): Promise<Profile | null> {
-  const child = await store.addChild(await getDb(), name, writer, hue);
+export async function addChild(name: string, hue: number): Promise<Profile> {
+  const child = await store.addChild(await getDb(), name, hue);
   await refresh();
   return child;
-}
-
-/** Changes who writes a child's entries, with the owner's PIN. */
-export async function setWriter(id: string, writer: ChildWriter, ownerPin: string): Promise<store.PinCheck> {
-  const check = await store.setWriter(await getDb(), id, writer, ownerPin);
-  await refresh();
-  await reloadActive(id);
-  return check;
 }
 
 /** Renames a profile; an empty name or one another profile has is refused. */

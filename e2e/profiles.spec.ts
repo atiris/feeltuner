@@ -47,7 +47,7 @@ test('parent logs for a child; guest mode keeps the owner journal out and wipes 
   await expect(page.getByRole('button', { name: 'Start guest mode' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Change profile' })).toHaveCount(0);
   await page.goto('/#/profiles');
-  await page.getByTestId('chooser-guest').click();
+  await page.getByTestId('profile-guest').click();
 
   // Only the owner's PIN ends guest mode, so an owner without one chooses it before the guest starts.
   const sheet = page.getByTestId('guest-start');
@@ -105,28 +105,17 @@ test('a parent logs for a child from home in two taps and sees who is in use', a
   await expect(page.getByTestId('ai-settings')).toHaveCount(0);
 });
 
-test('a child who writes alone needs the owner PIN first and leaves only with it', async ({ page }) => {
+test('a child is added by a name alone and opens at once', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/#/profiles');
   await page.getByTestId('chooser-add').click();
   const add = page.getByTestId('add-person');
-  await add.getByRole('radio', { name: 'The child', exact: true }).click();
   await add.getByTestId('add-person-name').fill('Mia');
   await add.getByTestId('add-person-name-confirm').click();
-  // The owner has no PIN yet: choosing it comes first, then the child's home opens without one.
-  await pin(page, '1234');
-  await pin(page, '1234');
   await expect(page).toHaveURL(/#\/$/);
   await expect(page.getByTestId('home-who-me')).toHaveText('Mia');
-
-  // Leaving Mia asks the owner's PIN; closing the pad keeps her in.
   await page.getByTestId('home-who-me').click();
   await page.locator('[data-testid="profile-switcher"] [data-profile="default"]').click();
-  await page.getByRole('dialog', { name: 'Enter the PIN' }).getByRole('button', { name: 'Close' }).click();
-  await expect(page.getByTestId('home-who-me')).toHaveText('Mia');
-  await page.getByTestId('home-who-me').click();
-  await page.locator('[data-testid="profile-switcher"] [data-profile="default"]').click();
-  await pin(page, '1234');
   await expect(page.getByTestId('home-who-me')).toHaveText('Me');
 
   // A taken name cannot be confirmed.

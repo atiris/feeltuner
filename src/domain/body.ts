@@ -34,6 +34,7 @@ export const BODY_SENSATIONS = [
   'swollen',
   'pressure',
   'burning',
+  'cramp',
   'energy',
 ] as const;
 export type BodySensation = (typeof BODY_SENSATIONS)[number];

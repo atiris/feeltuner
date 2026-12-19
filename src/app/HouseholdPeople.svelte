@@ -6,20 +6,16 @@
   import GlassBead from './GlassBead.svelte';
   import KidLog from './KidLog.svelte';
   import ConfirmField from './ConfirmField.svelte';
-  import PinPad from './PinPad.svelte';
   import Sheet from './Sheet.svelte';
-  import { writerPad, type Pad } from './pin-flows';
-  import WriterChoice from './WriterChoice.svelte';
   import { ownerHasPin, removeProfile, renameProfile, roster } from './profile-state.svelte';
   import { session } from './session.svelte';
 
-  /** The owner's children on the device, one row each; a row's bead opens that child's sheet (name, log for, who writes, remove). */
+  /** The owner's children on the device, one row each; a row's bead opens that child's sheet (name, log for, remove). */
   const others = $derived(roster.profiles.filter((p) => p.id !== session.profile.id));
 
   let open = $state<Profile | null>(null);
   let draft = $state('');
   let removing = $state(false);
-  let pad = $state<Pad | null>(null);
   let logFor = $state<Profile | null>(null);
 
   /** The sheet always shows the stored person, so a rename or a PIN shows at once. */
@@ -32,7 +28,7 @@
     removing = false;
   }
 
-  /** A PIN pad or the child's log replaces the sheet, so only one layer is on the screen. */
+  /** The child's log replaces the sheet, so only one layer is on the screen. */
   function then(next: () => void): void {
     next();
     open = null;
@@ -72,16 +68,6 @@
           <button type="button" class="btn" onclick={() => then(() => (logFor = person))}>{t('profiles.logFor').replace('{name}', person.name)}</button>
         {/if}
       </div>
-      {#if person.kind === 'child'}
-        <div>
-          <WriterChoice
-            writer={person.writer ?? 'parent'}
-            onpick={(w) => {
-              if (w !== (person.writer ?? 'parent')) then(() => (pad = writerPad(person.id, w)));
-            }}
-          />
-        </div>
-      {/if}
       {#if removing}
         <p class="hint">{t('profiles.removeConfirm').replace('{name}', person.name)}</p>
         <div class="actions">
@@ -93,11 +79,6 @@
       {/if}
     </div>
   </Sheet>
-{/if}
-{#if pad}
-  {#key pad}
-    <PinPad title={pad.title} lockOf={pad.lockOf} confirm={pad.confirm ?? false} submit={pad.submit} onclose={() => (pad = null)} />
-  {/key}
 {/if}
 {#if logFor}
   <KidLog child={logFor} onclose={() => (logFor = null)} />

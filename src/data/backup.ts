@@ -261,7 +261,6 @@ function cleanProfile(raw: unknown): Profile | null {
     mode: raw.mode === 'simple' ? 'simple' : 'complex',
     ...(raw.language === 'auto' || raw.language === 'en' || raw.language === 'sk' ? { language: raw.language } : {}),
     ...(pin ? { pin } : {}),
-    ...(kind === 'child' && (raw.writer === 'child' || raw.writer === 'parent') ? { writer: raw.writer } : {}),
     ...(pin && isLockMinutes(raw.lockMinutes) ? { lockMinutes: raw.lockMinutes } : {}),
     ...(isShareLevel(raw.shareDefault) ? { shareDefault: raw.shareDefault } : {}),
     ...featureList('off', raw.off, (f) => !OPT_IN_FEATURES.includes(f)),
@@ -542,12 +541,6 @@ export async function mergeBackup(db: Db, data: BackupData, { fresh = false } = 
     }
     if (before) sum.updated++;
     else sum.added++;
-  }
-  // A child who writes alone needs the owner PIN to leave: without one here, a parent writes.
-  if (!(await tx.objectStore('profiles').get(OWNER_ID))?.pin) {
-    for (const p of await tx.objectStore('profiles').getAll()) {
-      if (p.kind === 'child' && p.writer === 'child') await tx.objectStore('profiles').put({ ...p, writer: 'parent' });
-    }
   }
   for (const store of ['people', 'groups', 'entries', 'events'] as const) {
     for (const v of staged[store]) await tx.objectStore(store).put(v);
