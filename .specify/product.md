@@ -119,7 +119,7 @@ diary; where the items below differ, it wins until plans 53-57 rewrite them.
    a lockable guest mode so anyone can try the app without reaching my profile.
 10. **Partner and family** - per-entry and default share levels (private / district
     only / feeling + intensity / full + "let's talk about this"), "what helps me now"
-    (needs shift with the situation), private partner and intimate records sealed with the
+    (needs shift with the situation), private partner, intimate and cycle records sealed with the
     profile PIN and never shown in shared or child views. Locally exchanged through encrypted QR codes or files.
 11. **Study** (the help) - one markdown help center explaining the system of emotions, why things
     are tracked, and the metaphor; every text, advice and help lives in one JSON file

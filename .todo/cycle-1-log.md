@@ -24,7 +24,7 @@ new component appears. DB: alpha, bump the version and recreate stores (AGENTS.m
 - Second review subagent on a different model (intimate privacy), per AGENTS.md.
 
 ### Step 1 - Sources and spec
-- [ ] Dated primary sources for expectations and medical limits into `.specify/competitors.md`; fold the research into the specs; settle the open questions
+- [x] Dated primary sources for expectations and medical limits into `.specify/competitors.md`; fold the research into the specs; settle the open questions (decided: owner profile only; neutral wording; contraception and pregnancy out of scope; toggle in Fine-tuning next to "record sex", no own Me header; sources NHS and ACOG in competitors round 6, no competitor brand named)
 ### Step 2 - Engine and record kind
 - [ ] `src/domain/cycle.ts` with tests (lengths, prediction, irregular cycles, empty data); the kind, sealed storage, version bump
 ### Step 3 - Screens

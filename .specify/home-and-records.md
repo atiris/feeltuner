@@ -165,7 +165,7 @@ rýchlych možností nad ním ktorá pokryje všetky potrebné zápisy". A tap o
 him upwards, one bead per record the profile may write, in this order: Pocity (`mind`,
 opens `#/new` with the feeling picker), Telesný prejav (`#/body`), Ľudia (`people`),
 Môj deň (`day`), Zápis do denníka (diary), Partner (`partner`, when offered), Intímne
-(`intimate`, when offered) - exactly the kinds the composer offers the profile; a child
+(`intimate`, when offered), Cyklus (`cycle`, when offered) - exactly the kinds the composer offers the profile; a child
 gets Pocity and Telesný prejav. Owner (2026-12-18): "chcem aby všetko fungovalo na
 guličkových ponukách" - no pill column and never a scrollbar. Each bead is a round glass
 bead the size of a home feeling with its icon, the short label under it, in centred
@@ -207,6 +207,7 @@ Every entry has exactly one `kind`. Feelings stay optional where marked.
 | `body` | the state of the body without a feeling, recorded on the body page: body map marks (place, strength, sensations and feelings), energy, sleep (hours, quality), a state and a note | none |
 | `partner` | adults only: what I miss and what I would like to give (up to three relationship needs each), the air between us 1-5, feelings; sealed with the profile PIN, no reward | one tap |
 | `intimate` | only with "record sex": desire, what happened, satisfaction, all 1-5 or a choice; sealed like `partner` | none |
+| `cycle` | only with "track a cycle" in Fine-tuning (owner, 2026-12-19): one day of the cycle - period or not, flow light/medium/heavy, optional symptoms (cramps, headache, tired, mood), an optional ovulation sign (test positive, temperature rise); sealed like `intimate` | optional |
 | `people` | life with the people in my circles (owner, 2026-12-17: `family` and `around` became one type): the first step picks the group (family, work, school, friends, ... or an own group), then a person of it or the whole group; the atmosphere, what I need from them | optional |
 | `day` | the rating of a day: a number 0-9 overall and per area, each with an optional short note | none |
 
@@ -254,6 +255,36 @@ Every entry has exactly one `kind`. Feelings stay optional where marked.
   feeling to express ("I need romance from my partner"). The partner and people
   types offer needs as their own pickable items, and the search finds them by
   words; a need can sit next to the feeling behind it (longing, feeling overlooked).
+
+## Cycle log
+
+Owner (2026-12-19): family planning matters to partners and stirs feelings; FeelTuner
+keeps a simple log and leaves detail to specialised apps. Research:
+`.research/cycle-tracking.md`, sources in `competitors.md` round 6.
+
+- **Whose.** The owner profile only; a partner's cycle is their own data on their own
+  device. Never offered in child or guest profiles. Switched on in Fine-tuning ("track a
+  cycle", next to "record sex", with the same PIN note); no own track header in Me.
+- **Record.** One `cycle` record per day (opening it again edits that day): period yes
+  or no, flow, symptoms, ovulation sign, a note; the feelings poured that day stay
+  normal feelings. Sealed with the profile PIN like `intimate`, never in stats.
+- **Estimate.** A period day after a gap of 3 or more days without one starts a cycle.
+  From the last 3 to 6 cycle lengths: the average, the predicted next start, and a fertile
+  window of 6 days ending on the estimated ovulation day (average length minus 14); the
+  window widens by the spread when cycles vary by more than 3 days. With fewer than 2
+  complete cycles no prediction is shown, only what to log. Every prediction line says
+  "estimate"; one plain line says it is not contraception and not a medical device.
+- **Month view.** A calendar month with period days, the predicted period and the fertile
+  days in three calm tints, today marked, a tap on a day logs it. Neutral words: "period",
+  "fertile days" (Slovak: "menštruácia", "plodné dni"), no gendered copy.
+- **Doctor line.** One quiet line, no alarm, when the log shows a cycle under 21 or over
+  45 days, a gap over 90 days or a period over 7 days, plus a standing line: trying to
+  conceive for 12 months (6 from 36 years) belongs to a doctor.
+- **Planning a child** is not a mode: its feelings (hope, waiting, disappointment,
+  pressure, grief) are the normal feelings, and what-now gets a short set for them.
+- **More detail.** A card says the app is a simple log and lists criteria for a
+  specialised app (no account, data on the device or open source, export, no ads).
+  Hormonal contraception and pregnancy are out of scope: one line says so.
 
 ## Body page
 

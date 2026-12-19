@@ -106,3 +106,26 @@ Progressive narrowing made visible as liquid, mixed feelings as first-class blen
 the long-term city metaphor, kids and family modes on one device, partner sharing with
 fine share levels, full Slovak, all local and free, optional encrypted server.
 Unknowns: Slovak Android prices, real-world demand for family sharing.
+
+## Cycle tracking (round 6, accessed 19 December 2026)
+
+Facts behind `home-and-records.md` "Cycle log"; the wording of the app stays plain and
+never claims more than these sources.
+
+- Ovulation is about 14 days before the next period, depending on cycle length; other NHS
+  pages give 12 to 16 days, and sperm can live up to 7 days, so the fertile time reaches
+  back before ovulation ([NHS Periods](https://www.nhs.uk/conditions/periods/),
+  [NHS Trying to get pregnant](https://www.nhs.uk/pregnancy/trying-for-a-baby/trying-to-get-pregnant/)).
+- See a doctor after 1 year of trying (national NHS page); some NHS services say 6 months
+  when 36 or older, or when a fertility problem is suspected (same NHS page, local
+  [NHS 111 Wales](https://111.wales.nhs.uk/livewell/pregnancy/whenpreg/)).
+- A typical adult cycle is 21-35 days with a period of up to 7 days; see a doctor for
+  cycles shorter than 21 or longer than 45 days, a gap over 90 days, a period over 7 days,
+  heavy bleeding (a pad or tampon every 1-2 hours), or bleeding between periods
+  ([ACOG, Heavy and Abnormal Periods](https://www.acog.org/womens-health/faqs/heavy-and-abnormal-periods)).
+  Another US source calls 24-38 days regular
+  ([womenshealth.gov](https://womenshealth.gov/menstrual-cycle/your-menstrual-cycle)); the app
+  uses the wider ACOG numbers only to decide when to show the doctor line.
+- Not verified here: named competitor apps and their privacy terms. The "more detail"
+  card therefore names criteria (no account, data on the device or open source,
+  exportable, no ads) and no brand until a dated source is added.

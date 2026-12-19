@@ -6,7 +6,7 @@
   is), `child` (kid mode forced) and `guest` (ephemeral). There are no other adult
   profiles.
 - Only the owner can have a PIN. It seals the owner's private partner and intimate
-  records and diary pages, locks the owner profile after inactivity, and is the one key
+  records, cycle log and diary pages, locks the owner profile after inactivity, and is the one key
   that ends guest mode or leaves a child profile the child writes in. A child profile
   never shows PIN settings.
 - Each child carries who writes in it: the child alone, or a parent for the child
@@ -35,7 +35,7 @@
 
 Per entry, with a per-profile default: `private` (default), `district` (only the city
 district and its changes), `feeling` (feelings + intensity, no note), `full` (also the
-note, and an optional "let's talk about this" flag). Partner and intimate records are
+note, and an optional "let's talk about this" flag). Partner, intimate and cycle records are
 always private unless one record's needs (partner) or ratings (intimate) are sent, explicitly
 and sealed, to one partner through the relay (no text travels, the sender keeps no copy of the
 content among the people, the receiver sees it as "a private record just for you"), and never appear in stats,
