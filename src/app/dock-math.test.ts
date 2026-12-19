@@ -39,18 +39,20 @@ describe("dock", () => {
     [390, BEAD_SPACE],
     [1440, BEAD_SPACE * 1.8],
   ])(
-    "keeps search and help mirrored in his row, the games bead beyond help, on screen, the same room edge to edge at %i px",
+    "keeps search, journal | help, games mirrored in his row, on screen, the same room edge to edge at %i px",
     (vw, room) => {
       const radius = 40;
       const dock = dockPoint(vw, 844, radius, NO_INSETS);
-      const { search, help, menu } = beadPoints(dock, radius, vw, NO_INSETS);
+      const { search, journal, help, games } = beadPoints(dock, radius, vw, NO_INSETS);
 
       expect(dock.x - search.x).toBeCloseTo(help.x - dock.x);
+      expect(dock.x - journal.x).toBeCloseTo(games.x - dock.x);
+      expect(search.x - journal.x - BEAD).toBeCloseTo(room);
       // Bead to bead and Misty's rim to the nearest bead: one clear room.
 
-      expect(menu.x - help.x - BEAD).toBeCloseTo(room);
+      expect(games.x - help.x - BEAD).toBeCloseTo(room);
       expect(help.x - BEAD / 2 - (dock.x + radius)).toBeCloseTo(room);
-      for (const b of [search, help, menu]) {
+      for (const b of [search, journal, help, games]) {
         expect(b.y).toBe(dock.y);
         expect(b.x - BEAD / 2).toBeGreaterThanOrEqual(0);
         expect(b.x + BEAD / 2).toBeLessThanOrEqual(vw);

@@ -88,28 +88,30 @@ test('Misty stays centred during pointer movement and the menu opens the grouped
   expect(errors).toEqual([]);
 });
 
-test('the beads in Misty\'s row open search and help', async ({ page }) => {
+test('the beads in Misty\'s row are toggles that open their view and go back', async ({ page }) => {
   await page.goto('/');
   const misty = (await page.getByRole('button', { name: 'Misty' }).boundingBox())!;
   const row = misty.y + misty.height / 2;
   const centres: number[] = [];
-  for (const name of ['Find a feeling', 'Help', 'Games']) {
+  for (const name of ['Find a feeling', 'Journal', 'Help', 'Games']) {
     const box = (await page.getByRole('button', { name, exact: true }).boundingBox())!;
     expect(Math.abs(box.y + box.height / 2 - row)).toBeLessThan(2);
     expect(box.width).toBe(48);
     expect(box.height).toBe(48);
     centres.push(box.x + box.width / 2);
   }
-  // Search | Misty | help, games; the menu now sits in the header.
+  // Search, journal | Misty | help, games; the menu sits in the header.
   const mid = misty.x + misty.width / 2;
-  const [search, help, games] = centres as [number, number, number];
+  const [search, journal, help, games] = centres as [number, number, number, number];
   expect(Math.abs(mid - search - (help - mid))).toBeLessThan(2);
+  expect(Math.abs(mid - journal - (games - mid))).toBeLessThan(2);
   expect(((await page.getByRole('button', { name: 'Menu', exact: true }).boundingBox())!.y)).toBeLessThan(row - 100);
   // One clear room edge to edge, bead to bead and Misty's rim (radius 32, his button is
   // wider) to the nearest bead; 14 px at 390, 1.8 times from 900 px.
   const width = page.viewportSize()!.width;
   const room = 14 * (1 + 0.8 * Math.min(Math.max((width - 390) / 510, 0), 1));
   expect(Math.abs(games - help - 48 - room)).toBeLessThan(2);
+  expect(Math.abs(search - journal - 48 - room)).toBeLessThan(2);
   expect(Math.abs(help - 24 - (mid + 32) - room)).toBeLessThan(2);
 
   // Every other route keeps the same header place and the same row.
@@ -135,6 +137,23 @@ test('the beads in Misty\'s row open search and help', async ({ page }) => {
   await finderBead.click();
   await expect(page.locator('[data-finder]')).toHaveCount(0);
 
+  // Journal and help turn on and off: the second tap goes back to the view they started from.
+  for (const [name, url] of [['Journal', /#\/journal$/], ['Help', /#\/help$/]] as const) {
+    const toggle = page.getByRole('button', { name, exact: true });
+    await toggle.click();
+    await expect(page).toHaveURL(url);
+    await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+    await toggle.click();
+    await expect(page).toHaveURL(/#\/$/);
+    await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  }
+  // From the journal, search switches (keeping the first return) and its second tap goes home.
+  await page.getByRole('button', { name: 'Journal', exact: true }).click();
+  await finderBead.click();
+  await expect(page.locator('[data-finder]')).toBeVisible();
+  await finderBead.click();
+  await expect(page.locator('[data-finder]')).toHaveCount(0);
+  await expect(page).toHaveURL(/#\/$/);
   await page.getByRole('button', { name: 'Help', exact: true }).click();
   await expect(page).toHaveURL(/#\/help$/);
   // The beads stay in Misty's row on every route.

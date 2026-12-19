@@ -9,6 +9,7 @@
   import ConceptCard from './ConceptCard.svelte';
   import { conceptLabel } from './concept-label';
   import { dropSize } from './drop-grid';
+  import { GAMES_BEAD, TOGGLE_BEADS } from './footer-beads';
   import { basicIds } from '../domain/model';
   import FeelingDrill from './FeelingDrill.svelte';
   import FaceDrop from './FaceDrop.svelte';
@@ -27,7 +28,7 @@
    * from the real components and the theme's classes, so it cannot drift from the app.
    * Hover and focus are live: point at a piece or move to it with Tab.
    */
-  const SECTIONS = ['glass', 'bead', 'drop', 'grid', 'button', 'chip', 'tabs', 'choice', 'scale', 'input', 'toggle', 'card', 'sheet', 'bodyspot', 'frame', 'toast'] as const;
+  const SECTIONS = ['glass', 'bead', 'drop', 'grid', 'footer', 'button', 'chip', 'tabs', 'choice', 'scale', 'input', 'toggle', 'card', 'sheet', 'bodyspot', 'frame', 'toast'] as const;
   const title = (s: (typeof SECTIONS)[number]): string => t(`design.${s}` as MessageKey);
 
   let tab = $state(0);
@@ -131,7 +132,28 @@
     {#if cardOpen}<ConceptCard id="joy" onchoose={null} onclose={() => (cardOpen = false)} />{/if}
   </section>
 
-  <section id="design-button" class="glass-card" aria-labelledby="h-button">
+  <section id="design-footer" class="glass-card" aria-labelledby="h-footer">
+    <h3 id="h-footer">{title('footer')}</h3>
+    <p class="note">{t('design.footer.note')}</p>
+    {#each [false, true] as on (on)}
+      <figure class="footer-row" data-testid="design-footer-{on ? 'on' : 'rest'}">
+        {#each [TOGGLE_BEADS[0], TOGGLE_BEADS[1]] as b (b.id)}
+          <GlassBead label={t(b.key)} data-rim="" pressed={on && b.id === 'journal'} aria-pressed={on && b.id === 'journal'}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d={b.icon} /></svg>
+          </GlassBead>
+        {/each}
+        <DropDot concepts={['joy']} size={64} rim />
+        {#each [TOGGLE_BEADS[2], GAMES_BEAD] as b (b.key)}
+          <GlassBead label={t(b.key)} data-rim="" pressed={on && b.key === 'nav.help'} aria-pressed={on && b.key === 'nav.help'}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d={b.icon} /></svg>
+          </GlassBead>
+        {/each}
+        <figcaption>{t(on ? 'design.state.selected' : 'design.state.rest')}</figcaption>
+      </figure>
+    {/each}
+  </section>
+
+  <section id="design-button"class="glass-card" aria-labelledby="h-button">
     <h3 id="h-button">{title('button')}</h3>
     <div class="row">
       <button type="button" class="btn primary">{t('design.button.primary')}</button>
@@ -302,6 +324,18 @@
   section p {
     margin: 0;
     font-size: var(--fs-body);
+  }
+  .footer-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--s-3);
+    margin: 0;
+  }
+  .footer-row figcaption {
+    flex-basis: 100%;
+    text-align: center;
   }
   .row {
     display: flex;

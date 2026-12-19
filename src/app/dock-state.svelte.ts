@@ -1,5 +1,6 @@
 import type { Mood } from '../domain/entry';
 import type { Insets } from './dock-math';
+import type { Route } from './routes';
 
 /** The screen's safe-area insets in CSS px, as the theme's `--safe-*` variables resolve them. */
 export function readSafeInsets(): Insets {
@@ -35,12 +36,14 @@ export const dock = $state<{
   quick: 'kinds' | 'games' | null;
   /** The top edge of what is open over Misty's row (the bead menu, the finder sheet) in viewport px; home ends its area above it. */
   belowTop: number | null;
+  /** The route a footer toggle (search, journal, help) was switched on from; its second tap goes back there. */
+  returnTo: Route | null;
   /** Kid mode of the active profile: the drop gets a face. */
   kids: boolean;
   mood: Mood | null;
   /** The drop was opened in this browser session; until then it pulses gently. */
   opened: boolean;
-}>({ open: false, quick: null, belowTop: null, kids: false, mood: null, opened: openedBefore() });
+}>({ open: false, quick: null, belowTop: null, returnTo: null, kids: false, mood: null, opened: openedBefore() });
 
 export function markOpened(): void {
   if (dock.opened) return;

@@ -22,20 +22,15 @@
   import ConceptCard from './ConceptCard.svelte';
   import { installLongPress } from './press';
   import GlassBead from './GlassBead.svelte';
+  import { GAMES_BEAD, TOGGLE_BEADS } from './footer-beads';
   import MenuDrawer from './MenuDrawer.svelte';
   import MistyMenu from './MistyMenu.svelte';
   import BoundaryNow from './BoundaryNow.svelte';
   import FinderSheet from './FinderSheet.svelte';
   import { boundaryUi } from './boundary-state.svelte';
 
-  /** Glass beads in Misty's row on every route: the search (its sheet holds the filter too) and help. */
-  const BEADS = [
-    { id: 'search', key: 'composer.search.label', icon: 'M10.5 10.5m-6 0a6 6 0 1 0 12 0a6 6 0 1 0-12 0M15 15l5 5' },
-    { id: 'help', key: 'nav.help', icon: 'M9.2 9a2.9 2.9 0 1 1 3.9 2.7c-.7.3-1.1.9-1.1 1.6v.7M12 17.5v.01' },
-  ] as const;
-
-  /** The games bead in the slot right of help: dice. */
-  const GAMES_ICON = 'M7 4h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3zM8.5 8.5h.01M15.5 15.5h.01M12 12h.01M15.5 8.5h.01M8.5 15.5h.01';
+  const BEADS = TOGGLE_BEADS;
+  const GAMES_ICON = GAMES_BEAD.icon;
   /** The games its menu offers, one bead each; a new game adds a line. */
   const GAMES = [
     { id: 'cards', key: 'games.cards', icon: 'M4.5 5.5h15v10h-8l-4 3.5v-3.5h-3zM8.5 10.5h7', route: 'talk' },
@@ -82,13 +77,38 @@
   const bandTop = $derived(dockPoint(vw, vh, radius, safe).y - radius - 44);
   const onHome = $derived(currentRoute() === '');
 
-  function bead(id: (typeof BEADS)[number]['id']): void {
+  type BeadId = (typeof BEADS)[number]['id'];
+  const beadOn = (id: BeadId): boolean => (id === 'search' ? finder.open : currentRoute() === id);
+
+  /**
+   * A footer bead is a toggle: the first tap opens its view and remembers the route it came
+   * from, the second goes back there; another bead switches and keeps the first route.
+   */
+  function bead(id: BeadId): void {
     closeMenu();
-    if (id === 'help') return openRoute('help');
+    dock.quick = null;
+    if (beadOn(id)) {
+      const back = dock.returnTo;
+      dock.returnTo = null;
+      finder.open = false;
+      const to = back ?? (id === 'search' ? currentRoute() : '');
+      if (to !== currentRoute()) openRoute(to);
+      return;
+    }
+    if (!BEADS.some((b) => beadOn(b.id))) dock.returnTo = currentRoute();
+    finder.open = false;
+    if (id !== 'search') return openRoute(id);
     // The finder lives on home: from another route the bead goes there with it open.
     if (!onHome) openRoute('');
     toggleFinder();
   }
+
+  // Going elsewhere than a toggle's view (header, menu, back) turns the toggle off without a return.
+  $effect(() => {
+    const route = currentRoute();
+    const toggled = route === 'journal' || route === 'help' || finder.open;
+    if (!toggled) untrack(() => (dock.returnTo = null));
+  });
 
   // The finder belongs to home.
   $effect(() => {
@@ -304,10 +324,10 @@
 {#if !composer.open}<div class="band" class:away={dock.open} data-frame="foot" aria-hidden="true" style:top="{bandTop}px"></div>{/if}
 
 <div class="dock">
-  <!-- The row and Misty make way while the menu is open; the slot right of help holds the games bead. -->
+  <!-- The row and Misty make way while the menu is open; the games bead sits right of help. -->
   {#if !composer.open}
     {#if !isGuest()}
-      <div class="corner" class:away={dock.open} style:left="{beads.menu.x - BEAD / 2}px" style:top="{beads.menu.y - BEAD / 2}px">
+      <div class="corner" class:away={dock.open} style:left="{beads.games.x - BEAD / 2}px" style:top="{beads.games.y - BEAD / 2}px">
         <GlassBead
           label={t('games.label')}
           data-rim=""
@@ -327,8 +347,8 @@
           label={t(b.key)}
           data-rim=""
           data-bead={b.id}
-          pressed={b.id === 'search' && finder.open}
-          aria-pressed={b.id === 'help' ? undefined : finder.open}
+          pressed={beadOn(b.id)}
+          aria-pressed={beadOn(b.id)}
           onclick={() => bead(b.id)}
         >
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d={b.icon} /></svg>

@@ -4041,6 +4041,8 @@
   "design.grid": "Mriežka kvapiek",
   "design.grid.note": "Každá mriežka kvapiek vyzerá rovnako: kvapky veľké ako na domovskej obrazovke, na mobile tri v rade, na širšej obrazovke štyri. Keď sa pod ňou niečo otvorí, mriežka sa posunie vyššie a roluje sa, nikdy sa nezmenší. Keď kvapku pol sekundy podržíš, otvorí sa jej karta.",
   "design.grid.card": "Ukázať kartu pocitu",
+  "design.footer": "Spodný rad",
+  "design.footer.note": "Hľadanie, denník | Misty | pomoc, hry. Každá perla je prepínač: prvé ťuknutie otvorí jej pohľad, druhé ťa vráti tam, kde si bol.",
   "design.rim": "Priblíž myš ku kvapke alebo k perle v pokoji: k ukazovateľu sa natiahne len jej okraj, ako mydlová bublina k prstu, a pustí ho s jedným mäkkým zachvením.",
   "design.button.primary": "Uložiť",
   "design.button.secondary": "Neskôr",

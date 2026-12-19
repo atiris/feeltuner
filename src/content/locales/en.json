@@ -4041,6 +4041,8 @@
   "design.grid": "Drop grid",
   "design.grid.note": "Every grid of drops has one layout: the home drop size, three a row on a phone, four wider. When something opens below, the grid moves up and scrolls instead of shrinking. Hold a drop still for half a second to open its card.",
   "design.grid.card": "Show a feeling card",
+  "design.footer": "Footer row",
+  "design.footer.note": "Search, journal | Misty | help, games. Every bead is a toggle: the first tap opens its view, the second goes back where you were.",
   "design.rim": "Bring the mouse close to a drop or to the bead at rest: only its rim stretches toward the pointer, like a soap bubble toward a finger, and lets go with one soft wobble.",
   "design.button.primary": "Save",
   "design.button.secondary": "Later",

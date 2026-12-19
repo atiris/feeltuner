@@ -42,13 +42,14 @@ const BEAD_EDGE = 12;
 
 export interface Beads {
   search: Point;
+  journal: Point;
   help: Point;
-  menu: Point;
+  games: Point;
 }
 
 /**
- * The four glass beads in Misty's row, mirrored around him: search, filter | Misty | help,
- * menu. Every neighbour pair has the same clear room edge to edge, Misty's rim included;
+ * The four glass beads in Misty's row, mirrored around him: search, journal | Misty | help,
+ * games. Every neighbour pair has the same clear room edge to edge, Misty's rim included;
  * it grows with the width (`beadSpread`) and shrinks on a narrow screen so the row stays
  * on it, both sides alike.
  */
@@ -61,8 +62,9 @@ export function beadPoints(dock: Point, radius: number, vw: number, safe: Insets
   const at = (dx: number): Point => ({ x: dock.x + dx, y: dock.y });
   return {
     search: at(-near),
+    journal: at(-near - gap),
     help: at(near),
-    menu: at(near + gap),
+    games: at(near + gap),
   };
 }
 
