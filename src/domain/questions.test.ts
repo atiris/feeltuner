@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_LIMITS, lowerLimits, partnerPool, validLevel, type QuestionCategory } from './questions';
+import { cleanLimits, DEFAULT_LIMITS, lowerLimits, ownLimits, partnerPool, validLevel, type QuestionCategory } from './questions';
 
 const cat = (category: string, levels: QuestionCategory['levels'], extra: Partial<QuestionCategory> = {}): QuestionCategory => ({
   category,
@@ -48,6 +48,15 @@ describe('partner draw by spice and trust', () => {
     expect(validLevel({ spice: 3, trust: 4 })).toBe(true);
     for (const bad of [{ spice: -1, trust: 1 }, { spice: 0, trust: 0 }, { spice: 0, trust: 5 }, { spice: 1.5, trust: 2 }, { spice: 1 }, null, 'x'])
       expect(validLevel(bad), JSON.stringify(bad)).toBe(false);
+  });
+
+  it('prefills the remembered limits, the defaults otherwise, spice only for the adult', () => {
+    expect(ownLimits({ spice: 3, trust: 4 }, true)).toEqual({ spice: 3, trust: 4 });
+    expect(ownLimits({ spice: 3, trust: 4 }, false)).toEqual({ spice: 0, trust: 4 });
+    expect(ownLimits({ spice: 9, trust: 4 }, true)).toEqual(DEFAULT_LIMITS);
+    expect(ownLimits(undefined, false)).toEqual({ spice: 0, trust: DEFAULT_LIMITS.trust });
+    expect(cleanLimits({ spice: 2, trust: 3, x: 1 })).toEqual({ spice: 2, trust: 3 });
+    expect(cleanLimits({ spice: 2 })).toBeUndefined();
   });
 
   it('a paired game takes the lower of both limits', () => {

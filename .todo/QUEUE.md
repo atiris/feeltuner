@@ -10,5 +10,6 @@ header (`Depends on:`, `Parallel: yes`, `Touches:`). A plan whose Touches overla
 an earlier open plan waits, so independent plans sit early.
 
 - [P2] questions-spice-trust.md - after refine-1: its settings use the new track header
+- [P2] questions-paired-limits.md - right after questions-spice-trust: the paired partner's limits over the relay
 - [P2] refine-5-design-audit.md - the whole-app sweep last, on top of the new components
 

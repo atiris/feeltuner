@@ -65,7 +65,7 @@
     !isSet ? (unsetText ?? t('scale.unset')) : levels ? (levels[Math.round((value - min) / step)] ?? '') : format(value),
   );
   /** "Title · word · 3/5": the step count shows only for a scale with level words. */
-  const valueText = $derived(isSet && levels ? `${word} · ${value}/${max}` : word);
+  const valueText = $derived(isSet && levels ? `${word} · ${Math.round((value - min) / step) + 1}/${count + 1}` : word);
   const endTexts = $derived<[string, string]>(
     ends ?? (levels ? [levels[0] ?? '', levels[levels.length - 1] ?? ''] : [format(min), format(max)]),
   );

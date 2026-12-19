@@ -39,6 +39,15 @@ const inRange = (v: unknown, [lo, hi]: readonly [number, number]): v is number =
 export const validLevel = (l: unknown): l is QuestionLevel =>
   typeof l === 'object' && l !== null && inRange((l as QuestionLevel).spice, SPICE_RANGE) && inRange((l as QuestionLevel).trust, TRUST_RANGE);
 
+/** Stored limits as a clean copy, or undefined when they are not valid. */
+export const cleanLimits = (raw: unknown): QuestionLimits | undefined => (validLevel(raw) ? { spice: raw.spice, trust: raw.trust } : undefined);
+
+/** A profile's remembered limits, the defaults when none are stored; spice stays 0 for anyone but the adult. */
+export function ownLimits(stored: unknown, adult: boolean): QuestionLimits {
+  const l = cleanLimits(stored) ?? DEFAULT_LIMITS;
+  return { spice: adult ? l.spice : 0, trust: l.trust };
+}
+
 /** A paired game: each limit is the lower of the two partners' when both set them. */
 export const lowerLimits = (a: QuestionLimits, b?: QuestionLimits): QuestionLimits =>
   b ? { spice: Math.min(a.spice, b.spice), trust: Math.min(a.trust, b.trust) } : a;

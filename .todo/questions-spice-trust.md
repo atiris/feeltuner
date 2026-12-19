@@ -42,11 +42,18 @@ change beyond the stored game settings (alpha: a DB version bump is fine).
   game; the game passes `DEFAULT_LIMITS` until step 2
 
 ### Step 2 - Game settings
-- [ ] Two tracks before a new game, remembered per pair, lower of two in a paired game;
-  locales en/sk; spec section
-- [ ] e2e: limits 0/1 draw only such questions
-- [ ] Playwright MCP 390x844 then 1440x900; `npm run check`, related vitest,
-  `git diff --check`
+- [x] Two tracks before a new game, remembered per pair, lower of two in a paired game;
+  locales en/sk; spec section - a device has one adult profile ("One adult owns the
+  device"), so the couple on a device is that profile: `Profile.questionLimits`
+  (backup round trip via `cleanLimits`), saved on every track commit; non-owner profiles
+  get no spice track (spice 0). The tracks show while no question is on screen; "New
+  game" brings them back. The paired lower-of-two needs the partner's limits over the
+  relay snapshot: moved to `questions-paired-limits.md` (queued next). Scale's header
+  fraction now counts steps (`2/4` on 0-3), unchanged for scales starting at 1
+- [x] e2e: limits 0/1 draw only such questions (`e2e/talk.spec.ts`, also checks the
+  prefill after a reload)
+- [x] Playwright MCP 390x844 then 1440x900; `npm run check`, related vitest,
+  `git diff --check` - tracks capped at 26rem, the two buttons in one row
 
 ## Finish
 

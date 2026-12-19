@@ -5,11 +5,12 @@
 
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { DEFAULT_LIMITS, familyPool, nextQuestion, partnerPool } from '../domain/questions';
-  import { t } from './i18n.svelte';
+  import { familyPool, nextQuestion, ownLimits, partnerPool, SPICE_RANGE, TRUST_RANGE } from '../domain/questions';
+  import Scale from './Scale.svelte';
+  import { t, type MessageKey } from './i18n.svelte';
   import { dock } from './dock-state.svelte';
   import { loadPeople, people } from './people-list.svelte';
-  import { featureOn, roster } from './profile-state.svelte';
+  import { chooseQuestionLimits, featureOn, roster } from './profile-state.svelte';
   import { ensureQuestions, questionCategories } from './questions.svelte';
   import { session } from './session.svelte';
 
@@ -51,7 +52,7 @@
     const player = mode === 'family' ? picked[turn % picked.length] : undefined;
     const pool =
       mode === 'partner'
-        ? partnerPool(cats, featureOn('sex'), DEFAULT_LIMITS)
+        ? partnerPool(cats, featureOn('sex'), { spice, trust })
         : familyPool(cats, { kidMode: dock.kids, kidPlayer: player?.kid, overrides });
     const question = nextQuestion(pool, history);
     if (!question) {
@@ -67,6 +68,16 @@
     mode = m;
     current = null;
   }
+
+  /** Spice above 0 only for the adult (the owner profile); the remembered limits prefill a new game. */
+  const adult = $derived(session.profile.kind === 'owner');
+  const remembered = $derived(ownLimits(session.profile.questionLimits, adult));
+  let spice = $derived(remembered.spice);
+  let trust = $derived(remembered.trust);
+  const words = (scale: 'spice' | 'trust', [lo, hi]: readonly [number, number]): string[] =>
+    Array.from({ length: hi - lo + 1 }, (_, i) => t(`talk.${scale}.${lo + i}` as MessageKey));
+  const fitting = $derived(mode === 'partner' ? partnerPool(questionCategories(), featureOn('sex'), { spice, trust }).length : 0);
+  const saveLimits = (): Promise<void> => chooseQuestionLimits({ spice, trust });
 
   const canAsk = $derived(questionCategories().length > 0 && (mode === 'partner' || picked.length > 0));
 </script>
@@ -91,6 +102,16 @@
     {#if !picked.length}<p class="hint" data-testid="talk-pick">{t('talk.pick')}</p>{/if}
   {/if}
 
+  {#if mode === 'partner' && !current}
+    <div class="limits" data-testid="talk-limits">
+      {#if adult}
+        <Scale bind:value={spice} label={t('talk.spice')} min={SPICE_RANGE[0]} max={SPICE_RANGE[1]} levels={words('spice', SPICE_RANGE)} optional={false} scale="spice" oncommit={saveLimits} />
+      {/if}
+      <Scale bind:value={trust} label={t('talk.trust')} min={TRUST_RANGE[0]} max={TRUST_RANGE[1]} levels={words('trust', TRUST_RANGE)} optional={false} scale="trust" oncommit={saveLimits} />
+      {#if questionCategories().length && fitting < 5}<p class="hint" data-testid="talk-few">{t('talk.few').replace('{n}', String(fitting))}</p>{/if}
+    </div>
+  {/if}
+
   {#if current}
     <section class="card glass-card" data-testid="talk-card" aria-live="polite">
       {#if current.player}<span class="who" data-testid="talk-player">{t('talk.for').replace('{name}', current.player)}</span>{/if}
@@ -98,9 +119,14 @@
     </section>
   {/if}
 
-  <button type="button" class="btn primary" data-testid="talk-ask" disabled={!canAsk} onclick={ask}>
-    {current ? t('talk.next') : t('talk.start')}
-  </button>
+  <div class="actions">
+    <button type="button" class="btn primary" data-testid="talk-ask" disabled={!canAsk} onclick={ask}>
+      {current ? t('talk.next') : t('talk.start')}
+    </button>
+    {#if mode === 'partner' && current}
+      <button type="button" class="btn" data-testid="talk-new" onclick={() => (current = null)}>{t('talk.newGame')}</button>
+    {/if}
+  </div>
 </div>
 
 <style>
@@ -127,6 +153,12 @@
     color: var(--text-dim);
     font-size: var(--fs-meta);
   }
+  .limits {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    max-width: 26rem;
+  }
   .card {
     display: flex;
     flex-direction: column;
@@ -143,7 +175,9 @@
     font-weight: 500;
     line-height: 1.4;
   }
-  .btn {
-    align-self: flex-start;
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
   }
 </style>

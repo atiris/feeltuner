@@ -1,4 +1,5 @@
 import { expect, gotoMe, test } from './fixtures';
+import { levelTexts, questionLevels } from '../src/content/questions/levels';
 
 test('family game gives each player a question in turn; partner mode shows a shared one', async ({ page }) => {
   const errors: string[] = [];
@@ -33,4 +34,35 @@ test('family game gives each player a question in turn; partner mode shows a sha
   await expect(page.getByTestId('talk-question')).not.toBeEmpty();
   await expect(page.getByTestId('talk-player')).toHaveCount(0);
   expect(errors).toEqual([]);
+});
+
+test('partner limits: spice 0 and trust 1 draw only such questions and are remembered', async ({ page }) => {
+  const allowed = new Set(
+    ['closeness', 'future-together', 'us-two', 'intimate'].flatMap((c) => {
+      const levels = questionLevels(c)!;
+      return levelTexts(c)!.filter((_, i) => levels[i]!.spice === 0 && levels[i]!.trust <= 1);
+    }),
+  );
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/#/talk');
+  await page.locator('[data-mode="partner"]').click();
+  const spice = page.getByRole('slider', { name: 'Most spicy' });
+  const trust = page.getByRole('slider', { name: 'Deepest trust' });
+  await expect(spice).toHaveAttribute('aria-valuenow', '1');
+  await expect(trust).toHaveAttribute('aria-valuenow', '2');
+  await spice.press('Home');
+  await trust.press('Home');
+  await expect(page.getByTestId('talk-few')).toHaveCount(0);
+  for (let i = 0; i < allowed.size; i++) {
+    await page.getByTestId('talk-ask').click();
+    expect(allowed).toContain(await page.getByTestId('talk-question').innerText());
+  }
+  await expect(page.getByTestId('talk-limits')).toHaveCount(0);
+  await page.getByTestId('talk-new').click();
+  await expect(trust).toHaveAttribute('aria-valuenow', '1');
+
+  await page.reload();
+  await page.locator('[data-mode="partner"]').click();
+  await expect(spice).toHaveAttribute('aria-valuenow', '0');
+  await expect(trust).toHaveAttribute('aria-valuenow', '1');
 });

@@ -59,5 +59,17 @@ the records; it should offer the right help at the right moment.
 - Questions are content files per language like articles
   (`src/content/questions/<category>/<lang>.md`, one question per line under front
   matter with the category's id, audience and partner flag).
+- Every partner question carries two levels (owner, 2026-12-19), set once for all
+  languages: **spice** 0-3 (innocent: nothing erotic; playful: flirting, attraction;
+  sensual: desire, touch, sensual memories; bold: explicit wishes and boundaries in sex)
+  and **trust** 1-4 (easy: preferences, everyday; personal: feelings, memories; deep:
+  fears, needs, the relationship itself; vulnerable: shame, hurts, things never said).
+  Before a partner game two value tracks set how far it may go, "Most spicy" (default
+  playful) and "Deepest trust" (default personal); the draw takes only questions at or
+  under both. The couple's last limits are remembered on this device and prefill the
+  next game; spice above innocent only for the adult profile; kid mode never shows
+  partner questions. Fewer than 5 fitting questions are named under the tracks, and the
+  game can still start. Why: questions differ in how spicy they are and how much trust
+  they need; a couple picks how far tonight's game goes.
 - Why: talking is the most common need behind the partner and people records; a ready
   question lowers the step into a real conversation. Nothing is recorded by playing.

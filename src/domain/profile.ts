@@ -5,6 +5,7 @@ import type { ShareLevel } from './share';
 import type { ValueId } from './compass';
 import type { DesiredState } from './desired';
 import type { Grown } from './growth';
+import type { QuestionLimits } from './questions';
 import { cutText } from './entry';
 
 /** One adult owns the device; children and a guest borrow it. */
@@ -86,6 +87,8 @@ export interface Profile {
   on?: Feature[];
   /** Question game categories the profile switched on or off in Fine-tuning (`cleanQuestionSwitches`); the files' defaults when unset. */
   questions?: Record<string, boolean>;
+  /** The last spice and trust limits of the partner question game (`ownLimits`); the defaults when unset. */
+  questionLimits?: QuestionLimits;
   /** The areas the day record rates (`dayAreasOf`); the defaults when unset. */
   dayAreas?: DayArea[];
   /** The profile's own energy-source names (`cleanOwnTags`). */

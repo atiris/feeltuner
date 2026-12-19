@@ -23,7 +23,7 @@ import {
 } from '../domain/profile';
 import type { ShareLevel } from '../domain/share';
 import { cleanOwnTags } from '../domain/sources';
-import { cleanQuestionSwitches } from '../domain/questions';
+import { cleanQuestionSwitches, type QuestionLimits } from '../domain/questions';
 import { dock } from './dock-state.svelte';
 import { applyLangSetting, t, type LangSetting } from './i18n.svelte';
 import { dropKey, holdKey } from '../data/private-store';
@@ -135,6 +135,9 @@ export const chooseFeature = (feature: Feature, on: boolean): Promise<void> => {
 /** Switches a question game category on or off for the profile (Fine-tuning). */
 export const chooseQuestionCategory = (category: string, on: boolean): Promise<void> =>
   patchActive({ questions: cleanQuestionSwitches({ ...session.profile.questions, [category]: on }) });
+
+/** Remembers the partner question game's limits for the next game. */
+export const chooseQuestionLimits = (limits: QuestionLimits): Promise<void> => patchActive({ questionLimits: { ...limits } });
 
 /** Saves the lasting "what I need" lines of one circle (`cleanNeedLines`). */
 export const chooseNeedLines = (circle: NeedCircle, lines: readonly string[]): Promise<void> =>
