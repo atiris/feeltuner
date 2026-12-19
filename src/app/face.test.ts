@@ -20,6 +20,7 @@ describe('kids faces', () => {
     expect(face('worry')).toMatchObject({ eyes: 'wide', open: false });
     expect(face('anger').brows).not.toBeNull();
     expect(face('calm').eyes).toBe('closed');
+    expect(face('out_of_sorts').mouth).not.toBe(face('sadness').mouth);
     expect(face('joy')).toMatchObject({ eyes: 'dot', brows: null, open: false });
   });
 });
