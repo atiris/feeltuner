@@ -3,9 +3,10 @@
     checked: boolean;
     label: string;
     disabled?: boolean;
+    testid?: string;
     onchange: (next: boolean) => void;
   }
-  let { checked, label, disabled = false, onchange }: Props = $props();
+  let { checked, label, disabled = false, testid, onchange }: Props = $props();
   // The stretch plays only after a change, not when the switch first appears.
   let moved = $state(false);
 </script>
@@ -19,6 +20,7 @@
   class:moved
   aria-checked={checked}
   aria-label={label}
+  data-testid={testid}
   {disabled}
   onclick={() => {
     moved = true;
@@ -62,10 +64,6 @@
   .toggle:disabled {
     opacity: 0.6;
     cursor: not-allowed;
-  }
-  .toggle:focus-visible {
-    outline: 2px solid var(--text);
-    outline-offset: 3px;
   }
   .drop {
     position: absolute;

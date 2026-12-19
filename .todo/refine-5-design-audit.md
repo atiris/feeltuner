@@ -27,7 +27,21 @@ component. Affected: `src/app/**` pages and components, `.specify/design-rules.m
   pages whose layout changes); read as `browser_snapshot`, screenshots only for looks.
 
 ### Step 1 - Sweep and fix, first half [opus]
-- [ ] Buttons, chips, tabs, choice panel, value track, inputs, toggle: sweep and fix
+- [x] Sweep done (grep of `<select`, checkboxes, range, local paint per file); fixed:
+  `SearchPanel` (search pill, tabs on `.seg`, no `.chip.soft`, `--r-sheet`, token
+  sizes), checkboxes -> `LiquidToggle` in a `.srow` (`CyclePage`, `ShareLevelPicker`,
+  `WhatNow`; the toggle gained `testid` and lost its own `--text` focus ring), relay
+  version radios -> a chip radiogroup (`RelaySettings`), `AreaChips` `.other` on the
+  global field, local focus rules in `--c-calm` or repeating the global ring removed
+  (five `kinds/*`, `Compass`, `NoteField`, `ParkThoughts`), the guest banner from calm
+  `--fs-0` to the 13 px dim message. Decision: the version list is a chip radiogroup,
+  not the choice panel (a handful of versions, all visible at once).
+- [ ] Still open: `BodySpotPanel` and `ChoicePanel` carry a copy of the search pill's
+  CSS (should be `SearchPill`; ChoicePanel's own `input:focus-visible` too);
+  `Composer` `.panel input` (transparent own field); `ChipGroup` `.hint` 0.8rem,
+  `MistySays` `.chips li` 0.7rem, `QuickMixer` `.blend` 0.8rem (rem text sizes);
+  `CyclePage` picked day is a border (Selected look?) - decide against Collection's
+  "picked day" finding.
 - [ ] Inventory updated; `npm run check`, related `npx vitest run`, `git diff --check`
 
 ### Step 2 - Sweep and fix, second half

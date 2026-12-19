@@ -33,6 +33,7 @@
   import HelpLink from './HelpLink.svelte';
   import { currentLang, t, type MessageKey } from './i18n.svelte';
   import Sheet from './Sheet.svelte';
+  import LiquidToggle from './LiquidToggle.svelte';
 
   interface Props {
     /** The feelings of an entry or a blend (one tab each when several), or one district. */
@@ -339,10 +340,10 @@
   {:else if advice}
     <p data-testid="for-close">{msg(key('for_close'))}</p>
     {#if !aboutChild}
-      <label class="check">
-        <input type="checkbox" bind:checked={child} />
-        {t('support.child')}
-      </label>
+      <div class="srow">
+        <span class="name">{t('support.child')}</span>
+        <LiquidToggle checked={child} label={t('support.child')} onchange={(on) => (child = on)} />
+      </div>
     {/if}
   {/if}
 
@@ -422,12 +423,6 @@
   p {
     margin: 0;
     line-height: 1.5;
-  }
-  .check {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    min-height: 2.75rem;
   }
   .subject {
     font-size: var(--fs-1);

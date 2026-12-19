@@ -310,8 +310,4 @@
     color: var(--text-dim);
     font-variant-numeric: tabular-nums;
   }
-  button:focus-visible {
-    outline: 2px solid var(--c-calm);
-    outline-offset: 2px;
-  }
 </style>

@@ -22,6 +22,7 @@
   import { t, currentLang, type MessageKey } from './i18n.svelte';
   import ChipGroup from './ChipGroup.svelte';
   import NoteField from './NoteField.svelte';
+  import LiquidToggle from './LiquidToggle.svelte';
   import { logCycleDay } from './record-log';
   import { activeId, isGuest } from './session.svelte';
   import { featureOn } from './profile-state.svelte';
@@ -167,10 +168,10 @@
 
     <form class="glass-card block" data-testid="cycle-form" onsubmit={(e) => { e.preventDefault(); void save(); }}>
       <h2>{short(picked)}{number ? ` · ${fill('cycle.dayNumber', { n: number })}` : ''}</h2>
-      <label class="check">
-        <input type="checkbox" data-testid="cycle-period" bind:checked={period} />
-        <span>{t('cycle.period')}</span>
-      </label>
+      <div class="srow">
+        <span class="name">{t('cycle.period')}</span>
+        <LiquidToggle checked={period} label={t('cycle.period')} testid="cycle-period" onchange={(on) => (period = on)} />
+      </div>
       {#if period}
         <ChipGroup id="flow" title={t('cycle.flow')} options={FLOWS} chosen={flow} ontoggle={(id) => (flow = one(flow, id))} labelOf={(id) => msg(`cycle.flow.${id}`)} />
       {/if}
@@ -298,11 +299,5 @@
     height: 14px;
     border-radius: 50%;
     border: 1px solid transparent;
-  }
-  .check {
-    display: flex;
-    align-items: center;
-    gap: var(--s-2);
-    min-height: 44px;
   }
 </style>

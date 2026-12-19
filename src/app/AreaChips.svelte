@@ -105,12 +105,5 @@
   }
   .other {
     flex: 1 1 100%;
-    min-height: 2.5rem;
-    padding: 0 0.8rem;
-    font: inherit;
-    color: var(--text);
-    border-radius: 0.9rem;
-    border: 1px solid var(--card-line);
-    background: var(--card-fill);
   }
 </style>

@@ -43,8 +43,4 @@
     justify-content: center;
     gap: 0.3rem;
   }
-  button:focus-visible {
-    outline: 2px solid var(--c-calm);
-    outline-offset: 2px;
-  }
 </style>

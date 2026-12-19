@@ -659,7 +659,7 @@ Later plans replace these and strike them here.
 - ~~**Choice lists**: `LanguagePicker`~~ replaced by `ChoicePanel` (ds-06); it was the
   only searchable list. -> ds-06 choice panel. Native selects left (ds-18):
   `JournalEntries` filters (family, feeling, tag, area, period) -> design-fix-3.
-- **Tabs not on the `.seg` track**: `SearchPanel`, ~~`WhatNow`~~ (chip rows),
+- **Tabs not on the `.seg` track**: ~~`SearchPanel`~~ (refine-5), ~~`WhatNow`~~ (chip rows),
   `kinds/BodyRecord`, ~~`kinds/PartnerRecord`, `kinds/PeopleRecord`~~ (design-fix-4), ~~`Stats`~~ (aria-pressed chips). Only `Journal` uses `.seg`.
 - **Own cards**: `FirstRun` `.card`/`.choice`, `WhatNow` `.safety` (`.step`, `.anchor-card` done),
   `KidLog` faces, `ProfileList` `.who`, `JournalEntries` rows, `Collection` shelf, `Jar`,
@@ -667,9 +667,12 @@ Later plans replace these and strike them here.
 - **Sheets and panels**: `Sheet` itself (radius 1.6rem, ink-1 88%, not `--r-sheet` and
   `--sheet-fill`); own panels in `SearchPanel`,
   ~~`kinds/DiaryRecord`~~, `Composer`, ~~`HomeDrops` `.after`~~. Only `MistySays` uses the tokens.
-- **Text inputs**: own fields in `AreaChips` `.other`, `FirstRun` `.pill`,
-  `SearchPanel` `.phrase`, `Composer` panel input.
-- **Toggle**: plain checkboxes in `People` (-> design-fix-4), `ShareLevelPicker`, `WhatNow`.
+- **Text inputs**: own fields in ~~`AreaChips` `.other`~~, `FirstRun` `.pill`,
+  ~~`SearchPanel` `.phrase`~~ (refine-5), `Composer` panel input; copies of the search
+  pill's CSS in `BodySpotPanel` and `ChoicePanel` (refine-5 found).
+- ~~**Toggle**: plain checkboxes in `People`, `ShareLevelPicker`, `WhatNow`~~, also
+  `CyclePage`; native radios in `RelaySettings` versions (refine-5: toggles in a
+  settings row, the versions a chip radiogroup).
 - **Toasts**: ~~`Toast`, `RewardMoment`~~ now the sheet fill (design-fix-2b); look-alike `MistyNotice`.
 - **Messages in feeling hues** (ds-19): red errors and statuses in `BodyPage`,
   `BoundaryNow`, `People` (`.help-msg`, `.btn.alarm`, `.btn.danger`, calm `.status`),

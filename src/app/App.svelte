@@ -273,8 +273,8 @@
   }
   .guest {
     margin: 0 0 var(--s-3);
-    font-size: var(--fs-0);
-    color: var(--c-calm);
+    font-size: var(--fs-meta);
+    color: var(--text-dim);
   }
   /* Home stacks its parts; the drops centre their own column. */
   main[data-route='home'] {

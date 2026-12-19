@@ -10,6 +10,7 @@
   import ChipGroup from './ChipGroup.svelte';
   import DropDot from './DropDot.svelte';
   import GlassBead from './GlassBead.svelte';
+  import SearchPill from './SearchPill.svelte';
   import { t, type MessageKey } from './i18n.svelte';
 
   interface Props {
@@ -89,15 +90,10 @@
 </script>
 
 <div class="panel search" role="group" aria-label={t('composer.search.label')}>
-  <input
-    class="phrase"
-    type="search"
+  <SearchPill
     data-role="phrase"
     maxlength={PHRASE_MAX}
-    autocomplete="off"
-    spellcheck="false"
-    aria-label={t('composer.search.phrase')}
-    placeholder={t('composer.search.phrase')}
+    label={t('composer.search.phrase')}
     bind:value={words.phrase}
     oninput={() => words.run()}
   />
@@ -126,14 +122,16 @@
   {:else}
     <p class="hint">{t('composer.search.phrase.hint')}</p>
   {/if}
-  <div class="tabs" role="tablist">
-    <button type="button" role="tab" class="chip" aria-selected={tab === 'questions'} onclick={() => (tab = 'questions')}>
-      {t('composer.search.questions')}
-    </button>
-    <button type="button" role="tab" class="chip" aria-selected={tab === 'filter'} onclick={() => (tab = 'filter')}>
-      {t('composer.search.filter')}
-    </button>
-    <span class="close">
+  <div class="tabs">
+    <div class="seg" role="tablist">
+      <button type="button" role="tab" aria-selected={tab === 'questions'} onclick={() => (tab = 'questions')}>
+        {t('composer.search.questions')}
+      </button>
+      <button type="button" role="tab" aria-selected={tab === 'filter'} onclick={() => (tab = 'filter')}>
+        {t('composer.search.filter')}
+      </button>
+    </div>
+    <span>
       <GlassBead label={t('composer.body.done')} data-role="panel-done" onclick={onclose}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" /></svg>
       </GlassBead>
@@ -147,7 +145,7 @@
         {#each compare.candidates as c (c.id)}
           <button type="button" class="chip" data-role="compare" onclick={() => show([c.id])}>{conceptLabel(c.id)}</button>
         {/each}
-        <button type="button" class="chip soft" onclick={back}>{t('tune.answer.back')}</button>
+        <button type="button" class="chip" onclick={back}>{t('tune.answer.back')}</button>
       </div>
     {:else if question}
       <p class="q">{msg(`question.${question.id}.text`)}</p>
@@ -162,8 +160,8 @@
         <button type="button" class="chip" onclick={() => answer('maybe')}>
           {t(audience === 'kid' ? 'tune.answer.both' : 'tune.answer.maybe')}
         </button>
-        <button type="button" class="chip soft" onclick={() => answer('dont_know')}>{t('tune.answer.dont_know')}</button>
-        <button type="button" class="chip soft" onclick={back} disabled={asked === 0}>{t('tune.answer.back')}</button>
+        <button type="button" class="chip" onclick={() => answer('dont_know')}>{t('tune.answer.dont_know')}</button>
+        <button type="button" class="chip" onclick={back} disabled={asked === 0}>{t('tune.answer.back')}</button>
       </div>
     {/if}
   {:else}
@@ -200,20 +198,7 @@
     max-height: 46dvh;
     overflow-y: auto;
     padding: calc(var(--safe-top) + 0.6rem) calc(var(--safe-right) + var(--space)) 0.8rem calc(var(--safe-left) + var(--space));
-    border-radius: 0 0 1.4rem 1.4rem;
-  }
-  .phrase {
-    min-height: 2.75rem;
-    padding: 0 1rem;
-    font: inherit;
-    color: var(--text);
-    border: 1px solid var(--card-line);
-    border-radius: 999px;
-    background: var(--card-fill);
-  }
-  .phrase::placeholder {
-    color: var(--text);
-    opacity: 0.6;
+    border-radius: 0 0 var(--r-sheet) var(--r-sheet);
   }
   .found {
     display: flex;
@@ -239,17 +224,13 @@
     align-items: center;
     gap: 0.4rem;
   }
-  .close {
-    margin-left: auto;
+  .seg {
+    flex: 1;
   }
   .q {
     margin: 0;
-    font-size: 1.05rem;
-  }
-  .hint {
-    margin: 0;
-    font-size: 0.8rem;
-    opacity: 0.7;
+    font-size: var(--fs-row);
+    font-weight: 600;
   }
   .groups {
     display: flex;
@@ -260,8 +241,5 @@
     display: flex;
     flex-wrap: wrap;
     gap: 0.4rem;
-  }
-  .chip.soft {
-    opacity: 0.75;
   }
 </style>

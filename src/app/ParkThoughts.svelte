@@ -268,11 +268,6 @@
   textarea {
     min-height: 3.5rem;
   }
-  textarea:focus-visible,
-  input:focus-visible {
-    outline: 2px solid var(--focus);
-    outline-offset: 2px;
-  }
   .row {
     display: flex;
     flex-wrap: wrap;
@@ -302,10 +297,6 @@
     font-size: var(--fs-body);
     text-align: left;
     cursor: pointer;
-  }
-  .thought:focus-visible {
-    outline: 2px solid var(--focus);
-    outline-offset: 2px;
   }
   .body {
     overflow-wrap: anywhere;

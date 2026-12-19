@@ -261,15 +261,14 @@
   <section class="relay" data-testid="relay-restore" aria-labelledby={compact ? undefined : 'relay-restore-title'} aria-label={compact ? t('relayBackup.restore.title') : undefined}>
     {#if !compact}<h3 class="group-label" id="relay-restore-title">{t('relayBackup.restore.title')}</h3>{/if}
     {#if login}
-      <fieldset class="versions">
-        <legend>{t('relayBackup.versions')}</legend>
+      <p class="hint" id="relay-versions">{t('relayBackup.versions')}</p>
+      <div class="versions" role="radiogroup" aria-labelledby="relay-versions">
         {#each versions as v, i (v.version)}
-          <label class="version">
-            <input type="radio" name="relay-version" value={v.version} bind:group={chosen} />
-            <span>{timeText(v.at)} · {sizeText(v.size)}{#if i === 0} · {t('relayBackup.latest')}{/if}</span>
-          </label>
+          <button type="button" class="chip" role="radio" aria-checked={chosen === v.version} onclick={() => (chosen = v.version)}>
+            {timeText(v.at)} · {sizeText(v.size)}{#if i === 0} · {t('relayBackup.latest')}{/if}
+          </button>
         {/each}
-      </fieldset>
+      </div>
       <button type="button" class="btn" disabled={busy} data-testid="relay-restore-run" onclick={() => gate(runRestore)}>
         {t('storage.restore.run')}
       </button>
@@ -477,26 +476,10 @@
     font-size: var(--fs-meta);
     color: var(--text-dim);
   }
-  input:disabled {
-    opacity: 0.6;
-  }
   .versions {
-    margin: 0;
-    padding: 0;
-    border: 0;
     display: flex;
     flex-direction: column;
-    gap: 0.4rem;
-  }
-  legend {
-    font-size: var(--fs-meta);
-    color: var(--text-dim);
-    margin-bottom: 0.3rem;
-  }
-  .version {
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-    min-height: 2.75rem;
+    align-items: flex-start;
+    gap: var(--s-2);
   }
 </style>

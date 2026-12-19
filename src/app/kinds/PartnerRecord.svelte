@@ -84,8 +84,4 @@
     font-size: var(--fs-meta);
     color: var(--text-dim);
   }
-  button:focus-visible {
-    outline: 2px solid var(--c-calm);
-    outline-offset: 2px;
-  }
 </style>

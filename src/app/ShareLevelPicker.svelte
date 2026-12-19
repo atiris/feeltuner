@@ -1,6 +1,7 @@
 <script lang="ts">
   import { SHARE_LEVELS, type ShareLevel } from '../domain/share';
   import { t, type MessageKey } from './i18n.svelte';
+  import LiquidToggle from './LiquidToggle.svelte';
 
   interface Props {
     level: ShareLevel;
@@ -25,10 +26,10 @@
   </div>
   <p class="hint">{t(`share.hint.${level}` as MessageKey)}</p>
   {#if talk !== undefined && level === 'full'}
-    <label class="talk">
-      <input type="checkbox" bind:checked={talk} />
-      {t('share.talk')}
-    </label>
+    <div class="srow">
+      <span class="name">{t('share.talk')}</span>
+      <LiquidToggle checked={talk} label={t('share.talk')} onchange={(on) => (talk = on)} />
+    </div>
   {/if}
 </div>
 
@@ -42,20 +43,5 @@
     display: flex;
     flex-wrap: wrap;
     gap: 0.4rem;
-  }
-  .hint {
-    margin: 0;
-    color: var(--text-dim);
-    font-size: var(--fs-meta);
-  }
-  .talk {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    min-height: 2.75rem;
-  }
-  .talk input {
-    width: 1.3rem;
-    height: 1.3rem;
   }
 </style>

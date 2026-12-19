@@ -222,10 +222,6 @@
     padding: 0.9rem 1rem;
     line-height: 1.5;
   }
-  textarea:focus-visible {
-    outline: 2px solid var(--c-calm);
-    outline-offset: 2px;
-  }
   .interim {
     flex: 1;
     min-width: 0;
