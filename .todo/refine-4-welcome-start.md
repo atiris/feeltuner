@@ -49,11 +49,19 @@ change; the relay contract as it is.
   name/password and the file link); `npx vitest run src/app`, `npm run check`
 
 ### Step 2 - Living drops [opus]
-- [ ] Face to plus morph; rotating restore drop with a drifting wavy edge
-- [ ] Reduced motion and still tier stop both
-- [ ] Playwright MCP 390x844 then 1440x900: the whole start step both choices, a
-  screenshot pair of each drop (judge the look; a subagent compares frames)
-- [ ] `npm run check`, `git diff --check`
+- [x] Face to plus morph (FaceDrop `morph`: a goo filter - blur plus alpha threshold - over
+  face and plus; the face shrinks to the centre while the plus grows, both opaque at the
+  same moment so they fuse; 7.4 s cycle; SVG `transform-origin: 0 0` in view-box is the
+  centre, 50% lands at the corner); rotating restore drop in a new welcome-only
+  `RestoreDrop.svelte` (an oversized SVG turning 14 s/turn under a fixed gloss, a
+  periodic three-harmonic wave that slides 11 s and drifts 9 s; blue `oklch(0.7 0.14 250)`)
+- [x] Reduced motion and still tier stop both (`gfx.tier === 'static'` plus the media query)
+- [x] Playwright MCP 390x844 then 1440x900; frames judged by a subagent (melt centred, wave
+  smooth, rotation measured clockwise). Fixed on the way: the selected choice card's hint was
+  dark on dark (`.sub` inherits the pressed colour, as in WhoStep). Dev note: a long-running
+  dev server can serve two i18n module copies after HMR, and a running `vite preview` keeps
+  its file list from start - judge the UI on a fresh preview after each build
+- [x] `npm run check`, `git diff --check`
 
 ## Finish
 

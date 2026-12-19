@@ -17,8 +17,8 @@
   import { gfx } from './stage.svelte';
   import { MODEL_NAME } from '../ai/local-model';
   import WhoStep from './WhoStep.svelte';
-  import DropDot from './DropDot.svelte';
   import FaceDrop from './FaceDrop.svelte';
+  import RestoreDrop from './RestoreDrop.svelte';
   import ConfirmField from './ConfirmField.svelte';
   import LiquidToggle from './LiquidToggle.svelte';
   import MistySays from './MistySays.svelte';
@@ -157,14 +157,14 @@
             <!-- The cards are a choice; the picked one's content sits under them. -->
             <div class="choices">
               <button type="button" class="chip choice" data-testid="firstrun-new" aria-pressed={choice === 'new'} onclick={() => (choice = 'new')}>
-                <FaceDrop concept="hope" size={84} />
+                <FaceDrop concept="hope" size={84} morph />
                 <strong>{t('firstrun.start.new')}</strong>
-                <span>{t('firstrun.start.new.hint')}</span>
+                <span class="sub">{t('firstrun.start.new.hint')}</span>
               </button>
               <button type="button" class="chip choice" data-testid="firstrun-restore" aria-pressed={choice === 'restore'} onclick={() => (choice = 'restore')}>
-                <DropDot concepts={['joy', 'calm']} size={84} />
+                <RestoreDrop size={84} />
                 <strong>{t('firstrun.start.restore')}</strong>
-                <span>{t('firstrun.start.restore.hint')}</span>
+                <span class="sub">{t('firstrun.start.restore.hint')}</span>
               </button>
             </div>
             {#if choice === 'new'}
@@ -288,12 +288,15 @@
     border-radius: var(--r-card);
   }
   .choice :global(.face),
-  .choice :global(.dot) {
+  .choice :global(.drop) {
     margin-bottom: 0.4rem;
   }
-  .choice span {
+  .choice .sub {
     color: var(--text-dim);
     font-size: var(--fs-meta);
+  }
+  .choice[aria-pressed='true'] .sub {
+    color: inherit;
   }
   .row {
     display: flex;
