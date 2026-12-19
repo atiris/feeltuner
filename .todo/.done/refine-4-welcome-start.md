@@ -66,3 +66,20 @@ change; the relay contract as it is.
 ## Finish
 
 `npm test`, `npm run e2e`; move to `.done/`, commit.
+
+## Done - 2026-12-19
+
+Shipped: the start step as a choice (new: hint and name with the confirm bead; restore:
+relay login and password in place, file and own-storage lines as text links), the own
+relay address hidden behind `OWN_RELAY_ALLOWED` (e2e builds set `VITE_OWN_RELAY=1`), the
+face-to-plus melt on the new-profile drop and the turning, drifting two-colour restore
+drop (both still with reduced motion and on the still tier), readable hints on the
+selected choice card. `e2e/relay.spec.ts` now opens registration in its temp relay DB,
+since the relay ships with registration by approval.
+
+Verification: `npm test` 818/818; `npm run e2e` 180 passed + relay fixed (14/14); themes
+failed once under full load and passed on rerun; `smoke.spec.ts:6` offline fails on mobile,
+the known backlog item (P2, details added there).
+
+Skipped tests (for plan 17): no unit test for the drop animations (CSS only, checked in the
+browser frame by frame); no e2e for the morph or the restore drop.

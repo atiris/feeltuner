@@ -2,6 +2,7 @@ import { spawn, type ChildProcess } from 'node:child_process';
 import { existsSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
 import { confirmWipe, expect, gotoSettings, logFeeling, test, type Page } from './fixtures';
 
 // The relay is the private sibling repository; without it (or its .env) this spec skips.
@@ -12,13 +13,20 @@ let relay: ChildProcess | undefined;
 
 async function startRelay(port: number): Promise<string> {
   const url = `http://127.0.0.1:${port}`;
+  const db = join(mkdtempSync(join(tmpdir(), 'ft-relay-')), 'relay.db');
   relay = spawn(process.execPath, ['--env-file', join(SERVER, '.env'), 'src/main.ts'], {
     cwd: SERVER,
-    env: { ...process.env, PORT: String(port), DB_PATH: join(mkdtempSync(join(tmpdir(), 'ft-relay-')), 'relay.db') },
+    env: { ...process.env, PORT: String(port), DB_PATH: db },
     stdio: 'ignore',
   });
   for (let i = 0; i < 100; i++) {
-    if (await fetch(`${url}/healthz`).then((r) => r.ok, () => false)) return url;
+    if (await fetch(`${url}/healthz`).then((r) => r.ok, () => false)) {
+      // The relay ships with registration by approval; the test accounts need no admin.
+      const settings = new DatabaseSync(db);
+      settings.exec("UPDATE settings SET value = 'open' WHERE key = 'registration_mode'");
+      settings.close();
+      return url;
+    }
     await new Promise((ok) => setTimeout(ok, 100));
   }
   throw new Error('the relay did not start');

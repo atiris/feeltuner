@@ -9,7 +9,6 @@ is prose; the runner reads dependencies and slot eligibility from each plan's
 header (`Depends on:`, `Parallel: yes`, `Touches:`). A plan whose Touches overlap
 an earlier open plan waits, so independent plans sit early.
 
-- [P1] refine-4-welcome-start.md - welcome start step and restore, after ConfirmField
 - [P2] cycle-1-log.md - cycle and fertile-day log in the intimate records, owner request 2026-12-19, after the drops
 - [P2] questions-spice-trust.md - after refine-1: its settings use the new track header
 - [P2] refine-5-design-audit.md - the whole-app sweep last, on top of the new components
