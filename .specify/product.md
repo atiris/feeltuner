@@ -121,7 +121,7 @@ diary; where the items below differ, it wins until plans 53-57 rewrite them.
     only / feeling + intensity / full + "let's talk about this"), "what helps me now"
     (needs shift with the situation), private partner and intimate records sealed with the
     profile PIN and never shown in shared or child views. Locally exchanged through encrypted QR codes or files.
-11. **Help** - one markdown help center explaining the system of emotions, why things
+11. **Study** (the help) - one markdown help center explaining the system of emotions, why things
     are tracked, and the metaphor; every text, advice and help lives in one JSON file
     per language.
 12. **Smart suggestions** - support scenarios picked from the state and history by a

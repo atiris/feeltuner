@@ -22,11 +22,13 @@ locales (`nav.help`, `helpcenter.*`, header place), `MenuDrawer.svelte`,
 - Remove the feeling drops used as topic marks (Inventory ds-20) here.
 
 ### Step 1 - Study page and names
-- [ ] Rename in locales en/sk and specs; Study page with search and option drops
-- [ ] e2e: open the study from its bead, search a topic, open it, back
+- [x] Rename in locales en/sk and specs; Study page with search and option drops
+- [x] e2e: open the study from its bead, search a topic, open it, back
 - [ ] Playwright MCP 390x844 then 1440x900
-- [ ] `npm run check`, related vitest, `git diff --check`
+- [x] `npm run check`, related vitest, `git diff --check`
 
 ## Finish
 
 `npm test`, `npm run e2e`; move to `.done/`, commit.
+
+Progress (2026-12-19): Help.svelte is the study: search pill filters OptionDrops live (topic order keeps colours, one stroke icon per topic, no hits -> dim line); the `how` page is titled "How to use FeelTuner". Renamed nav.help, helpcenter.open/search.label, menu.group.about (en/sk). Removed helpcenter.toc/results/more. Search shows topics, no snippets. Option drops now wobble irregularly. Open: live Playwright MCP look (390, 1440), then Finish.

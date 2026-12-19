@@ -18,7 +18,7 @@ test('Misty stays centred during pointer movement and the menu opens the grouped
   // The drop opens the drawer with its groups; a tap on the scrim closes it.
   await menu.click();
   await expect(menu).toHaveAttribute('aria-expanded', 'true');
-  for (const group of ['Record', 'My overview', 'Help me', 'Settings', 'Help and about']) {
+  for (const group of ['Record', 'My overview', 'Help me', 'Settings', 'Study and about']) {
     await expect(drawer.getByRole('heading', { name: group })).toBeAttached();
   }
   await page.mouse.click(10, 400);
@@ -93,7 +93,7 @@ test('the beads in Misty\'s row are toggles that open their view and go back', a
   const misty = (await page.getByRole('button', { name: 'Misty' }).boundingBox())!;
   const row = misty.y + misty.height / 2;
   const centres: number[] = [];
-  for (const name of ['Find a feeling', 'Journal', 'Help', 'Games']) {
+  for (const name of ['Find a feeling', 'Journal', 'Study', 'Games']) {
     const box = (await page.getByRole('button', { name, exact: true }).boundingBox())!;
     expect(Math.abs(box.y + box.height / 2 - row)).toBeLessThan(2);
     expect(box.width).toBe(48);
@@ -138,7 +138,7 @@ test('the beads in Misty\'s row are toggles that open their view and go back', a
   await expect(page.locator('[data-finder]')).toHaveCount(0);
 
   // Journal and help turn on and off: the second tap goes back to the view they started from.
-  for (const [name, url] of [['Journal', /#\/journal$/], ['Help', /#\/help$/]] as const) {
+  for (const [name, url] of [['Journal', /#\/journal$/], ['Study', /#\/help$/]] as const) {
     const toggle = page.getByRole('button', { name, exact: true });
     await toggle.click();
     await expect(page).toHaveURL(url);
@@ -154,7 +154,7 @@ test('the beads in Misty\'s row are toggles that open their view and go back', a
   await finderBead.click();
   await expect(page.locator('[data-finder]')).toHaveCount(0);
   await expect(page).toHaveURL(/#\/$/);
-  await page.getByRole('button', { name: 'Help', exact: true }).click();
+  await page.getByRole('button', { name: 'Study', exact: true }).click();
   await expect(page).toHaveURL(/#\/help$/);
   // The beads stay in Misty's row on every route.
   await expect(page.getByRole('button', { name: 'Find a feeling' })).toBeVisible();

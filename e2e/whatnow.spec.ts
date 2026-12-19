@@ -53,8 +53,8 @@ test('what now asks whether an exercise helped, once more later; the help center
   await dialog.getByRole('button', { name: 'Close' }).click();
 
   await page.goto('/#/help');
-  await page.getByLabel('Search the help').fill('toxic');
-  await page.getByTestId('help-results').getByRole('link').first().click();
+  await page.getByLabel('Search the study').fill('toxic');
+  await page.getByTestId('help-toc').getByRole('button').first().click();
   await expect(page.locator('article[data-topic="what_now"]')).toContainText('No toxic positivity');
 
   expect(errors).toEqual([]);

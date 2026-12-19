@@ -1,0 +1,36 @@
+Depends on: drops-4-study.md
+
+# Cycle 1 - simple cycle and fertile-day log in the intimate records
+
+WHAT: a `cycle` record kind: period days with flow, optional symptoms, a predicted
+next period and fertile window shown as an estimate, a month view, feelings of family
+planning as normal feelings; a card recommends specialised apps for detail. WHY: owner
+2026-12-19; research `.research/cycle-tracking.md` (read it first, it has the open
+questions). Affected: `.specify/` (`home-and-records.md`, `privacy-sharing.md`,
+`product.md`, `competitors.md`), `src/domain/` (a pure cycle engine), the record kinds
+and composer, the sealed storage of intimate rows, locales en/sk, `#/design` only if a
+new component appears. DB: alpha, bump the version and recreate stores (AGENTS.md).
+
+## Decisions
+
+- Sealed like `intimate` (profile PIN), same opt-in, never in kid or guest profiles,
+  never in shared views unless one record is shared on purpose.
+- Pure engine first: average length of the last 3-6 cycles, predicted start, a
+  fertile window of 6 days ending on the estimated ovulation day (cycle length - 14),
+  widened when cycles vary; always "estimate" in the text, never contraception.
+- Wording is neutral and inclusive ("period", "fertile days"); Slovak native.
+- Planning a child is not a mode: its feelings use the normal feelings; add a short
+  what-now set for hope, waiting, disappointment, pressure.
+- Second review subagent on a different model (intimate privacy), per AGENTS.md.
+
+### Step 1 - Sources and spec
+- [ ] Dated primary sources for expectations and medical limits into `.specify/competitors.md`; fold the research into the specs; settle the open questions
+### Step 2 - Engine and record kind
+- [ ] `src/domain/cycle.ts` with tests (lengths, prediction, irregular cycles, empty data); the kind, sealed storage, version bump
+### Step 3 - Screens
+- [ ] Log a day (period, flow, symptoms), month view with phases, the estimate line and the doctor line, the "more detail" card; locales; one e2e of the critical path
+- [ ] Playwright MCP 390x844 then 1440x900; `npm run check`, `npm test`, `npm run e2e`
+
+## Finish
+
+Move to `.done/`, commit.

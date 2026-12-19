@@ -201,6 +201,7 @@ of the component follows. Why: the manual only helps when no page is an exceptio
   7 lavender (0.89 0.05 285), 8 lilac (0.90 0.05 330), 9 silver (0.90 0.005 0),
   10 sand (0.91 0.03 75); an 11th option starts again at 1. A list keeps its order,
   so an option keeps its colour.
+- Alive (owner, 2026-12-19): like every drop they wobble gently and irregularly, each with its own outline, phase and period; still with reduced motion. The glass beads of the footer row follow later (backlog).
 - Why: the options read as part of the same liquid world as the feelings, while the
   pale colours keep them apart from the feeling hues.
 
