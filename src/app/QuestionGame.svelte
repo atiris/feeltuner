@@ -10,11 +10,10 @@
   import { familyPool, lowerLimits, nextQuestion, ownLimits, partnerPool, SPICE_RANGE, TRUST_RANGE, type QuestionLimits } from '../domain/questions';
   import Scale from './Scale.svelte';
   import { t, type MessageKey } from './i18n.svelte';
-  import { dock } from './dock-state.svelte';
   import { loadPeople, people } from './people-list.svelte';
   import { chooseQuestionLimits, featureOn, roster } from './profile-state.svelte';
   import { ensureQuestions, questionCategories } from './questions.svelte';
-  import { activeId, session } from './session.svelte';
+  import { activeId, session, isChildSession } from './session.svelte';
   import { shareOut } from './share-out';
 
   onMount(() => {
@@ -71,7 +70,7 @@
     const pool =
       mode === 'partner'
         ? partnerPool(cats, featureOn('sex'), limits)
-        : familyPool(cats, { kidMode: dock.kids, kidPlayer: player?.kid, overrides });
+        : familyPool(cats, { kidMode: isChildSession(), kidPlayer: player?.kid, overrides });
     const question = nextQuestion(pool, history);
     if (!question) {
       current = null;
@@ -110,7 +109,7 @@
 <div class="talk">
   <p class="hint">{t(mode === 'partner' ? 'talk.partner.hint' : 'talk.family.hint')}</p>
 
-  {#if partnerOn && !dock.kids}
+  {#if partnerOn && !isChildSession()}
     <div class="seg" role="tablist" aria-label={t('talk.title')}>
       <button type="button" role="tab" aria-selected={mode === 'family'} data-mode="family" onclick={() => setMode('family')}>{t('talk.mode.family')}</button>
       <button type="button" role="tab" aria-selected={mode === 'partner'} data-mode="partner" onclick={() => setMode('partner')}>{t('talk.mode.partner')}</button>

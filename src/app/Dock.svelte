@@ -6,7 +6,7 @@
   import MistySurface, { pigments } from './MistySurface.svelte';
   import { currentStage, gfx } from './stage.svelte';
   import { dock, readSafeInsets } from './dock-state.svelte';
-  import { activeId, isGuest } from './session.svelte';
+  import { activeId, isGuest, isChildSession } from './session.svelte';
   import { menuKinds } from '../domain/composer';
   import { featureOn } from './profile-state.svelte';
   import { CYCLE_ICON, DIARY_ICON, KIND_ICON } from './record-kinds';
@@ -38,7 +38,7 @@
 
   /** Misty's beads: exactly the record kinds the composer offers the profile. */
   const kindBeads = $derived<MenuBead[]>(
-    menuKinds(dock.kids, false, isGuest(), featureOn('sex'), featureOn('partner'), featureOn('diary'), featureOn('cycle')).map((kind) => ({
+    menuKinds(isChildSession(), false, isGuest(), featureOn('sex'), featureOn('partner'), featureOn('diary'), featureOn('cycle')).map((kind) => ({
       id: kind,
       label: t(`quick.kind.${kind}` as MessageKey),
       icon: kind === 'diary' ? DIARY_ICON : kind === 'cycle' ? CYCLE_ICON : KIND_ICON[kind],
@@ -261,7 +261,7 @@
 
   function track(e: PointerEvent): void {
     currentStage()?.pointerMove(e.clientX, e.clientY, e.pointerType === 'mouse');
-    if (dock.kids) pointer = e.pointerType === 'mouse' ? { x: e.clientX, y: e.clientY } : null;
+    if (featureOn('faces')) pointer = e.pointerType === 'mouse' ? { x: e.clientX, y: e.clientY } : null;
   }
 
   onMount(() => {
@@ -377,7 +377,7 @@
     onclick={() => toggleQuick('kinds')}
   >
     <MistySurface />
-    {#if dock.kids}
+    {#if featureOn('faces')}
       <svg class="face" viewBox="-30 -30 60 60" aria-hidden="true">
         <defs>
           <radialGradient id="misty-cheek">

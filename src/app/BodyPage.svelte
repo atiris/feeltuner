@@ -12,7 +12,7 @@
   import GlassBead from './GlassBead.svelte';
   import NoteField from './NoteField.svelte';
   import { conceptLabel } from './concept-label';
-  import { dock } from './dock-state.svelte';
+  import { featureOn } from './profile-state.svelte';
   import { t, type MessageKey } from './i18n.svelte';
   import { logBody } from './record-log';
   import { leavePage } from './router.svelte';
@@ -205,7 +205,7 @@
   <BodySpotPanel
     title={batch.length > 1 ? batch.map(spotName).join(", ") : spotName(editing)}
     mark={markAt(editing)!}
-    kid={dock.kids}
+    kid={featureOn('simpleVocab')}
     onchange={change}
     onremove={() => remove(editing)}
     onclose={closePanel}

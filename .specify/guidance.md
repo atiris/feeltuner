@@ -55,7 +55,7 @@ the records; it should offer the right help at the right moment.
   pair to talk through.
 - Some categories are partner-only automatically (only in the partner mode, adults
   only, intimate ones only with "record sex"); others can be switched on or off in
-  Fine-tuning. Kid mode sees only categories marked for kids.
+  Fine-tuning. A child profile sees only categories marked for kids.
 - Questions are content files per language like articles
   (`src/content/questions/<category>/<lang>.md`, one question per line under front
   matter with the category's id, audience and partner flag).
@@ -67,8 +67,8 @@ the records; it should offer the right help at the right moment.
   Before a partner game two value tracks set how far it may go, "Most spicy" (default
   playful) and "Deepest trust" (default personal); the draw takes only questions at or
   under both. The couple's last limits are remembered on this device and prefill the
-  next game; spice above innocent only for the adult profile; kid mode never shows
-  partner questions. Fewer than 5 fitting questions are named under the tracks, and the
+  next game; spice above innocent only for the adult profile; a child profile never
+  shows partner questions. Fewer than 5 fitting questions are named under the tracks, and the
   game can still start. When the paired person marked as the partner sent their own
   limits, the game shows them in one line under the tracks ("Partner: playful,
   personal") and draws by the lower of the two, spice and trust each (owner,

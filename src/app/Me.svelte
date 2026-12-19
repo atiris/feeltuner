@@ -2,7 +2,7 @@
   import { getDb } from '../data/db';
   import { getProfile, saveProfile } from '../data/profiles';
   import type { DesiredState } from '../domain/desired';
-  import { session } from './session.svelte';
+  import { session, isChildSession } from './session.svelte';
 
   // TEMP: profile-state.svelte.ts was outside plan 69's Touches; `chooseDesired` moves there as a patchActive call (backlog).
   /** Sets the state the active profile wants to move toward, none with `undefined`. */
@@ -24,7 +24,7 @@
   import { listEntries } from '../data/entries';
   import { DEFAULT_COMPASS_DAY, VALUES, VALUES_MAX, cleanValues, toggleValue, valuesMissing } from '../domain/compass';
   import { districtHistory } from '../domain/districts';
-  import { ADULT_FEATURES, DEFAULT_LOCK_MINUTES, FEATURES, LOCK_MINUTES, NEED_CIRCLES, NEED_LINES_MAX, NEED_LINE_MAX, nameTaken, type Feature, type NeedCircle } from '../domain/profile';
+  import { ADULT_FEATURES, DEFAULT_LOCK_MINUTES, FEATURES, LOCK_MINUTES, NEED_CIRCLES, NEED_LINES_MAX, NEED_LINE_MAX, SIMPLE_FEATURES, nameTaken, shownMode, type Feature, type NeedCircle } from '../domain/profile';
   import { changeReminder } from './reminder';
   import { setSound } from './sound';
   import { conceptLabel } from './concept-label';
@@ -46,7 +46,7 @@
     chooseDayArea,
     chooseFeature,
     chooseHue,
-    chooseKids,
+    chooseMode,
     chooseLockMinutes,
     chooseNeedLines,
     chooseQuestionCategory,
@@ -57,7 +57,6 @@
     roster,
   } from './profile-state.svelte';
   import { activeId, isGuest } from './session.svelte';
-  import { dock } from './dock-state.svelte';
   import { GROUPS, KID_GROUPS, PERSON_NAME_MAX } from '../domain/people';
   import ChoicePanel from './ChoicePanel.svelte';
   import GlassBead from './GlassBead.svelte';
@@ -69,6 +68,8 @@
 
   /** A child's own session sets neither its mode nor a PIN (only the owner has one); who writes changes behind the owner's PIN. */
   const child = $derived(session.profile.kind === 'child');
+  /** The preset the switches match, else the last one pressed. */
+  const mode = $derived(shownMode(session.profile));
 
   // The name saves by itself, a moment after typing stops, once it is changed and no other profile has it.
   let draft = $state(session.profile.name);
@@ -83,11 +84,11 @@
 
   let pad = $state<Pad | null>(null);
 
-  /** Kid mode never has the adult features, so their switches are not offered. */
-  const features = $derived(dock.kids ? FEATURES.filter((f) => !ADULT_FEATURES.includes(f)) : FEATURES);
+  /** A child profile never has the adult features, so their switches are not offered. */
+  const features = $derived(isChildSession() ? FEATURES.filter((f) => !ADULT_FEATURES.includes(f)) : FEATURES);
 
   /** The groups of the tree: the built-in ones of the mode, then the profile's own. */
-  const groupIds = $derived([...(dock.kids ? KID_GROUPS : GROUPS), ...people.groups.map((g) => g.id)]);
+  const groupIds = $derived([...(featureOn('simpleVocab') ? KID_GROUPS : GROUPS), ...people.groups.map((g) => g.id)]);
   const dayOptions = [1, 2, 3, 4, 5, 6, 0].map((d) => ({ id: String(d), label: new Date(2024, 0, 7 + d).toLocaleDateString(currentLang(), { weekday: 'long' }) }));
   /** The group whose people are shown although it is empty (its chip was tapped). */
   let picked = $state<string | null>(null);
@@ -184,9 +185,9 @@
   }
 
   onMount(ensureQuestions);
-  const categories = $derived(listedCategories(questionCategories(), dock.kids));
+  const categories = $derived(listedCategories(questionCategories(), isChildSession()));
 
-  const districtName = (id: string): string => t(`district.${id}.${dock.kids ? 'kidName' : 'name'}` as MessageKey);
+  const districtName = (id: string): string => t(`district.${id}.${featureOn('gentle') ? 'kidName' : 'name'}` as MessageKey);
 
   /** Turning a feature off also silences what runs by itself. */
   async function setFeature(feature: Feature, on: boolean): Promise<void> {
@@ -214,8 +215,8 @@
       <input class="grow" aria-label={t('profiles.name')} maxlength="30" autocomplete="off" spellcheck="false" bind:value={draft} oninput={saveName} onchange={saveName} data-testid="me-name" />
       {#if !child}
         <div class="seg" role="group" aria-label={t('profiles.mode')} data-testid="profile-mode">
-          <button type="button" aria-pressed={!dock.kids} onclick={() => void chooseKids(false)}>{t('profiles.mode.complex')}</button>
-          <button type="button" aria-pressed={dock.kids} onclick={() => void chooseKids(true)}>{t('profiles.mode.simple')}</button>
+          <button type="button" aria-pressed={mode === 'complex'} onclick={() => void chooseMode('complex')}>{t('profiles.mode.complex')}</button>
+          <button type="button" aria-pressed={mode === 'simple'} onclick={() => void chooseMode('simple')}>{t('profiles.mode.simple')}</button>
         </div>
       {/if}
     </div>
@@ -426,6 +427,7 @@
           onchange={(on) => void setFeature(feature, on)}
         />
       </div>
+      {#if SIMPLE_FEATURES.includes(feature)}<p class="hint">{t(`me.feature.${feature}.hint` as MessageKey)}</p>{/if}
     {/each}
     <p class="group-label">{t('me.dayAreas')}</p>
     <p class="hint">{t('me.dayAreas.hint')}</p>
@@ -473,12 +475,12 @@
       </dl>
     {/if}
     <div class="chips">
-      {#if !dock.kids}<a class="btn" href={settingsHref('data')}>{t('settings.fold.data')}</a>{/if}
+      {#if !isChildSession()}<a class="btn" href={settingsHref('data')}>{t('settings.fold.data')}</a>{/if}
       <button type="button" class="btn" onclick={openFirstRun}>{t('settings.welcome')}</button>
     </div>
   </section>
 
-  {#if !dock.kids}<HouseholdPeople />{/if}
+  {#if !isChildSession()}<HouseholdPeople />{/if}
 {/if}
 
 {#if pad}

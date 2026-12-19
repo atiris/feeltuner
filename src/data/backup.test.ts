@@ -32,7 +32,7 @@ let n = 0;
 const fresh = (): Promise<Db> => openDb(`t-backup-${n++}`);
 
 const addTestProfile = (db: Db, id: string, kind: 'owner' | 'child'): Promise<void> =>
-  saveProfile(db, { id, name: id, kind, hue: 100, level: kind === 'child' ? 'core' : 'full', createdAt: 1 });
+  saveProfile(db, { id, name: id, kind, hue: 100, mode: kind === 'child' ? 'simple' : 'complex', createdAt: 1 });
 
 const entry = (id: string, profileId: string, time: number, note = ''): Entry => ({
   id,
@@ -231,7 +231,7 @@ describe('backup', () => {
 
   it('carries the kinds, body and day data, and the day areas through an export', async () => {
     const from = await fresh();
-    await saveProfile(from, { id: OWNER_ID, name: 'me', kind: 'owner', hue: 1, level: 'full', dayAreas: ['overall', 'me'], createdAt: 1 });
+    await saveProfile(from, { id: OWNER_ID, name: 'me', kind: 'owner', hue: 1, mode: 'complex', dayAreas: ['overall', 'me'], createdAt: 1 });
     const body: Entry = {
       ...entry('body', OWNER_ID, 3000),
       kind: 'body',

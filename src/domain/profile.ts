@@ -12,22 +12,57 @@ import { cutText } from './entry';
 export type ProfileKind = 'owner' | 'child' | 'guest';
 /** Who writes a child's entries: the child alone, or a parent for the child. */
 export type ChildWriter = 'child' | 'parent';
-/** `core` shows the small kid-friendly set of feelings, `full` the whole model. */
-export type ProfileLevel = 'core' | 'full';
+/** The last preset pressed on the identity card; the switches themselves may have moved since. */
+export type ProfileMode = 'simple' | 'complex';
 
-/** Parts of the app a profile can switch off; each hides its own UI. */
-export const FEATURES = ['sharing', 'areas', 'sex', 'family', 'sound', 'reminders', 'diary', 'anchors', 'sources', 'boundaries', 'parking', 'environment', 'compass', 'desired', 'partner', 'cycle'] as const;
+/**
+ * Parts of the app a profile can switch on or off in Fine-tuning. `faces`: feelings and Misty
+ * with faces, days as face stickers; `simpleVocab`: the small growing vocabulary of feelings,
+ * needs, sources and areas; `gentle`: the gentler names and wording.
+ */
+export const FEATURES = ['faces', 'simpleVocab', 'gentle', 'sharing', 'areas', 'sex', 'family', 'sound', 'reminders', 'diary', 'anchors', 'sources', 'boundaries', 'parking', 'environment', 'compass', 'desired', 'partner', 'cycle'] as const;
 export type Feature = (typeof FEATURES)[number];
+/** The switches simple mode turns on. */
+export const SIMPLE_FEATURES: readonly Feature[] = ['faces', 'simpleVocab', 'gentle'];
 /** Features that stay off until a profile switches them on (`Profile.on`); the rest are on until switched off. */
-export const OPT_IN_FEATURES: readonly Feature[] = ['sex', 'parking', 'compass', 'cycle'];
-/** Features kid mode never has, whatever the profile's switches say. */
+export const OPT_IN_FEATURES: readonly Feature[] = [...SIMPLE_FEATURES, 'sex', 'parking', 'compass', 'cycle'];
+/** Features simple mode turns off, and a child profile never has, whatever its switches say. */
 export const ADULT_FEATURES: readonly Feature[] = ['diary', 'sex', 'boundaries', 'parking', 'compass', 'desired', 'partner', 'cycle'];
 
-/** Whether a profile has a feature on; kid mode never has an adult feature. */
-export const hasFeature = (p: Pick<Profile, 'on' | 'off'> & Partial<Pick<Profile, 'kind' | 'level'>>, feature: Feature): boolean => {
-  if (ADULT_FEATURES.includes(feature) && p.kind && p.level && isKidMode({ kind: p.kind, level: p.level })) return false;
+/** A child profile: the hard child-safety rules apply, whatever its switches say. */
+export const isChild = (p: Pick<Profile, 'kind'>): boolean => p.kind === 'child';
+
+/** Whether a profile has a feature on; a child profile never has an adult feature. */
+export const hasFeature = (p: Pick<Profile, 'on' | 'off'> & Partial<Pick<Profile, 'kind'>>, feature: Feature): boolean => {
+  if (p.kind === 'child' && ADULT_FEATURES.includes(feature)) return false;
   return OPT_IN_FEATURES.includes(feature) ? !!p.on?.includes(feature) : !p.off?.includes(feature);
 };
+
+const sameSet = (a: readonly Feature[] = [], b: readonly Feature[] = []): boolean =>
+  a.length === b.length && a.every((f) => b.includes(f));
+
+/**
+ * The switches after pressing a mode: simple turns `SIMPLE_FEATURES` on and `ADULT_FEATURES` off;
+ * complex turns `SIMPLE_FEATURES` off and returns the adult features to a new profile's defaults
+ * (the opt-in ones stay off). Every other switch keeps its state.
+ */
+export function modeSwitches(p: Pick<Profile, 'on' | 'off'>, mode: ProfileMode): Required<Pick<Profile, 'on' | 'off'>> {
+  const touched = (f: Feature): boolean => SIMPLE_FEATURES.includes(f) || ADULT_FEATURES.includes(f);
+  const simple = mode === 'simple';
+  return {
+    on: [...(p.on ?? []).filter((f) => !touched(f)), ...(simple ? SIMPLE_FEATURES : [])],
+    off: [...(p.off ?? []).filter((f) => !touched(f)), ...(simple ? ADULT_FEATURES.filter((f) => !OPT_IN_FEATURES.includes(f)) : [])],
+  };
+}
+
+/** The mode the identity card shows: the preset the switches match, else the last one pressed. */
+export function shownMode(p: Pick<Profile, 'on' | 'off' | 'mode'>): ProfileMode {
+  const matches = (mode: ProfileMode): boolean => {
+    const s = modeSwitches(p, mode);
+    return sameSet(s.on, p.on) && sameSet(s.off, p.off);
+  };
+  return matches(p.mode) ? p.mode : matches('simple') ? 'simple' : matches('complex') ? 'complex' : p.mode;
+}
 
 /** The circles a profile writes lasting boundaries for, up to `NEED_LINES_MAX` short lines each. */
 export const NEED_CIRCLES = ['family', 'partner', 'around'] as const;
@@ -71,7 +106,7 @@ export interface Profile {
   kind: ProfileKind;
   /** Hue (0..360) of the profile's drop in the switcher. */
   hue: number;
-  level: ProfileLevel;
+  mode: ProfileMode;
   language?: 'auto' | 'en' | 'sk';
   /** Only the owner ever has a PIN. */
   pin?: PinRecord;
@@ -101,17 +136,17 @@ export interface Profile {
   needLines?: Partial<Record<NeedCircle, string[]>>;
   /** The state support helps toward from the person's own history (`ownPaths`); none when unset. */
   desired?: DesiredState;
-  /** When an owner entered kid mode; a child is in it from `createdAt` (`kidSinceOf`). */
-  kidSince?: number;
-  /** Requests for finer words per concept in kid mode (`askFiner` in `growth.ts`). */
+  /** When the simple vocabulary was last switched on; from `createdAt` when unset (`simpleSinceOf`). */
+  simpleSince?: number;
+  /** Requests for finer words per concept in the simple vocabulary (`askFiner` in `growth.ts`). */
   finer?: Record<string, number>;
-  /** Concepts whose finer words kid mode shows freely, or every level. */
+  /** Concepts whose finer words the simple vocabulary shows freely, or every level. */
   grown?: Grown;
   createdAt: number;
 }
 
 /** Since when a profile's records count toward its vocabulary growth. */
-export const kidSinceOf = (p: Pick<Profile, 'kidSince' | 'createdAt'>): number => p.kidSince ?? p.createdAt;
+export const simpleSinceOf = (p: Pick<Profile, 'simpleSince' | 'createdAt'>): number => p.simpleSince ?? p.createdAt;
 
 /** The first profile keeps the id entries had before profiles existed. */
 export const OWNER_ID = 'default';
@@ -137,9 +172,6 @@ export function lockoutMs(fails: number): number {
  */
 export const switchNeedsOwnerPin = (from: Pick<Profile, 'id' | 'kind' | 'writer'>, to: Pick<Profile, 'id'>): boolean =>
   from.id !== to.id && (to.id === OWNER_ID || from.kind === 'guest' || (from.kind === 'child' && from.writer === 'child'));
-
-/** Kid mode: a child profile always, any other profile when its level is `core`. */
-export const isKidMode = (p: Pick<Profile, 'kind' | 'level'>): boolean => p.kind === 'child' || p.level === 'core';
 
 /** Whether another profile is already called `name` (trimmed, case-insensitive); `exceptId` is the one being renamed. */
 export const nameTaken = (profiles: readonly Pick<Profile, 'id' | 'name'>[], name: string, exceptId?: string): boolean => {

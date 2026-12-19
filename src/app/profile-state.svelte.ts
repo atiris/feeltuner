@@ -11,8 +11,8 @@ import {
   OWNER_ID,
   hasFeature,
   cleanNeedLines,
-  isKidMode,
-  kidSinceOf,
+  modeSwitches,
+  simpleSinceOf,
   nameTaken,
   switchNeedsOwnerPin,
   type ChildWriter,
@@ -20,6 +20,7 @@ import {
   type LockMinutes,
   type NeedCircle,
   type Profile,
+  type ProfileMode,
 } from '../domain/profile';
 import type { ShareLevel } from '../domain/share';
 import { cleanOwnTags } from '../domain/sources';
@@ -45,7 +46,6 @@ async function activate(profile: Profile): Promise<void> {
   dropKey(profile.id);
   session.profile = profile;
   settleLock();
-  dock.kids = isKidMode(profile);
   await applyLangSetting(profile.language ?? 'auto');
   dock.mood = await latestMood(await getDb(), profile.id);
 }
@@ -62,17 +62,25 @@ export async function initProfiles(): Promise<void> {
   }
 }
 
+let writing: Promise<void> = Promise.resolve();
+
 /**
  * Changes fields of the active profile, merged into its stored record (the PIN may be newer
  * than the session's copy). The profile is fixed before any wait, so a switch meanwhile
  * never carries the change to another profile, and a profile wiped meanwhile (a guest left) stays gone.
  */
-async function patchActive(patch: Partial<Profile>): Promise<void> {
+function patchActive(patch: Partial<Profile>): Promise<void> {
   const own = { ...session.profile, ...patch };
   session.profile = own;
+  // One write at a time: two quick taps would otherwise each read the old record and the later write drop the earlier patch.
+  writing = writing.then(() => storePatch(own.id, patch));
+  return writing;
+}
+
+async function storePatch(id: string, patch: Partial<Profile>): Promise<void> {
   try {
     const db = await getDb();
-    const stored = await store.getProfile(db, own.id);
+    const stored = await store.getProfile(db, id);
     if (!stored) return;
     await store.saveProfile(db, { ...stored, ...patch });
     await refresh();
@@ -81,27 +89,31 @@ async function patchActive(patch: Partial<Profile>): Promise<void> {
   }
 }
 
-export const chooseKids = (kids: boolean): Promise<void> => {
-  const entering = kids && !isKidMode(session.profile);
-  dock.kids = kids;
-  return patchActive({ level: kids ? 'core' : 'full', ...(entering ? { kidSince: Date.now() } : {}) });
+/** Growth counts from the moment the simple vocabulary goes on. */
+const simpleSincePatch = (on: readonly Feature[]): Partial<Profile> =>
+  on.includes('simpleVocab') && !featureOn('simpleVocab') ? { simpleSince: Date.now() } : {};
+
+/** Presses Simple or Complex: writes that preset into the switches (`modeSwitches`), each still changeable in Fine-tuning. */
+export const chooseMode = (mode: ProfileMode): Promise<void> => {
+  const switches = modeSwitches(session.profile, mode);
+  return patchActive({ mode, ...switches, ...simpleSincePatch(switches.on) });
 };
 
 /** The once-only Misty notice that every level of the vocabulary has grown. */
 export const vocab = $state({ notice: false });
 
 /**
- * Counts the finer feelings a just-saved entry of the active kid-mode profile records
- * (`finerAsked`, `askFiner` in `growth.ts`), against the feelings it recorded since it
- * entered kid mode.
+ * Counts the finer feelings a just-saved entry of the active profile records while it uses
+ * the simple vocabulary (`finerAsked`, `askFiner` in `growth.ts`), against the feelings it
+ * recorded since that vocabulary went on.
  */
 export async function countFinerPicks(entry: Entry): Promise<void> {
   const profile = session.profile;
   const asked = finerAsked(entry.feelings.map((f) => f.conceptId));
-  if (entry.profileId !== profile.id || !isKidMode(profile) || !asked.length) return;
+  if (entry.profileId !== profile.id || !hasFeature(profile, 'simpleVocab') || !asked.length) return;
   let recorded = 0;
   try {
-    const entries = await listEntries(await getDb(), profile.id, { from: kidSinceOf(profile) });
+    const entries = await listEntries(await getDb(), profile.id, { from: simpleSinceOf(profile) });
     recorded = entries.reduce((n, e) => n + e.feelings.length, 0);
   } catch {
     // Not stored: the requests alone count.
@@ -124,7 +136,8 @@ export const featureOn = (feature: Feature): boolean => hasFeature(session.profi
 export const chooseFeature = (feature: Feature, on: boolean): Promise<void> => {
   const key = OPT_IN_FEATURES.includes(feature) ? 'on' : 'off';
   const rest = (session.profile[key] ?? []).filter((f) => f !== feature);
-  const features = { [key]: on === (key === 'on') ? [...rest, feature] : rest };
+  const list = on === (key === 'on') ? [...rest, feature] : rest;
+  const features = { [key]: list, ...(key === 'on' ? simpleSincePatch(list) : {}) };
   // Mental load comes with its two day areas, and goes with them.
   if (feature !== 'parking') return patchActive(features);
   const sex = featureOn('sex');

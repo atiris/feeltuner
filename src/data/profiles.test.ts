@@ -36,7 +36,7 @@ const entry = (id: string, profileId: string, time = 100): Entry => ({
 
 const moodOf = async (db: Db, id: string): Promise<Mood | undefined> => getSetting<Mood>(db, moodKey(id));
 
-const child: Profile = { id: 'ema', name: 'Ema', kind: 'child', hue: 300, level: 'core', createdAt: 5 };
+const child: Profile = { id: 'ema', name: 'Ema', kind: 'child', hue: 300, mode: 'simple', createdAt: 5 };
 
 describe('profile scoping', () => {
   it('keeps entries, events and the drop mood of two profiles apart', async () => {

@@ -1,7 +1,6 @@
 <script lang="ts">
   import { KID_SOURCE_TAGS, OWN_TAGS_MAX, OWN_TAG_NAME_MAX, SOURCE_TAGS, cleanOwnName, cycleSource, ownTagOf, signOf, type Source } from '../domain/sources';
-  import { dock } from './dock-state.svelte';
-  import { chooseOwnTags } from './profile-state.svelte';
+  import { chooseOwnTags, featureOn } from './profile-state.svelte';
   import { session } from './session.svelte';
   import { t } from './i18n.svelte';
   import { sourceLabel } from './source-label';
@@ -12,8 +11,8 @@
   }
   let { sources = $bindable() }: Props = $props();
 
-  const own = $derived(dock.kids ? [] : (session.profile.ownTags ?? []));
-  const tags = $derived<string[]>([...(dock.kids ? KID_SOURCE_TAGS : SOURCE_TAGS), ...own.map(ownTagOf)]);
+  const own = $derived(featureOn('simpleVocab') ? [] : (session.profile.ownTags ?? []));
+  const tags = $derived<string[]>([...(featureOn('simpleVocab') ? KID_SOURCE_TAGS : SOURCE_TAGS), ...own.map(ownTagOf)]);
   let adding = $state(false);
   let draft = $state('');
 
@@ -39,7 +38,7 @@
 </script>
 
 <div class="sources" role="group" aria-label={t('source.title')} data-testid="sources">
-  <span class="name">{t(dock.kids ? 'source.title.kid' : 'source.title')}</span>
+  <span class="name">{t(featureOn('simpleVocab') ? 'source.title.kid' : 'source.title')}</span>
   <div class="row">
     {#each tags as tag (tag)}
       {@const sign = signOf(sources, tag)}
@@ -49,13 +48,13 @@
         aria-pressed={!!sign}
         data-source={tag}
         data-sign={sign ?? ''}
-        aria-label={`${sourceLabel(tag, dock.kids)}: ${t(sign === '+' ? 'source.sign.plus' : sign === '-' ? 'source.sign.minus' : 'source.sign.off')}`}
+        aria-label={`${sourceLabel(tag, featureOn('simpleVocab'))}: ${t(sign === '+' ? 'source.sign.plus' : sign === '-' ? 'source.sign.minus' : 'source.sign.off')}`}
         onclick={() => cycle(tag)}
       >
-        {sign ? sign : ''}{sign ? ' ' : ''}{sourceLabel(tag, dock.kids)}
+        {sign ? sign : ''}{sign ? ' ' : ''}{sourceLabel(tag, featureOn('simpleVocab'))}
       </button>
     {/each}
-    {#if !dock.kids && own.length < OWN_TAGS_MAX}
+    {#if !featureOn('simpleVocab') && own.length < OWN_TAGS_MAX}
       {#if adding}
         <input
           type="text"

@@ -255,7 +255,7 @@ function cleanProfile(raw: unknown): Profile | null {
     name: raw.name.slice(0, 40),
     kind,
     hue: raw.hue,
-    level: raw.level === 'core' ? 'core' : 'full',
+    mode: raw.mode === 'simple' ? 'simple' : 'complex',
     ...(raw.language === 'auto' || raw.language === 'en' || raw.language === 'sk' ? { language: raw.language } : {}),
     ...(pin ? { pin } : {}),
     ...(kind === 'child' && (raw.writer === 'child' || raw.writer === 'parent') ? { writer: raw.writer } : {}),
@@ -270,7 +270,7 @@ function cleanProfile(raw: unknown): Profile | null {
     ...(isCompassDay(raw.compassDay) ? { compassDay: raw.compassDay } : {}),
     ...(cleanOwnTags(raw.ownTags).length ? { ownTags: cleanOwnTags(raw.ownTags) } : {}),
     ...(Object.keys(cleanNeedLines(raw.needLines)).length ? { needLines: cleanNeedLines(raw.needLines) } : {}),
-    ...(num(raw.kidSince) ? { kidSince: raw.kidSince } : {}),
+    ...(num(raw.simpleSince) ? { simpleSince: raw.simpleSince } : {}),
     ...growthOf(raw.finer, raw.grown),
     createdAt: raw.createdAt,
   };

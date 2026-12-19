@@ -28,7 +28,6 @@
   import { suggestSupport, type Suggestion } from '../ai/suggest';
   import { initAi, modelAsk } from './ai-state.svelte';
   import { conceptLabel } from './concept-label';
-  import { dock } from './dock-state.svelte';
   import SupportCards from './SupportCards.svelte';
   import HelpLink from './HelpLink.svelte';
   import { currentLang, t, type MessageKey } from './i18n.svelte';
@@ -78,7 +77,7 @@
   let active = $state(untrack(() => district ?? concepts[0] ?? ''));
   let tab = $state<'me' | 'close'>(untrack(() => (aboutChild ? 'close' : 'me')));
   /** A child reading its own sheet gets a few steps in a child's words instead of the adult advice. */
-  const kidSheet = dock.kids;
+  const kidSheet = featureOn('gentle');
 
   const advice = $derived(model.advice.find((a) => a.kind === kind && a.id === active));
   const concept = $derived(model.concepts.find((c) => c.id === active));
@@ -184,7 +183,7 @@
   function pathLabel(p: OwnPath): string {
     switch (p.kind) {
       case 'source':
-        return sourceLabel(p.id, dock.kids);
+        return sourceLabel(p.id, featureOn('simpleVocab'));
       case 'env':
         return msg(`env.${p.id}`);
       case 'scenario':

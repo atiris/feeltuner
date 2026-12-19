@@ -2,7 +2,7 @@
   import { onMount } from 'svelte';
   import { ATMOSPHERE, GROUPS, KID_GROUPS, PEOPLE_STEPS as STEPS, PERSON_NAME_MAX } from '../../domain/people';
   import { composer } from '../composer-state.svelte';
-  import { dock } from '../dock-state.svelte';
+  import { featureOn } from '../profile-state.svelte';
   import Scale from '../Scale.svelte';
   import { t, type MessageKey } from '../i18n.svelte';
   import NeedChips from '../NeedChips.svelte';
@@ -20,7 +20,7 @@
   const at = $derived(STEPS.indexOf(step));
   /** The built-in groups of the mode, then the own ones; groups with people first, otherwise in order. */
   const groups = $derived.by(() => {
-    const all = [...(dock.kids ? KID_GROUPS : GROUPS), ...people.groups.map((g) => g.id)];
+    const all = [...(featureOn('simpleVocab') ? KID_GROUPS : GROUPS), ...people.groups.map((g) => g.id)];
     const filled = (id: string): number => (people.list.some((p) => p.groups.includes(id)) ? 0 : 1);
     return all.map((id, i) => ({ id, i })).sort((a, b) => filled(a.id) - filled(b.id) || a.i - b.i).map((g) => g.id);
   });

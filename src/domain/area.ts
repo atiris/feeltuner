@@ -19,7 +19,7 @@ export const MAIN_AREAS = [
 /** Areas behind "more". */
 export const MORE_AREAS = ['pets', 'nature', 'travel', 'community', 'faith', 'past', 'future'] as const;
 
-/** Kid mode adds its own words for school, play and the body. */
+/** The simple vocabulary adds its own words for school, play and the body. */
 const KID_ONLY_AREAS = ['school', 'play', 'body'] as const;
 
 /** Always available: "I don't know" and a short free text. */

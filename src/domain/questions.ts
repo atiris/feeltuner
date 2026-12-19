@@ -91,7 +91,7 @@ export function cleanQuestionSwitches(raw: unknown): Record<string, boolean> {
   return Object.fromEntries(Object.entries(raw).filter(([k, v]) => QUESTION_CATEGORY.test(k) && typeof v === 'boolean'));
 }
 
-/** Who the pool is drawn for: kid mode shows only kid categories, a child player gets the kid ones too. */
+/** Who the pool is drawn for: a child profile shows only kid categories, a child player gets the kid ones too. */
 export interface PoolFor {
   kidMode: boolean;
   /** The player is a child (a child profile). */

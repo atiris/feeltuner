@@ -66,7 +66,7 @@ describe('peers', () => {
   it('sends the question limits only to the peer marked as partner, and only when they are set', async () => {
     const [a, b] = [await openDb('t-limits-a'), await openDb('t-limits-b')];
     await pair(a, b);
-    const owner = { id: 'p', name: 'A', kind: 'owner' as const, hue: 1, level: 'full' as const, createdAt: 1 };
+    const owner = { id: 'p', name: 'A', kind: 'owner' as const, hue: 1, mode: 'complex' as const, createdAt: 1 };
     await saveProfile(a, { ...owner, questionLimits: { spice: 2, trust: 3 } });
     let tick = 0;
     const sent = async () => {

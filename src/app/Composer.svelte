@@ -35,7 +35,7 @@
   import { routeHref } from './routes';
   import { logPeople, logDay, logIntimate, logPartner } from './record-log';
   import { featureOn } from './profile-state.svelte';
-  import { session } from './session.svelte';
+  import { session, isChildSession } from './session.svelte';
   import DiaryRecord from './kinds/DiaryRecord.svelte';
   import DayRecord from './kinds/DayRecord.svelte';
   import PeopleRecord from './kinds/PeopleRecord.svelte';
@@ -74,7 +74,7 @@
 
   /** The diary's bead icon. */
 
-  const audience = $derived(dock.kids ? 'kid' : 'adult');
+  const audience = $derived(featureOn('simpleVocab') ? 'kid' : 'adult');
   const kinds = $derived(kindsOffered());
   /** The diary bead ends the kind row; the shared layout counts it, so Misty clears every row. */
   const diaryOn = $derived(diaryOffered());
@@ -561,7 +561,7 @@
         { areas: c.areas, ...(c.place ? { place: c.place } : {}), body: c.body, ...(note ? { note } : {}) },
       );
       // Someone to share with: one last step; otherwise the entry is done.
-      if (news.peers === 0 || dock.kids) {
+      if (news.peers === 0 || isChildSession()) {
         closeComposer();
         return;
       }
@@ -791,7 +791,7 @@
       {#if whatNow}<WhatNow concepts={pouredConcepts} onclose={() => (whatNow = false)} />{/if}
     {:else if composer.panel === 'body'}
       <div class="panel body" role="group" aria-label={t('composer.body.label')}>
-        <BodyEditor marks={composer.context.body} feelings={entryParts(composer.poured).feelings.map((f) => f.conceptId)} raised kid={dock.kids} onchange={(m) => (composer.context.body = m)} />
+        <BodyEditor marks={composer.context.body} feelings={entryParts(composer.poured).feelings.map((f) => f.conceptId)} raised kid={featureOn('simpleVocab')} onchange={(m) => (composer.context.body = m)} />
         <button type="button" class="btn primary" data-role="panel-done" onclick={closePanel}>{t('composer.body.done')}</button>
       </div>
     {:else if composer.panel === 'note'}

@@ -38,12 +38,10 @@ export const dock = $state<{
   belowTop: number | null;
   /** The route a footer toggle (search, journal, help) was switched on from; its second tap goes back there. */
   returnTo: Route | null;
-  /** Kid mode of the active profile: the drop gets a face. */
-  kids: boolean;
   mood: Mood | null;
   /** The drop was opened in this browser session; until then it pulses gently. */
   opened: boolean;
-}>({ open: false, quick: null, belowTop: null, returnTo: null, kids: false, mood: null, opened: openedBefore() });
+}>({ open: false, quick: null, belowTop: null, returnTo: null, mood: null, opened: openedBefore() });
 
 export function markOpened(): void {
   if (dock.opened) return;

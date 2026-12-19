@@ -1,6 +1,6 @@
 <script lang="ts">
+  import { featureOn } from './profile-state.svelte';
   import { conceptLabel } from './concept-label';
-  import { dock } from './dock-state.svelte';
   import DropDot from './DropDot.svelte';
   import { t, type MessageKey } from './i18n.svelte';
   import Sheet from './Sheet.svelte';
@@ -15,7 +15,7 @@
   let { id, onchoose, onclose }: Props = $props();
 
   const msg = (key: string): string => t(key as MessageKey);
-  const kid = dock.kids;
+  const kid = featureOn('simpleVocab');
 </script>
 
 <Sheet label={conceptLabel(id)} title={conceptLabel(id)} {onclose}>

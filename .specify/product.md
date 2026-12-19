@@ -109,7 +109,7 @@ diary; where the items below differ, it wins until plans 53-57 rewrite them.
 7. **Sandbox** - the composer in a mode that never saves: pour feelings, confirm shows what they mean, the blend of two and what now, "Empty" starts over; nothing reaches the journal, stats, collection or rewards.
 8. **Kids** - 6-8 core feelings, simple words, body and situation anchors, a friendly
    drop asking simple questions ("more like a storm or a fog?"); a parent can quickly
-   log a child's feeling in the child's profile. Everything a child reads in kid mode is
+   log a child's feeling in the child's profile. Everything a child reads with the gentle wording and the simple vocabulary is
    in a child's words (pool names, answers such as "a bit of both", the body and need
    line), because adult family names are unreadable for a child. An adult's home shows
    the children's drops, so logging for a child is two taps (parents of several
@@ -130,8 +130,8 @@ diary; where the items below differ, it wins until plans 53-57 rewrite them.
 13. **Settings** - language, mode (adult / kid), motion level, sound
     (optional tones per feeling via Web Audio, off by default), data export/import,
     a liquid-feeling toggle style throughout.
-14. **Body map** - a small figure (front and back; the kids drop-character style in
-    kid mode) on which one tap marks where a feeling sits in the body and a second
+14. **Body map** - a small figure (front and back; the kids drop-character style with
+    the simple vocabulary) on which one tap marks where a feeling sits in the body and a second
     tap picks how it feels there (tight, heavy, warm, cold, trembling, butterflies,
     ache, energy). Attached to an entry or logged alone, no typing; the journal and
     stats show where feelings live in the body over time: one readable figure, all

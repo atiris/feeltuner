@@ -72,7 +72,7 @@
   const at = (f: number): string => `calc(${INSET}px + ${f} * (100% - ${2 * INSET}px))`;
 
   let track: HTMLElement | undefined = $state();
-  let down: { x: number; moved: boolean; was: number } | undefined;
+  let down: { x: number; moved: boolean; was: number; thumb: boolean } | undefined;
 
   function snap(clientX: number): number {
     const r = track!.getBoundingClientRect();
@@ -83,7 +83,9 @@
   function onpointerdown(e: PointerEvent): void {
     if (e.button !== 0) return;
     track?.setPointerCapture(e.pointerId);
-    down = { x: e.clientX, moved: false, was: value };
+    const r = track!.getBoundingClientRect();
+    const thumbX = r.left + INSET + frac * (r.width - 2 * INSET);
+    down = { x: e.clientX, moved: false, was: value, thumb: isSet && Math.abs(e.clientX - thumbX) <= THUMB / 2 };
     value = snap(e.clientX);
   }
   function onpointermove(e: PointerEvent): void {
@@ -95,8 +97,8 @@
   }
   function onpointerup(): void {
     if (!down) return;
-    // A tap on the step that was already picked clears it; only a scale with dots does that.
-    if (optional && !down.moved && dots.length && down.was === value) value = unset;
+    // A tap on the step that was already picked clears it: on a scale the picked dot, on a slider its thumb.
+    if (optional && !down.moved && (dots.length ? down.was === value : down.thumb)) value = unset;
     if (value !== down.was) oncommit?.(value);
     down = undefined;
   }

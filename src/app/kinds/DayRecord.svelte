@@ -9,7 +9,6 @@
   import Scale from '../Scale.svelte';
   import SourceChips from '../SourceChips.svelte';
   import { composer, openDay } from '../composer-state.svelte';
-  import { dock } from '../dock-state.svelte';
   import { featureOn } from '../profile-state.svelte';
   import { currentLang, t, type MessageKey } from '../i18n.svelte';
 
@@ -71,7 +70,7 @@
   // ---- Anchor rows: one question at a time, each skippable with one tap.
 
   /** The rows this profile is asked; none while the feature is off. */
-  const offered = $derived(featureOn('anchors') ? rowsFor(dock.kids) : []);
+  const offered = $derived(featureOn('anchors') ? rowsFor(featureOn('simpleVocab')) : []);
   /** The rows that are finished, skipped in this sitting or resting after repeated skips. */
   const settled = $derived<AnchorRow[]>([...day.done, ...day.skipped, ...day.resting]);
   /** Asked once the day has its overall digit, so the ratings stay the first thing. */
@@ -82,7 +81,7 @@
   const textsOf = (row: AnchorRow): string[] =>
     row === 'anchor' ? (day.anchor ? [day.anchor] : []) : row === 'wins' ? day.wins : day.gratitude;
   const maxOf = (row: AnchorRow): number => (row === 'anchor' ? ANCHOR_MAX : ANCHOR_ITEM_MAX);
-  const questionOf = (row: AnchorRow): string => msg(`day.row.${row}${dock.kids ? '.kid' : ''}`);
+  const questionOf = (row: AnchorRow): string => msg(`day.row.${row}${featureOn('simpleVocab') ? '.kid' : ''}`);
 
   function setTexts(row: AnchorRow, texts: string[]): void {
     if (row === 'anchor') composer.day.anchor = texts[0] ?? '';

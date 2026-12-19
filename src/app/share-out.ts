@@ -1,8 +1,7 @@
 import { listPeers, type Peer } from '../data/peers';
 import { getDb } from '../data/db';
-import { isKidMode } from '../domain/profile';
 import { adapter, relayConfig } from './relay-state.svelte';
-import { activeId, isGuest, session } from './session.svelte';
+import { activeId, isChildSession, isGuest } from './session.svelte';
 
 /** Whether this person can be reached through the relay that is on now. */
 export const reachable = (peer: Peer): boolean => relayConfig.enabled && !!peer.relay && peer.relay.url === relayConfig.url;
@@ -14,7 +13,7 @@ let queue: Promise<void> = Promise.resolve();
 let pending: { talk: boolean } | null = null;
 
 async function send(opts: { talk?: boolean }): Promise<void> {
-  if (!relayConfig.enabled || isGuest() || isKidMode(session.profile)) return;
+  if (!relayConfig.enabled || isGuest() || isChildSession()) return;
   const talk = opts.talk === true || pending?.talk === true;
   try {
     const profileId = activeId();

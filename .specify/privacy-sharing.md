@@ -3,8 +3,16 @@
 ## Profiles on one device
 
 - One device belongs to one adult. Profile kinds: `owner` (the adult whose device it
-  is), `child` (kid mode forced) and `guest` (ephemeral). There are no other adult
-  profiles.
+  is), `child` (simple mode, the adult features, sharing,
+  the relay and private records closed whatever its switches say) and `guest`
+  (ephemeral). There are no other adult profiles.
+- Simple / complex mode (owner, 2026-12-19; was kid / adult): only a preset, not a lock.
+  Simple switches on `faces` (Misty and the days with faces), `simpleVocab` (the small
+  growing vocabulary) and `gentle` (gentler names and wording) and switches off the adult
+  features (diary, sex, boundaries, parking, compass, desired, partner, cycle); complex
+  switches the three off and returns the adult features to a new profile's defaults.
+  Every switch stays changeable in Fine-tuning afterwards, also for a simple-mode adult;
+  the identity card shows the preset the switches match, a mixed state the last one pressed.
 - Only the owner can have a PIN. It seals the owner's private partner and intimate
   records, cycle log and diary pages, locks the owner profile after inactivity, and is the one key
   that ends guest mode or leaves a child profile the child writes in. A child profile

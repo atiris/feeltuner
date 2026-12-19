@@ -7,7 +7,7 @@ import { deleteParked, getParkNotified, listParked, saveParked, setParkNotified 
 import { LockedError, deriveKey, dropKey, holdKey } from './private-store';
 import { saveProfile, setPin } from './profiles';
 
-const owner: Profile = { id: OWNER_ID, name: '', kind: 'owner', hue: 200, level: 'full', createdAt: 1 };
+const owner: Profile = { id: OWNER_ID, name: '', kind: 'owner', hue: 200, mode: 'complex', createdAt: 1 };
 
 afterEach(() => dropKey());
 

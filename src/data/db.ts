@@ -7,7 +7,7 @@ import type { KeyRecord, Vaulted } from './vault';
 import type { TokenRecord } from '../storage/oauth';
 
 export const DB_NAME = 'feeltuner';
-export const DB_VERSION = 22;
+export const DB_VERSION = 23;
 
 export interface SettingRecord {
   key: string;
@@ -59,7 +59,7 @@ function recreate(db: Db, tx: Upgrade): void {
   db.createObjectStore('groups', { keyPath: 'id' });
   db.createObjectStore('keys', { keyPath: 'profileId' });
   db.createObjectStore('storage', { keyPath: 'provider' });
-  void tx.objectStore('profiles').put({ id: OWNER_ID, name: '', kind: 'owner', hue: 200, level: 'full', createdAt: Date.now() });
+  void tx.objectStore('profiles').put({ id: OWNER_ID, name: '', kind: 'owner', hue: 200, mode: 'complex', createdAt: Date.now() });
 }
 
 type Upgrade = IDBPTransaction<FeelTunerDB, StoreNames<FeelTunerDB>[], 'versionchange'>;

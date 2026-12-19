@@ -4,7 +4,7 @@
   import { markedOf, shown, tap, up } from '../domain/drill';
   import { hasFiner, type Grown } from '../domain/growth';
   import type { Audience } from '../domain/model';
-  import { isKidMode } from '../domain/profile';
+  import { featureOn } from './profile-state.svelte';
   import { session } from './session.svelte';
   import { REDUCED_MOTION } from '../gfx/tiers';
   import { conceptLabel } from './concept-label';
@@ -40,8 +40,8 @@
   const big = $derived(size === 'panel' ? 56 : dropSize(viewport));
   const small = $derived(size === 'panel' ? 48 : big);
 
-  /** Kid mode of the active profile: its vocabulary grows (`growth.ts`). */
-  const growing = $derived(aud === 'kid' && isKidMode(session.profile));
+  /** The simple vocabulary of the active profile: it grows (`growth.ts`). */
+  const growing = $derived(aud === 'kid' && featureOn('simpleVocab'));
   /** Feelings whose finer words were asked for in this visit: shown this time only. */
   let revealed = $state<string[]>([]);
   $effect(() => {

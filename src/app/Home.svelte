@@ -21,7 +21,7 @@
   import { featureOn, roster, switcher } from './profile-state.svelte';
   import { notifyDueThoughts } from './reminder';
   import { parkHref, routeHref } from './routes';
-  import { activeId, isGuest, session } from './session.svelte';
+  import { activeId, isGuest, session, isChildSession } from './session.svelte';
   import { OWNER_ID, type Profile } from '../domain/profile';
 
   /**
@@ -44,7 +44,7 @@
   function load(): void {
     const day = new Date();
     day.setHours(0, 0, 0, 0);
-    if (!dock.kids) {
+    if (!isChildSession()) {
       void getDb()
         .then((db) =>
           Promise.all(children.map(async (child) => ({ child, entries: await listEntries(db, child.id, { from: day.getTime() }) }))),
@@ -70,7 +70,7 @@
   let waiting = $state(0);
 
   async function checkParked(): Promise<void> {
-    if (dock.kids || isGuest() || !featureOn('parking')) return;
+    if (isGuest() || !featureOn('parking')) return;
     try {
       const id = activeId();
       const due = dueThoughts(await listParked(await getDb(), id), Date.now());
@@ -86,7 +86,7 @@
   let compassSoft = $state(false);
 
   async function checkCompass(): Promise<void> {
-    if (dock.kids || isGuest() || !featureOn('compass') || valuesMissing(session.profile.values)) {
+    if (isGuest() || !featureOn('compass') || valuesMissing(session.profile.values)) {
       compassSoft = false;
       return;
     }
@@ -158,7 +158,7 @@
       <span class="drop" style:--hue={session.profile.hue}></span>
       <span>{session.profile.id === OWNER_ID && !session.profile.name ? t('profiles.me') : session.profile.name}</span>
     </button>
-    {#if !dock.kids && children.length}
+    {#if !isChildSession() && children.length}
       <span class="for">{t('home.kids')}</span>
       {#each children as c (c.id)}
         <button type="button" class="chip" data-testid="home-kid" data-profile={c.id} onclick={() => (logFor = c)}>
@@ -168,7 +168,7 @@
       {/each}
     {/if}
   </div>
-  {#if !dock.kids && kidNow.length}
+  {#if !isChildSession() && kidNow.length}
     <div class="who-row" data-testid="home-kid-now">
       {#each kidNow as k (k.child.id)}
         <button type="button" class="chip" data-profile={k.child.id} onclick={() => (readFor = k.concept)}>

@@ -5,7 +5,7 @@
   import type { PhraseRef } from '../domain/phrase-match';
   import { drillFound, finder, placeNeed, openComposer } from './composer-state.svelte';
   import { conceptLabel } from './concept-label';
-  import { dock } from './dock-state.svelte';
+  import { featureOn } from './profile-state.svelte';
   import DropDot from './DropDot.svelte';
   import { dropSize } from './drop-grid';
   import { finderIds } from './finder-ids';
@@ -20,7 +20,7 @@
    */
   let viewport = $state(innerWidth);
   const size = $derived(dropSize(viewport));
-  const audience = $derived(dock.kids ? 'kid' : 'adult');
+  const audience = $derived(featureOn('simpleVocab') ? 'kid' : 'adult');
   const typed = $derived(finderWords.phrase.trim() !== '');
 
   const feelings = $derived(

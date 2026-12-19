@@ -1,8 +1,8 @@
+import { featureOn } from './profile-state.svelte';
 import { matchPhrase, type PhraseKind, type PhraseOptions, type PhraseRef } from '../domain/phrase-match';
 import { modelAsk } from './ai-state.svelte';
 import { filterConcepts } from '../domain/filter';
 import { finder, kindsOffered } from './composer-state.svelte';
-import { dock } from './dock-state.svelte';
 import { t, type MessageKey } from './i18n.svelte';
 
 /** The model is asked once typing pauses; word matching answers at once. */
@@ -32,7 +32,7 @@ export class PhraseSearch {
   }
 
   private options(): PhraseOptions {
-    const audience = dock.kids ? 'kid' : 'adult';
+    const audience = featureOn('simpleVocab') ? 'kid' : 'adult';
     const only = this.only();
     if (only) return { audience, kinds: ['concept'], only };
     const offered = kindsOffered();
@@ -78,5 +78,5 @@ export class PhraseSearch {
 
 /** The finder's own words on home, narrowed by its filter toggles; forgotten when the finder closes. */
 export const finderWords = new PhraseSearch(() =>
-  finder.filter.length ? new Set(filterConcepts(finder.filter, dock.kids ? 'kid' : 'adult').map((c) => c.id)) : undefined,
+  finder.filter.length ? new Set(filterConcepts(finder.filter, featureOn('simpleVocab') ? 'kid' : 'adult').map((c) => c.id)) : undefined,
 );

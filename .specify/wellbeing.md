@@ -28,7 +28,7 @@ and categories are free to use; the artwork and its exact arrangement are not co
 Our families stay (they are built on appraisal and drive the ring, districts and
 questions); the tree goes three levels below the family wherever natural. Additions
 beyond the wheel: longing, impatience, defensiveness, self-compassion, belonging,
-focus (flow), fulfilment, serenity. Slovak is written natively. Kid mode keeps `core`.
+focus (flow), fulfilment, serenity. Slovak is written natively. The simple vocabulary keeps `core`.
 
 ## Partner: relationship needs
 
@@ -54,7 +54,7 @@ the way. No Whisper or other downloaded speech model.
 The diary is a page, not a feeling record: no feelings, ratings or share level, at most
 20 000 characters. A profile without a PIN keeps its pages unencrypted, and the diary
 says so once with a way to set a PIN. Feature `diary` in Fine-tuning, on for adults;
-kid mode and guests never have it. The composer's diary bead opens a full-height sheet;
+a child profile and guests never have it. The composer's diary bead opens a full-height sheet;
 the page saves itself 2 s after typing and on close, and a page emptied to nothing goes.
 Locking drops the key at once, so at most the last 2 s typed before a lock are lost;
 no decrypted text stays on screen. The journal lists the pages (first line, date, a

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { featureOn } from './profile-state.svelte';
   import { onMount } from 'svelte';
   import { getDb } from '../data/db';
   import { listEntries } from '../data/entries';
@@ -6,7 +7,6 @@
   import { model } from '../domain/model';
   import { rewards, type DayReward, type Rewards } from '../domain/rewards';
   import DayDrop from './DayDrop.svelte';
-  import { dock } from './dock-state.svelte';
   import { dotSize } from './drop-style';
   import DropDot from './DropDot.svelte';
   import { currentLang, t, type MessageKey } from './i18n.svelte';
@@ -51,12 +51,12 @@ import { conceptLabel } from './concept-label';
 </script>
 
 <div class="collection" data-testid="collection">
-  <p class="intro">{t(dock.kids ? 'collection.intro.kid' : 'collection.intro')}</p>
+  <p class="intro">{t(featureOn('faces') ? 'collection.intro.kid' : 'collection.intro')}</p>
   {#if isGuest()}<p class="demo">{t('collection.demo')}</p>{/if}
 
   {#if got}
     <section aria-labelledby="shelf-title">
-      <h3 id="shelf-title" class="group-label">{t(dock.kids ? 'collection.stickers' : 'collection.drops')}</h3>
+      <h3 id="shelf-title" class="group-label">{t(featureOn('faces') ? 'collection.stickers' : 'collection.drops')}</h3>
       {#if got.days.length}
         <ul class="shelf" data-testid="shelf">
           {#each got.days as d (d.key)}
@@ -71,7 +71,7 @@ import { conceptLabel } from './concept-label';
               >
                 {#key picked?.key === d.key ? pokes : 0}
                   <span class="jelly" class:poked={picked?.key === d.key}>
-                    <DayDrop day={d} size={size(d)} sticker={dock.kids} />
+                    <DayDrop day={d} size={size(d)} sticker={featureOn('faces')} />
                   </span>
                 {/key}
               </button>
@@ -86,15 +86,15 @@ import { conceptLabel } from './concept-label';
               .map((x) => conceptLabel(x.conceptId))
               .join(', ')}
           {:else}
-            {t(dock.kids ? 'collection.touch.kid' : 'collection.touch')}
+            {t(featureOn('faces') ? 'collection.touch.kid' : 'collection.touch')}
           {/if}
         </p>
       {:else}
-        <p class="empty">{t(dock.kids ? 'collection.empty.kid' : 'collection.empty')}</p>
+        <p class="empty">{t(featureOn('faces') ? 'collection.empty.kid' : 'collection.empty')}</p>
       {/if}
     </section>
 
-    {#if !dock.kids}
+    {#if !featureOn('gentle')}
       <section aria-labelledby="blends-title">
         <h3 id="blends-title" class="group-label">{t('collection.blends')}</h3>
         {#if got.blends.length}

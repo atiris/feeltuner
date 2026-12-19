@@ -17,7 +17,7 @@
   import { dayKeyOf } from '../domain/day';
   import { openComposer, openDayRecord, openSearch } from './composer-state.svelte';
   import { lockNow } from './lock-state.svelte';
-  import { isGuest, session } from './session.svelte';
+  import { isGuest, session, isChildSession } from './session.svelte';
 
   interface Props {
     /** The menu drop's centre, from the screen's top and right edge: the drawer grows out of it. */
@@ -42,7 +42,7 @@
     items: Item[];
   }
 
-  const adult = $derived(!dock.kids);
+  const adult = $derived(!isChildSession());
   const guest = $derived(isGuest());
   const name = $derived(session.profile.id === OWNER_ID && !session.profile.name ? t('profiles.me') : session.profile.name);
   /** The avatar drop wears the latest mood, else the profile's own hue. */

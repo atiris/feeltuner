@@ -2,7 +2,6 @@
   import pkg from '../../package.json';
   import AiSettings from './AiSettings.svelte';
   import DataSettings from './DataSettings.svelte';
-  import { dock } from './dock-state.svelte';
   import { OWNER_ID } from '../domain/profile';
   import StorageSettings from './StorageSettings.svelte';
   import InstallSettings from './InstallSettings.svelte';
@@ -12,7 +11,7 @@
   import RelaySettings from './RelaySettings.svelte';
   import ReminderSettings from './ReminderSettings.svelte';
   import ShareSettings from './ShareSettings.svelte';
-  import { isGuest, session } from './session.svelte';
+  import { isGuest, session, isChildSession } from './session.svelte';
   import { currentSettingsSection } from './router.svelte';
   import type { SettingsSection } from './routes';
   import { tick } from 'svelte';
@@ -55,14 +54,14 @@
       <AiSettings />
     </details>
   {/if}
-  {#if !dock.kids && featureOn('sharing')}
+  {#if !isChildSession() && featureOn('sharing')}
     <details class="fold glass-card" data-testid="fold-share">
       <summary>{t('settings.fold.share')}</summary>
       <ShareSettings />
       <RelaySettings />
     </details>
   {/if}
-  {#if !dock.kids}
+  {#if !isChildSession()}
     <details class="fold glass-card" data-testid="fold-data">
       <summary>{t('settings.fold.data')}</summary>
       <DataSettings />

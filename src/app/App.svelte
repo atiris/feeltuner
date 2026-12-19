@@ -9,7 +9,7 @@
   import FirstRun from './FirstRun.svelte';
   import { firstRun } from './first-run.svelte';
   import ProfileSwitcher from './ProfileSwitcher.svelte';
-  import { switcher } from './profile-state.svelte';
+  import { switcher, featureOn } from './profile-state.svelte';
   import { lock, startAutoLock, unlock } from './lock-state.svelte';
   import PinPad from './PinPad.svelte';
   import { isGuest, session } from './session.svelte';
@@ -120,7 +120,7 @@
   /** The header's place: home asks its question, every other route names itself. */
   const placeKey = (): MessageKey =>
     currentRoute() === ''
-      ? dock.kids
+      ? featureOn('gentle')
         ? 'home.prompt.kid'
         : 'home.prompt'
       : currentRoute() === 'new'

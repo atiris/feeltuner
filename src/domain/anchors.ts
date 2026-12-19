@@ -4,7 +4,7 @@ import { shiftDay } from './day';
 export const ANCHOR_ROWS = ['anchor', 'wins', 'gratitude'] as const;
 export type AnchorRow = (typeof ANCHOR_ROWS)[number];
 
-/** Kid mode asks only the first row. */
+/** The simple vocabulary asks only the first row. */
 export const KID_ANCHOR_ROWS: readonly AnchorRow[] = ['anchor'];
 
 /** Days in a row a row is skipped before it rests, and how long it rests. */

@@ -1,7 +1,7 @@
 import { ancestorsOf, childrenOf, drillChildren, model as defaultModel, visibleTo, type Audience, type Model } from './model';
 
 /**
- * Vocabulary growth (`.specify/emotion-model.md`, Levels - Growth): in kid mode the level
+ * Vocabulary growth (`.specify/emotion-model.md`, Levels - Growth): with the simple vocabulary the level
  * hides the finer feelings; a person opens them where they need them, and each finer
  * feeling they actually record counts as a request. Grown
  * concepts open their children freely; `all` opens every level.
@@ -21,7 +21,7 @@ export const ALL_SHARE = 0.3;
 /** ...once at least this many feelings are recorded. */
 export const ALL_MIN = 10;
 
-/** What a tap on a feeling unfolds: `drillChildren`, plus every child of a grown concept in kid mode. */
+/** What a tap on a feeling unfolds: `drillChildren`, plus every child of a grown concept in the simple vocabulary. */
 export function growChildren(id: string, aud: Audience, grown: Grown = [], m: Model = defaultModel): string[] {
   if (aud === 'kid' && (grown === 'all' || grown.includes(id))) return childrenOf(m, id).map((c) => c.id);
   return drillChildren(id, aud, m);

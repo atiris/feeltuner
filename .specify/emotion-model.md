@@ -78,15 +78,15 @@ close feelings for a quick correction when the first pick is almost right.
   feeling has a kid text (`kidLabel` where the adult word is too hard). The fine
   level follows the outer ring of the feelings wheel (Coverage base), extended where
   our families go further, written natively in Slovak.
-- **Growth** (owner, 2026-12-18). The simple vocabulary grows with the person. In kid
-  mode (a child profile, or an owner who chose simple emotions) a feeling whose finer
+- **Growth** (owner, 2026-12-18). The simple vocabulary grows with the person. With the
+  simple vocabulary (switch `simpleVocab`, on in simple mode) a feeling whose finer
   words the level hides carries a quiet chip "Finer" / "Jemnejšie" next to it in the
   drill-down; a tap shows its children this time. Only a finer feeling the person
   actually records counts, as one request for the feeling above it (owner,
   2026-12-18: what matters is picking a finer feeling, not just looking at them).
   The third request on a feeling grows it together with its siblings: from then
   on they open their children without the chip. When the requests reach 30 % of the
-  feelings the profile recorded since it entered kid mode (at least 10 of them), every
+  feelings the profile recorded since the simple vocabulary went on (at least 10 of them), every
   level grows, and Misty says so once ("Your vocabulary has grown." / "Tvoj slovník
   narástol."). The level stays the depth limit for everything else; growth never opens
   an adult feature. Switching to complex emotions clears nothing, and going back to
@@ -156,7 +156,7 @@ relatives), `work` (or school), `friends`, `health` (body, sleep, illness),
 clubs), `faith` (spirituality, meaning), `past` (memories), `future` (plans,
 uncertainty). Always available: `unknown` ("I don't know where it comes from" - a
 valid, useful answer, never nagged about) and `other` with a short free text. The
-picker shows the person's most used areas first. Kid mode uses `self`, `family`,
+picker shows the person's most used areas first. The simple vocabulary uses `self`, `family`,
 `school`, `friends`, `play`, `body`, `unknown`. Frequent `other` texts are a signal
 for new areas in later review rounds; on the device a text used 3+ times becomes the
 person's own chip in the picker and its own row in the patterns (still stored as

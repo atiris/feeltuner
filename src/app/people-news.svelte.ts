@@ -1,9 +1,8 @@
 import { getDb } from '../data/db';
 import { listPeers, listSnapshots, type Peer } from '../data/peers';
 import { activeBoundaries, listTalks, unanswered, type TalkAnswer } from '../data/talks';
-import { isKidMode } from '../domain/profile';
 import { adapter, loadRelay, relayConfig } from './relay-state.svelte';
-import { activeId, isGuest, session } from './session.svelte';
+import { activeId, isChildSession, isGuest } from './session.svelte';
 import { resendPending, shareOut } from './share-out';
 
 /** How often the app looks for waiting messages while it is open. */
@@ -46,7 +45,7 @@ export function notePulled(profileId: string, got: { kind: string }[]): void {
   if (got.some((r) => r.kind === 'invalid') && !news.dropped.includes(profileId)) news.dropped.push(profileId);
 }
 
-const allowed = (): boolean => !isGuest() && !isKidMode(session.profile);
+const allowed = (): boolean => !isGuest() && !isChildSession();
 
 /** Reads the stored people and messages of the active profile. */
 export async function refreshNews(): Promise<void> {

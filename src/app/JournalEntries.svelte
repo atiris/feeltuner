@@ -10,13 +10,12 @@
   import { listIntimate } from '../data/intimate';
   import { listPartner } from '../data/partner';
   import { listPeers, type Peer } from '../data/peers';
-  import { isKidMode } from '../domain/profile';
   import { lock } from './lock-state.svelte';
   import { relayConfig } from './relay-state.svelte';
   import { reachable } from './share-out';
   import DiaryRecord from './kinds/DiaryRecord.svelte';
   import { featureOn } from './profile-state.svelte';
-  import { activeId, isGuest, session } from './session.svelte';
+  import { activeId, isChildSession, isGuest, session } from './session.svelte';
   import { FAMILY_IDS, model, type FamilyId } from '../domain/model';
   import { dock } from './dock-state.svelte';
   import { dotSize } from './drop-style';
@@ -73,9 +72,9 @@
   let query = $state('');
 
   /** The personal diary is for grown-ups in their own profile. */
-  const diaryOn = $derived(featureOn('diary') && !dock.kids && !isGuest());
+  const diaryOn = $derived(featureOn('diary') && !isGuest());
   /** Partner and intimate records belong to a grown-up's own profile, never a kid's or a guest's. */
-  const privateOn = $derived(!isGuest() && !isKidMode(session.profile));
+  const privateOn = $derived(!isGuest() && !isChildSession());
   const from = $derived(range === 'all' ? undefined : Date.now() - Number(range) * DAY_MS);
   const active = $derived(!!family || !!conceptId || !!tag || !!area || range !== 'all');
   const filter = $derived<JournalFilter>({

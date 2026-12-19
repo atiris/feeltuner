@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { featureOn } from './profile-state.svelte';
   import { untrack } from 'svelte';
   import { cleanOther, type AreaId } from '../domain/area';
   import type { BodyMark } from '../domain/body';
@@ -6,7 +7,6 @@
   import NoteCount from './NoteCount.svelte';
   import AreaChips from './AreaChips.svelte';
   import BodyEditor from './BodyEditor.svelte';
-  import { dock } from './dock-state.svelte';
   import { dotSize } from './drop-style';
   import DropDot from './DropDot.svelte';
   import { t, type MessageKey } from './i18n.svelte';
@@ -17,7 +17,7 @@ import { conceptLabel } from './concept-label';
   import Scale from './Scale.svelte';
   import Sheet from './Sheet.svelte';
   import FeelingDrill from './FeelingDrill.svelte';
-  import { isGuest } from './session.svelte';
+  import { isGuest, isChildSession } from './session.svelte';
   import ShareLevelPicker from './ShareLevelPicker.svelte';
 
   interface Props {
@@ -33,7 +33,7 @@ import { conceptLabel } from './concept-label';
   let { entry, pinned, onsave, ondelete, onpin, onwhatnow, onclose }: Props = $props();
 
   const MAX_FEELINGS = 3;
-  const audience = dock.kids ? 'kid' : 'adult';
+  const audience = featureOn('simpleVocab') ? 'kid' : 'adult';
 
   let feelings = $state<Feeling[]>(untrack(() => entry.feelings.map((f) => ({ ...f }))));
   let tag = $state(untrack(() => entry.tag));
@@ -55,8 +55,8 @@ import { conceptLabel } from './concept-label';
   let timeText = $state(startStamp);
   const nowStamp = stamp(Date.now());
   const hue = $derived(moodOf(feelings)?.hue ?? 0);
-  /** Kid mode and guest sessions never share. */
-  const canShare = $derived(!dock.kids && !isGuest());
+  /** Child and guest sessions never share. */
+  const canShare = $derived(!isChildSession() && !isGuest());
 
   /** The drill-down sheet that adds one more feeling. */
   let adding = $state(false);
@@ -129,17 +129,17 @@ import { conceptLabel } from './concept-label';
       <button type="button" class="btn" data-role="entry-add" onclick={() => (adding = true)}>+ {t('entry.add')}</button>
     {/if}
     <fieldset>
-      <legend>{t(dock.kids ? 'area.after.kid' : 'area.after')}</legend>
-      <AreaChips profileId={entry.profileId} bind:areas bind:other kid={dock.kids} />
+      <legend>{t(featureOn('simpleVocab') ? 'area.after.kid' : 'area.after')}</legend>
+      <AreaChips profileId={entry.profileId} bind:areas bind:other kid={featureOn('simpleVocab')} />
     </fieldset>
     <fieldset>
       <legend>{t('bodymap.after')}</legend>
-      <BodyEditor marks={body} feelings={feelings.map((f) => f.conceptId)} raised kid={dock.kids} onchange={(m) => (body = m)} />
+      <BodyEditor marks={body} feelings={feelings.map((f) => f.conceptId)} raised kid={featureOn('simpleVocab')} onchange={(m) => (body = m)} />
     </fieldset>
     {#if entry.loggedBy && entry.loggedBy !== entry.profileId}
       <p class="by" data-testid="logged-by">{t('entry.loggedBy')}</p>
     {/if}
-    {#if !dock.kids || showNote}
+    {#if !featureOn('gentle') || showNote}
       <label>
         {t('tune.tag.label')}
         <input type="text" bind:value={tag} maxlength="60" placeholder={t('tune.tag.placeholder')} />

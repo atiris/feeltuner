@@ -36,7 +36,7 @@ import { currentRoute, openRoute } from './router.svelte';
 import { newHref, routeHref } from './routes';
 import { dock, markOpened } from './dock-state.svelte';
 import { featureOn } from './profile-state.svelte';
-import { activeId, isGuest } from './session.svelte';
+import { activeId, isGuest, isChildSession } from './session.svelte';
 import { conceptLab, currentStage, field, gfx } from './stage.svelte';
 import { type Lab } from '../gfx/color';
 
@@ -102,13 +102,13 @@ export const composer = $state<{
 
 /** The record types this composer offers. */
 export const kindsOffered = (): readonly RecordKind[] =>
-  offeredKinds(dock.kids, composer.sandbox, isGuest(), featureOn('sex'), featureOn('partner'));
+  offeredKinds(isChildSession(), composer.sandbox, isGuest(), featureOn('sex'), featureOn('partner'));
 
 /**
  * The personal diary is not a record type: its bead ends the kind row and opens a sheet of
  * its own. Never for kids, guests or the sandbox.
  */
-export const diaryOffered = (): boolean => featureOn('diary') && !dock.kids && !composer.sandbox && !isGuest();
+export const diaryOffered = (): boolean => featureOn('diary') && !composer.sandbox && !isGuest();
 
 const layout = $derived(
   composerLayout(
@@ -301,7 +301,7 @@ export function dropLab(ref: DropRef): Lab {
 
 /** Toggles a life area of the entry. */
 export function pickArea(id: AreaId): void {
-  composer.context = chooseArea(composer.context, id, dock.kids ? 'kid' : 'adult');
+  composer.context = chooseArea(composer.context, id, featureOn('simpleVocab') ? 'kid' : 'adult');
 }
 
 /** Answers "where does it come from?"; `around` asks which part of it, any other answer is the whole answer. */

@@ -45,3 +45,21 @@ Local DB: alpha, bump the version if the profile shape changes (AGENTS.md).
 4. Specs: rename kid mode to simple mode in `.specify/`, record the presets.
 5. e2e: one spec - simple mode on, turn faces off and partner on in Fine-tuning, both hold
    after a reload; adapt the specs that used kid mode.
+
+## Done - 2026-12-19
+
+- Domain: `faces`, `simpleVocab`, `gentle` as opt-in features; `modeSwitches` writes the
+  presets (complex returns the adult features to a new profile's defaults, the opt-in
+  ones stay off), `shownMode` shows the matching preset, else the last pressed. `level`
+  became `mode`, `kidSince` became `simpleSince` (set when the simple vocabulary goes on);
+  DB version 23. `hasFeature` forces adult features off only for a child profile.
+- Readers: `dock.kids` and `isKidMode` are gone; word sets read `simpleVocab`, wording and
+  district names `gentle`, Misty's face and day stickers `faces`; sharing, relay, people,
+  private records, stats tab, data/household and question audiences read
+  `isChildSession()`.
+- Fine-tuning lists the three switches with en/sk names and hints; the identity card and
+  the first run apply the presets. Specs record the presets (privacy-sharing.md).
+- Fixed on the way: `patchActive` now writes one patch at a time (two quick switch taps
+  lost the earlier one).
+- e2e: profiles.spec.ts covers simple mode, faces off and partner on surviving a reload.
+- Left out: the "work mode" of the identity hint, waiting for the owner.

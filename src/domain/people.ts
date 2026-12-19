@@ -5,7 +5,7 @@ export const GROUPS = ['family', 'work', 'school', 'friends', 'neighbours'] as c
 export type BuiltinGroup = (typeof GROUPS)[number];
 export const isBuiltinGroup = (v: unknown): v is BuiltinGroup => (GROUPS as readonly unknown[]).includes(v);
 
-/** The built-in groups kid mode offers. */
+/** The built-in groups the simple vocabulary offers. */
 export const KID_GROUPS: readonly BuiltinGroup[] = ['family', 'school', 'friends'];
 
 export const PERSON_NAME_MAX = 40;

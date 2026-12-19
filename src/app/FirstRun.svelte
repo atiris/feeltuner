@@ -7,10 +7,11 @@
 
 <script lang="ts">
   import { t, type MessageKey } from './i18n.svelte';
-  import { dock, readSafeInsets } from './dock-state.svelte';
+  import { readSafeInsets } from './dock-state.svelte';
   import { dockPoint } from './dock-math';
   import { closeFirstRun } from './first-run.svelte';
-  import { chooseFeature, chooseKids, featureOn, initProfiles, renameProfile } from './profile-state.svelte';
+  import { chooseFeature, chooseMode, featureOn, initProfiles, renameProfile } from './profile-state.svelte';
+  import { shownMode } from '../domain/profile';
   import { ai, enableAi, initAi } from './ai-state.svelte';
   import { currentLang } from './i18n.svelte';
   import { session } from './session.svelte';
@@ -69,7 +70,7 @@
   /** What the owner wants to be called. */
   let name = $state('');
   /** The vocabulary and extension choices; they change the owner only when the welcome finishes, never on a tap or a skip. */
-  let simple = $state(dock.kids);
+  let simple = $state(shownMode(session.profile) === 'simple');
   let partner = $state(true);
   let anchors = $state(true);
   let aiOn = $state(true);
@@ -93,7 +94,7 @@
     const called = name.trim();
     const download = STEPS[step] === 'ai' && aiOn;
     try {
-      if (simple !== dock.kids) await chooseKids(simple);
+      if (simple !== (shownMode(session.profile) === 'simple')) await chooseMode(simple ? 'simple' : 'complex');
       if (!simple) {
         if (partner !== featureOn('partner')) await chooseFeature('partner', partner);
         if (partner !== featureOn('sharing')) await chooseFeature('sharing', partner);

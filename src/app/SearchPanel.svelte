@@ -1,11 +1,11 @@
 <script lang="ts">
+  import { featureOn } from './profile-state.svelte';
   import { Tune, maxQuestions, type DontKnow } from '../domain/tune';
   import { FILTER_GROUPS, filterConcepts, toggleFilter, type FilterId } from '../domain/filter';
   import type { Question } from '../domain/model';
   import { PHRASE_MAX, type PhraseRef } from '../domain/phrase-match';
   import { composer, mark, placeFound, placeNeed, type SearchMode } from './composer-state.svelte';
   import { PhraseSearch } from './phrase-search.svelte';
-  import { dock } from './dock-state.svelte';
   import { conceptLabel } from './concept-label';
   import ChipGroup from './ChipGroup.svelte';
   import DropDot from './DropDot.svelte';
@@ -22,7 +22,7 @@
   let { mode, onclose }: Props = $props();
 
   const msg = (key: string): string => t(key as MessageKey);
-  const audience = $derived(dock.kids ? 'kid' : 'adult');
+  const audience = $derived(featureOn('simpleVocab') ? 'kid' : 'adult');
 
   // svelte-ignore state_referenced_locally
   let tab = $state<SearchMode>(mode);

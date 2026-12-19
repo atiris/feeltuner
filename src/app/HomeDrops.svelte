@@ -1,9 +1,9 @@
 <script lang="ts">
+  import { featureOn } from './profile-state.svelte';
   import { INTENSITY_DEFAULT } from '../domain/entry';
   import { untrack } from 'svelte';
   import AfterLog from './AfterLog.svelte';
   import { homeDrill } from './composer-state.svelte';
-  import { dock } from './dock-state.svelte';
   import FeelingDrill from './FeelingDrill.svelte';
   import { t } from './i18n.svelte';
   import { logFeeling, type Logged } from './quick-log';
@@ -19,7 +19,7 @@
   }
   let { onchange }: Props = $props();
 
-  const kid = dock.kids;
+  const kid = featureOn('simpleVocab');
   let path = $state<string[]>([]);
   let markedEl = $state<Element | null>(null);
   let pouring = $state(false);

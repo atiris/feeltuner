@@ -1,6 +1,6 @@
 <script lang="ts">
+  import { featureOn } from './profile-state.svelte';
   import { KID_NEEDS, NEEDS } from '../domain/share';
-  import { dock } from './dock-state.svelte';
   import { t, type MessageKey } from './i18n.svelte';
 
   interface Props {
@@ -18,7 +18,7 @@
 </script>
 
 <div class="group" role="group" aria-label={label} data-testid="need-chips">
-  {#each dock.kids ? KID_NEEDS : NEEDS as id (id)}
+  {#each featureOn('simpleVocab') ? KID_NEEDS : NEEDS as id (id)}
     <button type="button" class="chip" aria-pressed={needs.includes(id)} data-need={id} onclick={() => toggle(id)}>
       {t(`need.${id}` as MessageKey)}
     </button>

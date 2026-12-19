@@ -2,6 +2,7 @@ import {
   FREE_TRIES,
   GUEST_ID,
   OWNER_ID,
+  SIMPLE_FEATURES,
   demoData,
   isValidPin,
   lockoutMs,
@@ -199,7 +200,7 @@ export async function enterProfile(db: Db, id: string, pin: string, now = Date.n
 export async function startGuest(db: Db, eventTitle: string, now = Date.now()): Promise<Profile | null> {
   if (!(await getProfile(db, OWNER_ID))?.pin) return null;
   await wipeProfile(db, GUEST_ID);
-  const guest: Profile = { id: GUEST_ID, name: '', kind: 'guest', hue: 40, level: 'full', createdAt: now };
+  const guest: Profile = { id: GUEST_ID, name: '', kind: 'guest', hue: 40, mode: 'complex', createdAt: now };
   const { entries, events } = demoData(GUEST_ID, now, eventTitle);
   const key = await deviceKey(db, GUEST_ID);
   const sealedEntries = await Promise.all(entries.map((e) => sealRecord<'entries'>(key, e)));
@@ -215,7 +216,7 @@ export async function startGuest(db: Db, eventTitle: string, now = Date.now()): 
 
 /** Adds a child; one who writes alone needs the owner's PIN to leave, so the owner must have one first (null otherwise). */
 export async function addChild(db: Db, name: string, writer: ChildWriter, hue: number, now = Date.now()): Promise<Profile | null> {
-  const child: Profile = { id: crypto.randomUUID(), name: name.trim(), kind: 'child', hue, level: 'core', writer, createdAt: now };
+  const child: Profile = { id: crypto.randomUUID(), name: name.trim(), kind: 'child', hue, mode: 'simple', on: [...SIMPLE_FEATURES], writer, createdAt: now };
   return (await putChild(db, child.id, () => child)) ? child : null;
 }
 

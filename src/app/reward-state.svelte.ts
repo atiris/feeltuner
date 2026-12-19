@@ -2,7 +2,7 @@ import { shareOut } from './share-out';
 import type { Db } from '../data/db';
 import { listEntries, saveEntry } from '../data/entries';
 import type { Entry, Mood } from '../domain/entry';
-import { isKidMode } from '../domain/profile';
+import { hasFeature } from '../domain/profile';
 import { earned, rewards, type BlendFind, type DayReward } from '../domain/rewards';
 import { countFinerPicks, roster } from './profile-state.svelte';
 import { session } from './session.svelte';
@@ -43,6 +43,6 @@ export async function saveRewarded(db: Db, entry: Entry, mood: Mood): Promise<vo
   const owner = roster.profiles.find((p) => p.id === entry.profileId) ?? session.profile;
   clearTimeout(timer);
   const other = entry.profileId !== session.profile.id;
-  reward.current = { ...got, sticker: isKidMode(owner), ...(other ? { for: owner.name } : {}) };
+  reward.current = { ...got, sticker: hasFeature(owner, 'faces'), ...(other ? { for: owner.name } : {}) };
   timer = window.setTimeout(dismissReward, MOMENT_MS);
 }

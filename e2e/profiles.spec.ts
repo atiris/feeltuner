@@ -1,4 +1,4 @@
-import { addChild, expect, gotoMe, gotoSettings, logFeeling, switchTo, test, type Page } from './fixtures';
+import { addChild, expect, gotoMe, gotoSettings, logFeeling, openMe, switchTo, test, type Page } from './fixtures';
 
 async function pin(page: Page, digits: string): Promise<void> {
   for (const d of digits) await page.getByTestId('pin-pad').getByRole('button', { name: d, exact: true }).click();
@@ -146,4 +146,33 @@ test('the profile picks the complex or the simple mode from a switch', async ({ 
   await mode.nth(1).click();
   await expect(mode.nth(1)).toHaveAttribute('aria-pressed', 'true');
   await expect(mode.nth(0)).toHaveAttribute('aria-pressed', 'false');
+
+  // Simple mode is only a preset: each of its switches changes on its own in Fine-tuning and holds.
+  const tuning = page.getByTestId('me-tuning');
+  const faces = tuning.getByRole('switch', { name: 'Feelings with faces' });
+  const partner = tuning.getByRole('switch', { name: 'Partner records' });
+  await expect(faces).toHaveAttribute('aria-checked', 'true');
+  await expect(partner).toHaveAttribute('aria-checked', 'false');
+  await faces.click();
+  await partner.click();
+  // Reload only once both switches are stored.
+  const storedOff = (): Promise<string[]> =>
+    page.evaluate(
+      () =>
+        new Promise((res) => {
+          const open = indexedDB.open('feeltuner');
+          open.onsuccess = () => {
+            const get = open.result.transaction('profiles').objectStore('profiles').get('default');
+            get.onsuccess = () => res(get.result.off ?? []);
+          };
+        }),
+    );
+  await expect.poll(storedOff).not.toContain('partner');
+  await page.reload();
+  await openMe(page);
+  await expect(faces).toHaveAttribute('aria-checked', 'false');
+  await expect(partner).toHaveAttribute('aria-checked', 'true');
+  await expect(tuning.getByRole('switch', { name: 'Simple words for feelings' })).toHaveAttribute('aria-checked', 'true');
+  // A mixed state keeps the mode pressed last.
+  await expect(mode.nth(1)).toHaveAttribute('aria-pressed', 'true');
 });

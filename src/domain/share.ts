@@ -27,7 +27,7 @@ export const cleanRelationshipNeeds = (ids: readonly unknown[]): RelationshipNee
 
 /** "What helps me now" needs; ids are language neutral. */
 export const NEEDS = ['presence', 'touch', 'words', 'help', 'time', 'space', 'heard', 'reassure', 'appreciation', 'fairness', 'fun'] as const;
-/** Kid mode keeps the original set. */
+/** The simple vocabulary keeps the original set. */
 export const KID_NEEDS: readonly Need[] = NEEDS.slice(0, 8);
 export type Need =(typeof NEEDS)[number];
 

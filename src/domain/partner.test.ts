@@ -59,7 +59,7 @@ describe('record sex feature', () => {
     expect(hasFeature({ off: ['sex'] }, 'sex')).toBe(false);
     expect(hasFeature({}, 'partner')).toBe(true);
     expect(hasFeature({ off: ['partner'] }, 'partner')).toBe(false);
-    expect(hasFeature({ kind: 'child', level: 'core' }, 'partner')).toBe(false);
+    expect(hasFeature({ kind: 'child' }, 'partner')).toBe(false);
     expect(hasFeature({}, 'sharing')).toBe(true);
     expect(hasFeature({ off: ['sharing'] }, 'sharing')).toBe(false);
   });

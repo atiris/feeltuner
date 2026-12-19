@@ -13,7 +13,6 @@
     type ReceivedSnapshot,
   } from '../data/peers';
   import { ANSWERS, HELP_ANSWERS, listTalks, TOPIC_MAX, type TalkAnswer, type TalkMessage } from '../data/talks';
-  import { isKidMode } from '../domain/profile';
   import { closeAdvice, currentNeeds, notAboutYou, type Snapshot } from '../domain/snapshot';
   import type { Delivery } from '../sync/adapter';
   import { unb64url, type PairingCard } from '../sync/crypto';
@@ -34,10 +33,10 @@
   import QrCode from './QrCode.svelte';
   import QrScan from './QrScan.svelte';
   import Sheet from './Sheet.svelte';
-  import { activeId, isGuest, session } from './session.svelte';
+  import { activeId, isChildSession, isGuest, session } from './session.svelte';
 
   /** Kid and guest sessions never share. */
-  const allowed = $derived(!isGuest() && !isKidMode(session.profile));
+  const allowed = $derived(!isGuest() && !isChildSession());
   const FILE_MAX = 1_000_000;
   /** How often an open people page looks for waiting messages. */
   const PULL_MS = 15_000;

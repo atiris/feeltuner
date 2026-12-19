@@ -7,7 +7,7 @@ import { openSealedBytes } from './crypto';
 import { LockedError, deriveKey, dropKey, hasKey, holdKey, listDiary, listPrivate, putPrivate, saveDiary } from './private-store';
 import { saveProfile, setPin } from './profiles';
 
-const owner: Profile = { id: OWNER_ID, name: '', kind: 'owner', hue: 200, level: 'full', createdAt: 1 };
+const owner: Profile = { id: OWNER_ID, name: '', kind: 'owner', hue: 200, mode: 'complex', createdAt: 1 };
 
 afterEach(() => dropKey());
 

@@ -15,7 +15,6 @@
   import { sourceLabel } from './source-label';
   import { FAMILY_IDS, model, scenarioTitleKey, type FamilyId } from '../domain/model';
   import BodyMarker, { type FigureMark } from './BodyMarker.svelte';
-  import { dock } from './dock-state.svelte';
   import { areaStats, conceptTagTable, familyShares, intensityTrend, topConcepts, type Bucket } from '../domain/stats';
   import { personAverages } from '../domain/people';
   import { groupName, loadPeople, personName } from './people-list.svelte';
@@ -116,9 +115,9 @@
     if (!featureOn('sources')) return [];
     return sourcePatterns([...entries, ...days], rewards(entries, model).days).map((p) =>
       msg('stats.sources.line')
-        .replaceAll('{tag}', sourceLabel(p.tag, dock.kids))
+        .replaceAll('{tag}', sourceLabel(p.tag, featureOn('simpleVocab')))
         .replaceAll('{sign}', p.sign)
-        .replaceAll('{district}', msg(`district.${p.district}.${dock.kids ? 'kidName' : 'name'}`))
+        .replaceAll('{district}', msg(`district.${p.district}.${featureOn('gentle') ? 'kidName' : 'name'}`))
         .replaceAll('{n}', String(p.n))
         .replaceAll('{m}', String(p.of)),
     );
@@ -128,7 +127,7 @@
     return envPatterns(days, rewards(entries, model).days).map((p) =>
       msg('stats.env.line')
         .replaceAll('{tag}', msg(`env.${p.chip}`))
-        .replaceAll('{district}', msg(`district.${p.district}.${dock.kids ? 'kidName' : 'name'}`))
+        .replaceAll('{district}', msg(`district.${p.district}.${featureOn('gentle') ? 'kidName' : 'name'}`))
         .replaceAll('{n}', String(p.n))
         .replaceAll('{m}', String(p.of)),
     );
@@ -137,7 +136,7 @@
   /** The compass records of the profile; each chosen value's weekly means, two weeks or more. */
   let compass = $state<CompassRecord[]>([]);
   onMount(() => {
-    if (dock.kids || !featureOn('compass')) return;
+    if (!featureOn('compass')) return;
     void getDb()
       .then((db) => listCompass(db, activeId()))
       .then((r) => (compass = r))
@@ -146,7 +145,7 @@
   /** The sealed partner records, for the pattern of what the person would like to give; nothing while locked or for a guest. */
   let partner = $state<PartnerEntry[]>([]);
   onMount(() => {
-    if (dock.kids || isGuest() || !featureOn('partner')) return;
+    if (isGuest() || !featureOn('partner')) return;
     void getDb()
       .then((db) => listPartner(db, activeId()))
       .then((r) => (partner = r))

@@ -21,14 +21,14 @@ async function startNew(page: Page, name: string) {
   return welcome;
 }
 
-const profileNames = (page: Page): Promise<{ kind: string; name: string; level: string }[]> =>
+const profileNames = (page: Page): Promise<{ kind: string; name: string; mode: string }[]> =>
   page.evaluate(
     () =>
       new Promise((res) => {
         const open = indexedDB.open('feeltuner');
         open.onsuccess = () => {
           const all = open.result.transaction('profiles').objectStore('profiles').getAll();
-          all.onsuccess = () => res(all.result.map((p: { kind: string; name: string; level: string }) => ({ kind: p.kind, name: p.name, level: p.level })));
+          all.onsuccess = () => res(all.result.map((p: { kind: string; name: string; mode: string }) => ({ kind: p.kind, name: p.name, mode: p.mode })));
         };
       }),
   );
@@ -76,7 +76,7 @@ test('an adult with a name renames the owner profile', async ({ page }) => {
   await expect(welcome.locator('[data-role=misty-says]')).toContainText('later');
   await welcome.getByTestId('firstrun-continue').click();
   await expect(welcome).toBeHidden();
-  await expect.poll(() => profileNames(page)).toEqual([{ kind: 'owner', name: 'Mira', level: 'full' }]);
+  await expect.poll(() => profileNames(page)).toEqual([{ kind: 'owner', name: 'Mira', mode: 'complex' }]);
   await expect(page.getByRole('heading', { level: 1, name: 'FeelTuner – How do you feel, Mira?' })).toBeVisible();
 });
 
@@ -93,7 +93,7 @@ test('the who card restores from a backup file and the welcome closes', async ({
   await expect(welcome).toBeHidden();
 });
 
-test('the name is required, Back keeps it and the vocabulary choice sets the owner level', async ({ page }) => {
+test('the name is required, Back keeps it and the vocabulary choice sets the owner mode', async ({ page }) => {
   await noModel(page);
   const welcome = await sendHome(page);
   await expect(welcome.getByTestId('firstrun-new')).toHaveAttribute('aria-pressed', 'true');
@@ -107,7 +107,7 @@ test('the name is required, Back keeps it and the vocabulary choice sets the own
   await welcome.getByRole('button', { name: /Simple emotions/ }).click();
   await welcome.getByTestId('firstrun-continue').click();
   await expect(welcome).toBeHidden();
-  await expect.poll(() => profileNames(page)).toEqual([{ kind: 'owner', name: 'Tom', level: 'core' }]);
+  await expect.poll(() => profileNames(page)).toEqual([{ kind: 'owner', name: 'Tom', mode: 'simple' }]);
 });
 
 test('Misty offers the local AI, "Not now" leaves it off', async ({ page }) => {

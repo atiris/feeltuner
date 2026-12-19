@@ -7,7 +7,7 @@ import { openDb } from './db';
 import { LockedError, dropKey } from './private-store';
 import { saveProfile, setPin, unlockProfile } from './profiles';
 
-const owner: Profile = { id: OWNER_ID, name: '', kind: 'owner', hue: 200, level: 'full', createdAt: 1 };
+const owner: Profile = { id: OWNER_ID, name: '', kind: 'owner', hue: 200, mode: 'complex', createdAt: 1 };
 const day = (d: string, log: Parameters<typeof cycleDay>[1]) => cycleDay(d, log)!;
 
 afterEach(() => dropKey());

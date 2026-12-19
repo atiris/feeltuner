@@ -2,8 +2,7 @@
   import { onMount } from 'svelte';
   import { getDb } from '../data/db';
   import { activeId, isGuest } from './session.svelte';
-  import { switcher } from './profile-state.svelte';
-  import { dock } from './dock-state.svelte';
+  import { switcher, featureOn } from './profile-state.svelte';
   import { listEvents, listRecords } from '../data/entries';
   import {
     districtFamily,
@@ -78,7 +77,7 @@
   const rewardDays = $derived(rewards(entries).days);
   const lights = $derived(cityLights(rewardDays, at ? at.day + 86_400_000 - 1 : now));
   const mine = $derived(open ? timeHere(entries, open, now) : null);
-  const nameOf = (id: string): string => msg(`district.${id}.${dock.kids ? 'kidName' : 'name'}`);
+  const nameOf = (id: string): string => msg(`district.${id}.${featureOn('gentle') ? 'kidName' : 'name'}`);
   /** A child's story of the week: the districts its feelings of the last 7 days walked through, oldest first. */
   const story = $derived.by(() => {
     const from = now - 7 * 86_400_000;
@@ -296,12 +295,12 @@
           <span class="note">{t('city.moved')} {nameOf(lastMove.from)} → {nameOf(lastMove.to)} · {dateLabel(lastMove.at)}</span>
         {/if}
       {:else}
-        <span class="note">{t(dock.kids ? 'city.kid.empty' : 'city.empty')}</span>
+        <span class="note">{t(featureOn('gentle') ? 'city.kid.empty' : 'city.empty')}</span>
         <button type="button" class="chip" onclick={openComposer}>{t('city.empty.cta')}</button>
       {/if}
     </div>
 
-    {#if dock.kids && story.length}
+    {#if featureOn('gentle') && story.length}
       <p class="story" data-testid="city-story">{t('city.kid.story').replace('{list}', story.map(nameOf).join(' → '))}</p>
     {/if}
 
@@ -364,7 +363,7 @@
           <span class="when">{at ? dateLabel(at.day) : ''}</span>
         </div>
       {/if}
-      {#if entries.length && sparse && !dock.kids}
+      {#if entries.length && sparse && !featureOn('gentle')}
         <p class="note">{t('city.sparse')}</p>
       {/if}
     {/if}
@@ -375,7 +374,7 @@
   <WhatNow district={whatNow} onclose={() => (whatNow = null)} />
 {:else if open}
   <Sheet label={nameOf(open)} title={nameOf(open)} onclose={() => (open = null)}>
-    <p>{msg(`district.${open}.${dock.kids ? 'kidDescription' : 'description'}`)}</p>
+    <p>{msg(`district.${open}.${featureOn('gentle') ? 'kidDescription' : 'description'}`)}</p>
     {#if mine}
       <h4>{t('city.here')}</h4>
       {#if mine.days}
