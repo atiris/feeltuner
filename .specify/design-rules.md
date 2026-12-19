@@ -562,6 +562,15 @@ One family, one look for a value on a range (ds-07 builds it). Decided here (202
   Misty at 58 % of the height (the actions sat mid-screen, 190 px empty below them).
 - Why: every action sits where the thumb already rests, and the content never fights
   the row for contrast.
+- Tips (owner, 2026-12-19): the row's beads, Misty and the finder's filter toggles show
+  their name as a small glass pill right above them (`BeadTip`). A mouse rests about
+  500 ms; then the tip moves from bead to bead at once while the row stays warm. A finger
+  or pen holds still about 500 ms (the same long press as a feeling drop's card): the tip
+  shows while the finger stays, lingers about 1 s after the lift and goes at once when
+  the finger moves. The lift after a tip does nothing - no view, no menu, no toggled
+  filter; Misty keeps his pressure in the liquid but his options stay closed. A shorter
+  tap acts as always. No browser callout, context menu or text selection on the hold.
+  Why: a phone has no hover, and an icon-only row must still say what it does.
 
 ### Toast
 
@@ -599,12 +608,15 @@ One family, one look for a value on a range (ds-07 builds it). Decided here (202
 ### Welcome wizard
 
 The first run (owner, 2026-12-18; canvas https://claude.ai/artifact/72TJxYH4bzc4GS5PbVnWxR):
-language, backup or new profile, name, vocabulary, on-device AI, local or account.
+language, backup or new profile, name, vocabulary, on-device AI, local or account,
+then the tour "Poďme na to" / "Getting started".
 
 - Panel: one panel per step on the column at most 32rem, `--panel-fill`, `--sheet-line`,
   radius `--r-sheet`, padding 20 16, 64 px below the top. Its question is an `h1` 26 px in
   the display font; a 15 px dim explanation under it if needed; then the step's
-  controls; its one primary pill (Continue, Yes) last, at the right. Two equal choices
+  controls; its pill (Continue, Yes) last, at the right. No pill of the welcome is
+  highlighted (owner, 2026-12-19): every one, also each of a pair (Registration, Local
+  mode), is the secondary glass, never the solid primary. Two equal choices
   (vocabulary, backup or new) are chips stretched to cards (`WhoStep`), an 84 px drop on
   top and a short explanation under the label (owner, 2026-12-18: "obrázok vhodný hore
   (asi guličkového dizajnu) a pod tým vhodný text"); options a person
@@ -642,6 +654,14 @@ language, backup or new profile, name, vocabulary, on-device AI, local or accoun
     (no bob); its yellow and blue meet on an irregular, wavy edge that drifts, now more
     yellow, now more blue; the blue is a clear blue, not teal. Both stop with reduced
     motion and on the still tier.
+- Tour, the last step (owner, 2026-12-19): "Poďme na to" / "Getting started" follows the
+  local or account choice (the choices are already kept) and its Začať / Start opens the
+  app. One short line per place, the place's own app icon at its left (the `.adds` list
+  of the account step): the feelings on home and that a tap notes one; Misty at the
+  bottom for a new entry and its kinds; the magnifier for search and filters; the
+  journal; the study; games and activities; holding a button shows what it does, holding
+  a feeling its card. No pictures. Misty says one line ("Zvyšok objavíme spolu, krok za
+  krokom."). A restore ends the welcome without it.
 - Own relay address (owner, 2026-12-19): not allowed yet - the "own server" switch and
   the address field are hidden everywhere (welcome restore, Settings relay); the code
   stays, behind one flag marked as not allowed yet, and the default relay is used.

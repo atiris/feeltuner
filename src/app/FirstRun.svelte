@@ -31,8 +31,8 @@
   import { backupStatus, connectedStorage } from '../storage/backup-sync';
   import { onMount } from 'svelte';
 
-  /** Misty arrives, says hello, asks the language and goes home first. The AI step only when the device can run one. */
-  const STEPS = ['home', 'start', 'vocab', 'ai', 'account'] as const;
+  /** Misty arrives, says hello, asks the language and goes home first. The AI step only when the device can run one; the tour shows the app's places last. */
+  const STEPS = ['home', 'start', 'vocab', 'ai', 'account', 'tour'] as const;
   const ACCOUNT = STEPS.indexOf('account');
   /** Back from the account portal: its choices resume at the sign-in (6) or the failed registration (6b). */
   const resume = firstRun.resume;
@@ -92,6 +92,16 @@
     ['firstrun.account.sync', ICON.swap],
     ['firstrun.account.backup', ICON.storage],
   ] as const satisfies readonly (readonly [MessageKey, string])[];
+  /** The tour's places, each with the icon it wears in the app. */
+  const TOUR = [
+    ['firstrun.tour.feelings', ICON.mind],
+    ['firstrun.tour.new', ICON.plus],
+    ['firstrun.tour.search', ICON.search],
+    ['firstrun.tour.journal', ICON.journal],
+    ['firstrun.tour.help', ICON.help],
+    ['firstrun.tour.games', ICON.games],
+    ['firstrun.tour.hold', ICON.questions],
+  ] as const satisfies readonly (readonly [MessageKey, string])[];
 
   async function finish(): Promise<void> {
     const called = name.trim();
@@ -109,7 +119,8 @@
     }
     // The download goes on in the background; Misty tells when it is done.
     if (download) void enableAi(true);
-    closeFirstRun();
+    // The choices are kept; the tour ends the welcome.
+    step = STEPS.indexOf('tour');
   }
 
   /** The AI step only when the device can run a model. */
@@ -172,10 +183,10 @@
     {/if}
     <button type="button" class="skip" data-testid="firstrun-skip" onclick={closeFirstRun}>{t('firstrun.skip')}</button>
 
-    <MistyIntro asking={STEPS[step] === 'home'} onhome={() => (step = 1)} />
+    <MistyIntro asking={STEPS[step] === 'home'} say={shown === 'tour' ? t('firstrun.tour.say') : ''} onhome={() => (step = 1)} />
 
     {#if STEPS[step] !== 'home'}
-      <div class="body">
+      <div class="body" class:said={shown === 'tour'}>
         <div class="card">
           {#if restoring === 'storage'}
             <StorageSettings restore ondone={() => void restored()} />
@@ -244,7 +255,7 @@
                 {t('relayBackup.password')}
                 <input bind:value={password} type="password" autocomplete="current-password" maxlength="200" data-testid="firstrun-signin-password" />
               </label>
-              <button type="submit" class="btn primary" disabled={signing || !login || !password} data-testid="firstrun-signin">{t('firstrun.signin.go')}</button>
+              <button type="submit" class="btn" disabled={signing || !login || !password} data-testid="firstrun-signin">{t('firstrun.signin.go')}</button>
             </form>
             {#if signNote}<p role="alert" class="small">{signNote}</p>{/if}
             <p class="small">{t('firstrun.signin.stays')}</p>
@@ -254,7 +265,7 @@
             <p>{t('firstrun.failed.again')}</p>
             <div class="pair">
               <button type="button" class="btn" data-testid="firstrun-register" onclick={() => void register()}>{t('firstrun.account.register')}</button>
-              <button type="button" class="btn primary" data-testid="firstrun-local" onclick={() => void finish()}>{t('firstrun.account.local')}</button>
+              <button type="button" class="btn" data-testid="firstrun-local" onclick={() => void finish()}>{t('firstrun.account.local')}</button>
             </div>
           {:else if shown === 'account'}
             <h2>{t('firstrun.account.title')}</h2>
@@ -267,8 +278,16 @@
             <p>{t('firstrun.account.advice')}</p>
             <div class="pair">
               <button type="button" class="btn" data-testid="firstrun-register" onclick={() => void register()}>{t('firstrun.account.register')}</button>
-              <button type="button" class="btn primary" data-testid="firstrun-local" onclick={() => void finish()}>{t('firstrun.account.local')}</button>
+              <button type="button" class="btn" data-testid="firstrun-local" onclick={() => void finish()}>{t('firstrun.account.local')}</button>
             </div>
+          {:else if shown === 'tour'}
+            <h2>{t('firstrun.tour.title')}</h2>
+            <ul class="adds">
+              {#each TOUR as [key, path] (key)}
+                <li><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d={path} /></svg>{t(key)}</li>
+              {/each}
+            </ul>
+            <button type="button" class="btn last" data-testid="firstrun-begin" onclick={closeFirstRun}>{t('firstrun.tour.go')}</button>
           {:else}
             <h2>{t('firstrun.ai.title')}</h2>
             <p class="hint" data-testid="firstrun-ai-body">{aiBody}</p>
@@ -379,6 +398,14 @@
     gap: 0.6rem;
     align-items: flex-start;
     line-height: 1.4;
+  }
+  /* The step's pill closes it at its right. */
+  .last {
+    align-self: flex-end;
+  }
+  /* Room under the panel for Misty's bubble above him. */
+  .body.said {
+    padding-bottom: 10rem;
   }
   .adds svg,
   .done svg {

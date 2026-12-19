@@ -1,5 +1,28 @@
 import { expect, test } from './fixtures';
 
+test('a held finger shows a bead tip, the lift opens nothing and the tip goes a moment later', async ({ page }) => {
+  await page.goto('/');
+  const journal = page.locator('[data-bead="journal"]');
+  const tip = page.locator('[data-role="dock-tip"]');
+  const at = (await journal.boundingBox())!;
+  const touch = { pointerType: 'touch', isPrimary: true, button: 0, clientX: at.x + at.width / 2, clientY: at.y + at.height / 2, bubbles: true };
+  await journal.dispatchEvent('pointerdown', touch);
+  await expect(tip).toHaveText('My journal');
+  await journal.dispatchEvent('pointerup', touch);
+  await journal.dispatchEvent('click', touch);
+  await expect(journal).toHaveAttribute('aria-pressed', 'false');
+  await expect(tip).toBeVisible();
+  await expect(tip).toHaveCount(0, { timeout: 3000 });
+
+  // A finger that moves away takes the tip with it; a short tap still opens the journal.
+  await journal.dispatchEvent('pointerdown', touch);
+  await expect(tip).toBeVisible();
+  await journal.dispatchEvent('pointermove', { ...touch, clientX: touch.clientX + 40 });
+  await expect(tip).toHaveCount(0);
+  await journal.click();
+  await expect(journal).toHaveAttribute('aria-pressed', 'true');
+});
+
 test('Misty stays centred during pointer movement and the menu opens the grouped drawer', async ({ page }) => {
   const errors: string[] = [];
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));

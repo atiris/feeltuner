@@ -73,9 +73,15 @@
   // The search bead opens the sheet with the focus in the field.
   onMount(() => void tick().then(() => field?.focus()));
 
-  /** A toggle's name over it on a mouse hover. */
+  /** A toggle's name over it on a mouse hover or a held finger. */
   const hint = new BeadTip();
-  $effect(() => () => hint.stop());
+  $effect(() => {
+    const stop = hint.install('[data-finder]');
+    return () => {
+      stop();
+      hint.stop();
+    };
+  });
 
   const line = $derived(
     t('finder.filter').replace(
@@ -119,8 +125,10 @@
             aria-pressed={finder.filter.includes(o)}
             data-filter={o}
             onclick={() => toggle(o)}
-            onpointerenter={(e: PointerEvent) => hint.hover(e, msg(`composer.filter.${o}`))}
-            onpointerleave={() => hint.unhover()}
+            data-tip={msg(`composer.filter.${o}`)}
+            onpointerenter={(e: PointerEvent) => hint.hover(e)}
+            onpointerleave={(e: PointerEvent) => hint.leave(e)}
+            onpointerdown={() => hint.hide()}
           >
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d={FILTER_ICONS[o]} /></svg>
           </GlassBead>

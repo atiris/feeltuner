@@ -15,7 +15,8 @@ corner on desktop and drifted away from the owner's original idea; logging was o
   he springs back, and released on a feeling he opens its card (`product.md` 1.). The
   first run lets him gather from drops in the feelings' colours in the middle, ask in which
   language to talk (changeable in a sheet) and, on Continue, settle at the bottom (no
-  "drag me to a corner" step).
+  "drag me to a corner" step). The welcome ends with a short tour of the app's places
+  (`design-rules.md`, Welcome wizard: Tour).
 - Home is for **logging a feeling at once** (owner, 2026-12-16): the question "Ako sa
   cítiš?" is home's place in the page header (Page frame below); the page starts with
   the eight basic feeling drops (`emotion-model.md`, Levels) in the drop grid, 76 px

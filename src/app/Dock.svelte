@@ -34,10 +34,11 @@
 
   const BEADS = TOGGLE_BEADS;
   const GAMES_ICON = GAMES_BEAD.icon;
-  /** Each bead's purpose over it on a longer mouse rest; the row stays warm from bead to bead. */
+  /** Each bead's purpose over it on a longer mouse rest or a held finger; the row stays warm from bead to bead. */
   const hint = new BeadTip();
   $effect(() => () => hint.stop());
-  const tipOn = (key: MessageKey) => (e: PointerEvent) => hint.hover(e, t(key));
+  const tipOn = (e: PointerEvent): void => hint.hover(e);
+  const tipOff = (e: PointerEvent): void => hint.leave(e);
   /** The games its menu offers, one bead each; a new game adds a line. */
   const GAMES = [
     { id: 'cards', key: 'games.cards', icon: ICON.cards, route: 'talk' },
@@ -193,7 +194,7 @@
   });
 
   function down(e: PointerEvent): void {
-    hint.unhover();
+    hint.hide();
     if (e.button === 0) currentStage()?.pressAt(x, y);
   }
 
@@ -295,6 +296,7 @@
     addEventListener('pointermove', track);
     addEventListener('keydown', windowKeys);
     const stopHold = installLongPress('[data-concept]', hold);
+    const stopTips = hint.install('.dock');
     document.documentElement.addEventListener('pointerleave', leave);
 
     let blinkTimer = 0;
@@ -317,6 +319,7 @@
       removeEventListener('pointermove', track);
       removeEventListener('keydown', windowKeys);
       stopHold();
+      stopTips();
       document.documentElement.removeEventListener('pointerleave', leave);
       clearTimeout(blinkTimer);
       cancelAnimationFrame(raf);
@@ -344,9 +347,10 @@
           pressed={dock.quick === 'games'}
           aria-expanded={dock.quick === 'games'}
           onclick={() => toggleQuick('games')}
-          onpointerenter={tipOn('dock.tip.games')}
-          onpointerleave={() => hint.unhover()}
-          onpointerdown={() => hint.unhover()}
+          data-tip={t('dock.tip.games')}
+          onpointerenter={tipOn}
+          onpointerleave={tipOff}
+          onpointerdown={() => hint.hide()}
         >
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d={GAMES_ICON} /></svg>
         </GlassBead>
@@ -361,9 +365,10 @@
           pressed={beadOn(b.id)}
           aria-pressed={beadOn(b.id)}
           onclick={() => bead(b.id)}
-          onpointerenter={tipOn(`dock.tip.${b.id}`)}
-          onpointerleave={() => hint.unhover()}
-          onpointerdown={() => hint.unhover()}
+          data-tip={t(`dock.tip.${b.id}`)}
+          onpointerenter={tipOn}
+          onpointerleave={tipOff}
+          onpointerdown={() => hint.hide()}
         >
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d={b.icon} /></svg>
         </GlassBead>
@@ -383,9 +388,10 @@
     style:height="{hit}px"
     style:transform="translate({x - hit / 2}px, {y - hit / 2}px)"
     onpointerdown={down}
-    onpointerenter={tipOn('dock.tip.new')}
-    onpointerleave={() => {
-      hint.unhover();
+    data-tip={t('dock.tip.new')}
+    onpointerenter={tipOn}
+    onpointerleave={(e) => {
+      hint.leave(e);
       up();
     }}
     onpointerup={up}

@@ -70,6 +70,7 @@ test('sign-up leaves for the portal and its return resumes the welcome at the si
   await welcome.getByTestId('firstrun-back').click();
   await expect(welcome).toHaveAttribute('data-step', 'account');
   await welcome.getByTestId('firstrun-local').click();
+  await welcome.getByTestId('firstrun-begin').click();
   await expect(welcome).toBeHidden();
   await expect.poll(() => profileNames(page)).toEqual([{ kind: 'owner', name: 'Mira', mode: 'complex' }]);
 });
@@ -83,6 +84,7 @@ test('a sign-up that made no account offers it again or local mode', async ({ pa
   await expect(welcome).toHaveAttribute('data-step', 'failed');
   await expect(welcome).toContainText('Mira');
   await welcome.getByTestId('firstrun-local').click();
+  await welcome.getByTestId('firstrun-begin').click();
   await expect(welcome).toBeHidden();
   await expect.poll(() => profileNames(page)).toEqual([{ kind: 'owner', name: 'Mira', mode: 'complex' }]);
 });
@@ -110,6 +112,7 @@ test('one glass surface travels from the greeting to the dock and stays centred 
   await page.getByTestId('firstrun-name-confirm').click();
   await page.getByTestId('firstrun-continue').click();
   await page.getByTestId('firstrun-local').click();
+  await page.getByTestId('firstrun-begin').click();
   await expect(page.locator('.dock .drop canvas')).toBeVisible();
   expect(await glass.evaluate((el) => !!el.closest('.dock'))).toBe(true);
   const { width, height } = page.viewportSize()!;
@@ -125,6 +128,14 @@ test('an adult with a name renames the owner profile', async ({ page }) => {
   await expect(welcome.locator('[data-role=misty-says]')).toHaveCount(0);
   await welcome.getByTestId('firstrun-continue').click();
   await welcome.getByTestId('firstrun-local').click();
+  // The tour comes last: the app's places with their icons and Misty's one line.
+  await expect(welcome).toHaveAttribute('data-step', 'tour');
+  await expect(welcome.locator('.adds li')).toHaveCount(7);
+  await expect(welcome.locator('[data-role=misty-says]')).toContainText('together');
+  await welcome.getByTestId('firstrun-back').click();
+  await expect(welcome).toHaveAttribute('data-step', 'account');
+  await welcome.getByTestId('firstrun-local').click();
+  await welcome.getByTestId('firstrun-begin').click();
   await expect(welcome).toBeHidden();
   await expect.poll(() => profileNames(page)).toEqual([{ kind: 'owner', name: 'Mira', mode: 'complex' }]);
   await expect(page.getByRole('heading', { level: 1, name: 'FeelTuner – How do you feel, Mira?' })).toBeVisible();
@@ -157,6 +168,7 @@ test('the name is required, Back keeps it and the vocabulary choice sets the own
   await welcome.getByRole('button', { name: /Simple emotions/ }).click();
   await welcome.getByTestId('firstrun-continue').click();
   await welcome.getByTestId('firstrun-local').click();
+  await welcome.getByTestId('firstrun-begin').click();
   await expect(welcome).toBeHidden();
   await expect.poll(() => profileNames(page)).toEqual([{ kind: 'owner', name: 'Tom', mode: 'simple' }]);
 });
@@ -169,6 +181,7 @@ test('Misty offers the local AI, "Not now" leaves it off', async ({ page }) => {
   await welcome.getByRole('switch').click();
   await welcome.getByTestId('firstrun-continue').click();
   await welcome.getByTestId('firstrun-local').click();
+  await welcome.getByTestId('firstrun-begin').click();
   await expect(welcome).toBeHidden();
   await expect(page.getByTestId('misty-notice')).toHaveCount(0);
 });
@@ -179,6 +192,7 @@ test('the AI downloads after the welcome and Misty says it is ready', async ({ p
   await welcome.getByTestId('firstrun-continue').click();
   await welcome.getByTestId('firstrun-continue').click();
   await welcome.getByTestId('firstrun-local').click();
+  await welcome.getByTestId('firstrun-begin').click();
   await expect(welcome).toBeHidden();
   await expect(page.getByTestId('misty-notice')).toContainText('ready');
 });
@@ -217,6 +231,7 @@ test('first run on mobile settles Misty at the bottom centre, sets the simple vo
   await welcome.getByRole('button', { name: /Simple emotions/ }).click();
   await welcome.getByTestId('firstrun-continue').click();
   await welcome.getByTestId('firstrun-local').click();
+  await welcome.getByTestId('firstrun-begin').click();
   await expect(welcome).toBeHidden();
 
   // The flag is written in the background; a reload before that would show the welcome again.
