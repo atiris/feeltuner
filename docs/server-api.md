@@ -140,7 +140,11 @@ Endpoints, unsigned (no device key), JSON, errors as above (`{ "error": "<code>"
 - `POST /v1/sessions` `{ name, authKey }` -> `200 { token, expiresAt }`, a 30 minute
   token; `401 bad_login`; `403 account_pending` for the right key of a waiting account.
 - The account portal and payments live on `account.feeltuner.com`, outside the client; payment
-  covers server storage, sync and notifications only.
+  covers server storage, sync and notifications only. The welcome opens it as
+  `https://account.feeltuner.com/?return=<app address>`; the portal sends the person back to
+  `<app address>?registered=<login name>` once the account exists, else
+  `<app address>?registration=cancelled`. The app then signs in with the name and the
+  password chosen there (`POST /v1/sessions` as above, never registering).
 - With `Authorization: Bearer <token>` (`401 bad_token` when stale):
   - `PUT /v1/backup`, raw body (`application/octet-stream`, at most 32 MiB) ->
     `201 { version, size, at }`; the last 5 versions are kept.

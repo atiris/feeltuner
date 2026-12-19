@@ -364,16 +364,38 @@ export async function startRelayBackup(url: string, name: string, password: stri
     } catch (e) {
       if (e instanceof RelayBackupError && e.code === 'registration_closed') return 'closed';
       if (!(e instanceof RelayBackupError) || e.code !== 'name_taken') throw e;
-      const login = await logIn(url, name, password);
-      if (!login.ok) return login.reason === 'login' ? 'taken' : login.reason;
-      const text = await api.download(login.session.token);
-      if (text !== null) {
-        const read = await readBackupWith(text, login.account.enc);
-        if (!read.ok) return 'error';
-        await mergeBackup(await getDb(), read.data);
-      }
-      await useAccount(login.account, login.session);
+      const joined = await join(url, name, password);
+      if (joined !== 'on') return joined === 'login' ? 'taken' : joined;
     }
+  } catch (e) {
+    return failureOf(e);
+  }
+  await scheduler.now();
+  return 'on';
+}
+
+/** Logs into an existing account, merges its latest backup in and keeps the account. */
+async function join(url: string, name: string, password: string): Promise<'on' | LoginFailure['reason']> {
+  const login = await logIn(url, name, password);
+  if (!login.ok) return login.reason;
+  const text = await clientFor(url).download(login.session.token);
+  if (text !== null) {
+    const read = await readBackupWith(text, login.account.enc);
+    if (!read.ok) return 'error';
+    await mergeBackup(await getDb(), read.data);
+  }
+  await useAccount(login.account, login.session);
+  return 'on';
+}
+
+/**
+ * Signs in to an account made on the account portal, never registering one: the backup
+ * turns on under it. The keys stay until the backup is turned off, so the sign-in stays too.
+ */
+export async function signInRelayBackup(url: string, name: string, password: string): Promise<'on' | LoginFailure['reason']> {
+  try {
+    const joined = await join(url, name, password);
+    if (joined !== 'on') return joined;
   } catch (e) {
     return failureOf(e);
   }

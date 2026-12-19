@@ -33,13 +33,25 @@ contract is used as it is (`.specify/privacy-sharing.md`).
   client has no refresh token rotation, add a backlog line instead of building it here.
 
 ### Step 1 - Steps 5, 6, 6b and the return from registration
-- [ ] Account step (5) with the price card or its fallback
-- [ ] Leave and resume: store the welcome state, parse the return, route to 6 or 6b
-- [ ] Sign-in (6) through the relay; failure (6b)
-- [ ] Locales en/sk; e2e: local path finishes; a faked return opens 6 with the name
-- [ ] Check 390x844 then 1440x900 with the playwright MCP; `npm run check`,
+- [x] Account step (5) with the price card or its fallback
+- [x] Leave and resume: store the welcome state, parse the return, route to 6 or 6b
+- [x] Sign-in (6) through the relay; failure (6b)
+- [x] Locales en/sk; e2e: local path finishes; a faked return opens 6 with the name
+- [x] Check 390x844 then 1440x900 with the playwright MCP; `npm run check`,
   `npx vitest run src/app`, `git diff --check`
 
 ## Finish
 
 `npm test`, `npm run e2e`; move to `.done/`, commit.
+
+## Done - 2026-12-19
+
+- Price card hidden: plan prices (`GET /v1/billing`) need a session token, no public
+  endpoint; backlog line. The portal does not yet handle `?return=` either (same line); the
+  client side of the contract is in `docs/server-api.md`.
+- Sign-in: `signInRelayBackup` logs into the existing account (never registers), merges its
+  latest backup and keeps the keys; the token is fetched again from the stored keys, so the
+  sign-in never ends by itself and needs no refresh-token rotation. The relay for sharing is
+  turned on with it.
+- Skipped tests (for plan 17): no e2e of a real sign-in against a relay (needs a portal-made
+  account); only the faked returns to 6 and 6b.

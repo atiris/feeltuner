@@ -9,7 +9,10 @@
   import { t, type MessageKey } from './i18n.svelte';
   import { readSafeInsets } from './dock-state.svelte';
   import { dockPoint } from './dock-math';
-  import { closeFirstRun } from './first-run.svelte';
+  import { closeFirstRun, firstRun, leaveForRegistration } from './first-run.svelte';
+  import { cleanName, signInRelayBackup } from '../sync/relay-backup';
+  import { DEFAULT_RELAY_URL } from '../sync/crypto';
+  import { saveRelay } from './relay-state.svelte';
   import { chooseFeature, chooseMode, featureOn, initProfiles, renameProfile } from './profile-state.svelte';
   import { shownMode } from '../domain/profile';
   import { ai, enableAi, initAi } from './ai-state.svelte';
@@ -32,8 +35,12 @@
   import { onMount } from 'svelte';
 
   /** Misty arrives, says hello, asks the language and goes home first; the rest he asks from there. The AI step only when the device can run one. */
-  const STEPS = ['home', 'start', 'vocab', 'ai'] as const;
-  let step = $state(0);
+  const STEPS = ['home', 'start', 'vocab', 'ai', 'account'] as const;
+  const ACCOUNT = STEPS.indexOf('account');
+  /** Back from the account portal: its choices resume at the sign-in (6) or the failed registration (6b). */
+  const resume = firstRun.resume;
+  let returned = $state(firstRun.returned);
+  let step = $state(resume ? ACCOUNT : 0);
   /** A new phone restores its backup from the person's own storage instead of starting blank. */
   const canRestore = storageProviders().length > 0;
   /** The start step's picked card: its content sits under the cards. */
@@ -66,22 +73,45 @@
     closeFirstRun();
   }
   const askAi = $derived(ai.ready && ai.runtime !== null && !ai.enabled);
-  const last = $derived(STEPS[step] === 'ai' || (STEPS[step] === 'vocab' && !askAi));
   /** What the owner wants to be called. */
-  let name = $state('');
+  let name = $state(resume?.name ?? '');
   /** The vocabulary and extension choices; they change the owner only when the welcome finishes, never on a tap or a skip. */
-  let simple = $state(shownMode(session.profile) === 'simple');
-  let partner = $state(true);
-  let anchors = $state(true);
-  let aiOn = $state(true);
+  let simple = $state(resume?.simple ?? shownMode(session.profile) === 'simple');
+  let partner = $state(resume?.partner ?? true);
+  let anchors = $state(resume?.anchors ?? true);
+  let aiOn = $state(resume?.aiOn ?? true);
+  /** The sign-in (6): the login name the portal sent back, and the password chosen there. */
+  let login = $state(firstRun.returned?.kind === 'signin' ? firstRun.returned.name : '');
+  let password = $state('');
+  let signing = $state(false);
+  let signNote = $state('');
   const megabytes = $derived(new Intl.NumberFormat(currentLang()).format(Math.round((ai.size ?? 0) / 1e6)));
   const aiBody = $derived(
     ai.runtime === 'browser'
       ? t('firstrun.ai.browser')
       : t('firstrun.ai.local').replace('{name}', MODEL_NAME).replace('{mb}', megabytes),
   );
+  /** The step as shown: the account step's return views count as steps of their own. */
+  const shown = $derived(STEPS[step] === 'account' && returned ? returned.kind : STEPS[step]);
   /** Misty's line at home, for the steps that have one. */
-  const says = $derived(({ start: choice === 'new' ? 'firstrun.say.name' : undefined, vocab: 'firstrun.say.vocab', ai: 'firstrun.say.ai' } as Record<string, MessageKey | undefined>)[STEPS[step] ?? '']);
+  const sayKey = $derived(
+    ({
+      start: choice === 'new' ? 'firstrun.say.name' : undefined,
+      vocab: 'firstrun.say.vocab',
+      ai: 'firstrun.say.ai',
+      account: 'firstrun.say.account',
+      signin: 'firstrun.say.signin',
+      failed: 'firstrun.say.failed',
+    } as Record<string, MessageKey | undefined>)[shown ?? ''],
+  );
+  const says = $derived(sayKey && t(sayKey).replace('{name}', name.trim()));
+  /** What the paid account adds, each with its stroke icon. */
+  const ADDS = [
+    ['firstrun.account.share', 'M8 6.5a4.5 4.5 0 1 0 0 9a4.5 4.5 0 1 0 0-9M14 6.5a4.5 4.5 0 1 0 0 9a4.5 4.5 0 1 0 0-9'],
+    ['firstrun.account.remind', 'M6 15V10a5 5 0 0 1 10 0v5l1.5 2h-13Z M9 19h4'],
+    ['firstrun.account.sync', 'M4 8h11l-3-3M18 14H7l3 3'],
+    ['firstrun.account.backup', 'M6 15.5a4 4 0 0 1-.4-8 5.5 5.5 0 0 1 10.6 1.4A3.4 3.4 0 0 1 16 15.5Z'],
+  ] as const satisfies readonly (readonly [MessageKey, string])[];
   /** The screen, measured again on every resize so Misty's line stays above him. */
   let screen = $state({ vw: document.documentElement.clientWidth, vh: innerHeight, safe: readSafeInsets() });
   const bubble = $derived.by(() => {
@@ -92,7 +122,7 @@
 
   async function finish(): Promise<void> {
     const called = name.trim();
-    const download = STEPS[step] === 'ai' && aiOn;
+    const download = askAi && aiOn;
     try {
       if (simple !== (shownMode(session.profile) === 'simple')) await chooseMode(simple ? 'simple' : 'complex');
       if (!simple) {
@@ -109,15 +139,41 @@
     closeFirstRun();
   }
 
+  /** The AI step only when the device can run a model. */
   function next(): void {
-    if (last) void finish();
-    else step += 1;
+    step += STEPS[step] === 'vocab' && !askAi ? 2 : 1;
   }
 
-  /** One step back; inside the storage or file view, back to the start step. The choices stay. */
+  /** One step back; inside the storage or file view, back to the start step; from a return view, back to the account step. The choices stay. */
   function back(): void {
     if (restoring) restoring = null;
-    else step -= 1;
+    else if (returned) returned = null;
+    else step -= STEPS[step] === 'account' && !askAi ? 2 : 1;
+  }
+
+  const register = (): Promise<void> => leaveForRegistration({ name, simple, partner, anchors, aiOn });
+
+  /** Signs in to the account just made on the portal; the welcome then finishes with its choices. */
+  async function signIn(): Promise<void> {
+    const who = cleanName(login);
+    if (!who) {
+      signNote = t('relayBackup.login');
+      return;
+    }
+    signing = true;
+    signNote = '';
+    try {
+      const result = await signInRelayBackup(DEFAULT_RELAY_URL, who, password);
+      if (result !== 'on') {
+        signNote = result === 'error' ? t('data.error') : t(`relayBackup.${result}`);
+        return;
+      }
+      // Sharing and notifications go through the same relay.
+      await saveRelay(true, DEFAULT_RELAY_URL);
+      await finish();
+    } finally {
+      signing = false;
+    }
   }
 
   /** A locale line with a `{link}` place: the text before and after it. */
@@ -137,14 +193,14 @@
 <svelte:window onkeydown={(e) => e.key === 'Escape' && document.querySelectorAll('[role=dialog]').length === 1 && closeFirstRun()} />
 
 <div use:portal>
-  <div class="firstrun" role="dialog" aria-modal="true" aria-label={t('firstrun.label')} data-step={STEPS[step]}>
+  <div class="firstrun" role="dialog" aria-modal="true" aria-label={t('firstrun.label')} data-step={shown}>
     {#if step > 0}
       <button type="button" class="back link" data-testid="firstrun-back" onclick={back}>{t('firstrun.back')}</button>
     {/if}
     <button type="button" class="skip" data-testid="firstrun-skip" onclick={closeFirstRun}>{t('firstrun.skip')}</button>
 
     <MistyIntro asking={STEPS[step] === 'home'} onhome={() => (step = 1)} />
-    {#if says}<MistySays at={bubble} say={t(says)} />{/if}
+    {#if says}<MistySays at={bubble} say={says} />{/if}
 
     {#if STEPS[step] !== 'home'}
       <div class="body" class:says={!!says}>
@@ -198,6 +254,49 @@
           {:else if STEPS[step] === 'vocab'}
             <WhoStep bind:simple bind:partner bind:anchors />
             <button class="btn" data-testid="firstrun-continue" onclick={next}>{t('firstrun.continue')}</button>
+          {:else if shown === 'signin'}
+            <p class="done"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M5 9.3l2.6 2.6L13 6.5" /></svg>{t('firstrun.signin.done')}</p>
+            <h2>{t('firstrun.signin.title')}</h2>
+            <form
+              class="form"
+              onsubmit={(e) => {
+                e.preventDefault();
+                void signIn();
+              }}
+            >
+              <label class="field">
+                {t('relayBackup.name')}
+                <input bind:value={login} type="text" autocomplete="username" autocapitalize="none" spellcheck="false" data-testid="firstrun-signin-name" />
+              </label>
+              <label class="field">
+                {t('relayBackup.password')}
+                <input bind:value={password} type="password" autocomplete="current-password" maxlength="200" data-testid="firstrun-signin-password" />
+              </label>
+              <button type="submit" class="btn primary" disabled={signing || !login || !password} data-testid="firstrun-signin">{t('firstrun.signin.go')}</button>
+            </form>
+            {#if signNote}<p role="alert" class="small">{signNote}</p>{/if}
+            <p class="small">{t('firstrun.signin.stays')}</p>
+          {:else if shown === 'failed'}
+            <h2>{t('firstrun.failed.title')}</h2>
+            <p class="hint">{t('firstrun.failed.body').replace('{name}', name.trim())}</p>
+            <p>{t('firstrun.failed.again')}</p>
+            <div class="pair">
+              <button type="button" class="btn" data-testid="firstrun-register" onclick={() => void register()}>{t('firstrun.account.register')}</button>
+              <button type="button" class="btn primary" data-testid="firstrun-local" onclick={() => void finish()}>{t('firstrun.account.local')}</button>
+            </div>
+          {:else if shown === 'account'}
+            <h2>{t('firstrun.account.title')}</h2>
+            <p class="hint">{t('firstrun.account.free')}</p>
+            <ul class="adds">
+              {#each ADDS as [key, path] (key)}
+                <li><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d={path} /></svg>{t(key)}</li>
+              {/each}
+            </ul>
+            <p>{t('firstrun.account.advice')}</p>
+            <div class="pair">
+              <button type="button" class="btn" data-testid="firstrun-register" onclick={() => void register()}>{t('firstrun.account.register')}</button>
+              <button type="button" class="btn primary" data-testid="firstrun-local" onclick={() => void finish()}>{t('firstrun.account.local')}</button>
+            </div>
           {:else}
             <h2>{t('firstrun.ai.title')}</h2>
             <p class="hint" data-testid="firstrun-ai-body">{aiBody}</p>
@@ -298,6 +397,60 @@
   }
   .choice[aria-pressed='true'] .sub {
     color: inherit;
+  }
+  .adds {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .adds li {
+    display: flex;
+    gap: 0.6rem;
+    align-items: flex-start;
+    line-height: 1.4;
+  }
+  .adds svg,
+  .done svg {
+    flex: none;
+    fill: none;
+    stroke: var(--icon);
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .done {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    font-size: var(--fs-meta);
+    font-weight: 600;
+  }
+  .done svg {
+    stroke-width: 2;
+  }
+  p {
+    margin: 0;
+  }
+  .form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+  }
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    font-size: var(--fs-meta);
+    font-weight: 600;
+  }
+  .pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem;
   }
   .row {
     display: flex;
