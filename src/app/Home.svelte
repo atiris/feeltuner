@@ -15,15 +15,14 @@
   import { t } from './i18n.svelte';
   import PeopleNews from './PeopleNews.svelte';
   import ScrollThumb from './ScrollThumb.svelte';
-  import KidLog from './KidLog.svelte';
   import WhatNow from './WhatNow.svelte';
   import { listParked } from '../data/parking';
   import { dueThoughts } from '../domain/parking';
-  import { featureOn, roster, switcher } from './profile-state.svelte';
+  import { featureOn, roster } from './profile-state.svelte';
   import { notifyDueThoughts } from './reminder';
   import { parkHref, routeHref } from './routes';
   import { activeId, isGuest, session, isChildSession } from './session.svelte';
-  import { OWNER_ID, type Profile } from '../domain/profile';
+  import type { Profile } from '../domain/profile';
 
   /**
    * Home is the fastest path to an entry: the question, the feelings as a drill-down
@@ -32,7 +31,6 @@
 
   let today = $state<string[]>([]);
   let alive = true;
-  let logFor = $state<Profile | null>(null);
   const children = $derived(roster.profiles.filter((p) => p.kind === 'child'));
 
   const lead = (e: Entry): string =>
@@ -153,32 +151,15 @@
 {#if today.length}<p class="sr-only">{t('home.today')} {today.join(', ')}</p>{/if}
 <div class="stack" class:bound={bound !== null} style:height={bound === null ? undefined : `${bound}px`} data-own-thumb={bound !== null || undefined} bind:this={stack}>
 <div class="shift" bind:this={shift}>
-{#if !isGuest() && roster.profiles.length > 1}
-  <div class="who-row" data-testid="home-who">
-    <button type="button" class="chip" data-testid="home-who-me" onclick={() => (switcher.open = true)}>
-      <span class="drop" style:--hue={session.profile.hue} style:--profile-fill={profileFill(session.profile.paint)}></span>
-      <span>{session.profile.id === OWNER_ID && !session.profile.name ? t('profiles.me') : session.profile.name}</span>
-    </button>
-    {#if !isChildSession() && children.length}
-      <span class="for">{t('home.kids')}</span>
-      {#each children as c (c.id)}
-        <button type="button" class="chip" data-testid="home-kid" data-profile={c.id} onclick={() => (logFor = c)}>
-          <span class="drop" style:--hue={c.hue} style:--profile-fill={profileFill(c.paint)}></span>
-          <span>{c.name}</span>
-        </button>
-      {/each}
-    {/if}
+{#if !isGuest() && !isChildSession() && kidNow.length}
+  <div class="who-row" data-testid="home-kid-now">
+    {#each kidNow as k (k.child.id)}
+      <button type="button" class="chip" data-profile={k.child.id} onclick={() => (readFor = k.concept)}>
+        <span class="drop" style:--hue={k.child.hue} style:--profile-fill={profileFill(k.child.paint)}></span>
+        <span>{k.child.name}: {conceptLabel(k.concept)} · {t('whatnow.open')}</span>
+      </button>
+    {/each}
   </div>
-  {#if !isChildSession() && kidNow.length}
-    <div class="who-row" data-testid="home-kid-now">
-      {#each kidNow as k (k.child.id)}
-        <button type="button" class="chip" data-profile={k.child.id} onclick={() => (readFor = k.concept)}>
-          <span class="drop" style:--hue={k.child.hue} style:--profile-fill={profileFill(k.child.paint)}></span>
-          <span>{k.child.name}: {conceptLabel(k.concept)} · {t('whatnow.open')}</span>
-        </button>
-      {/each}
-    </div>
-  {/if}
 {/if}
 {#if waiting}
   <a class="btn near" data-testid="park-bead" href={parkHref(true)}>{t('park.bead')}</a>
@@ -195,7 +176,6 @@
 </div>
 </div>
 {#if bound !== null && stack}<ScrollThumb target={stack} />{/if}
-{#if logFor}<KidLog child={logFor} onclose={() => ((logFor = null), load())} />{/if}
 {#if readFor}<WhatNow concepts={[readFor]} aboutChild onclose={() => (readFor = null)} />{/if}
 
 <style>
@@ -243,10 +223,6 @@
     justify-content: center;
     gap: 0.4rem;
     margin-top: 0.5rem;
-  }
-  .for {
-    font-size: var(--fs-meta);
-    color: var(--text-dim);
   }
   .chip {
     gap: var(--s-2);

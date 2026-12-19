@@ -102,6 +102,11 @@ corner on desktop and drifted away from the owner's original idea; logging was o
   tap outside. The composer keeps
   its own search panel (questions and filter). The menu bead is in the page header (Page frame).
 - The children's drops, talk requests and help calls stay on home, compact, above the drops.
+- Home shows no row of profile names (owner, 2026-12-19): whose profile is open reads from
+  the question ("How do you feel, Mia?", an unnamed owner is "Me" once anyone else is on the
+  device), from Misty, who has a face in a child's profile, and from the colour of the wave
+  logo at the top left, which stays the wave in every profile. Logging for a child starts
+  from the child in My profile.
 
 ## Page frame
 

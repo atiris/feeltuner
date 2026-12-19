@@ -9,7 +9,8 @@
   import FirstRun from './FirstRun.svelte';
   import { firstRun } from './first-run.svelte';
   import ProfileSwitcher from './ProfileSwitcher.svelte';
-  import { switcher, featureOn } from './profile-state.svelte';
+  import { switcher, featureOn, roster } from './profile-state.svelte';
+  import { OWNER_ID } from '../domain/profile';
   import { lock, startAutoLock, unlock } from './lock-state.svelte';
   import PinPad from './PinPad.svelte';
   import { isGuest, session } from './session.svelte';
@@ -127,7 +128,12 @@
         ? (`new.title.${composer.kind}` as MessageKey)
         : titleKey[currentRoute()];
 
-  const homeName = $derived(isGuest() ? '' : session.profile.name.trim());
+  /** Home names whose it is; an unnamed owner is "Me" once there is anyone else on the device. */
+  const homeName = $derived(
+    isGuest()
+      ? ''
+      : session.profile.name.trim() || (session.profile.id === OWNER_ID && roster.profiles.length > 1 ? t('profiles.me') : ''),
+  );
 
   /** Personalise the greeting only on the active profile's home page. */
   function placeText(): string {
