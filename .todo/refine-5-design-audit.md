@@ -47,7 +47,13 @@ component. Affected: `src/app/**` pages and components, `.specify/design-rules.m
 - [x] Inventory updated; `npm run check`, related `npx vitest run`, `git diff --check`
 
 ### Step 2 - Sweep and fix, second half
-- [ ] PIN pad, card, sheet, page header, toast, colour mixer, welcome: sweep and fix
+- [x] PIN pad (already the manual's anatomy, nothing to fix), sheet (`Sheet` already on
+  the tokens, Inventory struck), toast: `MistyNotice` -> the `MistySays` bubble glass
+  (`--r-sheet`, `--sheet-fill`, blur 18, token spacing), a dated line under Welcome's
+  "Misty speaks". Decision: a notice is Misty speaking, so it takes the bubble, not the
+  toast pill (Toast entry: "Misty's notices ... are Misty speaking, not toasts").
+- [ ] Card, page header, colour mixer, welcome: sweep and fix; `Composer` meaning and
+  body full-screen panels (`--panel-fill`): decide against the Sheet entry
 - [ ] Inventory updated; leftovers queued as a follow-up plan if any
 - [ ] `npm run check`, related `npx vitest run`, `git diff --check`
 

@@ -57,16 +57,15 @@
     z-index: 60;
     display: flex;
     align-items: flex-start;
-    gap: 0.5rem;
-    width: min(20rem, calc(100vw - 2rem));
-    padding: 0.8rem 0.6rem 0.8rem 1rem;
-    border-radius: 1.3rem;
+    gap: var(--s-2);
+    width: min(20rem, calc(100vw - 32px));
+    padding: var(--s-3) var(--s-2) var(--s-3) var(--s-4);
+    border-radius: var(--r-sheet);
     border: 1px solid var(--sheet-line);
-    background: var(--panel-fill);
-    box-shadow:
-      inset 0 1px 0 rgb(var(--glint) / 0.14),
-      0 18px 40px -18px rgb(var(--shade) / 0.6);
-    backdrop-filter: blur(14px);
+    background: var(--sheet-fill);
+    box-shadow: 0 18px 40px -18px rgb(var(--shade) / 0.6);
+    backdrop-filter: blur(18px);
+    font-size: var(--fs-body);
     animation: show var(--dur-base) ease both;
     cursor: pointer;
   }

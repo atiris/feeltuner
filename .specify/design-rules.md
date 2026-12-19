@@ -601,6 +601,9 @@ language, backup or new profile, name, vocabulary, on-device AI, local or accoun
   step, it never asks the step's question (the panel does). On the first step Misty sits
   in the middle and the panel with the language question sits under him; from the
   second step he is home and the bubble speaks.
+- Misty's notices after the welcome (`MistyNotice`: the AI is ready, the vocabulary
+  grew) are the same bubble glass (refine-5, 2026-12-19), with a close bead; never the
+  toast's pill nor the panel fill.
 - Start step "Ako chceš začať?" (owner, 2026-12-19): the two cards are a choice, not
   buttons that leave; "Vytvoriť nový profil" is picked on arrival. Under the cards the
   picked card's content:
@@ -664,9 +667,9 @@ Later plans replace these and strike them here.
 - **Own cards**: `FirstRun` `.card`/`.choice`, `WhatNow` `.safety` (`.step`, `.anchor-card` done),
   `KidLog` faces, `ProfileList` `.who`, `JournalEntries` rows, `Collection` shelf, `Jar`,
   `MistyIntro`, `AiSettings` confirm, `PeopleNews` `.help`.
-- **Sheets and panels**: `Sheet` itself (radius 1.6rem, ink-1 88%, not `--r-sheet` and
-  `--sheet-fill`); own panels in `SearchPanel`,
-  ~~`kinds/DiaryRecord`~~, `Composer`, ~~`HomeDrops` `.after`~~. Only `MistySays` uses the tokens.
+- **Sheets and panels**: ~~`Sheet` itself~~ (now `--r-sheet`, `--sheet-fill`); own panels in
+  ~~`SearchPanel`~~ (refine-5), ~~`kinds/DiaryRecord`~~, `Composer` (the full-screen
+  meaning and body panels on `--panel-fill`), ~~`HomeDrops` `.after`~~.
 - **Text inputs**: own fields in ~~`AreaChips` `.other`~~, `FirstRun` `.pill`,
   ~~`SearchPanel` `.phrase`~~ (refine-5), ~~`Composer` panel input~~ (the global field);
   ~~copies of the search pill's CSS in `BodySpotPanel` and `ChoicePanel`~~ (refine-5: `SearchPill`).
@@ -676,7 +679,7 @@ Later plans replace these and strike them here.
 - ~~**Toggle**: plain checkboxes in `People`, `ShareLevelPicker`, `WhatNow`~~, also
   `CyclePage`; native radios in `RelaySettings` versions (refine-5: toggles in a
   settings row, the versions a chip radiogroup).
-- **Toasts**: ~~`Toast`, `RewardMoment`~~ now the sheet fill (design-fix-2b); look-alike `MistyNotice`.
+- **Toasts**: ~~`Toast`, `RewardMoment`~~ now the sheet fill (design-fix-2b); ~~look-alike `MistyNotice`~~ (refine-5: Misty's bubble glass).
 - **Messages in feeling hues** (ds-19): red errors and statuses in `BodyPage`,
   `BoundaryNow`, `People` (`.help-msg`, `.btn.alarm`, `.btn.danger`, calm `.status`),
   ~~`kinds/DiaryRecord`~~, `Composer`, `HomeDrops`; feeling drops on buttons in `People`;
