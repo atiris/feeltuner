@@ -9,6 +9,8 @@
   import { FILTER_ICONS } from './filter-icons';
   import { ICON } from './icons';
   import GlassBead from './GlassBead.svelte';
+  import { BeadTip } from './hover-tip.svelte';
+  import HoverTip from './HoverTip.svelte';
   import SearchPill from './SearchPill.svelte';
 
   /**
@@ -27,7 +29,6 @@
   /** The on-screen keyboard height: the sheet rides above it. */
   let keyboard = $state(0);
   let field: HTMLInputElement | undefined = $state();
-  let room: HTMLElement | undefined = $state();
   let sheet: HTMLElement | undefined = $state();
   let height = $state(0);
 
@@ -72,40 +73,9 @@
   // The search bead opens the sheet with the focus in the field.
   onMount(() => void tick().then(() => field?.focus()));
 
-  /**
-   * A toggle's name over it on a mouse hover: the first after a short rest, then at once
-   * from toggle to toggle until the pointer leaves the row for a while.
-   */
-  const TIP_DELAY = 500;
-  const TIP_COOL = 600;
-  let tip = $state<{ id: FilterId; x: number; y: number } | null>(null);
-  let warm = false;
-  let waiting = 0;
-  let cooling = 0;
-
-  function hover(e: PointerEvent, id: FilterId): void {
-    if (e.pointerType !== 'mouse') return;
-    clearTimeout(waiting);
-    clearTimeout(cooling);
-    const bead = (e.currentTarget as HTMLElement).getBoundingClientRect();
-    const box = room!.getBoundingClientRect();
-    const show = (): void => {
-      warm = true;
-      tip = { id, x: bead.left + bead.width / 2 - box.left, y: bead.top - box.top };
-    };
-    if (warm) show();
-    else waiting = window.setTimeout(show, TIP_DELAY);
-  }
-
-  function unhover(): void {
-    clearTimeout(waiting);
-    tip = null;
-    cooling = window.setTimeout(() => (warm = false), TIP_COOL);
-  }
-  $effect(() => () => {
-    clearTimeout(waiting);
-    clearTimeout(cooling);
-  });
+  /** A toggle's name over it on a mouse hover. */
+  const hint = new BeadTip();
+  $effect(() => () => hint.stop());
 
   const line = $derived(
     t('finder.filter').replace(
@@ -127,7 +97,7 @@
   }
 </script>
 
-<div class="dock-room" bind:this={room} style:bottom="{Math.max(above, keyboard + 8)}px">
+<div class="dock-room" style:bottom="{Math.max(above, keyboard + 8)}px">
 <div
   class="sheet"
   bind:this={sheet}
@@ -149,8 +119,8 @@
             aria-pressed={finder.filter.includes(o)}
             data-filter={o}
             onclick={() => toggle(o)}
-            onpointerenter={(e: PointerEvent) => hover(e, o)}
-            onpointerleave={unhover}
+            onpointerenter={(e: PointerEvent) => hint.hover(e, msg(`composer.filter.${o}`))}
+            onpointerleave={() => hint.unhover()}
           >
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d={FILTER_ICONS[o]} /></svg>
           </GlassBead>
@@ -177,9 +147,7 @@
     {/if}
   </p>
 </div>
-{#if tip}
-  <span class="tip" role="tooltip" data-role="finder-tip" style:left="{tip.x}px" style:top="{tip.y}px">{msg(`composer.filter.${tip.id}`)}</span>
-{/if}
+<HoverTip {hint} role="finder-tip" />
 </div>
 
 <style>
@@ -233,20 +201,6 @@
     margin-inline: 0.2rem;
     border-radius: 50%;
     background: var(--text-dim);
-  }
-  /* The hovered toggle's name, a small glass label right over it, outside the scrolling sheet so nothing clips it; it takes no pointer. */
-  .tip {
-    position: absolute;
-    z-index: 1;
-    transform: translate(-50%, calc(-100% - 6px));
-    padding: 0.15rem 0.6rem;
-    white-space: nowrap;
-    font-size: var(--fs-label);
-    color: var(--text);
-    border: 1px solid var(--sheet-line);
-    border-radius: 999px;
-    background: var(--sheet-fill);
-    pointer-events: none;
   }
   /* One fixed height for the hint and the chosen filter with its clear bead: the field above never jumps. */
   .line {

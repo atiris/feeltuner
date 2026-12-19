@@ -28,10 +28,16 @@
   import MistyMenu from './MistyMenu.svelte';
   import BoundaryNow from './BoundaryNow.svelte';
   import FinderSheet from './FinderSheet.svelte';
+  import { BeadTip } from './hover-tip.svelte';
+  import HoverTip from './HoverTip.svelte';
   import { boundaryUi } from './boundary-state.svelte';
 
   const BEADS = TOGGLE_BEADS;
   const GAMES_ICON = GAMES_BEAD.icon;
+  /** Each bead's purpose over it on a longer mouse rest; the row stays warm from bead to bead. */
+  const hint = new BeadTip();
+  $effect(() => () => hint.stop());
+  const tipOn = (key: MessageKey) => (e: PointerEvent) => hint.hover(e, t(key));
   /** The games its menu offers, one bead each; a new game adds a line. */
   const GAMES = [
     { id: 'cards', key: 'games.cards', icon: ICON.cards, route: 'talk' },
@@ -187,6 +193,7 @@
   });
 
   function down(e: PointerEvent): void {
+    hint.unhover();
     if (e.button === 0) currentStage()?.pressAt(x, y);
   }
 
@@ -337,6 +344,9 @@
           pressed={dock.quick === 'games'}
           aria-expanded={dock.quick === 'games'}
           onclick={() => toggleQuick('games')}
+          onpointerenter={tipOn('dock.tip.games')}
+          onpointerleave={() => hint.unhover()}
+          onpointerdown={() => hint.unhover()}
         >
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d={GAMES_ICON} /></svg>
         </GlassBead>
@@ -351,6 +361,9 @@
           pressed={beadOn(b.id)}
           aria-pressed={beadOn(b.id)}
           onclick={() => bead(b.id)}
+          onpointerenter={tipOn(`dock.tip.${b.id}`)}
+          onpointerleave={() => hint.unhover()}
+          onpointerdown={() => hint.unhover()}
         >
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d={b.icon} /></svg>
         </GlassBead>
@@ -370,7 +383,11 @@
     style:height="{hit}px"
     style:transform="translate({x - hit / 2}px, {y - hit / 2}px)"
     onpointerdown={down}
-    onpointerleave={up}
+    onpointerenter={tipOn('dock.tip.new')}
+    onpointerleave={() => {
+      hint.unhover();
+      up();
+    }}
     onpointerup={up}
     onpointercancel={up}
     data-menu-toggle=""
@@ -424,6 +441,8 @@
 {/if}
 
 {#if finder.open && onHome}<FinderSheet above={vh - (dockPoint(vw, vh, radius, safe).y - radius) + 12} />{/if}
+
+<HoverTip {hint} role="dock-tip" />
 
 {#if boundaryUi.open}<BoundaryNow />{/if}
 
