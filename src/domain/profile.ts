@@ -15,12 +15,12 @@ export type ChildWriter = 'child' | 'parent';
 export type ProfileLevel = 'core' | 'full';
 
 /** Parts of the app a profile can switch off; each hides its own UI. */
-export const FEATURES = ['sharing', 'areas', 'sex', 'family', 'sound', 'reminders', 'diary', 'anchors', 'sources', 'boundaries', 'parking', 'environment', 'compass', 'desired', 'partner'] as const;
+export const FEATURES = ['sharing', 'areas', 'sex', 'family', 'sound', 'reminders', 'diary', 'anchors', 'sources', 'boundaries', 'parking', 'environment', 'compass', 'desired', 'partner', 'cycle'] as const;
 export type Feature = (typeof FEATURES)[number];
 /** Features that stay off until a profile switches them on (`Profile.on`); the rest are on until switched off. */
-export const OPT_IN_FEATURES: readonly Feature[] = ['sex', 'parking', 'compass'];
+export const OPT_IN_FEATURES: readonly Feature[] = ['sex', 'parking', 'compass', 'cycle'];
 /** Features kid mode never has, whatever the profile's switches say. */
-export const ADULT_FEATURES: readonly Feature[] = ['diary', 'sex', 'boundaries', 'parking', 'compass', 'desired', 'partner'];
+export const ADULT_FEATURES: readonly Feature[] = ['diary', 'sex', 'boundaries', 'parking', 'compass', 'desired', 'partner', 'cycle'];
 
 /** Whether a profile has a feature on; kid mode never has an adult feature. */
 export const hasFeature = (p: Pick<Profile, 'on' | 'off'> & Partial<Pick<Profile, 'kind' | 'level'>>, feature: Feature): boolean => {

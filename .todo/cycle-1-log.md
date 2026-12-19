@@ -28,8 +28,10 @@ new component appears. DB: alpha, bump the version and recreate stores (AGENTS.m
 ### Step 2 - Engine and record kind
 - [x] `src/domain/cycle.ts` with tests; private kind `cycle` and `src/data/cycle.ts` (one sealed record per date). No DB version bump: `private` store holds kinds as data, no schema change. The composer kind comes with step 3
 ### Step 3 - Screens
-- [ ] Log a day (period, flow, symptoms), month view with phases, the estimate line and the doctor line, the "more detail" card; locales; one e2e of the critical path
-- [ ] Playwright MCP 390x844 then 1440x900; `npm run check`, `npm test`, `npm run e2e`
+- [x] Page `#/cycle` (Misty menu bead "Cycle", feature "Cycle log" opt-in, adult, owner only): month view, day form, estimate, doctor line, "more detail" card; locales en/sk; `e2e/cycle.spec.ts` (mobile and desktop projects). Decision: a page like `#/body`, not a composer kind, and cycle days stay out of the journal timeline
+- [x] `npm run check`, `npm test`, related e2e (cycle, menu, dock, private-records, profiles) green
+- [ ] Playwright MCP look at `#/cycle` 390x844 then 1440x900 (tints, month grid, form), fix what looks off; full `npm run e2e`
+- [ ] Second-model review subagent of the sealed cycle storage and the Fine-tuning gating (AGENTS.md), fix confirmed findings; wire the cycle kind into `.specify/index.md` if needed
 
 ## Finish
 

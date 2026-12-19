@@ -157,11 +157,11 @@ describe('composer record kinds', () => {
   });
 
   it('lists the quick menu in the spec order per audience', () => {
-    expect(menuKinds(false, false, false, true, true, true)).toEqual(['mind', 'body', 'people', 'day', 'diary', 'partner', 'intimate']);
-    expect(menuKinds(false, false, false, false, false, false)).toEqual(['mind', 'body', 'people', 'day']);
-    expect(menuKinds(false, false, true, true, true, true)).toEqual(['mind', 'body', 'people', 'day']);
-    expect(menuKinds(true, false, false, true, true, true)).toEqual(['mind', 'body']);
-    expect(menuKinds(false, true, false, true, true, true)).toEqual(['mind']);
+    expect(menuKinds(false, false, false, true, true, true, true)).toEqual(['mind', 'body', 'people', 'day', 'diary', 'partner', 'intimate', 'cycle']);
+    expect(menuKinds(false, false, false, false, false, false, false)).toEqual(['mind', 'body', 'people', 'day']);
+    expect(menuKinds(false, false, true, true, true, true, true)).toEqual(['mind', 'body', 'people', 'day']);
+    expect(menuKinds(true, false, false, true, true, true, true)).toEqual(['mind', 'body']);
+    expect(menuKinds(false, true, false, true, true, true, true)).toEqual(['mind']);
   });
 
   it('keeps only what a body record was given', () => {

@@ -9,7 +9,7 @@
   import { activeId, isGuest } from './session.svelte';
   import { menuKinds } from '../domain/composer';
   import { featureOn } from './profile-state.svelte';
-  import { DIARY_ICON, KIND_ICON } from './record-kinds';
+  import { CYCLE_ICON, DIARY_ICON, KIND_ICON } from './record-kinds';
   import type { MessageKey } from './i18n.svelte';
   import type { MenuBead } from './MistyMenu.svelte';
   import { getDb } from '../data/db';
@@ -38,11 +38,11 @@
 
   /** Misty's beads: exactly the record kinds the composer offers the profile. */
   const kindBeads = $derived<MenuBead[]>(
-    menuKinds(dock.kids, false, isGuest(), featureOn('sex'), featureOn('partner'), featureOn('diary')).map((kind) => ({
+    menuKinds(dock.kids, false, isGuest(), featureOn('sex'), featureOn('partner'), featureOn('diary'), featureOn('cycle')).map((kind) => ({
       id: kind,
       label: t(`quick.kind.${kind}` as MessageKey),
-      icon: kind === 'diary' ? DIARY_ICON : KIND_ICON[kind],
-      run: () => (kind === 'body' ? openRoute('body') : openComposerOn(kind)),
+      icon: kind === 'diary' ? DIARY_ICON : kind === 'cycle' ? CYCLE_ICON : KIND_ICON[kind],
+      run: () => (kind === 'body' || kind === 'cycle' ? openRoute(kind) : openComposerOn(kind)),
     })),
   );
   const gameBeads = $derived<MenuBead[]>(GAMES.map((g) => ({ id: g.id, label: t(g.key), icon: g.icon, run: () => openRoute(g.route) })));

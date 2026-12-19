@@ -219,7 +219,7 @@ export function placeNeed(r: PhraseRef): void {
 export const openComposer = (): void => open(false);
 
 /** Opens the composer on a record kind (or its diary sheet), as a pill of Misty's quick menu does. */
-export function openComposerOn(kind: MenuKind): void {
+export function openComposerOn(kind: Exclude<MenuKind, 'cycle'>): void {
   open(false, kind === 'diary' || kind === 'mind' ? '' : kind);
   if (kind === 'diary') composer.askDiary = true;
   else composer.kind = kind;

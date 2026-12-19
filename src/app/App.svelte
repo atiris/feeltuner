@@ -52,6 +52,7 @@
     profiles: () => import('./ProfileChooser.svelte'),
     design: () => import('./Design.svelte'),
     body: () => import('./BodyPage.svelte'),
+    cycle: () => import('./CyclePage.svelte'),
   };
 
   /** A view change moves focus to the new view's heading and names the document after it. */
@@ -176,6 +177,7 @@
     new: 'composer.label',
     design: 'design.title',
     body: 'new.title.body',
+    cycle: 'cycle.title',
   };
 </script>
 

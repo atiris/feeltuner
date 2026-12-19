@@ -1,5 +1,7 @@
 import { getDb } from '../data/db';
+import { saveCycleDay } from '../data/cycle';
 import { saveDaySex } from '../data/daysex';
+import type { CycleDay } from '../domain/cycle';
 import { saveIntimate } from '../data/intimate';
 import { savePartner } from '../data/partner';
 import { deletePrivate } from '../data/private-store';
@@ -149,6 +151,12 @@ export async function logPartner(log: {
   await savePartner(await getDb(), activeId(), entry);
   showToast({ message: t('log.partner'), undo: undoPrivate(entry.id) });
   return entry;
+}
+
+/** Saves one cycle day: private, sealed with the profile key, no reward; saving a date again replaces it, so there is no undo. */
+export async function logCycleDay(entry: CycleDay): Promise<void> {
+  await saveCycleDay(await getDb(), activeId(), entry);
+  showToast({ message: t('log.cycle'), undo: null });
 }
 
 /** Saves an intimate record: private, sealed with the profile key, no reward and no drop mood. */

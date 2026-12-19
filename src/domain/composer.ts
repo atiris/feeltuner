@@ -220,16 +220,16 @@ export const offeredKinds = (kid: boolean, sandbox: boolean, guest: boolean, sex
     : RECORD_KINDS.filter((k) => (k === 'partner' ? !guest && partner : k === 'intimate' ? !guest && sex : true));
 
 /** A line of Misty's quick menu: a record kind, or the personal diary. */
-export type MenuKind = RecordKind | 'diary';
+export type MenuKind = RecordKind | 'diary' | 'cycle';
 
 /** The order of the quick menu (`.specify/home-and-records.md`). */
-const MENU_ORDER: readonly MenuKind[] = ['mind', 'body', 'people', 'day', 'diary', 'partner', 'intimate'];
+const MENU_ORDER: readonly MenuKind[] = ['mind', 'body', 'people', 'day', 'diary', 'partner', 'intimate', 'cycle'];
 
-/** What Misty's quick menu lists: the record kinds offered, the diary where it is on, a child only feeling and body. */
-export const menuKinds = (kid: boolean, sandbox: boolean, guest: boolean, sex: boolean, partner: boolean, diary: boolean): readonly MenuKind[] => {
+/** What Misty's quick menu lists: the record kinds offered, the diary and the cycle log where they are on, a child only feeling and body. */
+export const menuKinds = (kid: boolean, sandbox: boolean, guest: boolean, sex: boolean, partner: boolean, diary: boolean, cycle: boolean): readonly MenuKind[] => {
   if (kid) return ['mind', 'body'];
   const offered: readonly MenuKind[] = offeredKinds(kid, sandbox, guest, sex, partner);
-  return MENU_ORDER.filter((k) => (k === 'diary' ? diary && !sandbox && !guest : offered.includes(k)));
+  return MENU_ORDER.filter((k) => (k === 'diary' ? diary && !sandbox && !guest : k === 'cycle' ? cycle && !sandbox && !guest : offered.includes(k)));
 };
 
 /** A body record being written; 0 and null mean "not given". */
