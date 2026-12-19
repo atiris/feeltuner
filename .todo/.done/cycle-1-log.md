@@ -30,9 +30,13 @@ new component appears. DB: alpha, bump the version and recreate stores (AGENTS.m
 ### Step 3 - Screens
 - [x] Page `#/cycle` (Misty menu bead "Cycle", feature "Cycle log" opt-in, adult, owner only): month view, day form, estimate, doctor line, "more detail" card; locales en/sk; `e2e/cycle.spec.ts` (mobile and desktop projects). Decision: a page like `#/body`, not a composer kind, and cycle days stay out of the journal timeline
 - [x] `npm run check`, `npm test`, related e2e (cycle, menu, dock, private-records, profiles) green
-- [ ] Playwright MCP look at `#/cycle` 390x844 then 1440x900 (tints, month grid, form), fix what looks off; full `npm run e2e`
-- [ ] Second-model review subagent of the sealed cycle storage and the Fine-tuning gating (AGENTS.md), fix confirmed findings; wire the cycle kind into `.specify/index.md` if needed
+- [x] Playwright MCP look at `#/cycle` 390x844 then 1440x900: fixed oval day cells on desktop (fixed 44px circles), title-cased headings (first letter only), awkward Slovak doctor line. Full `npm run e2e` run after this (result in the commit)
+- [x] Second-model (Opus) review: no sealing or isolation leak. Fixed: the sealed text now says a backup carries the records, a past predicted start is hidden, spec 2-6 cycles. Left (low) in the backlog: read-error overwrite, future days, midnight rollover
 
 ## Finish
 
 Move to `.done/`, commit.
+
+## Done - 2026-12-19
+
+Shipped: pure cycle engine, sealed `cycle` days, `#/cycle` page (month view, day form, estimate, doctor line, "more detail" card), Fine-tuning opt-in, en/sk, e2e. Checks: npm run check, npm test, full npm run e2e (186 passed). Left out (BACKLOG): low-severity robustness items from the review.

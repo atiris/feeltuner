@@ -4239,7 +4239,7 @@
   "cycle.note": "Poznámka, len pre teba",
   "cycle.save": "Uložiť tento deň",
   "cycle.error": "Nepodarilo sa uložiť. Skús to znova.",
-  "cycle.sealed": "Zapečatené na tomto zariadení ako tvoje ostatné súkromné záznamy. Nikdy ho neopustí a pocity dňa ostávajú v bežnom denníku.",
+  "cycle.sealed": "Zapečatené na tomto zariadení ako tvoje ostatné súkromné záznamy. Opustí ho len v šifrovanej zálohe, ktorú vytvoríš, a pocity dňa ostávajú v bežnom denníku.",
   "cycle.dayNumber": "{n}. deň cyklu",
   "cycle.estimate.next": "Ďalšia menštruácia sa očakáva okolo {date} (odhad).",
   "cycle.estimate.fertile": "Plodné dni okolo {from} až {to} (odhad).",
@@ -4251,7 +4251,7 @@
   "cycle.doctor.long": "V zázname je cyklus dlhší než 45 dní. Lekár vie povedať, či to niečo znamená.",
   "cycle.doctor.gap": "Medzi menštruáciami uplynulo viac než 90 dní. Oplatí sa to prebrať s lekárom.",
   "cycle.doctor.longPeriod": "Menštruácia trvala dlhšie než 7 dní. Oplatí sa to prebrať s lekárom.",
-  "cycle.doctor.try": "Ak sa o dieťa snažíte 12 mesiacov (od 36 rokov 6 mesiacov) bez úspechu, je dôvod ísť k lekárovi, spolu. Rovnako pri novej alebo silnej bolesti či krvácaní medzi menštruáciami.",
+  "cycle.doctor.try": "Ak sa o dieťa snažíte 12 mesiacov (od 36 rokov 6 mesiacov) a nedarí sa, je dôvod ísť k lekárovi, spoločne. Rovnako pri novej alebo silnej bolesti či krvácaní medzi menštruáciami.",
   "cycle.more.title": "Potrebuješ viac detailov?",
   "cycle.more.body": "Toto je jednoduchý záznam. Na podrobné sledovanie si vyber špecializovanú aplikáciu, ktorá nevyžaduje účet, drží dáta v zariadení alebo je open source, dá sa z nej exportovať a nezobrazuje reklamy.",
   "cycle.scope": "Hormonálna antikoncepcia a tehotenstvo tu nie sú zahrnuté."

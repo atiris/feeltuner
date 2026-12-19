@@ -269,10 +269,10 @@ keeps a simple log and leaves detail to specialised apps. Research:
   or no, flow, symptoms, ovulation sign, a note; the feelings poured that day stay
   normal feelings. Sealed with the profile PIN like `intimate`, never in stats.
 - **Estimate.** A period day after a gap of 3 or more days without one starts a cycle.
-  From the last 3 to 6 cycle lengths: the average, the predicted next start, and a fertile
+  From the last 2 to 6 cycle lengths: the average, the predicted next start, and a fertile
   window of 6 days ending on the estimated ovulation day (average length minus 14); the
   window widens by the spread when cycles vary by more than 3 days. With fewer than 2
-  complete cycles no prediction is shown, only what to log. Every prediction line says
+  complete cycles, or once the predicted start is already past, no prediction is shown, only what to log. Every prediction line says
   "estimate"; one plain line says it is not contraception and not a medical device.
 - **Month view.** A calendar month with period days, the predicted period and the fertile
   days in three calm tints, today marked, a tap on a day logs it. Neutral words: "period",

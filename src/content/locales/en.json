@@ -4239,7 +4239,7 @@
   "cycle.note": "A note, only for you",
   "cycle.save": "Save this day",
   "cycle.error": "It was not saved. Try again.",
-  "cycle.sealed": "Sealed on this device like your other private records. It never leaves it, and your feelings of the day stay in the normal journal.",
+  "cycle.sealed": "Sealed on this device like your other private records. It leaves it only in an encrypted backup you make yourself, and your feelings of the day stay in the normal journal.",
   "cycle.dayNumber": "day {n} of the cycle",
   "cycle.estimate.next": "Next period expected around {date} (estimate).",
   "cycle.estimate.fertile": "Fertile days around {from} to {to} (estimate).",
@@ -4251,7 +4251,7 @@
   "cycle.doctor.long": "A cycle over 45 days is in your log. A doctor can tell whether it matters.",
   "cycle.doctor.gap": "More than 90 days passed between periods. Worth a word with a doctor.",
   "cycle.doctor.longPeriod": "A period lasted more than 7 days. Worth a word with a doctor.",
-  "cycle.doctor.try": "Trying for a baby for 12 months (6 months from age 36) without success is a reason to see a doctor, together. New or strong pain, or bleeding between periods, too.",
+  "cycle.doctor.try": "Trying for a baby for 12 months (6 months from age 36) without success is a reason to see a doctor together. New or strong pain, or bleeding between periods, too.",
   "cycle.more.title": "Need more detail?",
   "cycle.more.body": "This is a simple log. For detailed tracking choose a specialised app that needs no account, keeps data on your device or is open source, lets you export it and shows no ads.",
   "cycle.scope": "Hormonal contraception and pregnancy are not covered here."

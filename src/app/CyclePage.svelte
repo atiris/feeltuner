@@ -47,7 +47,11 @@
   let loaded = $state(false);
 
   const runs = $derived(periodRuns(logged));
-  const estimate = $derived(estimateCycle(logged));
+  // A prediction already in the past (logging stopped) is not shown.
+  const estimate = $derived.by(() => {
+    const est = estimateCycle(logged);
+    return est && est.nextStart >= today ? est : null;
+  });
   const periodDays = $derived(new Set(logged.filter((d) => d.period).map((d) => d.day)));
   const reasons = $derived(doctorReasons(logged, today));
   const allowed = $derived(featureOn('cycle') && !isGuest());
@@ -210,7 +214,9 @@
     margin: 0;
     font-size: var(--fs-row);
     font-weight: 600;
-    text-transform: capitalize;
+  }
+  h2::first-letter {
+    text-transform: uppercase;
   }
   .line {
     margin: 0;
@@ -237,7 +243,9 @@
     color: var(--text-dim);
   }
   .cell {
-    min-height: 44px;
+    inline-size: 44px;
+    block-size: 44px;
+    justify-self: center;
     padding: 0;
     font: inherit;
     color: var(--text);
