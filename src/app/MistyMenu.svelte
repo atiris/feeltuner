@@ -13,11 +13,12 @@
   import { backOut } from 'svelte/easing';
   import { REDUCED_MOTION } from '../gfx/tiers';
   import { dock } from './dock-state.svelte';
+  import { dropSize } from './drop-grid';
 
   /**
    * The bead menu over Misty's row (`.specify/home-and-records.md`): round glass beads the
-   * size of home's feelings, in centred rows of four right above the row, budding out of
-   * it. Misty's record kinds and the games bead's games both use it. It never scrolls.
+   * size of home's feelings, in the drop grid right above the row, budding out of it.
+   * Misty's record kinds and the games bead's games both use it. It never scrolls.
    */
   interface Props {
     beads: readonly MenuBead[];
@@ -30,19 +31,18 @@
   }
   let { beads, label, above, testid, onclose }: Props = $props();
 
-  const PER_ROW = 4;
   let list: HTMLElement | undefined = $state();
   let height = $state(0);
   let viewport = $state(innerWidth);
-  /** The size of home's basic feelings (`FeelingDrill`). */
-  const size = $derived(viewport < 380 ? 68 : 76);
+  const size = $derived(dropSize(viewport));
 
-  // Home makes room above the menu: it reads where the menu starts (the dock clears it on close).
+  // Home ends its area above the menu: it reads where the menu starts.
   $effect(() => {
     void height;
     void above;
-    dock.menuTop = list?.getBoundingClientRect().top ?? null;
+    dock.belowTop = list?.getBoundingClientRect().top ?? null;
   });
+  $effect(() => () => (dock.belowTop = null));
 
   function choose(bead: MenuBead): void {
     onclose(false);
@@ -52,7 +52,8 @@
   function keys(e: KeyboardEvent): void {
     const all = [...(list?.querySelectorAll<HTMLElement>('button') ?? [])];
     const at = all.indexOf(document.activeElement as HTMLElement);
-    const step = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: PER_ROW, ArrowUp: -PER_ROW }[e.key];
+    const cols = Number(getComputedStyle(list!).getPropertyValue('--cols'));
+    const step = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: cols, ArrowUp: -cols }[e.key];
     if (e.key === 'Escape') {
       e.stopPropagation();
       onclose(true);
@@ -91,7 +92,7 @@
 <svelte:window bind:innerWidth={viewport} />
 
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-<ul class="menu" data-testid={testid} aria-label={label} style:bottom="{above}px" bind:this={list} bind:clientHeight={height} onkeydown={keys}>
+<ul class="menu drop-grid" data-testid={testid} aria-label={label} style:bottom="{above}px" bind:this={list} bind:clientHeight={height} onkeydown={keys}>
   {#each beads as bead, i (bead.id)}
     <li in:bud={{ i }}>
       <button type="button" class="pick" data-kind={bead.id} onclick={() => choose(bead)}>
@@ -105,28 +106,17 @@
 </ul>
 
 <style>
-  /* Centred rows of four like home's feelings, in the page column; a short last row stays centred. */
+  /* The drop grid at home's width, fixed over Misty's row; the padding stays outside that width. */
   .menu {
     position: fixed;
     z-index: 5;
     left: 0;
     right: 0;
-    width: 100%;
-    max-width: calc(var(--page-w) + 2 * var(--space));
+    width: auto;
+    box-sizing: content-box;
     margin: 0 auto;
     padding: 0 calc(var(--space) + var(--safe-right)) 0 calc(var(--space) + var(--safe-left));
-    box-sizing: border-box;
-    list-style: none;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    row-gap: 0.6rem;
-    column-gap: 8px;
     pointer-events: none;
-  }
-  .menu li {
-    flex: 0 0 calc((100% - 3 * 8px) / 4);
-    min-width: 0;
   }
   .pick {
     width: 100%;

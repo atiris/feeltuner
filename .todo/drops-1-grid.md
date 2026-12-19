@@ -27,12 +27,32 @@ the games list (find from the dock's `cards` bead route `talk`), `ConceptCard.sv
 - `home-and-records.md`: a dated line pointing to the Drop grid rule.
 
 ### Step 1 - Grid and card [opus]
-- [ ] Shared grid on home, finder, games; move-up instead of shrink
-- [ ] Long press concept card; `#/design` sections; locales if new labels
-- [ ] e2e: at 390x844 home shows 3 per row, the finder results the same drop size;
+- [x] Shared grid on home, finder, games; move-up instead of shrink
+- [x] Long press concept card; `#/design` sections; locales if new labels
+- [x] e2e: at 390x844 home shows 3 per row, the finder results the same drop size;
   a long press opens the card
-- [ ] Playwright MCP 390x844 then 1440x900 (home, finder open, games, kids mode)
-- [ ] `npm run check`, related vitest, `git diff --check`
+- [x] Playwright MCP 390x844 then 1440x900 (home, finder open, games, kids mode)
+- [x] `npm run check`, related vitest, `git diff --check`
+
+Progress (2026-12-19):
+- `.drop-grid` class in `theme.css` (flex, `--cols` 3/4, short last row centred, max
+  34rem) + `dropSize()` in `drop-grid.ts`; used by home's drill (its children now the home
+  size too, design-rules Sizes line updated), `FinderDrops`, `MistyMenu` (kinds and games).
+  The `panel` drill keeps its 4-a-row narrow column. `FeelingGroup` unchanged (48 px
+  narrow column per the Sizes rule); its drops get the long press via `data-concept`.
+- One "open below" top: `dock.menuTop` became `dock.belowTop`, set by `MistyMenu` and
+  `FinderSheet` (its real top), each clearing it on destroy. Home bounds `.stack` to end
+  16 px above it, content at the area's top, scrolls with its own `ScrollThumb` and a
+  1.5rem fade at the edge; a WAAPI glide replaces the old shrink/fade-away. The finder's
+  veil and the 18rem padding are gone (drops no longer run under the sheet).
+- Long press: `installLongPress` in `press.ts` (500 ms, 10 px slop, swallows the click,
+  blocks the touch context menu), installed once in `Dock` for every `[data-concept]`;
+  finder drops got `data-concept`. The card was only reachable by `?` before.
+- `#/design` "Drop grid" section: 8 basic drops in a 390 px frame (`--cols: 3`), long
+  press works there, plus a button that opens the card. Kids mode not driven in the
+  browser: it is the same `FeelingDrill` path with `FaceDrop` at the same size.
+- e2e `drop-grid.spec.ts` compares per-feeling drop and cell sizes (DropDot jitters the
+  size by feeling, so no fixed 76).
 
 ## Finish
 

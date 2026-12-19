@@ -220,9 +220,9 @@ of the component follows. Why: the manual only helps when no page is an exceptio
 - States: rest breathes (family animation, ds-09); hover = soap-bubble rim only;
   picked = a white ring 2 px around it, never a size change; disabled does not exist
   (a feeling that cannot be picked is not shown).
-- Sizes: 76 px for the basic feelings on home (4 + 4 cluster, 68 px at 360 px) and for
-  the marked drop of a drill-down; 56 px for every other drop that is picked by a tap
-  (drill-down children, composer choices, search and filter results); 48 px in narrow
+- Sizes: 76 px (68 px under 380 px) for every drop in a drop grid: home's feelings and
+  drill-down levels, the finder's results; 56 px for the other drops picked by a tap
+  (the marked drop and composer choices in a panel); 48 px in narrow
   columns (the body panel's feelings, the group above the body figure); 40 px only
   where a feeling is shown, not picked (lists, journal, catalogue).
 - Tap target (owner, 2026-12-18: "tlačidlá / krúžky emócií ktoré sa klikajú by mali

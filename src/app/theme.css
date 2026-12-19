@@ -311,6 +311,39 @@ a.inline {
   backdrop-filter: blur(10px);
 }
 
+/*
+ * Drop grid (design-rules.md): every grid of drops - home, the finder, Misty's and the
+ * games' menus. 3 a row up to 480 px, 4 wider, a short last row centred; the drops keep
+ * the home size (`dropSize`), the grid never shrinks them. A sample sets --cols itself.
+ */
+.drop-grid {
+  --cols: 3;
+  list-style: none;
+  margin: 0 auto;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  row-gap: 0.6rem;
+  column-gap: 8px;
+  width: 100%;
+  max-width: 34rem;
+}
+.drop-grid > * {
+  flex: 0 0 calc((100% - (var(--cols) - 1) * 8px) / var(--cols));
+  min-width: 0;
+}
+@media (min-width: 481px) {
+  .drop-grid {
+    --cols: 4;
+  }
+}
+/* A feeling drop is held for its card: no text selection or callout on the press. */
+[data-concept] {
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
 /* The fold: a card that opens; its summary is the title row with a turning chevron. */
 .glass-card.fold[open] {
   padding-bottom: 1rem;

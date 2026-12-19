@@ -8,13 +8,10 @@ test('home drills down to a fine feeling, a second tap pours it and undo removes
   // The first log of a day earns a short reward moment; a tap ends it.
   await page.addLocatorHandler(page.getByTestId('reward-moment'), (moment) => moment.click());
 
-  // Home shows the eight basic drops in two rows of four, no menu needed.
+  // Home shows the eight basic drops in the drop grid, no menu needed (drop-grid.spec.ts checks the rows).
   await page.goto('/#/');
   const drops = page.getByTestId('home-drops');
   await expect(drops.locator('button[data-concept]')).toHaveCount(8);
-  const tops = await drops.locator('li').evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)));
-  expect(new Set(tops.slice(0, 4)).size + new Set(tops.slice(4)).size).toBe(2);
-  expect(tops[4]).toBeGreaterThan(tops[0]!);
 
   // A tap marks Sadness and unfolds its children; one more level, then back by the crumb and the browser.
   const marked = drops.locator('button[data-marked]');
@@ -32,7 +29,7 @@ test('home drills down to a fine feeling, a second tap pours it and undo removes
     els.map((el) => {
       const hit = el.getBoundingClientRect();
       const dot = el.querySelector('.dot')!.getBoundingClientRect();
-      return Math.min(hit.width, hit.height) >= 48 && dot.width >= 52 && dot.width <= 60;
+      return Math.min(hit.width, hit.height) >= 48 && dot.width >= 64 && dot.width <= 80;
     }),
   );
   expect(boxes.every(Boolean)).toBe(true);

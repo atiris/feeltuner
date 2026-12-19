@@ -33,14 +33,14 @@ export const dock = $state<{
   open: boolean;
   /** The bead menu built up above Misty's row: his record kinds, or the games of the games bead. */
   quick: 'kinds' | 'games' | null;
-  /** The top edge of the open bead menu in viewport px; home makes room above it. */
-  menuTop: number | null;
+  /** The top edge of what is open over Misty's row (the bead menu, the finder sheet) in viewport px; home ends its area above it. */
+  belowTop: number | null;
   /** Kid mode of the active profile: the drop gets a face. */
   kids: boolean;
   mood: Mood | null;
   /** The drop was opened in this browser session; until then it pulses gently. */
   opened: boolean;
-}>({ open: false, quick: null, menuTop: null, kids: false, mood: null, opened: openedBefore() });
+}>({ open: false, quick: null, belowTop: null, kids: false, mood: null, opened: openedBefore() });
 
 export function markOpened(): void {
   if (dock.opened) return;

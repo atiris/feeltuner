@@ -3,6 +3,7 @@
   import { FILTER_GROUPS, inGroupOrder, toggleFilter, type FilterId } from '../domain/filter';
   import { PHRASE_MAX } from '../domain/phrase-match';
   import { finder } from './composer-state.svelte';
+  import { dock } from './dock-state.svelte';
   import { t, type MessageKey } from './i18n.svelte';
   import { finderWords } from './phrase-search.svelte';
   import { FILTER_ICONS } from './filter-icons';
@@ -26,6 +27,17 @@
   let keyboard = $state(0);
   let field: HTMLInputElement | undefined = $state();
   let toggles: HTMLElement | undefined = $state();
+  let sheet: HTMLElement | undefined = $state();
+  let height = $state(0);
+
+  // Home ends its area above the sheet: it reads the sheet's real top.
+  $effect(() => {
+    void height;
+    void keyboard;
+    void above;
+    dock.belowTop = sheet?.getBoundingClientRect().top ?? null;
+  });
+  $effect(() => () => (dock.belowTop = null));
 
   function trackKeyboard(): void {
     const vv = window.visualViewport;
@@ -115,9 +127,10 @@
 </script>
 
 <div class="dock-room" style:bottom="{Math.max(above, keyboard + 8)}px">
-<div class="veil" aria-hidden="true"></div>
 <div
   class="sheet"
+  bind:this={sheet}
+  bind:clientHeight={height}
   data-finder
   style:max-height="min(46dvh, calc(100dvh - {Math.max(above, keyboard + 8)}px - var(--header-h) - var(--safe-top)))"
   role="group"
@@ -172,17 +185,6 @@
     left: 0;
     right: 0;
     pointer-events: none;
-  }
-  /* The drops scrolling down dissolve into the sheet: the frame band recipe, faded in over 4rem above it. */
-  .veil {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: -4rem;
-    bottom: 0;
-    background: var(--bar);
-    backdrop-filter: blur(18px) saturate(1.15);
-    mask-image: linear-gradient(to bottom, transparent, #000 4rem);
   }
   .sheet {
     position: relative;

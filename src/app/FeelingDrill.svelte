@@ -9,13 +9,14 @@
   import { REDUCED_MOTION } from '../gfx/tiers';
   import { conceptLabel } from './concept-label';
   import DropDot from './DropDot.svelte';
+  import { dropSize } from './drop-grid';
   import FaceDrop from './FaceDrop.svelte';
   import { t } from './i18n.svelte';
 
   /**
    * The drill-down picker (`.specify/home-and-records.md`, Drill-down): a tap marks a
    * feeling and unfolds its children, a second tap on the marked feeling pours it. The
-   * one picker for every place a feeling is picked; `home` is the 76 px home cluster,
+   * one picker for every place a feeling is picked; `home` is the drop grid of home,
    * `panel` the narrower sheet and column size.
    */
   interface Props {
@@ -35,9 +36,9 @@
   let { aud, size = 'home', onpour, path = $bindable([]), markedEl = $bindable(null), locked = false, history: withHistory = false }: Props = $props();
 
   let viewport = $state(innerWidth);
-  /** The basic feelings and the marked drop; children are smaller. */
-  const big = $derived(size === 'panel' ? 56 : viewport < 380 ? 68 : 76);
-  const small = $derived(size === 'panel' ? 48 : 56);
+  /** Home's drops all have the one drop-grid size; in a panel the children are smaller. */
+  const big = $derived(size === 'panel' ? 56 : dropSize(viewport));
+  const small = $derived(size === 'panel' ? 48 : big);
 
   /** Kid mode of the active profile: its vocabulary grows (`growth.ts`). */
   const growing = $derived(aud === 'kid' && isKidMode(session.profile));
@@ -187,7 +188,7 @@
     </div>
   {/if}
   {#if drops.length}
-    <ul class="row" class:basic={marked === null}>
+    <ul class={size === 'home' ? 'drop-grid' : 'row'} class:basic={marked === null}>
       {#each drops as id, i (id)}
         <li in:bud={{ i }}>
           <button type="button" class="pick" data-concept={id} disabled={locked} onclick={(e) => void press(id, e)}>
@@ -237,7 +238,7 @@
     color: var(--text-dim);
     text-align: center;
   }
-  /* Four in a row, centred; neighbouring hit areas at least 8 px apart. */
+  /* A panel's narrow column: four in a row, centred; neighbouring hit areas at least 8 px apart. Home uses the drop grid. */
   .row {
     list-style: none;
     margin: 0;
@@ -253,8 +254,8 @@
     flex: 0 0 calc((100% - 3 * 8px) / 4);
     min-width: 0;
   }
-  /* The basic feelings: the 4 + 4 cluster with room between the rows. */
-  .home .row.basic {
+  /* The basic feelings: room between the rows. */
+  .home .basic {
     row-gap: clamp(1rem, 3vh, 2.2rem);
   }
   .pick {
@@ -297,7 +298,7 @@
   .home :is(.basic, .head) .name {
     font-size: 14px;
   }
-  .locked .row {
+  .locked :is(.row, .drop-grid) {
     opacity: 0.55;
   }
 </style>

@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { onMount, untrack } from 'svelte';
+  import { onMount, tick, untrack } from 'svelte';
+  import { REDUCED_MOTION } from '../gfx/tiers';
   import { getDb, listCompass } from '../data/db';
   import { compassDue, valuesMissing } from '../domain/compass';
   import { listEntries } from '../data/entries';
@@ -12,6 +13,7 @@
   import { conceptLabel } from './concept-label';
   import { t } from './i18n.svelte';
   import PeopleNews from './PeopleNews.svelte';
+  import ScrollThumb from './ScrollThumb.svelte';
   import KidLog from './KidLog.svelte';
   import WhatNow from './WhatNow.svelte';
   import { listParked } from '../data/parking';
@@ -97,29 +99,39 @@
   }
 
   /**
-   * Room for the bead menu over Misty's row: the home content moves up and shrinks so
-   * the menu sits under it, or fades out when the screen has no room for both.
+   * Room for what opens over Misty's row (the bead menu, the finder sheet; design-rules.md,
+   * Drop grid): home's area ends above it, the content moves up to the area's top and
+   * scrolls there when it is taller; it never shrinks.
    */
-  const SHRINK = 0.7;
   const GAP = 16;
   let stack: HTMLElement | undefined = $state();
   let shift: HTMLElement | undefined = $state();
-  let room = $state<{ lift: number; scale: number } | 'away' | null>(null);
+  /** The area's height while something is open below, CSS px. */
+  let bound = $state<number | null>(null);
 
   $effect(() => {
-    const menuTop = dock.menuTop;
+    const below = dock.belowTop;
     untrack(() => {
-      if (menuTop === null || !stack || !shift) return void (room = null);
-      // Measure the content as laid out, without the room already made.
-      const now = room && room !== 'away' ? room : { lift: 0, scale: 1 };
-      const r = shift.getBoundingClientRect();
-      const top = r.top - now.lift;
-      const height = r.height / now.scale;
-      const floor = stack.getBoundingClientRect().top;
-      const highest = menuTop - GAP - SHRINK * height;
-      room = highest < floor ? 'away' : { lift: Math.min(0, highest - top), scale: SHRINK };
+      if (!stack || !shift) return;
+      const before = shift.getBoundingClientRect().top;
+      if (below === null) bound = null;
+      else {
+        if (bound === null) scrollTo({ top: 0, behavior: 'instant' });
+        bound = Math.max(0, below - GAP - stack.getBoundingClientRect().top);
+      }
+      void tick().then(() => glide(before));
     });
   });
+
+  /** The content travels from where it was to its new place instead of jumping. */
+  function glide(from: number): void {
+    const by = from - (shift?.getBoundingClientRect().top ?? from);
+    if (!shift || Math.abs(by) < 1 || matchMedia(REDUCED_MOTION).matches) return;
+    shift.animate([{ transform: `translateY(${by}px)` }, { transform: 'none' }], {
+      duration: 360,
+      easing: getComputedStyle(shift).getPropertyValue('--ease-spring'),
+    });
+  }
 
   const checkSoft = (): void => {
     void checkParked();
@@ -138,14 +150,8 @@
 </script>
 
 {#if today.length}<p class="sr-only">{t('home.today')} {today.join(', ')}</p>{/if}
-<div class="stack" bind:this={stack}>
-<div
-  class="shift"
-  class:away={room === 'away'}
-  inert={room === 'away'}
-  bind:this={shift}
-  style:transform={room && room !== 'away' ? `translateY(${room.lift}px) scale(${room.scale})` : undefined}
->
+<div class="stack" class:bound={bound !== null} style:height={bound === null ? undefined : `${bound}px`} data-own-thumb={bound !== null || undefined} bind:this={stack}>
+<div class="shift" bind:this={shift}>
 {#if !isGuest() && roster.profiles.length > 1}
   <div class="who-row" data-testid="home-who">
     <button type="button" class="chip" data-testid="home-who-me" onclick={() => (switcher.open = true)}>
@@ -180,13 +186,14 @@
   <a class="btn near" data-testid="compass-bead" href={routeHref('compass')}>{t('compass.bead')}</a>
 {/if}
 <PeopleNews />
-{#if finder.open}<div class="finder-room"><FinderDrops /></div>{/if}
+{#if finder.open}<FinderDrops />{/if}
 <div class="basic-room" hidden={finder.open}><HomeDrops onchange={() => load()} /></div>
 {#if session.profile.desired && !isGuest() && featureOn('desired') && !finder.open}
   <p class="hint" data-testid="home-desired">{t(`desired.toward.${session.profile.desired}`)}</p>
 {/if}
 </div>
 </div>
+{#if bound !== null && stack}<ScrollThumb target={stack} />{/if}
 {#if logFor}<KidLog child={logFor} onclose={() => ((logFor = null), load())} />{/if}
 {#if readFor}<WhatNow concepts={[readFor]} aboutChild onclose={() => (readFor = null)} />{/if}
 
@@ -200,32 +207,24 @@
     justify-content: center;
     width: 100%;
   }
-  /* The stack's content as one piece, which makes room for the bead menu over Misty's row. */
+  /* Something open over Misty's row: the area ends above it, the content at its top, the rest scrolls and fades out at the edge. */
+  .stack.bound {
+    flex: none;
+    justify-content: flex-start;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 1.5rem), transparent);
+  }
+  /* The stack's content as one piece, which travels to the top of the area. */
   .shift {
+    flex: none;
     display: flex;
     flex-direction: column;
     align-items: center;
     width: 100%;
-    transform-origin: 50% 0;
-    transition:
-      transform 360ms var(--ease-spring),
-      opacity var(--dur-base) var(--ease-out);
-  }
-  .shift.away {
-    opacity: 0;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .shift {
-      transition: opacity var(--dur-base) var(--ease-out);
-    }
   }
   .basic-room {
     width: 100%;
-  }
-  /* Room under the drops for the sheet docked above the beads and the veil fading into it. */
-  .finder-room {
-    width: 100%;
-    padding-bottom: 18rem;
   }
   .hint {
     margin: var(--s-3) 0 0;

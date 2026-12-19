@@ -18,7 +18,7 @@ corner on desktop and drifted away from the owner's original idea; logging was o
   "drag me to a corner" step).
 - Home is for **logging a feeling at once** (owner, 2026-12-16): the question "Ako sa
   cítiš?" is home's place in the page header (Page frame below); the page starts with
-  the eight basic feeling drops (`emotion-model.md`, Levels) in a 4 + 4 cluster, 76 px
+  the eight basic feeling drops (`emotion-model.md`, Levels) in the drop grid, 76 px
   with 14 px labels (down to 68 px at 360 px), centred horizontally on every width;
   the desired direction is a small line under them; the drill-down and the group
   (below) decide what a tap does. Home has no body button: the body page (Body page
@@ -26,6 +26,9 @@ corner on desktop and drifted away from the owner's original idea; logging was o
   prejavy ako samostatné tlačidlo som nechcel ... (len z menu)"). Why: the feelings are
   home's point. There is no "Iný pocit alebo záznam" entry: Misty's quick menu opens the
   other records (owner, 2026-12-17; The quick menu below).
+- Drop grid (owner, 2026-12-19): home's feelings, the finder's results, the drill-down's
+  levels and the bead menus over Misty share one layout and size, 3 a row up to 480 px,
+  4 wider; a long press on a feeling opens its card (`design-rules.md`, Drop grid).
 - **Drill-down** (owner, 2026-12-18: "klik na emóciu ju nepridá hneď ale zobrazí jej
   "nástupcov" a tak ďalej až do úrovne jemných emócií"). A tap on a feeling marks it:
   it moves to the top of the cluster (76 px, white ring), its path shows above it as

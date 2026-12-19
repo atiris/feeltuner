@@ -6,6 +6,10 @@
   import ChipGroup from './ChipGroup.svelte';
   import GlassBead from './GlassBead.svelte';
   import DropDot from './DropDot.svelte';
+  import ConceptCard from './ConceptCard.svelte';
+  import { conceptLabel } from './concept-label';
+  import { dropSize } from './drop-grid';
+  import { basicIds } from '../domain/model';
   import FeelingDrill from './FeelingDrill.svelte';
   import FaceDrop from './FaceDrop.svelte';
   import Scale from './Scale.svelte';
@@ -23,7 +27,7 @@
    * from the real components and the theme's classes, so it cannot drift from the app.
    * Hover and focus are live: point at a piece or move to it with Tab.
    */
-  const SECTIONS = ['glass', 'bead', 'drop', 'button', 'chip', 'tabs', 'choice', 'scale', 'input', 'toggle', 'card', 'sheet', 'bodyspot', 'frame', 'toast'] as const;
+  const SECTIONS = ['glass', 'bead', 'drop', 'grid', 'button', 'chip', 'tabs', 'choice', 'scale', 'input', 'toggle', 'card', 'sheet', 'bodyspot', 'frame', 'toast'] as const;
   const title = (s: (typeof SECTIONS)[number]): string => t(`design.${s}` as MessageKey);
 
   let tab = $state(0);
@@ -34,6 +38,7 @@
   let tone = $state<FilterId[]>(['pleasant']);
   let hours = $state(7.5);
   let sheetOpen = $state(false);
+  let cardOpen = $state(false);
   let spotOpen = $state(false);
   let spotMark = $state(newMark('chest'));
   const sample: ChoiceOption[] = Array.from({ length: 16 }, (_, i) => ({
@@ -107,6 +112,23 @@
       <p class="note">{t('design.drop.drill')}</p>
     </div>
     <p class="note">{t('design.rim')}</p>
+  </section>
+
+  <section id="design-grid" class="glass-card" aria-labelledby="h-grid">
+    <h3 id="h-grid">{title('grid')}</h3>
+    <p class="note">{t('design.grid.note')}</p>
+    <div class="phone" data-testid="design-grid">
+      <ul class="drop-grid" style:--cols="3">
+        {#each basicIds('adult') as id (id)}
+          <li class="cell" data-concept={id}>
+            <DropDot concepts={[id]} size={dropSize(390)} rim />
+            <span>{conceptLabel(id)}</span>
+          </li>
+        {/each}
+      </ul>
+    </div>
+    <button type="button" class="btn" data-testid="design-card-open" onclick={() => (cardOpen = true)}>{t('design.grid.card')}</button>
+    {#if cardOpen}<ConceptCard id="joy" onchoose={null} onclose={() => (cardOpen = false)} />{/if}
   </section>
 
   <section id="design-button" class="glass-card" aria-labelledby="h-button">
@@ -234,6 +256,25 @@
     gap: var(--s-4);
     margin: 0;
     padding: var(--s-4) var(--s-4) calc(var(--dock-top) + var(--s-5) + var(--safe-bottom));
+  }
+  /* The grid as on a 390 px phone: its page column inside the frame. */
+  .phone {
+    box-sizing: border-box;
+    width: 390px;
+    max-width: 100%;
+    margin-block: var(--s-3);
+    padding: 1rem var(--space);
+    border: 1px solid var(--card-line);
+    border-radius: 2rem;
+  }
+  .cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.3rem 0;
+    font-size: 14px;
+    text-align: center;
   }
   .drill-demo {
     display: grid;

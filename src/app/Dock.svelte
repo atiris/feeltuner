@@ -20,6 +20,7 @@
   import { composer, composerGeometry, composing, finder, openComposerOn, toggleFinder } from './composer-state.svelte';
   import { chooserOf, conceptOfFocus } from './concept-hint.svelte';
   import ConceptCard from './ConceptCard.svelte';
+  import { installLongPress } from './press';
   import GlassBead from './GlassBead.svelte';
   import MenuDrawer from './MenuDrawer.svelte';
   import MistyMenu from './MistyMenu.svelte';
@@ -179,11 +180,6 @@
     dock.quick = dock.quick === which ? null : which;
   }
 
-  // A closed or covered bead menu leaves home its room back.
-  $effect(() => {
-    if (!dock.quick || composer.open) dock.menuTop = null;
-  });
-
   /** Closing gives the focus back to the toggle that opened the menu. */
   function closeQuick(refocus: boolean): void {
     const which = dock.quick;
@@ -228,6 +224,11 @@
     choose?.();
   }
 
+  /** A long press on a feeling drop opens its card, like `?` on a focused one. */
+  function hold(el: HTMLElement): void {
+    if (!card && el.dataset.concept) card = { id: el.dataset.concept, choose: chooserOf({ id: el.dataset.concept, el }) };
+  }
+
   function windowKeys(e: KeyboardEvent): void {
     if (e.key === '?' && !card && !(e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement)) {
       const target = conceptOfFocus(document.activeElement);
@@ -265,6 +266,7 @@
     sizeWatch.observe(probe!);
     addEventListener('pointermove', track);
     addEventListener('keydown', windowKeys);
+    const stopHold = installLongPress('[data-concept]', hold);
     document.documentElement.addEventListener('pointerleave', leave);
 
     let blinkTimer = 0;
@@ -286,6 +288,7 @@
       sizeWatch.disconnect();
       removeEventListener('pointermove', track);
       removeEventListener('keydown', windowKeys);
+      stopHold();
       document.documentElement.removeEventListener('pointerleave', leave);
       clearTimeout(blinkTimer);
       cancelAnimationFrame(raf);

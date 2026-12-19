@@ -7,6 +7,7 @@
   import { conceptLabel } from './concept-label';
   import { dock } from './dock-state.svelte';
   import DropDot from './DropDot.svelte';
+  import { dropSize } from './drop-grid';
   import { finderIds } from './finder-ids';
   import { t, type MessageKey } from './i18n.svelte';
   import { finderWords } from './phrase-search.svelte';
@@ -14,10 +15,11 @@
   /**
    * What the finder docked below acts on, right on home: without words or toggles the twelve
    * everyday feelings, with toggles the feelings that fit them (the general ones on top, the
-   * finer under them, fading behind the sheet), with words the feelings and needs found among those. A tap marks
-   * the feeling on the home drill, a second tap pours it.
+   * finer under them), with words the feelings and needs found among those, in home's drop
+   * grid. A tap marks the feeling on the home drill, a second tap pours it.
    */
-  const SIZE = 64;
+  let viewport = $state(innerWidth);
+  const size = $derived(dropSize(viewport));
   const audience = $derived(dock.kids ? 'kid' : 'adult');
   const typed = $derived(finderWords.phrase.trim() !== '');
 
@@ -41,16 +43,18 @@
   }
 </script>
 
+<svelte:window bind:innerWidth={viewport} />
+
 <div class="found" data-testid="finder-found" aria-live="polite">
   {#if !feelings.length && !needs.length}
     <p class="hint">{t('composer.search.phrase.none')}</p>
   {/if}
   {#if feelings.length}
-    <ul class="grid" aria-label={t('composer.search.phrase.feelings')}>
+    <ul class="drop-grid" aria-label={t('composer.search.phrase.feelings')}>
       {#each feelings as id (id)}
         <li>
-          <button type="button" data-finder-drop={id} onclick={() => pick(id)}>
-            <DropDot concepts={[id]} size={SIZE} rim />
+          <button type="button" data-finder-drop={id} data-concept={id} onclick={() => pick(id)}>
+            <DropDot concepts={[id]} {size} rim />
             <span class="name">{conceptLabel(id)}</span>
             {#if typed || finder.filter.length}<span class="family">{familyOf(id)}</span>{/if}
           </button>
@@ -68,26 +72,13 @@
 </div>
 
 <style>
-  .grid {
-    list-style: none;
-    margin: 1rem 0 0;
-    padding: 0;
-    display: grid;
-    /* Four drops a row where there is room, three on a narrow phone. */
-    grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
-    gap: 0.4rem 0.2rem;
-    width: 100%;
-    max-width: 30rem;
-    margin-inline: auto;
-  }
   button[data-finder-drop]:not(.chip) {
     width: 100%;
-    min-height: 5.6rem;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: flex-start;
-    gap: 0.25rem;
+    gap: 0.35rem;
     padding: 0.3rem 0;
     font: inherit;
     color: var(--text);
@@ -97,7 +88,9 @@
     cursor: pointer;
   }
   .name {
-    font-size: var(--fs-meta);
+    font-size: 14px;
+    letter-spacing: -0.015em;
+    overflow-wrap: break-word;
     line-height: 1.2;
     text-align: center;
     hyphens: auto;
@@ -109,9 +102,9 @@
     color: var(--text-dim);
   }
   .found {
-    margin-top: 1rem;
+    margin-top: 1.4rem;
     width: 100%;
-    max-width: 30rem;
+    max-width: 34rem;
     margin-inline: auto;
   }
   .hint {
