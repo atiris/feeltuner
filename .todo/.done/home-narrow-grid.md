@@ -24,3 +24,7 @@ too dense at 390 px. Affected: the home drops (`src/app/HomeDrops.svelte` ->
 ## Finish
 
 `npm test`, the affected e2e; move to `.done/`, commit.
+
+## Dropped - 2026-12-19
+
+Replaced by `drops-1-grid.md`: one drop grid for home, finder, games and every list (owner).

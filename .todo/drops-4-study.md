@@ -1,0 +1,32 @@
+Depends on: drops-3-option-drops.md
+
+# Drops 4 - help becomes the Study
+
+WHAT: the help is renamed "Študovňa" / "Study" and its page is the topic search on
+top, the main content as the first option drop and the other topics as option drops.
+WHY: owner 2026-12-19; spec `.specify/design-rules.md` "Study (help)", "Option drop",
+"Drop grid". Affected: `src/app/Help.svelte`, `HelpLink.svelte` if it names the help,
+locales (`nav.help`, `helpcenter.*`, header place), `MenuDrawer.svelte`,
+`.specify/product.md` and `home-and-records.md` mentions of the help's name. No DB change.
+
+## Decisions
+
+- Names: SK "Študovňa", EN "Study" everywhere the help is named as a place (header,
+  bead label, menu, links "open help" -> "open the study"); in-text words like "pomoc"
+  in other senses stay.
+- Main content: the existing overview/start topic, titled "Ako používať FeelTuner" /
+  "How to use FeelTuner", always the first option drop (rose); then the topics in
+  their current order, each with a fitting stroke icon. The search pill filters the
+  drops live (search pill, not Input with confirm); no hits -> one 13 px dim line.
+- Opening a topic is the reading page as now; Back returns to the study grid.
+- Remove the feeling drops used as topic marks (Inventory ds-20) here.
+
+### Step 1 - Study page and names
+- [ ] Rename in locales en/sk and specs; Study page with search and option drops
+- [ ] e2e: open the study from its bead, search a topic, open it, back
+- [ ] Playwright MCP 390x844 then 1440x900
+- [ ] `npm run check`, related vitest, `git diff --check`
+
+## Finish
+
+`npm test`, `npm run e2e`; move to `.done/`, commit.

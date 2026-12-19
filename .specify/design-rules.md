@@ -173,6 +173,45 @@ of the component follows. Why: the manual only helps when no page is an exceptio
 - Why: one round thing that always means "an action" is learned once; the audit found
   eleven own round buttons (`## Inventory`).
 
+### Drop grid (owner, 2026-12-19)
+
+- Every grid of drops - the feelings on home, the finder's results, Misty's options,
+  the games, the study's topics and every later list of drops - uses one layout: the
+  same drop size as the home feelings, never shrunk to fit; 3 per row on a narrow
+  screen (up to 480 px wide), 4 per row wider; rows laid out from the top of the free
+  area. When a sheet or panel opens below (finder, games), the grid moves up while
+  there is vertical room, instead of getting smaller; with no more room it shows as
+  many rows as leave the choices below fully visible and scrolls the rest. Why: the
+  home showed 4 x 2, the finder over the same area 3 x 4, the games smaller drops -
+  one layout is learned once.
+- Long press on a feeling drop (about 500 ms, without moving) opens its concept card:
+  the name, the family, a short explanation and an example (`ConceptCard`), as a
+  sheet; a tap still chooses. `#/design` shows the card.
+
+### Option drop (owner, 2026-12-19)
+
+- The choices that are not feelings (Misty's options, the games, the study's topics,
+  later lists) are drops of the feeling drop's look in a light palette, the icon in
+  them barely visible (opacity about 0.35, `--icon` ink), the label under the drop
+  like a feeling's. The light colours never mean a feeling.
+- Light palette, by position, used the same everywhere (the first option of any list
+  is always rose, the second peach, ...), OKLCH, tokens `--opt-1` ... `--opt-10`:
+  1 rose (0.90 0.05 15), 2 peach (0.91 0.05 55), 3 butter (0.93 0.06 95),
+  4 mint (0.92 0.05 150), 5 aqua (0.92 0.04 195), 6 sky (0.90 0.05 235),
+  7 lavender (0.89 0.05 285), 8 lilac (0.90 0.05 330), 9 silver (0.90 0.005 0),
+  10 sand (0.91 0.03 75); an 11th option starts again at 1. A list keeps its order,
+  so an option keeps its colour.
+- Why: the options read as part of the same liquid world as the feelings, while the
+  pale colours keep them apart from the feeling hues.
+
+### Study (help)
+
+- The help is called "Študovňa" / "Study" (owner, 2026-12-19) in the header, the
+  bead's label and the menu. Its page: the topic search pill on top, then the main
+  content ("Ako používať FeelTuner" / "How to use FeelTuner") as the first option drop,
+  then the other topics as option drops (Drop grid). Opening a topic shows the reading
+  page (Page header, Reading page).
+
 ### Feeling drop
 
 - Anatomy: a glossy circle in the concept's colour (OKLCH, family hue, `--family-l`
@@ -482,7 +521,13 @@ One family, one look for a value on a range (ds-07 builds it). Decided here (202
 
 ### Footer band and Misty's row
 
-- Five slots in one row, symmetric around Misty: search, filter | Misty | help, menu.
+- Five slots in one row, symmetric around Misty (owner, 2026-12-19): search, journal |
+  Misty | help, games. Help is an open book icon, never a question mark; journal a
+  closed notebook. Every bead is a toggle: a tap turns it on (the pressed look,
+  `aria-pressed="true"`) and shows what it opens (the finder, the journal, the study,
+  the games) in the area above the row; a second tap turns it off and returns the view
+  that was there before; turning another bead on turns the first off. Misty opens his
+  options the same way. `#/design` shows the whole row in its rest and on states.
   Neighbours keep 14 px clear room on a 390 px phone, growing linearly to 1.8 times at
   900 px and wider; equal margins to both screen edges. Misty on home is 64 px, full
   size in the talk position (owner, 2026-12-19: 64 px, only a little larger than the 48 px beads).

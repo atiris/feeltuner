@@ -9,7 +9,10 @@ is prose; the runner reads dependencies and slot eligibility from each plan's
 header (`Depends on:`, `Parallel: yes`, `Touches:`). A plan whose Touches overlap
 an earlier open plan waits, so independent plans sit early.
 
-- [P1] home-narrow-grid.md - small and independent, the home is seen first
+- [P1] drops-1-grid.md - one drop grid and the concept card; home is seen first
+- [P1] drops-2-footer-toggles.md - the row of toggles, after the grid it opens into
+- [P1] drops-3-option-drops.md - option drops for Misty and games, after the toggles
+- [P1] drops-4-study.md - the study on option drops
 - [P1] refine-1-tracks-choice.md - track header and multi-choice footer first: the audit and later plans build on them
 - [P1] refine-2-input-confirm.md - ConfirmField, needed by the mixer, My profile and the welcome
 - [P1] refine-3-mixer-me.md - colour mixer component and "About me", after ConfirmField

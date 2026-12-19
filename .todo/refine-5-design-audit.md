@@ -1,4 +1,4 @@
-Depends on: refine-1-tracks-choice.md, refine-2-input-confirm.md, refine-3-mixer-me.md, refine-4-welcome-start.md
+Depends on: refine-1-tracks-choice.md, refine-2-input-confirm.md, refine-3-mixer-me.md, refine-4-welcome-start.md, drops-4-study.md
 
 # Refine 5 - every page follows the manual
 
