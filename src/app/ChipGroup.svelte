@@ -56,7 +56,7 @@
   .hint {
     margin: 0;
     padding: 0 0.6rem;
-    font-size: 0.8rem;
+    font-size: var(--fs-meta);
     color: var(--text-dim);
   }
 </style>

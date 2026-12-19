@@ -92,7 +92,7 @@
   }
   .chips li {
     padding: 0 0.45rem;
-    font-size: 0.7rem;
+    font-size: var(--fs-label);
     border-radius: 999px;
     border: 1px solid var(--glass-line);
   }

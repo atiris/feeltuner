@@ -4,6 +4,7 @@
   import { currentLang, t } from './i18n.svelte';
   import GlassBead from './GlassBead.svelte';
   import ScrollThumb from './ScrollThumb.svelte';
+  import SearchPill from './SearchPill.svelte';
 
   /**
    * The one choice from many (`.specify/design-rules.md`, Choice panel): a trigger pill and
@@ -172,29 +173,16 @@
           </GlassBead>
         </div>
         {@render before?.()}
-        <div class="search">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4 4" /></svg>
-          <input
-            type="search"
-            role="combobox"
-            aria-expanded="true"
-            aria-controls="choice-list"
-            aria-activedescendant={active ? `choice-${active}` : undefined}
-            aria-label={searchLabel}
-            placeholder={searchLabel}
-            autocomplete="off"
-            bind:this={input}
-            bind:value={query}
-            onkeydown={onkey}
-          />
-          {#if query}
-            <span class="clear">
-              <GlassBead small label={t('choice.clear')} onclick={() => { query = ''; input?.focus(); }}>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17" /></svg>
-              </GlassBead>
-            </span>
-          {/if}
-        </div>
+        <SearchPill
+          role="combobox"
+          aria-expanded="true"
+          aria-controls="choice-list"
+          aria-activedescendant={active ? `choice-${active}` : undefined}
+          label={searchLabel}
+          bind:el={input}
+          bind:value={query}
+          onkeydown={onkey}
+        />
         <ul id="choice-list" class="list" role="listbox" aria-label={label} aria-multiselectable={multiple} bind:this={list} data-own-thumb>
           {#if rows.preferred.length}
             <li role="presentation" class="caps">{t('choice.preferred')}</li>
@@ -344,49 +332,6 @@
   h3 {
     margin: 0;
   }
-  .search {
-    position: relative;
-    flex: none;
-  }
-  .search > svg {
-    position: absolute;
-    left: var(--s-4);
-    top: 14px;
-    width: 20px;
-    height: 20px;
-    fill: none;
-    stroke: var(--text-dim);
-    stroke-width: 2;
-    stroke-linecap: round;
-    pointer-events: none;
-  }
-  input {
-    width: 100%;
-    height: var(--tap);
-    padding: 0 calc(var(--tap) - 4px) 0 calc(var(--s-4) + 28px);
-    font: inherit;
-    font-size: var(--fs-body);
-    color: var(--text);
-    border-radius: 999px;
-    border: 1px solid var(--glass-line);
-    background: var(--glass-fill);
-    appearance: none;
-  }
-  input::placeholder {
-    color: var(--text-dim);
-  }
-  input::-webkit-search-cancel-button {
-    display: none;
-  }
-  .clear {
-    position: absolute;
-    right: 0;
-    top: 0;
-    width: var(--tap);
-    height: var(--tap);
-    display: grid;
-    place-items: center;
-  }
   .list {
     list-style: none;
     margin: 0;
@@ -464,9 +409,5 @@
   .count {
     font-size: var(--fs-meta);
     color: var(--text-dim);
-  }
-  input:focus-visible {
-    outline: 2px solid var(--text);
-    outline-offset: 2px;
   }
 </style>

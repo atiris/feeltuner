@@ -668,8 +668,11 @@ Later plans replace these and strike them here.
   `--sheet-fill`); own panels in `SearchPanel`,
   ~~`kinds/DiaryRecord`~~, `Composer`, ~~`HomeDrops` `.after`~~. Only `MistySays` uses the tokens.
 - **Text inputs**: own fields in ~~`AreaChips` `.other`~~, `FirstRun` `.pill`,
-  ~~`SearchPanel` `.phrase`~~ (refine-5), `Composer` panel input; copies of the search
-  pill's CSS in `BodySpotPanel` and `ChoicePanel` (refine-5 found).
+  ~~`SearchPanel` `.phrase`~~ (refine-5), ~~`Composer` panel input~~ (the global field);
+  ~~copies of the search pill's CSS in `BodySpotPanel` and `ChoicePanel`~~ (refine-5: `SearchPill`).
+- ~~**Text sizes in rem**: `ChipGroup` `.hint`, `MistySays` `.chips li`, `QuickMixer`
+  `.blend`~~ (refine-5: `--fs-meta`, `--fs-label`).
+- ~~**Picked day as a border**: `CyclePage`~~ (refine-5: the selected look, as `Collection`).
 - ~~**Toggle**: plain checkboxes in `People`, `ShareLevelPicker`, `WhatNow`~~, also
   `CyclePage`; native radios in `RelaySettings` versions (refine-5: toggles in a
   settings row, the versions a chip radiogroup).

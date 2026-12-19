@@ -1003,14 +1003,6 @@
   }
   .panel input {
     flex: 1;
-    min-width: 0;
-    min-height: 2.75rem;
-    padding: 0 0.9rem;
-    font: inherit;
-    color: var(--text);
-    border: 1px solid var(--glass-line);
-    border-radius: 999px;
-    background: transparent;
   }
   .error {
     position: absolute;

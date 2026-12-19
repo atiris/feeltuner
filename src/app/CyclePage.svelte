@@ -273,11 +273,8 @@
     text-decoration: underline;
   }
   .cell.picked {
-    border-color: var(--text);
-  }
-  .cell:focus-visible {
-    outline: 2px solid var(--focus);
-    outline-offset: 2px;
+    color: var(--solid-ink);
+    background: var(--solid-fill);
   }
   .legend {
     display: flex;

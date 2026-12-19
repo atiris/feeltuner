@@ -126,13 +126,12 @@
       height var(--dur-base) var(--ease-spring);
   }
   .drop:focus-visible {
-    outline: 2px solid var(--text);
     outline-offset: -2px;
     border-radius: 50%;
   }
   .blend {
     margin: 0;
-    font-size: 0.8rem;
+    font-size: var(--fs-meta);
     font-weight: 600;
     white-space: nowrap;
     overflow: hidden;

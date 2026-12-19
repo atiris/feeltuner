@@ -36,13 +36,15 @@ component. Affected: `src/app/**` pages and components, `.specify/design-rules.m
   (five `kinds/*`, `Compass`, `NoteField`, `ParkThoughts`), the guest banner from calm
   `--fs-0` to the 13 px dim message. Decision: the version list is a chip radiogroup,
   not the choice panel (a handful of versions, all visible at once).
-- [ ] Still open: `BodySpotPanel` and `ChoicePanel` carry a copy of the search pill's
-  CSS (should be `SearchPill`; ChoicePanel's own `input:focus-visible` too);
-  `Composer` `.panel input` (transparent own field); `ChipGroup` `.hint` 0.8rem,
-  `MistySays` `.chips li` 0.7rem, `QuickMixer` `.blend` 0.8rem (rem text sizes);
-  `CyclePage` picked day is a border (Selected look?) - decide against Collection's
-  "picked day" finding.
-- [ ] Inventory updated; `npm run check`, related `npx vitest run`, `git diff --check`
+- [x] `BodySpotPanel`, `ChoicePanel` -> `SearchPill` (its `...rest` carries the
+  combobox attributes and `onkeydown`; own focus rules gone, BodySpot's list rows keep
+  only the inset offset); `Composer` note input -> the global field (only `flex: 1`
+  stays; the form already is input + gap + confirm bead); rem text sizes -> `--fs-meta`
+  (`ChipGroup` hint, `QuickMixer` blend), `--fs-label` (`MistySays` tags);
+  `CyclePage` picked day -> the selected look (solid fill + ink), as `Collection`;
+  decision: the selected look covers the phase tint of that one day (the phase stays in
+  the cell's name and the legend), its focus rule repeating the global ring removed.
+- [x] Inventory updated; `npm run check`, related `npx vitest run`, `git diff --check`
 
 ### Step 2 - Sweep and fix, second half
 - [ ] PIN pad, card, sheet, page header, toast, colour mixer, welcome: sweep and fix

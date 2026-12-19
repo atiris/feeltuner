@@ -7,6 +7,7 @@
   import FeelingDrill from './FeelingDrill.svelte';
   import { currentLang, t, type MessageKey } from './i18n.svelte';
   import Scale from './Scale.svelte';
+  import SearchPill from './SearchPill.svelte';
   import Sheet from './Sheet.svelte';
 
   /**
@@ -92,10 +93,7 @@
           </button>
         {/each}
       </div>
-      <div class="search">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4 4" /></svg>
-        <input type="search" autocomplete="off" aria-label={t('bodyspot.search')} placeholder={t('bodyspot.search')} bind:value={query} />
-      </div>
+      <SearchPill label={t('bodyspot.search')} bind:value={query} />
       {#if query.trim()}
         <ul class="list" aria-label={t('bodyspot.feelings')}>
           {#each found as o (o.id)}
@@ -134,44 +132,6 @@
     flex-wrap: wrap;
     gap: var(--s-2);
   }
-  .search {
-    position: relative;
-  }
-  .search > svg {
-    position: absolute;
-    left: var(--s-3);
-    top: 50%;
-    width: 18px;
-    height: 18px;
-    margin-top: -9px;
-    fill: none;
-    stroke: var(--text-dim);
-    stroke-width: 2;
-    stroke-linecap: round;
-    pointer-events: none;
-  }
-  input {
-    width: 100%;
-    height: var(--tap);
-    padding: 0 var(--s-3) 0 calc(var(--s-3) + 24px);
-    font: inherit;
-    font-size: var(--fs-body);
-    color: var(--text);
-    border-radius: 999px;
-    border: 1px solid var(--glass-line);
-    background: var(--glass-fill);
-    appearance: none;
-  }
-  input::placeholder {
-    color: var(--text-dim);
-  }
-  input::-webkit-search-cancel-button {
-    display: none;
-  }
-  input:focus-visible {
-    outline: 2px solid var(--text);
-    outline-offset: 2px;
-  }
   .list {
     list-style: none;
     margin: 0;
@@ -194,7 +154,6 @@
     cursor: pointer;
   }
   .row:focus-visible {
-    outline: 2px solid var(--text);
     outline-offset: -2px;
   }
   @media (hover: hover) and (pointer: fine) {
