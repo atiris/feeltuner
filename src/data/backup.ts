@@ -368,6 +368,7 @@ function cleanPeer(raw: unknown): Peer | null {
     pairedAt: raw.pairedAt,
     ...(relay ? { relay } : {}),
     ...(raw.pairAgain === true ? { pairAgain: true as const } : {}),
+    ...(raw.partner === true ? { partner: true as const } : {}),
   };
 }
 

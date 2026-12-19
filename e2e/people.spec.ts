@@ -1,4 +1,5 @@
 import { expect, gotoSettings, confirmEntry, logFeeling, pourFeeling, seedEntries, test, type Page } from './fixtures';
+import { levelTexts, questionLevels } from '../src/content/questions/levels';
 
 /** Saves the code on screen as a file and returns its path. */
 async function saveCode(page: Page): Promise<string> {
@@ -148,4 +149,51 @@ test('pairing again under the same name replaces the old pairing', async ({ page
   await a.getByRole('button', { name: 'Add', exact: true }).click();
   await expect(a.getByTestId('people-status')).toHaveText('Paired. Now let them scan your code too.');
   await expect(a.locator('.peer')).toHaveCount(1);
+});
+
+test('the limits of the person marked as partner narrow the draw on the other device', async ({ page: a, browser }, info) => {
+  const allowed = new Set(
+    ['closeness', 'future-together', 'us-two', 'intimate'].flatMap((c) => {
+      const levels = questionLevels(c)!;
+      return levelTexts(c)!.filter((_, i) => levels[i]!.spice === 0 && levels[i]!.trust <= 1);
+    }),
+  );
+  const context = await browser.newContext({ baseURL: info.project.use.baseURL, viewport: a.viewportSize() });
+  const b = await context.newPage();
+  await b.addLocatorHandler(b.getByTestId('firstrun-skip'), (skip) => skip.click());
+  for (const p of [a, b]) {
+    await p.emulateMedia({ reducedMotion: 'reduce' });
+    await p.goto('/#/people');
+  }
+  await a.getByTestId('people-mine').click();
+  await addPeer(b, await saveCode(a), 'Alex');
+  await b.getByTestId('people-mine').click();
+  await addPeer(a, await saveCode(b), 'Bea');
+
+  // Alex keeps the game innocent and easy, and marks Bea as the partner who gets these limits.
+  await a.goto('/#/talk');
+  await a.locator('[data-mode="partner"]').click();
+  await a.getByRole('slider', { name: 'Most spicy' }).press('Home');
+  await a.getByRole('slider', { name: 'Deepest trust' }).press('Home');
+  await a.goto('/#/people');
+  await a.getByTestId('peer-partner').getByRole('switch').click();
+  await expect(a.getByTestId('peer-partner').getByRole('switch')).toBeChecked();
+  await a.getByTestId('people-send').click();
+  const state = await saveCode(a);
+
+  await b.getByTestId('peer-partner').getByRole('switch').click();
+  await expect(b.getByTestId('peer-partner').getByRole('switch')).toBeChecked();
+  await b.getByTestId('people-file').setInputFiles(state);
+  await expect(b.getByTestId('people-status')).toHaveText('New state from Alex.');
+
+  // Bea's own tracks stay at the defaults; the draw goes by Alex's lower limits.
+  await b.goto('/#/talk');
+  await b.locator('[data-mode="partner"]').click();
+  await expect(b.getByRole('slider', { name: 'Most spicy' })).toHaveAttribute('aria-valuenow', '1');
+  await expect(b.getByTestId('talk-partner-limits')).toHaveText('Partner: innocent, easy. The game goes by the lower of both.');
+  for (let i = 0; i < allowed.size; i++) {
+    await b.getByTestId('talk-ask').click();
+    expect(allowed).toContain(await b.getByTestId('talk-question').innerText());
+  }
+  await context.close();
 });

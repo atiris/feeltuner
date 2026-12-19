@@ -81,6 +81,12 @@ wish for space is often read as rejection; the partner's view of space says so.
   split into several codes when needed) or as a file through the Web Share API.
 - The receiving device shows the person's state and "what can we do from our
   position" advice.
+- The owner can mark one paired person as their partner. Only that person's snapshot
+  also carries the owner's partner question limits (spice and trust), only when the
+  owner set them and has the partner part on; a received value counts only from the
+  person marked as partner on the receiving side, and anything that is not a valid
+  pair of levels is dropped. Why: the limits say how far intimate questions may go,
+  which is for the partner, not for the family.
 
 ## Backup and device transfer
 

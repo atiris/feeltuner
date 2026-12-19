@@ -69,7 +69,11 @@ the records; it should offer the right help at the right moment.
   under both. The couple's last limits are remembered on this device and prefill the
   next game; spice above innocent only for the adult profile; kid mode never shows
   partner questions. Fewer than 5 fitting questions are named under the tracks, and the
-  game can still start. Why: questions differ in how spicy they are and how much trust
+  game can still start. When the paired person marked as the partner sent their own
+  limits, the game shows them in one line under the tracks ("Partner: playful,
+  personal") and draws by the lower of the two, spice and trust each (owner,
+  2026-12-19); the partner's limits can only come from their own device, because a
+  device has one adult profile. Why: questions differ in how spicy they are and how much trust
   they need; a couple picks how far tonight's game goes.
 - Why: talking is the most common need behind the partner and people records; a ready
   question lowers the step into a real conversation. Nothing is recorded by playing.

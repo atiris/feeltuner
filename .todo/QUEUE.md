@@ -9,6 +9,5 @@ is prose; the runner reads dependencies and slot eligibility from each plan's
 header (`Depends on:`, `Parallel: yes`, `Touches:`). A plan whose Touches overlap
 an earlier open plan waits, so independent plans sit early.
 
-- [P2] questions-paired-limits.md - right after questions-spice-trust: the paired partner's limits over the relay
 - [P2] refine-5-design-audit.md - the whole-app sweep last, on top of the new components
 

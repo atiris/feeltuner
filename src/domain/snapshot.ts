@@ -2,6 +2,7 @@ import { cleanAreas, type AreaId } from './area';
 import { currentDistrict } from './districts';
 import { clampIntensity, cutText, hasFeelings, type Entry, type Feeling } from './entry';
 import { model as defaultModel, type Model } from './model';
+import { cleanLimits, type QuestionLimits } from './questions';
 import { cleanNeeds, type Need, type NeedsStatus } from './share';
 
 const DAY_MS = 86_400_000;
@@ -38,6 +39,8 @@ export interface Snapshot {
   needsTime?: number;
   /** Talk requests and answers riding along in a state file (wire bodies, read by the talk store). */
   talks?: unknown[];
+  /** The sender's partner question limits; sent only to the paired person they marked as their partner. */
+  questionLimits?: QuestionLimits;
 }
 
 /** A status older than this is no longer "now" and stays out of a snapshot. */
@@ -97,6 +100,7 @@ export function readSnapshot(raw: unknown, now: number, m: Model = defaultModel)
   const r = raw as Record<string, unknown>;
   if (!isTime(r.time, now) || !Array.isArray(r.entries)) return null;
   const concepts = new Set(m.concepts.map((c) => c.id));
+  const limits = cleanLimits(r.questionLimits);
   const entries = r.entries.slice(0, SNAPSHOT_ENTRIES).flatMap((x): SharedEntry[] => {
     if (typeof x !== 'object' || x === null) return [];
     const e = x as Record<string, unknown>;
@@ -129,6 +133,7 @@ export function readSnapshot(raw: unknown, now: number, m: Model = defaultModel)
     needs: cleanNeeds(strings(r.needs)),
     ...(Array.isArray(r.talks) && r.talks.length ? { talks: r.talks.slice(0, SNAPSHOT_ENTRIES) } : {}),
     ...(isTime(r.needsTime, now) && cleanNeeds(strings(r.needs)).length ? { needsTime: r.needsTime } : {}),
+    ...(limits ? { questionLimits: limits } : {}),
   };
 }
 

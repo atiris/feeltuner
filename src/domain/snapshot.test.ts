@@ -126,4 +126,12 @@ describe('snapshot', () => {
     expect(readSnapshot({ time: NOW + 24 * H, entries: [] }, NOW)).toBeNull();
     expect(readSnapshot('x', NOW)).toBeNull();
   });
+
+  it('keeps received question limits only when they are valid', () => {
+    const base = { time: NOW, entries: [], needs: [] };
+    expect(readSnapshot({ ...base, questionLimits: { spice: 2, trust: 3, extra: 'x' } }, NOW)?.questionLimits).toEqual({ spice: 2, trust: 3 });
+    for (const bad of [{ spice: 4, trust: 3 }, { spice: 1, trust: 0 }, { spice: 1.5, trust: 2 }, 'high', null]) {
+      expect(readSnapshot({ ...base, questionLimits: bad }, NOW)).not.toHaveProperty('questionLimits');
+    }
+  });
 });

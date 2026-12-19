@@ -5,19 +5,37 @@
 
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { familyPool, nextQuestion, ownLimits, partnerPool, SPICE_RANGE, TRUST_RANGE } from '../domain/questions';
+  import { getDb } from '../data/db';
+  import { listPeers, listSnapshots } from '../data/peers';
+  import { familyPool, lowerLimits, nextQuestion, ownLimits, partnerPool, SPICE_RANGE, TRUST_RANGE, type QuestionLimits } from '../domain/questions';
   import Scale from './Scale.svelte';
   import { t, type MessageKey } from './i18n.svelte';
   import { dock } from './dock-state.svelte';
   import { loadPeople, people } from './people-list.svelte';
   import { chooseQuestionLimits, featureOn, roster } from './profile-state.svelte';
   import { ensureQuestions, questionCategories } from './questions.svelte';
-  import { session } from './session.svelte';
+  import { activeId, session } from './session.svelte';
+  import { shareOut } from './share-out';
 
   onMount(() => {
     ensureQuestions();
     void loadPeople();
+    void loadPartnerLimits();
   });
+
+  /** The limits the marked partner sent in their latest snapshot; none when they set none. */
+  let partnerLimits = $state<QuestionLimits | undefined>();
+
+  async function loadPartnerLimits(): Promise<void> {
+    try {
+      const db = await getDb();
+      const partner = (await listPeers(db, activeId())).find((p) => p.partner);
+      const snap = partner && (await listSnapshots(db, activeId())).find((s) => s.peerId === partner.peerId);
+      partnerLimits = snap?.snapshot.questionLimits;
+    } catch {
+      partnerLimits = undefined;
+    }
+  }
 
   interface Player {
     id: string;
@@ -52,7 +70,7 @@
     const player = mode === 'family' ? picked[turn % picked.length] : undefined;
     const pool =
       mode === 'partner'
-        ? partnerPool(cats, featureOn('sex'), { spice, trust })
+        ? partnerPool(cats, featureOn('sex'), limits)
         : familyPool(cats, { kidMode: dock.kids, kidPlayer: player?.kid, overrides });
     const question = nextQuestion(pool, history);
     if (!question) {
@@ -76,8 +94,15 @@
   let trust = $derived(remembered.trust);
   const words = (scale: 'spice' | 'trust', [lo, hi]: readonly [number, number]): string[] =>
     Array.from({ length: hi - lo + 1 }, (_, i) => t(`talk.${scale}.${lo + i}` as MessageKey));
-  const fitting = $derived(mode === 'partner' ? partnerPool(questionCategories(), featureOn('sex'), { spice, trust }).length : 0);
-  const saveLimits = (): Promise<void> => chooseQuestionLimits({ spice, trust });
+  /** The draw goes by the lower of the own tracks and the partner's limits. */
+  const limits = $derived(lowerLimits({ spice, trust }, partnerLimits));
+  const fitting = $derived(mode === 'partner' ? partnerPool(questionCategories(), featureOn('sex'), limits).length : 0);
+  /** Saved, and sent to the marked partner when the relay is on. */
+  async function saveLimits(): Promise<void> {
+    await chooseQuestionLimits({ spice, trust });
+    void shareOut();
+  }
+  const word = (scale: 'spice' | 'trust', level: number): string => t(`talk.${scale}.${level}` as MessageKey).toLocaleLowerCase();
 
   const canAsk = $derived(questionCategories().length > 0 && (mode === 'partner' || picked.length > 0));
 </script>
@@ -108,6 +133,11 @@
         <Scale bind:value={spice} label={t('talk.spice')} min={SPICE_RANGE[0]} max={SPICE_RANGE[1]} levels={words('spice', SPICE_RANGE)} optional={false} scale="spice" oncommit={saveLimits} />
       {/if}
       <Scale bind:value={trust} label={t('talk.trust')} min={TRUST_RANGE[0]} max={TRUST_RANGE[1]} levels={words('trust', TRUST_RANGE)} optional={false} scale="trust" oncommit={saveLimits} />
+      {#if partnerLimits}
+        <p class="hint" data-testid="talk-partner-limits">
+          {t('talk.partnerLimits').replace('{spice}', word('spice', partnerLimits.spice)).replace('{trust}', word('trust', partnerLimits.trust))}
+        </p>
+      {/if}
       {#if questionCategories().length && fitting < 5}<p class="hint" data-testid="talk-few">{t('talk.few').replace('{n}', String(fitting))}</p>{/if}
     </div>
   {/if}

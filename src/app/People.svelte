@@ -6,6 +6,7 @@
     listPairAgain,
     listPeers,
     listSnapshots,
+    markPartner,
     pairSafetyCode,
     savePeer,
     type Peer,
@@ -23,6 +24,7 @@
   import { adapter, loadRelay, relayConfig, relayOrNull } from './relay-state.svelte';
   import LiquidToggle from './LiquidToggle.svelte';
   import PeopleNews from './PeopleNews.svelte';
+  import { featureOn } from './profile-state.svelte';
   import NeedChips from './NeedChips.svelte';
   import { reachable, shareOut } from './share-out';
   import { getNeedsStatus, setNeedsStatus } from '../data/share';
@@ -269,6 +271,16 @@
     void shareOut();
   }
 
+  /** The owner marks the one paired person who is their partner; their question limits go to them. */
+  const canMarkPartner = $derived(session.profile.kind === 'owner' && featureOn('partner'));
+
+  async function setPartner(peer: Peer, on: boolean): Promise<void> {
+    await markPartner(await getDb(), activeId(), on ? peer.peerId : null);
+    await load();
+    // Also on unmarking: the next snapshot without limits replaces the one they kept.
+    void shareOut();
+  }
+
   async function remove(peer: Peer): Promise<void> {
     await deletePeer(await getDb(), peer.id);
     removing = null;
@@ -414,6 +426,12 @@
           <li class="peer glass-card" data-peer={peer.peerId}>
             <h4><span class="dot" style:background={dot(peer.hue)}></span>{peer.name}</h4>
             <p class="muted">{t('people.safety')} <span class="code">{codes[peer.peerId] ?? ''}</span></p>
+            {#if canMarkPartner}
+              <div class="srow" data-testid="peer-partner">
+                <span class="name">{t('people.partner')}</span>
+                <LiquidToggle checked={!!peer.partner} label={t('people.partner')} onchange={(v) => void setPartner(peer, v)} />
+              </div>
+            {/if}
             {#if snap}
               <p class="muted">{fill(t('people.updated'), { time: when(snap.time) })}</p>
               {#if snap.entries.some((e) => e.talk)}<p class="talk">{t('people.talk')}</p>{/if}

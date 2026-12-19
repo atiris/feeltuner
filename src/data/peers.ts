@@ -1,3 +1,5 @@
+import { hasFeature } from '../domain/profile';
+import { cleanLimits, type QuestionLimits } from '../domain/questions';
 import { buildSnapshot, readSnapshot, type Snapshot } from '../domain/snapshot';
 import {
   b64url,
@@ -22,6 +24,7 @@ import {
 import { deflate, inflate, toFrames, type Assembled } from '../sync/qr';
 import { getSetting, identityKey, setSetting, type Db } from './db';
 import { listEntries } from './entries';
+import { getProfile } from './profiles';
 import { getNeedsStatus } from './share';
 import { ingestTalks, sharedTalks, type TalkReceived } from './talks';
 import { deviceKey, getRecord, listRecordsOf, sealRecord } from './vault';
@@ -45,6 +48,8 @@ export interface Peer {
    * the first snapshot from them that opens.
    */
   pairAgain?: true;
+  /** The one paired person this profile marked as its partner: only they get its question limits. */
+  partner?: true;
 }
 
 export interface ReceivedSnapshot {
@@ -112,9 +117,29 @@ export async function savePeer(db: Db, profileId: string, card: PairingCard, nam
     publicKey: b64url(card.publicKey),
     pairedAt: before?.pairedAt ?? now,
     ...(card.relay ? { relay: card.relay } : {}),
+    ...(before?.partner ? { partner: true as const } : {}),
   };
   await db.put('peers', peer);
   return peer;
+}
+
+/** Marks one paired person as this profile's partner, or nobody with null; at most one is marked. */
+export async function markPartner(db: Db, profileId: string, peerId: string | null): Promise<void> {
+  const tx = db.transaction('peers', 'readwrite');
+  for (const p of await tx.store.getAll()) {
+    if (p.profileId !== profileId) continue;
+    const { partner: _was, ...rest } = p;
+    await tx.store.put(p.peerId === peerId ? { ...rest, partner: true } : rest);
+  }
+  await tx.done;
+}
+
+/** The profile's question limits, only for its marked partner, only when the owner set them with the partner feature on. */
+async function limitsFor(db: Db, profileId: string, peer: Peer): Promise<{ questionLimits?: QuestionLimits }> {
+  if (!peer.partner) return {};
+  const profile = await getProfile(db, profileId);
+  const limits = profile?.kind === 'owner' && hasFeature(profile, 'partner') ? cleanLimits(profile.questionLimits) : undefined;
+  return limits ? { questionLimits: limits } : {};
 }
 
 /** What the encrypted backup carries of the profiles' pairings: their key pairs and paired people. */
@@ -201,7 +226,11 @@ export async function listSnapshots(db: Db, profileId: string): Promise<Received
 /** What this profile shares right now, sealed for one peer. */
 export async function sealedSnapshot(db: Db, profileId: string, peer: Peer, now = Date.now()): Promise<Uint8Array<ArrayBuffer>> {
   const talks = await sharedTalks(db, profileId, peer, now);
-  const snapshot = { ...buildSnapshot(await listEntries(db, profileId), await getNeedsStatus(db, profileId), now), ...(talks.length ? { talks } : {}) };
+  const snapshot = {
+    ...buildSnapshot(await listEntries(db, profileId), await getNeedsStatus(db, profileId), now),
+    ...(talks.length ? { talks } : {}),
+    ...(await limitsFor(db, profileId, peer)),
+  };
   const plain = await deflate(new TextEncoder().encode(JSON.stringify(snapshot)));
   return sealFor(await getIdentity(db, profileId), unb64url(peer.publicKey), plain);
 }

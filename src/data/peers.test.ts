@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { Assembler, type Assembled } from '../sync/qr';
 import { openDb, type Db } from './db';
 import { saveEntry } from './entries';
-import { getIdentity, listPeers, listSnapshots, pairingFrames, receive, savePeer, snapshotFrames } from './peers';
-import { wipeProfile } from './profiles';
+import { getIdentity, listPeers, listSnapshots, markPartner, pairingFrames, receive, savePeer, snapshotFrames } from './peers';
+import { saveProfile, wipeProfile } from './profiles';
 
 const assemble = (frames: string[]): Assembled => {
   const asm = new Assembler();
@@ -61,5 +61,27 @@ describe('peers', () => {
     await wipeProfile(b, 'p');
     expect(await listPeers(b, 'p')).toEqual([]);
     expect(await listSnapshots(b, 'p')).toEqual([]);
+  });
+
+  it('sends the question limits only to the peer marked as partner, and only when they are set', async () => {
+    const [a, b] = [await openDb('t-limits-a'), await openDb('t-limits-b')];
+    await pair(a, b);
+    const owner = { id: 'p', name: 'A', kind: 'owner' as const, hue: 1, level: 'full' as const, createdAt: 1 };
+    await saveProfile(a, { ...owner, questionLimits: { spice: 2, trust: 3 } });
+    let tick = 0;
+    const sent = async () => {
+      const [peerB] = await listPeers(a, 'p');
+      await receive(b, 'p', assemble(await snapshotFrames(a, 'p', peerB!, Date.now() + ++tick * 1000)));
+      return (await listSnapshots(b, 'p'))[0]?.snapshot.questionLimits;
+    };
+    expect(await sent()).toBeUndefined();
+    await markPartner(a, 'p', (await listPeers(a, 'p'))[0]!.peerId);
+    expect(await sent()).toEqual({ spice: 2, trust: 3 });
+    await saveProfile(a, { ...owner, questionLimits: { spice: 2, trust: 3 }, off: ['partner'] });
+    expect(await sent()).toBeUndefined();
+    await saveProfile(a, owner);
+    expect(await sent()).toBeUndefined();
+    await markPartner(a, 'p', null);
+    expect((await listPeers(a, 'p'))[0]?.partner).toBeUndefined();
   });
 });
