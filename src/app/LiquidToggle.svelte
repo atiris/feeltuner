@@ -2,11 +2,12 @@
   interface Props {
     checked: boolean;
     label: string;
+    describedBy?: string;
     disabled?: boolean;
     testid?: string;
     onchange: (next: boolean) => void;
   }
-  let { checked, label, disabled = false, testid, onchange }: Props = $props();
+  let { checked, label, describedBy, disabled = false, testid, onchange }: Props = $props();
   // The stretch plays only after a change, not when the switch first appears.
   let moved = $state(false);
 </script>
@@ -20,6 +21,7 @@
   class:moved
   aria-checked={checked}
   aria-label={label}
+  aria-describedby={describedBy}
   data-testid={testid}
   {disabled}
   onclick={() => {

@@ -19,6 +19,7 @@
   import FaceDrop from './FaceDrop.svelte';
   import Scale from './Scale.svelte';
   import LiquidToggle from './LiquidToggle.svelte';
+  import ToggleRow from './ToggleRow.svelte';
   import ChoicePanel from './ChoicePanel.svelte';
   import { languageOptions, languageSummary, pickLanguage } from './language-choice';
   import NeedChips from './NeedChips.svelte';
@@ -38,6 +39,7 @@
   let tab = $state(0);
   let scale = $state(3);
   let toggleOn = $state(true);
+  let demoFaces = $state(false);
   let toggleOff = $state(false);
   let demoEmpty = $state('');
   let demoFilled = $state('Misty');
@@ -266,13 +268,14 @@
     <HuePicker hue={demoHue} label={t('profiles.hue')} testid="design-mixer-open" onpick={(hue) => (demoHue = hue)} />
   </section>
 
-  <section id="design-toggle"class="glass-card" aria-labelledby="h-toggle">
+  <section id="design-toggle" class="glass-card" aria-labelledby="h-toggle">
     <h3 id="h-toggle">{title('toggle')}</h3>
     <div class="row">
       <figure><LiquidToggle checked={toggleOff} label={t('design.state.off')} onchange={(v) => (toggleOff = v)} /><figcaption>{t('design.state.off')}</figcaption></figure>
       <figure><LiquidToggle checked={toggleOn} label={t('design.state.on')} onchange={(v) => (toggleOn = v)} /><figcaption>{t('design.state.on')}</figcaption></figure>
       <figure><LiquidToggle checked label={t('design.state.disabled')} disabled onchange={() => {}} /><figcaption>{t('design.state.disabled')}</figcaption></figure>
     </div>
+    <ToggleRow label={t('me.feature.faces')} hint={t('me.feature.faces.hint')} checked={demoFaces} onchange={(v) => (demoFaces = v)} />
   </section>
 
   <section id="design-card" aria-labelledby="h-card">

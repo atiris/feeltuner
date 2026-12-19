@@ -163,6 +163,15 @@ test('the beads in Misty\'s row are toggles that open their view and go back', a
 test('the profile page keeps a feature switched off hidden', async ({ page }) => {
   await page.goto('/#/me');
   await page.getByTestId('me-tuning').locator('summary').click();
+  const row = page.getByTestId('me-tuning').locator('.srow').filter({ has: page.getByRole('switch', { name: 'Feelings with faces' }) });
+  await expect(row.locator('.hint')).toBeVisible();
+  const spacing = await row.evaluate((el) => {
+    const name = el.querySelector('.name')!.getBoundingClientRect();
+    const hint = el.querySelector('.hint')!.getBoundingClientRect();
+    return { gap: hint.top - name.bottom, padding: el.getBoundingClientRect().bottom - hint.bottom };
+  });
+  expect(spacing.gap).toBeLessThan(spacing.padding);
+  expect(spacing.padding).toBeGreaterThanOrEqual(8);
   await page.getByRole('switch', { name: 'Sharing with a partner' }).click();
   await page.goto('/#/settings');
   await expect(page.getByTestId('fold-share')).toHaveCount(0);

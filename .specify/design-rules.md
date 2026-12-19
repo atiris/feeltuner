@@ -432,6 +432,9 @@ One family, one look for a value on a range (ds-07 builds it). Decided here (202
 - When: an on/off setting that takes effect at once. A choice of options is chips or
   tabs; a confirmation is a button. Plain checkboxes are replaced by it (`## Inventory`).
 - Settings row (ds-20): inside a fold or card, every setting is one row separated by
+  hairlines. Use `ToggleRow` for profile switches. Keep the hint in the same text column
+  as the name with a 4 px gap and at least 8 px before the next divider. The switch
+  references the hint through `aria-describedby`. The shared row uses
   hairlines (white 0.12): the name 16 px weight 600 at the left, an optional 13 px dim
   hint under the name, the control (toggle, choice-panel trigger, a short pill) at the
   right on the name line, the row at least 56 px. A group of rows inside a fold gets a

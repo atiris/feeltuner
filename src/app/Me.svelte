@@ -25,13 +25,13 @@
   import { listEntries } from '../data/entries';
   import { DEFAULT_COMPASS_DAY, VALUES, VALUES_MAX, cleanValues, toggleValue, valuesMissing } from '../domain/compass';
   import { districtHistory } from '../domain/districts';
-  import { ADULT_FEATURES, DEFAULT_LOCK_MINUTES, FEATURES, LOCK_MINUTES, NEED_CIRCLES, NEED_LINES_MAX, NEED_LINE_MAX, SIMPLE_FEATURES, nameTaken, shownMode, type Feature, type NeedCircle } from '../domain/profile';
+  import { ADULT_FEATURES, DEFAULT_LOCK_MINUTES, FEATURES, LOCK_MINUTES, NEED_CIRCLES, NEED_LINES_MAX, NEED_LINE_MAX, nameTaken, shownMode, type Feature, type NeedCircle } from '../domain/profile';
   import { changeReminder } from './reminder';
   import { setSound } from './sound';
   import { conceptLabel } from './concept-label';
   import { openFirstRun } from './first-run.svelte';
   import { currentLang, t, type MessageKey } from './i18n.svelte';
-  import LiquidToggle from './LiquidToggle.svelte';
+  import ToggleRow from './ToggleRow.svelte';
   import HuePicker from './HuePicker.svelte';
   import HouseholdPeople from './HouseholdPeople.svelte';
   import PinPad from './PinPad.svelte';
@@ -420,15 +420,12 @@
     <summary>{t('me.tuning')}</summary>
     <p class="hint">{t('me.tuning.hint')}</p>
     {#each features as feature (feature)}
-      <div class="srow">
-        <span class="name">{t(`me.feature.${feature}` as MessageKey)}</span>
-        <LiquidToggle
-          checked={featureOn(feature)}
-          label={t(`me.feature.${feature}` as MessageKey)}
-          onchange={(on) => void setFeature(feature, on)}
-        />
-      </div>
-      {#if SIMPLE_FEATURES.includes(feature)}<p class="hint">{t(`me.feature.${feature}.hint` as MessageKey)}</p>{/if}
+      <ToggleRow
+        checked={featureOn(feature)}
+        label={t(`me.feature.${feature}`)}
+        hint={t(`me.feature.${feature}.hint`)}
+        onchange={(on) => void setFeature(feature, on)}
+      />
     {/each}
     <p class="group-label">{t('me.dayAreas')}</p>
     <p class="hint">{t('me.dayAreas.hint')}</p>
@@ -451,10 +448,13 @@
       <summary>{t('me.questions')}</summary>
       <p class="hint">{t('me.questions.hint')}</p>
       {#each categories as c (c.category)}
-        <div class="srow" data-question-category={c.category}>
-          <span class="name">{c.title}</span>
-          <LiquidToggle checked={categoryOn(c, session.profile.questions)} label={c.title} onchange={(on) => void chooseQuestionCategory(c.category, on)} />
-        </div>
+        <ToggleRow
+          category={c.category}
+          label={c.title}
+          hint={t('me.questions.example').replace('{question}', c.questions[0]!)}
+          checked={categoryOn(c, session.profile.questions)}
+          onchange={(on) => void chooseQuestionCategory(c.category, on)}
+        />
       {/each}
     </details>
   {/if}

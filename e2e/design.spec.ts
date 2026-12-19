@@ -12,7 +12,8 @@ test('the design catalogue renders every component, reached from settings about'
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Design manual');
   const catalogue = page.getByTestId('design');
   await expect(catalogue.locator('section')).toHaveCount(20);
-  await expect(catalogue.getByRole('switch')).toHaveCount(3);
+  await expect(catalogue.getByRole('switch')).toHaveCount(4);
+  await expect(catalogue.getByRole('switch', { name: 'Feelings with faces' })).toHaveAccessibleDescription(/Misty gets a face/);
 
   const paths = catalogue.locator('.icon-grid path');
   await expect(paths).toHaveCount(Object.keys(ICON).length);

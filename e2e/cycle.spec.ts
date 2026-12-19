@@ -10,7 +10,7 @@ test('cycle log: switched on in Fine-tuning, three periods logged, an estimate a
   await expect(page.getByTestId('cycle-off')).toBeVisible();
 
   await gotoMe(page);
-  await page.getByRole('switch', { name: 'Cycle log' }).click();
+  await page.getByRole('switch', { name: 'Family planning and cycle' }).click();
 
   await page.goto('/#/');
   await page.getByRole('button', { name: 'Misty' }).click();
