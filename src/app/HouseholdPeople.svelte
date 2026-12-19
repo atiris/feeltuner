@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { ICON } from './icons';
   import { nameTaken, type Profile } from '../domain/profile';
   import { t } from './i18n.svelte';
   import GlassBead from './GlassBead.svelte';
@@ -49,7 +50,7 @@
             {#if p.kind === 'child'}<span class="hint">{t('profiles.child.tag')}</span>{/if}
           </span>
           <GlassBead small label={`${t('me.person.edit')}: ${p.name}`} data-role="person-open" onclick={() => show(p)}>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICON.next} /></svg>
           </GlassBead>
         </li>
       {/each}

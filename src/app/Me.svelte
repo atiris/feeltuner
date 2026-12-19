@@ -19,6 +19,7 @@
 </script>
 
 <script lang="ts">
+  import { ICON } from './icons';
   import { onMount } from 'svelte';
   import { DESIRED_STATES } from '../domain/desired';
   import { listEntries } from '../data/entries';
@@ -350,14 +351,14 @@
         <span class="pair" data-group-chip={g}>
           <button type="button" class="chip" aria-pressed={shown.includes(g)} onclick={() => (picked = picked === g ? null : g)}>{groupName(g)}</button>
           {#if own}
-            <GlassBead small data-role="group-delete" label={`${t('me.people.delete')}: ${own.name}`} onclick={() => dropGroup(own.id)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17" /></svg></GlassBead>
+            <GlassBead small data-role="group-delete" label={`${t('me.people.delete')}: ${own.name}`} onclick={() => dropGroup(own.id)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICON.close} /></svg></GlassBead>
           {/if}
         </span>
       {/each}
       {#if addingGroup}
         <form class="inline" onsubmit={(e) => { e.preventDefault(); void addOwnGroup(); }}>
           <input data-role="new-group-name" aria-label={t('me.people.newGroup')} placeholder={t('me.people.newGroup')} maxlength={PERSON_NAME_MAX} bind:value={newGroupName} />
-          <GlassBead small type="submit" data-role="new-group-save" disabled={!newGroupName.trim()} label={t('peoplerec.save')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4 8-9" /></svg></GlassBead>
+          <GlassBead small type="submit" data-role="new-group-save" disabled={!newGroupName.trim()} label={t('peoplerec.save')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICON.check} /></svg></GlassBead>
         </form>
       {:else}
         <button type="button" class="chip plus" data-role="group-add" aria-label={t('me.people.newGroup')} onclick={() => (addingGroup = true)}>+</button>
@@ -382,7 +383,7 @@
           {#if namingIn === g}
             <form class="inline" onsubmit={(e) => { e.preventDefault(); void addNew(); }}>
               <input data-role="new-name" aria-label={t('peoplerec.name')} placeholder={t('peoplerec.name')} maxlength={PERSON_NAME_MAX} bind:value={newName} />
-              <GlassBead small type="submit" data-role="new-save" disabled={!newName.trim()} label={t('peoplerec.save')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4 8-9" /></svg></GlassBead>
+              <GlassBead small type="submit" data-role="new-save" disabled={!newName.trim()} label={t('peoplerec.save')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICON.check} /></svg></GlassBead>
             </form>
           {:else}
             <button type="button" class="chip plus" data-role="member-add" aria-label={t('me.people.addTo').replace('{group}', groupName(g) ?? '')} onclick={() => ((panelGroup = g), (panelOpen = true))}>+</button>

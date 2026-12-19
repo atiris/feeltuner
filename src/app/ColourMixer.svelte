@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { ICON } from './icons';
   import { oklabToSrgb, oklchToOklab, themeTone, toCss } from '../gfx/color';
   import { PAINTS, labHue, mixPaint, paintLab, toHex, type Paint } from '../gfx/paint';
   import { t, type MessageKey } from './i18n.svelte';
@@ -54,7 +55,7 @@
       <button type="button" class="btn" disabled={drops.length === 0} data-testid="mixer-reset" onclick={() => (drops = [])}>{t('mixer.reset')}</button>
       <button type="button" class="btn" disabled={drops.length === 0} data-testid="mixer-undo" onclick={() => drops.pop()}>{t('mixer.undo')}</button>
       <GlassBead label={t('mixer.confirm')} data-testid="mixer-confirm" onclick={confirm}>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4 8-9" /></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICON.check} /></svg>
       </GlassBead>
     </div>
     <p class="hint">{t('mixer.hint')}</p>

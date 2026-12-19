@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { ICON } from './icons';
   import { onMount } from 'svelte';
   import { getDb } from '../data/db';
   import {
@@ -575,7 +576,7 @@
                 <p class="muted">{t('people.pair.hint')}</p>
               </div>
               <GlassBead label={`${t('people.remove')}: ${peer.name}`} data-testid="people-again-remove" onclick={() => (removingAgain = peer)}>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /></svg>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICON.minus} /></svg>
               </GlassBead>
             </li>
           {/each}

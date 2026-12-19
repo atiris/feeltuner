@@ -84,10 +84,10 @@ corner on desktop and drifted away from the owner's original idea; logging was o
   row (owner, 2026-12-18: "na jednej obrazovke môžem písať a nad tým mám nejaké
   tlačidlá"); the bead is pressed and the focus goes into the field. The sheet is only as
   tall as its rows: toggles, field, the line of chosen toggles. On top sit the filter toggles as icon beads in groups divided by
-  a dot - pleasant and unpleasant face; calm (leaf) and tense (siren); about me (inward
-  spiral), about someone (voice reaching out), about the situation (compass); past (back
-  arrow), present (centre dot), future (forward arrow); alone (a dot) and with someone (a
-  dot in a five-node mesh) - each with its name for screen readers and, on a mouse hover, as a small label under it
+  a dot - pleasant and unpleasant (rising and falling lines), calm (leaf), tense (pulse),
+  about me (centre in a ring), about someone (voice reaching out), about the situation (compass),
+  past (back arrow), present (centre dot), future (forward arrow), alone (one person) and with
+  someone (two people) - each with its name for screen readers and, on a mouse hover, as a small label under it
   (the first after a short rest, then at once from toggle to toggle until the pointer has
   left the row for a while). Under them the search
   pill; under that, while a toggle is on, the line "Filter: pokojné · o mne · sám" in group

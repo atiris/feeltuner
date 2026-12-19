@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { ICON } from './icons';
   import { getDb } from '../data/db';
   import type { Peer } from '../data/peers';
   import { deletePrivate } from '../data/private-store';
@@ -52,7 +53,7 @@
     </button>
   {/each}
   <GlassBead label={t('journal.record.remove')} data-role="private-delete" onclick={() => (removing = true)}>
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17" /></svg>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICON.close} /></svg>
   </GlassBead>
 </span>
 

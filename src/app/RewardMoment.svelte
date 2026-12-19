@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { ICON } from './icons';
   import { fade } from 'svelte/transition';
   import DayDrop from './DayDrop.svelte';
   import GlassBead from './GlassBead.svelte';
@@ -30,7 +31,7 @@
         {/each}
       </span>
       <GlassBead small label={t('misty.notice.close')} onclick={dismissReward}>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17" /></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICON.close} /></svg>
       </GlassBead>
     </div>
   {/if}

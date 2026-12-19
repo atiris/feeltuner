@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { ICON } from './icons';
   import { onMount } from 'svelte';
   import { ai, initAi } from './ai-state.svelte';
   import { firstRun } from './first-run.svelte';
@@ -43,7 +44,7 @@
   >
     <p>{t(text)}</p>
     <GlassBead small label={t('misty.notice.close')} onclick={close}>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17" /></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICON.close} /></svg>
     </GlassBead>
   </div>
 {/if}

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { ICON } from '../icons';
   import { tick } from 'svelte';
   import { DAY_NOTE_MAX, DAY_VALUE_MAX, dayKeyOf, shiftDay, type DayArea } from '../../domain/day';
   import { nextRow, rowsFor, type AnchorRow } from '../../domain/anchors';
@@ -114,11 +115,11 @@
 <div class="record" data-role="day-record" bind:this={root}>
   <div class="date">
     <GlassBead data-role="day-back" label={t('composer.day.earlier')} onclick={() => void openDay(shiftDay(day.key, -1))}>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6" /></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICON.back} /></svg>
     </GlassBead>
     <span data-role="day-date">{dateLabel}</span>
     <GlassBead data-role="day-forward" label={t('composer.day.later')} disabled={day.key >= today} onclick={() => void openDay(shiftDay(day.key, 1))}>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICON.next} /></svg>
     </GlassBead>
   </div>
   {#each areas as area (area)}
@@ -145,7 +146,7 @@
             disabled={!rating}
             onclick={() => void openNote(area)}
           >
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 18h4L19 8l-4-4L5 14v4z" /></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICON.edit} /></svg>
           </GlassBead>
         </div>
         <button type="button" class="btn" data-role="day-next" onclick={() => next(area)}>
@@ -198,7 +199,7 @@
             <span class="tag chip" aria-pressed="true" data-role="anchor-text">
               {text}
               <GlassBead small label={`${t('day.row.remove')}: ${text}`} onclick={() => remove(row, i)}>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17" /></svg>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICON.close} /></svg>
               </GlassBead>
             </span>
           {/each}

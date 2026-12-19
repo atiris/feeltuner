@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { ICON } from './icons';
   import { onMount } from 'svelte';
   import type { PinCheck } from '../data/profiles';
   import { PIN_LENGTH } from '../domain/profile';
@@ -108,7 +109,7 @@
       <span></span>
       <button type="button" class="glass key" disabled={locked} onclick={() => press('0')}>0</button>
       <button type="button" class="glass key" aria-label={t('pin.erase')} onclick={erase}>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11v12H9l-6-6zM12.5 9.5l5 5M17.5 9.5l-5 5" /></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICON.erase} /></svg>
       </button>
     </div>
     {#if alt}
@@ -174,10 +175,5 @@
   .key svg {
     width: 22px;
     height: 22px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
   }
 </style>

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { ICON } from './icons';
   import type { Snippet } from 'svelte';
   import { langSetting, t, type MessageKey } from './i18n.svelte';
   import type { ChoiceOption } from './choice-order';
@@ -89,7 +90,7 @@
         {#each GLASS_STATES as s (s.key)}<figure>{@render control(s.style)}<figcaption>{t(s.key)}</figcaption></figure>{/each}
       </div>
     {/snippet}
-    {#snippet bead(style: string)}<GlassBead label={t('design.bead')} {style}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6" /><path d="M16 16l4 4" /></svg></GlassBead>{/snippet}
+    {#snippet bead(style: string)}<GlassBead label={t('design.bead')} {style}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICON.search} /></svg></GlassBead>{/snippet}
     {#snippet primary(style: string)}<button type="button" class="btn primary" {style}>{t('design.button.primary')}</button>{/snippet}
     {#snippet secondary(style: string)}<button type="button" class="btn" {style}>{t('design.button.secondary')}</button>{/snippet}
     {#snippet chip(style: string)}<button type="button" class="chip" aria-pressed="false" {style}>{t('design.chip')}</button>{/snippet}
@@ -106,9 +107,14 @@
   <section id="design-bead" class="glass-card" aria-labelledby="h-bead">
     <h3 id="h-bead">{title('bead')}</h3>
     <div class="row">
-      <figure><GlassBead label={t('design.state.rest')} data-rim=""><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6" /><path d="M16 16l4 4" /></svg></GlassBead><figcaption>{t('design.state.rest')}</figcaption></figure>
-      <figure><GlassBead label={t('design.state.selected')} pressed><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg></GlassBead><figcaption>{t('design.state.selected')}</figcaption></figure>
-      <figure><GlassBead label={t('design.state.disabled')} disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6l-6 6 6 6" /></svg></GlassBead><figcaption>{t('design.state.disabled')}</figcaption></figure>
+      <figure><GlassBead label={t('design.state.rest')} data-rim=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICON.search} /></svg></GlassBead><figcaption>{t('design.state.rest')}</figcaption></figure>
+      <figure><GlassBead label={t('design.state.selected')} pressed><svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICON.menu} /></svg></GlassBead><figcaption>{t('design.state.selected')}</figcaption></figure>
+      <figure><GlassBead label={t('design.state.disabled')} disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICON.back} /></svg></GlassBead><figcaption>{t('design.state.disabled')}</figcaption></figure>
+    </div>
+    <div class="icon-grid" aria-hidden="true">
+      {#each Object.values(ICON) as path}
+        <svg width="22" height="22" viewBox="0 0 24 24"><path d={path} /></svg>
+      {/each}
     </div>
   </section>
 
@@ -316,6 +322,13 @@
 </div>
 
 <style>
+  .icon-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, 22px);
+    gap: 14px;
+    margin-top: 20px;
+    color: var(--icon);
+  }
   .design {
     display: flex;
     flex-direction: column;

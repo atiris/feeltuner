@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { ICON } from './icons';
   import GlassBead from './GlassBead.svelte';
   import { t } from './i18n.svelte';
 
@@ -22,7 +23,7 @@
   aria-controls={controls}
   {onclick}
 >
-  <svg class="lines" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12M6 12h12M6 16h12" /></svg>
+  <svg class="lines" viewBox="0 0 24 24" aria-hidden="true"><path d={ICON.menu} /></svg>
 </GlassBead>
 
 <style>

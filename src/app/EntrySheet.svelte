@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { ICON } from './icons';
   import { featureOn } from './profile-state.svelte';
   import { untrack } from 'svelte';
   import { cleanOther, type AreaId } from '../domain/area';
@@ -120,7 +121,7 @@ import { conceptLabel } from './concept-label';
             disabled={feelings.length === 1}
             onclick={() => feelings.splice(i, 1)}
           >
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17" /></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICON.close} /></svg>
           </GlassBead>
         </li>
       {/each}

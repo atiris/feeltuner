@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { ICON } from './icons';
   import type { Snippet } from 'svelte';
   import GlassBead from './GlassBead.svelte';
   import ScrollThumb from './ScrollThumb.svelte';
@@ -47,7 +48,7 @@
         <h3>{title}{@render aside?.()}</h3>
         {#if closable}
           <GlassBead label={t('choice.close')} onclick={onclose}>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17" /></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICON.close} /></svg>
           </GlassBead>
         {/if}
       </div>

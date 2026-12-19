@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { ICON } from './icons';
   import { onMount } from 'svelte';
   import { getDb } from '../data/db';
   import { listEvents, listRecords, saveEvent, setEntryDeleted, setEventDeleted, updateEntry } from '../data/entries';
@@ -425,7 +426,7 @@
                   {/if}
                   <span class="remove">
                     <GlassBead label={t('journal.record.remove')} onclick={() => removeEntry(e)}>
-                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17" /></svg>
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICON.close} /></svg>
                     </GlassBead>
                   </span>
                 </div>
@@ -471,7 +472,7 @@
                     <span class="meta">{timeLabel(p.time)} · {t('composer.kind.diary')}</span>
                   </span>
                   {#if session.profile.pin}
-                    <svg class="lock" viewBox="0 0 24 24" role="img" aria-label={t('diary.sealed')}><path d="M7 11V8a5 5 0 0 1 10 0v3M5.5 11h13v9h-13z" /></svg>
+                    <svg class="lock" viewBox="0 0 24 24" role="img" aria-label={t('diary.sealed')}><path d={ICON.lock} /></svg>
                   {/if}
                 </button>
               {:else}
@@ -587,7 +588,7 @@
     flex: none;
     width: 1.1rem;
     height: 1.1rem;
-    stroke: var(--text-dim);
+    color: var(--text-dim);
   }
   .older {
     align-self: center;
@@ -682,11 +683,6 @@
   .glyph svg {
     width: 22px;
     height: 22px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
   }
   .text {
     display: flex;

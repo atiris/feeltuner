@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { ICON } from './icons';
   import { onMount } from 'svelte';
   import { blur } from 'svelte/transition';
   import { getDb } from '../data/db';
@@ -178,7 +179,7 @@
             onpointerdown={(e) => e.preventDefault()}
             onclick={() => void toggleDictation()}
           >
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0v-5a3 3 0 0 1 3-3zM6 11.5a6 6 0 0 0 12 0M12 17.5v3" /></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICON.mic} /></svg>
           </GlassBead>
         {/if}
         <button type="submit" class="btn primary" data-testid="park-add" disabled={!text.trim()}>{t('park.add')}</button>

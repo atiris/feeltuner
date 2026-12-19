@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { ICON } from './icons';
   import { onMount, untrack } from 'svelte';
   import { t } from './i18n.svelte';
   import { currentRoute, openRoute } from './router.svelte';
@@ -33,7 +34,7 @@
   const GAMES_ICON = GAMES_BEAD.icon;
   /** The games its menu offers, one bead each; a new game adds a line. */
   const GAMES = [
-    { id: 'cards', key: 'games.cards', icon: 'M4.5 5.5h15v10h-8l-4 3.5v-3.5h-3zM8.5 10.5h7', route: 'talk' },
+    { id: 'cards', key: 'games.cards', icon: ICON.cards, route: 'talk' },
   ] as const;
 
   /** Misty's beads: exactly the record kinds the composer offers the profile. */

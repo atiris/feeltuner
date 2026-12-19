@@ -33,4 +33,8 @@
     inset: -25%;
     pointer-events: none;
   }
+  /* Lift the glass and pigments together. The face is a separate layer above them. */
+  :global([data-theme='dark']) span {
+    filter: brightness(1.8) saturate(1.55);
+  }
 </style>

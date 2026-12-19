@@ -145,6 +145,24 @@ help" in six files; colour means a feeling, and a red error reads as "anger".
   the page column's right edge plus 12 px on desktop, because a thumb there would sit next
   to the content, and a mouse looks for it at the screen's edge.
 
+## UI icons
+
+- Add one named path to `src/app/icons.ts`. Reuse it for the same action everywhere,
+  including help and onboarding. Map domain IDs to these paths in their respective modules.
+- Use a 24 × 24 viewBox with one path. Centre the drawing at (12, 12), usually within
+  4–20. Keep the centreline within 2–22 and leave at least 3 units between parallel lines.
+  Use one clear silhouette and only the details needed to distinguish it at 22 px.
+  Reserve expressive faces for feelings and Misty.
+- The 24 × 24 viewBox is reserved for UI icons. The shared rule in `theme.css` provides
+  currentColor, no fill, round joins and ends, and a non-scaling 1.5 px stroke.
+  Size the SVG in the component. Keep the hit area independent of the drawing.
+- Label the control and hide its decorative SVG from assistive technology. Give
+  standalone status icons an accessible name. The home mark uses a single dark wave
+  over the profile picker's swatch. Its glass stays clear and the hue identifies the profile.
+- Review the automatic grid in `#/design` beside the glass bead examples at 390 × 844
+  and 1440 × 900. Check light and dark themes and the smallest actual use. Run
+  `npm run e2e -- design.spec.ts` to check geometry and computed stroke styles.
+
 ## Components
 
 Each entry: anatomy, states beyond the table, sizes and tokens, when to use it, why.
@@ -157,7 +175,7 @@ of the component follows. Why: the manual only helps when no page is an exceptio
 ### Glass bead
 
 - Anatomy: a 48 px circle of clear glass (fill 0.09, border 0.34, a top-left highlight,
-  inset top light, soft drop shadow, blur 10), a 22 px stroke icon (stroke 2, round
+  inset top light, soft drop shadow, blur 10), a 22 px stroke icon (stroke 1.5 px, round
   caps); the menu's three lines are 24 px wide. Always an `aria-label`.
 - Selected or open: solid white 0.92 with an ink icon (the menu while the drawer is
   open, a toggled filter).
@@ -192,7 +210,7 @@ of the component follows. Why: the manual only helps when no page is an exceptio
 
 - The choices that are not feelings (Misty's options, the games, the study's topics,
   later lists) are drops of the feeling drop's look in a light palette, the icon in
-  them barely visible (opacity about 0.35, `--icon` ink), the label under the drop
+  them in opaque `--drop-ink` in both themes, the label under the drop
   like a feeling's. The light colours never mean a feeling.
 - Light palette, by position, used the same everywhere (the first option of any list
   is always rose, the second peach, ...), OKLCH, tokens `--opt-1` ... `--opt-10`:

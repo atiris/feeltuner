@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { ICON } from './icons';
   import { t } from './i18n.svelte';
   import GlassBead from './GlassBead.svelte';
   import type { FullAutoFill } from 'svelte/elements';
@@ -52,7 +53,7 @@
   <div class="pill">
     <input {id} {type} bind:value {maxlength} {autocomplete} {enterkeyhint} {oninput} autocapitalize="none" spellcheck="false" data-testid={testid} />
     <GlassBead label={confirmLabel} type="submit" disabled={!ready} data-testid={confirmTestid} onpointerdown={(e) => e.preventDefault()}>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4 8-9" /></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICON.check} /></svg>
     </GlassBead>
   </div>
 {/snippet}

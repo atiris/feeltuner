@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { ICON } from './icons';
   import { untrack, type Snippet } from 'svelte';
   import { orderChoices, type ChoiceOption } from './choice-order';
   import { currentLang, t } from './i18n.svelte';
@@ -157,7 +158,7 @@
   <button type="button" class="btn trigger" data-testid={testid} aria-haspopup="dialog" aria-label={bare ? `${label}: ${summary}` : undefined} onclick={show}>
     {#if !bare}<span class="name">{label}</span>{/if}
     <span class="value">{summary}</span>
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5" /></svg>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICON.down} /></svg>
   </button>
 {/if}
 
@@ -169,7 +170,7 @@
         <div class="head">
           <h3>{label}</h3>
           <GlassBead label={t('choice.close')} onclick={close}>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICON.close} /></svg>
           </GlassBead>
         </div>
         {@render before?.()}
@@ -214,7 +215,7 @@
               {#if mode === 'ring' && !multiple && ringKey === key}
                 <span class="ring">
                   <GlassBead label={t('choice.confirm')} pressed data-testid="choice-ring" onclick={() => confirm(marked)}>
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 12.5 4 4 8-9" /></svg>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICON.check} /></svg>
                   </GlassBead>
                 </span>
               {/if}
@@ -228,7 +229,7 @@
           <div class="foot">
             <span class="count">{t('choice.count').replace('{n}', String(marked.length))}</span>
             <GlassBead label={t('choice.confirm')} pressed data-testid="choice-ring" onclick={() => confirm(marked)}>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 12.5 4 4 8-9" /></svg>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICON.check} /></svg>
             </GlassBead>
           </div>
         {/if}
@@ -253,11 +254,6 @@
     width: 20px;
     height: 20px;
     flex: none;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
   }
   .scrim {
     position: fixed;

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { ICON } from './icons';
   import { onMount, tick, untrack } from 'svelte';
   import { clampIntensity, moodOf, NOTE_MAX, type Entry } from '../domain/entry';
   import {
@@ -663,12 +664,12 @@
 
     <div class="slot" style:--x="{geo.back.x}px" style:--y="{geo.back.y}px">
       <GlassBead data-role="back" label={t('composer.back')} disabled={!composer.marked} onclick={back}>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6l-6 6 6 6" /></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICON.back} /></svg>
       </GlassBead>
     </div>
     <div class="slot" style:--x="{geo.cancel.x}px" style:--y="{geo.cancel.y}px">
       <GlassBead data-role="cancel" label={t('composer.cancel')} onclick={closeComposer}>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" /></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICON.close} /></svg>
       </GlassBead>
     </div>
     <div class="slot" style:--x="{geo.confirm.x}px" style:--y="{geo.confirm.y}px">
@@ -679,14 +680,14 @@
         bind:el={confirmEl}
         onclick={() => void confirm()}
       >
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICON.check} /></svg>
       </GlassBead>
     </div>
 
     {#if feelingKind}
       <div class="slot" style:--x="{geo.search.x}px" style:--y="{geo.search.y}px">
         <GlassBead data-role="search" label={t('composer.search')} onclick={openSearch}>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5" /><path d="M15 15l5 5" /></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICON.search} /></svg>
         </GlassBead>
       </div>
     {/if}
@@ -694,7 +695,7 @@
     {#if picked.more}
       <div class="slot" style:--x="{picked.more.x}px" style:--y="{picked.more.y}px">
         <GlassBead data-role="more" label={t('composer.more')} onclick={nextPage}>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h.01M12 12h.01M18 12h.01" /></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICON.more} /></svg>
         </GlassBead>
       </div>
     {/if}
@@ -812,7 +813,7 @@
           bind:value={composer.context.note}
         />
         <GlassBead type="submit" data-role="note-done" label={t('composer.note.done')}>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICON.check} /></svg>
         </GlassBead>
       </form>
     {/if}

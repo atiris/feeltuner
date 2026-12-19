@@ -46,20 +46,13 @@
 </script>
 
 <GlassBead {label} data-testid={testid} bind:el={bead} onclick={() => (open = true)}>
-  {#key landed}<span class="drop" class:landed={landed > 0} style:--hue={shown} aria-hidden="true"></span>{/key}
+  {#key landed}<span class="drop profile-drop" class:landed={landed > 0} style:--hue={shown} aria-hidden="true"></span>{/key}
 </GlassBead>
 {#if open}
   <ColourMixer {hue} onconfirm={confirm} oncancel={() => (open = false)} />
 {/if}
 
 <style>
-  .drop {
-    display: block;
-    width: 1.6rem;
-    height: 1.6rem;
-    border-radius: 58% 42% 52% 48% / 50% 56% 44% 50%;
-    background: radial-gradient(circle at 32% 26%, rgb(var(--glint) / 0.55), transparent 40%), oklch(var(--family-l) var(--family-c) var(--hue));
-  }
   .landed {
     animation: land 0.45s ease-out;
   }

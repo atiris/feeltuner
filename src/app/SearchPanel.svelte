@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { ICON } from './icons';
   import { featureOn } from './profile-state.svelte';
   import { Tune, maxQuestions, type DontKnow } from '../domain/tune';
   import { FILTER_GROUPS, filterConcepts, toggleFilter, type FilterId } from '../domain/filter';
@@ -133,7 +134,7 @@
     </div>
     <span>
       <GlassBead label={t('composer.body.done')} data-role="panel-done" onclick={onclose}>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" /></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICON.close} /></svg>
       </GlassBead>
     </span>
   </div>

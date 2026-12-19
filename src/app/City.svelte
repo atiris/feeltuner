@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { ICON } from './icons';
   import { onMount } from 'svelte';
   import { getDb } from '../data/db';
   import { activeId, isGuest } from './session.svelte';
@@ -340,7 +341,7 @@
       {#if days.length > 1}
         <div class="scrub">
           <GlassBead label={playing ? t('city.pause') : t('city.play')} pressed={playing} onclick={togglePlay}>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d={playing ? 'M9 6v12M15 6v12' : 'M8 5.5v13l11-6.5z'} /></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d={playing ? ICON.pause : ICON.play} /></svg>
           </GlassBead>
           <div class="track">
             <Scale

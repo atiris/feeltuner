@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { ICON } from './icons';
   import { BODY_MARKS_MAX, STRENGTH_MAX, newMark, type BodyMark, type BodyRegion } from '../domain/body';
   import { spotRegion } from '../domain/body-spots';
   import { bodyLogged, emptyBodyLog } from '../domain/composer';
@@ -134,11 +135,11 @@
       <div class="multi" style:left="{((FIGURE_X.back + FIGURE_X.front) / 2 / VIEW_W) * 100}%" style:top="{(KNEE_Y / VIEW_H) * 100}%">
         {#if multi && batch.length}
           <GlassBead label={t('bodypage.multi.done')} data-testid="body-multi-done" onclick={describeBatch}>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICON.check} /></svg>
           </GlassBead>
         {:else}
           <GlassBead label={t(multi ? 'bodypage.multi.stop' : 'bodypage.multi.start')} pressed={multi} data-testid="body-multi" onclick={() => (multi ? stopMulti() : (multi = true))}>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICON.plus} /></svg>
           </GlassBead>
         {/if}
       </div>
@@ -167,7 +168,7 @@
                 </span>
               </button>
               <GlassBead small label={fill('bodypage.row.remove', { place: spotName(key) })} onclick={() => remove(key)}>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17" /></svg>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICON.close} /></svg>
               </GlassBead>
             </li>
           {/each}
@@ -247,11 +248,6 @@
   .multi :global(svg) {
     width: 22px;
     height: 22px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
   }
   .rest {
     display: flex;

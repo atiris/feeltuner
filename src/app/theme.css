@@ -665,3 +665,20 @@ textarea:disabled {
   --reflection: radial-gradient(ellipse at calc(50% + var(--shine-x, 0%)) calc(50% + var(--shine-y, 0%)),
     rgb(var(--glint) / calc(0.27 * var(--shine, 0))), transparent 63%);
 }
+
+.profile-drop {
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 58% 42% 52% 48% / 50% 56% 44% 50%;
+  background: radial-gradient(circle at 32% 26%, rgb(var(--glint) / 0.55), transparent 40%), oklch(var(--family-l) var(--family-c) var(--hue));
+}
+
+/* UI symbols keep the same optical weight from inline status to option drops. */
+svg[viewBox="0 0 24 24"] > path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}

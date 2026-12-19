@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { ICON } from './icons';
   import type { HTMLInputAttributes } from 'svelte/elements';
   import GlassBead from './GlassBead.svelte';
   import { t } from './i18n.svelte';
@@ -18,7 +19,7 @@
 </script>
 
 <div class="pill">
-  <svg class="lens" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4 4" /></svg>
+  <svg class="lens" viewBox="0 0 24 24" aria-hidden="true"><path d={ICON.search} /></svg>
   <input
     type="search"
     {...rest}
@@ -41,7 +42,7 @@
           el?.focus();
         }}
       >
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17" /></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICON.close} /></svg>
       </GlassBead>
     </span>
   {/if}
@@ -58,10 +59,7 @@
     top: 14px;
     width: 20px;
     height: 20px;
-    fill: none;
-    stroke: var(--text-dim);
-    stroke-width: 2;
-    stroke-linecap: round;
+    color: var(--text-dim);
     pointer-events: none;
   }
   input {

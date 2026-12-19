@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { ICON } from '../icons';
   import { onMount, untrack } from 'svelte';
   import { getDb } from '../../data/db';
   import { deletePrivate, saveDiary } from '../../data/private-store';
@@ -143,7 +144,7 @@
   <div class="diary" data-role="diary-record">
     <p class="when">
       {#if sealed}
-        <svg class="lock" viewBox="0 0 24 24" aria-label={t('diary.sealed')} role="img"><path d="M7 11V8a5 5 0 0 1 10 0v3M5.5 11h13v9h-13z" /></svg>
+        <svg class="lock" viewBox="0 0 24 24" aria-label={t('diary.sealed')} role="img"><path d={ICON.lock} /></svg>
       {/if}
       {when}
     </p>
@@ -176,7 +177,7 @@
           onpointerdown={(e) => e.preventDefault()}
           onclick={() => void toggleDictation()}
         >
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0v-5a3 3 0 0 1 3-3zM6 11.5a6 6 0 0 0 12 0M12 17.5v3" /></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICON.mic} /></svg>
         </GlassBead>
       {:else if checked}
         <p class="hint" data-role="diary-keyboard">{t('diary.dictation.keyboard')}</p>
@@ -210,10 +211,6 @@
   .lock {
     width: 14px;
     height: 14px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2;
-    stroke-linejoin: round;
   }
   textarea {
     flex: 1;

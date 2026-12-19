@@ -4,7 +4,7 @@
 
   /**
    * A choice that is not a feeling (`.specify/design-rules.md` "Option drop"): the feeling
-   * drop's glass in the light palette by position, the icon barely visible, the label under it.
+   * drop's glass in the light palette by position, dark ink, the label under it.
    */
   interface Props {
     /** Its place in the list, 0-based: the colour is `--opt-(index % 10 + 1)`. */
@@ -63,7 +63,7 @@
     display: grid;
     place-items: center;
     border-radius: var(--shape);
-    color: var(--icon);
+    color: var(--drop-ink);
     background:
       radial-gradient(circle at 32% 26%, rgb(var(--glint) / 0.55), transparent 38%),
       var(--fill);
@@ -95,12 +95,6 @@
   svg {
     width: 30px;
     height: 30px;
-    opacity: 0.35;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.8;
-    stroke-linecap: round;
-    stroke-linejoin: round;
   }
   .name {
     font-size: 14px;

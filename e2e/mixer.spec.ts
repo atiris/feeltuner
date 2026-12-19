@@ -25,4 +25,6 @@ test('the colour mixer: start over drops the earlier paints, the check keeps the
   // Green alone, not the red and blue mixed in before the reset.
   expect(hue).toBeGreaterThan(110);
   expect(hue).toBeLessThan(175);
+  await page.goto('/#/');
+  await expect(page.getByTestId('site-mark').locator('.profile-drop')).toHaveCSS('--hue', String(hue));
 });

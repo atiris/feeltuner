@@ -6,6 +6,7 @@
 </script>
 
 <script lang="ts">
+  import { ICON } from './icons';
   import { t, type MessageKey } from './i18n.svelte';
   import { readSafeInsets } from './dock-state.svelte';
   import { dockPoint } from './dock-math';
@@ -107,10 +108,10 @@
   const says = $derived(sayKey && t(sayKey).replace('{name}', name.trim()));
   /** What the paid account adds, each with its stroke icon. */
   const ADDS = [
-    ['firstrun.account.share', 'M8 6.5a4.5 4.5 0 1 0 0 9a4.5 4.5 0 1 0 0-9M14 6.5a4.5 4.5 0 1 0 0 9a4.5 4.5 0 1 0 0-9'],
-    ['firstrun.account.remind', 'M6 15V10a5 5 0 0 1 10 0v5l1.5 2h-13Z M9 19h4'],
-    ['firstrun.account.sync', 'M4 8h11l-3-3M18 14H7l3 3'],
-    ['firstrun.account.backup', 'M6 15.5a4 4 0 0 1-.4-8 5.5 5.5 0 0 1 10.6 1.4A3.4 3.4 0 0 1 16 15.5Z'],
+    ['firstrun.account.share', ICON.sharing],
+    ['firstrun.account.remind', ICON.remind],
+    ['firstrun.account.sync', ICON.swap],
+    ['firstrun.account.backup', ICON.storage],
   ] as const satisfies readonly (readonly [MessageKey, string])[];
   /** The screen, measured again on every resize so Misty's line stays above him. */
   let screen = $state({ vw: document.documentElement.clientWidth, vh: innerHeight, safe: readSafeInsets() });
@@ -255,7 +256,7 @@
             <WhoStep bind:simple bind:partner bind:anchors />
             <button class="btn" data-testid="firstrun-continue" onclick={next}>{t('firstrun.continue')}</button>
           {:else if shown === 'signin'}
-            <p class="done"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M5 9.3l2.6 2.6L13 6.5" /></svg>{t('firstrun.signin.done')}</p>
+            <p class="done"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d={ICON.check} /></svg>{t('firstrun.signin.done')}</p>
             <h2>{t('firstrun.signin.title')}</h2>
             <form
               class="form"
@@ -289,7 +290,7 @@
             <p class="hint">{t('firstrun.account.free')}</p>
             <ul class="adds">
               {#each ADDS as [key, path] (key)}
-                <li><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d={path} /></svg>{t(key)}</li>
+                <li><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d={path} /></svg>{t(key)}</li>
               {/each}
             </ul>
             <p>{t('firstrun.account.advice')}</p>
@@ -415,11 +416,7 @@
   .adds svg,
   .done svg {
     flex: none;
-    fill: none;
-    stroke: var(--icon);
-    stroke-width: 1.7;
-    stroke-linecap: round;
-    stroke-linejoin: round;
+    color: var(--icon);
   }
   .done {
     display: flex;
@@ -428,9 +425,6 @@
     margin: 0;
     font-size: var(--fs-meta);
     font-weight: 600;
-  }
-  .done svg {
-    stroke-width: 2;
   }
   p {
     margin: 0;
