@@ -52,11 +52,25 @@ component. Affected: `src/app/**` pages and components, `.specify/design-rules.m
   (`--r-sheet`, `--sheet-fill`, blur 18, token spacing), a dated line under Welcome's
   "Misty speaks". Decision: a notice is Misty speaking, so it takes the bubble, not the
   toast pill (Toast entry: "Misty's notices ... are Misty speaking, not toasts").
-- [ ] Card, page header, colour mixer, welcome: sweep and fix; `Composer` meaning and
-  body full-screen panels (`--panel-fill`): decide against the Sheet entry
-- [ ] Inventory updated; leftovers queued as a follow-up plan if any
-- [ ] `npm run check`, related `npx vitest run`, `git diff --check`
+- [x] Card, page header, colour mixer, welcome swept by grep of own borders, fills and
+  radii: `WhatNow` `.safety` -> the card recipe (neutral fill, `--r-card`); `Composer`
+  meaning/body panels: decision - steps of the `#/new` route under the header, not
+  overlays, so they stay on `--panel-fill` (duplicate fill line removed). `ColourMixer`,
+  `ProfileList`, `Collection`, `FirstRun` already on tokens. Left (no follow-up plan,
+  under the 15-file bound): `FirstRun` `.pill`, `KidLog`, `Jar`, `MistyIntro`,
+  `AiSettings` confirm, `PeopleNews` `.help` stay listed in the Inventory.
+- [x] Inventory updated
+- [x] `npm run check`, related `npx vitest run`, `git diff --check`
 
 ## Finish
 
 `npm test`, `npm run e2e` (all); move to `.done/`, commit.
+
+## Done - 2026-12-19
+
+Every component entry swept against the pages: buttons, chips, tabs, search pill,
+toggles, panels, Misty's notice, `WhatNow` safety card, Composer panels (decision: route
+steps, not overlays). `npm test` and the full e2e pass (the offline smoke spec failed once
+under load, passes alone and on the previous tree). Left in the Inventory, not fixed:
+`FirstRun` `.pill`, `KidLog`, `Jar`, `MistyIntro`, `AiSettings` confirm, `PeopleNews`
+`.help`.

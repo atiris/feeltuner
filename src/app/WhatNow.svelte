@@ -454,9 +454,9 @@
   }
   .safety {
     padding: 0.9rem 1rem;
-    border-radius: 1.2rem;
-    border: 1px solid var(--glass-line);
-    background: color-mix(in oklab, var(--c-connection) 24%, transparent);
+    border-radius: var(--r-card);
+    border: 1px solid var(--card-line);
+    background: var(--card-fill);
     display: flex;
     flex-direction: column;
     gap: 0.4rem;

@@ -664,12 +664,13 @@ Later plans replace these and strike them here.
   `JournalEntries` filters (family, feeling, tag, area, period) -> design-fix-3.
 - **Tabs not on the `.seg` track**: ~~`SearchPanel`~~ (refine-5), ~~`WhatNow`~~ (chip rows),
   `kinds/BodyRecord`, ~~`kinds/PartnerRecord`, `kinds/PeopleRecord`~~ (design-fix-4), ~~`Stats`~~ (aria-pressed chips). Only `Journal` uses `.seg`.
-- **Own cards**: `FirstRun` `.card`/`.choice`, `WhatNow` `.safety` (`.step`, `.anchor-card` done),
+- **Own cards**: `FirstRun` `.card`/`.choice`, ~~`WhatNow` `.safety`~~ (refine-5: the card recipe) (`.step`, `.anchor-card` done),
   `KidLog` faces, `ProfileList` `.who`, `JournalEntries` rows, `Collection` shelf, `Jar`,
   `MistyIntro`, `AiSettings` confirm, `PeopleNews` `.help`.
 - **Sheets and panels**: ~~`Sheet` itself~~ (now `--r-sheet`, `--sheet-fill`); own panels in
-  ~~`SearchPanel`~~ (refine-5), ~~`kinds/DiaryRecord`~~, `Composer` (the full-screen
-  meaning and body panels on `--panel-fill`), ~~`HomeDrops` `.after`~~.
+  ~~`SearchPanel`~~ (refine-5), ~~`kinds/DiaryRecord`~~, ~~`Composer`~~ (refine-5, 2026-12-19: its full-screen
+  meaning and body panels and the after-log are steps of the `#/new` route under the page
+  header, not overlays, so they stay on `--panel-fill`), ~~`HomeDrops` `.after`~~.
 - **Text inputs**: own fields in ~~`AreaChips` `.other`~~, `FirstRun` `.pill`,
   ~~`SearchPanel` `.phrase`~~ (refine-5), ~~`Composer` panel input~~ (the global field);
   ~~copies of the search pill's CSS in `BodySpotPanel` and `ChoicePanel`~~ (refine-5: `SearchPill`).

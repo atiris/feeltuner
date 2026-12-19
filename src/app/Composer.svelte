@@ -971,7 +971,6 @@
   }
   .panel.meaning {
     inset: 0;
-    background: var(--panel-fill);
     flex-direction: column;
     gap: 0.6rem;
     padding: calc(var(--safe-top) + var(--header-h)) calc(var(--safe-right) + var(--space)) calc(var(--safe-bottom) + var(--space))
