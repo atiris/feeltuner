@@ -44,7 +44,7 @@ change; the relay contract as it is.
 
 ### Step 1 - Start step, restore in place, own server hidden
 - [ ] Start step choice, name and restore content; locales en/sk
-- [ ] `OWN_RELAY_ALLOWED` flag in the restore and Settings; e2e still reach the relay
+- [x] `OWN_RELAY_ALLOWED` in `src/sync/crypto.ts` gates the restore row and the Settings address field; decision: false unless the e2e build sets `VITE_OWN_RELAY=1` (playwright config), so the specs keep typing their test relay; Settings uses the default URL when hidden
 - [ ] Update `e2e/firstrun.spec.ts` (new path names on the start step; restore shows
   name/password and the file link); `npx vitest run src/app`, `npm run check`
 

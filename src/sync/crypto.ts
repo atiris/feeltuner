@@ -65,6 +65,10 @@ export function cleanRelayUrl(raw: unknown): string | null {
 /** The server the apps use unless the person names their own. */
 export const DEFAULT_RELAY_URL = 'https://api.feeltuner.com';
 
+// Not allowed yet (owner, 2026-12-19): another relay address stays hidden. Only the e2e build
+// (VITE_OWN_RELAY=1) shows the field, to reach its local test relay.
+export const OWN_RELAY_ALLOWED = import.meta.env.VITE_OWN_RELAY === '1';
+
 /** A relay address as typed by a person: https:// is added when no scheme is given, then the usual rules apply. */
 export function typedRelayUrl(raw: string): string | null {
   const text = raw.trim();

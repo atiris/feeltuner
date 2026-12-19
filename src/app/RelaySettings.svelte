@@ -3,7 +3,7 @@
   import { MIN_PASSWORD } from '../data/backup';
   import type { PinCheck } from '../data/profiles';
   import { OWNER_ID } from '../domain/profile';
-  import { DEFAULT_RELAY_URL, cleanRelayUrl, typedRelayUrl } from '../sync/crypto';
+  import { DEFAULT_RELAY_URL, OWN_RELAY_ALLOWED, cleanRelayUrl, typedRelayUrl } from '../sync/crypto';
   import {
     changeRelayPassword,
     cleanName,
@@ -109,7 +109,7 @@
       await refresh();
       return;
     }
-    const url = cleanRelayUrl(address);
+    const url = cleanRelayUrl(OWN_RELAY_ALLOWED ? address : DEFAULT_RELAY_URL);
     if (!url) {
       status = t('relay.invalid');
       return;
@@ -280,6 +280,7 @@
         }}
       >
         <p class="hint">{t('relayBackup.restoreHint')}</p>
+        {#if OWN_RELAY_ALLOWED}
         <div class="srow">
           <span>{t('relay.own')}</span>
           <LiquidToggle checked={ownServer} label={t('relay.own')} onchange={(on) => {
@@ -292,6 +293,7 @@
             {t('relay.url')}
             <input bind:value={address} type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://" data-testid="relay-restore-url" />
           </label>
+        {/if}
         {/if}
         <label class="field">
           {t('relayBackup.name')}
@@ -321,6 +323,7 @@
       <p class="hint">{t('relay.body')}</p>
       <LiquidToggle checked={relayConfig.enabled} label={t('relay.title')} disabled={busy} onchange={(on) => void change(on)} />
     </div>
+    {#if OWN_RELAY_ALLOWED}
     <label class="field">
       {t('relay.url')}
       <input
@@ -335,6 +338,7 @@
       />
       <span class="hint">{t('relay.urlHint')}</span>
     </label>
+    {/if}
     {#if status}<p class="hint" role="status" data-testid="relay-status">{status}</p>{/if}
 
     {#if relayConfig.enabled && isOwner}
