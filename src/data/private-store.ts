@@ -17,7 +17,7 @@ import type { Db } from './db';
 import { LockedError, looseKey } from './vault';
 
 /**
- * Private data of a profile: partner and intimate records, the sex rating of a day, the diary
+ * Private data of a profile: partner and intimate records, the sex rating of a day, cycle days, the diary
  * and parked thoughts.
  * Every record is sealed with the profile's private key. Without a PIN that key sits on the
  * device (`keys` store, see `vault.ts`); with a PIN it exists only wrapped by a key derived
@@ -26,7 +26,7 @@ import { LockedError, looseKey } from './vault';
  * Every private record lives in the `private` store, so a backup can find them all.
  */
 
-export const PRIVATE_KINDS = ['intimate', 'partner', 'daysex', 'diary', 'parked'] as const;
+export const PRIVATE_KINDS = ['intimate', 'partner', 'daysex', 'cycle', 'diary', 'parked'] as const;
 export type PrivateKind = (typeof PRIVATE_KINDS)[number];
 export const isPrivateKind = (v: unknown): v is PrivateKind => PRIVATE_KINDS.some((k) => k === v);
 

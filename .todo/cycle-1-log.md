@@ -26,7 +26,7 @@ new component appears. DB: alpha, bump the version and recreate stores (AGENTS.m
 ### Step 1 - Sources and spec
 - [x] Dated primary sources for expectations and medical limits into `.specify/competitors.md`; fold the research into the specs; settle the open questions (decided: owner profile only; neutral wording; contraception and pregnancy out of scope; toggle in Fine-tuning next to "record sex", no own Me header; sources NHS and ACOG in competitors round 6, no competitor brand named)
 ### Step 2 - Engine and record kind
-- [ ] `src/domain/cycle.ts` with tests (lengths, prediction, irregular cycles, empty data); the kind, sealed storage, version bump
+- [x] `src/domain/cycle.ts` with tests; private kind `cycle` and `src/data/cycle.ts` (one sealed record per date). No DB version bump: `private` store holds kinds as data, no schema change. The composer kind comes with step 3
 ### Step 3 - Screens
 - [ ] Log a day (period, flow, symptoms), month view with phases, the estimate line and the doctor line, the "more detail" card; locales; one e2e of the critical path
 - [ ] Playwright MCP 390x844 then 1440x900; `npm run check`, `npm test`, `npm run e2e`
