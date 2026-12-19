@@ -51,5 +51,6 @@ export const ICON = {
   system: 'M12 4v16M4 12h16M6.5 6.5l11 11M17.5 6.5l-11 11',
   tense: 'M3 12h5l3-8 3 16 3-8h4',
   unpleasant: 'M4 7l6 6 4-3 6 7M14 17h6v-6',
-  wave: 'M2 12C6 12 6 2 12 12S18 12 22 12M2 12C6 12 6 21 12 12S18 12 22 12',
+  /** The logo's uneven double wave (`public/favicon.svg`) scaled into the 24 box. */
+  wave: 'M3 12C6.8 12 6.8 1.5 11.6 11S16 8 21 12M3 12C6.6 12 6.6 18.1 10.7 13.5S16 8 21 12',
 } as const;

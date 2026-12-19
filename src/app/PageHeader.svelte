@@ -68,6 +68,10 @@
     place-items: center;
     color: var(--drop-ink);
   }
+  /* The logo wave stays a quiet mark: the drop's glass carries the bead, not the line. */
+  .profile-drop svg {
+    opacity: 0.55;
+  }
   h1 {
     margin: 0;
     min-width: 0;
