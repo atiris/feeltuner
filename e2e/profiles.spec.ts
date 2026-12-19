@@ -17,13 +17,14 @@ test('parent logs for a child; guest mode keeps the owner journal out and wipes 
   // Add a child; my profile lists them, and their sheet logs a feeling for them.
   await addChild(page, 'Mia');
   await gotoMe(page);
-  // My name takes only a name no other profile has.
+  // My name saves by itself, but only a name no other profile has.
   await page.getByTestId('me-name').fill('mia');
   await expect(page.getByTestId('me-name-taken')).toBeVisible();
-  await expect(page.getByTestId('me-name-confirm')).toBeDisabled();
   await page.getByTestId('me-name').fill('Jo');
-  await page.getByTestId('me-name-confirm').click();
-  await expect(page.getByTestId('me-name-confirm')).toBeDisabled();
+  await expect(page.getByTestId('me-name-taken')).toHaveCount(0);
+  await page.goto('/#/profiles');
+  await expect(page.getByText('Jo', { exact: true }).first()).toBeVisible();
+  await gotoMe(page);
   await page.getByTestId('me-household').getByRole('button', { name: 'Edit: Mia' }).click();
   await page.getByTestId('person-sheet').getByRole('button', { name: 'Log for Mia' }).click();
   await page.locator('[data-testid="kid-log"] button.pick').first().click();
@@ -136,12 +137,13 @@ test('a child who writes alone needs the owner PIN first and leaves only with it
   await expect(add.getByTestId('add-person-name-confirm')).toBeDisabled();
 });
 
-test('settings picks the mode from radio chips', async ({ page }) => {
+test('the profile picks the complex or the simple mode from a switch', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await gotoMe(page);
-  const mode = page.getByTestId('profile-mode').getByRole('radio');
-  await expect(mode.nth(0)).toHaveAttribute('aria-checked', 'true');
+  const mode = page.getByTestId('profile-mode').getByRole('button');
+  await expect(mode).toHaveText(['Complex', 'Simple']);
+  await expect(mode.nth(0)).toHaveAttribute('aria-pressed', 'true');
   await mode.nth(1).click();
-  await expect(mode.nth(1)).toHaveAttribute('aria-checked', 'true');
-  await expect(mode.nth(0)).toHaveAttribute('aria-checked', 'false');
+  await expect(mode.nth(1)).toHaveAttribute('aria-pressed', 'true');
+  await expect(mode.nth(0)).toHaveAttribute('aria-pressed', 'false');
 });

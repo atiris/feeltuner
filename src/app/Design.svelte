@@ -5,7 +5,7 @@
   import { toggleFilter, type FilterId } from '../domain/filter';
   import ChipGroup from './ChipGroup.svelte';
   import ConfirmField from './ConfirmField.svelte';
-  import ColourMixer from './ColourMixer.svelte';
+  import HuePicker from './HuePicker.svelte';
   import GlassBead from './GlassBead.svelte';
   import DropDot from './DropDot.svelte';
   import OptionDrop from './OptionDrop.svelte';
@@ -42,7 +42,7 @@
   let demoFilled = $state('Misty');
   let demoLogin = $state('misty.pond');
   let demoPass = $state('');
-  let mixerOpen = $state(false);
+  let demoHue = $state(200);
   let needs = $state<string[]>(['rest']);
   let tone = $state<FilterId[]>(['pleasant']);
   let wordsSet = $state(3);
@@ -257,8 +257,7 @@
 
   <section id="design-mixer" class="glass-card" aria-labelledby="h-mixer">
     <h3 id="h-mixer">{title('mixer')}</h3>
-    <button type="button" class="btn" data-testid="design-mixer-open" onclick={() => (mixerOpen = true)}>{t('mixer.title')}</button>
-    {#if mixerOpen}<ColourMixer hue={200} onconfirm={() => (mixerOpen = false)} oncancel={() => (mixerOpen = false)} />{/if}
+    <HuePicker hue={demoHue} label={t('profiles.hue')} testid="design-mixer-open" onpick={(hue) => (demoHue = hue)} />
   </section>
 
   <section id="design-toggle"class="glass-card" aria-labelledby="h-toggle">

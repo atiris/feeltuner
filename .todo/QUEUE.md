@@ -10,3 +10,4 @@ header (`Depends on:`, `Parallel: yes`, `Touches:`). A plan whose Touches overla
 an earlier open plan waits, so independent plans sit early.
 
 
+- [P2] simple-mode-switches.md - owner 2026-12-19: Komplexný/Jednoduchý as presets of separate Fine-tuning switches

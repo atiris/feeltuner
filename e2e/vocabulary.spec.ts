@@ -8,7 +8,7 @@ test('three finer feelings recorded grow a feeling and its siblings in simple mo
   await page.addLocatorHandler(page.getByTestId('reward-moment'), (moment) => moment.click());
 
   await page.goto('/#/me');
-  await page.getByRole('radio', { name: 'Child' }).click();
+  await page.getByTestId('profile-mode').getByRole('button', { name: 'Simple' }).click();
   await page.goto('/#/');
   const drops = page.getByTestId('home-drops');
   const finer = drops.getByTestId('drill-finer');

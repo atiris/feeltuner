@@ -79,6 +79,6 @@
     width: 2.6rem;
     height: 2.6rem;
     border-radius: 58% 42% 52% 48% / 50% 56% 44% 50%;
-    background: radial-gradient(circle at 32% 26%, rgb(var(--glint) / 0.55), transparent 40%), hsl(var(--hue) 70% 62%);
+    background: radial-gradient(circle at 32% 26%, rgb(var(--glint) / 0.55), transparent 40%), oklch(var(--family-l) var(--family-c) var(--hue));
   }
 </style>

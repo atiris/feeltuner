@@ -8,7 +8,8 @@
   interface Props {
     /** The profile's current hue: what the centre shows before the first drop. */
     hue: number;
-    onconfirm: (hue: number) => void;
+    /** The kept hue and where the mix stood, so the caller can carry the colour back to its bead. */
+    onconfirm: (hue: number, from: DOMRect) => void;
     oncancel: () => void;
   }
   let { hue, onconfirm, oncancel }: Props = $props();
@@ -19,123 +20,127 @@
   /** A grey or white mix has no hue to keep: the profile keeps the one it has. */
   const chosenHue = $derived(Math.hypot(mix[1], mix[2]) < 0.02 ? hue : labHue(mix));
   const css = $derived(toCss(oklabToSrgb(mix)));
+  let centre: HTMLButtonElement | undefined = $state();
 
-  /** Ring slots, the first drop at the top, clockwise. */
+  const confirm = (): void => onconfirm(chosenHue, centre!.getBoundingClientRect());
+
+  /** Ring slots, the first drop at the top, clockwise, as a share of the wheel. */
   const place = (i: number): string => {
     const a = (i / PAINTS.length) * 2 * Math.PI - Math.PI / 2;
-    return `--x:${(Math.cos(a) * 118).toFixed(1)}px;--y:${(Math.sin(a) * 118).toFixed(1)}px`;
+    return `--x:${(Math.cos(a) * 39).toFixed(2)}%;--y:${(Math.sin(a) * 39).toFixed(2)}%`;
   };
 </script>
 
 <Sheet label={t('mixer.title')} title={t('mixer.title')} onclose={oncancel}>
   <div class="body" data-testid="colour-mixer">
-  <div class="mixer">
-    {#each PAINTS as paint, i (paint)}
-      <button
-        type="button"
-        class="paint"
-        style={place(i)}
-        style:--c={toCss(oklabToSrgb(paintLab(paint)))}
-        aria-label={t(`mixer.${paint}` as MessageKey)}
-        data-testid="paint-{paint}"
-        onclick={() => drops.push(paint)}
-      ></button>
-    {/each}
-    {#key drops.length}
-      <button type="button" class="centre" style:--c={css} data-hex={toHex(mix)} data-testid="mixer-centre" aria-label={t('mixer.confirm')} onclick={() => onconfirm(chosenHue)}></button>
-    {/key}
-  </div>
-  <div class="secondary">
-    <button type="button" class="btn" disabled={drops.length === 0} data-testid="mixer-reset" onclick={() => (drops = [])}>{t('mixer.reset')}</button>
-    <button type="button" class="btn" disabled={drops.length === 0} data-testid="mixer-undo" onclick={() => drops.pop()}>{t('mixer.undo')}</button>
-  </div>
-  <div class="hintrow">
+    <div class="mixer">
+      {#each PAINTS as paint, i (paint)}
+        <!-- The hit area never moves, so taps in quick succession all land; only the paint inside dips. -->
+        <button
+          type="button"
+          class="paint"
+          style={place(i)}
+          style:--c={toCss(oklabToSrgb(paintLab(paint)))}
+          aria-label={t(`mixer.${paint}` as MessageKey)}
+          data-testid="paint-{paint}"
+          onclick={() => drops.push(paint)}
+        ></button>
+      {/each}
+      <button type="button" class="centre" bind:this={centre} data-hex={toHex(mix)} data-testid="mixer-centre" aria-label={t('mixer.confirm')} onclick={confirm}>
+        {#key drops.length}<span class="blob" style:--c={css}></span>{/key}
+      </button>
+    </div>
+    <div class="side">
+      <button type="button" class="btn" disabled={drops.length === 0} data-testid="mixer-reset" onclick={() => (drops = [])}>{t('mixer.reset')}</button>
+      <button type="button" class="btn" disabled={drops.length === 0} data-testid="mixer-undo" onclick={() => drops.pop()}>{t('mixer.undo')}</button>
+      <GlassBead label={t('mixer.confirm')} data-testid="mixer-confirm" onclick={confirm}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4 8-9" /></svg>
+      </GlassBead>
+    </div>
     <p class="hint">{t('mixer.hint')}</p>
-    <GlassBead label={t('mixer.confirm')} data-testid="mixer-confirm" onclick={() => onconfirm(chosenHue)}>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4 8-9" /></svg>
-    </GlassBead>
-  </div>
   </div>
 </Sheet>
 
 <style>
+  /* The paints on the left, the buttons in a column on the right, at every width. */
+  .body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--s-3);
+    margin-top: var(--s-3);
+  }
+  .hint {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
   .mixer {
     position: relative;
     width: 100%;
-    max-width: 300px;
+    max-width: 260px;
     aspect-ratio: 1;
-    margin: var(--s-4) auto;
+    justify-self: center;
+  }
+  .side {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--s-2);
+  }
+  .side :global(.bead) {
+    align-self: center;
   }
   .paint,
   .centre {
     position: absolute;
-    left: 50%;
-    top: 50%;
-    border-radius: 50%;
-    border: 1px solid color-mix(in oklab, white 55%, transparent);
-    background: radial-gradient(circle at 32% 28%, color-mix(in oklab, white 70%, var(--c)), var(--c) 62%);
-    box-shadow: inset 0 -4px 8px color-mix(in oklab, black 18%, transparent), 0 2px 8px color-mix(in oklab, black 22%, transparent);
+    border: 0;
+    padding: 0;
+    background: none;
     cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
   }
   .paint {
     width: 44px;
     height: 44px;
-    transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y)));
-    transition: transform 0.2s;
+    left: calc(50% + var(--x));
+    top: calc(50% + var(--y));
+    transform: translate(-50%, -50%);
   }
-  .paint:active {
-    transform: translate(calc(-50% + var(--x) * 0.85), calc(-50% + var(--y) * 0.85)) scale(0.9);
+  .paint::before,
+  .blob {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 1px solid color-mix(in oklab, white 55%, transparent);
+    background: radial-gradient(circle at 32% 28%, color-mix(in oklab, white 70%, var(--c)), var(--c) 62%);
+    box-shadow: inset 0 -4px 8px color-mix(in oklab, black 18%, transparent), 0 2px 8px color-mix(in oklab, black 22%, transparent);
+  }
+  .paint::before {
+    transition: transform 0.15s;
+  }
+  .paint:active::before {
+    transform: scale(0.86);
   }
   .centre {
-    width: 128px;
-    height: 128px;
+    width: 38%;
+    aspect-ratio: 1;
+    left: 50%;
+    top: 50%;
     transform: translate(-50%, -50%);
+  }
+  .blob {
     animation: wobble 0.5s ease-out;
   }
-  .body {
-    container-type: inline-size;
-    display: grid;
-    grid-template-areas: 'wheel' 'secondary' 'hint';
-    gap: var(--s-3);
-  }
-  .mixer {
-    grid-area: wheel;
-  }
-  .secondary {
-    grid-area: secondary;
-    display: flex;
-    justify-content: center;
-    gap: var(--s-2);
-  }
-  .hintrow {
-    grid-area: hint;
-    display: flex;
-    align-items: center;
-    gap: var(--s-2);
-  }
-  .hintrow .hint {
-    flex: 1;
-    margin: 0;
-  }
-  @container (min-width: 560px) {
-    .body {
-      grid-template-areas: 'wheel secondary' 'hint hint';
-      grid-template-columns: 1fr 1fr;
-    }
-    .secondary {
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-    }
-  }
   @keyframes wobble {
-    0% { transform: translate(-50%, -50%) scale(0.88, 1.1); }
-    40% { transform: translate(-50%, -50%) scale(1.1, 0.92); }
-    70% { transform: translate(-50%, -50%) scale(0.97, 1.03); }
-    100% { transform: translate(-50%, -50%) scale(1); }
+    0% { transform: scale(0.88, 1.1); }
+    40% { transform: scale(1.1, 0.92); }
+    70% { transform: scale(0.97, 1.03); }
+    100% { transform: scale(1); }
   }
   @media (prefers-reduced-motion: reduce) {
-    .centre { animation: none; }
-    .paint { transition: none; }
+    .blob { animation: none; }
+    .paint::before { transition: none; }
   }
 </style>

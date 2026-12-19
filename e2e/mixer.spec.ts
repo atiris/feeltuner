@@ -16,7 +16,10 @@ test('the colour mixer: start over drops the earlier paints, the check keeps the
   await expect(page.getByTestId('mixer-undo')).toBeDisabled();
 
   await page.getByTestId('paint-green').click();
-  await page.getByTestId('mixer-confirm').click();
+  // Paints answer every tap, even quick ones in a row.
+  for (let i = 0; i < 4; i++) await page.getByTestId('paint-white').click({ delay: 0 });
+  for (let i = 0; i < 4; i++) await page.getByTestId('mixer-undo').click();
+  await page.getByTestId('mixer-centre').click();
   await expect(mixer).toHaveCount(0);
   const hue = await page.getByTestId('me-hue').locator('.drop').evaluate((el) => Number(getComputedStyle(el).getPropertyValue('--hue')));
   // Green alone, not the red and blue mixed in before the reset.

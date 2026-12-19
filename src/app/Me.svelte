@@ -31,9 +31,8 @@
   import { openFirstRun } from './first-run.svelte';
   import { currentLang, t, type MessageKey } from './i18n.svelte';
   import LiquidToggle from './LiquidToggle.svelte';
-  import ColourMixer from './ColourMixer.svelte';
+  import HuePicker from './HuePicker.svelte';
   import HouseholdPeople from './HouseholdPeople.svelte';
-  import ConfirmField from './ConfirmField.svelte';
   import PinPad from './PinPad.svelte';
   import Sheet from './Sheet.svelte';
   import { changePin, choosePin, removePin, writerPad, type Pad } from './pin-flows';
@@ -71,12 +70,17 @@
   /** A child's own session sets neither its mode nor a PIN (only the owner has one); who writes changes behind the owner's PIN. */
   const child = $derived(session.profile.kind === 'child');
 
-  // The name pill confirms only a changed name no other profile has.
+  // The name saves by itself, a moment after typing stops, once it is changed and no other profile has it.
   let draft = $state(session.profile.name);
   const taken = $derived(nameTaken(roster.profiles, draft, session.profile.id));
-  const nameReady = $derived(!!draft.trim() && draft.trim() !== session.profile.name.trim() && !taken);
+  let nameTimer: ReturnType<typeof setTimeout> | undefined;
+  function saveName(): void {
+    clearTimeout(nameTimer);
+    nameTimer = setTimeout(() => {
+      if (draft.trim() && draft.trim() !== session.profile.name.trim() && !taken) void renameProfile(session.profile.id, draft);
+    }, 500);
+  }
 
-  let colours = $state(false);
   let pad = $state<Pad | null>(null);
 
   /** Kid mode never has the adult features, so their switches are not offered. */
@@ -192,10 +196,6 @@
     if (feature === 'reminders') await changeReminder(activeId(), null);
   }
 
-  async function pickHue(hue: number): Promise<void> {
-    colours = false;
-    await chooseHue(hue);
-  }
 </script>
 
 {#if isGuest()}
@@ -207,25 +207,19 @@
   <!-- Who I am: the colour of my drop and my name, one row. -->
   <section class="glass-card" data-testid="me-identity" aria-labelledby="me-identity-title">
     <h3 id="me-identity-title">{t('me.identity')}</h3>
+    <p class="hint">{t(child ? 'me.identity.hintChild' : 'me.identity.hint')}</p>
+    <!-- Everything here saves by itself: the name once it is free, the mode on a tap. -->
     <div class="identity">
-      <GlassBead label={t('profiles.hue')} data-testid="me-hue" onclick={() => (colours = true)}>
-        <span class="drop" style:--hue={session.profile.hue} aria-hidden="true"></span>
-      </GlassBead>
-      <div class="grow">
-        <ConfirmField bind:value={draft} label={t('profiles.name')} ready={nameReady} testid="me-name" onconfirm={() => void renameProfile(session.profile.id, draft)} />
-        {#if taken}<p class="hint" data-testid="me-name-taken">{t('profiles.add.taken')}</p>{/if}
-      </div>
-    </div>
-    {#if !child}
-      <div data-testid="profile-mode">
-        <p class="group-label" id="me-mode-title">{t('profiles.mode')}</p>
-        <p class="hint">{t('profiles.mode.hint')}</p>
-        <div class="chips" role="radiogroup" aria-labelledby="me-mode-title">
-          <button type="button" class="chip" role="radio" aria-checked={!dock.kids} onclick={() => void chooseKids(false)}>{t('firstrun.mode.adult')}</button>
-          <button type="button" class="chip" role="radio" aria-checked={dock.kids} onclick={() => void chooseKids(true)}>{t('firstrun.mode.kid')}</button>
+      <HuePicker hue={session.profile.hue} label={t('profiles.hue')} testid="me-hue" onpick={(hue) => void chooseHue(hue)} />
+      <input class="grow" aria-label={t('profiles.name')} maxlength="30" autocomplete="off" spellcheck="false" bind:value={draft} oninput={saveName} onchange={saveName} data-testid="me-name" />
+      {#if !child}
+        <div class="seg" role="group" aria-label={t('profiles.mode')} data-testid="profile-mode">
+          <button type="button" aria-pressed={!dock.kids} onclick={() => void chooseKids(false)}>{t('profiles.mode.complex')}</button>
+          <button type="button" aria-pressed={dock.kids} onclick={() => void chooseKids(true)}>{t('profiles.mode.simple')}</button>
         </div>
-      </div>
-    {/if}
+      {/if}
+    </div>
+    {#if taken}<p class="hint" data-testid="me-name-taken">{t('profiles.add.taken')}</p>{/if}
   </section>
 
   {#if !child}
@@ -487,9 +481,6 @@
   {#if !dock.kids}<HouseholdPeople />{/if}
 {/if}
 
-{#if colours}
-  <ColourMixer hue={session.profile.hue} onconfirm={(hue) => void pickHue(hue)} oncancel={() => (colours = false)} />
-{/if}
 {#if pad}
   {#key pad}
     <PinPad title={pad.title} lockOf={pad.lockOf} confirm={pad.confirm ?? false} submit={pad.submit} onclose={() => (pad = null)} />
@@ -508,25 +499,20 @@
   details > .hint {
     margin-top: var(--s-1);
   }
-  /* The identity card has no title row: the colour bead and the name pill are its first line. */
+  /* One row: the colour bead, the name, the mode switch on the right (it wraps below on a narrow phone). */
   .identity {
     display: flex;
-    align-items: flex-end;
-    gap: var(--s-3);
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2) var(--s-3);
+    margin-top: var(--s-3);
   }
   .grow {
-    flex: 1;
+    flex: 1 1 8rem;
     min-width: 0;
   }
-  .grow .hint {
-    margin-top: var(--s-1);
-  }
-  .drop {
-    display: block;
-    width: 1.6rem;
-    height: 1.6rem;
-    border-radius: 58% 42% 52% 48% / 50% 56% 44% 50%;
-    background: radial-gradient(circle at 32% 26%, rgb(var(--glint) / 0.55), transparent 40%), hsl(var(--hue) 70% 62%);
+  .identity .seg {
+    flex: 1 1 14rem;
   }
   .need {
     display: flex;
