@@ -1,6 +1,6 @@
 <script lang="ts">
   import { seedOf, sizeJitter } from '../gfx/variation';
-  import { conceptCss, dropShape, motionOf } from './drop-style';
+  import { conceptCss, dropShape, fidget, motionOf } from './drop-style';
   import { gfx } from './stage.svelte';
 
   interface Props {
@@ -41,7 +41,7 @@
 {/snippet}
 
 {#if motion}
-  <span class="mo mo-{motion}" style:--u={px / 76} style:--delay="{-phase}s" style:--k={period}>{@render dot()}</span>
+  <span class="mo mo-{motion}" {@attach motion === 'out_of_sorts' ? fidget : undefined} style:--u={px / 76} style:--delay="{-phase}s" style:--k={period}>{@render dot()}</span>
 {:else}
   {@render dot()}
 {/if}
@@ -68,6 +68,16 @@
   @media (prefers-reduced-motion: no-preference) {
     .dot {
       animation: wobble 7s ease-in-out infinite alternate;
+    }
+    :global(.mo-in_between) > .dot {
+      animation: hesitate calc(9s * var(--k, 1)) ease-in-out var(--delay, 0s) infinite;
+    }
+    @keyframes hesitate {
+      0%, 12%, 100% { border-radius: 35% 65% 65% 35% / 48% 50% 50% 52%; }
+      24%, 32% { border-radius: 64% 36% 36% 64% / 50% 46% 54% 50%; }
+      42% { border-radius: 48% 52% 39% 61% / 41% 36% 64% 59%; }
+      56%, 66% { border-radius: 34% 66% 60% 40% / 54% 46% 54% 46%; }
+      80%, 85% { border-radius: 60% 40% 36% 64% / 54% 52% 48% 46%; }
     }
     /* Turn the lighting across the curved surface while the silhouette stays put. */
     :global(.mo-disgust) > .dot,

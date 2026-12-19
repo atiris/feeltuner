@@ -4,6 +4,25 @@ import { unit } from '../gfx/variation';
 
 const concepts = new Map(model.concepts.map((c) => [c.id, c]));
 
+/** Pick a new bearing during the pause between shifts, keeping faces upright. */
+export function fidget(node: HTMLElement) {
+  let angle = Math.random() * Math.PI * 2;
+  function choose() {
+    angle += Math.PI * (0.45 + Math.random() * 1.1);
+    const x = Math.cos(angle);
+    const y = Math.sin(angle);
+    node.style.setProperty('--shift', `${6 * x}% ${6 * y}%`);
+    node.style.setProperty('--press', `${1 - .06 * x * x + .04 * y * y} ${1 - .06 * y * y + .04 * x * x}`);
+    node.style.setProperty('--tilt', `${5 * x}deg`);
+  }
+  function next(event: AnimationEvent) {
+    if (event.animationName === 'mo-fidget') choose();
+  }
+  choose();
+  node.addEventListener('animationiteration', next);
+  return () => node.removeEventListener('animationiteration', next);
+}
+
 const css = (o: Oklch): string => `oklch(${o.l.toFixed(3)} ${o.c.toFixed(3)} ${o.h.toFixed(1)})`;
 
 /** The CSS color of a concept's drop; a neutral grey for an id the model no longer knows. */

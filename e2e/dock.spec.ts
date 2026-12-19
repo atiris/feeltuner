@@ -165,6 +165,11 @@ test('the profile page keeps a feature switched off hidden', async ({ page }) =>
   await page.getByTestId('me-tuning').locator('summary').click();
   const row = page.getByTestId('me-tuning').locator('.srow').filter({ has: page.getByRole('switch', { name: 'Feelings with faces' }) });
   await expect(row.locator('.hint')).toBeVisible();
+  const distance = await row.evaluate((el) =>
+    el.querySelector('.name')!.getBoundingClientRect().left - el.querySelector('[role=switch]')!.getBoundingClientRect().right
+  );
+  expect(distance).toBeGreaterThanOrEqual(0);
+  expect(distance).toBeLessThanOrEqual(12);
   const spacing = await row.evaluate((el) => {
     const name = el.querySelector('.name')!.getBoundingClientRect();
     const hint = el.querySelector('.hint')!.getBoundingClientRect();

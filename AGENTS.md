@@ -31,6 +31,8 @@ form is `.specify/` - read `.specify/index.md` and the files your plan names.
 - Competitor facts go to `.specify/competitors.md` with dated primary sources.
 - Before finishing every task or plan: the checks below, then a normal commit with
   hooks. Queue plans run one at a time, never in parallel slots.
+- The public alpha is used only by the owner. After checks, commit and push changes
+  directly to origin/main immediately. The push deploys to feeltuner.com via Pages.
 
 ## Checks
 

@@ -21,8 +21,15 @@
 </div>
 
 <style>
+  .srow {
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+    align-items: flex-start;
+    gap: 12px;
+  }
   .copy {
-    gap: var(--s-1);
+    gap: 2px;
+    padding-top: 6px;
     overflow-wrap: anywhere;
   }
 </style>
