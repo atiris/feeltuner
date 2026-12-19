@@ -19,7 +19,7 @@
   import WhoStep from './WhoStep.svelte';
   import DropDot from './DropDot.svelte';
   import FaceDrop from './FaceDrop.svelte';
-  import NamePill from './NamePill.svelte';
+  import ConfirmField from './ConfirmField.svelte';
   import LiquidToggle from './LiquidToggle.svelte';
   import MistySays from './MistySays.svelte';
   import MistyIntro from './MistyIntro.svelte';
@@ -183,7 +183,7 @@
           {:else if STEPS[step] === 'name'}
             <h2>{t('firstrun.name.title')}</h2>
             <p class="hint">{t('firstrun.name.hint')}</p>
-            <NamePill bind:value={name} label={t('firstrun.who.name')} ready={name.trim() !== ''} onconfirm={next} />
+            <ConfirmField bind:value={name} label={t('firstrun.who.name')} ready={name.trim() !== ''} onconfirm={next} />
           {:else if STEPS[step] === 'vocab'}
             <WhoStep bind:simple bind:partner bind:anchors />
             <button class="btn" data-testid="firstrun-continue" onclick={next}>{t('firstrun.continue')}</button>

@@ -41,3 +41,9 @@ Affected: `src/app/NamePill.svelte` (renamed), its users, the forms listed below
 ## Finish
 
 `npm test`, `npm run e2e`; move to `.done/`, commit.
+
+## Done - 2026-12-19
+
+Shipped: `ConfirmField` (renamed from `NamePill`; props type, autocomplete, maxlength, confirmLabel, enterkeyhint, bare, confirmTestid, oninput), converted RelaySettings (restore, backup start/change) and StorageSettings forms (bead keeps the old test ids), `#/design` section `inputconfirm`, locales, design-rules mentions, design e2e count.
+Decision: multi-field forms use `bare` (caller wraps); login name stays a plain input, own-server toggle/url moved above it.
+Left out (backlog): AreaChips `.other`, Composer note input, SearchPanel `.phrase`, People pending name, Me new-person beads; Playwright MCP visual check (dev server fails here, covered by the design e2e only).

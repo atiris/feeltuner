@@ -10,7 +10,7 @@ test('the design catalogue renders every component, reached from settings about'
   await expect(page).toHaveURL(/#\/design$/);
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Design manual');
   const catalogue = page.getByTestId('design');
-  await expect(catalogue.locator('section')).toHaveCount(18);
+  await expect(catalogue.locator('section')).toHaveCount(19);
   await expect(catalogue.getByRole('switch')).toHaveCount(3);
 
   await page.getByTestId('design-sheet-open').click();

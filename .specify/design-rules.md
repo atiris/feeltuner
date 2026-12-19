@@ -397,7 +397,7 @@ One family, one look for a value on a range (ds-07 builds it). Decided here (202
   its right, outside the field, an 8 px gap and the confirm bead - a 48 px glass bead
   with a check, solid (the primary look) once the value can be confirmed, disabled
   until then. Enter confirms too; the bead keeps the on-screen keyboard open
-  (`NamePill`). The label above the field, 13 px dim. Several such fields in one form
+  (`ConfirmField`). The label above the field, 13 px dim. Several such fields in one form
   (name, then password) each carry their own bead only when each confirms by itself;
   one form that confirms all of them puts the bead on its last field.
 - When: every single value typed and then confirmed (a name, a login, a password, an

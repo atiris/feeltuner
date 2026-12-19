@@ -4,6 +4,7 @@
   import type { ChoiceOption } from './choice-order';
   import { toggleFilter, type FilterId } from '../domain/filter';
   import ChipGroup from './ChipGroup.svelte';
+  import ConfirmField from './ConfirmField.svelte';
   import GlassBead from './GlassBead.svelte';
   import DropDot from './DropDot.svelte';
   import OptionDrop from './OptionDrop.svelte';
@@ -29,13 +30,17 @@
    * from the real components and the theme's classes, so it cannot drift from the app.
    * Hover and focus are live: point at a piece or move to it with Tab.
    */
-  const SECTIONS = ['glass', 'bead', 'drop', 'grid', 'footer', 'option', 'button', 'chip', 'tabs', 'choice', 'scale', 'input', 'toggle', 'card', 'sheet', 'bodyspot', 'frame', 'toast'] as const;
+  const SECTIONS = ['glass', 'bead', 'drop', 'grid', 'footer', 'option', 'button', 'chip', 'tabs', 'choice', 'scale', 'input', 'inputconfirm', 'toggle', 'card', 'sheet', 'bodyspot', 'frame', 'toast'] as const;
   const title = (s: (typeof SECTIONS)[number]): string => t(`design.${s}` as MessageKey);
 
   let tab = $state(0);
   let scale = $state(3);
   let toggleOn = $state(true);
   let toggleOff = $state(false);
+  let demoEmpty = $state('');
+  let demoFilled = $state('Misty');
+  let demoLogin = $state('misty.pond');
+  let demoPass = $state('');
   let needs = $state<string[]>(['rest']);
   let tone = $state<FilterId[]>(['pleasant']);
   let wordsSet = $state(3);
@@ -236,7 +241,19 @@
     </div>
   </section>
 
-  <section id="design-toggle" class="glass-card" aria-labelledby="h-toggle">
+  <section id="design-inputconfirm" class="glass-card" aria-labelledby="h-inputconfirm">
+    <h3 id="h-inputconfirm">{title('inputconfirm')}</h3>
+    <div class="col">
+      <ConfirmField bind:value={demoEmpty} label={t('design.inputconfirm.empty')} ready={demoEmpty.trim() !== ''} onconfirm={() => {}} testid="design-confirm-empty" />
+      <ConfirmField bind:value={demoFilled} label={t('design.inputconfirm.filled')} ready={demoFilled.trim() !== ''} onconfirm={() => {}} testid="design-confirm-filled" />
+      <form class="col" onsubmit={(e) => e.preventDefault()}>
+        <label>{t('relayBackup.name')}<input type="text" autocomplete="off" bind:value={demoLogin} /></label>
+        <ConfirmField bare bind:value={demoPass} type="password" label={t('relayBackup.password')} ready={demoLogin !== '' && demoPass !== ''} testid="design-confirm-pass" />
+      </form>
+    </div>
+  </section>
+
+  <section id="design-toggle"class="glass-card" aria-labelledby="h-toggle">
     <h3 id="h-toggle">{title('toggle')}</h3>
     <div class="row">
       <figure><LiquidToggle checked={toggleOff} label={t('design.state.off')} onchange={(v) => (toggleOff = v)} /><figcaption>{t('design.state.off')}</figcaption></figure>

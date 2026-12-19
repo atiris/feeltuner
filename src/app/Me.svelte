@@ -33,7 +33,7 @@
   import LiquidToggle from './LiquidToggle.svelte';
   import ColourMixer from './ColourMixer.svelte';
   import HouseholdPeople from './HouseholdPeople.svelte';
-  import NamePill from './NamePill.svelte';
+  import ConfirmField from './ConfirmField.svelte';
   import PinPad from './PinPad.svelte';
   import Sheet from './Sheet.svelte';
   import { changePin, choosePin, removePin, writerPad, type Pad } from './pin-flows';
@@ -210,7 +210,7 @@
       <span class="drop" style:--hue={session.profile.hue} aria-hidden="true"></span>
     </GlassBead>
     <div class="grow">
-      <NamePill bind:value={draft} label={t('profiles.name')} ready={nameReady} testid="me-name" onconfirm={() => void renameProfile(session.profile.id, draft)} />
+      <ConfirmField bind:value={draft} label={t('profiles.name')} ready={nameReady} testid="me-name" onconfirm={() => void renameProfile(session.profile.id, draft)} />
       {#if taken}<p class="hint" data-testid="me-name-taken">{t('profiles.add.taken')}</p>{/if}
     </div>
   </section>

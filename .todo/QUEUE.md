@@ -9,7 +9,6 @@ is prose; the runner reads dependencies and slot eligibility from each plan's
 header (`Depends on:`, `Parallel: yes`, `Touches:`). A plan whose Touches overlap
 an earlier open plan waits, so independent plans sit early.
 
-- [P1] refine-2-input-confirm.md - ConfirmField, needed by the mixer, My profile and the welcome
 - [P1] refine-3-mixer-me.md - colour mixer component and "About me", after ConfirmField
 - [P1] refine-4-welcome-start.md - welcome start step and restore, after ConfirmField
 - [P2] cycle-1-log.md - cycle and fertile-day log in the intimate records, owner request 2026-12-19, after the drops

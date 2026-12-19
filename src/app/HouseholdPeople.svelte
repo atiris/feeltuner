@@ -3,7 +3,7 @@
   import { t } from './i18n.svelte';
   import GlassBead from './GlassBead.svelte';
   import KidLog from './KidLog.svelte';
-  import NamePill from './NamePill.svelte';
+  import ConfirmField from './ConfirmField.svelte';
   import PinPad from './PinPad.svelte';
   import Sheet from './Sheet.svelte';
   import { writerPad, type Pad } from './pin-flows';
@@ -63,7 +63,7 @@
 {#if person}
   <Sheet label={person.name} title={person.name} onclose={() => (open = null)}>
     <div class="sheet" data-testid="person-sheet">
-      <NamePill bind:value={draft} label={t('profiles.name')} {ready} testid="person-name" onconfirm={() => void renameProfile(person.id, draft)} />
+      <ConfirmField bind:value={draft} label={t('profiles.name')} {ready} testid="person-name" onconfirm={() => void renameProfile(person.id, draft)} />
       {#if draft.trim() !== person.name.trim() && nameTaken(roster.profiles, draft, person.id)}<p class="hint">{t('profiles.add.taken')}</p>{/if}
       <div class="actions">
         {#if person.kind === 'child'}

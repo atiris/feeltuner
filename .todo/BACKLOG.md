@@ -53,3 +53,5 @@ Search before adding; an entry is worked only when it is named.
 - [P2] smoke offline e2e is flaky - e2e/smoke.spec.ts:6 'loads offline after the first visit' fails on desktop in some runs (heading not found after reload offline), passes alone; themes.spec.ts also failed once under full load (2026-12-19)
 - [P2] Glass beads wobble too - `GlassBead.svelte` and the footer row: the non-feeling round buttons get the option drop's gentle irregular wobble (own outline, phase, period; none with reduced motion), owner 2026-12-19
 - [P2] relay e2e fails alone at HEAD - `e2e/relay.spec.ts:246` never shows `relay-backup-as` after the backup submit (not caused by the study plan); check the fake relay vs the default api.feeltuner.com
+- [P2] relay e2e login-name backup fails — e2e/relay.spec.ts:246 expects relay-backup-as but the relay answers 'account waits for approval' (fails before the ConfirmField change too)
+- [P3] ConfirmField not yet used by AreaChips .other, Composer note input, SearchPanel .phrase, People pending name — typed-then-confirmed fields still with their own pill/button

@@ -31,6 +31,7 @@
   import LiquidToggle from './LiquidToggle.svelte';
   import PinPad from './PinPad.svelte';
   import { initProfiles, ownerHasPin, verifyPin } from './profile-state.svelte';
+  import ConfirmField from './ConfirmField.svelte';
 
   interface Props {
     /** First-run mode: connect, then restore the backup onto this new device. */
@@ -261,30 +262,28 @@
         }}
       >
         {#if shown === 'restore'}<p class="hint">{t('storage.restore.hint')}</p>{/if}
-        <label class="field">
-          <span>{t('storage.backup.password')}</span>
-          <input
-            type="password"
-            autocomplete={shown === 'restore' ? 'current-password' : 'new-password'}
-            bind:value={password}
-            oninput={() => (other = false)}
-            data-testid="storage-password"
-          />
-        </label>
+        <ConfirmField
+          bare
+          bind:value={password}
+          type="password"
+          autocomplete={shown === 'restore' ? 'current-password' : 'new-password'}
+          maxlength={200}
+          label={t('storage.backup.password')}
+          confirmLabel={shown === 'restore'
+            ? t('storage.restore.run')
+            : shown === 'change'
+              ? t('storage.backup.save')
+              : other
+                ? t('storage.backup.replace')
+                : t('storage.backup.start')}
+          ready={!busy && password.length >= (shown === 'restore' ? 1 : MIN_PASSWORD)}
+          oninput={() => (other = false)}
+          testid="storage-password"
+          confirmTestid="storage-submit"
+        />
         {#if shown !== 'restore'}<p class="hint">{t('storage.backup.hint')}</p>{/if}
         {#if other}<p role="status" data-testid="storage-other">{t('storage.backup.other')}</p>{/if}
         <div class="buttons">
-          <button type="submit" class="btn" data-testid="storage-submit" disabled={busy || password.length < (shown === 'restore' ? 1 : MIN_PASSWORD)}>
-            {t(
-              shown === 'restore'
-                ? 'storage.restore.run'
-                : shown === 'change'
-                  ? 'storage.backup.save'
-                  : other
-                    ? 'storage.backup.replace'
-                    : 'storage.backup.start',
-            )}
-          </button>
           {#if !restore}<button type="button" class="btn" onclick={() => open(null)}>{t('data.cancel')}</button>{/if}
         </div>
       </form>
@@ -349,11 +348,5 @@
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
-  }
-  .field {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-    font-size: var(--fs-meta);
   }
 </style>

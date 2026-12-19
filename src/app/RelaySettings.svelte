@@ -26,6 +26,7 @@
   import { initProfiles, ownerHasPin, verifyPin } from './profile-state.svelte';
   import { loadRelay, relayConfig, relayOrNull, saveRelay } from './relay-state.svelte';
   import { activeId, session } from './session.svelte';
+  import ConfirmField from './ConfirmField.svelte';
 
   interface Props {
     /** Restore mode: only the form that brings a relay backup onto this device. */
@@ -279,14 +280,6 @@
         }}
       >
         <p class="hint">{t('relayBackup.restoreHint')}</p>
-        <label class="field">
-          {t('relayBackup.name')}
-          <input bind:value={name} type="text" autocomplete="username" autocapitalize="none" spellcheck="false" data-testid="relay-backup-name" />
-        </label>
-        <label class="field">
-          {t('relayBackup.password')}
-          <input bind:value={password} type="password" autocomplete="current-password" data-testid="relay-backup-password" />
-        </label>
         <div class="srow">
           <span>{t('relay.own')}</span>
           <LiquidToggle checked={ownServer} label={t('relay.own')} onchange={(on) => {
@@ -300,9 +293,22 @@
             <input bind:value={address} type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://" data-testid="relay-restore-url" />
           </label>
         {/if}
-        <button type="submit" class="btn" disabled={busy || (ownServer && !address) || !name || !password} data-testid="relay-restore-find">
-          {t('relayBackup.find')}
-        </button>
+        <label class="field">
+          {t('relayBackup.name')}
+          <input bind:value={name} type="text" autocomplete="username" autocapitalize="none" spellcheck="false" data-testid="relay-backup-name" />
+        </label>
+        <ConfirmField
+          bare
+          bind:value={password}
+          type="password"
+          autocomplete="current-password"
+          maxlength={200}
+          label={t('relayBackup.password')}
+          confirmLabel={t('relayBackup.find')}
+          ready={!busy && !(ownServer && !address) && !!name && !!password}
+          testid="relay-backup-password"
+          confirmTestid="relay-restore-find"
+        />
       </form>
     {/if}
     {#if note}<p role={failed ? 'alert' : 'status'} class:bad={failed} data-testid="relay-backup-message">{note}</p>{/if}
@@ -396,20 +402,20 @@
                 <span class="hint">{t('relayBackup.nameHint')}</span>
               </label>
             {/if}
-            <label class="field">
-              {t('relayBackup.password')}
-              <input bind:value={password} type="password" autocomplete="new-password" data-testid="relay-backup-password" />
-              <span class="hint">{t('relayBackup.lost')}</span>
-            </label>
+            <ConfirmField
+              bare
+              bind:value={password}
+              type="password"
+              autocomplete="new-password"
+              maxlength={200}
+              label={t('relayBackup.password')}
+              confirmLabel={t(form === 'start' ? 'relayBackup.start' : 'storage.backup.save')}
+              ready={!busy && password.length >= MIN_PASSWORD && (form !== 'start' || validName)}
+              testid="relay-backup-password"
+              confirmTestid="relay-backup-submit"
+            />
+            <span class="hint">{t('relayBackup.lost')}</span>
             <div class="buttons">
-              <button
-                type="submit"
-                class="btn"
-                data-testid="relay-backup-submit"
-                disabled={busy || password.length < MIN_PASSWORD || (form === 'start' && !validName)}
-              >
-                {t(form === 'start' ? 'relayBackup.start' : 'storage.backup.save')}
-              </button>
               <button type="button" class="btn" onclick={() => open(null)}>{t('data.cancel')}</button>
             </div>
           </form>

@@ -1,7 +1,7 @@
 <script lang="ts">
   import { nameTaken, type ChildWriter } from '../domain/profile';
   import { t } from './i18n.svelte';
-  import NamePill from './NamePill.svelte';
+  import ConfirmField from './ConfirmField.svelte';
   import PinPad from './PinPad.svelte';
   import { choosePin } from './pin-flows';
   import { addChild, ownerHasPin, roster, switchProfile } from './profile-state.svelte';
@@ -58,7 +58,7 @@
     <div class="who" data-testid="add-person">
       <h2>{t('profiles.add.title')}</h2>
       <WriterChoice bind:writer />
-      <NamePill bind:value={name} label={t('profiles.add.name')} ready={!!name.trim() && !taken && !busy} testid="add-person-name" onconfirm={confirm} />
+      <ConfirmField bind:value={name} label={t('profiles.add.name')} ready={!!name.trim() && !taken && !busy} testid="add-person-name" onconfirm={confirm} />
       {#if taken}<p class="hint" data-testid="add-person-taken">{t('profiles.add.taken')}</p>{/if}
     </div>
   </Sheet>
