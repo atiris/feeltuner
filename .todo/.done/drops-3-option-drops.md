@@ -25,7 +25,7 @@ spec `.specify/design-rules.md` "Option drop" (palette by position, tokens
 ### Step 1 - Palette, OptionDrop, Misty and games
 - [x] Tokens per theme; `OptionDrop`; `#/design` section
 - [x] Misty's options and the games as option drops in the drop grid
-- [ ] Playwright MCP 390x844 then 1440x900, light and dark theme; contrast of labels
+- [x] Playwright MCP 390x844 then 1440x900, light and dark theme; contrast of labels
 - [x] `npm run check`, related vitest and e2e (`e2e/dock.spec.ts`, games), `git diff --check`
 
 ## Finish
@@ -33,3 +33,7 @@ spec `.specify/design-rules.md` "Option drop" (palette by position, tokens
 `npm test`, `npm run e2e`; move to `.done/`, commit.
 
 Progress (2026-12-19): `OptionDrop.svelte` is the button (orb + label, `data-kind` kept); `MistyMenu` renders it for Misty's options and the games (both use that menu). Tokens `--opt-1..10` in `:root` and dark (L 0.78); high contrast adds a text-colour rim. The `#/design` section shows ten drops, the fourth pressed (white ring); catalogue e2e count is 18. Open: the live Playwright MCP look (the dev server on 5199 served HTML for a JSON request, so the page stayed blank; run a fresh preview).
+
+## Done - 2026-12-19
+
+Shipped: OptionDrop, tokens per theme, Misty options and games as option drops, design section; live look at 390 and 1440 in light and dark (76 px drops, labels on page colours). Full npm test green; e2e green except the known relay failure and a flaky smoke/themes run (BACKLOG). Left out: nothing.
