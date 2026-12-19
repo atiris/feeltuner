@@ -264,8 +264,8 @@
             <p class="hint">{t('firstrun.failed.body').replace('{name}', name.trim())}</p>
             <p>{t('firstrun.failed.again')}</p>
             <div class="pair">
-              <button type="button" class="btn" data-testid="firstrun-register" onclick={() => void register()}>{t('firstrun.account.register')}</button>
               <button type="button" class="btn" data-testid="firstrun-local" onclick={() => void finish()}>{t('firstrun.account.local')}</button>
+              <button type="button" class="btn" data-testid="firstrun-register" onclick={() => void register()}>{t('firstrun.account.register')}</button>
             </div>
           {:else if shown === 'account'}
             <h2>{t('firstrun.account.title')}</h2>
@@ -277,8 +277,8 @@
             </ul>
             <p>{t('firstrun.account.advice')}</p>
             <div class="pair">
-              <button type="button" class="btn" data-testid="firstrun-register" onclick={() => void register()}>{t('firstrun.account.register')}</button>
               <button type="button" class="btn" data-testid="firstrun-local" onclick={() => void finish()}>{t('firstrun.account.local')}</button>
+              <button type="button" class="btn" data-testid="firstrun-register" onclick={() => void register()}>{t('firstrun.account.register')}</button>
             </div>
           {:else if shown === 'tour'}
             <h2>{t('firstrun.tour.title')}</h2>
