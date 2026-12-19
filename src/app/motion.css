@@ -41,31 +41,23 @@
   .mo-calm {
     animation: mo-deep calc(8s * var(--k, 1)) ease-in-out var(--delay, 0s) infinite;
   }
-  /* The rim in DropDot changes direction with the lean. */
-  .mo-in_between {
+  .mo-in_between, .mo-out_of_sorts {
     transform-origin: center;
-    animation: mo-lean calc(9s * var(--k, 1)) ease-in-out var(--delay, 0s) infinite;
+    animation: none;
+    transition: translate var(--move) ease-in-out, scale var(--move) ease-in-out, rotate var(--move) ease-in-out;
+    translate: var(--shift, 0 0);
+    scale: var(--press, 1);
+    rotate: var(--tilt, 0deg);
   }
-  .mo-out_of_sorts {
-    transform-origin: center;
-    animation: mo-fidget calc(2.1s * var(--k, 1)) ease-in-out var(--delay, 0s) infinite;
+  .mo.mo-in_between > .dot, .mo.mo-out_of_sorts > .dot {
+    animation: none;
+    border-radius: var(--pose, var(--shape));
+    transition: border-radius var(--move) ease-in-out;
   }
   @keyframes mo-deep {
     50% {
       scale: 1.05 1.03;
     }
-  }
-  @keyframes mo-lean {
-    0%, 12%, 100% { translate: 3% 0; rotate: -9deg; }
-    24%, 32% { translate: -3% 0; rotate: 6deg; }
-    42% { translate: 0 2%; rotate: -3deg; }
-    56%, 66% { translate: 3% 1%; rotate: 10deg; }
-    80%, 85% { translate: -3% 1%; rotate: -8deg; }
-  }
-
-  @keyframes mo-fidget {
-    0%, 8%, 94%, 100% { translate: 0 0; scale: 1; rotate: 0deg; }
-    40%, 68% { translate: var(--shift); scale: var(--press); rotate: var(--tilt); }
   }
   /* The specular highlight glances left and right, like eyes. */
   .mo-fear {

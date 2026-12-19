@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { profileFill } from '../gfx/paint';
   import { OWNER_ID, type Profile } from '../domain/profile';
   import { t } from './i18n.svelte';
   import PinPad from './PinPad.svelte';
@@ -27,7 +28,7 @@
   {#each roster.profiles as p (p.id)}
     <li>
       <button type="button" class="who" aria-pressed={p.id === session.profile.id} data-profile={p.id} onclick={() => pick(p)}>
-        <span class="drop" style:--hue={p.hue}></span>
+        <span class="drop" style:--hue={p.hue} style:--profile-fill={profileFill(p.paint)}></span>
         <span>{label(p)}</span>
       </button>
     </li>
@@ -79,6 +80,6 @@
     width: 2.6rem;
     height: 2.6rem;
     border-radius: 58% 42% 52% 48% / 50% 56% 44% 50%;
-    background: radial-gradient(circle at 32% 26%, rgb(var(--glint) / 0.55), transparent 40%), oklch(var(--family-l) var(--family-c) var(--hue));
+    background: radial-gradient(circle at 32% 26%, rgb(var(--glint) / 0.55), transparent 40%), var(--profile-fill, oklch(var(--family-l) var(--family-c) var(--hue)));
   }
 </style>

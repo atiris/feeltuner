@@ -255,6 +255,9 @@ function cleanProfile(raw: unknown): Profile | null {
     name: raw.name.slice(0, 40),
     kind,
     hue: raw.hue,
+    ...(Array.isArray(raw.paint) && raw.paint.length === 3 && raw.paint.every((v) => num(v) && Math.abs(v) <= 1) && raw.paint[0] >= 0
+      ? { paint: raw.paint as [number, number, number] }
+      : {}),
     mode: raw.mode === 'simple' ? 'simple' : 'complex',
     ...(raw.language === 'auto' || raw.language === 'en' || raw.language === 'sk' ? { language: raw.language } : {}),
     ...(pin ? { pin } : {}),

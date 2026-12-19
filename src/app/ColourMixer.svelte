@@ -9,21 +9,22 @@
   interface Props {
     /** The profile's current hue: what the centre shows before the first drop. */
     hue: number;
+    paint?: import('../gfx/color').Lab;
     /** The kept hue and where the mix stood, so the caller can carry the colour back to its bead. */
-    onconfirm: (hue: number, from: DOMRect) => void;
+    onconfirm: (hue: number, paint: import('../gfx/color').Lab, from: DOMRect) => void;
     oncancel: () => void;
   }
-  let { hue, onconfirm, oncancel }: Props = $props();
+  let { hue, paint, onconfirm, oncancel }: Props = $props();
 
   const tone = themeTone();
   let drops: Paint[] = $state([]);
-  const mix = $derived(mixPaint(oklchToOklab(tone.l, tone.c, hue), drops));
+  const mix = $derived(mixPaint(paint ?? oklchToOklab(tone.l, tone.c, hue), drops));
   /** A grey or white mix has no hue to keep: the profile keeps the one it has. */
   const chosenHue = $derived(Math.hypot(mix[1], mix[2]) < 0.02 ? hue : labHue(mix));
   const css = $derived(toCss(oklabToSrgb(mix)));
   let centre: HTMLButtonElement | undefined = $state();
 
-  const confirm = (): void => onconfirm(chosenHue, centre!.getBoundingClientRect());
+  const confirm = (): void => onconfirm(chosenHue, [...mix], centre!.getBoundingClientRect());
 
   /** Ring slots, the first drop at the top, clockwise, as a share of the wheel. */
   const place = (i: number): string => {

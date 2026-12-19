@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { profileFill } from '../gfx/paint';
   import { onMount, tick, untrack } from 'svelte';
   import { REDUCED_MOTION } from '../gfx/tiers';
   import { getDb, listCompass } from '../data/db';
@@ -155,14 +156,14 @@
 {#if !isGuest() && roster.profiles.length > 1}
   <div class="who-row" data-testid="home-who">
     <button type="button" class="chip" data-testid="home-who-me" onclick={() => (switcher.open = true)}>
-      <span class="drop" style:--hue={session.profile.hue}></span>
+      <span class="drop" style:--hue={session.profile.hue} style:--profile-fill={profileFill(session.profile.paint)}></span>
       <span>{session.profile.id === OWNER_ID && !session.profile.name ? t('profiles.me') : session.profile.name}</span>
     </button>
     {#if !isChildSession() && children.length}
       <span class="for">{t('home.kids')}</span>
       {#each children as c (c.id)}
         <button type="button" class="chip" data-testid="home-kid" data-profile={c.id} onclick={() => (logFor = c)}>
-          <span class="drop" style:--hue={c.hue}></span>
+          <span class="drop" style:--hue={c.hue} style:--profile-fill={profileFill(c.paint)}></span>
           <span>{c.name}</span>
         </button>
       {/each}
@@ -172,7 +173,7 @@
     <div class="who-row" data-testid="home-kid-now">
       {#each kidNow as k (k.child.id)}
         <button type="button" class="chip" data-profile={k.child.id} onclick={() => (readFor = k.concept)}>
-          <span class="drop" style:--hue={k.child.hue}></span>
+          <span class="drop" style:--hue={k.child.hue} style:--profile-fill={profileFill(k.child.paint)}></span>
           <span>{k.child.name}: {conceptLabel(k.concept)} · {t('whatnow.open')}</span>
         </button>
       {/each}
@@ -254,7 +255,7 @@
     width: 20px;
     height: 20px;
     border-radius: 58% 42% 52% 48% / 50% 56% 44% 50%;
-    background: radial-gradient(circle at 32% 26%, rgb(var(--glint) / 0.55), transparent 40%), oklch(var(--family-l) var(--family-c) var(--hue));
+    background: radial-gradient(circle at 32% 26%, rgb(var(--glint) / 0.55), transparent 40%), var(--profile-fill, oklch(var(--family-l) var(--family-c) var(--hue)));
   }
   .sr-only {
     position: absolute;

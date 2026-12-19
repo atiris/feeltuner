@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { profileFill } from '../gfx/paint';
   import { ICON } from './icons';
   import { nameTaken, type Profile } from '../domain/profile';
   import { t } from './i18n.svelte';
@@ -44,7 +45,7 @@
     <ul class="rows">
       {#each others as p (p.id)}
         <li data-profile={p.id}>
-          <span class="drop" style:--hue={p.hue} aria-hidden="true"></span>
+          <span class="drop" style:--hue={p.hue} style:--profile-fill={profileFill(p.paint)} aria-hidden="true"></span>
           <span class="who">
             <span class="name">{p.name}</span>
             {#if p.kind === 'child'}<span class="hint">{t('profiles.child.tag')}</span>{/if}
@@ -135,7 +136,7 @@
     width: 1.6rem;
     height: 1.6rem;
     border-radius: 58% 42% 52% 48% / 50% 56% 44% 50%;
-    background: radial-gradient(circle at 32% 26%, rgb(var(--glint) / 0.55), transparent 40%), oklch(var(--family-l) var(--family-c) var(--hue));
+    background: radial-gradient(circle at 32% 26%, rgb(var(--glint) / 0.55), transparent 40%), var(--profile-fill, oklch(var(--family-l) var(--family-c) var(--hue)));
   }
   .sheet {
     display: flex;

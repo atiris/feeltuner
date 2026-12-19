@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { profileFill, profileInk } from '../gfx/paint';
   import { ICON } from './icons';
   import { session } from './session.svelte';
   import GlassBead from './GlassBead.svelte';
@@ -27,7 +28,7 @@
       {#if bead.back}
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICON.back} /></svg>
       {:else}
-        <span class="profile-drop" style:--hue={session.profile.hue} aria-hidden="true">
+        <span class="profile-drop" style:color={session.profile.paint ? profileInk(session.profile.paint) : undefined} style:--hue={session.profile.hue} style:--profile-fill={profileFill(session.profile.paint)} aria-hidden="true">
           <svg viewBox="0 0 24 24"><path d={ICON.wave} /></svg>
         </span>
       {/if}

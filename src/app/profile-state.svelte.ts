@@ -126,7 +126,7 @@ export async function countFinerPicks(entry: Entry): Promise<void> {
   await patchActive(next);
 }
 
-export const chooseHue = (hue: number): Promise<void> => patchActive({ hue });
+export const chooseHue = (hue: number, paint: Profile['paint']): Promise<void> => patchActive({ hue, paint });
 
 export const chooseShareDefault = (level: ShareLevel): Promise<void> => patchActive({ shareDefault: level });
 

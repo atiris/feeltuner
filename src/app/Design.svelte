@@ -45,6 +45,7 @@
   let demoFilled = $state('Misty');
   let demoLogin = $state('misty.pond');
   let demoPass = $state('');
+  let demoPaint = $state<import('../gfx/color').Lab>();
   let demoHue = $state(200);
   let needs = $state<string[]>(['rest']);
   let tone = $state<FilterId[]>(['pleasant']);
@@ -265,7 +266,7 @@
 
   <section id="design-mixer" class="glass-card" aria-labelledby="h-mixer">
     <h3 id="h-mixer">{title('mixer')}</h3>
-    <HuePicker hue={demoHue} label={t('profiles.hue')} testid="design-mixer-open" onpick={(hue) => (demoHue = hue)} />
+    <HuePicker paint={demoPaint} hue={demoHue} label={t('profiles.hue')} testid="design-mixer-open" onpick={(hue, paint) => { demoHue = hue; demoPaint = paint; }} />
   </section>
 
   <section id="design-toggle" class="glass-card" aria-labelledby="h-toggle">

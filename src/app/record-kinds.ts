@@ -12,7 +12,7 @@ export const KIND_ICON: Record<RecordKind, string> = {
 };
 
 /** The diary's page, beside the record kinds in the composer, the dock and the journal. */
-export const DIARY_ICON = ICON.diary;
+export const DIARY_ICON = ICON.journal;
 
 /** The cycle log's drop with a mark, its bead in Misty's quick menu. */
 export const CYCLE_ICON = ICON.cycle;

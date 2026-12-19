@@ -106,6 +106,8 @@ export interface Profile {
   kind: ProfileKind;
   /** Hue (0..360) of the profile's drop in the switcher. */
   hue: number;
+  /** Exact OKLab mix, including neutral colours. */
+  paint?: [number, number, number];
   mode: ProfileMode;
   language?: 'auto' | 'en' | 'sk';
   /** Only the owner ever has a PIN. */

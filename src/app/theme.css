@@ -670,7 +670,7 @@ textarea:disabled {
   width: 1.6rem;
   height: 1.6rem;
   border-radius: 58% 42% 52% 48% / 50% 56% 44% 50%;
-  background: radial-gradient(circle at 32% 26%, rgb(var(--glint) / 0.55), transparent 40%), oklch(var(--family-l) var(--family-c) var(--hue));
+  background: radial-gradient(circle at 32% 26%, rgb(var(--glint) / 0.55), transparent 40%), var(--profile-fill, oklch(var(--family-l) var(--family-c) var(--hue)));
 }
 
 /* UI symbols keep the same optical weight from inline status to option drops. */

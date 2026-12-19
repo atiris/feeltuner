@@ -4,23 +4,51 @@ import { unit } from '../gfx/variation';
 
 const concepts = new Map(model.concepts.map((c) => [c.id, c]));
 
-/** Pick a new bearing during the pause between shifts, keeping faces upright. */
-export function fidget(node: HTMLElement) {
-  let angle = Math.random() * Math.PI * 2;
-  function choose() {
-    angle += Math.PI * (0.45 + Math.random() * 1.1);
-    const x = Math.cos(angle);
-    const y = Math.sin(angle);
-    node.style.setProperty('--shift', `${6 * x}% ${6 * y}%`);
-    node.style.setProperty('--press', `${1 - .06 * x * x + .04 * y * y} ${1 - .06 * y * y + .04 * x * x}`);
-    node.style.setProperty('--tilt', `${5 * x}deg`);
+/** Draw each pose independently so a drop can linger or adjust on the same side. */
+export function varyMotion(node: HTMLElement) {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const between = node.classList.contains('mo-in_between');
+  const range = (low: number, high: number) => low + Math.random() * (high - low);
+  let timer: number | undefined;
+  function move() {
+    const duration = between ? range(1600, 3200) : range(1100, 2400);
+    const tilt = between ? range(-24, 24) : range(-10, 10);
+    const side = Math.random() < 0.5 ? -1 : 1;
+    const angle = between ? tilt * Math.PI / 180 + (side < 0 ? Math.PI : 0) : range(0, 2 * Math.PI);
+    const distance = between ? range(2, 5) : range(1, 8);
+    const stretch = between ? range(1, 1.07) : range(0.91, 1.09);
+    const corner = 50 + side * range(12, 19);
+    const opposite = 100 - corner;
+    const pose = between
+      ? [corner, opposite, opposite, corner].join('% ') + '% / 48% 50% 50% 52%'
+      : dropShape(Math.floor(Math.random() * 0xffffffff));
+    node.style.setProperty('--move', duration + 'ms');
+    node.style.setProperty('--pose', pose);
+    node.style.setProperty('--shift', distance * Math.cos(angle) + '% ' + distance * Math.sin(angle) + '%');
+    node.style.setProperty('--press', stretch + ' ' + 1 / stretch);
+    node.style.setProperty('--tilt', tilt + 'deg');
+    timer = window.setTimeout(move, duration + range(800, 4200));
   }
-  function next(event: AnimationEvent) {
-    if (event.animationName === 'mo-fidget') choose();
+  function start() {
+    clearTimeout(timer);
+    if (!reduced.matches && (between || node.classList.contains('mo-out_of_sorts'))) {
+      timer = window.setTimeout(move, range(150, 1500));
+    }
   }
-  choose();
-  node.addEventListener('animationiteration', next);
-  return () => node.removeEventListener('animationiteration', next);
+  function varyTempo(event: AnimationEvent) {
+    if (event.target !== node) return;
+    for (const animation of node.getAnimations()) {
+      if (animation instanceof CSSAnimation) animation.updatePlaybackRate(range(0.68, 1.08));
+    }
+  }
+  start();
+  reduced.addEventListener('change', start);
+  node.addEventListener('animationiteration', varyTempo);
+  return () => {
+    clearTimeout(timer);
+    reduced.removeEventListener('change', start);
+    node.removeEventListener('animationiteration', varyTempo);
+  };
 }
 
 const css = (o: Oklch): string => `oklch(${o.l.toFixed(3)} ${o.c.toFixed(3)} ${o.h.toFixed(1)})`;

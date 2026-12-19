@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { profileFill } from '../gfx/paint';
   import { ICON } from './icons';
   import { onMount, tick } from 'svelte';
   import { cubicOut } from 'svelte/easing';
@@ -220,7 +221,7 @@
   onpointercancel={swipeEnd}
 >
   <header class="profile">
-    <a class="avatar" style:--hue={hue} href={routeHref('me')} tabindex="-1" aria-hidden="true" onclick={(e) => choose(e, { id: 'me', label: name, href: routeHref('me') })}></a>
+    <a class="avatar" style:--hue={hue} style:--profile-fill={profileFill(dock.mood ? undefined : session.profile.paint)} href={routeHref('me')} tabindex="-1" aria-hidden="true" onclick={(e) => choose(e, { id: 'me', label: name, href: routeHref('me') })}></a>
     <div class="who">
       <a class="name" href={routeHref('me')} aria-current={currentRoute() === 'me' ? 'page' : undefined} onclick={(e) => choose(e, { id: 'me', label: name, href: routeHref('me') })}>
         {name}
@@ -322,7 +323,7 @@
     background:
       radial-gradient(circle at 32% 26%, rgb(var(--glint) / 0.75) 0 8%, transparent 20%),
       radial-gradient(circle at 50% 55%, transparent 55%, rgb(var(--glint) / 0.3) 100%),
-      oklch(var(--family-l) var(--family-c) var(--hue));
+      var(--profile-fill, oklch(var(--family-l) var(--family-c) var(--hue)));
     box-shadow:
       inset 0 -2px 4px rgb(var(--shade) / 0.25),
       0 3px 8px rgb(var(--shade) / 0.25);

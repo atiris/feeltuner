@@ -28,3 +28,19 @@ test('the colour mixer: start over drops the earlier paints, the check keeps the
   await page.goto('/#/');
   await expect(page.getByTestId('site-mark').locator('.profile-drop')).toHaveCSS('--hue', String(hue));
 });
+
+test('neutral profile colours survive reload with contrasting waves', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const [paint, fill, ink] of [['white', '#ffffff', 'rgb(0, 0, 0)'], ['black', '#000000', 'rgb(255, 255, 255)']] as const) {
+    await gotoMe(page);
+    await page.getByTestId('me-hue').click();
+    await page.getByTestId('paint-' + paint).click();
+    await page.getByTestId('mixer-centre').click();
+    await expect(page.getByTestId('me-hue').locator('.drop')).toHaveCSS('--profile-fill', fill);
+    await page.goto('/#/');
+    await page.reload();
+    const mark = page.getByTestId('site-mark').locator('.profile-drop');
+    await expect(mark).toHaveCSS('--profile-fill', fill);
+    await expect(mark.locator('path')).toHaveCSS('stroke', ink);
+  }
+});

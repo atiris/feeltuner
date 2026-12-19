@@ -212,7 +212,7 @@
     <p class="hint">{t(child ? 'me.identity.hintChild' : 'me.identity.hint')}</p>
     <!-- Everything here saves by itself: the name once it is free, the mode on a tap. -->
     <div class="identity">
-      <HuePicker hue={session.profile.hue} label={t('profiles.hue')} testid="me-hue" onpick={(hue) => void chooseHue(hue)} />
+      <HuePicker paint={session.profile.paint} hue={session.profile.hue} label={t('profiles.hue')} testid="me-hue" onpick={(hue, paint) => void chooseHue(hue, paint)} />
       <input class="grow" aria-label={t('profiles.name')} maxlength="30" autocomplete="off" spellcheck="false" bind:value={draft} oninput={saveName} onchange={saveName} data-testid="me-name" />
       {#if !child}
         <div class="seg" role="group" aria-label={t('profiles.mode')} data-testid="profile-mode">

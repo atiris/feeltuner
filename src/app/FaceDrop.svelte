@@ -3,7 +3,7 @@
   import { faceOf } from './face';
   import { seedOf } from '../gfx/variation';
   import DropDot from './DropDot.svelte';
-  import { fidget, motionOf } from './drop-style';
+  import { varyMotion, motionOf } from './drop-style';
   import { gfx } from './stage.svelte';
 
   interface Props {
@@ -31,7 +31,7 @@
   class:melting
   style:width="{size}px"
   style:height="{size}px"
-  {@attach motion === 'out_of_sorts' ? fidget : undefined} style:--u={size / 76}
+  {@attach motion ? varyMotion : undefined} style:--u={size / 76}
   style:--delay="{-(seedOf(concept) % 5)}s"
 >
   <DropDot concepts={[concept]} {size} {rim} alive={false} />
