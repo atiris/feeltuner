@@ -31,12 +31,14 @@
   import { onMount } from 'svelte';
 
   /** Misty arrives, says hello, asks the language and goes home first; the rest he asks from there. The AI step only when the device can run one. */
-  const STEPS = ['home', 'start', 'name', 'vocab', 'ai'] as const;
+  const STEPS = ['home', 'start', 'vocab', 'ai'] as const;
   let step = $state(0);
   /** A new phone restores its backup from the person's own storage instead of starting blank. */
   const canRestore = storageProviders().length > 0;
-  /** The restore panel and what it opened: the own storage or a picked file (the relay sign-in sits in the panel itself). */
-  let restoring = $state<'menu' | 'storage' | 'file' | null>(null);
+  /** The start step's picked card: its content sits under the cards. */
+  let choice = $state<'new' | 'restore'>('new');
+  /** What the restore line opened: the own storage or a picked file (the relay sign-in sits under the cards). */
+  let restoring = $state<'storage' | 'file' | null>(null);
   let pickedFile = $state<File | undefined>();
   onMount(() => {
     const resize = (): void => {
@@ -50,6 +52,7 @@
         .then(([found, status]) => {
           if (found && !status.on) {
             step = 1;
+            choice = 'restore';
             restoring = 'storage';
           }
         })
@@ -77,7 +80,7 @@
       : t('firstrun.ai.local').replace('{name}', MODEL_NAME).replace('{mb}', megabytes),
   );
   /** Misty's line at home, for the steps that have one. */
-  const says = $derived(({ name: 'firstrun.say.name', vocab: 'firstrun.say.vocab', ai: 'firstrun.say.ai' } as Record<string, MessageKey | undefined>)[STEPS[step] ?? '']);
+  const says = $derived(({ start: choice === 'new' ? 'firstrun.say.name' : undefined, vocab: 'firstrun.say.vocab', ai: 'firstrun.say.ai' } as Record<string, MessageKey | undefined>)[STEPS[step] ?? '']);
   /** The screen, measured again on every resize so Misty's line stays above him. */
   let screen = $state({ vw: document.documentElement.clientWidth, vh: innerHeight, safe: readSafeInsets() });
   const bubble = $derived.by(() => {
@@ -110,12 +113,19 @@
     else step += 1;
   }
 
-  /** One step back; inside the restore panel, one level out of it. The choices stay. */
+  /** One step back; inside the storage or file view, back to the start step. The choices stay. */
   function back(): void {
-    if (restoring === 'storage' || restoring === 'file') restoring = 'menu';
-    else if (restoring) restoring = null;
+    if (restoring) restoring = null;
     else step -= 1;
   }
+
+  /** A locale line with a `{link}` place: the text before and after it. */
+  const around = (key: MessageKey): [string, string] => {
+    const [before = '', after = ''] = t(key).split('{link}');
+    return [before, after];
+  };
+  const fileLine = $derived(around('firstrun.restore.fileLine'));
+  const storageLine = $derived(around('firstrun.restore.storageLine'));
 
   function portal(node: HTMLElement): { destroy(): void } {
     document.body.append(node);
@@ -142,48 +152,48 @@
             <StorageSettings restore ondone={() => void restored()} />
           {:else if restoring === 'file'}
             <BackupImport file={pickedFile} ondone={() => void restored()} />
-          {:else if restoring}
-            <h2>{t('firstrun.restore.title')}</h2>
-            {#if canRestore}
-              <button class="btn" data-testid="firstrun-restore-storage" onclick={() => (restoring = 'storage')}>
-                {t('firstrun.restore.storage')}
-              </button>
-            {/if}
-            <RelaySettings restore fresh ondone={() => void restored()} />
-            <p class="small">{t('firstrun.restore.or')}</p>
-            <!-- The picker opens at once; the chosen file then waits in the import view. -->
-            <label class="btn file">
-              {t('firstrun.restore.file')}
-              <input
-                type="file"
-                accept=".ftbackup,.json,application/json"
-                data-testid="firstrun-restore-file"
-                onchange={(e) => {
-                  pickedFile = e.currentTarget.files?.[0];
-                  e.currentTarget.value = '';
-                  if (pickedFile) restoring = 'file';
-                }}
-              />
-            </label>
           {:else if STEPS[step] === 'start'}
             <h2>{t('firstrun.start.title')}</h2>
-            <!-- The vocabulary choice's cards: a fresh drop for a new start, a blend of earlier colours for a backup. -->
+            <!-- The cards are a choice; the picked one's content sits under them. -->
             <div class="choices">
-              <button type="button" class="chip choice" data-testid="firstrun-new" onclick={next}>
+              <button type="button" class="chip choice" data-testid="firstrun-new" aria-pressed={choice === 'new'} onclick={() => (choice = 'new')}>
                 <FaceDrop concept="hope" size={84} />
                 <strong>{t('firstrun.start.new')}</strong>
                 <span>{t('firstrun.start.new.hint')}</span>
               </button>
-              <button type="button" class="chip choice" data-testid="firstrun-restore" onclick={() => (restoring = 'menu')}>
+              <button type="button" class="chip choice" data-testid="firstrun-restore" aria-pressed={choice === 'restore'} onclick={() => (choice = 'restore')}>
                 <DropDot concepts={['joy', 'calm']} size={84} />
                 <strong>{t('firstrun.start.restore')}</strong>
                 <span>{t('firstrun.start.restore.hint')}</span>
               </button>
             </div>
-          {:else if STEPS[step] === 'name'}
-            <h2>{t('firstrun.name.title')}</h2>
-            <p class="hint">{t('firstrun.name.hint')}</p>
-            <ConfirmField bind:value={name} label={t('firstrun.who.name')} ready={name.trim() !== ''} onconfirm={next} />
+            {#if choice === 'new'}
+              <p class="hint">{t('firstrun.start.new.main')}</p>
+              <ConfirmField bind:value={name} label={t('firstrun.who.name')} ready={name.trim() !== ''} onconfirm={next} />
+            {:else}
+              <RelaySettings restore fresh compact ondone={() => void restored()} />
+              <!-- The picker opens at once; the chosen file then waits in the import view. -->
+              <p class="small">
+                {fileLine[0]}<label class="linkword">
+                  {t('firstrun.restore.fileLink')}
+                  <input
+                    type="file"
+                    accept=".ftbackup,.json,application/json"
+                    data-testid="firstrun-restore-file"
+                    onchange={(e) => {
+                      pickedFile = e.currentTarget.files?.[0];
+                      e.currentTarget.value = '';
+                      if (pickedFile) restoring = 'file';
+                    }}
+                  />
+                </label>{fileLine[1]}
+              </p>
+              {#if canRestore}
+                <p class="small">
+                  {storageLine[0]}<button type="button" class="linkword" data-testid="firstrun-restore-storage" onclick={() => (restoring = 'storage')}>{t('firstrun.restore.storageLink')}</button>{storageLine[1]}
+                </p>
+              {/if}
+            {/if}
           {:else if STEPS[step] === 'vocab'}
             <WhoStep bind:simple bind:partner bind:anchors />
             <button class="btn" data-testid="firstrun-continue" onclick={next}>{t('firstrun.continue')}</button>
@@ -323,16 +333,25 @@
   .link:hover {
     color: var(--text);
   }
-  .file {
+  /* A word of a sentence that acts: text with a faint underline, like the quiet links. */
+  .linkword {
     position: relative;
-    display: inline-flex;
-    justify-content: center;
+    display: inline;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: var(--text);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in oklch, currentColor 35%, transparent);
+    text-underline-offset: 0.25em;
+    cursor: pointer;
   }
-  .file:focus-within {
+  .linkword:focus-within {
     outline: 2px solid var(--text);
     outline-offset: 2px;
   }
-  .file input {
+  .linkword input {
     position: absolute;
     inset: 0;
     opacity: 0;

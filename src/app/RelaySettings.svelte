@@ -33,10 +33,12 @@
     restore?: boolean;
     /** A new device, whose untouched profiles take the backup's. */
     fresh?: boolean;
+    /** Restore inside a welcome step: no title and no hint, the step around it says it. */
+    compact?: boolean;
     /** Called after a restore. */
     ondone?: () => void;
   }
-  let { restore = false, fresh = false, ondone }: Props = $props();
+  let { restore = false, fresh = false, compact = false, ondone }: Props = $props();
 
   const isOwner = $derived(session.profile.id === OWNER_ID);
 
@@ -256,8 +258,8 @@
 </script>
 
 {#if restore}
-  <section class="relay" data-testid="relay-restore" aria-labelledby="relay-restore-title">
-    <h3 class="group-label" id="relay-restore-title">{t('relayBackup.restore.title')}</h3>
+  <section class="relay" data-testid="relay-restore" aria-labelledby={compact ? undefined : 'relay-restore-title'} aria-label={compact ? t('relayBackup.restore.title') : undefined}>
+    {#if !compact}<h3 class="group-label" id="relay-restore-title">{t('relayBackup.restore.title')}</h3>{/if}
     {#if login}
       <fieldset class="versions">
         <legend>{t('relayBackup.versions')}</legend>
@@ -279,7 +281,7 @@
           gate(find);
         }}
       >
-        <p class="hint">{t('relayBackup.restoreHint')}</p>
+        {#if !compact}<p class="hint">{t('relayBackup.restoreHint')}</p>{/if}
         {#if OWN_RELAY_ALLOWED}
         <div class="srow">
           <span>{t('relay.own')}</span>

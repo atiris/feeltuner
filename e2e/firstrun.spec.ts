@@ -15,7 +15,6 @@ async function sendHome(page: Page) {
 async function startNew(page: Page, name: string) {
   const welcome = await sendHome(page);
   await welcome.getByTestId('firstrun-new').click();
-  await expect(welcome).toHaveAttribute('data-step', 'name');
   await welcome.getByTestId('firstrun-name').fill(name);
   await welcome.getByTestId('firstrun-name-confirm').click();
   await expect(welcome).toHaveAttribute('data-step', 'vocab');
@@ -85,6 +84,9 @@ test('the who card restores from a backup file and the welcome closes', async ({
   await noModel(page);
   const welcome = await sendHome(page);
   await welcome.getByTestId('firstrun-restore').click();
+  await expect(welcome.getByTestId('relay-backup-name')).toBeVisible();
+  await expect(welcome.getByTestId('relay-backup-password')).toBeVisible();
+  await expect(welcome.getByTestId('firstrun-name')).toHaveCount(0);
   const data = { format: 'feeltuner-export', v: 3, profiles: [], entries: [] };
   await welcome.getByTestId('firstrun-restore-file').setInputFiles({ name: 'b.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(data)) });
   await welcome.getByTestId('import-run').click();
@@ -94,7 +96,7 @@ test('the who card restores from a backup file and the welcome closes', async ({
 test('the name is required, Back keeps it and the vocabulary choice sets the owner level', async ({ page }) => {
   await noModel(page);
   const welcome = await sendHome(page);
-  await welcome.getByTestId('firstrun-new').click();
+  await expect(welcome.getByTestId('firstrun-new')).toHaveAttribute('aria-pressed', 'true');
   await expect(welcome.getByTestId('firstrun-name-confirm')).toBeDisabled();
   await welcome.getByTestId('firstrun-name').fill('Tom');
   await welcome.getByTestId('firstrun-name').press('Enter');
