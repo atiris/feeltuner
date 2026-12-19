@@ -5,6 +5,7 @@
   import { toggleFilter, type FilterId } from '../domain/filter';
   import ChipGroup from './ChipGroup.svelte';
   import ConfirmField from './ConfirmField.svelte';
+  import ColourMixer from './ColourMixer.svelte';
   import GlassBead from './GlassBead.svelte';
   import DropDot from './DropDot.svelte';
   import OptionDrop from './OptionDrop.svelte';
@@ -30,7 +31,7 @@
    * from the real components and the theme's classes, so it cannot drift from the app.
    * Hover and focus are live: point at a piece or move to it with Tab.
    */
-  const SECTIONS = ['glass', 'bead', 'drop', 'grid', 'footer', 'option', 'button', 'chip', 'tabs', 'choice', 'scale', 'input', 'inputconfirm', 'toggle', 'card', 'sheet', 'bodyspot', 'frame', 'toast'] as const;
+  const SECTIONS = ['glass', 'bead', 'drop', 'grid', 'footer', 'option', 'button', 'chip', 'tabs', 'choice', 'scale', 'input', 'inputconfirm', 'mixer', 'toggle', 'card', 'sheet', 'bodyspot', 'frame', 'toast'] as const;
   const title = (s: (typeof SECTIONS)[number]): string => t(`design.${s}` as MessageKey);
 
   let tab = $state(0);
@@ -41,6 +42,7 @@
   let demoFilled = $state('Misty');
   let demoLogin = $state('misty.pond');
   let demoPass = $state('');
+  let mixerOpen = $state(false);
   let needs = $state<string[]>(['rest']);
   let tone = $state<FilterId[]>(['pleasant']);
   let wordsSet = $state(3);
@@ -251,6 +253,12 @@
         <ConfirmField bare bind:value={demoPass} type="password" label={t('relayBackup.password')} ready={demoLogin !== '' && demoPass !== ''} testid="design-confirm-pass" />
       </form>
     </div>
+  </section>
+
+  <section id="design-mixer" class="glass-card" aria-labelledby="h-mixer">
+    <h3 id="h-mixer">{title('mixer')}</h3>
+    <button type="button" class="btn" data-testid="design-mixer-open" onclick={() => (mixerOpen = true)}>{t('mixer.title')}</button>
+    {#if mixerOpen}<ColourMixer hue={200} onconfirm={() => (mixerOpen = false)} oncancel={() => (mixerOpen = false)} />{/if}
   </section>
 
   <section id="design-toggle"class="glass-card" aria-labelledby="h-toggle">

@@ -205,26 +205,30 @@
   </section>
 {:else}
   <!-- Who I am: the colour of my drop and my name, one row. -->
-  <section class="glass-card identity" data-testid="me-identity" aria-label={t('profiles.name')}>
-    <GlassBead label={t('profiles.hue')} data-testid="me-hue" onclick={() => (colours = true)}>
-      <span class="drop" style:--hue={session.profile.hue} aria-hidden="true"></span>
-    </GlassBead>
-    <div class="grow">
-      <ConfirmField bind:value={draft} label={t('profiles.name')} ready={nameReady} testid="me-name" onconfirm={() => void renameProfile(session.profile.id, draft)} />
-      {#if taken}<p class="hint" data-testid="me-name-taken">{t('profiles.add.taken')}</p>{/if}
+  <section class="glass-card" data-testid="me-identity" aria-labelledby="me-identity-title">
+    <h3 id="me-identity-title">{t('me.identity')}</h3>
+    <div class="identity">
+      <GlassBead label={t('profiles.hue')} data-testid="me-hue" onclick={() => (colours = true)}>
+        <span class="drop" style:--hue={session.profile.hue} aria-hidden="true"></span>
+      </GlassBead>
+      <div class="grow">
+        <ConfirmField bind:value={draft} label={t('profiles.name')} ready={nameReady} testid="me-name" onconfirm={() => void renameProfile(session.profile.id, draft)} />
+        {#if taken}<p class="hint" data-testid="me-name-taken">{t('profiles.add.taken')}</p>{/if}
+      </div>
     </div>
+    {#if !child}
+      <div data-testid="profile-mode">
+        <p class="group-label" id="me-mode-title">{t('profiles.mode')}</p>
+        <p class="hint">{t('profiles.mode.hint')}</p>
+        <div class="chips" role="radiogroup" aria-labelledby="me-mode-title">
+          <button type="button" class="chip" role="radio" aria-checked={!dock.kids} onclick={() => void chooseKids(false)}>{t('firstrun.mode.adult')}</button>
+          <button type="button" class="chip" role="radio" aria-checked={dock.kids} onclick={() => void chooseKids(true)}>{t('firstrun.mode.kid')}</button>
+        </div>
+      </div>
+    {/if}
   </section>
 
   {#if !child}
-    <section class="glass-card" data-testid="profile-mode" aria-labelledby="me-mode-title">
-      <h3 id="me-mode-title">{t('profiles.mode')}</h3>
-      <div class="chips" role="radiogroup" aria-labelledby="me-mode-title">
-        <button type="button" class="chip" role="radio" aria-checked={!dock.kids} onclick={() => void chooseKids(false)}>{t('firstrun.mode.adult')}</button>
-        <button type="button" class="chip" role="radio" aria-checked={dock.kids} onclick={() => void chooseKids(true)}>{t('firstrun.mode.kid')}</button>
-      </div>
-      <p class="hint">{t('profiles.mode.hint')}</p>
-    </section>
-
     <section class="glass-card" data-testid="me-pin" aria-labelledby="me-pin-title">
       <h3 id="me-pin-title">{t('me.pin')}</h3>
       <p class="hint">{session.profile.pin ? t('profiles.pinOn') : t('me.pin.none')}</p>
@@ -509,7 +513,6 @@
     display: flex;
     align-items: flex-end;
     gap: var(--s-3);
-    padding-top: var(--s-4);
   }
   .grow {
     flex: 1;

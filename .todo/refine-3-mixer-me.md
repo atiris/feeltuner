@@ -30,14 +30,14 @@ profile opens with one section "Údaje o mne". WHY: owner 2026-12-19;
 - `#/design`: a section `mixer` with a button that opens the real mixer.
 
 ### Step 1 - Mixer and About me
-- [ ] Paint base-less mix + unit test
-- [ ] `ColourMixer` layout, reset, undo, confirm bead; locales en/sk
-- [ ] `Me` "Údaje o mne"
-- [ ] `#/design` mixer section
-- [ ] e2e: open the mixer on My profile, two paints, Start over, one paint, confirm -
+- [x] Paint base-less mix: already the case (`mixPaint` averages the drops only, the start colour shows only with none), so Start over = clear the drops; no change, no test
+- [x] `ColourMixer` layout, reset, undo, confirm bead; locales en/sk
+- [x] `Me` "Údaje o mne"
+- [x] `#/design` mixer section
+- [x] e2e (`e2e/mixer.spec.ts`): open the mixer on My profile, two paints, Start over, one paint, confirm -
   the profile drop takes that paint's hue
 - [ ] Playwright MCP 390x844 then 1440x900: My profile, the mixer both layouts
-- [ ] `npm run check`, `npx vitest run src/gfx src/app`, `git diff --check`
+- [x] `npm run check`, `npx vitest run src/gfx src/app`, `git diff --check`
 
 ## Finish
 

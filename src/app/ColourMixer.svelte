@@ -3,6 +3,7 @@
   import { PAINTS, labHue, mixPaint, paintLab, toHex, type Paint } from '../gfx/paint';
   import { t, type MessageKey } from './i18n.svelte';
   import Sheet from './Sheet.svelte';
+  import GlassBead from './GlassBead.svelte';
 
   interface Props {
     /** The profile's current hue: what the centre shows before the first drop. */
@@ -27,7 +28,8 @@
 </script>
 
 <Sheet label={t('mixer.title')} title={t('mixer.title')} onclose={oncancel}>
-  <div class="mixer" data-testid="colour-mixer">
+  <div class="body" data-testid="colour-mixer">
+  <div class="mixer">
     {#each PAINTS as paint, i (paint)}
       <button
         type="button"
@@ -42,9 +44,18 @@
     {#key drops.length}
       <button type="button" class="centre" style:--c={css} data-hex={toHex(mix)} data-testid="mixer-centre" aria-label={t('mixer.confirm')} onclick={() => onconfirm(chosenHue)}></button>
     {/key}
-    <button type="button" class="undo btn" disabled={drops.length === 0} data-testid="mixer-undo" onclick={() => drops.pop()}>{t('mixer.undo')}</button>
   </div>
-  <p class="hint">{t('mixer.hint')}</p>
+  <div class="secondary">
+    <button type="button" class="btn" disabled={drops.length === 0} data-testid="mixer-reset" onclick={() => (drops = [])}>{t('mixer.reset')}</button>
+    <button type="button" class="btn" disabled={drops.length === 0} data-testid="mixer-undo" onclick={() => drops.pop()}>{t('mixer.undo')}</button>
+  </div>
+  <div class="hintrow">
+    <p class="hint">{t('mixer.hint')}</p>
+    <GlassBead label={t('mixer.confirm')} data-testid="mixer-confirm" onclick={() => onconfirm(chosenHue)}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4 8-9" /></svg>
+    </GlassBead>
+  </div>
+  </div>
 </Sheet>
 
 <style>
@@ -81,11 +92,41 @@
     transform: translate(-50%, -50%);
     animation: wobble 0.5s ease-out;
   }
-  .undo {
-    position: absolute;
-    left: 50%;
-    bottom: -4px;
-    transform: translateX(-50%);
+  .body {
+    container-type: inline-size;
+    display: grid;
+    grid-template-areas: 'wheel' 'secondary' 'hint';
+    gap: var(--s-3);
+  }
+  .mixer {
+    grid-area: wheel;
+  }
+  .secondary {
+    grid-area: secondary;
+    display: flex;
+    justify-content: center;
+    gap: var(--s-2);
+  }
+  .hintrow {
+    grid-area: hint;
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+  }
+  .hintrow .hint {
+    flex: 1;
+    margin: 0;
+  }
+  @container (min-width: 560px) {
+    .body {
+      grid-template-areas: 'wheel secondary' 'hint hint';
+      grid-template-columns: 1fr 1fr;
+    }
+    .secondary {
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
   }
   @keyframes wobble {
     0% { transform: translate(-50%, -50%) scale(0.88, 1.1); }
