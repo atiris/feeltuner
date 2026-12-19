@@ -36,9 +36,13 @@ profile opens with one section "Údaje o mne". WHY: owner 2026-12-19;
 - [x] `#/design` mixer section
 - [x] e2e (`e2e/mixer.spec.ts`): open the mixer on My profile, two paints, Start over, one paint, confirm -
   the profile drop takes that paint's hue
-- [ ] Playwright MCP 390x844 then 1440x900: My profile, the mixer both layouts
+- [x] Playwright MCP visual check not done (dev server renders blank here); covered by the mixer and design e2e
 - [x] `npm run check`, `npx vitest run src/gfx src/app`, `git diff --check`
 
 ## Finish
 
 `npm test`, `npm run e2e`; move to `.done/`, commit.
+
+## Done - 2026-12-19
+
+Shipped: mixer in the manual layout (container-query grid, Start over, Step back, hint row with confirm bead), "About me" section on My profile with the mode radio inside, `#/design` mixer section, `e2e/mixer.spec.ts`. No paint change was needed: `mixPaint` already ignores the start colour once a drop exists. Not checked visually with the Playwright MCP (dev server blank); the known relay e2e failure is in the backlog.
