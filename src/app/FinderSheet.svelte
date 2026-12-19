@@ -7,6 +7,7 @@
   import { t, type MessageKey } from './i18n.svelte';
   import { finderWords } from './phrase-search.svelte';
   import { FILTER_ICONS } from './filter-icons';
+  import { ICON } from './icons';
   import GlassBead from './GlassBead.svelte';
   import SearchPill from './SearchPill.svelte';
 
@@ -165,12 +166,16 @@
     bind:value={finderWords.phrase}
     oninput={() => finderWords.run()}
   />
-  {#if finder.filter.length}
-    <p class="line" aria-live="polite">
+  <p class="line" aria-live="polite">
+    {#if finder.filter.length}
       <span data-role="finder-filter">{line}</span>
-      <button type="button" class="chip" data-role="finder-clear" onclick={clear}>{t('finder.clear')}</button>
-    </p>
-  {/if}
+      <GlassBead small label={t('finder.clear')} data-role="finder-clear" onclick={clear}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICON.close} /></svg>
+      </GlassBead>
+    {:else}
+      <span data-role="finder-hint">{t('finder.hint')}</span>
+    {/if}
+  </p>
 </div>
 {#if tip}
   <span class="tip" role="tooltip" data-role="finder-tip" style:left="{tip.x}px" style:top="{tip.y}px">{msg(`composer.filter.${tip.id}`)}</span>
@@ -243,8 +248,11 @@
     background: var(--sheet-fill);
     pointer-events: none;
   }
+  /* One fixed height for the hint and the chosen filter with its clear bead: the field above never jumps. */
   .line {
     margin: 0;
+    height: 40px;
+    line-height: 1.25;
     display: flex;
     align-items: center;
     justify-content: space-between;

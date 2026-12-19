@@ -6,7 +6,7 @@
 
   /**
    * The search pill (`.specify/design-rules.md`, Text input and search pill): a text input
-   * with a 20 px search icon at the left and a clear bead at the right once there is text.
+   * with a clear bead at the right once there is text.
    */
   interface Props extends Omit<HTMLInputAttributes, 'value' | 'oninput'> {
     value: string;
@@ -19,7 +19,6 @@
 </script>
 
 <div class="pill">
-  <svg class="lens" viewBox="0 0 24 24" aria-hidden="true"><path d={ICON.search} /></svg>
   <input
     type="search"
     {...rest}
@@ -53,19 +52,10 @@
     position: relative;
     min-width: 0;
   }
-  .lens {
-    position: absolute;
-    left: var(--s-4);
-    top: 14px;
-    width: 20px;
-    height: 20px;
-    color: var(--text-dim);
-    pointer-events: none;
-  }
   input {
     width: 100%;
     height: var(--tap);
-    padding: 0 calc(var(--tap) - 4px) 0 calc(var(--s-4) + 28px);
+    padding: 0 calc(var(--tap) - 4px) 0 var(--s-4);
     font: inherit;
     font-size: var(--fs-body);
     color: var(--text);

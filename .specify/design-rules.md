@@ -401,7 +401,7 @@ One family, one look for a value on a range (ds-07 builds it). Decided here (202
 - Text input: a glass pill 48 px tall, padding 0 16, 15 px text, placeholder in
   `--text-dim`; the label above it 13 px dim. Text area: the same glass, radius 19
   (1.2rem, the only exception, for multi-line text), padding 12 16.
-- Search pill: the text input with a 20 px search icon at the left and a clear bead
+- Search pill: the text input, no search icon, with a clear bead
   (a 32 px glass bead inside a 48 px hit area) at the right once there is text.
 - States: focus = the focus ring; disabled = opacity 0.6 (text must stay readable);
   invalid = a 13 px line under the field, never a red border.

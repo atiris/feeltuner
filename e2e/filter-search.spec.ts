@@ -20,11 +20,14 @@ test('the finder combines words and filter toggles on one sheet and acts on the 
   const found = page.getByTestId('finder-found');
   await expect(found.locator('[data-finder-drop]')).toHaveCount(12);
   await expect(sheet.locator('[data-role="finder-filter"]')).toHaveCount(0);
+  // An empty filter tells how to narrow the feelings in the same line.
+  await expect(sheet.locator('[data-role="finder-hint"]')).toHaveText('Tap a filter button to narrow the feelings on offer.');
 
   // Toggles list the fitting feelings and name the filter in group order under the field.
   await sheet.getByRole('button', { name: 'With someone' }).click();
   await sheet.getByRole('button', { name: 'Unpleasant' }).click();
   await expect(sheet.locator('[data-role="finder-filter"]')).toHaveText('Filter: unpleasant · with someone');
+  await expect(sheet.locator('[data-role="finder-hint"]')).toHaveCount(0);
   await expect(found.locator('[data-finder-drop="worry_for"]')).toBeVisible();
   await expect(found.locator('[data-finder-drop="joy"]')).toHaveCount(0);
 
