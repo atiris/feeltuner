@@ -37,13 +37,11 @@
   let viewport = $state(innerWidth);
   const size = $derived(dropSize(viewport));
 
-  // Home ends its area above the menu: it reads where the menu starts.
+  // Home ends its area above the menu: it reads how high the menu reaches from the screen bottom.
   $effect(() => {
-    void height;
-    void above;
-    dock.belowTop = list?.getBoundingClientRect().top ?? null;
+    dock.below = list ? above + height : null;
   });
-  $effect(() => () => (dock.belowTop = null));
+  $effect(() => () => (dock.below = null));
 
   function choose(bead: MenuBead): void {
     onclose(false);

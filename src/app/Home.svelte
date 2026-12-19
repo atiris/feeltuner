@@ -105,18 +105,21 @@
   const GAP = 16;
   let stack: HTMLElement | undefined = $state();
   let shift: HTMLElement | undefined = $state();
-  /** The area's height while something is open below, CSS px. */
-  let bound = $state<number | null>(null);
+  /** The area's top while something is open below, CSS px; its height follows the screen in CSS. */
+  let top = $state<number | null>(null);
+  const bound = $derived(
+    top === null || dock.below === null ? null : `max(0px, calc(100dvh - ${dock.below + GAP + top}px))`,
+  );
 
   $effect(() => {
-    const below = dock.belowTop;
+    const below = dock.below;
     untrack(() => {
       if (!stack || !shift) return;
       const before = shift.getBoundingClientRect().top;
-      if (below === null) bound = null;
-      else {
-        if (bound === null) scrollTo({ top: 0, behavior: 'instant' });
-        bound = Math.max(0, below - GAP - stack.getBoundingClientRect().top);
+      if (below === null) top = null;
+      else if (top === null) {
+        scrollTo({ top: 0, behavior: 'instant' });
+        top = stack.getBoundingClientRect().top;
       }
       void tick().then(() => glide(before));
     });
@@ -149,7 +152,7 @@
 </script>
 
 {#if today.length}<p class="sr-only">{t('home.today')} {today.join(', ')}</p>{/if}
-<div class="stack" class:bound={bound !== null} style:height={bound === null ? undefined : `${bound}px`} data-own-thumb={bound !== null || undefined} bind:this={stack}>
+<div class="stack" class:bound={bound !== null} style:height={bound} data-own-thumb={bound !== null || undefined} bind:this={stack}>
 <div class="shift" bind:this={shift}>
 {#if !isGuest() && !isChildSession() && kidNow.length}
   <div class="who-row" data-testid="home-kid-now">

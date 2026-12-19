@@ -32,14 +32,11 @@
   let sheet: HTMLElement | undefined = $state();
   let height = $state(0);
 
-  // Home ends its area above the sheet: it reads the sheet's real top.
+  // Home ends its area above the sheet: it reads how high the sheet reaches from the screen bottom.
   $effect(() => {
-    void height;
-    void keyboard;
-    void above;
-    dock.belowTop = sheet?.getBoundingClientRect().top ?? null;
+    dock.below = sheet ? Math.max(above, keyboard + 8) + height : null;
   });
-  $effect(() => () => (dock.belowTop = null));
+  $effect(() => () => (dock.below = null));
 
   function trackKeyboard(): void {
     const vv = window.visualViewport;

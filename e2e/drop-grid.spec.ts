@@ -63,3 +63,22 @@ test('home and the finder share one drop grid, and a long press opens the feelin
 
   expect(errors).toEqual([]);
 });
+
+test("home's area follows the window while Misty's menu is open", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const { width, height } = page.viewportSize()!;
+  await page.setViewportSize({ width, height: 560 });
+  await page.goto('/#/');
+  await page.getByRole('button', { name: 'Misty' }).click();
+  const menu = page.getByTestId('misty-menu');
+  await expect(menu).toBeVisible();
+  const gap = async (): Promise<number> => {
+    const menuTop = await menu.evaluate((el) => el.getBoundingClientRect().top);
+    const areaBottom = await page.locator('.stack').evaluate((el) => el.getBoundingClientRect().bottom);
+    return Math.round(menuTop - areaBottom);
+  };
+  expect(await gap()).toBe(16);
+  // Taller: the area grows down to the menu instead of keeping the height it had.
+  await page.setViewportSize({ width, height: height + 200 });
+  await expect.poll(gap).toBe(16);
+});
