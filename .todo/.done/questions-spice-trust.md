@@ -58,3 +58,15 @@ change beyond the stored game settings (alpha: a DB version bump is fine).
 ## Finish
 
 `npm test`, `npm run e2e`; move to `.done/`, commit.
+
+## Done - 2026-12-19
+
+Shipped: spice (0-3) and trust (1-4) for all 60 partner questions, once for both
+languages (`src/content/questions/levels.ts`); the partner draw filtered by both limits;
+two value tracks before a partner game, remembered on the profile and in the backup;
+spice only for the adult; a hint under 5 fitting questions; spec in `guidance.md`.
+Moved out: the paired lower-of-two over the relay -> `questions-paired-limits.md`
+(queued next). Tests kept to the essentials: content + domain unit tests and one e2e
+(`e2e/talk.spec.ts`); skipped for plan 17: a unit test of the backup round trip of
+`questionLimits`, an e2e of the "few questions" hint and of a child profile without the
+spice track. Full `npm run e2e`: 187 passed, 1 known flake (smoke offline, BACKLOG).
