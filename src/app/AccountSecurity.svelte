@@ -17,7 +17,8 @@
   let account = $state<string | null | undefined>();
   /** The mode the switch shows: the signed-in account, or the panel the person opened. */
   let registered = $state(false);
-  let plans = $state<Plan[]>([]);
+  /** Asked of the relay only once the person opens the account panel: local mode makes no external call. */
+  let plans = $state<Plan[] | null>(null);
   /** Back from the portal with a new account: its name waits in the sign-in. */
   const back = firstRun.open ? null : firstRun.returned;
   let login = $state(back?.kind === 'signin' ? back.name : '');
@@ -33,7 +34,13 @@
     void relayBackupStatus()
       .then((s) => (account = s.name ?? null))
       .catch(() => (account = null));
-    void fetchPlans(DEFAULT_RELAY_URL).then((p) => (plans = p));
+  });
+
+  $effect(() => {
+    if (account === null && registered && !plans) {
+      plans = [];
+      void fetchPlans(DEFAULT_RELAY_URL).then((p) => (plans = p));
+    }
   });
 
   const ADDS = ['firstrun.account.share', 'firstrun.account.remind', 'firstrun.account.sync', 'firstrun.account.backup'] as const satisfies readonly MessageKey[];
@@ -42,7 +49,7 @@
     t(p.months === 1 ? 'me.account.perMonth' : 'me.account.perMonths')
       .replace('{price}', new Intl.NumberFormat(currentLang(), { style: 'currency', currency: p.currency }).format(p.priceCents / 100))
       .replace('{n}', String(p.months));
-  const prices = $derived(plans.map(price).join(', '));
+  const prices = $derived((plans ?? []).map(price).join(', '));
 
   function pick(on: boolean): void {
     note = '';
@@ -183,9 +190,6 @@
   }
   h4 {
     margin-top: var(--s-3);
-  }
-  .seg {
-    margin-top: var(--s-2);
   }
   .chips {
     display: flex;
