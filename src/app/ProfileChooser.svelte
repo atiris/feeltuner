@@ -14,12 +14,8 @@
 </script>
 
 <section class="block" data-testid="profile-chooser">
-  <ProfileList ondone={() => (location.hash = routeHref(''))} />
+  <ProfileList ondone={() => (location.hash = routeHref(''))} onadd={family ? () => (adding = true) : undefined} />
   {#if isGuest()}<p class="hint">{t('guest.ends')}</p>{/if}
-
-  {#if family}
-    <button type="button" class="btn" data-testid="chooser-add" onclick={() => (adding = true)}>{t('profiles.addChild')}</button>
-  {/if}
 </section>
 
 {#if adding}
@@ -27,13 +23,11 @@
 {/if}
 
 <style>
+  /* The cards sit in the middle of the page while it has the room, else from the top. */
   .block {
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
     gap: 0.6rem;
-  }
-  .block > :global(ul) {
-    width: 100%;
-  }
-</style>
+    margin-block: auto;
+    text-align: center;
+  }</style>

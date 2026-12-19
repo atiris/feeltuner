@@ -220,6 +220,10 @@ of the component follows. Why: the manual only helps when no page is an exceptio
   10 sand (0.91 0.03 75); an 11th option starts again at 1. A list keeps its order,
   so an option keeps its colour.
 - Alive (owner, 2026-12-19): like every drop they wobble gently and irregularly, each with its own outline, phase and period; still with reduced motion. The glass beads of the footer row follow later (backlog).
+- Irregular drift is the default life of every round button on the app's surface that is
+  not a feeling (owner, 2026-12-19): help's study room topics, the games, the record kinds
+  of Misty's menu and the profile cards' drops flow at random moments into a random new
+  outline with a slight squash, never in step; feelings keep their own family motions.
 - Why: the options read as part of the same liquid world as the feelings, while the
   pale colours keep them apart from the feeling hues.
 

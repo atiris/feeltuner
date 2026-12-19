@@ -1,6 +1,6 @@
 <script lang="ts">
   import { seedOf } from '../gfx/variation';
-  import { dropShape } from './drop-style';
+  import { dropShape, driftShape } from './drop-style';
 
   /**
    * A choice that is not a feeling (`.specify/design-rules.md` "Option drop"): the feeling
@@ -20,14 +20,12 @@
   }
   let { index, icon, label, size, pressed, onclick, kind }: Props = $props();
 
-  /** Its own resting outline and the one it slowly wobbles toward, like a feeling drop; no two drops move in step. */
+  /** Its own resting outline, from which it drifts into random ones (`driftShape`). */
   const own = $derived(seedOf(`${kind ?? label}:${index}`));
-  const phase = Math.random() * 8;
-  const period = 0.7 + Math.random() * 0.6;
 </script>
 
 <button type="button" class="pick" data-kind={kind} aria-pressed={pressed} {onclick}>
-  <span class="orb" class:pressed style:--fill="var(--opt-{(index % 10) + 1})" style:width="{size}px" style:height="{size}px" style:--shape={dropShape(own)} style:--sway={dropShape(own ^ 0x5bd1e995)} style:--delay="{-phase}s" style:--k={period}>
+  <span class="orb drift" class:pressed {@attach driftShape} style:--fill="var(--opt-{(index % 10) + 1})" style:width="{size}px" style:height="{size}px" style:--shape={dropShape(own)}>
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icon} /></svg>
   </span>
   <span class="name">{label}</span>
@@ -62,7 +60,6 @@
   .orb {
     display: grid;
     place-items: center;
-    border-radius: var(--shape);
     color: var(--drop-ink);
     background:
       radial-gradient(circle at 32% 26%, rgb(var(--glint) / 0.55), transparent 38%),
@@ -72,16 +69,6 @@
       inset 0 0 0 1px rgb(var(--glint) / 0.22),
       inset -4px -6px 10px rgb(var(--shade) / 0.18),
       0 4px 10px rgb(var(--shade) / 0.22);
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .orb {
-      animation: wobble calc(7s * var(--k)) ease-in-out var(--delay) infinite alternate;
-    }
-    @keyframes wobble {
-      to {
-        border-radius: var(--sway);
-      }
-    }
   }
   .orb.pressed {
     outline: 2px solid #fff;

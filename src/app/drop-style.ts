@@ -51,6 +51,34 @@ export function varyMotion(node: HTMLElement) {
   };
 }
 
+/**
+ * The default life of a round button that is not a feeling: at irregular moments it flows into a
+ * random new outline and a slight squash (`--pose`, `--press`, `--move`), never in step with another.
+ */
+export function driftShape(node: HTMLElement) {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const range = (low: number, high: number) => low + Math.random() * (high - low);
+  let timer: number | undefined;
+  function move() {
+    const duration = range(1400, 3200);
+    const stretch = range(0.96, 1.04);
+    node.style.setProperty('--move', duration + 'ms');
+    node.style.setProperty('--pose', dropShape(Math.floor(Math.random() * 0xffffffff)));
+    node.style.setProperty('--press', stretch + ' ' + 1 / stretch);
+    timer = window.setTimeout(move, duration + range(300, 2800));
+  }
+  function start() {
+    clearTimeout(timer);
+    if (!reduced.matches) timer = window.setTimeout(move, range(100, 1600));
+  }
+  start();
+  reduced.addEventListener('change', start);
+  return () => {
+    clearTimeout(timer);
+    reduced.removeEventListener('change', start);
+  };
+}
+
 const css = (o: Oklch): string => `oklch(${o.l.toFixed(3)} ${o.c.toFixed(3)} ${o.h.toFixed(1)})`;
 
 /** The CSS color of a concept's drop; a neutral grey for an id the model no longer knows. */

@@ -138,7 +138,12 @@ spreads from the bead like liquid (about 350 ms) and closing runs back; reduced 
 the still tier only fade. While it is open Misty and the bottom row are hidden. It holds
 what people expect in a journal app, grouped: the profile (the colour drop and the name open
 Môj profil; a change-profile bead with two opposed arrows left of the close button opens
-`#/profiles`, the chooser page: the people on the device, the other mode, guest mode;
+`#/profiles`, the chooser page: the people on the device as cards, each with a quiet line
+on what it is (the main account, with a small lock in the corner when a PIN guards it; the
+guest, a temporary account that ends with the switch away; a child's account); the main
+account and the guest in the first row, the children in the second, ended by a pale white
+drop with a plus that adds a child managed by the main account; the cards grow on a wide
+screen and sit in the middle of the page while it has the room; the other mode, guest mode;
 lock), record (new entry, rate the day), my overview (journal, patterns, city,
 collection), close people, help me (find a feeling, what now, sandbox), settings, and
 help and about. Settings is one page, so the menu has one Settings item that opens

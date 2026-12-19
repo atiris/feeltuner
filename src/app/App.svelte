@@ -276,8 +276,9 @@
     font-size: var(--fs-meta);
     color: var(--text-dim);
   }
-  /* Home stacks its parts; the drops centre their own column. */
-  main[data-route='home'] {
+  /* Home stacks its parts; the drops centre their own column. The profile cards centre themselves. */
+  main[data-route='home'],
+  main[data-route='profiles'] {
     display: flex;
     flex-direction: column;
   }

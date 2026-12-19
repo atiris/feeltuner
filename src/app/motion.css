@@ -115,3 +115,15 @@
     18%, 68% { --drop-squint: 1; }
   }
 }
+/* The default life of a round button that is not a feeling (`driftShape`): irregular flows into random outlines. */
+.drift {
+  border-radius: var(--pose, var(--shape));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .drift {
+    scale: var(--press, 1);
+    transition:
+      border-radius var(--move, 2s) ease-in-out,
+      scale var(--move, 2s) ease-in-out;
+  }
+}
