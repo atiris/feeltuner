@@ -3,7 +3,7 @@
   import { seedOf } from '../gfx/variation';
   import { gfx } from './stage.svelte';
 
-  /** The welcome's restore drop: yellow and blue meeting on a wavy edge that turns and drifts. */
+  /** The welcome's restore drop: yellow and blue blending across a soft wave that turns and drifts. */
   interface Props {
     size: number;
   }
@@ -51,6 +51,9 @@
     inset: -25%;
     width: 150%;
     height: 150%;
+  }
+  .drift {
+    filter: blur(10px);
   }
   .gloss {
     position: absolute;

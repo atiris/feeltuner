@@ -8,8 +8,6 @@
 <script lang="ts">
   import { ICON } from './icons';
   import { t, type MessageKey } from './i18n.svelte';
-  import { readSafeInsets } from './dock-state.svelte';
-  import { dockPoint } from './dock-math';
   import { closeFirstRun, firstRun, leaveForRegistration } from './first-run.svelte';
   import { cleanName, signInRelayBackup } from '../sync/relay-backup';
   import { DEFAULT_RELAY_URL } from '../sync/crypto';
@@ -19,14 +17,12 @@
   import { ai, enableAi, initAi } from './ai-state.svelte';
   import { currentLang } from './i18n.svelte';
   import { session } from './session.svelte';
-  import { gfx } from './stage.svelte';
   import { MODEL_NAME } from '../ai/local-model';
   import WhoStep from './WhoStep.svelte';
   import FaceDrop from './FaceDrop.svelte';
   import RestoreDrop from './RestoreDrop.svelte';
   import ConfirmField from './ConfirmField.svelte';
   import LiquidToggle from './LiquidToggle.svelte';
-  import MistySays from './MistySays.svelte';
   import MistyIntro from './MistyIntro.svelte';
   import RelaySettings from './RelaySettings.svelte';
   import StorageSettings from './StorageSettings.svelte';
@@ -35,7 +31,7 @@
   import { backupStatus, connectedStorage } from '../storage/backup-sync';
   import { onMount } from 'svelte';
 
-  /** Misty arrives, says hello, asks the language and goes home first; the rest he asks from there. The AI step only when the device can run one. */
+  /** Misty arrives, says hello, asks the language and goes home first. The AI step only when the device can run one. */
   const STEPS = ['home', 'start', 'vocab', 'ai', 'account'] as const;
   const ACCOUNT = STEPS.indexOf('account');
   /** Back from the account portal: its choices resume at the sign-in (6) or the failed registration (6b). */
@@ -50,10 +46,6 @@
   let restoring = $state<'storage' | 'file' | null>(null);
   let pickedFile = $state<File | undefined>();
   onMount(() => {
-    const resize = (): void => {
-      screen = { vw: document.documentElement.clientWidth, vh: innerHeight, safe: readSafeInsets() };
-    };
-    addEventListener('resize', resize);
     void initAi();
     // Back from the provider's consent page: a connected storage with the backup off resumes the restore.
     if (canRestore)
@@ -66,7 +58,6 @@
           }
         })
         .catch(() => {});
-    return () => removeEventListener('resize', resize);
   });
 
   async function restored(): Promise<void> {
@@ -94,18 +85,6 @@
   );
   /** The step as shown: the account step's return views count as steps of their own. */
   const shown = $derived(STEPS[step] === 'account' && returned ? returned.kind : STEPS[step]);
-  /** Misty's line at home, for the steps that have one. */
-  const sayKey = $derived(
-    ({
-      start: choice === 'new' ? 'firstrun.say.name' : undefined,
-      vocab: 'firstrun.say.vocab',
-      ai: 'firstrun.say.ai',
-      account: 'firstrun.say.account',
-      signin: 'firstrun.say.signin',
-      failed: 'firstrun.say.failed',
-    } as Record<string, MessageKey | undefined>)[shown ?? ''],
-  );
-  const says = $derived(sayKey && t(sayKey).replace('{name}', name.trim()));
   /** What the paid account adds, each with its stroke icon. */
   const ADDS = [
     ['firstrun.account.share', ICON.sharing],
@@ -113,13 +92,6 @@
     ['firstrun.account.sync', ICON.swap],
     ['firstrun.account.backup', ICON.storage],
   ] as const satisfies readonly (readonly [MessageKey, string])[];
-  /** The screen, measured again on every resize so Misty's line stays above him. */
-  let screen = $state({ vw: document.documentElement.clientWidth, vh: innerHeight, safe: readSafeInsets() });
-  const bubble = $derived.by(() => {
-    const { vw, vh, safe } = screen;
-    const home = dockPoint(vw, vh, gfx.params.radius, safe);
-    return { x: home.x, bottom: home.y - gfx.params.radius - 6, width: Math.min(320, vw - 32) };
-  });
 
   async function finish(): Promise<void> {
     const called = name.trim();
@@ -201,10 +173,9 @@
     <button type="button" class="skip" data-testid="firstrun-skip" onclick={closeFirstRun}>{t('firstrun.skip')}</button>
 
     <MistyIntro asking={STEPS[step] === 'home'} onhome={() => (step = 1)} />
-    {#if says}<MistySays at={bubble} say={says} />{/if}
 
     {#if STEPS[step] !== 'home'}
-      <div class="body" class:says={!!says}>
+      <div class="body">
         <div class="card">
           {#if restoring === 'storage'}
             <StorageSettings restore ondone={() => void restored()} />
@@ -336,10 +307,6 @@
     padding-bottom: 1rem;
     /* Only the card takes touches; the water around it stays the pond's. */
     pointer-events: none;
-  }
-  /* Room for Misty and his line under the card; a tall card scrolls inside it. */
-  .body.says {
-    padding-bottom: 7.5rem;
   }
   .card {
     max-height: 100%;

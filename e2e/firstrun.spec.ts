@@ -62,7 +62,7 @@ test('sign-up leaves for the portal and its return resumes the welcome at the si
   const welcome = await startNew(page, 'Mira');
   await welcome.getByTestId('firstrun-continue').click();
   await expect(welcome).toHaveAttribute('data-step', 'account');
-  await expect(welcome.locator('[data-role=misty-says]')).toContainText('Mira');
+  await expect(welcome.locator('[data-role=misty-says]')).toHaveCount(0);
   await welcome.getByTestId('firstrun-register').click();
   await expect(welcome).toHaveAttribute('data-step', 'signin');
   await expect(page).not.toHaveURL(/registered/);
@@ -85,6 +85,16 @@ test('a sign-up that made no account offers it again or local mode', async ({ pa
   await welcome.getByTestId('firstrun-local').click();
   await expect(welcome).toBeHidden();
   await expect.poll(() => profileNames(page)).toEqual([{ kind: 'owner', name: 'Mira', mode: 'complex' }]);
+});
+
+test('Back returns to the language question and Yes works again', async ({ page }) => {
+  const welcome = await sendHome(page);
+  await expect(welcome.locator('[data-role=misty-says]')).toHaveCount(0);
+  await welcome.getByTestId('firstrun-back').click();
+  await expect(welcome.getByTestId('misty-language-ask')).toBeVisible();
+  await expect(welcome.getByTestId('misty-language-change')).toBeVisible();
+  await welcome.getByTestId('misty-continue').click();
+  await expect(welcome.getByTestId('firstrun-restore')).toBeVisible();
 });
 
 test('one glass surface travels from the greeting to the dock and stays centred on resize', async ({ page }) => {
@@ -112,7 +122,7 @@ test('one glass surface travels from the greeting to the dock and stays centred 
 test('an adult with a name renames the owner profile', async ({ page }) => {
   await noModel(page);
   const welcome = await startNew(page, 'Mira');
-  await expect(welcome.locator('[data-role=misty-says]')).toContainText('later');
+  await expect(welcome.locator('[data-role=misty-says]')).toHaveCount(0);
   await welcome.getByTestId('firstrun-continue').click();
   await welcome.getByTestId('firstrun-local').click();
   await expect(welcome).toBeHidden();

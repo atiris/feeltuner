@@ -32,7 +32,7 @@
   let vh = $state(innerHeight);
   let safe = $state<Insets>(readSafeInsets());
   let here = $state(false);
-  /** He has left the middle; going back to the welcome's start does not ask again. */
+  /** Hide the question during the descent. */
   let placed = $state(false);
   let languageOpen = $state(false);
   let travel = $state(0);
@@ -83,6 +83,13 @@
       arrival.stop();
       currentStage()?.touchField();
     };
+  });
+
+  $effect(() => {
+    if (asking) return;
+    cancelAnimationFrame(descent);
+    placed = false;
+    travel = 0;
   });
 
   function goHome(): void {
