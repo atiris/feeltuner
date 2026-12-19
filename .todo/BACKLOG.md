@@ -52,3 +52,4 @@ Search before adding; an entry is worked only when it is named.
 - [P2] Concept card header row - `ConceptCard.svelte`: the feeling picture sits on the left in the title row (where a back button would be), then the feeling title, then the X on the right; today the picture is under the title (owner 2026-12-19)
 - [P2] smoke offline e2e is flaky - e2e/smoke.spec.ts:6 'loads offline after the first visit' fails on desktop in some runs (heading not found after reload offline), passes alone; themes.spec.ts also failed once under full load (2026-12-19)
 - [P2] Glass beads wobble too - `GlassBead.svelte` and the footer row: the non-feeling round buttons get the option drop's gentle irregular wobble (own outline, phase, period; none with reduced motion), owner 2026-12-19
+- [P2] relay e2e fails alone at HEAD - `e2e/relay.spec.ts:246` never shows `relay-backup-as` after the backup submit (not caused by the study plan); check the fake relay vs the default api.feeltuner.com

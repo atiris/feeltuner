@@ -35,6 +35,6 @@ test('a help topic names itself in the header line and has no in-page title', as
   const article = page.locator('article[data-topic="system"]');
   await expect(article).toBeVisible();
   await expect(article.locator('h3.title')).toHaveCount(0);
-  await expect(page.locator('body')).toContainText(/Help - /);
+  await expect(page.locator('body')).toContainText(/Study - /);
   expect(await article.evaluate((el) => el.getBoundingClientRect().width)).toBeLessThanOrEqual(720);
 });
